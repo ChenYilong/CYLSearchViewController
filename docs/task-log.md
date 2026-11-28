@@ -2451,8 +2451,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - PR #18 (`docs/agents-tag-format`) rewrites `AGENTS.md` and `instructions.md` with a different set of 12 tags, without
     `memory` and other tags used on this branch: expect conflicts across both whole files, not only one heading. Which
     pull request merges first is the owner's decision.
-  - Which claude-mem records cloud sync uploads was not checked. On the Mac (2026-11-29) sync is configured, its state
-    is `failing` and `lastSuccessAt` is empty. The watched notes are public in this repository.
+  - ~~Which claude-mem records cloud sync uploads was not checked.~~ Checked 2026-11-29 by reading the 17.0.2 plugin code
+    and the local database (guide, section 3, "Cloud sync"): every locally created row is uploaded, observations with their
+    `metadata`, which holds the full local path of a watched file; on the Windows computer all 117 memory-file rows of this
+    project are marked acknowledged. The hub was not queried and nothing was deleted: whether to delete cloud records is the
+    owner's decision. On the Mac (2026-11-29) sync is configured, its state is `failing` and `lastSuccessAt` is empty. The
+    watched notes are public in this repository.
 
 ## DONE (2026-11-29, `feat/harmonyos-parity`, Mac session): follow the learn-codebase guide on a second computer (macOS)
 

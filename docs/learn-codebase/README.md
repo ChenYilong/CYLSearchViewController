@@ -122,9 +122,18 @@ Importing 55 files took under a minute, restart included (**Tried**).
 
 **Cloud sync.** Before ingesting anything private, check whether claude-mem cloud sync is set up (setting names start
 with `CLAUDE_MEM_CLOUD_SYNC_`). Check only whether a token is present; never print it. `<data dir>/sync-health.json`
-has `state` and `lastSuccessAt` fields that show whether syncing currently succeeds (**Tried**). With sync on, assume
-ingested text, earlier revisions included, can leave the computer (**Untested**: which records are uploaded was not
-checked).
+has `state` and `lastSuccessAt` fields that show whether syncing currently succeeds (**Tried**). **With sync on, assume
+everything ingested leaves the computer**, earlier revisions included:
+
+- The upload takes every observation, summary, prompt and work-state row created on this computer; its query has no
+  project filter. An observation is sent with its `narrative` (the file text) **and its `metadata`** (**Source**).
+- For a watched file, `metadata.sourcePath` is the full local path, which holds the home folder name and any
+  organization or cloud-folder name in it, even when the file text is clean (**Tried**: read in the local database).
+- A positive `synced_at` on such a row is written when the hub acknowledges it (a one-time launch baseline also sets it,
+  and lists those rows in `sync_launch_exclusions`) (**Source**). On the Windows computer, 117 of 117 memory-file rows of
+  this project had it and none was in that list (**Tried**, 2026-11-29). The hub itself was not queried.
+- `CLAUDE_MEM_EXCLUDED_PROJECTS` stops capture for matching session folders; its effect on the folder watcher is
+  **Untested**.
 
 **Verify the import.** Save as `check_memory.py` and run
 `python3 -X utf8 check_memory.py <repo> <project>` (add the data folder as a third argument if it is not the default).
