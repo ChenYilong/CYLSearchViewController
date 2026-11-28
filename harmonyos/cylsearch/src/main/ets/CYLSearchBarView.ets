@@ -1,5 +1,5 @@
 import { KeyboardAvoidMode } from '@kit.ArkUI';
-import { UIContext } from '@kit.ArkUI';
+import { FrameNode, UIContext, uiObserver } from '@kit.ArkUI';
 import { common, ApplicationStateChangeCallback } from '@kit.AbilityKit';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize, CYLTagButton,
@@ -711,6 +711,10 @@ export class CYLSearchBarItemTextAttributes {
  */
 @ObservedV2
 export class CYLSearchBarItem {
+  /**
+   * `cornerRadius` that follows the item: 10 with a background, square without one (iOS `automaticCornerRadius`).
+   */
+  static readonly automaticCornerRadius: number = CYLSearchBarItemCornerRadiusAutomatic;
   /**
    * How the item looks (icon, divider or text); set when the item is created.
    */
@@ -1746,6 +1750,83 @@ export class CYLSearchBarView {
   constructor() {
     CYLSearchBarView.nextIdentifier += 1;
     this.textFieldId = `CYLSearchBarTextField${CYLSearchBarView.nextIdentifier}`;
+    this.barId = `CYLSearchBar${CYLSearchBarView.nextIdentifier}`;
+  }
+
+  /**
+   * The id of the bar's root component: a touch inside it does not count as outside (`dismissesKeyboardOnOutsideTouch`).
+   */
+  readonly barId: string;
+
+  /**
+   * Whether a touch anywhere in the window outside this bar (a tap on a clickable component, or the start of a scroll) hides
+   * the keyboard while the field is editing (iOS `dismissesKeyboardOnOutsideTouch`). True by default; an editing bar
+   * (`isEditingBar`) drives its own focus and never does. Observed only while editing, through the UI context's observer.
+   */
+  dismissesKeyboardOnOutsideTouch: boolean = true;
+
+  private outsideClickCallback: ((event: ClickEvent, node?: FrameNode) => void) | undefined = undefined;
+  private outsideScrollCallback: ((info: uiObserver.ScrollEventInfo) => void) | undefined = undefined;
+
+  private startObservingOutsideTouches(): void {
+    if (!this.dismissesKeyboardOnOutsideTouch || this.isEditingBar || this.uiContext === undefined ||
+      this.outsideClickCallback !== undefined) {
+      return;
+    }
+    const observer = this.uiContext.getUIObserver();
+    const click = (event: ClickEvent, node?: FrameNode) => {
+      if (!this.isInsideBar(node)) {
+        this.hideKeyboardForOutsideTouch();
+      }
+    };
+    const scroll = (info: uiObserver.ScrollEventInfo) => {
+      if (info.scrollEvent === uiObserver.ScrollEventType.SCROLL_START) {
+        this.hideKeyboardForOutsideTouch();
+      }
+    };
+    observer.on('willClick', click);
+    observer.on('scrollEvent', scroll);
+    this.outsideClickCallback = click;
+    this.outsideScrollCallback = scroll;
+  }
+
+  private stopObservingOutsideTouches(): void {
+    if (this.uiContext !== undefined) {
+      const observer = this.uiContext.getUIObserver();
+      if (this.outsideClickCallback !== undefined) {
+        observer.off('willClick', this.outsideClickCallback);
+      }
+      if (this.outsideScrollCallback !== undefined) {
+        observer.off('scrollEvent', this.outsideScrollCallback);
+      }
+    }
+    this.outsideClickCallback = undefined;
+    this.outsideScrollCallback = undefined;
+  }
+
+  private isInsideBar(node?: FrameNode): boolean {
+    let current: FrameNode | null = node ?? null;
+    while (current !== null) {
+      if (current.getId() === this.barId) {
+        return true;
+      }
+      current = current.getParent();
+    }
+    return false;
+  }
+
+  private hideKeyboardForOutsideTouch(): void {
+    if (this.dismissesKeyboardOnOutsideTouch && this.isEditing) {
+      this.hideKeyboard();
+    }
+  }
+
+  /**
+   * The tap of a first-level bar, also callable from code (iOS `performFirstLevelTap()`): back button in, then
+   * `onFirstLevelTap`. Does nothing without `pushesOnTap` or when the back button is already in.
+   */
+  performFirstLevelTap(): void {
+    this.firstLevelTapped();
   }
 
   /**
@@ -2585,8 +2666,10 @@ export class CYLSearchBarView {
     }
     this.isEditing = editing;
     if (editing) {
+      this.startObservingOutsideTouches();
       this.delegate?.searchBarViewDidBeginEditing?.(this);
     } else {
+      this.stopObservingOutsideTouches();
       if (this.clearsTextOnEndEditing) {
         this.textChanged('');
       }
@@ -3203,6 +3286,7 @@ export struct CYLSearchBarComponent {
       }
     }
     .width('100%')
+    .id(this.searchBarView.barId)
     .onVisibleAreaChange([0.0, 0.01], (isExpanding: boolean, ratio: number) => {
       const appeared = cylSearchVisibilityAppeared(this.barVisible, ratio);
       this.barVisible = ratio > 0;

@@ -28,7 +28,7 @@ Score = rows whose third column is not `TODO` / rows × 100.
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 437; implemented or N/A 433, TODO 4; score 99/100.
+Rows: 437; implemented or N/A 437, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -202,12 +202,12 @@ Rows: 437; implemented or N/A 433, TODO 4; score 99/100.
 | `CYLSearchBarView.showKeyboard()` | Starts editing and shows the keyboard. | `CYLSearchBarView.showKeyboard` |
 | `CYLSearchBarView.pushesOnTap` | Whether a tap on the field does not edit but calls `onFirstLevelTap` (and `performFirstLevelTap()`): the bar of a first-level page (a tab root) shows the whole search look and a tap pushes the second-level search page. NO by default; no… | `CYLSearchBarView.pushesOnTap` |
 | `CYLSearchBarView.onFirstLevelTap` | Called when the field of a `pushesOnTap` bar is tapped: push the second-level search page. The second-level page's bar brings its back button in and shrinks alongside the push (`embedInNavigationBar(of:)` does it), so the host only pushes. | `CYLSearchBarView.onFirstLevelTap` |
-| `CYLSearchBarView.performFirstLevelTap()` | The tap of a first-level bar, also callable from code: runs `onFirstLevelTap`. | TODO |
+| `CYLSearchBarView.performFirstLevelTap()` | The tap of a first-level bar, also callable from code: runs `onFirstLevelTap`. | `CYLSearchBarView.performFirstLevelTap` |
 | `CYLSearchBarView.isBackButtonShown` | Whether the back button (the navigation arrow before the field) is shown. | `CYLSearchBarView.isBackButtonShown` |
 | `CYLSearchBarView.backButtonProgress` | 1 while the bar's own back button (its navigation arrow before the field) is shown, 0 while it is hidden. It is for a host that puts the bar where no navigation controller supplies a back button (a plain view, a sheet); in a navigation b… | `CYLSearchBarView.backButtonProgress` |
 | `CYLSearchBarView.focusesOnAppear` | Whether the field takes focus (and the keyboard, with the search key, shows) every time the bar appears on screen, like a `viewDidAppear`: the first time its page is entered, after a push and pop, and after the app returns from the backg… | `CYLSearchBarView.focusesOnAppear` |
 | `CYLSearchBarView.pageDepth` | The depth of the page the bar is on, set by a host that has no navigation controller to read: 0 is a first-level page, 1 or more a second-level or deeper one. -1 (the default) reads the navigation stack (`isOnSecondLevelOrDeeperPage`). | `CYLSearchBarView.pageDepth` |
-| `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | Whether a touch anywhere in the window outside this bar (a tap, or the start of a scroll or drag in any container) hides the keyboard while the field is editing: CYLDeallocBlockExecutor's `didTouchOutside`, observed only while editing. Y… | TODO |
+| `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | Whether a touch anywhere in the window outside this bar (a tap, or the start of a scroll or drag in any container) hides the keyboard while the field is editing: CYLDeallocBlockExecutor's `didTouchOutside`, observed only while editing. Y… | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` |
 | `CYLSearchBarView.hideKeyboard()` | Ends editing and hides the keyboard. | `CYLSearchBarView.hideKeyboard` |
 | `CYLSearchBarView.setIconified(_:animated:)` | Opens or closes the field, with `expansionAnimation` when `animated` is YES. Opening also starts editing. | `CYLSearchBarView.setIconified` |
 | `CYLSearchBarView.encodeRestorableState(with:)` | Saves the text, whether it is editing and whether it is iconified (`onSaveInstanceState`). | `CYLSearchBarView.encodeRestorableState` |
@@ -244,7 +244,7 @@ Rows: 437; implemented or N/A 433, TODO 4; score 99/100.
 | `CYLSearchBarItem.backgroundColor` | The item background; nil is clear. | `CYLSearchBarItem.backgroundColor` |
 | `CYLSearchBarItem.selectedBackgroundColor` | The item background while selected; nil uses `backgroundColor`. | `CYLSearchBarItem.selectedBackgroundColor` |
 | `CYLSearchBarItem.contentInsets` | Space around the icon and title inside the item; `UIEdgeInsetsZero` uses the style's default. | `CYLSearchBarItem.contentInsets` |
-| `CYLSearchBarItem.automaticCornerRadius` | `cornerRadius` that follows the item: 10 pt with a background, square without one. | TODO |
+| `CYLSearchBarItem.automaticCornerRadius` | `cornerRadius` that follows the item: 10 pt with a background, square without one. | `CYLSearchBarItem.automaticCornerRadius` |
 | `CYLSearchBarItem.cornerRadius` | The corner radius of the item's background and border, in points: 0 is square, `CYLAnimatedItemCornerRadiusCapsule` a capsule, `automaticCornerRadius` (the default) 10 pt with a background and square without one. The icon, the background… | `CYLSearchBarItem.cornerRadius` |
 | `CYLSearchBarItem.borderColor` | The border color of the item's own outline; nil (the default) draws none. | `CYLSearchBarItem.borderColor` |
 | `CYLSearchBarItem.borderWidth` | The width of the item's own outline, in points; 0 by default. | `CYLSearchBarItem.borderWidth` |
@@ -321,7 +321,7 @@ Rows: 437; implemented or N/A 433, TODO 4; score 99/100.
 | `CYLSearchNavigationBar.navigationBar(_:shouldPop:)` | The back button was tapped: the host's `backHandler` runs, the bar keeps its items. | `CYLSearchNavigationBar.navigationBar` |
 | `CYLSearchNavigationBar.position(for:)` | Attached to the top edge: the background extends under the status bar. | `CYLSearchNavigationBar.position` |
 | `CYLSearchNavigationBar.embedInNavigationBar(of:)` | Puts this bar into the navigation bar of `viewController` and returns that navigation bar; a navigation bar always exists afterwards. With a `navigationController` the bar becomes the `navigationItem`'s title view and the controller's ow… | `CYLSearchNavigationBar.embedInNavigationBar` |
-| `CYLSearchNavigationBar.applyNavigationFieldStyle()` | The look of the input box of a navigation bar, the one every screen uses: a bordered capsule (`.bordered`, corner radius 18) with a soft shadow, an opaque white (light) or black (dark) fill, no magnifier, 16 pt text that scales with Dyna… | TODO |
+| `CYLSearchNavigationBar.applyNavigationFieldStyle()` | The look of the input box of a navigation bar, the one every screen uses: a bordered capsule (`.bordered`, corner radius 18) with a soft shadow, an opaque white (light) or black (dark) fill, no magnifier, 16 pt text that scales with Dyna… | `CYLSearchBarView.applyNavigationFieldStyle()` (iOS declares it in an extension of `CYLSearchBarView`) |
 | **enum `CYLSearchBarPreset`** | The looks of a search bar the core ships, one per tab of the example (`CYLSearchBarView.applyPreset(_:)`); the same names on every platform. | `CYLSearchBarPreset` |
 | `CYLSearchBarPreset.navigationField` | The navigation field, the Discover look (bordered capsule radius 18, soft shadow, no magnifier, opaque fill). | `CYLSearchBarPreset.navigationField` |
 | `CYLSearchBarPreset.pill` | A borderless full capsule with a magnifier. | `CYLSearchBarPreset.pill` |

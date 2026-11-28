@@ -44,6 +44,8 @@ VIEW_OBJECTS = {
 # Counterparts that are not a member of the model class (the component's builder parameters, struct parameters), and
 # UIKit lifecycle or text traits ArkUI has no equivalent for.
 MANUAL = {
+    # The parser puts it on CYLSearchNavigationBar because the Swift file declares it there, in an extension of CYLSearchBarView.
+    ('CYLSearchNavigationBar', 'applyNavigationFieldStyle()'): '`CYLSearchBarView.applyNavigationFieldStyle()` (iOS declares it in an extension of `CYLSearchBarView`)',
     ('CYLSearchBarView', 'trailingAccessoryViews'): '`CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`)',
     ('CYLSearchBarView', 'leadingView'): '`CYLSearchBarComponent.leadingView` (a `@BuilderParam`)',
     ('CYLSearchBarItemView', 'init(item:)'): '`CYLSearchBarItemView({ item })` (the `@Param item`)',
