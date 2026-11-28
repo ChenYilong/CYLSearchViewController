@@ -157,3 +157,11 @@ begins and becomes `DONE` when it ends.
 - Prompt (verbatim): "合并 #11"
 - Prompt (English): "Merge #11."
 - Status: started.
+
+## TODO (2026-11-29): retest the read-scope hooks
+
+- Context: other sessions changed the vault's `file_scope.py` and `instructions_hook.py` after the last test.
+- Requirements: test both hooks again as they are now; do not change them.
+- Prompt (verbatim): "retest the hooks"
+- Prompt (English): the original is English.
+- Status: started.
