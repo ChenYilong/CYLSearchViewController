@@ -2519,8 +2519,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     their current version.
 - **TODO**:
   - No device or emulator run: the custom search button image on Flutter and React Native, and on HarmonyOS the
-    outside-touch keyboard dismissal (also what happens when a bar leaves the screen while editing) and
-    `performFirstLevelTap`.
+    outside-touch keyboard dismissal and `performFirstLevelTap`.
+  - HarmonyOS, from reading the code: the `willClick` and `scrollEvent` observers are removed only when editing turns off
+    (`stopObservingOutsideTouches()` in the editing-state setter); `CYLSearchBarComponent.aboutToDisappear` does not call
+    it. Whether ArkUI ends editing when an editing bar leaves the screen was not tested; if it does not, the observers stay
+    registered.
   - React Native iOS does not read `searchButtonImage`; `docs/qmui-search-controller.md` rows E1 to E22 are not marked
     (both for the Mac session; none was reachable from this computer).
   - Owner or other sessions: confirm the HarmonyOS outside-touch default against the handover's "deferred"; the merge order
