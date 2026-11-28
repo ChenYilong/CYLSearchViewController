@@ -2530,3 +2530,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     with PR #18; the history rewrite for old local paths; cloud records; the pin pair (waiting for the ClassifyMenu
     commit); the `goBack()` README; Linux and a new learn-codebase run.
   - Mini program parity table: 10 rows left (97 / 100).
+
+## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the ten mini program parity rows, then the remaining TODOs
+
+- Context: `docs/miniprogram-api-alignment.md` is at 97 / 100 (437 rows, 10 `TODO`): `CYLSearchBarView` `pushesOnTap`, `onFirstLevelTap`, `performFirstLevelTap()`, `isBackButtonShown`, `backButtonProgress`, `focusesOnAppear`, `pageDepth`, `dismissesKeyboardOnOutsideTouch`; `CYLSearchBarItem.automaticCornerRadius`; `CYLSearchNavigationBar.applyNavigationFieldStyle()`. By reading, several of them exist only in the component `cyl-search-bar` or on `CYLSearchNavigationBar`, not on the core bar class.
+- Requirements: core first (`src/core` and the components), the same meaning as iOS (the reference) and HarmonyOS; no counterpart faked: what the platform cannot do is written as `N/A: reason`. No README edits, no example edits without asking. Then continue with the remaining TODOs a Windows session can do without an owner decision or a Mac, and report the blocked ones.
+- Prompt (owner, verbatim): "继续 fix 剩下的 todo，先补小程序接口对齐那 10 行"
+- Prompt (English): "Continue fixing the remaining TODOs; first fill the 10 rows of the mini program API alignment."
+- Acceptance 100: the generator reports 100 / 100 (0 `TODO`) with every filled row backed by working core or component behavior and a node test; `npm test` and the public API comment check pass; a DevTools or device run shows the behavior. 60: the 10 rows are implemented and unit tested, with nothing run in DevTools.
+- Status: TODO.
