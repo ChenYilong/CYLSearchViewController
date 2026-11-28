@@ -82,6 +82,13 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 - Example: launched in `chenyilong`, then `cd` into the Git project `CYLTabBarController`: start with `Hi, macOS/CYLTabBarController:`.
 - Full rule: at reference of this tag (not required; do not read by default).
 
+## File read scope (tag: `read-scope`)
+
+- By default, read only files inside the Git project named in the reply greeting (`Hi, <OS>/<folder>:`, tag `reply-greeting`).
+- Never read, search or scan files outside that project without the owner's authorization: ask first, naming the path and the reason.
+- This covers every way of reading, including searches, scripts and subagents, and also applies when another rule points outside the project.
+- Full rule: at reference of this tag (not required; do not read by default).
+
 ## Tag reference
 
 | Tag | Heading | Reference (not required; do not read by default) |
@@ -98,3 +105,4 @@ Every rule has a tag. Each tag has a visible heading with its summary; the full 
 | `commit-readiness` | Commit readiness | [reference](docs/instructions/commit-readiness.md) (not required; do not read by default) |
 | `docs-lookup` | Finding the document a prompt refers to | [reference](docs/instructions/docs-lookup.md) (not required; do not read by default) |
 | `reply-greeting` | Reply greeting | [reference](docs/instructions/reply-greeting.md) (not required; do not read by default) |
+| `read-scope` | File read scope | [reference](docs/instructions/read-scope.md) (not required; do not read by default) |

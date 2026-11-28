@@ -113,7 +113,7 @@ begins and becomes `DONE` when it ends.
 - Status: done. The rule is fixed in `AGENTS.md`, `instructions.md` and `docs/instructions/reply-greeting.md`; a search
   of `.agents` found no copy of the rule. Documents only. Other repositories with this rule were not changed.
 
-## TODO (2026-11-29): limit file reads to this repository (`read-scope`)
+## DONE (2026-11-29): limit file reads to this repository (`read-scope`)
 
 - Context: while looking for copies of the `reply-greeting` rule, an agent script read instruction files all over the
   folder above this repository, far outside the project, until the owner stopped it.
@@ -125,4 +125,5 @@ begins and becomes `DONE` when it ends.
   outside the scope of my Git repository without permission is forbidden. The Git repository's scope is the folder, the
   project name, that this agent file appends to the greeting. Write it in English in a suitable section of the agent
   file."
-- Status: started.
+- Status: done. New `read-scope` tag in `AGENTS.md` and `instructions.md`, full rule in
+  `docs/instructions/read-scope.md`. Documents only. This is a written rule; no hook or permission setting enforces it.
