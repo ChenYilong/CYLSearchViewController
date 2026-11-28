@@ -112,3 +112,17 @@ begins and becomes `DONE` when it ends.
 - Prompt (English): the original is English.
 - Status: done. The rule is fixed in `AGENTS.md`, `instructions.md` and `docs/instructions/reply-greeting.md`; a search
   of `.agents` found no copy of the rule. Documents only. Other repositories with this rule were not changed.
+
+## TODO (2026-11-29): limit file reads to this repository (`read-scope`)
+
+- Context: while looking for copies of the `reply-greeting` rule, an agent script read instruction files all over the
+  folder above this repository, far outside the project, until the owner stopped it.
+- Requirements: state in the agent documents that file reads are limited to this repository by default; anything outside
+  needs the owner's authorization; the boundary is the Git project named in the reply greeting; write it in English.
+- Prompt (verbatim): "修复该问题， 在agent 文档中，标注， 默认文件读取操作限制在本仓库路径下的文件，避免超过 本项目范围， 超过的话， 需要我的授权。 禁止不经允许超出我的git仓库所在范围进行文件阅读操作。 具体git仓库范围，以 本agent文件中打招呼时候追加的文件夹， 项目名为准。 全英文写入agent 合适章节"
+- Prompt (English): "Fix this problem. State in the agent documents that file reads are limited by default to files under
+  this repository's path, so they do not go beyond this project; going beyond needs my authorization. Reading files
+  outside the scope of my Git repository without permission is forbidden. The Git repository's scope is the folder, the
+  project name, that this agent file appends to the greeting. Write it in English in a suitable section of the agent
+  file."
+- Status: started.
