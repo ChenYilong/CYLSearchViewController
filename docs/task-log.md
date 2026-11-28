@@ -2475,3 +2475,24 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Privacy scan verdict: both default hits are sample 8.3 short names. With the user name as an extra term there are
     16 more hits, reviewed from the printed excerpts: public identifiers (GitHub handle, repository URLs, bundle and
     Maven ids, copyright line), kept on purpose.
+
+## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): fix the open TODOs of the recently updated documents
+
+- **Context**: the newest documents are the 2026-11-29 entries of this log, the learn-codebase guide, and the 2026-11-27
+  entries and handover (`docs/todo/20261104/`).
+- **Requirements**: read the recently updated documents, extract their TODOs and keep fixing them. This session runs on
+  Windows: iOS items go to the Mac sessions; items that wait for the owner or for another session stay open.
+- **Prompt (verbatim)**: "> > 阅读 最近更新过的文档， 提取其中的todo ， 继续fix todo"
+- **Prompt (English)**: "Read the recently updated documents, extract the TODOs in them, and continue fixing the TODOs."
+- **TODOs taken on** (in this order):
+  1. Script modes are mixed (Mac entry of 2026-11-29): five `scripts/*.sh` lack the executable bit.
+  2. Which claude-mem records cloud sync uploads was not checked (2026-11-29): answer by reading the plugin code.
+  3. Handover bug I6, Windows side: `searchButtonImage` in the Dart and TypeScript APIs and their Android bridges.
+  4. HarmonyOS part of the 2026-11-27 parity TODO (99 to 100): only after the ownership of the uncommitted HarmonyOS files
+     and the open decision on `dismissesKeyboardOnOutsideTouch` are checked.
+- **Not taken on** (blocked or not this session's): the merge order with PR #18, rewriting published history, the pin pair
+  (waiting for the ClassifyMenu commit), the `goBack()` README (owner), Linux and a new learn-codebase run, iOS items.
+- **Acceptance (100)**: items 1 to 3 fixed with evidence (compile checks and the packages' unit tests only, owner rule of
+  2026-11-27), item 4 finished or its blocker stated with evidence, closed items marked in their source entries, pushed.
+  **(60)**: items 1 and 2 done and item 3 implemented with the Dart and TypeScript tests passing, pushed.
+- **Status**: started 2026-11-29.
