@@ -300,8 +300,10 @@ describe('default search button props', () => {
       showsSearchButton: false,
       searchButtonStyle: 'icon',
       searchButtonTitle: 'Go',
+      searchButtonImage: 'go_icon',
       searchButtonHandler: (text) => texts.push(text),
     };
+    expect(props.searchButtonImage).toBe('go_icon');
     props.searchButtonHandler?.('shoes');
     expect(texts).toEqual(['shoes']);
     expect(props.searchButtonStyle).toBe('icon');

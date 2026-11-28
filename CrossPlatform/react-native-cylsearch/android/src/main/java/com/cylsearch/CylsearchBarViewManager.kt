@@ -71,6 +71,9 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
   @ReactProp(name = "searchButtonTitle")
   override fun setSearchButtonTitle(view: CylsearchBarView, value: String?) { view.bar.searchButtonTitle = value?.takeIf { it.isNotEmpty() } }
 
+  @ReactProp(name = "searchButtonImage")
+  override fun setSearchButtonImage(view: CylsearchBarView, value: String?) { view.setSearchButtonImage(value) }
+
   @ReactProp(name = "hasSearchButtonHandler", defaultBoolean = false)
   override fun setHasSearchButtonHandler(view: CylsearchBarView, value: Boolean) {
     view.bar.searchButtonHandler = if (value) ({ bar -> view.sendSearchButtonTap(bar.text.orEmpty()) }) else null

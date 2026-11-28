@@ -178,6 +178,7 @@ void main() {
             'showsSearchButton': true,
             'searchButtonStyle': 'icon',
             'searchButtonTitle': null,
+            'searchButtonImage': null,
             'hasSearchButtonHandler': false,
             'focusesOnAppear': false,
             'pageDepth': 0,
@@ -206,12 +207,14 @@ void main() {
       final bar = CYLSearchBarView(
         searchButtonStyle: CYLSearchBarSearchButtonStyle.icon,
         searchButtonTitle: 'Go',
+        searchButtonImage: 'assets/go.png',
         searchButtonHandler: texts.add,
       );
       final parameters = cylSearchBarViewParameters(bar);
       expect(parameters['showsSearchButton'], true);
       expect(parameters['searchButtonStyle'], 'icon');
       expect(parameters['searchButtonTitle'], 'Go');
+      expect(parameters['searchButtonImage'], 'assets/go.png');
       expect(parameters['hasSearchButtonHandler'], true);
       cylSearchBarViewDispatch(bar, const MethodCall('didTapSearchButton', <String, Object?>{'text': 'shoes'}));
       expect(texts, <String>['shoes']);

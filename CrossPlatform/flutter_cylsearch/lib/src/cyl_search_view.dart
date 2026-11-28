@@ -800,6 +800,7 @@ class CYLSearchBarView extends StatefulWidget {
     this.showsSearchButton = true,
     this.searchButtonStyle = CYLSearchBarSearchButtonStyle.icon,
     this.searchButtonTitle,
+    this.searchButtonImage,
     this.searchButtonHandler,
     this.focusesOnAppear = false,
     this.embedsInNavigationBar = false,
@@ -950,6 +951,10 @@ class CYLSearchBarView extends StatefulWidget {
 
   /// The title of the default search button; null is the localized "Search" (`searchButtonTitle`).
   final String? searchButtonTitle;
+
+  /// The Flutter asset key of the default search button's icon in the icon style; null (the default) or empty is the core's built-in
+  /// magnifier (`searchButtonImage`).
+  final String? searchButtonImage;
 
   /// Called with the text instead of the default submit when the default search button is tapped (`searchButtonHandler`).
   final ValueChanged<String>? searchButtonHandler;
@@ -1228,6 +1233,7 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget, {Bright
       'showsSearchButton': widget.showsSearchButton,
       'searchButtonStyle': widget.searchButtonStyle.name,
       'searchButtonTitle': widget.searchButtonTitle,
+      'searchButtonImage': widget.searchButtonImage,
       'hasSearchButtonHandler': widget.searchButtonHandler != null,
       'focusesOnAppear': widget.focusesOnAppear,
       'pageDepth': pageDepth,

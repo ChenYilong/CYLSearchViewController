@@ -85,6 +85,11 @@ export interface NativeProps extends ViewProps {
    */
   searchButtonTitle?: string;
   /**
+   * The icon of the default search button in the "icon" style (`searchButtonImage`): a URL, a file URI or an image resource
+   * name; empty (the default) is the core's built-in magnifier. Android; the iOS side does not read it yet.
+   */
+  searchButtonImage?: string;
+  /**
    * True when the host handles the default search button itself (`searchButtonHandler`): a tap sends `onSearchButtonTap` instead of
    * `onSubmit`. The `CYLSearchBarView` component sets it from its `searchButtonHandler` prop.
    */

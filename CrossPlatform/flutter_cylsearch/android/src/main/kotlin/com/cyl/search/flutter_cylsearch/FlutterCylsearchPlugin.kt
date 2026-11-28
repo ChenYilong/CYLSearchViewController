@@ -287,6 +287,42 @@ internal class CYLFlutterSearchResultsDataSource : CYLSearchViewDataSource {
 }
 
 /**
+ * The image of a Flutter asset key at this screen's density, null when the asset is missing. Flutter's resolution variants
+ * (`2.0x/name.png`, `3.0x/name.png` beside the 1x file): the one for this screen, so a 30 x 18 image is 30 x 18 dp as on iOS,
+ * not 30 px (11 dp on a 2.8 density screen).
+ */
+private fun cylFlutterAssetDrawable(context: Context, key: String): android.graphics.drawable.Drawable? = try {
+    val lookup = io.flutter.FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(key)
+    val ratio = Math.ceil(context.resources.displayMetrics.density.toDouble()).toInt().coerceIn(1, 3)
+    val (stream, scale) = cylOpenAssetAtDensity(context, lookup, ratio)
+    stream.use {
+        android.graphics.BitmapFactory.decodeStream(it)?.let { bitmap ->
+            bitmap.density = when {
+                key.contains("@3x") -> 480
+                key.contains("@2x") -> 320
+                else -> 160 * scale
+            }
+            android.graphics.drawable.BitmapDrawable(context.resources, bitmap)
+        }
+    }
+} catch (error: java.io.IOException) {
+    null
+}
+
+/** The asset at `lookup` in its `ratio`x variant, else the nearest other one: the stream and its scale (1 for the 1x file). */
+private fun cylOpenAssetAtDensity(context: Context, lookup: String, ratio: Int): Pair<java.io.InputStream, Int> {
+    val slash = lookup.lastIndexOf('/')
+    for (candidate in listOf(ratio, 3, 2).distinct().filter { it > 1 }) {
+        try {
+            return context.assets.open(lookup.substring(0, slash + 1) + "${candidate}.0x/" + lookup.substring(slash + 1)) to candidate
+        } catch (error: java.io.IOException) {
+            // No such variant: the next one.
+        }
+    }
+    return context.assets.open(lookup) to 1
+}
+
+/**
  * `CYLSearchBarView` filling the platform view.
  */
 internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, Any?>, private val channel: MethodChannel) :
@@ -340,6 +376,9 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
      * True while Dart's `searches` replace the bar's own: the removals are not reported back.
      */
     private var syncingSearches = false
+
+    /** Dart's `searchButtonImage` (an asset key, "" the core's magnifier) as applied last: decoded once per key. */
+    private var appliedSearchButtonImage = ""
 
     init {
         bar.delegate = this
@@ -453,6 +492,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true
         bar.searchButtonStyle = if (arguments["searchButtonStyle"] == "text") CYLSearchBarSearchButtonStyle.Text else CYLSearchBarSearchButtonStyle.Icon
         if (bar.searchButtonTitle != arguments["searchButtonTitle"]) bar.searchButtonTitle = arguments["searchButtonTitle"] as? String
+        val buttonImage = arguments["searchButtonImage"] as? String ?: ""
+        if (buttonImage != appliedSearchButtonImage) {
+            appliedSearchButtonImage = buttonImage
+            bar.searchButtonImage = if (buttonImage.isEmpty()) null else cylFlutterAssetDrawable(bar.context, buttonImage)
+        }
         bar.searchButtonHandler = if (arguments["hasSearchButtonHandler"] == true) ({ view -> channel.invokeMethod("didTapSearchButton", mapOf("text" to view.text.orEmpty())) }) else null
         @Suppress("UNCHECKED_CAST")
         val items = (arguments["items"] as? List<Map<String, Any?>>) ?: emptyList()
@@ -669,40 +713,9 @@ internal class CYLFlutterTagListView(context: Context, arguments: Map<String, An
 
     /** Loads the tag images (Flutter asset keys, '' none) once; the list reloads when one arrives. */
     private fun loadTagImages() {
-        val loader = io.flutter.FlutterInjector.instance().flutterLoader()
         tagImages.filter { it.isNotEmpty() && it !in loadedImages }.distinct().forEach { key ->
-            try {
-                val lookup = loader.getLookupKeyForAsset(key)
-                // Flutter's resolution variants (`2.0x/name.png`, `3.0x/name.png` beside the 1x file): the one for this screen, so a
-                // 30 x 18 image is 30 x 18 dp as on iOS, not 30 px (11 dp on a 2.8 density screen).
-                val ratio = Math.ceil(appContext.resources.displayMetrics.density.toDouble()).toInt().coerceIn(1, 3)
-                val (stream, scale) = openAtDensity(lookup, ratio)
-                stream.use {
-                    val bitmap = android.graphics.BitmapFactory.decodeStream(it) ?: return@use
-                    when {
-                        key.contains("@3x") -> bitmap.density = 480
-                        key.contains("@2x") -> bitmap.density = 320
-                        else -> bitmap.density = 160 * scale
-                    }
-                    loadedImages[key] = android.graphics.drawable.BitmapDrawable(appContext.resources, bitmap)
-                }
-            } catch (error: java.io.IOException) {
-                // A missing asset leaves the tag without an image.
-            }
+            cylFlutterAssetDrawable(appContext, key)?.let { loadedImages[key] = it }
         }
-    }
-
-    /** The asset at `lookup` in its `ratio`x variant, else the nearest other one: the stream and its scale (1 for the 1x file). */
-    private fun openAtDensity(lookup: String, ratio: Int): Pair<java.io.InputStream, Int> {
-        val slash = lookup.lastIndexOf('/')
-        for (candidate in listOf(ratio, 3, 2).distinct().filter { it > 1 }) {
-            try {
-                return appContext.assets.open(lookup.substring(0, slash + 1) + "${candidate}.0x/" + lookup.substring(slash + 1)) to candidate
-            } catch (error: java.io.IOException) {
-                // No such variant: the next one.
-            }
-        }
-        return appContext.assets.open(lookup) to 1
     }
 
     private fun applySelection() {

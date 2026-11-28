@@ -26,6 +26,20 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   var bar = CYLSearchBarView(reactContext)
     private set
 
+  private var searchButtonImageLocation = ""
+
+  /** `searchButtonImage`: loaded like a tag image; empty keeps the core's magnifier, and a late load of an old value is dropped. */
+  fun setSearchButtonImage(location: String?) {
+    val value = location.orEmpty()
+    if (value == searchButtonImageLocation) return
+    searchButtonImageLocation = value
+    if (value.isEmpty()) {
+      bar.searchButtonImage = null
+      return
+    }
+    cylLoadImage(reactContext, value) { drawable -> if (value == searchButtonImageLocation) bar.searchButtonImage = drawable }
+  }
+
   init {
     bar.delegate = this
     attachBar()
