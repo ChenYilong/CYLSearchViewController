@@ -127,3 +127,16 @@ begins and becomes `DONE` when it ends.
   file."
 - Status: done. New `read-scope` tag in `AGENTS.md` and `instructions.md`, full rule in
   `docs/instructions/read-scope.md`. Documents only. This is a written rule; no hook or permission setting enforces it.
+
+## TODO (2026-11-29): enforce `read-scope` with a hook; stop parent `instructions.md` injection
+
+- Context: `read-scope` is only a written rule, and the vault's existing prompt hook can still put parent
+  `instructions.md` files into the conversation.
+- Requirements: add a hook or permission setting that enforces the read limit; when `.git/NO_AUTO_SYNC` exists, the
+  existing hook must not put parent `instructions.md` files into the conversation. The owner's request names that hook,
+  so reading and changing it (and the settings that register the hooks) is authorized.
+- Prompt (verbatim): "fix 添加用来强制限制读取的 hook 或权限设置。笔记库现有的 hook 还可能自动把上级 instructions.md 送进对话。 根据 .git/NO_AUTO_SYNC; 来进行判断， 如果有 该文件，就禁止 自动把上级 instructions.md 送进对话"
+- Prompt (English): "Fix: add a hook or permission setting that enforces the read limit. The note vault's existing hook may also put
+  parent instructions.md files into the conversation. Decide by .git/NO_AUTO_SYNC: if that file exists, forbid putting
+  parent instructions.md into the conversation automatically."
+- Status: started.
