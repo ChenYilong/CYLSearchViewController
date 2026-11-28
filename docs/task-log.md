@@ -128,7 +128,7 @@ begins and becomes `DONE` when it ends.
 - Status: done. New `read-scope` tag in `AGENTS.md` and `instructions.md`, full rule in
   `docs/instructions/read-scope.md`. Documents only. This is a written rule; no hook or permission setting enforces it.
 
-## TODO (2026-11-29): enforce `read-scope` with a hook; stop parent `instructions.md` injection
+## DONE (2026-11-29): enforce `read-scope` (now `file-scope`) with a hook; stop parent `instructions.md` injection
 
 - Context: `read-scope` is only a written rule, and the vault's existing prompt hook can still put parent
   `instructions.md` files into the conversation.
@@ -139,4 +139,11 @@ begins and becomes `DONE` when it ends.
 - Prompt (English): "Fix: add a hook or permission setting that enforces the read limit. The note vault's existing hook may also put
   parent instructions.md files into the conversation. Decide by .git/NO_AUTO_SYNC: if that file exists, forbid putting
   parent instructions.md into the conversation automatically."
-- Status: started.
+- Status: done. The vault already had both changes when this session read it (file times 11:22:58 to 11:23:06; not
+  written by this session, author not identified), so no vault file was edited here. In this repository the tag was
+  renamed from `read-scope` to `file-scope`, which `file_scope.py` looks for.
+- Evidence (hooks run with invented input): an inside Read gets no prompt; an outside Read, Grep, `cat` and `cd ..` get
+  `ask`; `instructions_hook.py` injected only this repository's two files for an inside Read and nothing for an outside
+  one.
+- Remaining gaps (same tests): no prompt when the working directory is the vault root, or for a path inside
+  `python3 -c`.
