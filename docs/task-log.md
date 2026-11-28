@@ -2515,6 +2515,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
      reproduced 437 of 437 rows (100/100), host logic tests 110/110, `entry@emulator` BUILD SUCCESSFUL in the ASCII
      mirror (its two locally modified probe files were swapped for the repository's and restored byte for byte).
   - Also: the work list of `docs/no-system-searchbar.md` marked from the 2026-11-26 result (`a25904c`).
+  - Also: the guide's `check_memory.py` reported a current CRLF file as "not current"; fixed, then 55 of 55 files stored in
+    their current version.
 - **TODO**:
   - No device or emulator run: the custom search button image on Flutter and React Native, and on HarmonyOS the
     outside-touch keyboard dismissal (also what happens when a bar leaves the screen while editing) and

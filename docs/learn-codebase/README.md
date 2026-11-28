@@ -149,7 +149,7 @@ latest = {}
 for source, text in db.execute(
         "select json_extract(metadata,'$.sourcePath'), narrative from observations "
         "where project=? and title like 'Memory file:%' order by id", (project,)):
-    latest[pathlib.Path(source)] = text.strip()
+    latest[pathlib.Path(source)] = text.replace("\r\n", "\n").strip()  # a CRLF checkout is stored with CRLF
 files = sorted((repo / "docs" / "learn-codebase").rglob("*.md"))
 missing = [f for f in files if latest.get(f) != f.read_text(encoding="utf-8").strip()]
 print(f"{len(files)} files, {len(files) - len(missing)} stored in their current version")
