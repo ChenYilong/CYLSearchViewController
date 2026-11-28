@@ -79,3 +79,16 @@ begins and becomes `DONE` when it ends.
 - Status: done in `0f72b62`. `instructions.md` uses the `AGENTS.md` layout with all 12 tags, links only in the final table,
   104 lines. Rules dropped by the WIP rewrite were appended to six tag files. Checked by comparing the old
   `instructions.md` (`2e3c1fa^`) with the tag files, and with `git diff --check`; no build run (documents only).
+
+## TODO (2026-11-29): merge PR #11 first, then bring PR #18 up to date
+
+- Context: PR #11 (`feat/harmonyos-parity` → `master`) and PR #18 (this branch → `master`) both change the agent files.
+- Requirements: PR #11 merges first. This entry sets the order only; merging needs the owner's go-ahead.
+- Prompt (verbatim): "先合 #11"
+- Prompt (English): "Merge #11 first."
+- Status (checked 2026-11-29): #11 is mergeable with `master` (clean); its iOS run on `4998019` was still pending. A trial
+  merge of this branch onto `feat/harmonyos-parity` conflicts in `AGENTS.md`, `instructions.md`,
+  `docs/instructions/skills.md` and `docs/task-log.md`.
+- Remaining: after #11 is merged, merge `master` into this branch and resolve the four files, keeping the rules of both
+  sides (including the `memory` tag). PR #16 is based on `feat/harmonyos-parity`: keep that branch until #16 is
+  retargeted.
