@@ -7,7 +7,9 @@ Written 2026-11-29 from one real run on this repository. Evidence labels:
 
 - **Tried**: done on the machine of that run (Windows 11, claude-mem 17.0.2).
 - **Source**: read in the claude-mem 17.0.2 plugin code; not exercised separately.
-- **Untested**: not tried (including everything on macOS and Linux).
+- **Untested**: not tried (including everything on Linux).
+- Followed again on a second computer on 2026-11-29 (macOS, claude-mem 17.0.2): section 3 and the three scripts. See
+  "Followed on macOS" in section 6.
 
 Plugin behaviour can change between versions: check again after an upgrade.
 
@@ -95,7 +97,10 @@ settings["CLAUDE_MEM_MEMORY_WATCH_ROOTS"] = json.dumps(roots)
 if path.read_text(encoding="utf-8") != raw:
     sys.exit("settings.json changed while running; run again")
 temp = path.with_name("settings.json.tmp")
+temp.unlink(missing_ok=True)
+temp.touch(mode=0o600)
 temp.write_text(json.dumps(settings, indent=2), encoding="utf-8")
+shutil.copymode(path, temp)  # settings.json can hold tokens: keep its permissions
 os.replace(temp, path)
 print("watch roots:", ", ".join(r["project"] for r in roots))
 ```
@@ -244,8 +249,9 @@ Follow [git.md](../instructions/git.md) (read it in full first) and [docs.md](..
    written by that session, carried a local path (**Tried**).
 4. Search what is already public too (`git grep` on each `origin/` branch) and tell the owner. Removing published text
    needs a history rewrite: only the owner decides that.
-5. `touch .git/hooks/NO_AUTO_SYNC`, write the message as `git.md` requires, check it with
-   `scripts/check-commit-message.sh`, push without force.
+5. `touch .git/hooks/NO_AUTO_SYNC` (in a linked worktree: `touch "$(git rev-parse --git-path hooks)/NO_AUTO_SYNC"`),
+   write the message as `git.md` requires, check it with
+   `sh scripts/check-commit-message.sh <message file>` (the script is not executable), push without force.
 6. Mark the task `DONE` with evidence and the unverified items as `TODO`. Run `check_memory.py` again.
 
 ## 6. Lessons from the 2026-11-29 run
@@ -258,3 +264,13 @@ Follow [git.md](../instructions/git.md) (read it in full first) and [docs.md](..
 - Line numbers copied from chunked reads drifted. Re-anchor them with `git grep -n`.
 - A `cd` into a sibling repository moved the session's working folder. Prefer `git -C <repo>` and absolute paths.
 - Compare checksums before deleting anything you moved.
+
+### Followed on macOS (2026-11-29, second computer)
+
+- The earlier `add_watch_root.py` changed `settings.json` from `-rw-------` to `-rw-r--r--` (**Tried** on an invented
+  settings file): its new temporary file got the default permissions. The script above now keeps them (**Tried** on an
+  invented file and on the real one). Check with `ls -l` on Windows-made copies and old backups too.
+- The restart command printed `Worker restart verified`, and `check_memory.py` reported 55 of 55 files stored in their
+  current version about 90 seconds later, without running learn-codebase again (**Tried**).
+- `scan_private.py` on `docs/learn-codebase` reported 2 blocking hits, both sample 8.3 short names. With a one-word user
+  name it only matches that name inside home paths: pass the name as an extra term.

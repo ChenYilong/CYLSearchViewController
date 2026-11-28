@@ -2447,12 +2447,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   reported 55 of 55 files stored in their current version (the guide was edited before that check). Relative links of the
   four edited or new Markdown files resolve; `AGENTS.md` and `instructions.md` have 179 lines; the guide is 14,951 bytes.
 - **TODO**:
-  - Untested: following the guide on a second computer, on macOS or Linux, and a new learn-codebase run with its prompt.
+  - Untested: Linux, and a new learn-codebase run with its prompt. A second computer (macOS) was tried 2026-11-29 (next entry).
   - PR #18 (`docs/agents-tag-format`) rewrites `AGENTS.md` and `instructions.md`: whichever merges second has to keep or
     re-add the `memory` heading.
   - Which claude-mem records cloud sync uploads was not checked.
 
-## TODO (2026-11-29, `feat/harmonyos-parity`, Mac session): follow the learn-codebase guide on a second computer (macOS)
+## DONE (2026-11-29, `feat/harmonyos-parity`, Mac session): follow the learn-codebase guide on a second computer (macOS)
 
 - **Context**: closes the first open item of "learn-codebase guide and the `memory` tag" above: the guide was untested on a
   second computer and on macOS.
@@ -2461,4 +2461,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   "找到最近更细腻过得文档， 找到todo ，fix todo" ("细腻过得" reads as a typo for "更新过的", "updated").
 - **Prompt (English)**: the first is English; the second: "Find the most recently updated document, find the TODO, fix the TODO."
 - **Scope**: the guide's setup, ingestion and scripts on macOS. A new full learn-codebase reading is not part of this entry.
-- **Status**: started.
+- **Status**: DONE (2026-11-29).
+- **Result** (macOS, claude-mem 17.0.2): watch root added for this repository's `docs/learn-codebase` (other entries kept),
+  worker restart verified, 55 of 55 files stored in their current version. Fixed in the guide: `add_watch_root.py` loosened
+  the permissions of `settings.json`; the commit-message check needs `sh`; the hooks path in a linked worktree.
+- **TODO**:
+  - A new learn-codebase run with the guide's prompt, and Linux: untested.
+  - `scripts/check-commit-message.sh` is committed without the executable bit; other documents call it directly.
