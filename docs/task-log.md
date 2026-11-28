@@ -93,7 +93,7 @@ begins and becomes `DONE` when it ends.
   sides (including the `memory` tag). PR #16 is based on `feat/harmonyos-parity`: keep that branch until #16 is
   retargeted.
 
-## TODO (2026-11-29): the reply greeting names the Git project folder
+## DONE (2026-11-29): the reply greeting names the Git project folder
 
 - Context: the `reply-greeting` rule says `<folder>` is the session's working folder. A reply read that as the folder the
   agent was launched in (`Hi, macOS/chenyilong:`), but the owner starts the agent there and then changes into a project.
@@ -110,4 +110,5 @@ begins and becomes `DONE` when it ends.
   > In this case, ‘CYLTabBarController’ should be replaced with the name of this project’s Git folder.
 
 - Prompt (English): the original is English.
-- Status: started.
+- Status: done. The rule is fixed in `AGENTS.md`, `instructions.md` and `docs/instructions/reply-greeting.md`; a search
+  of `.agents` found no copy of the rule. Documents only. Other repositories with this rule were not changed.

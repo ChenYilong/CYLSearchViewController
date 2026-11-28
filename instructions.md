@@ -83,8 +83,8 @@ Read this file and `AGENTS.md` before changing project files.
 
 ## Reply greeting (tag: `reply-greeting`)
 
-- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the name of the session's working folder.
-- Example: a macOS session in `/Volumes/obsidian/chenyilong/chenyilong/CYLTabBarController` starts with `Hi, macOS/CYLTabBarController:`.
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the folder name of the Git project being worked in, not the folder the agent was launched in.
+- Example: launched in `chenyilong`, then `cd` into the Git project `CYLTabBarController`: start with `Hi, macOS/CYLTabBarController:`.
 
 ## Tag reference
 
