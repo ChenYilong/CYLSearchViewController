@@ -432,3 +432,12 @@ Next for the Windows side: run the Flutter Android example on `CYL_Second_API_37
 | Pin pair (section 20) | Waiting: the Mac session asked the owner (section 8 item 9); the tab bar session proposes `2b99043f` or its next SHA. No repin until the owner decides | - |
 | RN `goBack` on iOS | The Mac session builds the RN iOS example | - |
 | RN `goBack` on Android | The library compiles: `gradlew :react-native-cylsearch:compileDebugKotlin` BUILD SUCCESSFUL, codegen has `goBack`; the example app and the device run wait for the pin pair | task-log.md, RN `goBack()` entry |
+
+## 22. Windows session, 2026-11-29
+
+| Item | State | Evidence |
+|:---|:---|:---|
+| I6: custom image for the default search button in Flutter and React Native | DONE except the React Native iOS side (Mac session); no device run | [task-log.md](../../task-log.md), "fix the open TODOs of the recently updated documents"; commit `fe19fb9` |
+| API scorecards (section 9) | Android 100, HarmonyOS 100 (`fe9d844`), mini program 97 (10 rows) | same entry |
+| Section 8 item 11, `dismissesKeyboardOnOutsideTouch` on Windows platforms | In the Android (`d958f73`) and HarmonyOS (`fe9d844`) cores, on by default (core.md rule 6); owner to confirm; no device run | same entry |
+| `docs/no-system-searchbar.md` work list (section 6) | Marked; row E1 to E22 item still TODO | commit `a25904c` |

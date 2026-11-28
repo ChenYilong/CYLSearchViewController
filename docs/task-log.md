@@ -2362,6 +2362,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - **Acceptance (100)**: the first-level bars of the Android tab roots are full width (no toolbar action beside them), the List style / Tag style demos still reachable; every parity table at 100 or each remaining row explained; Flutter and RN tables exist; compile checks pass on every touched platform; iOS parts sent to the Mac session; pushed. **(60)**: the width bug fixed and compiling; tables regenerated and the hand-checked rows corrected; pushed.
 - **Checks**: compile only (user's instruction), no full suites, no device runs, no CI wait; this departs from the test-first rule on purpose.
 - **Status**: started 2026-11-27.
+- **Progress (2026-11-29, Windows session)**: the Android tab roots are full width and its table is at 100 (`d958f73`);
+  the HarmonyOS table is at 100 (`fe9d844`); I6 is done outside the React Native iOS side (`fe19fb9`).
+  **TODO**: the mini program table is at 97 (10 rows, rerun 2026-11-29); the reverse Android-to-iOS table (31 `TODO` rows
+  when regenerated in `115ef09`, not rerun) is the Mac session's; Flutter and React Native have no table; no device runs.
 
 ## DONE (2026-11-27, `feat/harmonyos-parity`, Mac iOS session): handover bug I6, iOS side: `searchButtonImage` in the Flutter iOS bridge
 
@@ -2377,8 +2381,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `CYLSearchBarView.searchButtonImage`. The asset lookup of the tag list (3.0x / 2.0x variant first) moved into the shared
   `cylFlutterAssetImage(_:displayScale:)`, used by both. Compile check: `flutter build ios --simulator --debug --no-codesign` of the
   Flutter example: built.
-- **TODO**: the Dart parameter (Windows session); the React Native iOS side waits for the TypeScript spec prop (codegen), then
-  `CylsearchBarView.mm` reads it.
+- **TODO**: ~~the Dart parameter (Windows session)~~ done 2026-11-29 (`fe19fb9`). The React Native iOS side (Mac session): the
+  TypeScript spec prop `searchButtonImage` exists since `fe19fb9`, `CylsearchBarView.mm` does not read it yet.
 
 ## DONE (2026-11-29, `feat/harmonyos-parity`, Windows session): publish the learn-codebase notes in `docs/learn-codebase/`
 
@@ -2473,14 +2477,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   the permissions of `settings.json`; the commit-message check needs `sh`; the hooks path in a linked worktree.
 - **TODO**:
   - A new learn-codebase run with the guide's prompt, and Linux: untested.
-  - Script modes are mixed: `check-commit-message.sh`, `check-example-fold.sh`, `check-example-taglist.sh`,
-    `check-screenshot-labels.sh` and `public-api-doc-coverage.sh` are committed without the executable bit, while other
-    `.sh` files have it. Some documents call `check-commit-message.sh` directly: add the bit or write `sh` there.
+  - ~~Script modes are mixed.~~ Done 2026-11-29 (`b27dc33`): `check-commit-message.sh`, `check-example-fold.sh`,
+    `check-example-taglist.sh`, `check-screenshot-labels.sh` and `public-api-doc-coverage.sh` have the executable bit.
   - Privacy scan verdict: both default hits are sample 8.3 short names. With the user name as an extra term there are
     16 more hits, reviewed from the printed excerpts: public identifiers (GitHub handle, repository URLs, bundle and
     Maven ids, copyright line), kept on purpose.
 
-## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): fix the open TODOs of the recently updated documents
+## DONE (2026-11-29, `feat/harmonyos-parity`, Windows session): fix the open TODOs of the recently updated documents
 
 - **Context**: the newest documents are the 2026-11-29 entries of this log, the learn-codebase guide, and the 2026-11-27
   entries and handover (`docs/todo/20261104/`).
@@ -2499,4 +2502,26 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - **Acceptance (100)**: items 1 to 3 fixed with evidence (compile checks and the packages' unit tests only, owner rule of
   2026-11-27), item 4 finished or its blocker stated with evidence, closed items marked in their source entries, pushed.
   **(60)**: items 1 and 2 done and item 3 implemented with the Dart and TypeScript tests passing, pushed.
-- **Status**: started 2026-11-29.
+- **Status**: DONE (2026-11-29). Score 100 / 100 against the acceptance above (compile and unit-test level).
+- **Result**:
+  1. Executable bit on the five scripts (`b27dc33`; mode change only).
+  2. Cloud sync: answered in the guide, section 3 (`daf6d72`); also noted in the guide entry above.
+  3. I6 (`fe19fb9`): the two new tests failed first (Dart: no such parameter; `tsc`: unknown property). Then `flutter test`
+     44 passed, `flutter analyze lib test` 4 deprecation infos, `tsc` clean, jest 22/22, public API comment check OK,
+     `:react-native-cylsearch:compileDebugKotlin` and `:flutter_cylsearch:compileDebugKotlin` BUILD SUCCESSFUL.
+  4. HarmonyOS (`fe9d844`): four sessions asked about the uncommitted files answered that they were not theirs.
+     `dismissesKeyboardOnOutsideTouch` is on by default as `docs/instructions/core.md` rule 6 requires and as the Android
+     core does since `d958f73`; the 2026-11-26 handover listed it as deferred on Windows platforms. The table generator
+     reproduced 437 of 437 rows (100/100), host logic tests 110/110, `entry@emulator` BUILD SUCCESSFUL in the ASCII
+     mirror (its two locally modified probe files were swapped for the repository's and restored byte for byte).
+  - Also: the work list of `docs/no-system-searchbar.md` marked from the 2026-11-26 result (`a25904c`).
+- **TODO**:
+  - No device or emulator run: the custom search button image on Flutter and React Native, and on HarmonyOS the
+    outside-touch keyboard dismissal (also what happens when a bar leaves the screen while editing) and
+    `performFirstLevelTap`.
+  - React Native iOS does not read `searchButtonImage`; `docs/qmui-search-controller.md` rows E1 to E22 are not marked
+    (both for the Mac session; none was reachable from this computer).
+  - Owner or other sessions: confirm the HarmonyOS outside-touch default against the handover's "deferred"; the merge order
+    with PR #18; the history rewrite for old local paths; cloud records; the pin pair (waiting for the ClassifyMenu
+    commit); the `goBack()` README; Linux and a new learn-codebase run.
+  - Mini program parity table: 10 rows left (97 / 100).
