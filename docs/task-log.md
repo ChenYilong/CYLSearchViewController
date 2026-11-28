@@ -149,3 +149,11 @@ begins and becomes `DONE` when it ends.
   (additive change by this session: remember the session's last repository; backup kept outside the repository). Seven
   invented-input cases passed, including an outside Read after the working directory returned to the vault root.
 - Remaining gaps: paths inside scripts such as `python3 -c`; checkouts whose `AGENTS.md` lacks the tag.
+
+## TODO (2026-11-29): merge PR #11 (go-ahead given)
+
+- Context: follows "merge PR #11 first, then bring PR #18 up to date" above.
+- Requirements: merge PR #11 into `master` after its CI passes; keep `feat/harmonyos-parity` (PR #16 is based on it).
+- Prompt (verbatim): "合并 #11"
+- Prompt (English): "Merge #11."
+- Status: started.
