@@ -145,5 +145,7 @@ begins and becomes `DONE` when it ends.
 - Evidence (hooks run with invented input): an inside Read gets no prompt; an outside Read, Grep, `cat` and `cd ..` get
   `ask`; `instructions_hook.py` injected only this repository's two files for an inside Read and nothing for an outside
   one.
-- Remaining gaps (same tests): no prompt when the working directory is the vault root, or for a path inside
-  `python3 -c`.
+- The same tests showed no prompt with the working directory at the vault root. Fixed in the vault's `file_scope.py`
+  (additive change by this session: remember the session's last repository; backup kept outside the repository). Seven
+  invented-input cases passed, including an outside Read after the working directory returned to the vault root.
+- Remaining gaps: paths inside scripts such as `python3 -c`; checkouts whose `AGENTS.md` lacks the tag.

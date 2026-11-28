@@ -34,12 +34,16 @@ The note vault's hooks (outside this repository, not versioned here) enforce par
 in full even where they do not.
 
 - `file_scope.py` (`PreToolUse`) asks the owner before a read leaves the repository. It is active only when the
-  repository of the current working directory has `tag: \`file-scope\`` in its `AGENTS.md`: keep that tag name.
+  session's repository has `tag: \`file-scope\`` in its `AGENTS.md`: keep that tag name. The session's repository is
+  the one of the current working directory; outside any repository (for example the vault root) it is the last one the
+  session was in.
 - `instructions_hook.py` injects nothing from outside a repository that has `.git/NO_AUTO_SYNC`. Deleting that file
   (for example to resume auto sync) turns the injection of parent `instructions.md` files back on.
 
 Known gaps:
 
-- With the working directory outside this repository (for example the vault root), `file_scope.py` does not ask.
+- A session that has not been in this repository yet, or that has moved on to another repository, is not checked for
+  this repository's rule.
+- A checkout or branch whose `AGENTS.md` lacks the tag (for example `feat/harmonyos-parity`) is not checked.
 - Paths built at run time or written inside a script or program (variables, substitutions, `python3 -c`) are not seen.
   Shell command checks are best-effort.
