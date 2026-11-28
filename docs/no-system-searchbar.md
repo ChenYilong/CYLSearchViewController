@@ -40,10 +40,13 @@ Steps 1 to 7 below are done on iOS; the grep is clean. Differences from the firs
 
 ## Work list (status in `docs/task-log.md`)
 
-1. Facade `CYLSearchController` + `CYLSearchTableViewController` (core). TODO.
-2. Remove `CYLSearchBar`, `CYLSearchHeaderSnapper`'s UISearchBar paths, `CYLSearchPresentationState`'s UISearchController paths, the UISearchBar parts of `CYLSearchBarAppearance`. TODO.
-3. Demos: Search controller, Navigation item, Collection view, Original, Lapis, Reveal, Yechaoa, the search bar styles screen use the core field. TODO.
-4. `CrossPlatform/react-native-cylsearch/ios/CylsearchListView.mm` (UISearchBar). TODO.
-5. Tests: rewrite the UIKit-only assertions (`obscuresBackgroundDuringPresentation`, `automaticallyShowsCancelButton`, `searchResultsController is UITableViewController`, swipe on the system controller) against the new contract, or delete them with the reason in the task log; update `CYLSearchAPIFenceTests` and `CYLSearchCoreObjectiveCSmokeTests.m`. TODO.
+Updated 2026-11-29 from the entry "iOS has no system search bar left" (2026-11-26) and a rerun of item 7's grep at `daf6d72`
+(no hit). The tests of item 5 were not rerun in this update (iOS).
+
+1. Facade `CYLSearchController` + `CYLSearchTableViewController` (core). DONE (2026-11-26).
+2. Remove `CYLSearchBar`, `CYLSearchHeaderSnapper`'s UISearchBar paths, `CYLSearchPresentationState`'s UISearchController paths, the UISearchBar parts of `CYLSearchBarAppearance`. DONE (2026-11-26).
+3. Demos: Search controller, Navigation item, Collection view, Original, Lapis, Reveal, Yechaoa, the search bar styles screen use the core field. DONE (2026-11-26).
+4. `CrossPlatform/react-native-cylsearch/ios/CylsearchListView.mm` (UISearchBar). DONE (it already used `CYLSearchView`).
+5. Tests: rewrite the UIKit-only assertions (`obscuresBackgroundDuringPresentation`, `automaticallyShowsCancelButton`, `searchResultsController is UITableViewController`, swipe on the system controller) against the new contract, or delete them with the reason in the task log; update `CYLSearchAPIFenceTests` and `CYLSearchCoreObjectiveCSmokeTests.m`. DONE (2026-11-26, iOS suite 141 tests, 0 failures).
 6. `docs/qmui-search-controller.md` rows E1 to E22: mark each as kept, replaced or dropped. TODO.
-7. Done when `grep -rnE "UISearchBar|UISearchController|UISearchTextField" Sources CYLSearchExample CrossPlatform/*/ios` has no hit outside Pods and vendor.
+7. Done when `grep -rnE "UISearchBar|UISearchController|UISearchTextField" Sources CYLSearchExample CrossPlatform/*/ios` has no hit outside Pods and vendor. DONE (2026-11-26; no hit again on 2026-11-29).
