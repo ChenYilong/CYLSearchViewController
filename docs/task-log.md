@@ -164,4 +164,12 @@ begins and becomes `DONE` when it ends.
 - Requirements: test both hooks again as they are now; do not change them.
 - Prompt (verbatim): "retest the hooks"
 - Prompt (English): the original is English.
-- Status: started.
+- Status: done; the hooks were not changed (SHA-1 prefixes `a03785dc` `file_scope.py`, `be036463`
+  `instructions_hook.py`).
+- Evidence (invented input, throwaway repositories, removed afterwards): 21 of 21 expected-behavior cases passed
+  (outside reads ask, also after the working directory moves; owner `cd`; scratchpad, memory folder, linked worktree,
+  malformed input). 4 known gaps confirmed: a session never in a repository, `python3 -c`, `$(...)`, bare `cd`. 1 false
+  prompt: a path in heredoc text. Injection: without `NO_AUTO_SYNC` a test repository got its parent's
+  `instructions.md`; with it only its own; this repository got nothing from outside. A session at the vault root still
+  gets outside `instructions.md` files. No live permission prompt was verified.
+- `docs/instructions/file-scope.md` was corrected to this behavior.
