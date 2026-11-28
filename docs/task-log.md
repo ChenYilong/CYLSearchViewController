@@ -92,3 +92,22 @@ begins and becomes `DONE` when it ends.
 - Remaining: after #11 is merged, merge `master` into this branch and resolve the four files, keeping the rules of both
   sides (including the `memory` tag). PR #16 is based on `feat/harmonyos-parity`: keep that branch until #16 is
   retargeted.
+
+## TODO (2026-11-29): the reply greeting names the Git project folder
+
+- Context: the `reply-greeting` rule says `<folder>` is the session's working folder. A reply read that as the folder the
+  agent was launched in (`Hi, macOS/chenyilong:`), but the owner starts the agent there and then changes into a project.
+- Requirements: `<folder>` is the name of the project's Git folder.
+- Prompt (verbatim):
+
+  > Fixing an ambiguity in the agent documentation; the bug is described as follows:
+  > The agent documentation requires that every response begin with a greeting, but this is only partially correct...
+  > ⏺ Hi, macOS/chenyilong:
+  > The macOS part is correct, but the second half is incorrect. ‘chenyilong’ refers to the path where the agent process was
+  > launched. I always use the ‘cd’ command to navigate to the directory containing the actual Git project when the agent
+  > starts up; I would expect you to use the name of the Git project folder instead.
+  > For example: ⏺ Hi, macOS/CYLTabBarController:
+  > In this case, ‘CYLTabBarController’ should be replaced with the name of this project’s Git folder.
+
+- Prompt (English): the original is English.
+- Status: started.
