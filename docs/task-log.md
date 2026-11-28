@@ -2448,9 +2448,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   four edited or new Markdown files resolve; `AGENTS.md` and `instructions.md` have 179 lines; the guide is 14,951 bytes.
 - **TODO**:
   - Untested: Linux, and a new learn-codebase run with its prompt. A second computer (macOS) was tried 2026-11-29 (next entry).
-  - PR #18 (`docs/agents-tag-format`) rewrites `AGENTS.md` and `instructions.md`: whichever merges second has to keep or
-    re-add the `memory` heading.
-  - Which claude-mem records cloud sync uploads was not checked.
+  - PR #18 (`docs/agents-tag-format`) rewrites `AGENTS.md` and `instructions.md` with a different set of 12 tags, without
+    `memory` and other tags used on this branch: expect conflicts across both whole files, not only one heading. Which
+    pull request merges first is the owner's decision.
+  - Which claude-mem records cloud sync uploads was not checked. On the Mac (2026-11-29) sync is configured, its state
+    is `failing` and `lastSuccessAt` is empty. The watched notes are public in this repository.
 
 ## DONE (2026-11-29, `feat/harmonyos-parity`, Mac session): follow the learn-codebase guide on a second computer (macOS)
 
@@ -2467,4 +2469,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   the permissions of `settings.json`; the commit-message check needs `sh`; the hooks path in a linked worktree.
 - **TODO**:
   - A new learn-codebase run with the guide's prompt, and Linux: untested.
-  - `scripts/check-commit-message.sh` is committed without the executable bit; other documents call it directly.
+  - Script modes are mixed: `check-commit-message.sh`, `check-example-fold.sh`, `check-example-taglist.sh`,
+    `check-screenshot-labels.sh` and `public-api-doc-coverage.sh` are committed without the executable bit, while other
+    `.sh` files have it. Some documents call `check-commit-message.sh` directly: add the bit or write `sh` there.
+  - Privacy scan verdict: both default hits are sample 8.3 short names. With the user name as an extra term there are
+    16 more hits, reviewed from the printed excerpts: public identifiers (GitHub handle, repository URLs, bundle and
+    Maven ids, copyright line), kept on purpose.
