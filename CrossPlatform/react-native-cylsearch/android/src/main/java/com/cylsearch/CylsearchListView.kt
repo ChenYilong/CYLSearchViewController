@@ -11,6 +11,7 @@ import com.cyl.search.CYLSearchListView
 import com.cyl.search.CYLSearchSuggestionCachePolicy
 import com.cyl.search.CYLSearchView
 import com.cyl.search.CYLSearchViewDelegate
+import com.cyl.search.CYLSearchViewSettings
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.UIManagerHelper
 
@@ -106,6 +107,14 @@ class CylsearchListView(private val reactContext: ThemedReactContext) : FrameLay
     searchView.noResultsText = noResultsText.takeIf { it.isNotEmpty() }
     searchView.reloadResults()
   }
+
+  /** The `showEmptyView` command. */
+  fun showEmptyView(valuesJSON: String) =
+    CYLSearchViewSettings.showEmptyView(list, cylJsonMap(valuesJSON)) { emit("topEmptyViewButtonPress") }
+
+  /** The `requestState` command. */
+  fun requestState(requestId: Int) =
+    emit("topListState", "requestId" to requestId, "isEmptyViewShowing" to list.isEmptyViewShowing)
 
   /** The text changed (also ""): JavaScript answers with results of that text. */
   override fun searchViewUpdateResults(searchView: CYLSearchView, searchString: String) {

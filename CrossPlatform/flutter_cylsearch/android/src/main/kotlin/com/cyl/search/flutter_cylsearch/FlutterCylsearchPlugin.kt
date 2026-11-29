@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Rect
 import android.view.ContextThemeWrapper
 import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import com.cyl.classifymenu.CYLIndexPath
 import com.cyl.classifymenu.CYLMenuDataSource
@@ -20,6 +21,7 @@ import com.cyl.search.CYLSearchBarAppearance
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
 import com.cyl.search.CYLSearchBarStyle
+import com.cyl.search.CYLSearchBarPreset
 import com.cyl.search.CYLSearchBarSearchButtonStyle
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
@@ -27,6 +29,7 @@ import com.cyl.search.CYLSearchSuggestionCachePolicy
 import com.cyl.search.CYLSearchSuggestionCell
 import com.cyl.search.CYLSearchSuggestionStyle
 import com.cyl.search.CYLSearchView
+import com.cyl.search.CYLSearchViewSettings
 import com.cyl.search.CYLSearchViewDataSource
 import com.cyl.search.CYLSearchTagListHeader
 import com.cyl.search.CYLSearchTagListStyle
@@ -96,6 +99,11 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
     private var appliedResults: List<String>? = null
     // The last history reported to Dart: an event goes out only for a change.
     private var reportedHistory: List<String> = emptyList()
+    private val settings = CYLSearchViewSettings(searchView) { key, completion -> completion(cylFlutterAssetDrawable(context, key)) }
+    private var handlesNavigationButton = false
+    private var reportsContent = false
+    private var reportedListsContent = true
+    private val contentReporter = ViewTreeObserver.OnGlobalLayoutListener { reportContent() }
 
     init {
         searchView.delegate = this
@@ -108,6 +116,7 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         // The core's history signal: a submitted query, a clear and the trash button of its header. Only a changed history
         // reaches Dart.
         searchView.addHistoryDidChangeListener { reportHistory() }
+        searchView.viewTreeObserver.addOnGlobalLayoutListener(contentReporter)
         container.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reportSearchBar() }
         searchView.searchBarView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> reportSearchBar() }
         channel.setMethodCallHandler { call, result ->
@@ -127,6 +136,25 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
                     result.success(null)
                 }
                 "isRefreshing" -> result.success(searchView.isRefreshing)
+                "state" -> result.success(settings.state())
+                "showSuggestions" -> {
+                    searchView.showSuggestions()
+                    result.success(null)
+                }
+                "dismissSuggestions" -> {
+                    searchView.dismissSuggestions()
+                    result.success(null)
+                }
+                "showEmptyView" -> {
+                    settings.showEmptyView(call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()) {
+                        channel.invokeMethod("emptyViewButton", null)
+                    }
+                    result.success(null)
+                }
+                "hideEmptyView" -> {
+                    searchView.hideEmptyView()
+                    result.success(null)
+                }
                 "reloadResults" -> {
                     searchView.reloadResults()
                     result.success(null)
@@ -221,6 +249,43 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         searchView.scrimColor = (arguments["scrimColor"] as? Number)?.toInt()
         searchView.supportsSwipeToDismissSearch = arguments["supportsSwipeToDismissSearch"] as? Boolean ?: false
         searchView.noResultsText = (arguments["noResultsText"] as? String)?.takeIf { it.isNotEmpty() }
+        handlesNavigationButton = arguments["handlesNavigationButton"] == true
+        reportsContent = arguments["reportsContent"] == true
+        // Last, so that a value set here wins over the ones above and over the init block.
+        val pageSettings = arguments["pageSettings"] as? Map<*, *> ?: emptyMap<Any, Any>()
+        // The launch view lists for the empty query; the value above must not take that away on a later update.
+        if (pageSettings["showsSuggestionsLaunchView"] == true) searchView.showsSuggestionsForEmptyQuery = true
+        settings.apply(pageSettings)
+        reportContent()
+    }
+
+    // Tells Dart whether the page lists anything under the bar, when Dart has a content view to put there.
+    private fun reportContent() {
+        if (!reportsContent) return
+        val lists = settings.state()["listsContent"] == true
+        if (lists == reportedListsContent) return
+        reportedListsContent = lists
+        channel.invokeMethod("didChangeContent", mapOf("listsContent" to lists))
+    }
+
+    override fun searchViewWillShowEmptyView(searchView: CYLSearchView, emptyView: View) {
+        channel.invokeMethod("willShowEmptyView", null)
+    }
+
+    override fun searchViewDidChangeFocus(searchView: CYLSearchView, focused: Boolean) {
+        channel.invokeMethod("didChangeFocus", mapOf("focused" to focused))
+    }
+
+    override fun searchViewVoiceButtonClicked(searchView: CYLSearchView) {
+        channel.invokeMethod("voiceButtonClicked", null)
+    }
+
+    override fun searchViewNavigationButtonClicked(searchView: CYLSearchView) {
+        if (handlesNavigationButton) {
+            channel.invokeMethod("navigationButtonClicked", null)
+        } else {
+            super<CYLSearchViewDelegate>.searchViewNavigationButtonClicked(searchView)
+        }
     }
 
     override fun searchViewWillShow(searchView: CYLSearchView) {
@@ -238,6 +303,7 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
     override fun getView(): View = container
 
     override fun dispose() {
+        searchView.viewTreeObserver.removeOnGlobalLayoutListener(contentReporter)
         channel.setMethodCallHandler(null)
     }
 
@@ -540,12 +606,23 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             return
         }
         text?.takeIf { it != bar.text }?.let { bar.text = it }
+        // A preset resets the whole field look, so it comes first and only when it changes: the appearance and the options
+        // below are put on it again.
+        val preset = CYLSearchBarPreset.entries.firstOrNull { it.name.equals(arguments["preset"] as? String, ignoreCase = true) }
+        if (preset != appliedPreset) {
+            appliedPreset = preset
+            // Taking the preset back: the pill is the core's plain look.
+            bar.applyPreset(preset ?: CYLSearchBarPreset.Pill)
+            barOptions.forgetApplied()
+        }
         applyStyle(arguments)
         bar.showsCancelButton = arguments["showsCancelButton"] as? Boolean ?: false
-        bar.fieldShadowOpacity = (arguments["fieldShadowOpacity"] as? Number)?.toFloat() ?: 0f
-        bar.searchBarStyle = if (arguments["searchBarStyle"] == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
+        if (preset == null) {
+            bar.fieldShadowOpacity = (arguments["fieldShadowOpacity"] as? Number)?.toFloat() ?: 0f
+            bar.searchBarStyle = if (arguments["searchBarStyle"] == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
+        }
         bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean != false) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
-        if (arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
+        if (preset == null && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`),
         // else the core submits (`didSubmit`).
         bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true
@@ -568,6 +645,7 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     }
 
     private var appliedItems: List<Map<String, Any?>> = emptyList()
+    private var appliedPreset: CYLSearchBarPreset? = null
 
     /**
      * The QMUI style options of the bar (iOS `CYLSearchBar` members, here on `CYLSearchBarView`): appearance first, so
@@ -582,7 +660,7 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
                 if (options.containsKey("fieldBackgroundImage")) style.textFieldBackgroundImage = null
             }
         }
-        bar.centersPlaceholder = arguments["centersPlaceholder"] as? Boolean ?: false
+        if (appliedPreset == null) bar.centersPlaceholder = arguments["centersPlaceholder"] as? Boolean ?: false
         (arguments["placeholderColor"] as? Number)?.let { bar.placeholderColor = it.toInt() }
         (arguments["textColor"] as? Number)?.let { bar.textColor = it.toInt() }
         (arguments["fontSize"] as? Number)?.let { bar.fontSize = it.toFloat() }
@@ -717,6 +795,7 @@ internal class CYLFlutterTagListView(context: Context, arguments: Map<String, An
     private var showsRefreshButton = false
     private var columns = 0
     private var backgroundStyle = ""
+    private var tagCornerRadius: Float? = null
     private var tagImages: List<String> = emptyList()
     // The screen-reader label of each tag image, parallel to tagImages ('' none); param tagImageLabels.
     private var tagImageLabels: List<String> = emptyList()
@@ -774,6 +853,7 @@ internal class CYLFlutterTagListView(context: Context, arguments: Map<String, An
         showsRefreshButton = arguments["showsRefreshButton"] as? Boolean ?: false
         columns = maxOf(0, (arguments["columns"] as? Number)?.toInt() ?: 0)
         backgroundStyle = arguments["backgroundStyle"] as? String ?: ""
+        tagCornerRadius = (arguments["tagCornerRadius"] as? Number)?.toFloat()
         tagImages = (arguments["tagImages"] as? List<String>) ?: emptyList()
         tagImageLabels = (arguments["tagImageLabels"] as? List<String>) ?: emptyList()
         tagSubtitles = (arguments["tagSubtitles"] as? List<String>) ?: emptyList()
@@ -805,7 +885,13 @@ internal class CYLFlutterTagListView(context: Context, arguments: Map<String, An
         val base = if (columns > 0) {
             CYLMenuStyle.gridStyleWithNumberOfItemsPerRow(columns).apply { CYLSearchTagListStyle.applyGrid(this, appContext) }
         } else {
-            (flowingStyle?.copy() ?: CYLMenuStyle()).apply { CYLSearchTagListStyle.applyDefaults(this, appContext) }
+            (flowingStyle?.copy() ?: CYLMenuStyle()).apply {
+                // The core's radius is one value for every list: set it for this list's defaults only.
+                val shared = CYLSearchTagListStyle.tagCornerRadius
+                CYLSearchTagListStyle.tagCornerRadius = tagCornerRadius ?: shared
+                CYLSearchTagListStyle.applyDefaults(this, appContext)
+                CYLSearchTagListStyle.tagCornerRadius = shared
+            }
         }
         base.backgroundColor = android.graphics.Color.TRANSPARENT
         base.titleMaxLines = if (titleMaxLines <= 0) CYLTagTitleMaxLines.UNLIMITED else titleMaxLines

@@ -16,6 +16,21 @@ import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.events.Event
 
 /**
+ * A JSON object as plain values (lists and maps), empty for "" or a text that is no object.
+ */
+internal fun cylJsonMap(json: String?): Map<String, Any?> {
+  fun plain(value: Any?): Any? = when (value) {
+    is org.json.JSONObject -> value.keys().asSequence().associateWith { plain(value.opt(it)) }
+    is org.json.JSONArray -> (0 until value.length()).map { plain(value.opt(it)) }
+    org.json.JSONObject.NULL -> null
+    else -> value
+  }
+  val parsed = json?.takeIf { it.isNotEmpty() }?.let { runCatching { org.json.JSONObject(it) }.getOrNull() } ?: return emptyMap()
+  @Suppress("UNCHECKED_CAST")
+  return plain(parsed) as Map<String, Any?>
+}
+
+/**
  * The strings of a JavaScript array.
  */
 internal fun ReadableArray?.cylStrings(): List<String> = (0 until (this?.size() ?: 0)).map { this?.getString(it).orEmpty() }

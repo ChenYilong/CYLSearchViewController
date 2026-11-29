@@ -532,6 +532,16 @@ describe('the default appearance and the search button', () => {
     expect(JSON.parse(sent.appearanceStyleJSON)).toEqual(appearanceStyle);
   });
 
+  it('sends the item text attributes and animated image as they are', () => {
+    const item = {
+      style: 'icon' as const,
+      animatedImage: { images: ['camera', 'mic'], duration: 0.4 },
+      titleTextAttributes: { normal: { color: '#010203', weight: 700 } },
+      badgeTextAttributes: { selected: { fontSize: 9 } },
+    };
+    expect(JSON.parse(cylSearchBarItemsJSON([item]))[0]).toEqual(item);
+  });
+
   it('tells whether the items hold a style', () => {
     const items = [{ style: 'divider' as const }];
     expect(CYLSearch.cylSearchBarHasItem(items, 'divider')).toBe(true);

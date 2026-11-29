@@ -4,6 +4,33 @@
 export type CYLSearchBarMode = 'single' | 'multiple';
 
 /**
+ * How an item draws its title or badge text in one state: a color ("#RRGGBB" or "#AARRGGBB"), a size and a weight
+ * from 100 to 900. A value left out keeps the item's own.
+ */
+export type CYLSearchBarItemTextAttributes = {
+  color?: string;
+  fontSize?: number;
+  weight?: number;
+};
+
+/**
+ * The attributes per state (iOS `UIControlState`).
+ */
+export type CYLSearchBarItemTextAttributesByState = {
+  normal?: CYLSearchBarItemTextAttributes;
+  selected?: CYLSearchBarItemTextAttributes;
+  disabled?: CYLSearchBarItemTextAttributes;
+};
+
+/**
+ * An animated icon: its frames, each named as `image` is, shown over `duration` seconds, again and again.
+ */
+export type CYLSearchBarAnimatedImage = {
+  images: string[];
+  duration: number;
+};
+
+/**
  * One element after the text of a search bar (iOS and Android `CYLSearchBarItem`, like the FlatDesign tab bar's
  * items). The field stays; the bar only appends items.
  */
@@ -121,6 +148,18 @@ export type CYLSearchBarItem = {
    * Moves the badge from its corner (iOS `badgePositionAdjustment`).
    */
   badgePositionAdjustment?: { x: number; y: number };
+  /**
+   * An animated icon drawn instead of `image` (iOS `animatedImage`).
+   */
+  animatedImage?: CYLSearchBarAnimatedImage;
+  /**
+   * The title attributes per state (iOS `setTitleTextAttributes(_:for:)` and `titleTextAttributes(for:)`).
+   */
+  titleTextAttributes?: CYLSearchBarItemTextAttributesByState;
+  /**
+   * The badge text attributes per state (iOS `setBadgeTextAttributes(_:for:)` and `badgeTextAttributes(for:)`).
+   */
+  badgeTextAttributes?: CYLSearchBarItemTextAttributesByState;
   /**
    * Called on each tap with the selected state after the tap.
    */
@@ -453,18 +492,18 @@ export async function cylSearchBarAnswerSubmit(
 /**
  * The open `getState()` questions of one bar: each has a number the native view sends back with its answer.
  */
-export function cylSearchBarStateRequests() {
+export function cylSearchBarStateRequests<T = CYLSearchBarState>() {
   let last = 0;
-  const open = new Map<number, (state: CYLSearchBarState | null) => void>();
+  const open = new Map<number, (state: T | null) => void>();
   return {
     ask(send: (requestId: number) => void) {
-      return new Promise<CYLSearchBarState | null>((resolve) => {
+      return new Promise<T | null>((resolve) => {
         last += 1;
         open.set(last, resolve);
         send(last);
       });
     },
-    answer(requestId: number, state: CYLSearchBarState | null) {
+    answer(requestId: number, state: T | null) {
       open.get(requestId)?.(state);
       open.delete(requestId);
     },
@@ -474,6 +513,210 @@ export function cylSearchBarStateRequests() {
     },
   };
 }
+
+/**
+ * How a long suggestion is cut (iOS `NSLineBreakMode`, Android `CYLLineBreakMode`).
+ */
+export type CYLLineBreakMode =
+  | 'wordWrapping'
+  | 'charWrapping'
+  | 'clipping'
+  | 'truncatingHead'
+  | 'truncatingTail'
+  | 'truncatingMiddle';
+
+/**
+ * The optional settings of the search page, under their iOS names. A value left out keeps the native view's own. The
+ * Android view applies them; the iOS view does not yet. Colors are "#RRGGBB" or "#AARRGGBB".
+ */
+export type CYLSearchViewSettings = {
+  /**
+   * What the header above the results says for a query (iOS `resultsHeaderTitleProvider`); null shows no header. It is
+   * asked in JavaScript as the query changes.
+   */
+  resultsHeaderTitleProvider?: (query: string) => string | null | undefined;
+  /**
+   * The color of the results header text.
+   */
+  resultsHeaderTextColor?: string;
+  /**
+   * The color of the divider under the bar; "#00000000" hides it.
+   */
+  dividerColor?: string;
+  /**
+   * Whether a suggestion matches the query (iOS `suggestionFilter`), in place of the native "contains" test. It runs in
+   * JavaScript over `suggestions` and the submitted queries as the query changes. An empty query lists as without it.
+   */
+  suggestionFilter?: (suggestion: string, query: string) => boolean;
+  /**
+   * The icon before each suggestion: an image location; "" shows none.
+   */
+  suggestionImage?: string;
+  /**
+   * The tint of that icon.
+   */
+  suggestionImageTintColor?: string;
+  /**
+   * The background of the suggestion rows.
+   */
+  suggestionBackgroundColor?: string;
+  /**
+   * The color of the suggestion text.
+   */
+  suggestionTextColor?: string;
+  /**
+   * How a long suggestion is cut.
+   */
+  suggestionLineBreakMode?: CYLLineBreakMode;
+  /**
+   * A text button under the cached queries that clears them.
+   */
+  suggestionCacheFooterTitle?: string;
+  /**
+   * Whether a placeholder shows while the query is empty and nothing is cached.
+   */
+  showsEmptySuggestionsPlaceholder?: boolean;
+  /**
+   * The CYLTableViewPlaceHolder scenario of that placeholder, such as "noContent".
+   */
+  emptySuggestionsScenario?: string;
+  /**
+   * The length of the open and close animations in seconds.
+   */
+  animationDuration?: number;
+  /**
+   * Closes the search after a submitted query. In this package the page stays open by default.
+   */
+  closesOnSubmit?: boolean;
+  /**
+   * The page background.
+   */
+  backgroundColor?: string;
+  /**
+   * Makes the built-in launch view the launch view: the history, else `suggestions`, as folded tags.
+   */
+  showsSuggestionsLaunchView?: boolean;
+  /**
+   * Lists `results` even while the query is empty.
+   */
+  alwaysShowsSearchResultsController?: boolean;
+  /**
+   * Shows the voice button in the search bar; see `onVoiceButtonTap`.
+   */
+  showsVoiceButton?: boolean;
+};
+
+/**
+ * The settings as the JSON the Android core reads (`CYLSearchViewSettings`), "" when none is set. The filter and the
+ * header answer for `query`; the filter sees the submitted queries (`history`) and `suggestions`.
+ */
+export function cylSearchViewSettingsJSON(
+  settings: CYLSearchViewSettings,
+  query: string,
+  suggestions: ReadonlyArray<string>,
+  history: ReadonlyArray<string>
+): string {
+  const { resultsHeaderTitleProvider, suggestionFilter, ...values } = settings;
+  const sent: Record<string, unknown> = { ...values };
+  const header = resultsHeaderTitleProvider?.(query);
+  if (header != null) {
+    sent.resultsHeaderTitle = header;
+    sent.resultsHeaderQuery = query;
+  }
+  if (suggestionFilter) {
+    sent.suggestionFilter = true;
+    sent.suggestionMatches = [...new Set([...history, ...suggestions])].filter(
+      (item) => suggestionFilter(item, query)
+    );
+  }
+  const json = JSON.stringify(sent);
+  return json === '{}' ? '' : json;
+}
+
+/**
+ * The names of `CYLSearchViewSettings`, which the component takes out of its props.
+ */
+export const CYL_SEARCH_VIEW_SETTING_KEYS = [
+  'resultsHeaderTitleProvider',
+  'resultsHeaderTextColor',
+  'dividerColor',
+  'suggestionFilter',
+  'suggestionImage',
+  'suggestionImageTintColor',
+  'suggestionBackgroundColor',
+  'suggestionTextColor',
+  'suggestionLineBreakMode',
+  'suggestionCacheFooterTitle',
+  'showsEmptySuggestionsPlaceholder',
+  'emptySuggestionsScenario',
+  'animationDuration',
+  'closesOnSubmit',
+  'backgroundColor',
+  'showsSuggestionsLaunchView',
+  'alwaysShowsSearchResultsController',
+  'showsVoiceButton',
+] as const satisfies ReadonlyArray<keyof CYLSearchViewSettings>;
+
+/**
+ * Splits the settings off the other props of the search page.
+ */
+export function cylSearchViewSplit<T extends CYLSearchViewSettings>(props: T) {
+  const settings: Record<string, unknown> = {};
+  const rest: Record<string, unknown> = { ...props };
+  for (const key of CYL_SEARCH_VIEW_SETTING_KEYS) {
+    if (rest[key] !== undefined) settings[key] = rest[key];
+    delete rest[key];
+  }
+  return {
+    settings: settings as CYLSearchViewSettings,
+    rest: rest as Omit<T, keyof CYLSearchViewSettings>,
+  };
+}
+
+/**
+ * What the native search page shows now (`getState()`).
+ */
+export type CYLSearchViewState = {
+  /**
+   * Whether the search is open.
+   */
+  isActive: boolean;
+  /**
+   * The same state under its other iOS name.
+   */
+  searchOpen: boolean;
+  /**
+   * Whether the results refresh.
+   */
+  isRefreshing: boolean;
+  /**
+   * Whether the placeholder of `showEmptyView` is on screen.
+   */
+  isEmptyViewShowing: boolean;
+  /**
+   * The bottom edge of the search field in the native view, in dp.
+   */
+  searchBarMaxY: number;
+  /**
+   * The suggestions that match the current query.
+   */
+  filteredSuggestions: string[];
+  /**
+   * False while nothing is listed under the bar.
+   */
+  listsContent: boolean;
+};
+
+/**
+ * The values of `showEmptyView`: a placeholder `scenario`, else a text, a detail text and a button.
+ */
+export type CYLSearchEmptyView = {
+  text?: string;
+  detailText?: string;
+  buttonTitle?: string;
+  buttonAction?: () => void;
+  scenario?: string;
+};
 
 /**
  * The font of Cancel's title (`cancelButtonFont`): a size in points / sp and a weight.

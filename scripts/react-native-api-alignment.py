@@ -92,11 +92,22 @@ def typescript_index():
     own = block_after(entry, r'export type SearchBarProps = Omit<[^&]*> & \{', 'SearchBarProps')
     for name in members(own):
         index[f'CYLSearchBarView.{name}'] = 'prop'
-    for handle, component in (('CYLSearchBarHandle', 'CYLSearchBarView'), ('CYLSearchListHandle', 'CYLSearchListView')):
+    # SearchViewProps: the native props without the omitted ones, plus the settings and its own.
+    omitted = re.search(r'export type SearchViewProps = Omit<\s*NativeSearchViewProps,(.*?)> &', entry, re.S).group(1)
+    for name in re.findall(r"'(\w+)'", omitted):
+        index.pop(f'CYLSearchView.{name}', None)
+    for member in members(block_after(types, r'export type CYLSearchViewSettings = \{', 'CYLSearchViewSettings')):
+        index[f'CYLSearchView.{member}'] = 'prop'
+    for name in members(block_after(entry, r'CYLSearchViewSettings & \{', 'SearchViewProps')):
+        index[f'CYLSearchView.{name}'] = 'prop'
+    for name in ('onListState', 'onEmptyViewButtonPress'):
+        index.pop(f'CYLSearchListView.{name}', None)
+    for handle, component in (('CYLSearchBarHandle', 'CYLSearchBarView'), ('CYLSearchListHandle', 'CYLSearchListView'),
+                              ('CYLSearchViewHandle', 'CYLSearchView')):
         for name in members(block_after(entry, r'export type ' + handle + r' = \{', handle)):
             index[f'{component}.{name}'] = 'method'
     for name in ('CYLSearchBarItem', 'CYLSearchBarAppearance', 'CYLSearchBarAccessory', 'CYLFont', 'CYLEdgeInsets',
-                 'CYLSearchBarState'):
+                 'CYLSearchBarState', 'CYLSearchViewState'):
         index[name] = 'type'
         for member in members(block_after(types, r'export type ' + name + r' = \{', name)):
             index[f'{name}.{member}'] = 'field'
@@ -105,7 +116,9 @@ def typescript_index():
     for value in re.findall(r"'(\w+)'", m.group(1)):
         index[f'CYLSearchBarMode.{value}'] = 'value'
     # The unions of index.tsx that stand for iOS enums of the search bar.
-    for union in ('CYLSearchBarNavigationIcon', 'CYLSearchBarIconPosition', 'CYLSearchBarExpansionAnimation'):
+    index['cylSearchNavigationBarStandardHeight'] = 'export'
+    for union in ('CYLSearchBarNavigationIcon', 'CYLSearchBarIconPosition', 'CYLSearchBarExpansionAnimation',
+                  'CYLSearchBarPreset'):
         values = re.search(r'export type ' + union + r' =([^;]+);', entry).group(1)
         index[union] = 'union'
         for value in re.findall(r"'(\w+)'", values):
@@ -283,7 +296,94 @@ ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.shouldSubmitText', 'CYLSe
                                             'selectSearch')} | {
     f'{look}.{name}' for name in ('fieldBorderColor', 'barBackgroundColor', 'font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}
 
-# The search page: the component has no ref methods.
+# The search page: its settings, calls and state.
+page_settings = ('resultsHeaderTitleProvider', 'resultsHeaderTextColor', 'dividerColor', 'contentView', 'suggestionFilter', 'suggestionImage', 'suggestionImageTintColor', 'suggestionBackgroundColor', 'suggestionTextColor', 'suggestionLineBreakMode', 'suggestionCacheFooterTitle', 'showsEmptySuggestionsPlaceholder', 'emptySuggestionsScenario', 'animationDuration', 'closesOnSubmit', 'backgroundColor', 'showsSuggestionsLaunchView', 'alwaysShowsSearchResultsController')
+to('CYLSearchView', 'contentView', 'CYLSearchView.contentView', 'drawn over the native view where nothing is listed under the bar')
+for name in ('showsSuggestionsLaunchView', 'alwaysShowsSearchResultsController'):
+    to('CYLSearchController', name, f'CYLSearchView.{name}')
+MANUAL[('CYLSearchView', 'suggestionCellConfiguration')] = ('N/A: configures each native cell; no native view handle '
+                                                           'crosses to TypeScript. suggestionTextColor, suggestionImage, '
+                                                           'suggestionLineBreakMode and suggestionFilter cross')
+MANUAL[('CYLSearchViewDataSource', '-searchView:configureResultCell:withResult:')] = (
+    'N/A: fills a native cell; no native view handle crosses to TypeScript, whose results are strings')
+to('CYLSearchView', 'suggestionFilter', 'CYLSearchView.suggestionFilter', 'asked as the query changes, not while the native list filters')
+to('CYLSearchControllerDelegate', '-searchController:willShowEmptyView:', 'CYLSearchView.onWillShowEmptyView',
+   'reports only: the native view cannot be styled from TypeScript')
+to('CYLSearchViewDelegate', '-searchView:didChangeFocus:', 'CYLSearchView.onFocusChange')
+to('CYLSearchViewDelegate', '-searchViewVoiceButtonClicked:', 'CYLSearchView.onVoiceButtonTap', 'with `showsVoiceButton`')
+to('CYLSearchViewDelegate', '-searchViewNavigationButtonClicked:', 'CYLSearchView.onNavigationButtonTap',
+   'with it the search stays open')
+for swift in ('showSuggestions()', 'dismissSuggestions()'):
+    to('CYLSearchView', swift, f'CYLSearchView.{swift[:-2]}')
+to('CYLSearchView', 'filteredSuggestions', 'CYLSearchViewState.filteredSuggestions', 'from `getState()`')
+for name in ('isRefreshing', 'searchOpen', 'isActive'):
+    to('CYLSearchView', name, f'CYLSearchViewState.{name}', 'from `getState()`')
+to('CYLSearchView', 'setActive(_:animated:)', 'CYLSearchView.setActive')
+for swift in ('closeSearch()', 'closeSearch(animated:)'):
+    to('CYLSearchView', swift, 'CYLSearchView.closeSearch')
+to('CYLSearchView', 'closeSearch(animated:completion:)', 'CYLSearchView.closeSearch', 'the promise is the completion')
+to('CYLSearchController', 'launchView', 'CYLSearchView.launchView', 'drawn over the native view')
+for name in ('isActive', 'searchOpen'):
+    to('CYLSearchController', name, f'CYLSearchViewState.{name}', 'of `CYLSearchView`, from `getState()`')
+for swift in ('searchBarMaxY', 'isEmptyViewShowing'):
+    to('CYLSearchController', swift, f'CYLSearchViewState.{swift}', 'from `getState()`')
+for swift in ('showEmptyView(text:detailText:buttonTitle:buttonAction:)', 'showEmptyView(scenario:)'):
+    to('CYLSearchController', swift, 'CYLSearchView.showEmptyView')
+to('CYLSearchController', 'hideEmptyView()', 'CYLSearchView.hideEmptyView')
+ANDROID_ONLY |= {'CYLSearchViewState'} | {f'CYLSearchView.{name}' for name in page_settings + (
+    'launchView', 'onWillShowEmptyView', 'onFocusChange', 'onVoiceButtonTap', 'onNavigationButtonTap', 'setActive',
+    'closeSearch', 'showSuggestions', 'dismissSuggestions', 'showEmptyView', 'hideEmptyView')}
+
+# Items' text attributes and animated image, the presets and the navigation bar's height.
+for swift, name in (('setTitleTextAttributes(_:for:)', 'titleTextAttributes'), ('titleTextAttributes(for:)', 'titleTextAttributes'),
+                    ('setBadgeTextAttributes(_:for:)', 'badgeTextAttributes'), ('badgeTextAttributes(for:)', 'badgeTextAttributes')):
+    to('CYLSearchBarItem', swift, f'CYLSearchBarItem.{name}', 'a map by state')
+to('CYLSearchBarItem', 'animatedImage', 'CYLSearchBarItem.animatedImage', 'its frames and duration')
+ANDROID_ONLY_ITEMS = {f'CYLSearchBarItem.{name}' for name in ('animatedImage', 'titleTextAttributes', 'badgeTextAttributes')} | {
+    'CYLSearchBarView.preset', 'CYLSearchBarPreset'}
+ANDROID_ONLY |= ANDROID_ONLY_ITEMS
+preset = 'CYLSearchBarPreset'
+to(preset, preset, 'CYLSearchBarPreset CYLSearchBarView.preset', 'a string')
+for case in ('pill', 'rounded', 'outlined', 'centeredCapsule', 'navigationField'):
+    to(preset, f'{preset}.{case}', f'{preset}.{case}')
+to('CYLSearchNavigationBar', 'standardHeight', 'cylSearchNavigationBarStandardHeight', '44 on iOS, 56 on Android')
+
+# The tag list's default style and refresh header: both native tag lists apply them.
+tag_list = 'CYLTagListView'
+style, header = 'CYLSearchTagListStyle', 'CYLSearchTagListHeader'
+to(style, style, tag_list, 'its native tag list takes the default style')
+for swift in ('applyDefaults(to:)', 'applyDefaultStyle(to:)'):
+    to(style, swift, tag_list, 'every one applies it')
+to(style, 'tagBackgroundStyle', f'{tag_list}.backgroundStyle', 'per list')
+to(style, 'tagCornerRadius', f'{tag_list}.tagCornerRadius', 'per list')
+ANDROID_ONLY |= {f'{tag_list}.tagCornerRadius'}
+MANUAL[(style, 'styleCustomizer')] = ('N/A: a closure over the native CYLMenuStyle object, which does not cross; '
+                                      'the look is set with backgroundStyle and tagCornerRadius')
+to(header, header, f'{tag_list}.showsRefreshButton', 'the native header')
+to(header, 'applyRefreshIcon(to:)', f'{tag_list}.showsRefreshButton', 'applied when true')
+to(header, 'refreshAccessibilityLabel', f'{tag_list}.showsRefreshButton', "the icon carries the core's localized label")
+MANUAL[(header, 'refreshImage')] = 'N/A: a native image, drawn by the native header (showsRefreshButton); it does not cross to TypeScript'
+
+# The list with a search bar (the core's CYLSearchListView).
+table, listing_ref = 'CYLSearchTableViewController', 'CYLSearchListView'
+LIFECYCLE = 'N/A: a UIKit view controller lifecycle method; the component has React\'s own lifecycle'
+for swift in ('viewDidLoad()', 'viewWillAppear(_:)', 'viewDidLayoutSubviews()'):
+    MANUAL[(table, swift)] = LIFECYCLE
+for swift, what in (('searchController', 'drive the search with the props and the ref'),
+                    ('searchBar', 'placeholder and centersPlaceholder style it'),
+                    ('setUpSearchBar()', 'a subclass hook that styles the native bar; the props style it')):
+    MANUAL[(table, swift)] = f'N/A: the native {"bar" if "Bar" in swift else "controller"} of the list; no native view handle crosses to TypeScript ({what})'
+for swift in ('showEmptyView(text:detailText:)', 'showEmptyView(scenario:)'):
+    to(table, swift, f'{listing_ref}.showEmptyView')
+to(table, 'hideEmptyView()', f'{listing_ref}.hideEmptyView')
+to(table, 'isEmptyViewShowing', f'{listing_ref}.isEmptyViewShowing')
+ANDROID_ONLY |= {f'{listing_ref}.{name}' for name in ('showEmptyView', 'hideEmptyView', 'isEmptyViewShowing')}
+policy = 'CYLSearchSuggestionCachePolicy'
+to(policy, policy, 'CYLSearchView.suggestionCachePolicy', 'a string')
+for case in ('none', 'database', 'userDefaults', 'sandboxFile'):
+    value(policy, case, 'CYLSearchView.suggestionCachePolicy', case)
+
+# The search page.
 page, listing = 'CYLSearchView', 'CYLSearchListView'
 to('CYLSearchViewDelegate', 'CYLSearchViewDelegate', page, 'its event props')
 to(page, 'delegate', f'{page}.onTextChange {page}.onSubmit {page}.onSuggestionSelect {page}.onClose', 'event props')

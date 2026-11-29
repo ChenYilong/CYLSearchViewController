@@ -98,6 +98,34 @@ class CylsearchViewManager : SimpleViewManager<CylsearchView>(), CylsearchViewMa
     view.searchView.suggestionsFoldedRowCount = maxOf(0, value)
   }
 
+  @ReactProp(name = "settingsJSON")
+  override fun setSettingsJSON(view: CylsearchView, value: String?) { view.settingsJSON = value }
+
+  @ReactProp(name = "handlesNavigationButton")
+  override fun setHandlesNavigationButton(view: CylsearchView, value: Boolean) { view.handlesNavigationButton = value }
+
+  @ReactProp(name = "reportsPage")
+  override fun setReportsPage(view: CylsearchView, value: Boolean) { view.reportsPage = value }
+
+  override fun onAfterUpdateTransaction(view: CylsearchView) {
+    super.onAfterUpdateTransaction(view)
+    view.applySettings()
+  }
+
+  override fun setActive(view: CylsearchView, active: Boolean, animated: Boolean) = view.searchView.setActive(active, animated)
+
+  override fun closeSearch(view: CylsearchView, animated: Boolean, requestId: Int) = view.closeSearch(animated, requestId)
+
+  override fun showSuggestions(view: CylsearchView) = view.searchView.showSuggestions()
+
+  override fun dismissSuggestions(view: CylsearchView) = view.searchView.dismissSuggestions()
+
+  override fun showEmptyView(view: CylsearchView, valuesJSON: String) = view.showEmptyView(valuesJSON)
+
+  override fun hideEmptyView(view: CylsearchView) = view.searchView.hideEmptyView()
+
+  override fun requestState(view: CylsearchView, requestId: Int) = view.requestState(requestId)
+
   @ReactProp(name = "results")
   override fun setResults(view: CylsearchView, value: ReadableArray?) = view.setResults(value.cylStrings())
 

@@ -63,6 +63,11 @@ class CylsearchTagListViewManager : SimpleViewManager<CylsearchTagListView>(),
     view.backgroundStyle = value ?: ""
   }
 
+  @ReactProp(name = "tagCornerRadius", defaultDouble = -1.0)
+  override fun setTagCornerRadius(view: CylsearchTagListView, value: Double) {
+    view.tagCornerRadius = value.toFloat()
+  }
+
   @ReactProp(name = "columns", defaultInt = 0)
   override fun setColumns(view: CylsearchTagListView, value: Int) {
     view.columns = maxOf(0, value)

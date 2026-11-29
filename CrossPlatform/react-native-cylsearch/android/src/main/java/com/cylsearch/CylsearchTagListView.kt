@@ -44,6 +44,9 @@ class CylsearchTagListView(private val reactContext: ThemedReactContext) : CYLTa
   /** The tag background by name: "liquidGlass", else flat (the spec prop `backgroundStyle`; applied with the list style). */
   var backgroundStyle: String = ""
 
+  /** The `tagCornerRadius` prop; below 0 is the core's value. */
+  var tagCornerRadius: Float = -1f
+
   /** 0: flowing tags; 2 and more: the grid of that many tags per row (ClassifyMenu's grid style). */
   var columns: Int = 0
 
@@ -100,7 +103,13 @@ class CylsearchTagListView(private val reactContext: ThemedReactContext) : CYLTa
     val base = if (columns > 0) {
       CYLMenuStyle.gridStyleWithNumberOfItemsPerRow(columns).apply { CYLSearchTagListStyle.applyGrid(this, this@CylsearchTagListView.context) }
     } else {
-      (flowingStyle?.copy() ?: CYLMenuStyle()).apply { CYLSearchTagListStyle.applyDefaults(this, this@CylsearchTagListView.context) }
+      (flowingStyle?.copy() ?: CYLMenuStyle()).apply {
+        // The core's radius is one value for every list: set it for this list's defaults only.
+        val shared = CYLSearchTagListStyle.tagCornerRadius
+        if (tagCornerRadius >= 0) CYLSearchTagListStyle.tagCornerRadius = tagCornerRadius
+        CYLSearchTagListStyle.applyDefaults(this, this@CylsearchTagListView.context)
+        CYLSearchTagListStyle.tagCornerRadius = shared
+      }
     }
     CYLSearchTagListStyle.applyBackgroundStyle(backgroundStyle, base)
     base.titleMaxLines = if (titleMaxLines <= 0) CYLTagTitleMaxLines.UNLIMITED else titleMaxLines

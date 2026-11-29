@@ -209,6 +209,80 @@ ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.usesDefaultAppearance', '
                                    'setIconified')} | {
     f'{look}.{name}' for name in ('font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}
 
+# The search page: its settings, calls and state.
+page_settings = ('resultsHeaderTitleProvider', 'resultsHeaderTextColor', 'dividerColor', 'contentView', 'suggestionFilter', 'suggestionImage', 'suggestionImageTintColor', 'suggestionBackgroundColor', 'suggestionTextColor', 'suggestionLineBreakMode', 'suggestionCacheFooterTitle', 'showsEmptySuggestionsPlaceholder', 'emptySuggestionsScenario', 'animationDuration', 'closesOnSubmit', 'backgroundColor', 'showsSuggestionsLaunchView', 'alwaysShowsSearchResultsController')
+to('CYLSearchView', 'contentView', 'CYLSearchView.contentView', 'drawn over the native view where nothing is listed under the bar')
+for name in ('showsSuggestionsLaunchView', 'alwaysShowsSearchResultsController'):
+    to('CYLSearchController', name, f'CYLSearchView.{name}')
+MANUAL[('CYLSearchView', 'suggestionCellConfiguration')] = ('N/A: configures each native cell; no native view handle '
+                                                           'crosses to Dart. suggestionTextColor, suggestionImage, '
+                                                           'suggestionLineBreakMode and suggestionFilter cross')
+MANUAL[('CYLSearchViewDataSource', '-searchView:configureResultCell:withResult:')] = (
+    'N/A: fills a native cell; no native view handle crosses to Dart, whose results are strings')
+to('CYLSearchView', 'suggestionFilter', 'CYLSearchView.suggestionFilter', 'asked as the query changes, not while the native list filters')
+to('CYLSearchControllerDelegate', '-searchController:willShowEmptyView:', 'CYLSearchView.onWillShowEmptyView',
+   'reports only: the native view cannot be styled from Dart')
+to('CYLSearchViewDelegate', '-searchView:didChangeFocus:', 'CYLSearchView.onFocusChanged')
+to('CYLSearchViewDelegate', '-searchViewVoiceButtonClicked:', 'CYLSearchView.onVoiceButtonTap', 'with `showsVoiceButton`')
+to('CYLSearchViewDelegate', '-searchViewNavigationButtonClicked:', 'CYLSearchView.onNavigationButtonTap',
+   'with it the search stays open')
+for swift in ('showSuggestions()', 'dismissSuggestions()'):
+    to('CYLSearchView', swift, f'CYLSearchViewWidgetController.{swift[:-2]}')
+to('CYLSearchView', 'filteredSuggestions', 'CYLSearchViewWidgetController.filteredSuggestions')
+for swift in ('searchBarMaxY', 'isEmptyViewShowing', 'hideEmptyView()'):
+    to('CYLSearchController', swift, f'CYLSearchViewWidgetController.{swift.split("(")[0]}')
+for swift in ('showEmptyView(text:detailText:buttonTitle:buttonAction:)', 'showEmptyView(scenario:)'):
+    to('CYLSearchController', swift, 'CYLSearchViewWidgetController.showEmptyView')
+PAGE_ANDROID_ONLY = {f'CYLSearchView.{name}' for name in page_settings + (
+    'onWillShowEmptyView', 'onFocusChanged', 'onVoiceButtonTap', 'onNavigationButtonTap')} | {
+    f'CYLSearchViewWidgetController.{name}' for name in (
+        'showSuggestions', 'dismissSuggestions', 'filteredSuggestions', 'searchBarMaxY', 'isEmptyViewShowing',
+        'showEmptyView', 'hideEmptyView')}
+ANDROID_ONLY |= PAGE_ANDROID_ONLY
+
+# Items' text attributes and animated image, the presets and the navigation bar's height.
+for swift, name in (('setTitleTextAttributes(_:for:)', 'titleTextAttributes'), ('titleTextAttributes(for:)', 'titleTextAttributes'),
+                    ('setBadgeTextAttributes(_:for:)', 'badgeTextAttributes'), ('badgeTextAttributes(for:)', 'badgeTextAttributes')):
+    to('CYLSearchBarItem', swift, f'CYLSearchBarItem.{name}', 'a map by state')
+to('CYLSearchBarItem', 'animatedImage', 'CYLSearchBarItem.animatedImage', 'its frames and duration')
+ANDROID_ONLY_ITEMS = {f'CYLSearchBarItem.{name}' for name in ('animatedImage', 'titleTextAttributes', 'badgeTextAttributes')} | {
+    'CYLSearchBarView.preset', 'CYLSearchBarPreset'}
+ANDROID_ONLY |= ANDROID_ONLY_ITEMS
+preset = 'CYLSearchBarPreset'
+to(preset, preset, 'CYLSearchBarPreset', 'for CYLSearchBarView.preset')
+for case in ('pill', 'rounded', 'outlined', 'centeredCapsule', 'navigationField'):
+    to(preset, f'{preset}.{case}', f'{preset}.{case}')
+to('CYLSearchNavigationBar', 'standardHeight', 'CYLSearchNavigationBar.standardHeight', '44 on iOS, 56 on Android')
+
+# The tag list's default style and refresh header: both native tag lists apply them.
+tag_list = 'CYLTagListView'
+style, header = 'CYLSearchTagListStyle', 'CYLSearchTagListHeader'
+to(style, style, tag_list, 'its native tag list takes the default style')
+for swift in ('applyDefaults(to:)', 'applyDefaultStyle(to:)'):
+    to(style, swift, tag_list, 'every one applies it')
+to(style, 'tagBackgroundStyle', f'{tag_list}.backgroundStyle', 'per list')
+to(style, 'tagCornerRadius', f'{tag_list}.tagCornerRadius', 'per list')
+ANDROID_ONLY |= {f'{tag_list}.tagCornerRadius'}
+MANUAL[(style, 'styleCustomizer')] = ('N/A: a closure over the native CYLMenuStyle object, which does not cross; '
+                                      'the look is set with backgroundStyle and tagCornerRadius')
+to(header, header, f'{tag_list}.showsRefreshButton', 'the native header')
+to(header, 'applyRefreshIcon(to:)', f'{tag_list}.showsRefreshButton', 'applied when true')
+to(header, 'refreshAccessibilityLabel', f'{tag_list}.showsRefreshButton', "the icon carries the core's localized label")
+MANUAL[(header, 'refreshImage')] = ('N/A: the Material refresh icon (the SF Symbol on iOS), which the native header draws; '
+                                     'a Dart view has it as Icons.refresh')
+to('CYLSearchSuggestionCache', 'cachedQueries', 'CYLSearchViewWidgetController.history', 'reads the cache of the page')
+to('CYLSearchSuggestionCache', 'removeAllQueries', 'CYLSearchViewWidgetController.clearHistory', 'clears the cache of the page')
+
+# The list with a search bar (a Dart widget).
+table = 'CYLSearchTableViewController'
+LIFECYCLE = 'N/A: a UIKit view controller lifecycle method; the widget has Flutter\'s own State lifecycle'
+for swift in ('viewDidLoad()', 'viewWillAppear(_:)', 'viewDidLayoutSubviews()'):
+    MANUAL[(table, swift)] = LIFECYCLE
+to(table, 'searchController', 'CYLSearchListView.onSearchBarTap', 'push your CYLSearchView there and keep its controller')
+to(table, 'setUpSearchBar()', 'CYLSearchListView.searchBar', 'build the bar yourself, with the values it should have')
+to(table, 'isEmptyViewShowing', 'CYLSearchListView.emptyView', 'not null while it shows')
+to(table, 'showEmptyView(scenario:)', 'CYLSearchListView.emptyView', 'a CYLPlaceholderView of the scenario')
+
 # The search page, the controller and the table.
 page, driver = 'CYLSearchView', 'CYLSearchViewWidgetController'
 to('CYLSearchViewDelegate', 'CYLSearchViewDelegate', page, 'its callbacks')

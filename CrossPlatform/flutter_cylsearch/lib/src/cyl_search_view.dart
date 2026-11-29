@@ -107,6 +107,27 @@ enum CYLPlaceholderStyle {
   personOff,
 }
 
+/// How a long suggestion is cut (iOS `NSLineBreakMode`, Android `CYLLineBreakMode`).
+enum CYLLineBreakMode {
+  /// The whole text on several lines, wrapped at word boundaries.
+  wordWrapping,
+
+  /// The whole text on several lines, wrapped at any character.
+  charWrapping,
+
+  /// One line, cut off at the edge.
+  clipping,
+
+  /// One line with an ellipsis at the start.
+  truncatingHead,
+
+  /// One line with an ellipsis at the end.
+  truncatingTail,
+
+  /// One line with an ellipsis in the middle.
+  truncatingMiddle,
+}
+
 /// The view types the platform side registers.
 @visibleForTesting
 class CYLSearchViewTypes {
@@ -143,6 +164,16 @@ abstract class _CYLPlatformViewController {
     final channel = _channel;
     if (channel == null) return null;
     return channel.invokeMethod<T>(method, arguments);
+  }
+
+  // For the members that are Android only so far: where the native view lacks one, the call does nothing and answers
+  // null.
+  Future<T?> _invokeIfSupported<T>(String method, [Object? arguments]) async {
+    try {
+      return await _invoke<T>(method, arguments);
+    } on MissingPluginException {
+      return null;
+    }
   }
 }
 
@@ -195,6 +226,53 @@ class CYLSearchViewWidgetController extends _CYLPlatformViewController with Chan
   /// Queries the results again for the current query and reloads their list (iOS and Android `reloadResults()`). A new
   /// [CYLSearchView.results] list reloads them already.
   Future<void> reloadResults() => _invoke<void>('reloadResults');
+
+  // The members below are Android only so far: where the native view lacks one, the call does nothing and answers its
+  // empty value.
+
+  VoidCallback? _emptyViewAction;
+
+  Future<Map<Object?, Object?>> _state() async =>
+      await _invokeIfSupported<Map<Object?, Object?>>('state') ?? const <Object?, Object?>{};
+
+  /// Lists the suggestions that match the current query (iOS `showSuggestions()`).
+  Future<void> showSuggestions() => _invokeIfSupported<void>('showSuggestions');
+
+  /// Hides the suggestions (iOS `dismissSuggestions()`).
+  Future<void> dismissSuggestions() => _invokeIfSupported<void>('dismissSuggestions');
+
+  /// The suggestions that match the current query, in their original order (iOS `filteredSuggestions`).
+  Future<List<String>> filteredSuggestions() async =>
+      ((await _state())['filteredSuggestions'] as List<Object?>?)?.whereType<String>().toList() ?? const <String>[];
+
+  /// The bottom edge of the search field in the native view, in logical pixels (iOS `searchBarMaxY`); 0 before the view
+  /// exists.
+  Future<double> searchBarMaxY() async => ((await _state())['searchBarMaxY'] as num?)?.toDouble() ?? 0;
+
+  /// Whether the placeholder of [showEmptyView] is on screen (iOS `isEmptyViewShowing`).
+  Future<bool> isEmptyViewShowing() async => (await _state())['isEmptyViewShowing'] == true;
+
+  /// Shows CYLTableViewPlaceHolder's placeholder under the bar, over the results (iOS `showEmptyView`): the one of
+  /// [scenario], else one with [text], [detailText] and a button titled [buttonTitle] that calls [buttonAction]. Nothing
+  /// happens while the query is empty.
+  Future<void> showEmptyView({
+    String? text,
+    String? detailText,
+    String? buttonTitle,
+    VoidCallback? buttonAction,
+    CYLPlaceholderScenario? scenario,
+  }) {
+    _emptyViewAction = buttonAction;
+    return _invokeIfSupported<void>('showEmptyView', <String, Object?>{
+      'text': text,
+      'detailText': detailText,
+      'buttonTitle': buttonTitle,
+      'scenario': scenario?.name,
+    });
+  }
+
+  /// Removes the placeholder of [showEmptyView] (iOS `hideEmptyView()`).
+  Future<void> hideEmptyView() => _invokeIfSupported<void>('hideEmptyView');
 }
 
 /// Drives a [CYLSearchBarView] in [CYLSearchBarMode.multiple] from code (iOS and Android `CYLSearchBarView`). Pass it as
@@ -218,13 +296,6 @@ class CYLSearchBarWidgetController extends _CYLPlatformViewController with Chang
 
   // The members below are Android only so far: where the native view lacks one, the call does nothing and answers null
   // or false.
-  Future<T?> _invokeIfSupported<T>(String method, [Object? arguments]) async {
-    try {
-      return await _invoke<T>(method, arguments);
-    } on MissingPluginException {
-      return null;
-    }
-  }
 
   /// What the native bar shows now; null before the native view exists.
   Future<CYLSearchBarState?> state() async {
@@ -410,7 +481,111 @@ class CYLSearchView extends StatefulWidget {
     this.onDidShow,
     this.onWillClose,
     this.onHistoryChanged,
+    this.resultsHeaderTitleProvider,
+    this.resultsHeaderTextColor,
+    this.dividerColor,
+    this.contentView,
+    this.suggestionFilter,
+    this.suggestionImage,
+    this.suggestionImageTintColor,
+    this.suggestionBackgroundColor,
+    this.suggestionTextColor,
+    this.suggestionLineBreakMode,
+    this.suggestionCacheFooterTitle,
+    this.showsEmptySuggestionsPlaceholder,
+    this.emptySuggestionsScenario,
+    this.animationDuration,
+    this.closesOnSubmit,
+    this.backgroundColor,
+    this.showsSuggestionsLaunchView,
+    this.alwaysShowsSearchResultsController,
+    this.showsVoiceButton,
+    this.onWillShowEmptyView,
+    this.onFocusChanged,
+    this.onVoiceButtonTap,
+    this.onNavigationButtonTap,
   });
+
+  // The values below are null by default, which keeps the native view's own. The Android view applies them; the iOS view
+  // does not yet.
+
+  /// What the header above the results says for a query (iOS `resultsHeaderTitleProvider`); null for a query shows no
+  /// header. It is asked in Dart as the query changes, so the header follows the text by one message.
+  final String? Function(String query)? resultsHeaderTitleProvider;
+
+  /// The color of the results header text (iOS `resultsHeaderTextColor`).
+  final Color? resultsHeaderTextColor;
+
+  /// The color of the divider under the bar (iOS `dividerColor`); transparent hides it.
+  final Color? dividerColor;
+
+  /// A widget of yours under the bar while the native page lists nothing there (iOS `contentView`, which sits behind the
+  /// suggestions: it shows where nothing covers it).
+  final WidgetBuilder? contentView;
+
+  /// Whether a suggestion matches the query (iOS `suggestionFilter`), in place of the native "contains" test. It runs in
+  /// Dart over [suggestions] and the submitted queries as the query changes, so the list follows the text by one message.
+  /// An empty query lists as without it.
+  final bool Function(String suggestion, String query)? suggestionFilter;
+
+  /// An asset for the icon before each suggestion (iOS `suggestionImage`); "" shows none.
+  final String? suggestionImage;
+
+  /// The tint of that icon (iOS `suggestionImageTintColor`).
+  final Color? suggestionImageTintColor;
+
+  /// The background of the suggestion rows (iOS `suggestionBackgroundColor`).
+  final Color? suggestionBackgroundColor;
+
+  /// The color of the suggestion text (iOS `suggestionTextColor`).
+  final Color? suggestionTextColor;
+
+  /// How a long suggestion is cut (iOS `suggestionLineBreakMode`).
+  final CYLLineBreakMode? suggestionLineBreakMode;
+
+  /// A text button under the cached queries that clears them (iOS `suggestionCacheFooterTitle`).
+  final String? suggestionCacheFooterTitle;
+
+  /// Whether a placeholder shows while the query is empty and nothing is cached (iOS
+  /// `showsEmptySuggestionsPlaceholder`).
+  final bool? showsEmptySuggestionsPlaceholder;
+
+  /// The scenario of that placeholder (iOS `emptySuggestionsScenario`).
+  final CYLPlaceholderScenario? emptySuggestionsScenario;
+
+  /// The length of the open and close animations in seconds (iOS `animationDuration`).
+  final double? animationDuration;
+
+  /// Closes the search after a submitted query (iOS `closesOnSubmit`). In this package the page stays open by default.
+  final bool? closesOnSubmit;
+
+  /// The page background (iOS `backgroundColor`).
+  final Color? backgroundColor;
+
+  /// Makes the built-in launch view the launch view (iOS `showsSuggestionsLaunchView`): the history, else
+  /// [suggestions], as folded tags while the query is empty.
+  final bool? showsSuggestionsLaunchView;
+
+  /// Lists [results] even while the query is empty (iOS `alwaysShowsSearchResultsController`).
+  final bool? alwaysShowsSearchResultsController;
+
+  /// Shows the voice button in the search bar (iOS `searchBarView.showsVoiceButton`); see [onVoiceButtonTap].
+  final bool? showsVoiceButton;
+
+  /// A placeholder of [CYLSearchViewWidgetController.showEmptyView] is about to show (iOS
+  /// `searchController(_:willShowEmptyView:)`). It reports only: the native view cannot be styled from Dart.
+  final VoidCallback? onWillShowEmptyView;
+
+  /// The field started or stopped editing (iOS `searchView(_:didChangeFocus:)`).
+  final ValueChanged<bool>? onFocusChanged;
+
+  /// The voice button was tapped (iOS `searchViewVoiceButtonClicked(_:)`): recognize speech, then call
+  /// [CYLSearchViewWidgetController.setQuery].
+  final VoidCallback? onVoiceButtonTap;
+
+  /// The back arrow was tapped (iOS `searchViewNavigationButtonClicked(_:)`). With it the search stays open: close it
+  /// yourself. Without it the tap closes the search.
+  final VoidCallback? onNavigationButtonTap;
 
   /// A widget of yours under the search bar while the query is empty, in place of the core's launch area. The core
   /// already has a launch area, the ClassifyMenu tag list with the recent searches, their header and the trash button,
@@ -547,7 +722,11 @@ class _CYLSearchViewState extends State<CYLSearchView> {
   // The bottom edge of the native bar, as the native view reports it; null until it did.
   double? _barBottom;
 
-  Map<String, Object?> get _parameters => cylSearchViewParameters(widget, brightness: Theme.of(context).brightness);
+  // False while the native page lists nothing under the bar: [CYLSearchView.contentView] shows there.
+  bool _listsContent = true;
+
+  Map<String, Object?> get _parameters =>
+      cylSearchViewParameters(widget, brightness: Theme.of(context).brightness, query: _query, history: _history);
 
   @override
   void initState() {
@@ -571,6 +750,7 @@ class _CYLSearchViewState extends State<CYLSearchView> {
       if (!mounted || list == null) return;
       _history = list.whereType<String>().toList();
       setState(() {});
+      if (widget.suggestionFilter != null) channel.invokeMethod<void>('update', _parameters);
       widget.onHistoryChanged?.call(_history);
     });
   }
@@ -580,6 +760,15 @@ class _CYLSearchViewState extends State<CYLSearchView> {
     switch (call.method) {
       case 'textDidChange':
         setState(() => _query = arguments['text'] as String? ?? '');
+        // The filter and the header answer for the new text.
+        if (widget.suggestionFilter != null || widget.resultsHeaderTitleProvider != null) {
+          _channel?.invokeMethod<void>('update', _parameters);
+        }
+      case 'didChangeContent':
+        final lists = arguments['listsContent'] == true;
+        if (lists != _listsContent) setState(() => _listsContent = lists);
+      case 'emptyViewButton':
+        widget.controller?._emptyViewAction?.call();
       case 'didLayoutSearchBar':
         final bottom = (arguments['bottom'] as num?)?.toDouble();
         if (bottom != null && bottom != _barBottom) setState(() => _barBottom = bottom);
@@ -588,6 +777,7 @@ class _CYLSearchViewState extends State<CYLSearchView> {
       case 'historyDidChange':
         _history = (arguments['history'] as List<Object?>?)?.whereType<String>().toList() ?? const <String>[];
         setState(() {});
+        if (widget.suggestionFilter != null) _channel?.invokeMethod<void>('update', _parameters);
       case 'didClose':
         widget.controller?._setActiveState(false);
     }
@@ -627,11 +817,14 @@ class _CYLSearchViewState extends State<CYLSearchView> {
     final active = widget.controller?.isActive ?? true;
     final top = _barBottom ?? MediaQuery.paddingOf(context).top + 56;
     final launch = widget.launchViewBuilder;
+    final content = widget.contentView;
     return Stack(
       children: <Widget>[
         // The native page first and always: the launch area (tags, history), the scrim, the results, the empty view and
         // the swipe to dismiss are the core's; the children after it come and go without creating it again.
         Positioned.fill(child: _platformView(CYLSearchViewTypes.searchView, _parameters, _created)),
+        if (active && !_listsContent && content != null && !(_query.isEmpty && launch != null))
+          Positioned(left: 0, right: 0, top: top, bottom: 0, child: content(context)),
         // A launch widget of yours replaces the core's launch area while the query is empty, under the bar.
         if (active && _query.isEmpty && launch != null)
           Positioned(
@@ -644,6 +837,86 @@ class _CYLSearchViewState extends State<CYLSearchView> {
       ],
     );
   }
+}
+
+/// A state of an item (iOS `UIControlState`, Android `CYLSearchBarItemState`).
+enum CYLSearchBarItemState {
+  /// At rest.
+  normal,
+
+  /// Selected.
+  selected,
+
+  /// Disabled.
+  disabled,
+}
+
+/// How an item draws its title or badge text in one state (Android `CYLSearchBarItemTextAttributes`).
+@immutable
+class CYLSearchBarItemTextAttributes {
+  /// Attributes; a null value keeps the item's own.
+  const CYLSearchBarItemTextAttributes({this.color, this.fontSize, this.weight});
+
+  /// The text color.
+  final Color? color;
+
+  /// The text size.
+  final double? fontSize;
+
+  /// The font weight.
+  final FontWeight? weight;
+
+  /// The values the native view reads.
+  Map<String, Object?> toMap() => <String, Object?>{
+        if (color != null) 'color': color!.toARGB32(),
+        if (fontSize != null) 'fontSize': fontSize,
+        if (weight != null) 'weight': weight!.value,
+      };
+}
+
+Map<String, Object?> _attributesMap(Map<CYLSearchBarItemState, CYLSearchBarItemTextAttributes> states) =>
+    <String, Object?>{for (final entry in states.entries) entry.key.name: entry.value.toMap()};
+
+/// An animated icon from its frames (iOS `UIImage.animatedImage(with:duration:)`).
+@immutable
+class CYLSearchBarAnimatedImage {
+  /// The frames, each named as [CYLSearchBarItem.image] is, shown over [duration] seconds, again and again.
+  const CYLSearchBarAnimatedImage({required this.images, required this.duration});
+
+  /// The names of the frames.
+  final List<String> images;
+
+  /// The seconds of one pass.
+  final double duration;
+
+  /// The values the native view reads.
+  Map<String, Object?> toMap() => <String, Object?>{'images': images, 'duration': duration};
+}
+
+/// The looks of a search bar the core ships (iOS and Android `CYLSearchBarPreset`).
+enum CYLSearchBarPreset {
+  /// The navigation field, the Discover look.
+  navigationField,
+
+  /// A borderless full capsule with a magnifier.
+  pill,
+
+  /// A borderless rounded rectangle with a magnifier.
+  rounded,
+
+  /// A bordered rounded rectangle with a magnifier.
+  outlined,
+
+  /// A bordered full capsule with a magnifier, a soft shadow and a centered placeholder.
+  centeredCapsule,
+}
+
+/// The measures of the navigation bar that holds a search bar (iOS and Android `CYLSearchNavigationBar`).
+class CYLSearchNavigationBar {
+  CYLSearchNavigationBar._();
+
+  /// The height of a navigation bar below the status bar: 44 on iOS, 56 on Android, as each native core has it.
+  static double get standardHeight => defaultTargetPlatform == TargetPlatform.iOS ? 44 : 56;
 }
 
 /// How an item appended to a search bar looks (iOS and Android `CYLSearchBarItemStyle`).
@@ -711,15 +984,19 @@ class CYLSearchBarItem {
     this.imagePositionAdjustment,
     this.titlePositionAdjustment,
     this.badgePositionAdjustment,
+    this.animatedImage,
+    this.titleTextAttributes,
+    this.badgeTextAttributes,
   });
 
   /// An icon item; [title] is what screen readers read.
-  const CYLSearchBarItem.icon({required String this.image, required String this.title, this.accessibilityIdentifier, this.isEnabled = true, this.isSelectable = false, this.isSelected = false, this.badgeValue, this.animationURL, this.animationLoops = false, this.animationSpeed = 1, this.onTap, this.selectedImage, this.itemAccessibilityLabel, this.tintColor, this.backgroundColor, this.selectedBackgroundColor, this.borderColor, this.badgeColor, this.cornerRadius, this.borderWidth, this.itemHeight, this.badgeSize, this.imageSize, this.contentInsets, this.badgeContentInsets, this.imagePositionAdjustment, this.titlePositionAdjustment, this.badgePositionAdjustment})
+  const CYLSearchBarItem.icon({required String this.image, required String this.title, this.accessibilityIdentifier, this.isEnabled = true, this.isSelectable = false, this.isSelected = false, this.badgeValue, this.animationURL, this.animationLoops = false, this.animationSpeed = 1, this.onTap, this.selectedImage, this.itemAccessibilityLabel, this.tintColor, this.backgroundColor, this.selectedBackgroundColor, this.borderColor, this.badgeColor, this.cornerRadius, this.borderWidth, this.itemHeight, this.badgeSize, this.imageSize, this.contentInsets, this.badgeContentInsets, this.imagePositionAdjustment, this.titlePositionAdjustment, this.badgePositionAdjustment, this.animatedImage, this.titleTextAttributes, this.badgeTextAttributes})
       : style = CYLSearchBarItemStyle.icon;
 
   /// A text item (a "Search" button).
-  const CYLSearchBarItem.text({required String this.title, this.accessibilityIdentifier, this.isEnabled = true, this.onTap, this.selectedImage, this.itemAccessibilityLabel, this.tintColor, this.backgroundColor, this.selectedBackgroundColor, this.borderColor, this.badgeColor, this.cornerRadius, this.borderWidth, this.itemHeight, this.badgeSize, this.imageSize, this.contentInsets, this.badgeContentInsets, this.imagePositionAdjustment, this.titlePositionAdjustment, this.badgePositionAdjustment})
+  const CYLSearchBarItem.text({required String this.title, this.accessibilityIdentifier, this.isEnabled = true, this.onTap, this.selectedImage, this.itemAccessibilityLabel, this.tintColor, this.backgroundColor, this.selectedBackgroundColor, this.borderColor, this.badgeColor, this.cornerRadius, this.borderWidth, this.itemHeight, this.badgeSize, this.imageSize, this.contentInsets, this.badgeContentInsets, this.imagePositionAdjustment, this.titlePositionAdjustment, this.badgePositionAdjustment, this.titleTextAttributes, this.badgeTextAttributes})
       : style = CYLSearchBarItemStyle.text,
+        animatedImage = null,
         image = null,
         isSelectable = false,
         isSelected = false,
@@ -758,7 +1035,10 @@ class CYLSearchBarItem {
         badgeContentInsets = null,
         imagePositionAdjustment = null,
         titlePositionAdjustment = null,
-        badgePositionAdjustment = null;
+        badgePositionAdjustment = null,
+        animatedImage = null,
+        titleTextAttributes = null,
+        badgeTextAttributes = null;
 
   /// The look (iOS `style`).
   final CYLSearchBarItemStyle style;
@@ -851,6 +1131,15 @@ class CYLSearchBarItem {
   /// Moves the badge from its corner (iOS `badgePositionAdjustment`).
   final Offset? badgePositionAdjustment;
 
+  /// An animated icon drawn instead of [image] (iOS `animatedImage`).
+  final CYLSearchBarAnimatedImage? animatedImage;
+
+  /// The title attributes per state (iOS `setTitleTextAttributes(_:for:)` and `titleTextAttributes(for:)`).
+  final Map<CYLSearchBarItemState, CYLSearchBarItemTextAttributes>? titleTextAttributes;
+
+  /// The badge text attributes per state (iOS `setBadgeTextAttributes(_:for:)` and `badgeTextAttributes(for:)`).
+  final Map<CYLSearchBarItemState, CYLSearchBarItemTextAttributes>? badgeTextAttributes;
+
   /// The parameters the native view builds the item from.
   Map<String, Object?> toMap() => <String, Object?>{
         'style': style.name,
@@ -881,6 +1170,9 @@ class CYLSearchBarItem {
         if (imagePositionAdjustment != null) 'imagePositionAdjustment': <double>[imagePositionAdjustment!.dx, imagePositionAdjustment!.dy],
         if (titlePositionAdjustment != null) 'titlePositionAdjustment': <double>[titlePositionAdjustment!.dx, titlePositionAdjustment!.dy],
         if (badgePositionAdjustment != null) 'badgePositionAdjustment': <double>[badgePositionAdjustment!.dx, badgePositionAdjustment!.dy],
+        if (animatedImage != null) 'animatedImage': animatedImage!.toMap(),
+        if (titleTextAttributes != null) 'titleTextAttributes': _attributesMap(titleTextAttributes!),
+        if (badgeTextAttributes != null) 'badgeTextAttributes': _attributesMap(badgeTextAttributes!),
       };
 }
 
@@ -1161,6 +1453,7 @@ class CYLSearchBarView extends StatefulWidget {
     this.usesDefaultAppearance = false,
     this.shouldSubmitText,
     this.searchButtonItem,
+    this.preset,
     this.onBeginEditing,
     this.onEndEditing,
     this.onTapWhileNotEditable,
@@ -1269,6 +1562,11 @@ class CYLSearchBarView extends StatefulWidget {
   /// The look of the default search button (iOS `searchButtonItem`): the look values of the item, its `badgeValue` and
   /// its `accessibilityIdentifier`; the rest is not used. Android only so far.
   final CYLSearchBarItem? searchButtonItem;
+
+  /// One of the looks the core ships (iOS `applyPreset(_:)`). While it is set it decides the field's look:
+  /// [searchBarStyle], [fieldShadowOpacity], [centersPlaceholder] and [navigationFieldStyle] are not applied. Android
+  /// only so far.
+  final CYLSearchBarPreset? preset;
 
   /// Whether [items] holds an item of [style] (iOS `hasItem(of:)`).
   bool hasItem(CYLSearchBarItemStyle style) => items.any((item) => item.style == style);
@@ -1712,7 +2010,13 @@ class _CYLSearchBarViewState extends State<CYLSearchBarView> with WidgetsBinding
 /// The parameters a [CYLSearchView] sends to its native view, at creation and on every update. `brightness` is the
 /// app's theme brightness: the native view uses its light or dark colors, whatever the system setting is.
 @visibleForTesting
-Map<String, Object?> cylSearchViewParameters(CYLSearchView widget, {Brightness brightness = Brightness.light}) => <String, Object?>{
+Map<String, Object?> cylSearchViewParameters(CYLSearchView widget,
+    {Brightness brightness = Brightness.light, String? query, List<String> history = const <String>[]}) {
+  final settings = _pageSettings(widget, query ?? widget.query ?? '', history);
+  return <String, Object?>{
+      if (settings.isNotEmpty) 'pageSettings': settings,
+      if (widget.onNavigationButtonTap != null) 'handlesNavigationButton': true,
+      if (widget.contentView != null) 'reportsContent': true,
       'brightness': brightness.name,
       'results': widget.results,
       'refreshEnabled': widget.refreshEnabled,
@@ -1737,6 +2041,38 @@ Map<String, Object?> cylSearchViewParameters(CYLSearchView widget, {Brightness b
       'scrimColor': widget.scrimColor?.toARGB32(),
       'supportsSwipeToDismissSearch': widget.supportsSwipeToDismissSearch,
     };
+}
+
+// The optional settings of the search page that are set, under their iOS names (Android `CYLSearchViewSettings`).
+Map<String, Object?> _pageSettings(CYLSearchView widget, String query, List<String> history) {
+  final filter = widget.suggestionFilter;
+  final header = widget.resultsHeaderTitleProvider?.call(query);
+  return <String, Object?>{
+    if (widget.resultsHeaderTextColor != null) 'resultsHeaderTextColor': widget.resultsHeaderTextColor!.toARGB32(),
+    if (header != null) 'resultsHeaderTitle': header,
+    if (header != null) 'resultsHeaderQuery': query,
+    if (widget.dividerColor != null) 'dividerColor': widget.dividerColor!.toARGB32(),
+    if (filter != null) 'suggestionFilter': true,
+    if (filter != null)
+      'suggestionMatches': <String>{...history, ...widget.suggestions}.where((item) => filter(item, query)).toList(),
+    if (widget.suggestionImage != null) 'suggestionImage': widget.suggestionImage,
+    if (widget.suggestionImageTintColor != null) 'suggestionImageTintColor': widget.suggestionImageTintColor!.toARGB32(),
+    if (widget.suggestionBackgroundColor != null) 'suggestionBackgroundColor': widget.suggestionBackgroundColor!.toARGB32(),
+    if (widget.suggestionTextColor != null) 'suggestionTextColor': widget.suggestionTextColor!.toARGB32(),
+    if (widget.suggestionLineBreakMode != null) 'suggestionLineBreakMode': widget.suggestionLineBreakMode!.name,
+    if (widget.suggestionCacheFooterTitle != null) 'suggestionCacheFooterTitle': widget.suggestionCacheFooterTitle,
+    if (widget.showsEmptySuggestionsPlaceholder != null)
+      'showsEmptySuggestionsPlaceholder': widget.showsEmptySuggestionsPlaceholder,
+    if (widget.emptySuggestionsScenario != null) 'emptySuggestionsScenario': widget.emptySuggestionsScenario!.name,
+    if (widget.animationDuration != null) 'animationDuration': widget.animationDuration,
+    if (widget.closesOnSubmit != null) 'closesOnSubmit': widget.closesOnSubmit,
+    if (widget.backgroundColor != null) 'backgroundColor': widget.backgroundColor!.toARGB32(),
+    if (widget.showsSuggestionsLaunchView != null) 'showsSuggestionsLaunchView': widget.showsSuggestionsLaunchView,
+    if (widget.alwaysShowsSearchResultsController != null)
+      'alwaysShowsSearchResultsController': widget.alwaysShowsSearchResultsController,
+    if (widget.showsVoiceButton != null) 'showsVoiceButton': widget.showsVoiceButton,
+  };
+}
 
 /// Calls the [CYLSearchView] callback of an event from its native view.
 @visibleForTesting
@@ -1759,6 +2095,14 @@ void cylSearchViewDispatch(CYLSearchView widget, MethodCall call) {
       widget.onHistoryChanged?.call((arguments['history'] as List<Object?>?)?.whereType<String>().toList() ?? const <String>[]);
     case 'didClose':
       widget.onClose?.call();
+    case 'willShowEmptyView':
+      widget.onWillShowEmptyView?.call();
+    case 'didChangeFocus':
+      widget.onFocusChanged?.call(arguments['focused'] == true);
+    case 'voiceButtonClicked':
+      widget.onVoiceButtonTap?.call();
+    case 'navigationButtonClicked':
+      widget.onNavigationButtonTap?.call();
     case 'didSelectResult':
       widget.onSelectResult?.call(arguments['result'] as String? ?? '', arguments['index'] as int? ?? 0);
     case 'refresh':
@@ -1807,6 +2151,7 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget,
       'cancelButtonFontSize': widget.cancelButtonFontSize,
       'appearance': _appearanceOf(widget, defaultAppearance)?.toMap(),
       if (widget.usesDefaultAppearance) 'usesDefaultAppearance': true,
+      if (widget.preset != null) 'preset': widget.preset!.name,
       if (widget.shouldSubmitText != null) 'asksBeforeSubmit': true,
       if (widget.searchButtonItem != null) 'searchButtonLook': widget.searchButtonItem!.toMap(),
       'options': _barOptions(widget),
@@ -1944,6 +2289,7 @@ class CYLTagListView extends StatefulWidget {
     this.sectionTitle = '',
     this.columns = 0,
     this.backgroundStyle = '',
+    this.tagCornerRadius,
     this.tagImages = const <String>[],
     this.tagImageLabels = const <String>[],
     this.showsClearButton = false,
@@ -1988,6 +2334,10 @@ class CYLTagListView extends StatefulWidget {
   /// '' or 'flat' (default) the tag's own colors. The one parameter that turns a list into Liquid Glass tags
   /// (CollectionViewClassifyMenu's `backgroundStyle`).
   final String backgroundStyle;
+
+  /// The corner radius of every tag of this list (iOS `CYLSearchTagListStyle.tagCornerRadius`, there for every list):
+  /// null is the core's value, a capsule; 0 is square corners. Not used with [columns]. Android only so far.
+  final double? tagCornerRadius;
 
   /// An image after each tag's title, one Flutter asset key per tag ('' for none), shown at its own size: the discover
   /// topics' hot icon. The 2.0x and 3.0x variants beside the asset are used as Flutter does.
@@ -2087,6 +2437,7 @@ class _CYLTagListViewState extends State<CYLTagListView> {
         oldWidget.sectionTitle != widget.sectionTitle ||
         oldWidget.columns != widget.columns ||
         oldWidget.backgroundStyle != widget.backgroundStyle ||
+        oldWidget.tagCornerRadius != widget.tagCornerRadius ||
         !listEquals(oldWidget.tagImages, widget.tagImages) ||
         !listEquals(oldWidget.tagImageLabels, widget.tagImageLabels) ||
         oldWidget.showsClearButton != widget.showsClearButton ||
@@ -2137,6 +2488,7 @@ Map<String, Object?> cylTagListViewParameters(CYLTagListView widget, {Brightness
       'sectionTitle': widget.sectionTitle,
       'columns': widget.columns,
       'backgroundStyle': widget.backgroundStyle,
+      if (widget.tagCornerRadius != null) 'tagCornerRadius': widget.tagCornerRadius,
       'tagImages': widget.tagImages,
       'tagImageLabels': widget.tagImageLabels,
       'showsClearButton': widget.showsClearButton,

@@ -1,4 +1,6 @@
+import type * as React from 'react';
 import {
+  codegenNativeCommands,
   codegenNativeComponent,
   type CodegenTypes,
   type HostComponent,
@@ -22,6 +24,23 @@ type ResultSelectEvent = Readonly<{
 }>;
 
 type RefreshEvent = Readonly<{}>;
+
+type PlainEvent = Readonly<{}>;
+
+type FocusEvent = Readonly<{
+  focused: boolean;
+}>;
+
+type SearchPageEvent = Readonly<{
+  barBottom: CodegenTypes.Double;
+  listsContent: boolean;
+  historyJSON: string;
+}>;
+
+type SearchViewStateEvent = Readonly<{
+  requestId: CodegenTypes.Int32;
+  stateJSON: string;
+}>;
 
 export interface NativeProps extends ViewProps {
   /**
@@ -128,6 +147,109 @@ export interface NativeProps extends ViewProps {
    * The person pulled the results list: refresh `results`, then set `refreshing` to false.
    */
   onRefresh?: CodegenTypes.DirectEventHandler<RefreshEvent>;
+  /**
+   * The optional settings as JSON (`CYLSearchViewSettings`). Android only so far.
+   */
+  settingsJSON?: string;
+  /**
+   * The back arrow calls `onNavigationButtonTap` and leaves the search open.
+   */
+  handlesNavigationButton?: boolean;
+  /**
+   * Sends `onSearchPageChange`.
+   */
+  reportsPage?: boolean;
+  /**
+   * The bar's bottom edge, whether anything is listed under it, or the submitted queries changed.
+   */
+  onSearchPageChange?: CodegenTypes.DirectEventHandler<SearchPageEvent>;
+  /**
+   * The answer to the `requestState` and `closeSearch` commands.
+   */
+  onSearchViewState?: CodegenTypes.DirectEventHandler<SearchViewStateEvent>;
+  /**
+   * The button of `showEmptyView` was tapped.
+   */
+  onEmptyViewButtonPress?: CodegenTypes.DirectEventHandler<PlainEvent>;
+  /**
+   * A placeholder of `showEmptyView` is about to show; it reports only.
+   */
+  onWillShowEmptyView?: CodegenTypes.DirectEventHandler<PlainEvent>;
+  /**
+   * The field started or stopped editing.
+   */
+  onFocusChange?: CodegenTypes.DirectEventHandler<FocusEvent>;
+  /**
+   * The voice button was tapped.
+   */
+  onVoiceButtonTap?: CodegenTypes.DirectEventHandler<PlainEvent>;
+  /**
+   * The back arrow was tapped; with it the search stays open.
+   */
+  onNavigationButtonTap?: CodegenTypes.DirectEventHandler<PlainEvent>;
 }
 
 export default codegenNativeComponent<NativeProps>('CylsearchView') as HostComponent<NativeProps>;
+
+interface NativeCommands {
+  /**
+   * Opens or closes the search (`setActive(_:animated:)`).
+   */
+  setActive: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    active: boolean,
+    animated: boolean
+  ) => void;
+  /**
+   * Closes the search and answers with `onSearchViewState` once it is hidden.
+   */
+  closeSearch: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    animated: boolean,
+    requestId: CodegenTypes.Int32
+  ) => void;
+  /**
+   * Lists the suggestions that match the query.
+   */
+  showSuggestions: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>
+  ) => void;
+  /**
+   * Hides the suggestions.
+   */
+  dismissSuggestions: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>
+  ) => void;
+  /**
+   * Shows the empty view of the JSON values.
+   */
+  showEmptyView: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    valuesJSON: string
+  ) => void;
+  /**
+   * Removes that empty view.
+   */
+  hideEmptyView: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>
+  ) => void;
+  /**
+   * Asks what the page shows; answered with `onSearchViewState`.
+   */
+  requestState: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    requestId: CodegenTypes.Int32
+  ) => void;
+}
+
+export const Commands = codegenNativeCommands<NativeCommands>({
+  supportedCommands: [
+    'setActive',
+    'closeSearch',
+    'showSuggestions',
+    'dismissSuggestions',
+    'showEmptyView',
+    'hideEmptyView',
+    'requestState',
+  ],
+});

@@ -1,13 +1,18 @@
 package com.cylsearch
 
+import android.view.View
+import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.search.CYLSearchSuggestionCachePolicy
 import com.cyl.search.CYLSearchSuggestionStyle
 import com.cyl.search.CYLSearchView
 import com.cyl.search.CYLSearchViewDelegate
+import com.cyl.search.CYLSearchViewSettings
 import com.facebook.react.uimanager.ThemedReactContext
 import com.facebook.react.uimanager.UIManagerHelper
+import org.json.JSONArray
+import org.json.JSONObject
 
 /**
  * CYLSearchView of the `cylsearch` module, open from the start: JavaScript leaves the screen in `onClose`. It is the
@@ -32,9 +37,82 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
     searchView.installInView(this)
   }
 
+  private val settings = CYLSearchViewSettings(searchView) { location, completion -> cylLoadImage(reactContext, location, completion) }
+  private var appliedSettingsJSON = ""
+
+  /** The `settingsJSON` prop. */
+  var settingsJSON: String? = null
+
+  /** The back arrow reports to JavaScript and leaves the search open. */
+  var handlesNavigationButton = false
+
+  /** Sends `onSearchPageChange`. */
+  var reportsPage = false
+
+  private var reportedPage: Triple<Double, Boolean, String>? = null
+  private val pageReporter = ViewTreeObserver.OnGlobalLayoutListener { reportPage() }
+
+  /**
+   * Applies the settings after every prop of an update, so a setting wins over the plain props.
+   */
+  fun applySettings() {
+    val json = settingsJSON.orEmpty()
+    val values = cylJsonMap(json)
+    // The launch view lists for the empty query; `showsSuggestionsForEmptyQuery` must not take that away.
+    if (values["showsSuggestionsLaunchView"] == true) searchView.showsSuggestionsForEmptyQuery = true
+    if (json != appliedSettingsJSON) {
+      appliedSettingsJSON = json
+      settings.apply(values)
+    }
+    reportPage()
+  }
+
+  private fun reportPage() {
+    if (!reportsPage) return
+    val state = settings.state()
+    val page = Triple(
+      state["searchBarMaxY"] as Double, state["listsContent"] as Boolean,
+      JSONArray(searchView.suggestionCache?.cachedQueries().orEmpty()).toString())
+    if (page == reportedPage) return
+    reportedPage = page
+    emit("topSearchPageChange", "barBottom" to page.first, "listsContent" to page.second, "historyJSON" to page.third)
+  }
+
+  private fun sendState(requestId: Int) =
+    emit("topSearchViewState", "requestId" to requestId, "stateJSON" to JSONObject(settings.state()).toString())
+
+  /** The `requestState` command. */
+  fun requestState(requestId: Int) = sendState(requestId)
+
+  /** The `closeSearch` command: answers once the page is hidden. */
+  fun closeSearch(animated: Boolean, requestId: Int) = searchView.closeSearch(animated) { sendState(requestId) }
+
+  /** The `showEmptyView` command. */
+  fun showEmptyView(valuesJSON: String) = settings.showEmptyView(cylJsonMap(valuesJSON)) { emit("topEmptyViewButtonPress") }
+
+  override fun searchViewWillShowEmptyView(searchView: CYLSearchView, emptyView: View) = emit("topWillShowEmptyView")
+
+  override fun searchViewDidChangeFocus(searchView: CYLSearchView, focused: Boolean) = emit("topFocusChange", "focused" to focused)
+
+  override fun searchViewVoiceButtonClicked(searchView: CYLSearchView) = emit("topVoiceButtonTap")
+
+  override fun searchViewNavigationButtonClicked(searchView: CYLSearchView) {
+    if (handlesNavigationButton) {
+      emit("topNavigationButtonTap")
+    } else {
+      super<CYLSearchViewDelegate>.searchViewNavigationButtonClicked(searchView)
+    }
+  }
+
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
+    viewTreeObserver.addOnGlobalLayoutListener(pageReporter)
     if (!searchView.isSearchOpen) searchView.showSearch(false)
+  }
+
+  override fun onDetachedFromWindow() {
+    viewTreeObserver.removeOnGlobalLayoutListener(pageReporter)
+    super.onDetachedFromWindow()
   }
 
   fun setCachePolicy(policyName: String?, name: String?) =

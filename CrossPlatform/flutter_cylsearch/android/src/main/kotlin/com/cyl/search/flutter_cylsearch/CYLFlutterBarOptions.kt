@@ -29,6 +29,9 @@ internal class CYLFlutterBarOptions(
     var isEditable = true
         private set
 
+    /** Forgets what was applied, after the bar's look was reset: the next `apply` sets every value again. */
+    fun forgetApplied() = applied.clear()
+
     /**
      * Applies `values`; call it after the host's other settings, so a value sent here wins over a preset.
      */

@@ -27,6 +27,11 @@ type ResultSelectEvent = Readonly<{
   index: CodegenTypes.Int32;
 }>;
 
+type ListStateEvent = Readonly<{
+  requestId: CodegenTypes.Int32;
+  isEmptyViewShowing: boolean;
+}>;
+
 export interface NativeProps extends ViewProps {
   /**
    * The rows of the list under the bar (iOS: a table under a `CYLSearchBarView` that opens the core's `CYLSearchView`; Android: `CYLSearchListView`).
@@ -122,6 +127,14 @@ export interface NativeProps extends ViewProps {
   onSubmit?: CodegenTypes.DirectEventHandler<TextEvent>;
   onSelectRow?: CodegenTypes.DirectEventHandler<RowSelectEvent>;
   onSelectResult?: CodegenTypes.DirectEventHandler<ResultSelectEvent>;
+  /**
+   * The answer to the `requestState` command.
+   */
+  onListState?: CodegenTypes.DirectEventHandler<ListStateEvent>;
+  /**
+   * The button of `showEmptyView` was tapped.
+   */
+  onEmptyViewButtonPress?: CodegenTypes.DirectEventHandler<PresentationEvent>;
 }
 
 export default codegenNativeComponent<NativeProps>(
@@ -141,8 +154,34 @@ interface NativeCommands {
    * Removes every query of the history (the launch view's clear button).
    */
   clearHistory: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
+  /**
+   * Shows the empty view of the JSON values over the list.
+   */
+  showEmptyView: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    valuesJSON: string
+  ) => void;
+  /**
+   * Removes that empty view.
+   */
+  hideEmptyView: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>
+  ) => void;
+  /**
+   * Asks what the list shows; answered with `onListState`.
+   */
+  requestState: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    requestId: CodegenTypes.Int32
+  ) => void;
 }
 
 export const Commands = codegenNativeCommands<NativeCommands>({
-  supportedCommands: ['setActive', 'clearHistory'],
+  supportedCommands: [
+    'setActive',
+    'clearHistory',
+    'showEmptyView',
+    'hideEmptyView',
+    'requestState',
+  ],
 });

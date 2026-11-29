@@ -101,6 +101,12 @@ export interface NativeProps extends ViewProps {
    */
   backgroundStyle?: string;
   /**
+   * The corner radius of every tag of this list (`CYLSearchTagListStyle.tagCornerRadius`, on iOS one value for every
+   * list): left out (or below 0) is the core's value, a capsule; 0 is square corners. Not used with `columns`. Android
+   * only so far.
+   */
+  tagCornerRadius?: CodegenTypes.WithDefault<CodegenTypes.Double, -1>;
+  /**
    * An image after each tag's title, one entry per tag (a file URL or path, "" for none), shown at its own size: the
    * discover topics' hot icon. Empty means no images.
    */

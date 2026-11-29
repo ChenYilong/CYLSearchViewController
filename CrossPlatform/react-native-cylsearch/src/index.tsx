@@ -4,9 +4,10 @@ import {
   useRef,
   useState,
   type ElementRef,
+  type ReactNode,
   type Ref,
 } from 'react';
-import { Platform, useColorScheme, type ViewProps } from 'react-native';
+import { Platform, useColorScheme, View, type ViewProps } from 'react-native';
 import CylsearchBarViewNative, {
   Commands as BarCommands,
   type NativeProps as NativeSearchBarProps,
@@ -22,6 +23,7 @@ import CylsearchPlaceholderViewNative, {
   type NativeProps as PlaceholderProps,
 } from './CylsearchPlaceholderViewNativeComponent';
 import CylsearchViewNative, {
+  Commands as ViewCommands,
   type NativeProps as NativeSearchViewProps,
 } from './CylsearchViewNativeComponent';
 
@@ -39,6 +41,15 @@ import {
   cylSearchBarStateRequests,
   cylSearchButtonLookJSON,
   cylSearchBarAnswerSubmit,
+  cylSearchViewSettingsJSON,
+  cylSearchViewSplit,
+  type CYLLineBreakMode,
+  type CYLSearchBarItemTextAttributes,
+  type CYLSearchBarItemTextAttributesByState,
+  type CYLSearchBarAnimatedImage,
+  type CYLSearchViewSettings,
+  type CYLSearchViewState,
+  type CYLSearchEmptyView,
   type CYLSearchBarState,
   type CYLSearchButtonLook,
   type CYLEdgeInsets,
@@ -50,6 +61,13 @@ import {
 } from './CYLSearchProps';
 
 export type {
+  CYLLineBreakMode,
+  CYLSearchBarItemTextAttributes,
+  CYLSearchBarItemTextAttributesByState,
+  CYLSearchBarAnimatedImage,
+  CYLSearchViewSettings,
+  CYLSearchViewState,
+  CYLSearchEmptyView,
   TagListProps,
   PlaceholderProps,
   CYLSearchBarItem,
@@ -84,9 +102,132 @@ export {
 } from './CYLSearchProps';
 
 /**
- * The search page's props: the native props, `showsResults` defaulting to whether `results` is given.
+ * What a `CYLSearchView` ref offers. Android only so far: on iOS nothing is sent and the questions answer null.
  */
-export type SearchViewProps = NativeSearchViewProps;
+export type CYLSearchViewHandle = {
+  /**
+   * Opens or closes the search (`setActive(_:animated:)`).
+   */
+  setActive: (active: boolean, animated?: boolean) => void;
+  /**
+   * Closes the search (`closeSearch(animated:completion:)`); resolves once it is hidden.
+   */
+  closeSearch: (animated?: boolean) => Promise<void>;
+  /**
+   * Lists the suggestions that match the query.
+   */
+  showSuggestions: () => void;
+  /**
+   * Hides the suggestions.
+   */
+  dismissSuggestions: () => void;
+  /**
+   * Shows CYLTableViewPlaceHolder's placeholder under the bar; nothing happens while the query is empty.
+   */
+  showEmptyView: (values: CYLSearchEmptyView) => void;
+  /**
+   * Removes that placeholder.
+   */
+  hideEmptyView: () => void;
+  /**
+   * What the page shows now; null before the native view exists.
+   */
+  getState: () => Promise<CYLSearchViewState | null>;
+};
+
+/**
+ * The methods of a `CYLSearchViewHandle` over the native view; `emptyViewAction` keeps the empty view's button action.
+ */
+export function cylSearchViewHandle<T>(
+  native: { current: T | null },
+  commands: {
+    setActive: (view: T, active: boolean, animated: boolean) => void;
+    closeSearch: (view: T, animated: boolean, requestId: number) => void;
+    showSuggestions: (view: T) => void;
+    dismissSuggestions: (view: T) => void;
+    showEmptyView: (view: T, valuesJSON: string) => void;
+    hideEmptyView: (view: T) => void;
+    requestState: (view: T, requestId: number) => void;
+  },
+  {
+    requests = cylSearchBarStateRequests<CYLSearchViewState>(),
+    emptyViewAction = { current: undefined as (() => void) | undefined },
+    supported = true,
+  }: {
+    requests?: ReturnType<typeof cylSearchBarStateRequests<CYLSearchViewState>>;
+    emptyViewAction?: { current: (() => void) | undefined };
+    supported?: boolean;
+  } = {}
+): CYLSearchViewHandle {
+  const send = (command: (view: T) => void) => {
+    if (supported && native.current) command(native.current);
+  };
+  const ask = (command: (view: T, requestId: number) => void) => {
+    const view = native.current;
+    return supported && view
+      ? requests.ask((requestId) => command(view, requestId))
+      : Promise.resolve(null);
+  };
+  return {
+    setActive: (active: boolean, animated = true) =>
+      send((view) => commands.setActive(view, active, animated)),
+    closeSearch: async (animated = true) => {
+      await ask((view, requestId) =>
+        commands.closeSearch(view, animated, requestId)
+      );
+    },
+    showSuggestions: () => send((view) => commands.showSuggestions(view)),
+    dismissSuggestions: () => send((view) => commands.dismissSuggestions(view)),
+    showEmptyView: ({ buttonAction, ...values }: CYLSearchEmptyView) => {
+      emptyViewAction.current = buttonAction;
+      send((view) => commands.showEmptyView(view, JSON.stringify(values)));
+    },
+    hideEmptyView: () => send((view) => commands.hideEmptyView(view)),
+    getState: () =>
+      ask((view, requestId) => commands.requestState(view, requestId)),
+  };
+}
+
+/**
+ * The search page's props: the native props, `showsResults` defaulting to whether `results` is given, the settings of
+ * `CYLSearchViewSettings`, a `ref` and two views of yours.
+ */
+export type SearchViewProps = Omit<
+  NativeSearchViewProps,
+  | 'settingsJSON'
+  | 'handlesNavigationButton'
+  | 'reportsPage'
+  | 'onSearchPageChange'
+  | 'onSearchViewState'
+  | 'onEmptyViewButtonPress'
+> &
+  CYLSearchViewSettings & {
+    ref?: Ref<CYLSearchViewHandle>;
+    /**
+     * A view of yours under the bar while the query is empty, in place of what the page lists there (iOS
+     * `launchView`). It is drawn over the native view. Android only so far.
+     */
+    launchView?: ReactNode;
+    /**
+     * A view of yours under the bar while the page lists nothing there (iOS `contentView`, which sits behind the
+     * suggestions). It is drawn over the native view. Android only so far.
+     */
+    contentView?: ReactNode;
+  };
+
+/**
+ * One of the looks of a search bar the core ships (`CYLSearchBarPreset`).
+ */
+export type CYLSearchBarPreset =
+  'navigationField' | 'pill' | 'rounded' | 'outlined' | 'centeredCapsule';
+
+/**
+ * The height of a navigation bar below the status bar (`CYLSearchNavigationBar.standardHeight`): 44 on iOS, 56 on
+ * Android, as each native core has it.
+ */
+export function cylSearchNavigationBarStandardHeight(): number {
+  return Platform.OS === 'ios' ? 44 : 56;
+}
 
 /**
  * The built-in navigation button before the field (`CYLSearchBarNavigationIcon`).
@@ -124,6 +265,7 @@ export type CYLTextAutocorrectionType = 'default' | 'no' | 'yes';
  */
 export type SearchBarProps = Omit<
   NativeSearchBarProps,
+  | 'preset'
   | 'itemsJSON'
   | 'onItemSelect'
   | 'mode'
@@ -155,6 +297,12 @@ export type SearchBarProps = Omit<
    * The look of the default search button (`searchButtonItem`). Android only so far.
    */
   searchButtonItem?: CYLSearchButtonLook;
+  /**
+   * One of the looks the core ships (`applyPreset(_:)`). While it is set it decides the field's look:
+   * `searchBarStyle`, `fieldShadowOpacity`, `centersPlaceholder` and `navigationFieldStyle` are not applied. Android
+   * only so far.
+   */
+  preset?: CYLSearchBarPreset;
   /**
    * The border color of the field (`fieldBorderColor`). "#RRGGBB" or "#AARRGGBB". Android only so far.
    */
@@ -400,20 +548,98 @@ export type SearchBarProps = Omit<
  * and leave it in `onClose`.
  */
 export function CYLSearchView({
+  ref,
   showsResults,
   suggestionStyle,
+  launchView,
+  contentView,
+  style,
+  onTextChange,
+  onNavigationButtonTap,
   ...props
 }: SearchViewProps) {
   const scheme = useColorScheme();
+  const { settings, rest } = cylSearchViewSplit(props);
+  const native = useRef<ElementRef<typeof CylsearchViewNative>>(null);
+  const emptyViewAction = useRef<(() => void) | undefined>(undefined);
+  const [requests] = useState(() =>
+    cylSearchBarStateRequests<CYLSearchViewState>()
+  );
+  useEffect(() => () => requests.close(), [requests]);
+  const [query, setQuery] = useState(rest.query ?? '');
+  const [page, setPage] = useState({
+    barBottom: 0,
+    listsContent: true,
+    historyJSON: '[]',
+  });
+  const supported = Platform.OS === 'android';
+  useImperativeHandle(ref, () =>
+    cylSearchViewHandle(native, ViewCommands, {
+      requests,
+      emptyViewAction,
+      supported,
+    })
+  );
+  const overlay = !supported
+    ? null
+    : query === '' && launchView
+      ? launchView
+      : !page.listsContent
+        ? contentView
+        : null;
   return (
-    <CylsearchViewNative
-      colorScheme={scheme === 'dark' ? 'dark' : 'light'}
-      {...props}
-      suggestionStyle={cylSearchViewSuggestionStyle(suggestionStyle)}
-      showsResults={cylSearchViewShowsResults(showsResults, props.results)}
-    />
+    <View style={style}>
+      <CylsearchViewNative
+        ref={native}
+        colorScheme={scheme === 'dark' ? 'dark' : 'light'}
+        {...rest}
+        style={FILL}
+        suggestionStyle={cylSearchViewSuggestionStyle(suggestionStyle)}
+        showsResults={cylSearchViewShowsResults(showsResults, rest.results)}
+        settingsJSON={cylSearchViewSettingsJSON(
+          settings,
+          query,
+          rest.suggestions ?? [],
+          JSON.parse(page.historyJSON) as string[]
+        )}
+        handlesNavigationButton={onNavigationButtonTap !== undefined}
+        onNavigationButtonTap={onNavigationButtonTap}
+        reportsPage={
+          launchView !== undefined ||
+          contentView !== undefined ||
+          settings.suggestionFilter !== undefined
+        }
+        onTextChange={(event) => {
+          setQuery(event.nativeEvent.text);
+          onTextChange?.(event);
+        }}
+        onSearchPageChange={(event) => {
+          const { barBottom, listsContent, historyJSON } = event.nativeEvent;
+          setPage({ barBottom, listsContent, historyJSON });
+        }}
+        onSearchViewState={(event) => {
+          const { requestId, stateJSON } = event.nativeEvent;
+          requests.answer(
+            requestId,
+            JSON.parse(stateJSON) as CYLSearchViewState
+          );
+        }}
+        onEmptyViewButtonPress={() => emptyViewAction.current?.()}
+      />
+      {overlay ? (
+        <View style={[OVERLAY, { top: page.barBottom }]}>{overlay}</View>
+      ) : null}
+    </View>
   );
 }
+
+const FILL = { flex: 1 } as const;
+const OVERLAY = {
+  position: 'absolute',
+  left: 0,
+  right: 0,
+  bottom: 0,
+} as const;
 
 /**
  * The search bar of CYLSearchViewController (iOS and Android `CYLSearchBarView`): the field, then the appended
@@ -450,7 +676,7 @@ export function CYLSearchBarView({
   const supported = Platform.OS === 'android';
   // The app-wide default this bar was created with.
   const [defaultAppearance] = useState(cylDefaultSearchBarAppearance);
-  const [requests] = useState(cylSearchBarStateRequests);
+  const [requests] = useState(() => cylSearchBarStateRequests());
   useEffect(() => () => requests.close(), [requests]);
   useImperativeHandle(ref, () =>
     cylSearchBarHandle(() => native.current, BarCommands, {
@@ -636,7 +862,7 @@ export function cylSearchBarHandle<T>(
     requests = cylSearchBarStateRequests(),
     supported = true,
   }: {
-    requests?: ReturnType<typeof cylSearchBarStateRequests>;
+    requests?: ReturnType<typeof cylSearchBarStateRequests<CYLSearchBarState>>;
     /** False where the native bar lacks the Android-only commands (iOS). */
     supported?: boolean;
   } = {}
@@ -693,13 +919,73 @@ export type CYLSearchListHandle = {
    * Removes every query of the history (the launch view's clear button).
    */
   clearHistory: () => void;
+  /**
+   * Shows CYLTableViewPlaceHolder's placeholder over the list (`showEmptyView`). Android only so far.
+   */
+  showEmptyView: (values: CYLSearchEmptyView) => void;
+  /**
+   * Removes that placeholder. Android only so far.
+   */
+  hideEmptyView: () => void;
+  /**
+   * Whether it is on screen (`isEmptyViewShowing`); false on iOS and before the native view exists.
+   */
+  isEmptyViewShowing: () => Promise<boolean>;
 };
+
+/**
+ * The empty view methods of a `CYLSearchListHandle` over the native list.
+ */
+export function cylSearchListEmptyView<T>(
+  native: { current: T | null },
+  commands: {
+    showEmptyView: (view: T, valuesJSON: string) => void;
+    hideEmptyView: (view: T) => void;
+    requestState: (view: T, requestId: number) => void;
+  },
+  {
+    requests = cylSearchBarStateRequests<boolean>(),
+    emptyViewAction = { current: undefined as (() => void) | undefined },
+    supported = true,
+  }: {
+    requests?: ReturnType<typeof cylSearchBarStateRequests<boolean>>;
+    emptyViewAction?: { current: (() => void) | undefined };
+    supported?: boolean;
+  } = {}
+): Pick<
+  CYLSearchListHandle,
+  'showEmptyView' | 'hideEmptyView' | 'isEmptyViewShowing'
+> {
+  const view = () => (supported ? native.current : null);
+  return {
+    showEmptyView: ({ buttonAction, ...values }: CYLSearchEmptyView) => {
+      emptyViewAction.current = buttonAction;
+      const target = view();
+      if (target) commands.showEmptyView(target, JSON.stringify(values));
+    },
+    hideEmptyView: () => {
+      const target = view();
+      if (target) commands.hideEmptyView(target);
+    },
+    isEmptyViewShowing: async () => {
+      const target = view();
+      if (!target) return false;
+      const shows = await requests.ask((requestId) =>
+        commands.requestState(target, requestId)
+      );
+      return shows ?? false;
+    },
+  };
+}
 
 /**
  * The props of the list with a search bar: the native props, with `ref`, and the names of the first QMUI port, which
  * forward to the iOS names.
  */
-export type SearchListProps = NativeListProps & {
+export type SearchListProps = Omit<
+  NativeListProps,
+  'onListState' | 'onEmptyViewButtonPress'
+> & {
   ref?: Ref<CYLSearchListHandle>;
   /**
    * @deprecated Use `noResultsText`.
@@ -754,7 +1040,15 @@ export function CYLSearchListView({
 }: SearchListProps) {
   const scheme = useColorScheme();
   const native = useRef<ElementRef<typeof CylsearchListViewNative>>(null);
+  const emptyViewAction = useRef<(() => void) | undefined>(undefined);
+  const [requests] = useState(() => cylSearchBarStateRequests<boolean>());
+  useEffect(() => () => requests.close(), [requests]);
   useImperativeHandle(ref, () => ({
+    ...cylSearchListEmptyView(native, ListCommands, {
+      requests,
+      emptyViewAction,
+      supported: Platform.OS === 'android',
+    }),
     setActive: (active: boolean, animated = true) => {
       if (native.current)
         ListCommands.setActive(native.current, active, animated);
@@ -768,6 +1062,11 @@ export function CYLSearchListView({
       ref={native}
       colorScheme={scheme === 'dark' ? 'dark' : 'light'}
       {...props}
+      onListState={(event) => {
+        const { requestId, isEmptyViewShowing } = event.nativeEvent;
+        requests.answer(requestId, isEmptyViewShowing);
+      }}
+      onEmptyViewButtonPress={() => emptyViewAction.current?.()}
       {...cylListForwards({
         ...props,
         emptyViewText,

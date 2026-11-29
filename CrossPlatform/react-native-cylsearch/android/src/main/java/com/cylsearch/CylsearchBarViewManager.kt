@@ -46,14 +46,17 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
     view.showsCancel = value
   }
 
+  @ReactProp(name = "preset")
+  override fun setPreset(view: CylsearchBarView, value: String?) { view.presetName = value }
+
   @ReactProp(name = "fieldShadowOpacity")
   override fun setFieldShadowOpacity(view: CylsearchBarView, value: Double) {
-    view.bar.fieldShadowOpacity = value.toFloat()
+    if (!view.usesPreset) view.bar.fieldShadowOpacity = value.toFloat()
   }
 
   @ReactProp(name = "searchBarStyle")
   override fun setSearchBarStyle(view: CylsearchBarView, value: String?) {
-    view.bar.searchBarStyle = if (value == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
+    if (!view.usesPreset) view.bar.searchBarStyle = if (value == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
   }
 
   @ReactProp(name = "navigationFieldStyle", defaultBoolean = false)

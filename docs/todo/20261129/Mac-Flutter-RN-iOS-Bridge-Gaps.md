@@ -108,6 +108,27 @@ Until then:
 - The Flutter controller answers null or false when the iOS view has no such method.
 - When the iOS half is done, remove the names from `ANDROID_ONLY` in the two generators.
 
+## 6. Search page, list, items, presets and tag list (batch 4)
+
+Android has these; the iOS halves are open. The Swift core has the underlying members unless the row says otherwise.
+React Native's codegen protocols gained commands that `CylsearchView.mm` and `CylsearchListView.mm` do not
+implement, and this iOS build has not been compiled.
+
+| What | Flutter (method channel) | React Native |
+|:---|:---|:---|
+| Search page settings | `pageSettings` map in the view parameters (keys: see Android `CYLSearchViewSettings.apply`); a key left out restores the previous value | `settingsJSON` prop, the same keys |
+| Dart / JS functions | `suggestionFilter` is sent as `suggestionMatches`, `resultsHeaderTitleProvider` as `resultsHeaderTitle` and `resultsHeaderQuery`; re-sent when the text or the history changes | The same |
+| Page reports | With `reportsContent`, send `didChangeContent` ({listsContent}); events `willShowEmptyView`, `didChangeFocus`, `voiceButtonClicked`; `navigationButtonClicked` only with `handlesNavigationButton` (else the default close) | With `reportsPage`, `onSearchPageChange` {barBottom, listsContent, historyJSON}; `onWillShowEmptyView`, `onFocusChange`, `onVoiceButtonTap`, `onNavigationButtonTap` (with `handlesNavigationButton`) |
+| Page calls | `state`, `showSuggestions`, `dismissSuggestions`, `showEmptyView` (answer its button with `emptyViewButton`), `hideEmptyView` | Commands `setActive`, `closeSearch`, `showSuggestions`, `dismissSuggestions`, `showEmptyView`, `hideEmptyView`, `requestState` (answer: `onSearchViewState` {requestId, stateJSON}); `onEmptyViewButtonPress` |
+| Page state | isActive, searchOpen, isRefreshing, isEmptyViewShowing, searchBarMaxY, filteredSuggestions, listsContent | The same |
+| List empty view | — (a Dart widget) | Commands `showEmptyView` (JSON: scenario, or text, detailText, buttonTitle), `hideEmptyView`, `requestState` (answer: `onListState` {requestId, isEmptyViewShowing}); `onEmptyViewButtonPress` |
+| Item look | Item keys `animatedImage` {images, duration}, `titleTextAttributes` and `badgeTextAttributes` {normal, selected, disabled: {color, fontSize, weight}}; the Swift item parser must read them (core first) | The same |
+| Bar preset | `preset` (navigationField, pill, rounded, outlined, centeredCapsule): apply `applyPreset` only when it changes, then the appearance and options again; while set, skip searchBarStyle, fieldShadowOpacity, centersPlaceholder, navigationFieldStyle | `preset` prop, the same |
+| Tag corner radius | `tagCornerRadius` of the tag list: set `CYLSearchTagListStyle.tagCornerRadius` for that list's defaults, then restore it | `tagCornerRadius` prop (below 0: the core's value) |
+
+`CYLSearchViewSettings`, `CYLSearchListView.showEmptyView(scenario)` and the three new item keys are in the Android
+core; `docs/ios-api-alignment.md` has not been regenerated since an older commit, so it does not list them.
+
 ## Done when
 
 Every row above is read or sent by the iOS bridge (and the Swift core for section 2), a test or a screenshot on a

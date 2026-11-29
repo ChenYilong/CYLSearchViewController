@@ -51,6 +51,12 @@ type BarStateEvent = Readonly<{
 
 export interface NativeProps extends ViewProps {
   /**
+   * One of the looks the core ships (`applyPreset(_:)`): "navigationField", "pill", "rounded", "outlined" or
+   * "centeredCapsule". While it is set it decides the field's look: `searchBarStyle`, `fieldShadowOpacity`,
+   * `centersPlaceholder` and `navigationFieldStyle` are not applied. Android only so far.
+   */
+  preset?: string;
+  /**
    * The placeholder.
    */
   placeholder?: string;

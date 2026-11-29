@@ -95,6 +95,12 @@ class CylsearchListViewManager : SimpleViewManager<CylsearchListView>(), Cylsear
     view.searchView.clearSuggestionCache()
   }
 
+  override fun showEmptyView(view: CylsearchListView, valuesJSON: String) = view.showEmptyView(valuesJSON)
+
+  override fun hideEmptyView(view: CylsearchListView) = view.list.hideEmptyView()
+
+  override fun requestState(view: CylsearchListView, requestId: Int) = view.requestState(requestId)
+
   companion object {
     const val NAME = "CylsearchListView"
   }

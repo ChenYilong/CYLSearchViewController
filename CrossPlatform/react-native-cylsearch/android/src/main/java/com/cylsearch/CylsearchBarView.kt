@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import com.cyl.search.CYLSearchBarAppearance
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
+import com.cyl.search.CYLSearchBarPreset
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
 import com.facebook.react.uimanager.ThemedReactContext
@@ -302,8 +303,29 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   override fun searchBarViewDidChangeIconified(searchBarView: CYLSearchBarView, iconified: Boolean) =
     emit("topIconifiedChange", "iconified" to iconified)
 
+  /** The `preset` prop. */
+  var presetName: String? = null
+  private var appliedPreset: CYLSearchBarPreset? = null
+
+  // A preset resets the whole field look, so it comes first and only when it changes: the appearance and the options
+  // are put on it again. While it is set, the plain look props are not applied.
+  private fun applyPresetProp() {
+    val preset = CYLSearchBarPreset.entries.firstOrNull { it.name.equals(presetName, ignoreCase = true) }
+    if (preset != appliedPreset) {
+      appliedPreset = preset
+      // Taking the preset back: the pill is the core's plain look.
+      bar.applyPreset(preset ?: CYLSearchBarPreset.Pill)
+      appliedAppearance = null
+      barOptions?.forgetApplied()
+    }
+  }
+
+  /** The preset decides these while it is set. */
+  val usesPreset: Boolean get() = appliedPreset != null
+
   /** Called once per prop update (the manager's onAfterUpdateTransaction). */
   fun applyQMUIStyle() {
+    applyPresetProp()
     val appearance = usesDefaultAppearance to appearanceStyleJSON
     if (appearance != appliedAppearance) {
       appliedAppearance = appearance
@@ -313,7 +335,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     placeholderProp?.takeIf { it.isNotEmpty() }?.let { bar.placeholder = it }
     parseColor(placeholderColor)?.let { bar.placeholderColor = it }
     parseColor(textColor)?.let { bar.textColor = it }
-    bar.centersPlaceholder = centersPlaceholder
+    if (!usesPreset) bar.centersPlaceholder = centersPlaceholder
     val field = rect(fieldMargins)
     val fieldActive = rect(searchingFieldMargins)
     val cancel = rect(cancelMargins)
@@ -343,7 +365,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
       bar.setShowsCancelButton(showsCancel, animatesChanges && shownCancel != null)
       shownCancel = showsCancel
     }
-    if (navigationFieldStyle) bar.applyNavigationFieldStyle()
+    if (navigationFieldStyle && !usesPreset) bar.applyNavigationFieldStyle()
     applySearchButtonLook()
     applyOptions()
   }
