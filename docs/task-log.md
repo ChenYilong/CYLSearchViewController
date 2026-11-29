@@ -2895,6 +2895,16 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   All succeed, which closes the two host compiles left open above. Still not checked: a first online checkout of the
   pins on a clean machine, unit test runs, screenshots, CI.
 
+- Handover (2026-11-30, Windows session). Prompt (verbatim): "通知对应session修复一件事： 搜索栏条目的角标仍由 ClassifyMenu 的
+  CYLTagButton 自己绘制，还没走 CYLBadge。要不要由我这个会话去改那个仓库？我建议由我做，在单独的工作目录里从 fd5b804a
+  开始，先改 Android。我问过的会话都没在做。" Prompt (English): "Notify the corresponding session to fix one thing: search bar
+  item badges are still drawn by ClassifyMenu's `CYLTagButton`, not through CYLBadge. (The quoted question and
+  suggestion of this session follow: do it in a separate worktree from `fd5b804a`, Android first; the sessions asked
+  were not doing it.)" Reading: the ClassifyMenu session takes the fix; this session does not edit that repository.
+  Sent to `windows/CollectionViewClassifyMenu`. Acceptance of the handover: 100 = Android, HarmonyOS and mini program
+  tag badges drawn through CYLBadge and pushed, with the commit to pin; 60 = Android done and the other gaps named.
+  After that this repository moves the pin and goes back from `tagBadgeValue` to the CYLBadge badge. Status: TODO.
+
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
 - Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report
