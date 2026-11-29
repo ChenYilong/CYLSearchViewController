@@ -2942,6 +2942,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   rework; one CYLTableViewPlaceHolder version on every platform. (5) Screenshots on HarmonyOS, the mini program,
   Flutter and React Native. (5) The iOS CI result of the latest commit a460733." Status: TODO, started. The work
   outside this repository needs the owner's path authorization first (docs/instructions/file-scope.md); asked.
+  - Owner (2026-11-30, asked in the session): the outside paths are authorized for this task. The CYLTagButton badge
+    rework: this session was chosen here, but the owner then told the windows/CollectionViewClassifyMenu session to
+    keep it (its report); this session made no change in that repository and will move the pins to its pushed commit.
+  - HarmonyOS screenshot (HarmonyOS 6.0.1 API 21 emulator Mate 70 Pro x86_64, DevEco Studio 6.0.1, Windows 11 Pro 10.0.22631, 2026-11-30 12:37 NZDT, commit 81df787, pins e7bb672e / fd5b804a / a96b71e7): ![default search bar on the five HarmonyOS tabs](assets/harmonyos601-mate70pro-20261130-default-search-bar-at-81df787.png)
+    Not compared pixel by pixel; light mode only.
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
