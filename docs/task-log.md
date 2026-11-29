@@ -2887,6 +2887,14 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   (it names `09bde3ca`, superseded). Still TODO: React Native and Flutter Android host compiles (the build lock was held
   by another session and 1.3 GB of memory was free).
 
+- Follow-up (2026-11-30): CYLTableViewPlaceHolder moves to `a96b71e7` on Android and HarmonyOS (its session reported
+  the HarmonyOS build and host tests passing; its Android library code equals `6ae1c6e`). Checked here at that pin:
+  Android `:cylsearch:compileDebugUnitTestKotlin :app:compileDebugKotlin` (default `.cyl-deps` folder, filled from a
+  local clone, no `-Pcyl.placeholder.dir`); HarmonyOS `entry@emulator assembleHap`; React Native Android host
+  `:app:compileDebugKotlin` and `:app:checkDebugDuplicateClasses --rerun`; Flutter Android host the same two tasks.
+  All succeed, which closes the two host compiles left open above. Still not checked: a first online checkout of the
+  pins on a clean machine, unit test runs, screenshots, CI.
+
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
 - Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report

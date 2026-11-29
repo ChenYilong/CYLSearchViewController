@@ -126,11 +126,11 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
 
 - CYLTabBarController `e7bb672ede94742794ad52b208f812d6befbbb7f` (with its `cylbadge` and `cylutils` modules).
 - CollectionViewClassifyMenu `fd5b804a47283b67f40fc2428d7dcdd8352b8b25`.
-- CYLTableViewPlaceHolder: Android `6ae1c6e2e52ac928168f191e488a09f0ab879951`, which depends on
-  `io.github.chenyilong:cyltabbarcontroller-badge` (substitute it with `:cylbadge` in every host build). HarmonyOS and
-  the mini program stay on `f4cf978567e43288b44f6ddc266510fa837a0e72`: the PlaceHolder session reported HarmonyOS not
-  ready and the mini program not verified at the newer commit. This is a known exception to "every platform pins the
-  same commit".
+- CYLTableViewPlaceHolder: Android and HarmonyOS `a96b71e744bf0ee6f41f7e4f85c7a186012c90be`. Its Android
+  `:placeholder` depends on `io.github.chenyilong:cyltabbarcontroller-badge` (substitute it with `:cylbadge` in every
+  host build); its HarmonyOS `cylplaceholder` depends on `cylbadge`. The mini program stays on
+  `f4cf978567e43288b44f6ddc266510fa837a0e72` (its badge is not migrated there): a known exception to "every platform
+  pins the same commit".
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 
