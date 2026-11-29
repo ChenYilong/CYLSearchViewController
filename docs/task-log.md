@@ -2642,9 +2642,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Tests: Flutter 49 / 49; `yarn tsc` clean; Jest 26 / 26; `compileDebugKotlin` of both packages passed; wrapper
     script tests 4 / 4; public API comments pass. Android core unit tests with batch 2: 148 in one run, 10 failures,
     all in `CYLSearchViewQMUIPortTest`, which passes 10 / 10 run alone. Earlier entries of this log record the same 10
-    full-run failures (Robolectric SQLite); this run's failure messages were not compared with them. `flutter analyze` after batch 1: 13
+    full-run failures; a second full run saved to its own log gave 148 tests, the same 10 failures, each
+    `IllegalStateException: Illegal connection pointer` (Robolectric SQLite). `flutter analyze` after batch 1: 13
     deprecation notes. ESLint on `src` with line endings ignored left 4 errors on lines this work did not write.
-  - Not run: no device or emulator run of either package. React Native's Android JSON and color string parsing has no
+  - Not run: the iOS half of neither package was compiled after `5fd1561` (`.github/workflows/ios.yml` does not build
+    them, though batch 1 changed the React Native codegen spec: one prop, four events); no device or emulator run of either package. React Native's Android JSON and color string parsing has no
     runtime test. The package READMEs do not describe the new members yet.
 - TODO: the open rows (core first), then the reverse tables once a table reaches 100; the Mac list; READMEs;
   `CYLSearchViewQMUIPortTest` failing in the full run.
