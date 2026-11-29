@@ -45,7 +45,6 @@ VIEW_OBJECTS = {
 # UIKit lifecycle or text traits ArkUI has no equivalent for.
 MANUAL = {
     # The parser puts it on CYLSearchNavigationBar because the Swift file declares it there, in an extension of CYLSearchBarView.
-    ('CYLSearchNavigationBar', 'applyNavigationFieldStyle()'): '`CYLSearchBarView.applyNavigationFieldStyle()` (iOS declares it in an extension of `CYLSearchBarView`)',
     ('CYLSearchBarView', 'trailingAccessoryViews'): '`CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`)',
     ('CYLSearchBarView', 'leadingView'): '`CYLSearchBarComponent.leadingView` (a `@BuilderParam`)',
     ('CYLSearchBarItemView', 'init(item:)'): '`CYLSearchBarItemView({ item })` (the `@Param item`)',
@@ -67,6 +66,9 @@ MANUAL = {
     ('CYLSearchBar', 'textFieldBackgroundImage(color:)'): 'TODO: N/A on HarmonyOS: ArkUI draws the field from a color (`fieldBackgroundColor`), so no resizable image is generated',
     ('CYLSearchBar', 'backgroundImage(color:borderColor:)'): 'TODO: N/A on HarmonyOS: ArkUI draws the bar from colors (`barBackgroundColor`, `barBorderColor`), so no resizable image is generated',
     ('CYLSearchController', 'swipeGestureRecognizer'): 'TODO: N/A on HarmonyOS: ArkUI declares the gesture in `CYLSearchComponent` (a `PanGesture`, enabled by `supportsSwipeToDismissSearch`), there is no recognizer object',
+    ('CYLSearchBarView', 'embedInNavigationBar(of:)'): '`CYLSearchNavigationBar.embedInNavigationBar(searchBarView, hostsNavigationBar)` (a static method that takes the bar)',
+    ('CYLSearchView', 'showSearch(in:animated:)'): '`CYLSearchView.showSearch` (ArkUI is declarative: the page places `CYLSearchComponent`; nothing is installed into another controller at run time)',
+    ('CYLSearchController', 'gestureRecognizer(_:shouldBeRequiredToFailBy:)'): 'N/A: ArkUI gives a page no navigation pop gesture recognizer to order against; the search swipe is a `parallelGesture` and the system back gesture arrives as a back event',
     ('CYLSearchController', 'showEmptyView(scenario:)'): '`CYLSearchController.showEmptyViewScenario`',
     ('CYLSearchTableViewController', 'showEmptyView(scenario:)'): '`CYLSearchTableViewController.showEmptyViewScenario`',
     ('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)'): '`CYLSearchTableViewController.searchControllerUpdateResultsForSearchString`',

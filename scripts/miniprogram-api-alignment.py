@@ -25,8 +25,9 @@ android = harmony.android
 
 # Rows HarmonyOS fills with an ArkUI component parameter: the mini program component that takes their place.
 COMPONENT = {
+    ('CYLSearchView', 'showSearch(in:animated:)'): '`<cyl-search>` declared in the page, then `CYLSearchView.showSearch` (a component cannot be installed into a page at run time)',
+    ('CYLSearchController', 'gestureRecognizer(_:shouldBeRequiredToFailBy:)'): 'N/A: WeChat\'s swipe back belongs to the client; a page cannot order its own gestures against it',
     ('CYLSearchBarItem', 'automaticCornerRadius'): '`CYLSearchBarItemCornerRadiusAutomatic` (exported with the bar item)',
-    ('CYLSearchNavigationBar', 'applyNavigationFieldStyle()'): '`CYLSearchBarView.applyNavigationFieldStyle()` (iOS declares it in an extension of `CYLSearchBarView`)',
     ('CYLSearchBarView', 'trailingAccessoryViews'): '`<cyl-search-bar>` slot `trailing` (multiple slots)',
     ('CYLSearchBarView', 'leadingView'): '`<cyl-search-bar>` slot `leading`',
     ('CYLSearchBarItemView', 'init(item:)'): '`<cyl-search-bar>` draws each item of `items` (`CYLSearchBarItem.itemDictionary()`)',
@@ -68,7 +69,7 @@ COMPONENT = {
     ('CYLSearchController', 'install(in:)'): '`<cyl-search inline>` (drawn in place, always open)',
     ('CYLSearchController', 'showEmptyView(scenario:)'): '`CYLSearchController.showEmptyViewForScenario`',
     ('CYLSearchNavigationBar', 'position(for:)'): 'N/A: WeChat\'s custom navigation bar always reaches under the status bar (`<cyl-search-navigation-bar>` pads by `statusBarHeight`)',
-    ('CYLSearchNavigationBar', 'embedInNavigationBar(of:)'): '`<cyl-search-navigation-bar>` (a page with `"navigationStyle": "custom"` declares it; a page cannot be given a bar at run time)',
+    ('CYLSearchBarView', 'embedInNavigationBar(of:)'): '`<cyl-search-navigation-bar>` (a page with `"navigationStyle": "custom"` declares it; a page cannot be given a bar at run time)',
     ('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)'): '`CYLSearchTableViewController.searchControllerUpdateResultsFor`',
     ('CYLSearchTableViewController', 'showEmptyView(scenario:)'): '`CYLSearchTableViewController.showEmptyViewForScenario`',
     ('CYLSearchView', 'suggestionCacheHeaderView'): 'N/A: the mini program has no view objects; `<cyl-search>` draws the cache header',

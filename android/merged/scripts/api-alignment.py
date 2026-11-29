@@ -73,6 +73,7 @@ NOT_APPLICABLE = {
     ('CYLSearchController', 'searchController'): 'none: `CYLSearchView` is the search UI itself, there is no system search controller inside it',
     ('CYLSearchController', 'forwardsAppearanceFromContentsViewController'): 'none: Android has no appearance transition methods (`viewWillDisappear`); the results are views of the same window and share the host\'s lifecycle',
     ('CYLSearchController', 'swipeGestureRecognizer'): 'none: Android has no gesture recognizers; the swipe is the system back gesture (`OnBackPressedCallback`), enabled by `supportsSwipeToDismissSearch`',
+    ('CYLSearchController', 'gestureRecognizer(_:shouldBeRequiredToFailBy:)'): 'none: Android has no gesture recognizers to order; the system back gesture goes to `OnBackPressedCallback`',
     ('CYLSearchController', 'gestureRecognizerShouldBegin(_:)'): 'none: Android has no gesture recognizers; the back gesture starts in `OnBackPressedCallback.handleOnBackStarted`',
     ('CYLSearchController', 'init(contentsViewController:resultsTableViewStyle:)'): 'none: `UITableView.Style` (plain, grouped, inset grouped) does not exist on Android, the results are one `RecyclerView` (`resultsTableView`)',
     ('CYLSearchNavigationBar', 'navigationBar(_:shouldPop:)'): 'internal listener (UIKit protocol conformance): the toolbar\'s navigation click calls `backHandler`',
@@ -163,7 +164,7 @@ def parse_swift():
             continue
         lines = open(os.path.join(SWIFT, file), encoding='utf-8').read().split('\n')
         owner, kind, comment, objc = None, None, [], None
-        for line in lines:
+        for number, line in enumerate(lines):
             stripped = line.strip()
             if stripped.startswith('/**') or stripped.startswith('*') or stripped.startswith('*/'):
                 comment.append(stripped.lstrip('/*').strip())
@@ -182,6 +183,11 @@ def parse_swift():
                 rows.append((owner, owner, kind, comment_now, None))
                 objc = None
                 continue
+            # Members of an `extension` belong to the extended type, not to whatever type was declared before it.
+            m = re.match(r'^(?:(?:public|private|fileprivate|internal)\s+)?extension\s+(\w+)', line)
+            if m:
+                owner, kind = m.group(1), 'extension'
+                continue
             if owner is None or not line.startswith('    ') or line.startswith('        '):
                 continue
             if kind == 'enum':
@@ -199,7 +205,16 @@ def parse_swift():
             m = re.match(r'^(?:@objc(?:\(\S+\))?\s+)*(?:@discardableResult\s+)?(?:override\s+)?(open|public)\s+(.*)$', stripped)
             if not m or 'private(set)' in stripped and False:
                 continue
-            body = m.group(2).split(' {')[0].split(' =')[0].strip()
+            body = m.group(2).split(' {')[0].strip()
+            # A method may have default arguments (`animated: Bool = true`); only a property is cut at its value.
+            if not re.match(r'(?:static\s+)?func\s|(?:convenience\s+|required\s+)*init', body):
+                body = body.split(' =')[0].strip()
+            elif body.count('(') > body.count(')'):
+                # A signature over several lines: take the following lines until its parentheses close.
+                for following in lines[number + 1:]:
+                    body += ' ' + following.strip().split(' {')[0]
+                    if body.count('(') <= body.count(')'):
+                        break
             pm = re.match(r'(?:private\(set\)\s+)?(?:weak\s+)?(?:static\s+)?(?:let|var)\s+(\w+)', body)
             fm = re.match(r'(?:static\s+)?func\s+(\w+)\((.*?)\)', body)
             im = re.match(r'(?:convenience\s+|required\s+)*init\??\((.*?)\)', body)

@@ -295,6 +295,17 @@ class CYLSearchController {
   }
 
   /**
+   * Shows an empty view with a text, a detail text and a button over the results (iOS
+   * `showEmptyView(text:detailText:buttonTitle:buttonAction:)`). Does nothing while the search text is empty. Returns
+   * whether it shows.
+   */
+  showEmptyView(text, detailText, buttonTitle, buttonAction) {
+    if (this.searchView.query.length === 0) return false;
+    tell(this.searchResultsDelegate, 'searchControllerWillShowEmptyView', this);
+    return this.searchView.showEmptyView(text, detailText, buttonTitle, buttonAction);
+  }
+
+  /**
    * Removes the empty view (the search leaving always does).
    */
   hideEmptyView() {

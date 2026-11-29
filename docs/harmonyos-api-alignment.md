@@ -28,7 +28,7 @@ Score = rows whose third column is not `TODO` / rows × 100.
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 437; implemented or N/A 437, TODO 0; score 100/100.
+Rows: 444; implemented or N/A 444, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -49,6 +49,7 @@ Rows: 437; implemented or N/A 437, TODO 0; score 100/100.
 | `CYLSearchBarAppearance.barBackgroundColor` | The background color of the bar; `barBackgroundImage` is generated from it (a background image rather than `barTintColor`, so that the bottom border's color can change as well). | `CYLSearchBarAppearance.barBackgroundColor` |
 | `CYLSearchBarAppearance.barBorderColor` | The color of the bar's bottom border, one pixel wide. | `CYLSearchBarAppearance.barBorderColor` |
 | `CYLSearchBarAppearance.hidesBarBackground` | Whether a bar without any background image, color or border draws no background at all (the legacy CYLSearchBar deleted the system's `the system bar background`). Default `true`. | `CYLSearchBarAppearance.hidesBarBackground` |
+| `CYLSearchBarAppearance.copy(with:)` | Returns an independent copy of this style. | `CYLSearchBarAppearance.copy` |
 | **enum `CYLSearchBarMode`** | What a `CYLSearchBarView` holds: one field, or several searches side by side. | `CYLSearchBarMode` |
 | `CYLSearchBarMode.single` | One search field (the default). | `CYLSearchBarMode.single` |
 | `CYLSearchBarMode.multiple` | Several searches side by side (iammert `MultiSearchView`): `newSearchButton` starts a new search, a completed search becomes an entry of `searches` in a horizontally scrolling row, with an indicator under the selected one and a remove bu… | `CYLSearchBarMode.multiple` |
@@ -205,6 +206,8 @@ Rows: 437; implemented or N/A 437, TODO 0; score 100/100.
 | `CYLSearchBarView.performFirstLevelTap()` | The tap of a first-level bar, also callable from code: runs `onFirstLevelTap`. | `CYLSearchBarView.performFirstLevelTap` |
 | `CYLSearchBarView.isBackButtonShown` | Whether the back button (the navigation arrow before the field) is shown. | `CYLSearchBarView.isBackButtonShown` |
 | `CYLSearchBarView.backButtonProgress` | 1 while the bar's own back button (its navigation arrow before the field) is shown, 0 while it is hidden. It is for a host that puts the bar where no navigation controller supplies a back button (a plain view, a sheet); in a navigation b… | `CYLSearchBarView.backButtonProgress` |
+| `CYLSearchBarView.showBackButton(animated:)` | Brings the back button (the navigation arrow) in from the left, the field shrinking to make room. | `CYLSearchBarView.showBackButton` |
+| `CYLSearchBarView.hideBackButton(animated:)` | Takes the back button out to the left, the field growing back. | `CYLSearchBarView.hideBackButton` |
 | `CYLSearchBarView.focusesOnAppear` | Whether the field takes focus (and the keyboard, with the search key, shows) every time the bar appears on screen, like a `viewDidAppear`: the first time its page is entered, after a push and pop, and after the app returns from the backg… | `CYLSearchBarView.focusesOnAppear` |
 | `CYLSearchBarView.pageDepth` | The depth of the page the bar is on, set by a host that has no navigation controller to read: 0 is a first-level page, 1 or more a second-level or deeper one. -1 (the default) reads the navigation stack (`isOnSecondLevelOrDeeperPage`). | `CYLSearchBarView.pageDepth` |
 | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | Whether a touch anywhere in the window outside this bar (a tap, or the start of a scroll or drag in any container) hides the keyboard while the field is editing: CYLDeallocBlockExecutor's `didTouchOutside`, observed only while editing. Y… | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` |
@@ -306,12 +309,14 @@ Rows: 437; implemented or N/A 437, TODO 0; score 100/100.
 | `CYLSearchController.installSearchBar(asHeaderOf:)` | Shows the search field as the table view's header (QMUI `qmui_usedAsTableHeaderView`) and keeps this controller alive as long as the table view lives. It also sets the table's estimated row, header and footer heights to 0, adds the botto… | `CYLSearchController.installSearchBar` |
 | `CYLSearchController.install(in:)` | Puts the search field into `navigationItem` as its title view (`embedInNavigationBar(of:)` of the core), and keeps this controller alive with the contents view controller (a caller who drops its own reference does not crash on the first… | `CYLSearchController.installInView` |
 | `CYLSearchController.snapsHeaderSearchBar` | Whether a header search field settles fully shown or fully hidden when a drag ends. YES by default. | `CYLSearchController.snapsHeaderSearchBar` |
+| `CYLSearchController.showEmptyView(text:detailText:buttonTitle:buttonAction:)` | Shows an empty view with a text, a detail text and a button over the results (QMUI `showEmptyViewWithText:detailText:buttonTitle:buttonAction:`); nothing happens while the text is empty. | `CYLSearchController.showEmptyView` |
 | `CYLSearchController.showEmptyView(scenario:)` | Shows one of CYLTableViewPlaceHolder's scenarios over the results; nothing happens while the text is empty. | `CYLSearchController.showEmptyViewScenario` |
 | `CYLSearchController.hideEmptyView()` | Removes the empty view. | `CYLSearchController.hideEmptyView` |
 | `CYLSearchController.searchBarViewDidBeginEditing(_:)` | The field began editing: the search becomes active. | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchController.searchBarView(_:textDidChange:)` | The text changed: the results update. | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | Cancel was tapped: the search ends. | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | The swipe begins only while the search is active. | `CYLSearchController.gestureRecognizerShouldBegin` |
+| `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | The navigation controller's pop gestures wait for the search swipe to fail. | N/A: ArkUI gives a page no navigation pop gesture recognizer to order against; the search swipe is a `parallelGesture` and the system back gesture arrives as a back event |
 | **class `CYLSearchNavigationBar`** | A navigation bar the core creates for a view controller that has none, holding the search bar as its title view, attached to the top edge so its background reaches under the status bar. | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar, 44 pt. | `CYLSearchNavigationBar.standardHeight` |
 | `CYLSearchNavigationBar.init(frame:)` | — | `new CYLSearchNavigationBar(…)` |
@@ -320,14 +325,15 @@ Rows: 437; implemented or N/A 437, TODO 0; score 100/100.
 | `CYLSearchNavigationBar.holding(_:showsBackButton:)` | As `holding(_:)`, and with `showsBackButton` the bar has the back button of a second-level page on its leading side (a root item titled "Back" below the item of the search bar); the search bar takes the width that is left. A tap on it ca… | `CYLSearchNavigationBar.holding` |
 | `CYLSearchNavigationBar.navigationBar(_:shouldPop:)` | The back button was tapped: the host's `backHandler` runs, the bar keeps its items. | `CYLSearchNavigationBar.navigationBar` |
 | `CYLSearchNavigationBar.position(for:)` | Attached to the top edge: the background extends under the status bar. | `CYLSearchNavigationBar.position` |
-| `CYLSearchNavigationBar.embedInNavigationBar(of:)` | Puts this bar into the navigation bar of `viewController` and returns that navigation bar; a navigation bar always exists afterwards. With a `navigationController` the bar becomes the `navigationItem`'s title view and the controller's ow… | `CYLSearchNavigationBar.embedInNavigationBar` |
-| `CYLSearchNavigationBar.applyNavigationFieldStyle()` | The look of the input box of a navigation bar, the one every screen uses: a bordered capsule (`.bordered`, corner radius 18) with a soft shadow, an opaque white (light) or black (dark) fill, no magnifier, 16 pt text that scales with Dyna… | `CYLSearchBarView.applyNavigationFieldStyle()` (iOS declares it in an extension of `CYLSearchBarView`) |
+| `CYLSearchBarView.embedInNavigationBar(of:)` | Puts this bar into the navigation bar of `viewController` and returns that navigation bar; a navigation bar always exists afterwards. With a `navigationController` the bar becomes the `navigationItem`'s title view and the controller's ow… | `CYLSearchNavigationBar.embedInNavigationBar(searchBarView, hostsNavigationBar)` (a static method that takes the bar) |
+| `CYLSearchBarView.applyNavigationFieldStyle()` | The look of the input box of a navigation bar, the one every screen uses: a bordered capsule (`.bordered`, corner radius 18) with a soft shadow, an opaque white (light) or black (dark) fill, no magnifier, 16 pt text that scales with Dyna… | `CYLSearchBarView.applyNavigationFieldStyle` |
 | **enum `CYLSearchBarPreset`** | The looks of a search bar the core ships, one per tab of the example (`CYLSearchBarView.applyPreset(_:)`); the same names on every platform. | `CYLSearchBarPreset` |
 | `CYLSearchBarPreset.navigationField` | The navigation field, the Discover look (bordered capsule radius 18, soft shadow, no magnifier, opaque fill). | `CYLSearchBarPreset.navigationField` |
 | `CYLSearchBarPreset.pill` | A borderless full capsule with a magnifier. | `CYLSearchBarPreset.pill` |
 | `CYLSearchBarPreset.rounded` | A borderless rounded rectangle (radius 10) with a magnifier. | `CYLSearchBarPreset.rounded` |
 | `CYLSearchBarPreset.outlined` | A bordered rounded rectangle (radius 8) with a magnifier. | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` |
+| `CYLSearchBarView.applyPreset(_:)` | Applies one of the core's looks. Every preset starts from the plain look, so applying another one replaces the first. Call it before `addItem(_:)` and `embedInNavigationBar(of:)`. | `CYLSearchBarView.applyPreset` |
 | **class `CYLSearchResources`** | Images and localized strings of `CYLSearchViewController.bundle`, the resource bundle of this pod. | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | The resource bundle, found next to this class's framework or in the main bundle; nil when it is missing. | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | Posted after a built-in history store changed (a query was added or removed, or the history cleared), whoever changed it: the object is the store, and `userInfo` holds `"policy"` (the raw value of `CYLSearchSuggestionCachePolicy`) and `"… | `CYLSearchResources.historyDidChangeNotification` |
@@ -446,6 +452,7 @@ Rows: 437; implemented or N/A 437, TODO 0; score 100/100.
 | `CYLSearchView.install(in:)` | Adds the search view over `view` (pinned to its edges) without opening it. `-showSearch` calls it with the key window's root view when the search view has no superview. | `CYLSearchView.installInView` |
 | `CYLSearchView.showSearch()` | Opens the search view with animation and starts editing (`showSearch`). | `CYLSearchView.showSearch` |
 | `CYLSearchView.showSearch(animated:)` | Opens the search view and starts editing (`showSearch(animate)`). | `CYLSearchView.showSearch` |
+| `CYLSearchView.showSearch(in:animated:)` | Installs the search view in `controller`'s view when it is elsewhere (pinned to its edges), then opens it like `-showSearchAnimated:` (was `-[CYLSearchController showInViewController:]`). Pass a navigation controller to open the page ove… | `CYLSearchView.showSearch` (ArkUI is declarative: the page places `CYLSearchComponent`; nothing is installed into another controller at run time) |
 | `CYLSearchView.closeSearch()` | Closes the search view with animation and ends editing (`closeSearch`). | `CYLSearchView.closeSearch` |
 | `CYLSearchView.closeSearch(animated:)` | Closes the search view and ends editing. | `CYLSearchView.closeSearch` |
 | `CYLSearchView.closeSearch(animated:completion:)` | Closes the search view and ends editing, then calls `completion` once the view is hidden; at once when it is already closed (was `-[CYLSearchController hide:]`). | `CYLSearchView.closeSearch` |

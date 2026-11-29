@@ -51,7 +51,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 437; DONE 409, N/A 28, TODO 0; score 100/100.
+Rows: 444; DONE 415, N/A 29, TODO 0; score 100/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -72,6 +72,7 @@ Rows: 437; DONE 409, N/A 28, TODO 0; score 100/100.
 | `CYLSearchBarAppearance.barBackgroundColor` | — | `CYLSearchBarAppearance.barBackgroundColor` | DONE |
 | `CYLSearchBarAppearance.barBorderColor` | — | `CYLSearchBarAppearance.barBorderColor` | DONE |
 | `CYLSearchBarAppearance.hidesBarBackground` | — | `CYLSearchBarAppearance.hidesBarBackground` | DONE |
+| `CYLSearchBarAppearance.copy(with:)` | — | `CYLSearchBarAppearance.copy` | DONE |
 | **enum `CYLSearchBarMode`** | — | CYLSearchBarMode | DONE |
 | `CYLSearchBarMode.single` | — | `CYLSearchBarMode.Single` | DONE |
 | `CYLSearchBarMode.multiple` | iammert `MultiSearchView` | `CYLSearchBarMode.Multiple` | DONE |
@@ -228,6 +229,8 @@ Rows: 437; DONE 409, N/A 28, TODO 0; score 100/100.
 | `CYLSearchBarView.performFirstLevelTap()` | — | `CYLSearchBarView.performFirstLevelTap` | DONE |
 | `CYLSearchBarView.isBackButtonShown` | — | `CYLSearchBarView.isBackButtonShown` | DONE |
 | `CYLSearchBarView.backButtonProgress` | — | `CYLSearchBarView.backButtonProgress` | DONE |
+| `CYLSearchBarView.showBackButton(animated:)` | — | `CYLSearchBarView.showBackButton` | DONE |
+| `CYLSearchBarView.hideBackButton(animated:)` | — | `CYLSearchBarView.hideBackButton` | DONE |
 | `CYLSearchBarView.focusesOnAppear` | `isOnSecondLevelOrDeeperPage`: the page is not the first view controller of its navigation controller | `CYLSearchBarView.focusesOnAppear` | DONE |
 | `CYLSearchBarView.pageDepth` | `isOnSecondLevelOrDeeperPage` | `CYLSearchBarView.pageDepth` | DONE |
 | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | — | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | DONE |
@@ -329,12 +332,14 @@ Rows: 437; DONE 409, N/A 28, TODO 0; score 100/100.
 | `CYLSearchController.installSearchBar(asHeaderOf:)` | QMUI `qmui_usedAsTableHeaderView` | `CYLSearchView.installSearchBar` | DONE |
 | `CYLSearchController.install(in:)` | — | `CYLSearchView.installInView` | DONE |
 | `CYLSearchController.snapsHeaderSearchBar` | — | `CYLSearchView.snapsHeaderSearchBar` | DONE |
+| `CYLSearchController.showEmptyView(text:detailText:buttonTitle:buttonAction:)` | QMUI `showEmptyViewWithText:detailText:buttonTitle:buttonAction:` | `CYLSearchView.showEmptyView` | DONE |
 | `CYLSearchController.showEmptyView(scenario:)` | — | `CYLSearchView.showEmptyView` | DONE |
 | `CYLSearchController.hideEmptyView()` | — | `CYLSearchView.hideEmptyView` | DONE |
 | `CYLSearchController.searchBarViewDidBeginEditing(_:)` | — | `CYLSearchView.searchBarViewDidBeginEditing` | DONE |
 | `CYLSearchController.searchBarView(_:textDidChange:)` | — | `CYLSearchView.searchBarView` | DONE |
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | — | `CYLSearchView.searchBarViewCancelButtonClicked` | DONE |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | — | none: Android has no gesture recognizers; the back gesture starts in `OnBackPressedCallback.handleOnBackStarted` | N/A |
+| `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | — | none: Android has no gesture recognizers to order; the system back gesture goes to `OnBackPressedCallback` | N/A |
 | **class `CYLSearchNavigationBar`** | — | CYLSearchNavigationBar | DONE |
 | `CYLSearchNavigationBar.standardHeight` | — | `CYLSearchNavigationBar.STANDARD_HEIGHT` | DONE |
 | `CYLSearchNavigationBar.init(frame:)` | — | constructor(context) | DONE |
@@ -343,14 +348,15 @@ Rows: 437; DONE 409, N/A 28, TODO 0; score 100/100.
 | `CYLSearchNavigationBar.holding(_:showsBackButton:)` | — | `CYLSearchNavigationBar.holding` | DONE |
 | `CYLSearchNavigationBar.navigationBar(_:shouldPop:)` | — | internal listener (UIKit protocol conformance): the toolbar's navigation click calls `backHandler` | N/A |
 | `CYLSearchNavigationBar.position(for:)` | — | internal listener (UIKit protocol conformance): a `Toolbar` sits in the layout, it has no bar position | N/A |
-| `CYLSearchNavigationBar.embedInNavigationBar(of:)` | so content laid out under `safeAreaLayoutGuide.topAnchor` never sits under it | `CYLSearchNavigationBar.embedInToolbar` | DONE |
-| `CYLSearchNavigationBar.applyNavigationFieldStyle()` | `.bordered`, corner radius 18 | `CYLSearchNavigationBar.applyNavigationFieldStyle` | DONE |
+| `CYLSearchBarView.embedInNavigationBar(of:)` | so content laid out under `safeAreaLayoutGuide.topAnchor` never sits under it | `CYLSearchBarView.embedInToolbar` | DONE |
+| `CYLSearchBarView.applyNavigationFieldStyle()` | `.bordered`, corner radius 18 | `CYLSearchBarView.applyNavigationFieldStyle` | DONE |
 | **enum `CYLSearchBarPreset`** | — | CYLSearchBarPreset | DONE |
 | `CYLSearchBarPreset.navigationField` | — | `CYLSearchBarPreset.NavigationField` | DONE |
 | `CYLSearchBarPreset.pill` | — | `CYLSearchBarPreset.Pill` | DONE |
 | `CYLSearchBarPreset.rounded` | — | `CYLSearchBarPreset.Rounded` | DONE |
 | `CYLSearchBarPreset.outlined` | — | `CYLSearchBarPreset.Outlined` | DONE |
 | `CYLSearchBarPreset.centeredCapsule` | — | `CYLSearchBarPreset.CenteredCapsule` | DONE |
+| `CYLSearchBarView.applyPreset(_:)` | — | `CYLSearchBarView.applyPreset` | DONE |
 | **class `CYLSearchResources`** | — | CYLSearchResources | DONE |
 | `CYLSearchResources.resourceBundle` | — | `CYLSearchResources.resourceBundle` | DONE |
 | `CYLSearchResources.historyDidChangeNotification` | — | `CYLSearchResources.observeHistoryDidChange` | DONE |
@@ -469,6 +475,7 @@ Rows: 437; DONE 409, N/A 28, TODO 0; score 100/100.
 | `CYLSearchView.install(in:)` | — | `CYLSearchView.installInView` | DONE |
 | `CYLSearchView.showSearch()` | `showSearch` | `CYLSearchView.showSearch` | DONE |
 | `CYLSearchView.showSearch(animated:)` | — | `CYLSearchView.showSearch` | DONE |
+| `CYLSearchView.showSearch(in:animated:)` | was `-[CYLSearchController showInViewController:]` | `CYLSearchView.showSearch` | DONE |
 | `CYLSearchView.closeSearch()` | `closeSearch` | `CYLSearchView.closeSearch` | DONE |
 | `CYLSearchView.closeSearch(animated:)` | — | `CYLSearchView.closeSearch` | DONE |
 | `CYLSearchView.closeSearch(animated:completion:)` | was `-[CYLSearchController hide:]` | `CYLSearchView.closeSearch` | DONE |

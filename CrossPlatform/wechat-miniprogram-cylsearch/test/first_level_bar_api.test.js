@@ -159,3 +159,18 @@ test('cyl-search-bar keeps the model in step when these properties change', () =
   assert.equal(bar.model.pageDepth, 2);
   assert.equal(bar.model.isBackButtonShown, true);
 });
+
+test('CYLSearchController.showEmptyView shows the text empty view only while there is a search text', () => {
+  const { CYLSearchController } = require('../src/core/CYLSearchController');
+  const controller = new CYLSearchController();
+  controller.showSearch(false);
+  const retry = () => {};
+  assert.equal(controller.showEmptyView('Nothing', 'Try again', 'Retry', retry), false, 'empty search text');
+  assert.equal(controller.searchView.emptyView, undefined);
+  const told = [];
+  controller.searchResultsDelegate = { searchControllerWillShowEmptyView: (sender) => told.push(sender) };
+  controller.searchView.query = 'swift';
+  assert.equal(controller.showEmptyView('Nothing', 'Try again', 'Retry', retry), true);
+  assert.deepEqual(controller.searchView.emptyView, { text: 'Nothing', detailText: 'Try again', buttonTitle: 'Retry', buttonAction: retry });
+  assert.deepEqual(told, [controller]);
+});
