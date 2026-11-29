@@ -2810,3 +2810,24 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   draws its own `badgeLabel` with a `GradientDrawable`, so blocker (3) stands. `f9e6c9fd` adds only the task entry of
   ClassifyMenu's Mac session; no CYLBadge code is pushed yet. That entry leaves ClassifyMenu's vendored `harmony/`
   modules to the Windows session. No Windows pin has moved.
+- iOS result (2026-11-29, Mac session): score 60 / 100.
+  - Pins: CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtils `e7bb672`; CollectionViewClassifyMenu `f85cf7d9`;
+    CYLTableViewPlaceHolder `6ae1c6e` (`f4cf978` does not compile with the new base class). CYLDeallocBlockExecutor
+    stays at `eab21d10`: the proposed `4276a6d` has no `appDidBecomeActiveOnScreen`, which the core uses.
+  - The search bar item badge uses only the tag's `badgeValue` / `badgeAttributes` and `cyl_badgeMargin`;
+    `layOutItemBadge` is removed. The podspec depends on CYLBadge. Renames followed:
+    `cylAnimatedItemCornerRadiusCapsule`, `cylHeader`, `cylReloadData`.
+  - Evidence: `scripts/unit-tests.sh` on "iPhone 18 Pro (CYLSearch iOS TODOs)", iOS 27.2: 156 tests, 0 failures.
+    `check-public-api-comments.sh`, `check-screenshot-labels.sh` and `shellcheck scripts/pod-lint.sh` pass.
+  - Not verified: the badge on screen (no screenshot; the old code kept it inside the item, CYLBadge places it itself),
+    `pod lib lint`, CI, and the Flutter and React Native iOS examples (Podfiles moved, `pod install` not run, their
+    lockfiles unchanged).
+  - One edit in the Windows session's files: `cyl.tabbar.ios.commit` in `android/merged/gradle.properties` (an iOS-only
+    key the React Native iOS checkout reads).
+- TODO, CYLBadge gaps (published API kept, no workaround): `badgeSize` has no effect; of `badgeContentInsets` only
+  `left + right` is used; of the badge text attributes only font and foreground color. Behavior change: VoiceOver reads
+  CYLBadge's description ("5 new messages") instead of "5".
+- TODO, sub-repository: CYLTableViewPlaceHolder `6ae1c6e` still draws its own `CYLPlaceholderView.badgeLabel`; fix it
+  there first, then pin.
+- TODO: Android, HarmonyOS, mini program, Flutter, React Native (Windows session); pin notes in
+  `docs/instructions/dependencies.md`; labeled screenshots.
