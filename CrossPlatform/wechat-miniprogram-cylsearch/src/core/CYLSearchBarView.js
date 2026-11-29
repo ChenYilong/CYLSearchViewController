@@ -817,6 +817,32 @@ class CYLSearchBarView {
     /** An editing bar's submit, with the trimmed text (iOS `editingSubmitHandler`). */
     this.editingSubmitHandler = undefined;
     this.keyboardHandler = undefined;
+    /**
+     * Whether a tap on the field does not edit but is a push (iOS `pushesOnTap`): the bar of a first-level page.
+     * `<cyl-search-bar>` sets it from its property; false by default.
+     */
+    this.pushesOnTap = false;
+    /**
+     * Called with the bar when the field of a `pushesOnTap` bar is tapped: push the second-level search page (iOS
+     * `onFirstLevelTap`). `<cyl-search-bar>` sets it to trigger `firstleveltap`.
+     */
+    this.onFirstLevelTap = undefined;
+    /**
+     * Whether the field takes focus every time the bar appears, only on a second-level or deeper page (iOS
+     * `focusesOnAppear`); false by default.
+     */
+    this.focusesOnAppear = false;
+    /**
+     * The depth of the page the bar is on (iOS `pageDepth`): 0 is a first-level page, 1 or more a deeper one; -1 (the
+     * default) reads the page stack, `getCurrentPages()`.
+     */
+    this.pageDepth = -1;
+    /**
+     * Whether a tap on the page outside the field hides the keyboard while the field is editing (iOS
+     * `dismissesKeyboardOnOutsideTouch`); true by default, and an editing bar never does. `<cyl-search-bar>` draws it as
+     * the `hold-keyboard` attribute of its input (base library 2.8.2).
+     */
+    this.dismissesKeyboardOnOutsideTouch = true;
     this.style = CYLSearchBarStyle.plain;
     this.iconified = false;
     this.completed = [];
@@ -1425,6 +1451,58 @@ class CYLSearchBarView {
     if (this.clearsTextOnCancel) this.textChanged('');
     if (this.cancelButtonEndsEditing) this.hideKeyboard();
     tell(this.delegate, 'searchBarViewCancelButtonClicked', this);
+  }
+
+  /**
+   * The tap of a first-level bar, also callable from code (iOS `performFirstLevelTap()`): runs `onFirstLevelTap`.
+   */
+  performFirstLevelTap() {
+    if (typeof this.onFirstLevelTap === 'function') this.onFirstLevelTap(this);
+  }
+
+  /**
+   * Whether the back button (the navigation arrow before the field) is shown (iOS `isBackButtonShown`).
+   */
+  get isBackButtonShown() {
+    const hasButton = this.navigationImage !== undefined || this.navigationIcon !== CYLSearchBarNavigationIcon.none;
+    return hasButton && this.showsLeadingView && !this.iconified;
+  }
+
+  /**
+   * 1 while the back button is shown, 0 while it is hidden (iOS `backButtonProgress`); setting 0.5 or more shows it,
+   * less hides it, without animation.
+   */
+  get backButtonProgress() {
+    return this.isBackButtonShown ? 1 : 0;
+  }
+
+  set backButtonProgress(value) {
+    this.setShowsLeadingView(value >= 0.5, false);
+  }
+
+  /**
+   * Brings the back button in on the left, the field narrowing to make room (iOS `showBackButton(animated:)`).
+   */
+  showBackButton(animated = true) {
+    if (this.navigationImage === undefined && this.navigationIcon === CYLSearchBarNavigationIcon.none) {
+      this.navigationIcon = CYLSearchBarNavigationIcon.arrow;
+    }
+    this.setShowsLeadingView(true, animated);
+  }
+
+  /**
+   * Takes the back button out; the field grows back (iOS `hideBackButton(animated:)`).
+   */
+  hideBackButton(animated = true) {
+    this.setShowsLeadingView(false, animated);
+  }
+
+  /**
+   * Whether the bar is on a second-level or deeper page, given the number of pages in the stack (iOS
+   * `isOnSecondLevelOrDeeperPage`): `pageDepth` wins when it is 0 or more.
+   */
+  isOnSecondLevelOrDeeperPage(pageCount) {
+    return this.pageDepth >= 0 ? this.pageDepth >= 1 : cylSearchIsOnSecondLevelOrDeeperPage(pageCount);
   }
 
   /**

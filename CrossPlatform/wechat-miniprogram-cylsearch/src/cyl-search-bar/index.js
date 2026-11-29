@@ -1,4 +1,4 @@
-const { cylSearchShouldFocusOnAppear, cylSearchIsOnSecondLevelOrDeeperPage, cylNavigationFieldStyle, cylSearchBarPresetSpec, CYLSearchBarColors, CYLSearchBarView, CYLSearchBarItem, CYLSearchBarMode, CYLSearchBarAppearance, cylInsetsCSS, cylSearchButtonColors, cylSearchButtonHasDivider, cylSearchButtonTrailingInset, CYLSearchBarSearchButtonStyle } = require('../core/CYLSearchBarView');
+const { cylSearchShouldFocusOnAppear, cylNavigationFieldStyle, cylSearchBarPresetSpec, CYLSearchBarColors, CYLSearchBarView, CYLSearchBarItem, CYLSearchBarMode, CYLSearchBarAppearance, cylInsetsCSS, cylSearchButtonColors, cylSearchButtonHasDivider, cylSearchButtonTrailingInset, CYLSearchBarSearchButtonStyle } = require('../core/CYLSearchBarView');
 const { CYLSearchResources, cylFormatString, cylAbsoluteImagePath } = require('../core/CYLSearchResources');
 
 const text = (key) => CYLSearchResources.localizedString(undefined, key);
@@ -25,7 +25,7 @@ function defaultItemTint() {
  * `{ focused }`, `cancel`, `itemselect` `{ item, index, selected }`, `navigationtap`, `voicetap`,
  * `tapwhilenoteditable` (with `editable` false), `iconifiedchange` `{ iconified }`; "multiple" mode:
  * `completesearch` `{ text, index }`, `removesearch` `{ index }`, `selectsearch` `{ text, index }`.
- * Methods: `applyNavigationFieldStyle()`, `setText(text, submit)`, `setIconified(iconified)`, `showKeyboard()`, `hideKeyboard()`; "multiple" mode:
+ * Methods: `applyNavigationFieldStyle()`, `setText(text, submit)`, `setIconified(iconified)`, `showKeyboard()`, `hideKeyboard()`, `performFirstLevelTap()`, `showBackButton(animated)`, `hideBackButton(animated)`; "multiple" mode:
  * `beginNewSearch()`, `completeSearch()`, `addSearch(text)`, `selectSearch(index)`, `removeSearch(index)`,
  * `searches()`.
  *
@@ -48,6 +48,11 @@ Component({
     // component is attached and every time its page shows (return from another page or from the background). False by default.
     // TODO: iOS takes its moments from CYLDeallocBlockExecutor; no such dependency here until the unified pin pair is announced.
     focusesOnAppear: { type: Boolean, value: false },
+    // The page's depth for focusesOnAppear (iOS pageDepth): 0 first-level, 1 or more deeper; -1 reads getCurrentPages().
+    pageDepth: { type: Number, value: -1 },
+    // A tap on the page outside the field hides the keyboard (iOS dismissesKeyboardOnOutsideTouch), WeChat's own behaviour;
+    // false, and always for an editing bar, keeps it (the input's hold-keyboard, base library 2.8.2).
+    dismissesKeyboardOnOutsideTouch: { type: Boolean, value: true },
     searchBarStyle: { type: String, value: 'plain' },
     // The navigation field preset, the Discover look of every screen (iOS applyNavigationFieldStyle()): a bordered capsule
     // (radius 18), a soft shadow (0.06), an opaque white / black fill, no magnifier, 16 text. A page sets this property
@@ -152,11 +157,14 @@ Component({
     searchItems: [], editingNewSearch: false, selectedSearchIndex: -1,
     centered: false, cancelShown: false, cancelAnimated: false, leadingShown: false, trailingShown: false, accessoryAnimated: false,
     leadingWidth: 0, trailingWidth: 0, barStyle: '', fieldMargin: '', cancelStyle: '', leadingStyle: '', trailingStyle: '', fieldIconAlt: '',
-    appearanceCancelTitle: '', clearIcon: '',
+    appearanceCancelTitle: '', clearIcon: '', holdsKeyboard: false,
   },
   observers: {
     'fieldHeight, fieldCornerRadius, fieldBackgroundColor, fieldBorderColor, fieldBorderWidth, fieldShadowOpacity, fontSize, textColor, placeholderColor, centersPlaceholder, textFieldMargins, activeTextFieldMargins, cancelButtonMargins, activeCancelButtonMargins, cancelButtonFont, leadingAccessoryMargins, trailingAccessoryMargins, appearance, focused, text': function () {
       this.updateStyles();
+    },
+    'pushesOnTap, focusesOnAppear, pageDepth, dismissesKeyboardOnOutsideTouch, navigationIcon': function () {
+      this.syncBarBehaviour();
     },
     showsCancelButton(value) {
       if (this.model) this.model.setShowsCancelButton(value, false);
@@ -201,6 +209,7 @@ Component({
         const button = this.selectComponent(`#cyl-bar-item-${item.index}`);
         if (button && typeof button.playAnimation === 'function') button.playAnimation();
       };
+      model.onFirstLevelTap = () => this.triggerEvent('firstleveltap', {});
       this.model = model;
     },
     attached() {
@@ -227,6 +236,7 @@ Component({
         model.cancelButtonEndsEditing = false;
         model.editingSubmitHandler = (_, value) => this.triggerEvent('editingsubmit', { text: value });
       }
+      this.syncBarBehaviour();
       if (p.pinsToKeyboard && typeof wx !== 'undefined' && wx.onKeyboardHeightChange) {
         this.keyboardListener = (result) => this.setData({ keyboardHeight: result.height || 0 });
         wx.onKeyboardHeightChange(this.keyboardListener);
@@ -273,10 +283,41 @@ Component({
       const p = this.properties;
       if (p.mode === CYLSearchBarMode.multiple) return;
       const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : [];
-      const secondLevel = cylSearchIsOnSecondLevelOrDeeperPage(pages.length);
-      if (!cylSearchShouldFocusOnAppear(p.focusesOnAppear, secondLevel, this.data.collapsed, p.editable)) return;
+      const secondLevel = this.model.isOnSecondLevelOrDeeperPage(pages.length);
+      if (!cylSearchShouldFocusOnAppear(this.model.focusesOnAppear, secondLevel, this.data.collapsed, p.editable)) return;
       this.setData({ inputFocus: false });
       setTimeout(() => this.setData({ inputFocus: true }), 30);
+    },
+    // The properties the model answers for.
+    syncBarBehaviour() {
+      const model = this.model;
+      if (!model) return;
+      const p = this.properties;
+      model.pushesOnTap = p.pushesOnTap;
+      model.focusesOnAppear = p.focusesOnAppear;
+      model.pageDepth = p.pageDepth;
+      model.dismissesKeyboardOnOutsideTouch = p.dismissesKeyboardOnOutsideTouch;
+      model.navigationIcon = p.navigationIcon;
+      this.setData({ holdsKeyboard: model.isEditingBar || !model.dismissesKeyboardOnOutsideTouch });
+    },
+    /**
+     * The tap of a first-level bar, also callable from code (iOS `performFirstLevelTap()`): triggers `firstleveltap`.
+     */
+    performFirstLevelTap() {
+      this.model.performFirstLevelTap();
+    },
+    /**
+     * Brings the back button (the navigation arrow) in before the field (iOS `showBackButton(animated:)`).
+     */
+    showBackButton(animated = true) {
+      this.model.showBackButton(animated);
+      if (this.properties.navigationIcon !== this.model.navigationIcon) this.setData({ navigationIcon: this.model.navigationIcon });
+    },
+    /**
+     * Takes the back button out (iOS `hideBackButton(animated:)`).
+     */
+    hideBackButton(animated = true) {
+      this.model.hideBackButton(animated);
     },
     onNavigationFieldStyle(value) {
       if (!value) return;
@@ -573,7 +614,7 @@ Component({
       this.submit();
     },
     onNotEditableTap() {
-      if (this.properties.pushesOnTap) this.triggerEvent('firstleveltap', {});
+      if (this.properties.pushesOnTap) this.performFirstLevelTap();
       else this.triggerEvent('tapwhilenoteditable');
     },
     onIconTap() {

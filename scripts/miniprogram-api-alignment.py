@@ -25,6 +25,8 @@ android = harmony.android
 
 # Rows HarmonyOS fills with an ArkUI component parameter: the mini program component that takes their place.
 COMPONENT = {
+    ('CYLSearchBarItem', 'automaticCornerRadius'): '`CYLSearchBarItemCornerRadiusAutomatic` (exported with the bar item)',
+    ('CYLSearchNavigationBar', 'applyNavigationFieldStyle()'): '`CYLSearchBarView.applyNavigationFieldStyle()` (iOS declares it in an extension of `CYLSearchBarView`)',
     ('CYLSearchBarView', 'trailingAccessoryViews'): '`<cyl-search-bar>` slot `trailing` (multiple slots)',
     ('CYLSearchBarView', 'leadingView'): '`<cyl-search-bar>` slot `leading`',
     ('CYLSearchBarItemView', 'init(item:)'): '`<cyl-search-bar>` draws each item of `items` (`CYLSearchBarItem.itemDictionary()`)',

@@ -12,6 +12,10 @@
 .cyl-tap-cover { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
 .cyl-field-button, .cyl-navigation { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; }
 .cyl-navigation { margin-right: 4px; }
+/* The navigation button's own slot: it leaves and comes back with the leading view, animated or not. */
+.cyl-navigation-slot { flex: none; overflow: hidden; max-width: 40px; }
+.cyl-navigation-slot-animated { transition: max-width 0.25s ease-out, opacity 0.25s ease-out; }
+.cyl-navigation-slot-hidden { max-width: 0; opacity: 0; pointer-events: none; }
 .cyl-item { position: relative; display: flex; align-items: center; justify-content: center; min-width: 36px; min-height: 36px; }
 .cyl-item-disabled { opacity: 0.4; }
 /* The default search button: no minimum height, so the icon style's 28 high capsule keeps equal gaps in the field. */
