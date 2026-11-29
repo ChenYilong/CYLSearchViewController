@@ -96,7 +96,6 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
                 cylTabBarItemIdentifier: "plus",
                 cylTabBarItemPageIdentifier: "plus",
                 // Raised above the bar, as in CYLTabBarConfiguration.json (AGENTS.md, "Raised plus button").
-                cylPlusButtonAlignsTitle: false,
                 cylPlusButtonSize: NSValue(cgSize: CGSize(width: 64, height: 84)),
                 cylPlusButtonCenterYMultiplier: 0.3,
             ],

@@ -258,8 +258,8 @@ final class CYLSearchExampleSearchBarTests: CYLSearchExampleTestCase {
     }
 
     func testPlusButtonIsRaisedAboveTheTabBar() throws {
-        // AGENTS.md, "Raised plus button": CYLTabBarConfiguration.json keeps the title on the button
-        // (CYLPlusButtonAlignsTitle false), so CYLPlusButtonCenterYMultiplier lifts the 52 pt image above the bar.
+        // AGENTS.md, "Raised plus button": CYLPlusButtonCenterYMultiplier lifts the 52 pt image above the bar, with the
+        // library's title alignment on (the default).
         let tabBarController = try XCTUnwrap(CYLSearchExampleAppDelegate.rootViewController() as? CYLTabBarController)
         let window = testWindow(CGRect(x: 0, y: 0, width: 402, height: 874))
         window.rootViewController = tabBarController
@@ -275,6 +275,11 @@ final class CYLSearchExampleSearchBarTests: CYLSearchExampleTestCase {
         XCTAssertEqual(plusFrame.midX, barFrame.midX, accuracy: 1, "it stays in the middle")
         let imageSize = plusButton.currentImage?.size ?? .zero
         XCTAssertTrue(imageSize.equalTo(CGSize(width: 52, height: 52)), "the CYLPlusButton image: \(NSCoder.string(for: imageSize))")
+        // With the alignment off the button draws its title itself, in its initial gray. Aligned, Liquid Glass moves the title
+        // into the tab item below; in the other styles the button's title takes the tab titles' color.
+        if !(plusButton.currentTitle ?? "").isEmpty {
+            XCTAssertNotEqual(plusButton.titleColor(for: .normal), UIColor.gray, "the plus title follows the tab titles")
+        }
         window.isHidden = true
     }
 

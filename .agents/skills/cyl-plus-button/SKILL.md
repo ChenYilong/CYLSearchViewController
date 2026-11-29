@@ -27,6 +27,9 @@ a plus child view controller (`cyl-tabbar-integration`).
   `CYLPlusButtonCenterYOffset`, `CYLPlusButtonAlignsTitle`,
   `CYLPlusButtonKeepsTitleVisible`, `CYLPlusButtonShowsSelection`,
   `CYLPlusButtonSize`, `CYLPlusButtonImageSize`, `CYLPlusButtonBackgroundImage`.
+- Do not set `CYLPlusButtonAlignsTitle` to false in the example: the title then stays gray, unlike the other tab titles.
+  With the default (aligned) the title follows their font and colors and the button stays raised (iOS 27.2,
+  CYLTabBarController `e7bb672`).
 - One plus button per `CYLTabBarControllerContext`. The plus button is not
   counted in the tab items.
 - Taps: `CYLTabBarControllerPlusButtonAction` (code only). The action still
