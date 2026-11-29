@@ -1,11 +1,12 @@
 import {
+  useEffect,
   useImperativeHandle,
   useRef,
   useState,
   type ElementRef,
   type Ref,
 } from 'react';
-import { useColorScheme, type ViewProps } from 'react-native';
+import { Platform, useColorScheme, type ViewProps } from 'react-native';
 import CylsearchBarViewNative, {
   Commands as BarCommands,
   type NativeProps as NativeSearchBarProps,
@@ -33,6 +34,13 @@ import {
   cylSearchBarSelectedItem,
   cylSearchViewShowsResults,
   cylSearchViewSuggestionStyle,
+  cylDefaultSearchBarAppearance,
+  cylSearchBarAppearance,
+  cylSearchBarStateRequests,
+  cylSearchButtonLookJSON,
+  cylSearchBarAnswerSubmit,
+  type CYLSearchBarState,
+  type CYLSearchButtonLook,
   type CYLEdgeInsets,
   type CYLFont,
   type CYLSearchBarAccessory,
@@ -50,8 +58,15 @@ export type {
   CYLFont,
   CYLSearchBarAccessory,
   CYLSearchBarAppearance,
+  CYLSearchBarState,
+  CYLSearchButtonLook,
 };
 export {
+  cylDefaultSearchBarAppearance,
+  setCylDefaultSearchBarAppearance,
+  cylSearchBarAppearance,
+  cylSearchBarHasItem,
+  cylSearchBarStateRequests,
   cylBarForwards,
   cylListForwards,
   cylSearchBarOptions,
@@ -125,7 +140,25 @@ export type SearchBarProps = Omit<
   | 'optionsJSON'
   | 'hasSearchButtonHandler'
   | 'onSearchButtonTap'
+  | 'searchButtonLookJSON'
+  | 'asksBeforeSubmit'
+  | 'onShouldSubmitText'
+  | 'onBarState'
 > & {
+  /**
+   * Asks whether a text may be submitted, before `onSubmitted` (`searchBarView(_:shouldSubmitText:)`). The native view
+   * holds the submit and runs it once the answer is true; a text changed in the meantime is not submitted. Android only
+   * so far.
+   */
+  shouldSubmitText?: (text: string) => boolean | Promise<boolean>;
+  /**
+   * The look of the default search button (`searchButtonItem`). Android only so far.
+   */
+  searchButtonItem?: CYLSearchButtonLook;
+  /**
+   * The border color of the field (`fieldBorderColor`). "#RRGGBB" or "#AARRGGBB". Android only so far.
+   */
+  fieldBorderColor?: string;
   /**
    * The field's margins at rest and while searching (`textFieldMargins` / `textFieldMarginsProvider(bar, active)`).
    */
@@ -406,14 +439,24 @@ export function CYLSearchBarView({
   showsTrailingAccessory,
   appearance,
   searchButtonHandler,
+  searchButtonItem,
+  shouldSubmitText,
   ref,
   ...allProps
 }: SearchBarProps) {
   const { optionsJSON, rest: props } = cylSearchBarOptions(allProps);
   const scheme = useColorScheme();
   const native = useRef<ElementRef<typeof CylsearchBarViewNative>>(null);
+  const supported = Platform.OS === 'android';
+  // The app-wide default this bar was created with.
+  const [defaultAppearance] = useState(cylDefaultSearchBarAppearance);
+  const [requests] = useState(cylSearchBarStateRequests);
+  useEffect(() => () => requests.close(), [requests]);
   useImperativeHandle(ref, () =>
-    cylSearchBarHandle(() => native.current, BarCommands)
+    cylSearchBarHandle(() => native.current, BarCommands, {
+      requests,
+      supported,
+    })
   );
   return (
     <CylsearchBarViewNative
@@ -429,7 +472,11 @@ export function CYLSearchBarView({
         trailingAccessoryViews,
         showsLeadingView,
         showsTrailingAccessoryViews,
-        appearanceStyle,
+        appearanceStyle: cylSearchBarAppearance(
+          props.usesDefaultAppearance,
+          defaultAppearance,
+          appearanceStyle ?? appearance
+        ),
         cancelButtonFont,
         leadingAccessory,
         trailingAccessory,
@@ -439,6 +486,23 @@ export function CYLSearchBarView({
       })}
       itemsJSON={cylSearchBarItemsJSON(items)}
       optionsJSON={optionsJSON}
+      searchButtonLookJSON={cylSearchButtonLookJSON(searchButtonItem)}
+      asksBeforeSubmit={supported && shouldSubmitText != null}
+      onShouldSubmitText={async (event) => {
+        await cylSearchBarAnswerSubmit(
+          shouldSubmitText,
+          event.nativeEvent.text,
+          (text) => {
+            if (native.current) {
+              BarCommands.approveSubmit(native.current, text);
+            }
+          }
+        );
+      }}
+      onBarState={(event) => {
+        const { requestId, ...state } = event.nativeEvent;
+        requests.answer(requestId, state);
+      }}
       hasSearchButtonHandler={searchButtonHandler != null}
       onSearchButtonTap={(event) =>
         searchButtonHandler?.(event.nativeEvent.text)
@@ -505,6 +569,46 @@ export type CYLSearchBarHandle = {
    * Does what a tap on the back arrow does: the arrow slides out, then `onBackButtonTap` (call it from the hardware back key).
    */
   goBack: () => void;
+  /**
+   * Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`). Android only so far: it does nothing on iOS.
+   */
+  setText: (text: string, submit?: boolean) => void;
+  /**
+   * Submits the current text (`submit()`). It answers nothing; `onSubmitted` tells. Android only so far: it does nothing on iOS.
+   */
+  submit: () => void;
+  /**
+   * What a tap on the field of a first-level bar does (`performFirstLevelTap()`). Android only so far: it does nothing on iOS.
+   */
+  performFirstLevelTap: () => void;
+  /**
+   * Takes the back button before the field out (`hideBackButton(animated:)`). Android only so far: it does nothing on iOS.
+   */
+  hideBackButton: (animated?: boolean) => void;
+  /**
+   * Ends editing and hides the keyboard (`hideKeyboard()`). Android only so far: it does nothing on iOS.
+   */
+  hideKeyboard: () => void;
+  /**
+   * Opens or closes the field of an iconified bar (`setIconified(_:animated:)`). Android only so far: it does nothing on iOS.
+   */
+  setIconified: (iconified: boolean, animated?: boolean) => void;
+  /**
+   * "multiple" mode: starts a new search (`beginNewSearch()`). Android only so far: it does nothing on iOS.
+   */
+  beginNewSearch: () => void;
+  /**
+   * "multiple" mode: completes the search being typed (`completeSearch()`). Android only so far: it does nothing on iOS.
+   */
+  completeSearch: () => void;
+  /**
+   * "multiple" mode: selects a search (`selectSearch(at:)`). Android only so far: it does nothing on iOS.
+   */
+  selectSearch: (index: number) => void;
+  /**
+   * What the bar shows now; null before the native view exists and on iOS, which does not answer yet.
+   */
+  getState: () => Promise<CYLSearchBarState | null>;
 };
 
 /**
@@ -517,9 +621,51 @@ export function cylSearchBarHandle<T>(
     setActive: (view: T, active: boolean) => void;
     restartItemAnimation: (view: T, index: number) => void;
     goBack: (view: T) => void;
-  }
+    setText: (view: T, text: string, submit: boolean) => void;
+    submit: (view: T) => void;
+    performFirstLevelTap: (view: T) => void;
+    hideBackButton: (view: T, animated: boolean) => void;
+    hideKeyboard: (view: T) => void;
+    setIconified: (view: T, iconified: boolean, animated: boolean) => void;
+    beginNewSearch: (view: T) => void;
+    completeSearch: (view: T) => void;
+    selectSearch: (view: T, index: number) => void;
+    requestState: (view: T, requestId: number) => void;
+  },
+  {
+    requests = cylSearchBarStateRequests(),
+    supported = true,
+  }: {
+    requests?: ReturnType<typeof cylSearchBarStateRequests>;
+    /** False where the native bar lacks the Android-only commands (iOS). */
+    supported?: boolean;
+  } = {}
 ): CYLSearchBarHandle {
+  const send = (command: (view: T) => void) => {
+    const view = native();
+    if (view && supported) command(view);
+  };
   return {
+    setText: (text: string, submit = false) =>
+      send((view) => commands.setText(view, text, submit)),
+    submit: () => send((view) => commands.submit(view)),
+    performFirstLevelTap: () =>
+      send((view) => commands.performFirstLevelTap(view)),
+    hideBackButton: (animated = true) =>
+      send((view) => commands.hideBackButton(view, animated)),
+    hideKeyboard: () => send((view) => commands.hideKeyboard(view)),
+    setIconified: (iconified: boolean, animated = true) =>
+      send((view) => commands.setIconified(view, iconified, animated)),
+    beginNewSearch: () => send((view) => commands.beginNewSearch(view)),
+    completeSearch: () => send((view) => commands.completeSearch(view)),
+    selectSearch: (index: number) =>
+      send((view) => commands.selectSearch(view, index)),
+    getState: () => {
+      const view = native();
+      return view && supported
+        ? requests.ask((requestId) => commands.requestState(view, requestId))
+        : Promise.resolve(null);
+    },
     setActive: (active: boolean) => {
       const view = native();
       if (view) commands.setActive(view, active);

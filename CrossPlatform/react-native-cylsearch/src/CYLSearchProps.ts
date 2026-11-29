@@ -217,6 +217,7 @@ export function cylInsetsArray(insets: CYLEdgeInsets | undefined): number[] {
 export const CYL_SEARCH_BAR_OPTION_KEYS = [
   'isEditable',
   'cursorColor',
+  'fieldBorderColor',
   'fieldHeight',
   'contentInsets',
   'fieldBorderWidth',
@@ -315,7 +316,164 @@ export type CYLSearchBarAppearance = {
   /** Negative makes a capsule. */
   fieldCornerRadius?: number;
   fontSize?: number;
+  /**
+   * The font of the text and of the placeholder (iOS `font`). The members from here on are Android only so far.
+   */
+  font?: CYLFont;
+  /**
+   * The border of the field (iOS `textFieldBorderColor`). "#RRGGBB" or "#AARRGGBB", as the other colors.
+   */
+  fieldBorderColor?: string;
+  /**
+   * The color behind the whole bar (iOS `barBackgroundColor`).
+   */
+  barBackgroundColor?: string;
+  /**
+   * The color of the line under the bar (iOS `barBorderColor`).
+   */
+  barBorderColor?: string;
+  /**
+   * False draws the window background behind a bar that has no background of its own (iOS `hidesBarBackground`).
+   */
+  hidesBarBackground?: boolean;
+  /**
+   * The magnifier: a URL, a file URI or a resource name (iOS `searchIconImage`), as the next three images.
+   */
+  searchIconImage?: string;
+  /**
+   * The clear button (iOS `clearIconImage`).
+   */
+  clearIconImage?: string;
+  /**
+   * The background of the field (iOS `textFieldBackgroundImage`); it wins over `fieldBackgroundColor`.
+   */
+  textFieldBackgroundImage?: string;
+  /**
+   * The background of the whole bar (iOS `barBackgroundImage`); it wins over the color and the border.
+   */
+  barBackgroundImage?: string;
 };
+
+let defaultSearchBarAppearance: CYLSearchBarAppearance = {};
+
+/**
+ * Sets the app-wide style of the bars with `usesDefaultAppearance` (a change to iOS `CYLSearchBarAppearance.default`).
+ * A bar takes the value there is when it is created; what is left out keeps the core's own default.
+ */
+export function setCylDefaultSearchBarAppearance(
+  appearance: CYLSearchBarAppearance
+): void {
+  defaultSearchBarAppearance = { ...appearance };
+}
+
+/**
+ * A copy of the style `setCylDefaultSearchBarAppearance` set.
+ */
+export function cylDefaultSearchBarAppearance(): CYLSearchBarAppearance {
+  return { ...defaultSearchBarAppearance };
+}
+
+/**
+ * The style a bar sends: its own, over `defaults` when it uses the default appearance.
+ */
+export function cylSearchBarAppearance(
+  usesDefault: boolean | undefined,
+  defaults: CYLSearchBarAppearance,
+  own: CYLSearchBarAppearance | undefined
+): CYLSearchBarAppearance | undefined {
+  return usesDefault ? { ...defaults, ...own } : own;
+}
+
+/**
+ * Whether `items` holds an item of the style (iOS `hasItem(of:)`).
+ */
+export function cylSearchBarHasItem(
+  items: readonly CYLSearchBarItem[],
+  style: CYLSearchBarItem['style']
+): boolean {
+  return items.some((item) => item.style === style);
+}
+
+/**
+ * The look of the default search button (iOS `searchButtonItem`): the look values of an item, its badge and its
+ * identifier. Android only so far.
+ */
+export type CYLSearchButtonLook = Omit<
+  CYLSearchBarItem,
+  | 'style'
+  | 'title'
+  | 'image'
+  | 'isEnabled'
+  | 'isSelectable'
+  | 'isSelected'
+  | 'animationURL'
+  | 'animationLoops'
+  | 'animationSpeed'
+  | 'onPress'
+>;
+
+/**
+ * The search button's look as the core's map has it; "" for none.
+ */
+export function cylSearchButtonLookJSON(
+  look: CYLSearchButtonLook | undefined
+): string {
+  return look ? JSON.stringify(wired({ style: 'icon', ...look })) : '';
+}
+
+/**
+ * What a search bar shows now, as its native view reports it to `getState()`.
+ */
+export type CYLSearchBarState = {
+  /** The index in `items` of the first selected item, -1 when none is (iOS `selectedIndex`). */
+  selectedIndex: number;
+  /** "multiple" mode: the selected search, -1 when none is (iOS `selectedSearchIndex`). */
+  selectedSearchIndex: number;
+  /** "multiple" mode: whether a new search is being typed (iOS `isEditingNewSearch`). */
+  isEditingNewSearch: boolean;
+  /** Whether the back button before the field is shown (iOS `isBackButtonShown`). */
+  isBackButtonShown: boolean;
+  /** 1 while that button is in, 0 while it is out (iOS `backButtonProgress`). */
+  backButtonProgress: number;
+  /** Whether the native bar is the title of a native navigation bar (iOS `isEmbeddedInNavigationBar`). */
+  isEmbeddedInNavigationBar: boolean;
+};
+
+/**
+ * The answer to `onShouldSubmitText`: calls `approve` unless `shouldSubmitText` says no.
+ */
+export async function cylSearchBarAnswerSubmit(
+  shouldSubmitText: ((text: string) => boolean | Promise<boolean>) | undefined,
+  text: string,
+  approve: (text: string) => void
+): Promise<void> {
+  if ((await shouldSubmitText?.(text)) ?? true) approve(text);
+}
+
+/**
+ * The open `getState()` questions of one bar: each has a number the native view sends back with its answer.
+ */
+export function cylSearchBarStateRequests() {
+  let last = 0;
+  const open = new Map<number, (state: CYLSearchBarState | null) => void>();
+  return {
+    ask(send: (requestId: number) => void) {
+      return new Promise<CYLSearchBarState | null>((resolve) => {
+        last += 1;
+        open.set(last, resolve);
+        send(last);
+      });
+    },
+    answer(requestId: number, state: CYLSearchBarState | null) {
+      open.get(requestId)?.(state);
+      open.delete(requestId);
+    },
+    close() {
+      open.forEach((resolve) => resolve(null));
+      open.clear();
+    },
+  };
+}
 
 /**
  * The font of Cancel's title (`cancelButtonFont`): a size in points / sp and a weight.

@@ -291,6 +291,13 @@ internal class CYLFlutterSearchResultsDataSource : CYLSearchViewDataSource {
  * (`2.0x/name.png`, `3.0x/name.png` beside the 1x file): the one for this screen, so a 30 x 18 image is 30 x 18 dp as on iOS,
  * not 30 px (11 dp on a 2.8 density screen).
  */
+private fun cylTypeface(weight: Int): android.graphics.Typeface =
+    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+        android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, weight, false)
+    } else {
+        android.graphics.Typeface.defaultFromStyle(if (weight >= 600) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+    }
+
 private fun cylFlutterAssetDrawable(context: Context, key: String): android.graphics.drawable.Drawable? = try {
     val lookup = io.flutter.FlutterInjector.instance().flutterLoader().getLookupKeyForAsset(key)
     val ratio = Math.ceil(context.resources.displayMetrics.density.toDouble()).toInt().coerceIn(1, 3)
@@ -383,6 +390,29 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     /** Dart's optional settings (`options`). */
     private val barOptions = CYLFlutterBarOptions(bar) { key, done -> done(cylFlutterAssetDrawable(bar.context, key)) }
 
+    private var appliedUsesDefault = false
+
+    private val submitGate: CYLFlutterSubmitGate = CYLFlutterSubmitGate({ bar }) { text ->
+        channel.invokeMethod("shouldSubmitText", mapOf("text" to text), object : MethodChannel.Result {
+            override fun success(result: Any?) {
+                if (result == true) approveSubmit(text)
+            }
+
+            override fun error(errorCode: String, errorMessage: String?, errorDetails: Any?) = Unit
+
+            override fun notImplemented() = Unit
+        })
+    }
+
+    private fun approveSubmit(text: String) {
+        submitGate.approve(text)
+    }
+
+    private val appearanceImages = HashMap<String, android.graphics.drawable.Drawable?>()
+
+    private fun appearanceImage(key: Any?): android.graphics.drawable.Drawable? =
+        (key as? String)?.takeIf { it.isNotEmpty() }?.let { appearanceImages.getOrPut(it) { cylFlutterAssetDrawable(bar.context, it) } }
+
     init {
         bar.delegate = this
         if (bar.isEditingBar) {
@@ -406,7 +436,20 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
                 "setShowsCancelButton" ->
                     bar.setShowsCancelButton(callArguments["shows"] as? Boolean ?: false, callArguments["animated"] as? Boolean ?: true)
                 "showKeyboard" -> bar.showKeyboard()
-                "hideBackButton" -> bar.hideBackButton(true)
+                "hideBackButton" -> bar.hideBackButton(callArguments["animated"] as? Boolean ?: true)
+                "setText" -> bar.setText(callArguments["text"] as? String ?: "", callArguments["submit"] == true)
+                "submit" -> return@setMethodCallHandler result.success(bar.submit())
+                "performFirstLevelTap" -> bar.performFirstLevelTap()
+                "hideKeyboard" -> bar.hideKeyboard()
+                "setIconified" -> bar.setIconified(callArguments["iconified"] == true, callArguments["animated"] as? Boolean ?: true)
+                "state" -> return@setMethodCallHandler result.success(mapOf(
+                    "selectedIndex" to bar.selectedIndex,
+                    "selectedSearchIndex" to bar.selectedSearchIndex,
+                    "isEditingNewSearch" to bar.isEditingNewSearch,
+                    "isBackButtonShown" to bar.isBackButtonShown,
+                    "backButtonProgress" to bar.backButtonProgress.toDouble(),
+                    "isEmbeddedInNavigationBar" to bar.embedsInToolbar,
+                ))
                 "focus" -> if (bar.isOnSecondLevelOrDeeperPage) bar.showKeyboard()
                 "restartItemAnimation" -> bar.items.getOrNull(index)?.restartAnimation()
                 "searches" -> return@setMethodCallHandler result.success(bar.searches)
@@ -419,6 +462,13 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
 
     /** Everything Dart sends: the settings of `apply`, then the optional ones, so a value set there wins. */
     private fun update(arguments: Map<String, Any?>) {
+        // The default first, so that every setting Dart sends wins over it.
+        val usesDefault = arguments["usesDefaultAppearance"] == true
+        if (usesDefault && !appliedUsesDefault) bar.applyDefaultAppearance()
+        appliedUsesDefault = usesDefault
+        submitGate.asks = arguments["asksBeforeSubmit"] == true
+        @Suppress("UNCHECKED_CAST")
+        bar.setSearchButtonLook(arguments["searchButtonLook"] as? Map<String, Any?> ?: emptyMap())
         apply(arguments)
         barOptions.apply(arguments["options"] as? Map<*, *> ?: emptyMap<Any, Any>())
     }
@@ -524,7 +574,14 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
      * an option set beside it wins; margins in dp for both states.
      */
     private fun applyStyle(arguments: Map<String, Any?>) {
-        (arguments["appearance"] as? Map<*, *>)?.let { bar.appearanceStyle = appearance(it) }
+        (arguments["appearance"] as? Map<*, *>)?.let {
+            // An image set on the bar itself wins; the options send an image only when it changes, so leave it alone here.
+            val options = arguments["options"] as? Map<*, *> ?: emptyMap<Any, Any>()
+            bar.appearanceStyle = appearance(it).also { style ->
+                if (options.containsKey("clearImage")) style.clearIcon = null
+                if (options.containsKey("fieldBackgroundImage")) style.textFieldBackgroundImage = null
+            }
+        }
         bar.centersPlaceholder = arguments["centersPlaceholder"] as? Boolean ?: false
         (arguments["placeholderColor"] as? Number)?.let { bar.placeholderColor = it.toInt() }
         (arguments["textColor"] as? Number)?.let { bar.textColor = it.toInt() }
@@ -543,6 +600,16 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         it.tintColor = (map["tintColor"] as? Number)?.toInt()
         it.barBackgroundColor = (map["barBackgroundColor"] as? Number)?.toInt()
         it.cancelTitle = map["cancelTitle"] as? String
+        (map["font"] as? Map<*, *>)?.let { font ->
+            it.fontSize = (font["size"] as? Number)?.toFloat()
+            it.font = (font["weight"] as? Number)?.let { weight -> cylTypeface(weight.toInt()) }
+        }
+        it.searchIcon = appearanceImage(map["searchIconImage"])
+        it.clearIcon = appearanceImage(map["clearIconImage"])
+        it.textFieldBackgroundImage = appearanceImage(map["textFieldBackgroundImage"])
+        it.barBackgroundImage = appearanceImage(map["barBackgroundImage"])
+        it.barBorderColor = (map["barBorderColor"] as? Number)?.toInt()
+        it.hidesBarBackground = map["hidesBarBackground"] as? Boolean ?: true
     }
 
     /**
@@ -567,6 +634,8 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     }
 
     override fun searchBarViewShouldBeginEditing(searchBarView: CYLSearchBarView): Boolean = barOptions.isEditable
+
+    override fun searchBarViewShouldSubmitText(searchBarView: CYLSearchBarView, text: String): Boolean = submitGate.allows(text)
 
     override fun searchBarViewDidTapWhileNotEditable(searchBarView: CYLSearchBarView) {
         channel.invokeMethod("didTapWhileNotEditable", null)

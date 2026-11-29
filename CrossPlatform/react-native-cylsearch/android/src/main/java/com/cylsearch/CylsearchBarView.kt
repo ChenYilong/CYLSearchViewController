@@ -230,6 +230,40 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   private var shownTrailing: Boolean? = null
   private var shownCancel: Boolean? = null
 
+  /** The look of the default search button as JSON (`searchButtonLookJSON`). */
+  var searchButtonLookJSON: String? = null
+
+  /** Whether JavaScript decides about each submit (`asksBeforeSubmit`). */
+  var asksBeforeSubmit = false
+    set(value) {
+      field = value
+      submitGate.asks = value
+    }
+
+  private val submitGate = CylsearchSubmitGate({ bar }) { text -> emit("topShouldSubmitText", "text" to text) }
+
+  /** The `approveSubmit` command. */
+  fun approveSubmit(text: String) = submitGate.approve(text)
+
+  override fun searchBarViewShouldSubmitText(searchBarView: CYLSearchBarView, text: String): Boolean = submitGate.allows(text)
+
+  /** The `requestState` command: what the bar shows now, as the `onBarState` event. */
+  fun sendState(requestId: Int) = emit(
+    "topBarState",
+    "requestId" to requestId,
+    "selectedIndex" to bar.selectedIndex,
+    "selectedSearchIndex" to bar.selectedSearchIndex,
+    "isEditingNewSearch" to bar.isEditingNewSearch,
+    "isBackButtonShown" to bar.isBackButtonShown,
+    "backButtonProgress" to bar.backButtonProgress.toDouble(),
+    "isEmbeddedInNavigationBar" to bar.embedsInToolbar,
+  )
+
+  private fun applySearchButtonLook() {
+    val json = searchButtonLookJSON?.takeIf { it.isNotEmpty() }?.let { runCatching { JSONObject(it) }.getOrNull() }
+    bar.setSearchButtonLook(json?.keys()?.asSequence()?.associateWith { key -> plain(json.opt(key)) } ?: emptyMap())
+  }
+
   /** The optional settings of the bar as JSON (`optionsJSON`), applied after the other props. */
   var optionsJSON: String? = null
   private var barOptions: CylsearchBarOptions? = null
@@ -274,7 +308,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     if (appearance != appliedAppearance) {
       appliedAppearance = appearance
       if (usesDefaultAppearance) bar.applyDefaultAppearance()
-      appearanceStyleJSON?.takeIf { it.isNotEmpty() }?.let { runCatching { appearanceFromJSON(JSONObject(it)).applyTo(bar) } }
+      appearanceStyleJSON?.takeIf { it.isNotEmpty() }?.let { runCatching { applyAppearance(JSONObject(it)) } }
     }
     placeholderProp?.takeIf { it.isNotEmpty() }?.let { bar.placeholder = it }
     parseColor(placeholderColor)?.let { bar.placeholderColor = it }
@@ -310,6 +344,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
       shownCancel = showsCancel
     }
     if (navigationFieldStyle) bar.applyNavigationFieldStyle()
+    applySearchButtonLook()
     applyOptions()
   }
 
@@ -319,7 +354,36 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   private fun rect(values: List<Double>): Rect =
     if (values.size < 4) Rect() else Rect(values[1].toInt(), values[0].toInt(), values[3].toInt(), values[2].toInt())
 
+  private var appearanceGeneration = 0
+
+  // The style at once; its images as they load, unless another style came first or the options set that image.
+  private fun applyAppearance(json: JSONObject) {
+    appearanceFromJSON(json).applyTo(bar)
+    val generation = ++appearanceGeneration
+    val target = bar
+    val options = optionsJSON?.takeIf { it.isNotEmpty() }?.let { runCatching { JSONObject(it) }.getOrNull() }
+    fun image(key: String, option: String?, set: (android.graphics.drawable.Drawable) -> Unit) {
+      val location = json.optString(key).takeIf { it.isNotEmpty() } ?: return
+      if (option != null && options?.has(option) == true) return
+      cylLoadImage(reactContext, location) { drawable ->
+        if (drawable != null && generation == appearanceGeneration && target === bar) set(drawable)
+      }
+    }
+    image("searchIconImage", null) { target.searchIcon = it }
+    image("clearIconImage", "clearImage") { target.clearImage = it }
+    image("textFieldBackgroundImage", "fieldBackgroundImage") { target.fieldBackgroundImage = it }
+    image("barBackgroundImage", null) { target.background = it }
+  }
+
   private fun appearanceFromJSON(json: JSONObject) = CYLSearchBarAppearance().also { a ->
+    parseColor(json.optString("fieldBorderColor"))?.let { a.fieldBorderColor = it }
+    parseColor(json.optString("barBackgroundColor"))?.let { a.barBackgroundColor = it }
+    parseColor(json.optString("barBorderColor"))?.let { a.barBorderColor = it }
+    if (json.has("hidesBarBackground")) a.hidesBarBackground = json.optBoolean("hidesBarBackground", true)
+    json.optJSONObject("font")?.let { font ->
+      if (font.has("size")) a.fontSize = font.optDouble("size").toFloat()
+      font.optString("weight").takeIf { it.isNotEmpty() }?.let { a.font = cylTypeface(cylFontWeight(it)) }
+    }
     parseColor(json.optString("textColor"))?.let { a.textColor = it }
     parseColor(json.optString("placeholderColor"))?.let { a.placeholderColor = it }
     parseColor(json.optString("tintColor"))?.let { a.tintColor = it }

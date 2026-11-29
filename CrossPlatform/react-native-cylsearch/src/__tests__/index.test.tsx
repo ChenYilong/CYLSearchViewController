@@ -1,4 +1,8 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import {
+  cylSearchBarAnswerSubmit,
+  cylSearchButtonLookJSON,
+} from '../CYLSearchProps';
 
 jest.mock('../CylsearchBarViewNativeComponent', () => 'CylsearchBarView');
 jest.mock('../CylsearchViewNativeComponent', () => 'CylsearchView');
@@ -324,6 +328,7 @@ describe('optional settings of the search bar', () => {
     const settings = {
       isEditable: false,
       cursorColor: '#336699',
+      fieldBorderColor: '#336699',
       fieldHeight: 2,
       contentInsets: { top: 1, left: 2, bottom: 3, right: 4 },
       fieldBorderWidth: 2,
@@ -386,6 +391,154 @@ describe('a setting that is a native prop', () => {
   });
 });
 
+describe('the Android-only commands of a search bar', () => {
+  it('sends each command with its values', () => {
+    const native = { tag: 'bar' };
+    const sent = {
+      setActive: jest.fn(),
+      restartItemAnimation: jest.fn(),
+      goBack: jest.fn(),
+      setText: jest.fn(),
+      submit: jest.fn(),
+      performFirstLevelTap: jest.fn(),
+      hideBackButton: jest.fn(),
+      hideKeyboard: jest.fn(),
+      setIconified: jest.fn(),
+      beginNewSearch: jest.fn(),
+      completeSearch: jest.fn(),
+      selectSearch: jest.fn(),
+      requestState: jest.fn(),
+    };
+    const handle = CYLSearch.cylSearchBarHandle(() => native, sent);
+    handle.setText('a');
+    handle.submit();
+    handle.performFirstLevelTap();
+    handle.hideBackButton(false);
+    handle.hideKeyboard();
+    handle.setIconified(true);
+    handle.beginNewSearch();
+    handle.completeSearch();
+    handle.selectSearch(2);
+    expect(sent.setText).toHaveBeenCalledWith(native, 'a', false);
+    expect(sent.submit).toHaveBeenCalledWith(native);
+    expect(sent.performFirstLevelTap).toHaveBeenCalledWith(native);
+    expect(sent.hideBackButton).toHaveBeenCalledWith(native, false);
+    expect(sent.hideKeyboard).toHaveBeenCalledWith(native);
+    expect(sent.setIconified).toHaveBeenCalledWith(native, true, true);
+    expect(sent.beginNewSearch).toHaveBeenCalledWith(native);
+    expect(sent.completeSearch).toHaveBeenCalledWith(native);
+    expect(sent.selectSearch).toHaveBeenCalledWith(native, 2);
+  });
+
+  it('sends none of them where the native bar lacks them, and answers no state', async () => {
+    const sent = {
+      setActive: jest.fn(),
+      restartItemAnimation: jest.fn(),
+      goBack: jest.fn(),
+      setText: jest.fn(),
+      submit: jest.fn(),
+      performFirstLevelTap: jest.fn(),
+      hideBackButton: jest.fn(),
+      hideKeyboard: jest.fn(),
+      setIconified: jest.fn(),
+      beginNewSearch: jest.fn(),
+      completeSearch: jest.fn(),
+      selectSearch: jest.fn(),
+      requestState: jest.fn(),
+    };
+    const handle = CYLSearch.cylSearchBarHandle(() => ({}), sent, {
+      supported: false,
+    });
+    handle.hideKeyboard();
+    handle.submit();
+    await expect(handle.getState()).resolves.toBeNull();
+    expect(sent.hideKeyboard).not.toHaveBeenCalled();
+    expect(sent.submit).not.toHaveBeenCalled();
+    expect(sent.requestState).not.toHaveBeenCalled();
+  });
+
+  it('matches each state answer to its question and closes the open ones', async () => {
+    const requests = CYLSearch.cylSearchBarStateRequests();
+    const ids: number[] = [];
+    const first = requests.ask((id) => ids.push(id));
+    const second = requests.ask((id) => ids.push(id));
+    const state = {
+      selectedIndex: 1,
+      selectedSearchIndex: -1,
+      isEditingNewSearch: false,
+      isBackButtonShown: true,
+      backButtonProgress: 1,
+      isEmbeddedInNavigationBar: false,
+    };
+    requests.answer(ids[1]!, state);
+    requests.close();
+    await expect(second).resolves.toEqual(state);
+    await expect(first).resolves.toBeNull();
+  });
+});
+
+describe('the default appearance and the search button', () => {
+  afterEach(() => CYLSearch.setCylDefaultSearchBarAppearance({}));
+
+  it('puts the own style over the default only for a bar that uses it', () => {
+    CYLSearch.setCylDefaultSearchBarAppearance({
+      cancelTitle: 'Close',
+      tintColor: '#112233',
+    });
+    const defaults = CYLSearch.cylDefaultSearchBarAppearance();
+    CYLSearch.setCylDefaultSearchBarAppearance({ cancelTitle: 'Later' });
+    const own = { tintColor: '#445566' };
+    expect(CYLSearch.cylSearchBarAppearance(true, defaults, own)).toEqual({
+      cancelTitle: 'Close',
+      tintColor: '#445566',
+    });
+    expect(CYLSearch.cylSearchBarAppearance(false, defaults, own)).toBe(own);
+  });
+
+  it('sends the search button look as the core item map reads it', () => {
+    expect(cylSearchButtonLookJSON(undefined)).toBe('');
+    expect(
+      JSON.parse(
+        cylSearchButtonLookJSON({
+          badgeValue: '2',
+          contentInsets: { top: 1, left: 2, bottom: 3, right: 4 },
+        })
+      )
+    ).toEqual({ style: 'icon', badgeValue: '2', contentInsets: [2, 1, 4, 3] });
+  });
+
+  it('approves a held submit unless the host says no', async () => {
+    const approve = jest.fn();
+    await cylSearchBarAnswerSubmit(undefined, 'a', approve);
+    await cylSearchBarAnswerSubmit(async () => true, 'b', approve);
+    await cylSearchBarAnswerSubmit(() => false, 'c', approve);
+    await cylSearchBarAnswerSubmit(async () => false, 'd', approve);
+    expect(approve.mock.calls).toEqual([['a'], ['b']]);
+  });
+
+  it('sends the new appearance values under their names', () => {
+    const appearanceStyle = {
+      font: { size: 15, weight: 'semibold' as const },
+      fieldBorderColor: '#010203',
+      barBackgroundColor: '#040506',
+      barBorderColor: '#070809',
+      hidesBarBackground: false,
+      searchIconImage: 's.png',
+      clearIconImage: 'c.png',
+      textFieldBackgroundImage: 't.png',
+      barBackgroundImage: 'b.png',
+    };
+    const sent = CYLSearch.cylBarForwards({ appearanceStyle });
+    expect(JSON.parse(sent.appearanceStyleJSON)).toEqual(appearanceStyle);
+  });
+
+  it('tells whether the items hold a style', () => {
+    const items = [{ style: 'divider' as const }];
+    expect(CYLSearch.cylSearchBarHasItem(items, 'divider')).toBe(true);
+    expect(CYLSearch.cylSearchBarHasItem(items, 'text')).toBe(false);
+  });
+});
+
 describe('the look of a search bar item', () => {
   it('sends insets, sizes and offsets in the order the core reads, and leaves out what is not set', () => {
     const json = cylSearchBarItemsJSON([
@@ -416,6 +569,16 @@ describe('CYLSearchBarHandle', () => {
     setActive: jest.fn(),
     restartItemAnimation: jest.fn(),
     goBack: jest.fn(),
+    setText: jest.fn(),
+    submit: jest.fn(),
+    performFirstLevelTap: jest.fn(),
+    hideBackButton: jest.fn(),
+    hideKeyboard: jest.fn(),
+    setIconified: jest.fn(),
+    beginNewSearch: jest.fn(),
+    completeSearch: jest.fn(),
+    selectSearch: jest.fn(),
+    requestState: jest.fn(),
   });
 
   it('goBack sends the goBack command to the native bar (hardware back plays the arrow animation)', () => {

@@ -95,7 +95,8 @@ def typescript_index():
     for handle, component in (('CYLSearchBarHandle', 'CYLSearchBarView'), ('CYLSearchListHandle', 'CYLSearchListView')):
         for name in members(block_after(entry, r'export type ' + handle + r' = \{', handle)):
             index[f'{component}.{name}'] = 'method'
-    for name in ('CYLSearchBarItem', 'CYLSearchBarAppearance', 'CYLSearchBarAccessory', 'CYLFont', 'CYLEdgeInsets'):
+    for name in ('CYLSearchBarItem', 'CYLSearchBarAppearance', 'CYLSearchBarAccessory', 'CYLFont', 'CYLEdgeInsets',
+                 'CYLSearchBarState'):
         index[name] = 'type'
         for member in members(block_after(types, r'export type ' + name + r' = \{', name)):
             index[f'{name}.{member}'] = 'field'
@@ -245,6 +246,44 @@ for owner, ref, cases in (('CYLSearchBarItemStyle', f'{item}.style', ('icon', 'd
     for case in cases:
         value(owner, case, ref, case)
 
+# The calls and the state of the search bar.
+KEPT = set()
+SUBMIT_NOTE = 'no return value; `onSubmit` tells'
+to(bar, 'setText(_:submit:)', f'{bar}.setText')
+to(bar, 'submit()', f'{bar}.submit', SUBMIT_NOTE)
+to(bar, 'performFirstLevelTap()', f'{bar}.performFirstLevelTap')
+to(bar, 'hideBackButton(animated:)', f'{bar}.hideBackButton')
+to(bar, 'hideKeyboard()', f'{bar}.hideKeyboard')
+to(bar, 'resignFirstResponder()', f'{bar}.hideKeyboard')
+to(bar, 'setIconified(_:animated:)', f'{bar}.setIconified')
+for name in ('selectedIndex', 'selectedSearchIndex', 'isEditingNewSearch', 'isBackButtonShown', 'backButtonProgress',
+             'isEmbeddedInNavigationBar'):
+    if (bar, name) not in KEPT:
+        to(bar, name, f'CYLSearchBarState.{name}', 'from `getState()`')
+to(bar, 'selectedItem', 'CYLSearchBarState.selectedIndex', 'the item is the one at that index of `items`')
+to(bar, 'addItem(style:title:image:index:handler:)', f'{bar}.items', 'put the item in the list at that index')
+MANUAL[(bar, 'pinToKeyboard(in:)')] = ('N/A: pins the native view with a native constraint, but the framework lays out the '
+                                      'embedded view; pad by the keyboard inset (KeyboardAvoidingView)')
+to('CYLSearchBarViewDelegate', '-searchBarView:shouldSubmitText:', f'{bar}.shouldSubmitText',
+   'asynchronous: the native view holds the submit until the answer')
+for name in ('beginNewSearch', 'completeSearch'):
+    to(bar, f'{name}()', f'{bar}.{name}')
+to(bar, 'selectSearch(at:)', f'{bar}.selectSearch')
+to(bar, 'hasItem(of:)', 'cylSearchBarHasItem')
+to(look, 'default', 'setCylDefaultSearchBarAppearance cylDefaultSearchBarAppearance',
+   'a bar takes it when it is created; on iOS only the keys its appearance parser reads arrive')
+MANUAL[(look, 'init()')] = "N/A: a plain object: `{}` is a style with the core's own defaults"
+MANUAL[(look, 'copy(with:)')] = 'N/A: a plain object: `{ ...style }` copies it'
+to(look, 'textFieldBorderColor', f'{look}.fieldBorderColor')
+# Members whose iOS half is missing and that the text search of the bridges cannot tell.
+ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.shouldSubmitText', 'CYLSearchBarView.searchButtonItem',
+                'CYLSearchBarView.fieldBorderColor', 'setCylDefaultSearchBarAppearance',
+                'cylDefaultSearchBarAppearance'} | {
+    f'CYLSearchBarView.{name}' for name in ('setText', 'submit', 'performFirstLevelTap', 'hideBackButton',
+                                            'hideKeyboard', 'setIconified', 'beginNewSearch', 'completeSearch',
+                                            'selectSearch')} | {
+    f'{look}.{name}' for name in ('fieldBorderColor', 'barBackgroundColor', 'font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}
+
 # The search page: the component has no ref methods.
 page, listing = 'CYLSearchView', 'CYLSearchListView'
 to('CYLSearchViewDelegate', 'CYLSearchViewDelegate', page, 'its event props')
@@ -346,7 +385,7 @@ def main():
                 notes += wrapper.one_sided([ref], natives[owner], reads)
         return notes
 
-    return wrapper.build('react-native', DOC, index, OWNERS, MANUAL, bridge_note)
+    return wrapper.build('react-native', DOC, index, OWNERS, MANUAL, bridge_note, ANDROID_ONLY)
 
 
 if __name__ == '__main__':

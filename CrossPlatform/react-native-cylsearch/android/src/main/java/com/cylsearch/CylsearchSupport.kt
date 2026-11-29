@@ -115,6 +115,19 @@ internal class CylsearchResults : CYLSearchViewDataSource {
   }
 }
 
+/** A weight name of `CYLFont` as a number. */
+internal fun cylFontWeight(name: String): Int = when (name) {
+  "medium" -> 500
+  "semibold" -> 600
+  "bold" -> 700
+  else -> 400
+}
+
+/** The system typeface of a weight; below Android 9 only regular and bold exist. */
+internal fun cylTypeface(weight: Int): Typeface =
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(Typeface.DEFAULT, weight, false)
+  else Typeface.defaultFromStyle(if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
+
 /**
  * Cancel's title in `font` ({"size":17,"weight":"semibold"}): the weight as the core's `cancelButtonFont` typeface and the
  * size as its `cancelButtonFontSize`. Null or empty JSON keeps the bar's font.
@@ -126,14 +139,7 @@ internal fun com.cyl.search.CYLSearchBarView.applyCancelButtonFont(json: String?
     cancelButtonFontSize = null
     return
   }
-  val weight = when (spec.optString("weight")) {
-    "medium" -> 500
-    "semibold" -> 600
-    "bold" -> 700
-    else -> 400
-  }
-  cancelButtonFont = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(Typeface.DEFAULT, weight, false)
-  else Typeface.defaultFromStyle(if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
+  cancelButtonFont = cylTypeface(cylFontWeight(spec.optString("weight")))
   cancelButtonFontSize = if (spec.has("size")) spec.optDouble("size").toFloat() else null
 }
 

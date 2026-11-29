@@ -83,6 +83,31 @@ Behaviour to match (`CYLFlutterBarOptions.kt`, `CylsearchBarOptions.kt`):
 | Navigation button | `didTapNavigationButton` | `onNavigationButtonTap` |
 | Iconified changed | `didChangeIconified` with `iconified` (boolean) | `onIconifiedChange` with `iconified` |
 
+## 5. Calls, state, submit question and appearance (batch 3)
+
+Core first, the Swift core already has the members; this is bridge work. The Android core gained three members for it:
+`submitFromKeyboard()`, `setSearchButtonLook(_)` and `CYLSearchBarAppearance.defaultChanges`. iOS needs the
+first two behaviours in its bridges (an editing bar's held submit must still run `editingSubmitHandler`; the search
+button look must survive a rebuild of the button); iOS `CYLSearchBarAppearance.default` is already changeable.
+
+| What | Flutter (method channel) | React Native |
+|:---|:---|:---|
+| Calls | `setText` {text, submit}, `submit` (answers a boolean), `performFirstLevelTap`, `hideBackButton` {animated}, `hideKeyboard`, `setIconified` {iconified, animated} | Commands `setText`, `submit`, `performFirstLevelTap`, `hideBackButton`, `hideKeyboard`, `setIconified`, `beginNewSearch`, `completeSearch`, `selectSearch`, `approveSubmit`, `requestState` |
+| State | `state` answers {selectedIndex, selectedSearchIndex, isEditingNewSearch, isBackButtonShown, backButtonProgress, isEmbeddedInNavigationBar}; indexes are -1 for none | `requestState(requestId)`, answered by the `onBarState` event with `requestId` and the same six values |
+| Submit question | With `asksBeforeSubmit`, answer the delegate `false`, call Dart's `shouldSubmitText` {text} and, on `true`, run the keyboard's submit if the text is unchanged | With `asksBeforeSubmit`, send `onShouldSubmitText` {text}; `approveSubmit(text)` runs it |
+| Default appearance | `usesDefaultAppearance`: apply the core default before the other settings | The prop exists on iOS |
+| Search button | `searchButtonLook` map (item look keys, `badgeValue`, `accessibilityIdentifier`; empty takes it back) | `searchButtonLookJSON`, the same keys |
+| Appearance keys | `font` {size, weight 100 to 900}, `searchIconImage`, `clearIconImage`, `textFieldBackgroundImage`, `barBackgroundImage`, `barBorderColor`, `hidesBarBackground` | The same, with `weight` as `regular`, `medium`, `semibold` or `bold`, plus `fieldBorderColor` and `barBackgroundColor` |
+| Bar prop | — | `fieldBorderColor` in `optionsJSON` |
+
+Until then:
+
+- The React Native JavaScript does not send the new commands on iOS (`Platform.OS`), `getState()` answers null and
+  `asksBeforeSubmit` is false. `CylsearchBarView.mm` does not implement the new methods of the generated command
+  protocol; this iOS build has not been compiled.
+- The Flutter controller answers null or false when the iOS view has no such method.
+- When the iOS half is done, remove the names from `ANDROID_ONLY` in the two generators.
+
 ## Done when
 
 Every row above is read or sent by the iOS bridge (and the Swift core for section 2), a test or a screenshot on a

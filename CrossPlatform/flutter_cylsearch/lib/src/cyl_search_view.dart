@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Curves, Theme;
 import 'package:flutter/gestures.dart';
@@ -213,6 +215,54 @@ class CYLSearchBarWidgetController extends _CYLPlatformViewController with Chang
   /// Plays the animation of the item at [index] of [CYLSearchBarView.items] again from the start (iOS and Android
   /// `CYLSearchBarItem.restartAnimation()`); nothing happens for an item without [CYLSearchBarItem.animationURL].
   Future<void> restartItemAnimation(int index) => _invoke<void>('restartItemAnimation', <String, Object?>{'index': index});
+
+  // The members below are Android only so far: where the native view lacks one, the call does nothing and answers null
+  // or false.
+  Future<T?> _invokeIfSupported<T>(String method, [Object? arguments]) async {
+    try {
+      return await _invoke<T>(method, arguments);
+    } on MissingPluginException {
+      return null;
+    }
+  }
+
+  /// What the native bar shows now; null before the native view exists.
+  Future<CYLSearchBarState?> state() async {
+    final map = await _invokeIfSupported<Map<Object?, Object?>>('state');
+    return map == null
+        ? null
+        : CYLSearchBarState(
+            selectedIndex: map['selectedIndex'] as int? ?? -1,
+            selectedSearchIndex: map['selectedSearchIndex'] as int? ?? -1,
+            isEditingNewSearch: map['isEditingNewSearch'] == true,
+            isBackButtonShown: map['isBackButtonShown'] == true,
+            backButtonProgress: (map['backButtonProgress'] as num?)?.toDouble() ?? 0,
+            isEmbeddedInNavigationBar: map['isEmbeddedInNavigationBar'] == true,
+          );
+  }
+
+  /// Sets the text; with [submit], a text that is not empty is submitted as if the search key were tapped (iOS
+  /// `setText(_:submit:)`).
+  Future<void> setText(String text, {bool submit = false}) =>
+      _invokeIfSupported<void>('setText', <String, Object?>{'text': text, 'submit': submit});
+
+  /// Submits the current text (iOS `submit()`). False when the text is empty, or while
+  /// [CYLSearchBarView.shouldSubmitText] is still to answer.
+  Future<bool> submit() async => await _invokeIfSupported<bool>('submit') ?? false;
+
+  /// What a tap on the field of a first-level bar does (iOS `performFirstLevelTap()`).
+  Future<void> performFirstLevelTap() => _invokeIfSupported<void>('performFirstLevelTap');
+
+  /// Takes the back button before the field out (iOS `hideBackButton(animated:)`).
+  Future<void> hideBackButton({bool animated = true}) =>
+      _invokeIfSupported<void>('hideBackButton', <String, Object?>{'animated': animated});
+
+  /// Ends editing and hides the keyboard (iOS `hideKeyboard()`).
+  Future<void> hideKeyboard() => _invokeIfSupported<void>('hideKeyboard');
+
+  /// Opens or closes the field of an iconified bar (iOS `setIconified(_:animated:)`).
+  Future<void> setIconified(bool iconified, {bool animated = true}) =>
+      _invokeIfSupported<void>('setIconified', <String, Object?>{'iconified': iconified, 'animated': animated});
 
   /// Shows or hides [CYLSearchBarView.leadingView], with an animation when [animated] is true (iOS
   /// `setShowsLeadingView(_:animated:)`). The last call decides.
@@ -846,7 +896,19 @@ class CYLSearchBarAppearance {
     this.tintColor,
     this.barBackgroundColor,
     this.cancelTitle,
+    this.font,
+    this.searchIconImage,
+    this.clearIconImage,
+    this.textFieldBackgroundImage,
+    this.barBackgroundImage,
+    this.barBorderColor,
+    this.hidesBarBackground,
   });
+
+  /// The app-wide style of the bars with [CYLSearchBarView.usesDefaultAppearance] (iOS `CYLSearchBarAppearance.default`).
+  /// A bar takes the value there is when it is created, so a change affects bars created afterwards; what stays null
+  /// keeps the core's own default.
+  static CYLSearchBarAppearance defaultAppearance = const CYLSearchBarAppearance();
 
   /// The field's background (iOS `textFieldBackgroundColor`).
   final Color? fieldBackgroundColor;
@@ -866,6 +928,80 @@ class CYLSearchBarAppearance {
   /// The Cancel button's title (iOS `cancelTitle`).
   final String? cancelTitle;
 
+  /// The font of the text and of the placeholder (iOS `font`).
+  final CYLSearchBarFont? font;
+
+  /// An asset key for the magnifier (iOS `searchIconImage`).
+  final String? searchIconImage;
+
+  /// An asset key for the clear button (iOS `clearIconImage`).
+  final String? clearIconImage;
+
+  /// An asset key for the background of the field (iOS `textFieldBackgroundImage`); it wins over
+  /// [fieldBackgroundColor].
+  final String? textFieldBackgroundImage;
+
+  /// An asset key for the background of the whole bar (iOS `barBackgroundImage`); it wins over the color and the
+  /// border.
+  final String? barBackgroundImage;
+
+  /// The color of the line under the bar (iOS `barBorderColor`).
+  final Color? barBorderColor;
+
+  /// False draws the window background behind a bar that has no background of its own (iOS `hidesBarBackground`).
+  final bool? hidesBarBackground;
+
+  /// A copy of this style with the given values in place of its own (iOS `copy(with:)`).
+  CYLSearchBarAppearance copyWith({
+    Color? fieldBackgroundColor,
+    Color? fieldBorderColor,
+    double? fieldCornerRadius,
+    Color? tintColor,
+    Color? barBackgroundColor,
+    String? cancelTitle,
+    CYLSearchBarFont? font,
+    String? searchIconImage,
+    String? clearIconImage,
+    String? textFieldBackgroundImage,
+    String? barBackgroundImage,
+    Color? barBorderColor,
+    bool? hidesBarBackground,
+  }) =>
+      CYLSearchBarAppearance(
+        fieldBackgroundColor: fieldBackgroundColor ?? this.fieldBackgroundColor,
+        fieldBorderColor: fieldBorderColor ?? this.fieldBorderColor,
+        fieldCornerRadius: fieldCornerRadius ?? this.fieldCornerRadius,
+        tintColor: tintColor ?? this.tintColor,
+        barBackgroundColor: barBackgroundColor ?? this.barBackgroundColor,
+        cancelTitle: cancelTitle ?? this.cancelTitle,
+        font: font ?? this.font,
+        searchIconImage: searchIconImage ?? this.searchIconImage,
+        clearIconImage: clearIconImage ?? this.clearIconImage,
+        textFieldBackgroundImage: textFieldBackgroundImage ?? this.textFieldBackgroundImage,
+        barBackgroundImage: barBackgroundImage ?? this.barBackgroundImage,
+        barBorderColor: barBorderColor ?? this.barBorderColor,
+        hidesBarBackground: hidesBarBackground ?? this.hidesBarBackground,
+      );
+
+  // This style with every value `over` sets in place of its own.
+  CYLSearchBarAppearance _under(CYLSearchBarAppearance? over) => over == null
+      ? this
+      : copyWith(
+          fieldBackgroundColor: over.fieldBackgroundColor,
+          fieldBorderColor: over.fieldBorderColor,
+          fieldCornerRadius: over.fieldCornerRadius,
+          tintColor: over.tintColor,
+          barBackgroundColor: over.barBackgroundColor,
+          cancelTitle: over.cancelTitle,
+          font: over.font,
+          searchIconImage: over.searchIconImage,
+          clearIconImage: over.clearIconImage,
+          textFieldBackgroundImage: over.textFieldBackgroundImage,
+          barBackgroundImage: over.barBackgroundImage,
+          barBorderColor: over.barBorderColor,
+          hidesBarBackground: over.hidesBarBackground,
+        );
+
   /// The parameters the native view applies.
   Map<String, Object?> toMap() => <String, Object?>{
         'fieldBackgroundColor': fieldBackgroundColor?.toARGB32(),
@@ -874,7 +1010,62 @@ class CYLSearchBarAppearance {
         'tintColor': tintColor?.toARGB32(),
         'barBackgroundColor': barBackgroundColor?.toARGB32(),
         'cancelTitle': cancelTitle,
+        if (font != null) 'font': font!.toMap(),
+        if (searchIconImage != null) 'searchIconImage': searchIconImage,
+        if (clearIconImage != null) 'clearIconImage': clearIconImage,
+        if (textFieldBackgroundImage != null) 'textFieldBackgroundImage': textFieldBackgroundImage,
+        if (barBackgroundImage != null) 'barBackgroundImage': barBackgroundImage,
+        if (barBorderColor != null) 'barBorderColor': barBorderColor!.toARGB32(),
+        if (hidesBarBackground != null) 'hidesBarBackground': hidesBarBackground,
       };
+}
+
+/// A font of the system family for [CYLSearchBarAppearance.font].
+@immutable
+class CYLSearchBarFont {
+  /// A size, a weight or both.
+  const CYLSearchBarFont({this.size, this.weight});
+
+  /// The size; null keeps the bar's own.
+  final double? size;
+
+  /// The weight; null keeps the bar's own.
+  final FontWeight? weight;
+
+  /// The parameters the native view applies.
+  Map<String, Object?> toMap() => <String, Object?>{'size': size, 'weight': weight?.value};
+}
+
+/// What a [CYLSearchBarView] shows now, read from its native view with [CYLSearchBarWidgetController.state].
+@immutable
+class CYLSearchBarState {
+  /// A state from the values of the native view.
+  const CYLSearchBarState({
+    this.selectedIndex = -1,
+    this.selectedSearchIndex = -1,
+    this.isEditingNewSearch = false,
+    this.isBackButtonShown = false,
+    this.backButtonProgress = 0,
+    this.isEmbeddedInNavigationBar = false,
+  });
+
+  /// The index in [CYLSearchBarView.items] of the first selected item, -1 when none is (iOS `selectedIndex`).
+  final int selectedIndex;
+
+  /// "multiple" mode: the index of the selected search, -1 when none is (iOS `selectedSearchIndex`).
+  final int selectedSearchIndex;
+
+  /// "multiple" mode: whether a new search is being typed (iOS `isEditingNewSearch`).
+  final bool isEditingNewSearch;
+
+  /// Whether the back button before the field is shown (iOS `isBackButtonShown`).
+  final bool isBackButtonShown;
+
+  /// 1 while that button is in, 0 while it is out (iOS `backButtonProgress`).
+  final double backButtonProgress;
+
+  /// Whether the native bar is the title of a native navigation bar (iOS `isEmbeddedInNavigationBar`).
+  final bool isEmbeddedInNavigationBar;
 }
 
 List<double> _insetsList(EdgeInsets insets) => <double>[insets.left, insets.top, insets.right, insets.bottom];
@@ -967,6 +1158,9 @@ class CYLSearchBarView extends StatefulWidget {
     this.actionTitle,
     this.onEditingSubmitted,
     this.isEditable = true,
+    this.usesDefaultAppearance = false,
+    this.shouldSubmitText,
+    this.searchButtonItem,
     this.onBeginEditing,
     this.onEndEditing,
     this.onTapWhileNotEditable,
@@ -1062,6 +1256,22 @@ class CYLSearchBarView extends StatefulWidget {
 
   /// The merged default style (iOS `appearanceStyle`); null keeps the native default.
   final CYLSearchBarAppearance? appearance;
+
+  /// The bar starts from [CYLSearchBarAppearance.defaultAppearance] (iOS `applyDefaultAppearance()`); what [appearance]
+  /// sets wins over it.
+  final bool usesDefaultAppearance;
+
+  /// Asks whether a text may be submitted, before [onSubmitted] (iOS `searchBarView(_:shouldSubmitText:)`). The native
+  /// view holds the submit and runs it once the answer is true; a text changed in the meantime is not submitted. Android
+  /// only so far.
+  final FutureOr<bool> Function(String text)? shouldSubmitText;
+
+  /// The look of the default search button (iOS `searchButtonItem`): the look values of the item, its `badgeValue` and
+  /// its `accessibilityIdentifier`; the rest is not used. Android only so far.
+  final CYLSearchBarItem? searchButtonItem;
+
+  /// Whether [items] holds an item of [style] (iOS `hasItem(of:)`).
+  bool hasItem(CYLSearchBarItemStyle style) => items.any((item) => item.style == style);
 
   /// A widget of yours beside the field, before it (iOS `leadingView`), centered on the field. Dart only, on purpose: the
   /// native `leadingView` is a native view, and a platform view cannot host a Flutter widget, so the bar lays this widget
@@ -1424,7 +1634,11 @@ class _CYLSearchBarViewState extends State<CYLSearchBarView> with WidgetsBinding
     });
   }
 
-  Map<String, Object?> get _parameters => cylSearchBarViewParameters(widget, brightness: Theme.of(context).brightness, pageDepth: _pageDepth);
+  // The app-wide default this bar was created with.
+  final CYLSearchBarAppearance _defaultAppearance = CYLSearchBarAppearance.defaultAppearance;
+
+  Map<String, Object?> get _parameters => cylSearchBarViewParameters(widget,
+      brightness: Theme.of(context).brightness, pageDepth: _pageDepth, defaultAppearance: _defaultAppearance);
 
   void _created(int id) {
     final channel = MethodChannel(CYLSearchViewTypes.channel(id));
@@ -1436,6 +1650,7 @@ class _CYLSearchBarViewState extends State<CYLSearchBarView> with WidgetsBinding
   }
 
   Future<Object?> _handle(MethodCall call) async {
+    if (call.method == 'shouldSubmitText') return cylSearchBarViewShouldSubmit(widget, call);
     cylSearchBarViewDispatch(widget, call);
     return null;
   }
@@ -1554,7 +1769,9 @@ void cylSearchViewDispatch(CYLSearchView widget, MethodCall call) {
 /// The parameters a [CYLSearchBarView] sends to its native view, at creation and on every update (`brightness`: see
 /// [cylSearchViewParameters]).
 @visibleForTesting
-Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget, {Brightness brightness = Brightness.light, int pageDepth = 0}) => <String, Object?>{
+Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget,
+        {Brightness brightness = Brightness.light, int pageDepth = 0, CYLSearchBarAppearance? defaultAppearance}) =>
+    <String, Object?>{
       'brightness': brightness.name,
       'mode': widget.mode.name,
       'searches': widget.searches,
@@ -1588,7 +1805,10 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget, {Bright
       'cancelButtonMargins': _insetsList(widget.cancelButtonMargins),
       'activeCancelButtonMargins': _insetsList(widget.activeCancelButtonMargins ?? widget.cancelButtonMargins),
       'cancelButtonFontSize': widget.cancelButtonFontSize,
-      'appearance': widget.appearance?.toMap(),
+      'appearance': _appearanceOf(widget, defaultAppearance)?.toMap(),
+      if (widget.usesDefaultAppearance) 'usesDefaultAppearance': true,
+      if (widget.shouldSubmitText != null) 'asksBeforeSubmit': true,
+      if (widget.searchButtonItem != null) 'searchButtonLook': widget.searchButtonItem!.toMap(),
       'options': _barOptions(widget),
     };
 
@@ -1642,6 +1862,18 @@ String _keyboardName(TextInputType type) {
   if (type == TextInputType.phone) return 'phone';
   if (type.index == TextInputType.number.index) return type.decimal == true ? 'decimal' : 'number';
   return 'text';
+}
+
+// The widget's own appearance, over the app-wide default when the bar uses it.
+CYLSearchBarAppearance? _appearanceOf(CYLSearchBarView widget, CYLSearchBarAppearance? defaultAppearance) => widget.usesDefaultAppearance
+    ? (defaultAppearance ?? CYLSearchBarAppearance.defaultAppearance)._under(widget.appearance)
+    : widget.appearance;
+
+/// The answer to a question of the native view: whether [CYLSearchBarView.shouldSubmitText] allows the text.
+@visibleForTesting
+Future<bool> cylSearchBarViewShouldSubmit(CYLSearchBarView widget, MethodCall call) async {
+  final arguments = (call.arguments as Map<Object?, Object?>?) ?? const <Object?, Object?>{};
+  return await widget.shouldSubmitText?.call(arguments['text'] as String? ?? '') ?? true;
 }
 
 /// Calls the [CYLSearchBarView] callback of an event from its native view.

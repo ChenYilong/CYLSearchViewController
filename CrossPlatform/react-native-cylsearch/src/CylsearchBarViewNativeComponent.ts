@@ -39,6 +39,16 @@ type BackButtonEvent = Readonly<{
   tapped: boolean;
 }>;
 
+type BarStateEvent = Readonly<{
+  requestId: CodegenTypes.Int32;
+  selectedIndex: CodegenTypes.Int32;
+  selectedSearchIndex: CodegenTypes.Int32;
+  isEditingNewSearch: boolean;
+  isBackButtonShown: boolean;
+  backButtonProgress: CodegenTypes.Double;
+  isEmbeddedInNavigationBar: boolean;
+}>;
+
 export interface NativeProps extends ViewProps {
   /**
    * The placeholder.
@@ -212,6 +222,23 @@ export interface NativeProps extends ViewProps {
    */
   optionsJSON?: string;
   /**
+   * The look of the default search button as JSON (`searchButtonItem`). Android only so far.
+   */
+  searchButtonLookJSON?: string;
+  /**
+   * Whether the host decides about each submit: the native view holds it and sends `onShouldSubmitText`. Android only
+   * so far.
+   */
+  asksBeforeSubmit?: boolean;
+  /**
+   * A submit is held back until `approveSubmit` (`searchBarView(_:shouldSubmitText:)`). Android only so far.
+   */
+  onShouldSubmitText?: CodegenTypes.DirectEventHandler<TextEvent>;
+  /**
+   * The answer to the `requestState` command. Android only so far.
+   */
+  onBarState?: CodegenTypes.DirectEventHandler<BarStateEvent>;
+  /**
    * The bar was tapped while `isEditable` is false (`searchBarViewDidTapWhileNotEditable(_:)`). Android only so far.
    */
   onTapWhileNotEditable?: CodegenTypes.DirectEventHandler<CancelEvent>;
@@ -292,8 +319,93 @@ interface NativeCommands {
    * What a tap on the back arrow does (for the hardware back key): the arrow slides out, then `onBackButtonTap`.
    */
   goBack: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
+  /**
+   * Sets the text and, with `submit`, submits it (`setText(_:submit:)`). This and the commands below are Android only so far.
+   */
+  setText: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    text: string,
+    submit: boolean
+  ) => void;
+  /**
+   * Submits the current text (`submit()`).
+   */
+  submit: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
+  /**
+   * What a tap on the field of a first-level bar does (`performFirstLevelTap()`).
+   */
+  performFirstLevelTap: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>
+  ) => void;
+  /**
+   * Takes the back button before the field out (`hideBackButton(animated:)`).
+   */
+  hideBackButton: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    animated: boolean
+  ) => void;
+  /**
+   * Ends editing and hides the keyboard (`hideKeyboard()`).
+   */
+  hideKeyboard: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
+  /**
+   * Opens or closes the field of an iconified bar (`setIconified(_:animated:)`).
+   */
+  setIconified: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    iconified: boolean,
+    animated: boolean
+  ) => void;
+  /**
+   * "multiple" mode: starts a new search (`beginNewSearch()`).
+   */
+  beginNewSearch: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>
+  ) => void;
+  /**
+   * "multiple" mode: completes the search being typed (`completeSearch()`).
+   */
+  completeSearch: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>
+  ) => void;
+  /**
+   * "multiple" mode: selects a search (`selectSearch(at:)`).
+   */
+  selectSearch: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    index: CodegenTypes.Int32
+  ) => void;
+  /**
+   * The host's yes to `onShouldSubmitText`.
+   */
+  approveSubmit: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    text: string
+  ) => void;
+  /**
+   * Asks for what the bar shows now; `onBarState` answers with the same number.
+   */
+  requestState: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    requestId: CodegenTypes.Int32
+  ) => void;
 }
 
 export const Commands = codegenNativeCommands<NativeCommands>({
-  supportedCommands: ['setActive', 'restartItemAnimation', 'goBack'],
+  supportedCommands: [
+    'setActive',
+    'restartItemAnimation',
+    'goBack',
+    'setText',
+    'submit',
+    'performFirstLevelTap',
+    'hideBackButton',
+    'hideKeyboard',
+    'setIconified',
+    'beginNewSearch',
+    'completeSearch',
+    'selectSearch',
+    'approveSubmit',
+    'requestState',
+  ],
 });

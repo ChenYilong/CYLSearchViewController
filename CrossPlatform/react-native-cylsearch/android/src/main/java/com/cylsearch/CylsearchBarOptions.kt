@@ -38,6 +38,7 @@ internal class CylsearchBarOptions(
         set("cursorColor", { bar.cursorColor }, { bar.cursorColor = it }, ::color)
         set("fieldHeight", { bar.fieldHeight }, { bar.fieldHeight = it }, ::float)
         set("contentInsets", { Rect(bar.contentInsets) }, { bar.contentInsets = it }, ::insets)
+        set("fieldBorderColor", { bar.fieldBorderColor }, { bar.fieldBorderColor = it }, ::color)
         set("fieldBorderWidth", { bar.fieldBorderWidth }, { bar.fieldBorderWidth = it }, ::float)
         set("searchIconTintColor", { bar.searchIconTintColor }, { bar.searchIconTintColor = it }, ::color)
         set("itemTintColor", { bar.itemTintColor }, { bar.itemTintColor = it }, ::color)

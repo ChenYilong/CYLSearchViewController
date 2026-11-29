@@ -193,6 +193,47 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
   /** The `goBack` command: the back arrow slides out, then `onBackButtonTap` (the hardware back key of the app). */
   override fun goBack(view: CylsearchBarView) = view.goBack()
 
+  /** The `setText` command. */
+  override fun setText(view: CylsearchBarView, text: String, submit: Boolean) = view.bar.setText(text, submit)
+
+  /** The `submit` command. */
+  override fun submit(view: CylsearchBarView) {
+    view.bar.submit()
+  }
+
+  /** The `performFirstLevelTap` command. */
+  override fun performFirstLevelTap(view: CylsearchBarView) = view.bar.performFirstLevelTap()
+
+  /** The `hideBackButton` command. */
+  override fun hideBackButton(view: CylsearchBarView, animated: Boolean) = view.bar.hideBackButton(animated)
+
+  /** The `hideKeyboard` command. */
+  override fun hideKeyboard(view: CylsearchBarView) = view.bar.hideKeyboard()
+
+  /** The `setIconified` command. */
+  override fun setIconified(view: CylsearchBarView, iconified: Boolean, animated: Boolean) = view.bar.setIconified(iconified, animated)
+
+  /** The `beginNewSearch` command. */
+  override fun beginNewSearch(view: CylsearchBarView) = view.bar.beginNewSearch()
+
+  /** The `completeSearch` command. */
+  override fun completeSearch(view: CylsearchBarView) = view.bar.completeSearch()
+
+  /** The `selectSearch` command. */
+  override fun selectSearch(view: CylsearchBarView, index: Int) = view.bar.selectSearch(index)
+
+  /** The `approveSubmit` command: the host's yes to `onShouldSubmitText`. */
+  override fun approveSubmit(view: CylsearchBarView, text: String) = view.approveSubmit(text)
+
+  /** The `requestState` command: `onBarState` answers. */
+  override fun requestState(view: CylsearchBarView, requestId: Int) = view.sendState(requestId)
+
+  @ReactProp(name = "searchButtonLookJSON")
+  override fun setSearchButtonLookJSON(view: CylsearchBarView, value: String?) { view.searchButtonLookJSON = value }
+
+  @ReactProp(name = "asksBeforeSubmit")
+  override fun setAsksBeforeSubmit(view: CylsearchBarView, value: Boolean) { view.asksBeforeSubmit = value }
+
   /**
    * The views use the activity's theme (DayNight), which follows the system like React Native's color scheme.
    */

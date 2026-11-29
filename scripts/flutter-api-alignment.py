@@ -175,6 +175,40 @@ for ios, dart in (('textFieldBackgroundColor', 'fieldBackgroundColor'), ('textFi
                   ('textFieldCornerRadius', 'fieldCornerRadius')):
     to(look, ios, f'{look}.{dart}')
 
+# The calls and the state of the search bar.
+calls = 'CYLSearchBarWidgetController'
+KEPT = {(bar, 'selectedSearchIndex')}
+SUBMIT_NOTE = 'false while `shouldSubmitText` is still to answer'
+to(bar, 'setText(_:submit:)', f'{calls}.setText')
+to(bar, 'submit()', f'{calls}.submit', SUBMIT_NOTE)
+to(bar, 'performFirstLevelTap()', f'{calls}.performFirstLevelTap')
+to(bar, 'hideBackButton(animated:)', f'{calls}.hideBackButton')
+to(bar, 'hideKeyboard()', f'{calls}.hideKeyboard')
+to(bar, 'resignFirstResponder()', f'{calls}.hideKeyboard')
+to(bar, 'setIconified(_:animated:)', f'{calls}.setIconified')
+for name in ('selectedIndex', 'selectedSearchIndex', 'isEditingNewSearch', 'isBackButtonShown', 'backButtonProgress',
+             'isEmbeddedInNavigationBar'):
+    if (bar, name) not in KEPT:
+        to(bar, name, f'CYLSearchBarState.{name}', f'from `{calls}.state()`')
+to(bar, 'selectedItem', 'CYLSearchBarState.selectedIndex', 'the item is the one at that index of `items`')
+to(bar, 'addItem(style:title:image:index:handler:)', f'{bar}.items', 'put the item in the list at that index')
+MANUAL[(bar, 'pinToKeyboard(in:)')] = ('N/A: pins the native view with a native constraint, but the framework lays out the '
+                                      'embedded view; pad by the keyboard inset (MediaQuery.viewInsets)')
+to('CYLSearchBarViewDelegate', '-searchBarView:shouldSubmitText:', f'{bar}.shouldSubmitText',
+   'asynchronous: the native view holds the submit until the answer')
+to(bar, 'applyDefaultAppearance()', f'{bar}.usesDefaultAppearance')
+to(bar, 'hasItem(of:)', f'{bar}.hasItem')
+to(look, 'default', f'{look}.defaultAppearance',
+   'a bar takes it when it is created; on iOS only the keys its appearance parser reads arrive')
+to(look, 'init()', f'{look}.new')
+to(look, 'copy(with:)', f'{look}.copyWith')
+# Members whose iOS half is missing and that the text search of the bridges cannot tell.
+ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.usesDefaultAppearance', 'CYLSearchBarView.shouldSubmitText',
+                'CYLSearchBarView.searchButtonItem', f'{look}.defaultAppearance'} | {
+    f'{calls}.{name}' for name in ('setText', 'submit', 'performFirstLevelTap', 'hideBackButton', 'hideKeyboard',
+                                   'setIconified')} | {
+    f'{look}.{name}' for name in ('font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}
+
 # The search page, the controller and the table.
 page, driver = 'CYLSearchView', 'CYLSearchViewWidgetController'
 to('CYLSearchViewDelegate', 'CYLSearchViewDelegate', page, 'its callbacks')
@@ -256,7 +290,7 @@ def main():
         crossing = [ref for ref in crossing if ref in events or any(check(ref, side, text) for side, text in bridges.items())]
         return wrapper.one_sided(crossing, bridges, check)
 
-    return wrapper.build('flutter', DOC, index, OWNERS, MANUAL, bridge_note)
+    return wrapper.build('flutter', DOC, index, OWNERS, MANUAL, bridge_note, ANDROID_ONLY)
 
 
 if __name__ == '__main__':
