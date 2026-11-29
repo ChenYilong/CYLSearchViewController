@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+"""Builds the iOS-to-Flutter API table (docs/flutter-api-alignment.md, between the generated markers).
+
+The index is the public Dart API of CrossPlatform/flutter_cylsearch/lib: types, enum values, top-level constants,
+fields, getters, methods and named constructors. See scripts/wrapper_api_alignment.py for the rules.
+
+Usage: python3 scripts/flutter-api-alignment.py [--check] [--todo] [--unused]
+"""
+import os, re, sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import wrapper_api_alignment as wrapper
+
+PACKAGE = os.path.join(wrapper.ROOT, 'CrossPlatform', 'flutter_cylsearch')
+LIB = os.path.join(PACKAGE, 'lib', 'src')
+DOC = os.path.join(wrapper.ROOT, 'docs', 'flutter-api-alignment.md')
+BRIDGES = {
+    'iOS': os.path.join(PACKAGE, 'ios', 'flutter_cylsearch', 'Sources', 'flutter_cylsearch', 'FlutterCylsearchPlugin.swift'),
+    'Android': os.path.join(PACKAGE, 'android', 'src', 'main', 'kotlin', 'com', 'cyl', 'search', 'flutter_cylsearch',
+                            'FlutterCylsearchPlugin.kt'),
+}
+# The cores' parsers of an item map.
+ITEM_PARSERS = {
+    'iOS': os.path.join(wrapper.ROOT, 'Sources', 'CYLSearchBar', 'CYLSearchBarView.swift'),
+    'Android': os.path.join(wrapper.ROOT, 'android', 'merged', 'cylsearch', 'src', 'main', 'kotlin', 'com', 'cyl', 'search',
+                            'CYLSearchBarView.kt'),
+}
+# Declarations for tests of the package itself: not part of its API.
+INTERNAL = {'CYLSearchViewTypes'}
+
+
+def dart_index():
+    """Maps each public name (`Type`, `Type.member`, `topLevelConstant`) to its kind."""
+    index = {}
+    for name in sorted(os.listdir(LIB)):
+        if not name.endswith('.dart') or name.startswith('._'):
+            continue
+        owner, kind, braces, parens = None, None, 0, 0
+        for line in wrapper.code_lines(wrapper.read(os.path.join(LIB, name))):
+            text = line.strip()
+            if braces == 0 and parens == 0:
+                m = re.match(r'^(?:abstract )?(class|enum) (\w+)', text)
+                if m:
+                    kind, owner = m.group(1), m.group(2)
+                    if not owner.startswith('_') and owner not in INTERNAL:
+                        index[owner] = kind
+                    else:
+                        owner = None
+                elif text and not text.startswith(('@', '}', ')', '{')):
+                    owner = None  # a top-level function or constant: what follows belongs to no type
+                    m = re.match(r'^const \w+ (\w+) =', text)
+                    if m and not m.group(1).startswith('_'):
+                        index[m.group(1)] = 'constant'
+            elif braces == 1 and parens == 0 and owner:
+                if kind == 'enum':
+                    m = re.match(r'^(\w+),?$', text)
+                    if m:
+                        index[f'{owner}.{m.group(1)}'] = 'value'
+                else:
+                    constructor = re.match(r'^(?:const |factory )?' + owner + r'(?:\.(\w+))?\(', text)
+                    member = (re.match(r'^(?:static )?(?:final )?[^=;]*?\bFunction\(.*\)\?? (\w+);', text)
+                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(\w+)\s*(?:;|\(|=>|=|\{|<)', text))
+                    if constructor:
+                        index[f'{owner}.{constructor.group(1) or "new"}'] = 'constructor'
+                    elif member and not member.group(1).startswith('_') and not text.startswith(('return ', '@')):
+                        index[f'{owner}.{member.group(1)}'] = 'method' if re.search(re.escape(member.group(1)) + r'\s*[(<]', text) else 'field'
+            braces += line.count('{') - line.count('}')
+            parens += line.count('(') - line.count(')')
+    for lifecycle in ('createState', 'initState', 'dispose', 'build', 'didUpdateWidget', 'attach', 'isAttached', 'toMap'):
+        for key in [key for key in index if key.endswith('.' + lifecycle)]:
+            del index[key]
+    return index
+
+
+def dart_events():
+    """Maps each widget callback to the channel event that calls it, from the two dispatch functions."""
+    text = wrapper.read(os.path.join(LIB, 'cyl_search_view.dart'))
+    events = {}
+    for function, owner in (('cylSearchViewDispatch', 'CYLSearchView'), ('cylSearchBarViewDispatch', 'CYLSearchBarView')):
+        body = re.search(r'^void ' + function + r'\(.*?^\}', text, re.M | re.S).group(0)
+        for part in re.split(r"\n\s*case '", body)[1:]:
+            event = part.split("'")[0]
+            for callback in re.findall(r'widget\.(\w+)\??\.call', part):
+                events[f'{owner}.{callback}'] = event
+            if 'item.onTap' in part:
+                events['CYLSearchBarItem.onTap'] = event
+    return events
+
+
+# iOS type -> the Dart types that stand for it, searched in this order for a member with the same name.
+OWNERS = {
+    'CYLSearchView': ['CYLSearchView', 'CYLSearchViewWidgetController'],
+    'CYLSearchBarView': ['CYLSearchBarView', 'CYLSearchBarWidgetController'],
+    'CYLSearchController': ['CYLSearchView', 'CYLSearchViewWidgetController', 'CYLSearchListView'],
+    'CYLSearchTableViewController': ['CYLSearchListView'],
+}
+
+# Hand mappings: (iOS type, Swift declaration) -> ([Dart names], note), or 'N/A: reason' / 'TODO: note'.
+MANUAL = {}
+
+
+def to(owner, swift, refs, note=''):
+    MANUAL[(owner, swift)] = (refs.split(), note)
+
+
+MANUAL.update(wrapper.native_only('Dart'))
+MANUAL[('CYLSearchBarView', 'pageDepth')] = 'N/A: nothing to set; the widget derives it from its Flutter route (`ModalRoute`) and sends it to the native bar'
+
+
+# The search bar.
+bar = 'CYLSearchBarView'
+to('CYLSearchBarViewDelegate', 'CYLSearchBarViewDelegate', 'CYLSearchBarView', 'its callbacks')
+to(bar, 'delegate', 'CYLSearchBarView.onTextChanged CYLSearchBarView.onSubmitted CYLSearchBarView.onCancel CYLSearchBarView.onItemSelected', 'callbacks')
+for selector, ref in (('-searchBarView:textDidChange:', 'onTextChanged'), ('-searchBarViewSearchButtonClicked:', 'onSubmitted'),
+                      ('-searchBarViewCancelButtonClicked:', 'onCancel'), ('-searchBarView:didSelectItem:', 'onItemSelected'),
+                      ('-searchBarView:textDidChange:atIndex:', 'onTextChange'), ('-searchBarView:didCompleteSearch:atIndex:', 'onCompleteSearch'),
+                      ('-searchBarView:didRemoveSearchAtIndex:', 'onRemoveSearch'), ('-searchBarView:didSelectSearch:atIndex:', 'onSelectSearch')):
+    to('CYLSearchBarViewDelegate', selector, f'{bar}.{ref}')
+to('CYLSearchBarViewDelegate', '-searchBarViewNavigationButtonClicked:', f'{bar}.onBackPressed', 'the back button of `embedsInNavigationBar` only')
+to(bar, 'navigationHandler', f'{bar}.onBackPressed', 'the back button of `embedsInNavigationBar` only')
+to(bar, 'textFieldMarginsProvider', f'{bar}.textFieldMargins {bar}.activeTextFieldMargins', 'two values instead of a closure')
+to(bar, 'cancelButtonMarginsProvider', f'{bar}.cancelButtonMargins {bar}.activeCancelButtonMargins', 'two values instead of a closure')
+to(bar, 'cancelButtonFont', f'{bar}.cancelButtonFontSize', 'the size only')
+to(bar, 'font', f'{bar}.fontSize', 'the size only')
+to('CYLSearchTableViewController', 'CYLSearchTableViewController', 'CYLSearchListView')
+to(bar, 'cancelButtonTitle', 'CYLSearchBarAppearance.cancelTitle')
+to(bar, 'appearanceStyle', f'{bar}.appearance')
+for name in ('fieldBackgroundColor', 'fieldCornerRadius', 'fieldBorderColor'):
+    to(bar, name, f'CYLSearchBarAppearance.{name}')
+to(bar, 'searchIcon', f'{bar}.showsSearchIcon', 'shown or hidden only; no custom image')
+to(bar, 'applyNavigationFieldStyle()', f'{bar}.navigationFieldStyle')
+to(bar, 'applyPreset(_:)', f'{bar}.navigationFieldStyle', 'the `navigationField` preset only')
+to('CYLSearchBarPreset', 'CYLSearchBarPreset.navigationField', f'{bar}.navigationFieldStyle')
+to(bar, 'embedInNavigationBar(of:)', f'{bar}.embedsInNavigationBar')
+to(bar, 'showBackButton(animated:)', f'{bar}.showsBackButton {bar}.animatesBackButton', 'read when the native view is created')
+to(bar, 'isEditingBar', f'{bar}.editingBar')
+to(bar, 'editingBar(placeholder:actionTitle:)', f'{bar}.editingBar {bar}.actionTitle')
+to(bar, 'editingSubmitHandler', f'{bar}.onEditingSubmitted')
+for name in ('items', ):
+    for swift in ('addItem(_:)', 'insertItem(_:at:)', 'removeItem(_:)', 'removeAllItems()', 'setItems(dictionaries:)'):
+        to(bar, swift, f'{bar}.items', 'declarative: rebuild the widget with the new list')
+to(bar, 'init(frame:)', 'CYLSearchBarView.new')
+to(bar, 'becomeFirstResponder()', 'CYLSearchBarWidgetController.showKeyboard')
+
+# Bar items and appearance.
+item = 'CYLSearchBarItem'
+to(item, 'handler', f'{item}.onTap')
+to(item, 'itemAccessibilityIdentifier', f'{item}.accessibilityIdentifier')
+to(item, 'restartAnimation()', 'CYLSearchBarWidgetController.restartItemAnimation', 'by index')
+to(item, 'init(style:title:image:)', f'{item}.new')
+to(item, 'init(title:image:)', f'{item}.icon {item}.text')
+to(item, 'iconItem(image:title:handler:)', f'{item}.icon')
+to(item, 'textItem(title:handler:)', f'{item}.text')
+to(item, 'item(dictionary:)', f'{item}.new', 'the widget sends plain values to the native view, which builds the item')
+look = 'CYLSearchBarAppearance'
+to(look, 'textColor', f'{bar}.textColor')
+to(look, 'placeholderColor', f'{bar}.placeholderColor')
+to(look, 'placeholder', f'{bar}.placeholder')
+for ios, dart in (('textFieldBackgroundColor', 'fieldBackgroundColor'), ('textFieldBorderColor', 'fieldBorderColor'),
+                  ('textFieldCornerRadius', 'fieldCornerRadius')):
+    to(look, ios, f'{look}.{dart}')
+
+# The search page, the controller and the table.
+page, driver = 'CYLSearchView', 'CYLSearchViewWidgetController'
+to('CYLSearchViewDelegate', 'CYLSearchViewDelegate', page, 'its callbacks')
+to(page, 'delegate', f'{page}.onTextChanged {page}.onSubmitted {page}.onSuggestionSelected {page}.onClose', 'callbacks')
+for selector, ref, note in (('-searchViewWillShow:', 'onWillShow', ''), ('-searchViewWillClose:', 'onWillClose', ''),
+                            ('-searchViewDidShow:', 'onDidShow', ''), ('-searchViewDidClose:', 'onClose', ''),
+                            ('-searchView:textDidChange:', 'onTextChanged', ''),
+                            ('-searchView:didSubmitText:', 'onSubmitted', 'the "handled" return value is not offered'),
+                            ('-searchView:didSelectSuggestion:atIndex:', 'onSuggestionSelected', ''),
+                            ('-searchView:didSelectResult:', 'onSelectResult', '')):
+    to('CYLSearchViewDelegate', selector, f'{page}.{ref}', note)
+to('CYLSearchViewDataSource', 'CYLSearchViewDataSource', f'{page}.results', 'a list of strings instead of a data source')
+to('CYLSearchViewDataSource', '-searchView:resultsForQuery:', f'{page}.results {page}.onTextChanged', 'update the list as the query changes')
+to(page, 'resultsDataSource', f'{page}.results')
+to(page, 'searchResults', f'{page}.results')
+to(page, 'refreshHandler', f'{page}.refreshEnabled {page}.onRefresh')
+to(page, 'suggestionsFoldControl', f'{page}.suggestionsFoldControlPosition {page}.suggestionsFoldControlContent')
+to(page, 'clearSuggestionCache()', f'{driver}.clearHistory')
+to(page, 'searchOpen', f'{driver}.isActive')
+for swift in ('showSearch()', 'showSearch(animated:)', 'showSearch(in:animated:)'):
+    to(page, swift, f'{page}.new {driver}.setActive', 'push the widget as a route; `setActive(true)` reopens it')
+for swift in ('closeSearch()', 'closeSearch(animated:)', 'closeSearch(animated:completion:)'):
+    to(page, swift, f'{driver}.setActive {page}.onClose', '`setActive(false)`; `onClose` follows the close')
+to(page, 'init(frame:)', f'{page}.new')
+to(page, 'install(in:)', f'{page}.new', 'placed in the widget tree')
+to(page, 'setSnapsHeader(_:for:in:)', 'CYLSearchListView.snapsHeaderSearchBar')
+
+search = 'CYLSearchController'
+to(search, search, page, 'the page is the search UI')
+to(search, 'searchResultsDelegate', f'{page}.results {page}.onSelectResult')
+to('CYLSearchControllerDelegate', 'CYLSearchControllerDelegate', f'{page}.onTextChanged {page}.results')
+to('CYLSearchControllerDelegate', '-searchController:updateResultsForSearchString:', f'{page}.onTextChanged {page}.results')
+to('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)', f'{page}.onTextChanged {page}.results')
+to(search, 'launchView', f'{page}.launchViewBuilder')
+to(search, 'dimmingColor', f'{page}.scrimColor')
+to(search, 'historyStore', f'{driver}.history {driver}.clearHistory')
+to(search, 'historyDidChangeNotification', f'{page}.onHistoryChanged')
+to('CYLSearchResources', 'historyDidChangeNotification', f'{page}.onHistoryChanged')
+for swift in ('init(contentsViewController:resultsViewController:)', 'init(contentsViewController:resultsTableViewStyle:)', 'init(contentsViewController:)'):
+    to(search, swift, f'{page}.new', 'push it as a route')
+to(search, 'showSearch(animated:)', f'{driver}.setActive')
+to(search, 'closeSearch(animated:)', f'{driver}.setActive')
+to(search, 'searchOpen', f'{driver}.isActive')
+to(search, 'installSearchBar(asHeaderOf:)', 'CYLSearchListView.searchBar')
+to(search, 'install(in:)', f'{page}.new', 'placed in the widget tree')
+to('CYLSearchTableViewController', 'showEmptyView(text:detailText:)', 'CYLSearchListView.emptyView', 'any widget')
+to('CYLSearchTableViewController', 'hideEmptyView()', 'CYLSearchListView.emptyView', 'set it to null')
+to('CYLSearchNavigationBar', 'CYLSearchNavigationBar', f'{bar}.embedsInNavigationBar')
+to('CYLSearchNavigationBar', 'backHandler', f'{bar}.onBackPressed')
+to('CYLSearchNavigationBar', 'holding(_:)', f'{bar}.embedsInNavigationBar')
+to('CYLSearchNavigationBar', 'holding(_:showsBackButton:)', f'{bar}.embedsInNavigationBar {bar}.showsBackButton')
+to('CYLSearchNavigationBar', 'init(frame:)', f'{bar}.embedsInNavigationBar')
+to('CYLSearchTagListStyle', 'applyGrid(columns:to:)', 'CYLTagListView.columns')
+to('CYLSearchTagListStyle', 'applyBackgroundStyle(named:to:)', 'CYLTagListView.backgroundStyle')
+
+
+def main():
+    index = dart_index()
+    if '--index' in sys.argv:
+        print('\n'.join(f'{key} {kind}' for key, kind in index.items()))
+        return 0
+    bridges = {side: wrapper.read(path) for side, path in BRIDGES.items()}
+
+    parsers = {side: wrapper.read(path) for side, path in ITEM_PARSERS.items()}
+    events = dart_events()
+
+    def check(ref, side, text):
+        # An item crosses as one map that each core parses itself (iOS item(dictionary:), Android fromMap); a callback
+        # comes back as the channel event the Dart dispatch names; anything else crosses under its own name.
+        if ref.startswith('CYLSearchBarItem.') and ref not in events:
+            text = parsers[side]
+        name = events.get(ref, ref.split('.')[-1])
+        return re.search(r'"' + re.escape(name) + r'"', text) is not None
+
+    def bridge_note(refs):
+        crossing = [ref for ref in refs if '.' in ref and (ref in events or index.get(ref) in ('field', 'method'))]
+        # Widgets, slots and Dart-only members never cross the channel: no bridge names them.
+        crossing = [ref for ref in crossing if ref in events or any(check(ref, side, text) for side, text in bridges.items())]
+        return wrapper.one_sided(crossing, bridges, check)
+
+    return wrapper.build('flutter', DOC, index, OWNERS, MANUAL, bridge_note)
+
+
+if __name__ == '__main__':
+    sys.exit(main())
