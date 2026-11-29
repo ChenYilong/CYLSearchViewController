@@ -2840,6 +2840,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Native's are stale, so "every iOS pin moved" is not met for Flutter.
 - TODO: Android, HarmonyOS, mini program, Flutter, React Native (Windows session); pin notes in
   `docs/instructions/dependencies.md`; labeled screenshots.
+- Continued (2026-11-30, Mac session). Prompt (verbatim): "继续repin cylbadge". Prompt (English): "Continue the CYLBadge
+  repin." Start state: PR #11 at `b32d7ec`, only `pod lib lint` fails; an uncommitted `scripts/pod-lint.sh` change
+  aimed at it is in the worktree. Status: TODO.
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
