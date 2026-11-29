@@ -2905,6 +2905,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   tag badges drawn through CYLBadge and pushed, with the commit to pin; 60 = Android done and the other gaps named.
   After that this repository moves the pin and goes back from `tagBadgeValue` to the CYLBadge badge. Status: TODO.
 
+- Continued (2026-11-30, Windows session). Prompt (verbatim): "继续完成todo TODO (35 points): 各端搜索栏角标改走 CYLBadge（先改
+  ClassifyMenu，等你确认），包括 Android 示例的 “hot” 图片角标。 TODO (5 points): 小程序的 PlaceHolder 版本（等对方完成迁移）；iOS 的
+  ClassifyMenu 版本同步到 fd5b804a（Mac 端是否处理未确认）。 TODO (5 points): 带标注的截图，包括默认搜索栏与参考图的对比。 TODO (5
+  points): CI 结果，以及在干净环境里首次在线下载依赖的验证。" Prompt (English): "Continue the TODOs: (35) search bar item badges
+  through CYLBadge on every platform, including the Android example's 'hot' image badge; (5) the mini program
+  PlaceHolder pin and the iOS ClassifyMenu pin; (5) labelled screenshots, with the default search bar against the
+  reference image; (5) CI results and a first online dependency download in a clean environment." Status: TODO, in
+  progress.
+
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
 - Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report
