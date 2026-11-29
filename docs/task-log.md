@@ -2667,4 +2667,28 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `CYLSearchBarViewDelegate` row names an existing member or has an `N/A` reason that holds on that platform; Dart
   and TypeScript tests, `tsc` and both Android compiles pass; the new members that send values or calls to Android
   have a test; the handoff document lists them; pushed. 60: half of those rows, with the same checks.
-- Status: TODO.
+- Status: DONE (2026-11-29).
+  - Rows: none of the three types is open in either table. Flutter 78 to 84 (71 open rows left), React Native 73 to
+    80 (89 left). `pinToKeyboard` is `N/A` in both (a native constraint on a view the framework lays out); in React
+    Native `init()` and `copy(with:)` of the appearance are `N/A` (a plain object).
+  - Core first (Android): `submitFromKeyboard()` (a held submit of an editing bar must still run
+    `editingSubmitHandler`), `setSearchButtonLook` (the look survives a rebuild of the button) and
+    `CYLSearchBarAppearance.defaultChanges`. The Android table said DONE for `default` although an app could not
+    change it. The wrappers keep their own app-wide default in Dart and TypeScript and do not use `defaultChanges`.
+  - `shouldSubmitText` is asynchronous in both packages: the native view refuses, asks, and runs the keyboard's submit
+    on a yes if the text is unchanged. `submit()` answers false (Flutter) or nothing (React Native) while it is held.
+    On an editing bar an approved `submit()` command also runs the editing handler.
+  - Generators: `ANDROID_ONLY` lists the members the text search cannot judge (state fields, functions, names the iOS
+    bridge uses for something else), so those rows say "Android only". It must be emptied as iOS catches up.
+  - Fixed on review: in Flutter an appearance image would have replaced `clearImage` / `fieldBackgroundImage` set on
+    the bar from the second update on. No test covers this Android path.
+  - Tests: Flutter 55 / 55, `flutter analyze` 13 deprecation notes; `yarn tsc` clean, Jest 34 / 34; both packages'
+    `compileDebugKotlin` passed (the generated React Native interface has the new commands); wrapper script tests and
+    public API comments pass. A temporary Robolectric probe of the submit gate passed 2 / 2 (search bar and editing
+    bar, keyboard search action; removed afterwards). Android core unit tests: 151 in one run, the 10 known
+    `CYLSearchViewQMUIPortTest` failures (`Illegal connection pointer`), the other 141 pass, including the 3 new ones.
+    ESLint on `src` with line endings ignored: 4 errors, on lines this work did not write.
+  - Not run: no device or emulator. The new Android bridge code other than the submit gate (commands, state answer,
+    appearance and search button parsing) has no runtime test. Neither package's iOS half was compiled; the React
+    Native codegen spec gained 11 commands, 2 props and 2 events that `CylsearchBarView.mm` does not implement
+    (handoff section 5). READMEs not updated.
