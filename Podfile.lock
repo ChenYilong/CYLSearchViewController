@@ -49,6 +49,7 @@ PODS:
     - CYLTabBarController/CYLAnimatedItemSVGA
   - CYLTableViewPlaceHolder/Core (1.1.0):
     - CYLAnimatedItem/Core
+    - CYLBadge
   - CYLTableViewPlaceHolder/Lottie (1.1.0):
     - CYLTableViewPlaceHolder/LottieSwift
   - CYLTableViewPlaceHolder/LottieSwift (1.1.0):
@@ -78,8 +79,8 @@ DEPENDENCIES:
   - CYLTabBarController/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
   - CYLTabBarController/CYLFlatDesignTabBar (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
   - CYLTabBarController/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
-  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `6ae1c6e2e52ac928168f191e488a09f0ab879951`)
-  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `6ae1c6e2e52ac928168f191e488a09f0ab879951`)
+  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `a96b71e744bf0ee6f41f7e4f85c7a186012c90be`)
+  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `a96b71e744bf0ee6f41f7e4f85c7a186012c90be`)
   - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
 
 SPEC REPOS:
@@ -108,7 +109,7 @@ EXTERNAL SOURCES:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
-    :commit: 6ae1c6e2e52ac928168f191e488a09f0ab879951
+    :commit: a96b71e744bf0ee6f41f7e4f85c7a186012c90be
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
@@ -131,7 +132,7 @@ CHECKOUT OPTIONS:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
-    :commit: 6ae1c6e2e52ac928168f191e488a09f0ab879951
+    :commit: a96b71e744bf0ee6f41f7e4f85c7a186012c90be
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
@@ -144,13 +145,13 @@ SPEC CHECKSUMS:
   CYLDeallocBlockExecutor: f596e5de54c18a2245d87994137f7f47874a0eaa
   CYLSearchViewController: da7d3f152d8addb442491774b3a38fd8a9bb824b
   CYLTabBarController: 9fc416a9124e0f58e7645fd70341bbfe1e8eef73
-  CYLTableViewPlaceHolder: b24ba50c221307e71ba8a0a78a8f1d66fb865c7b
+  CYLTableViewPlaceHolder: 526c3a5af56ad8ff55ee7297463f3a24a9bce622
   CYLUtils: 19d7a6cb5cd02f264279d6b242f842c2825d5048
   lottie-ios: 6467ca7035120c5b0e0acee58bb679cf15875686
   Protobuf: fb2c13674723f76ff6eede14f78847a776455fa2
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
 
-PODFILE CHECKSUM: 12322993e678be3e709385485307028fe6b16533
+PODFILE CHECKSUM: 218b2fd430aad437183b04c8f05ae2ad75fb853b
 
 COCOAPODS: 1.17.0
