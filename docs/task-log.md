@@ -3152,3 +3152,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `instructions.md`; with it only its own; this repository got nothing from outside. A session at the vault root still
   gets outside `instructions.md` files. No live permission prompt was verified.
 - `docs/instructions/file-scope.md` was corrected to this behavior.
+
+- iOS follow-up (2026-11-30, Mac session): `pod lib lint` passes validation at CollectionViewClassifyMenu `fd5b804a`
+  (an earlier run had stopped on a network error). All five tab roots show the default look with one search
+  affordance, and each navigation bar holds only the search bar. TODO: the CYLBadge badge on a search bar item is
+  still not seen on screen; dark mode, the bar inside `CYLSearchView`, CI, Flutter and React Native iOS builds.
+  - Screenshot (iOS simulator iPhone 18 Pro, iOS 27.2, macOS 27, Xcode 27.2, commit fc1483b, pins e7bb672e / fd5b804a / 6ae1c6e, 2026-11-30 11:58 NZDT): ![default search bar on every iOS tab root](assets/ios-sim-iphone18pro-ios272-20261130-default-search-bar-at-fc1483b.png)
