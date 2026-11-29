@@ -2915,6 +2915,23 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   PlaceHolder pin and the iOS ClassifyMenu pin; (5) labelled screenshots, with the default search bar against the
   reference image; (5) CI results and a first online dependency download in a clean environment." Status: TODO, in
   progress.
+- Results of that continuation (2026-11-30, Windows session):
+  - First online download, fixed. A full checkout of the pins is large (at the pinned commits: CYLTableViewPlaceHolder
+    590 MB with 542 MB of docs, CYLTabBarController 371 MB), and one had passed the build's 10 minute limit.
+    `android/merged/settings.gradle.kts` now checks out only the Android folders (`4b61664`). From a clean local clone
+    with no `.cyl-deps`, `:app:assembleDebug` succeeds in 3 min 7 s, downloads included; the three folders take 33, 23
+    and 15 MB.
+  - Screenshot (Android emulator API 37 `CYL_Second_API_37` 1080x2400, Windows 11 Pro 10.0.22631, AGP 9.2.1, compileSdk 35, 2026-11-30 11:48 NZDT, commit 4b61664, pins e7bb672e / fd5b804a / a96b71e7): ![default search bar on every tab root](assets/android-emulator-api37-20261130-default-search-bar-at-4b61664.png)
+    Compared by eye with the Discover panel of the reference image (`assets/android-emulator-api37-20261126-native-light-first-level-at-ea757a4.png`):
+    the same capsule, placeholder, camera, divider and one icon button. Not compared pixel by pixel; light mode only;
+    HarmonyOS, mini program, Flutter and React Native have no screenshot.
+  - CI on pull request 11 (head `2ab18b6` when read): `labels` and `tables` pass; the iOS workflow was pending, and
+    its three runs before that one were cancelled (the workflow keeps one pending run; each push replaces it).
+  - iOS CollectionViewClassifyMenu pin: moved to `fd5b804a` by the Mac session (its entry in this file). iOS has
+    CYLTableViewPlaceHolder `6ae1c6e`; Android and HarmonyOS have `a96b71e7`. The mini program stays on `f4cf978`.
+  - Badges through CYLBadge: blocked. The CollectionViewClassifyMenu session has not started; it is asking its owner,
+    and a new base there should be the merged commit its macOS session is preparing.
+
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
