@@ -44,6 +44,10 @@ VIEW_OBJECTS = {
 # Counterparts that are not a member of the model class (the component's builder parameters, struct parameters), and
 # UIKit lifecycle or text traits ArkUI has no equivalent for.
 MANUAL = {
+    ('CYLSearchBarAppearance', 'default'): '`CYLSearchBarAppearance.defaultAppearance`',
+    ('CYLSearchBarAppearance', 'init()'): '`new CYLSearchBarAppearance()`',
+    ('CYLSearchTableViewController', 'viewWillAppear(_:)'): 'N/A: a UIKit view life cycle override (iOS clears the tapped result\'s selection on return; the result rows here keep none)',
+    ('CYLSearchTableViewController', 'viewDidLayoutSubviews()'): 'N/A: a UIKit layout pass override (iOS hides the bar the first time and places the empty view there; the list component lays both out itself)',
     # The parser puts it on CYLSearchNavigationBar because the Swift file declares it there, in an extension of CYLSearchBarView.
     ('CYLSearchBarView', 'trailingAccessoryViews'): '`CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`)',
     ('CYLSearchBarView', 'leadingView'): '`CYLSearchBarComponent.leadingView` (a `@BuilderParam`)',

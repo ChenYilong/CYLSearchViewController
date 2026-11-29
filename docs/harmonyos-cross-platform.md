@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (469 of 469 rows; API 444/444, demos 25/25; TODO left 0).
+Score: 99/100 (486 of 487 rows; API 461/462, demos 25/25; TODO left 1).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -257,6 +257,8 @@ Score: 100/100 (469 of 469 rows; API 444/444, demos 25/25; TODO left 0).
 | `CYLSearchBarAppearance.barBackgroundColor` | `CYLSearchBarAppearance.barBackgroundColor` |
 | `CYLSearchBarAppearance.barBorderColor` | `CYLSearchBarAppearance.barBorderColor` |
 | `CYLSearchBarAppearance.hidesBarBackground` | `CYLSearchBarAppearance.hidesBarBackground` |
+| `CYLSearchBarAppearance.default` | `CYLSearchBarAppearance.defaultAppearance` |
+| `CYLSearchBarAppearance.init()` | `new CYLSearchBarAppearance()` |
 | `CYLSearchBarAppearance.copy(with:)` | `CYLSearchBarAppearance.copy` |
 | **enum `CYLSearchBarMode`** | `CYLSearchBarMode` |
 | `CYLSearchBarMode.single` | `CYLSearchBarMode.single` |
@@ -338,6 +340,7 @@ Score: 100/100 (469 of 469 rows; API 444/444, demos 25/25; TODO left 0).
 | `CYLSearchBarView.searchButtonTitle` | `CYLSearchBarView.searchButtonTitle` |
 | `CYLSearchBarView.searchButtonImage` | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | `CYLSearchBarView.searchButtonHandler` |
+| `CYLSearchBarView.searchButtonItem` | `CYLSearchBarView.searchButtonItem` |
 | `CYLSearchBarView.itemViews` | `CYLSearchBarView.itemViews` |
 | `CYLSearchBarView.itemTintColor` | `CYLSearchBarView.itemTintColor` |
 | `CYLSearchBarView.searchBarStyle` | `CYLSearchBarView.searchBarStyle` |
@@ -425,6 +428,7 @@ Score: 100/100 (469 of 469 rows; API 444/444, demos 25/25; TODO left 0).
 | `CYLSearchBarView.decodeRestorableState(with:)` | `CYLSearchBarView.decodeRestorableState` |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | TODO: N/A on HarmonyOS: system colors (`sys.color.*`) follow the color mode by themselves |
 | `CYLSearchBarView.tintColorDidChange()` | TODO: N/A on HarmonyOS: system colors follow the theme by themselves (`searchIndicatorColor` overrides) |
+| `CYLSearchBarView.isEmbeddedInNavigationBar` | TODO |
 | `CYLSearchBarView.intrinsicContentSize` | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | TODO: N/A on HarmonyOS: ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height) |
 | `CYLSearchBarView.layoutSubviews()` | TODO: N/A on HarmonyOS: ArkUI lays a component out from its declaration |
@@ -468,6 +472,7 @@ Score: 100/100 (469 of 469 rows; API 444/444, demos 25/25; TODO left 0).
 | `CYLSearchBarItem.badgeContentInsets` | `CYLSearchBarItem.badgeContentInsets` |
 | `CYLSearchBarItem.badgePositionAdjustment` | `CYLSearchBarItem.badgePositionAdjustment` |
 | `CYLSearchBarItem.handler` | `CYLSearchBarItem.handler` |
+| `CYLSearchBarItem.searchBarView` | `CYLSearchBarItem.searchBarView` |
 | `CYLSearchBarItem.index` | `CYLSearchBarItem.index` |
 | `CYLSearchBarItem.itemView` | `CYLSearchBarItem.itemView` |
 | `CYLSearchBarItem.init(style:title:image:)` | `new CYLSearchBarItem(…)` |
@@ -549,6 +554,16 @@ Score: 100/100 (469 of 469 rows; API 444/444, demos 25/25; TODO left 0).
 | `CYLSearchResources.image(named:)` | `CYLSearchResources.imageNamed` |
 | `CYLSearchResources.localizedString(forKey:)` | `CYLSearchResources.localizedString` |
 | `CYLSearchResources.localizedString(forKey:language:)` | `CYLSearchResources.localizedString` |
+| **enum `CYLSearchSuggestionCachePolicy`** | `CYLSearchSuggestionCachePolicy` |
+| `CYLSearchSuggestionCachePolicy.none` | `CYLSearchSuggestionCachePolicy.none` |
+| `CYLSearchSuggestionCachePolicy.database` | `CYLSearchSuggestionCachePolicy.database` |
+| `CYLSearchSuggestionCachePolicy.userDefaults` | `CYLSearchSuggestionCachePolicy.userDefaults` |
+| `CYLSearchSuggestionCachePolicy.sandboxFile` | `CYLSearchSuggestionCachePolicy.sandboxFile` |
+| **protocol `CYLSearchSuggestionCache`** | `CYLSearchSuggestionCache` |
+| `CYLSearchSuggestionCache.cachedQueries` | `CYLSearchSuggestionCache.cachedQueries` |
+| `CYLSearchSuggestionCache.addQuery` | `CYLSearchSuggestionCache.addQuery` |
+| `CYLSearchSuggestionCache.removeQuery` | `CYLSearchSuggestionCache.removeQuery` |
+| `CYLSearchSuggestionCache.removeAllQueries` | `CYLSearchSuggestionCache.removeAllQueries` |
 | **class `CYLSearchTableViewController`** | `CYLSearchTableViewController` |
 | `CYLSearchTableViewController.showsSearchBar` | `CYLSearchTableViewController.showsSearchBar` |
 | `CYLSearchTableViewController.searchController` | `CYLSearchTableViewController.searchController` |
@@ -556,6 +571,9 @@ Score: 100/100 (469 of 469 rows; API 444/444, demos 25/25; TODO left 0).
 | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` |
 | `CYLSearchTableViewController.hidesSearchBarInitially` | `CYLSearchTableViewController.hidesSearchBarInitially` |
 | `CYLSearchTableViewController.isEmptyViewShowing` | `CYLSearchTableViewController.isEmptyViewShowing` |
+| `CYLSearchTableViewController.viewDidLoad()` | `CYLSearchTableViewController.viewDidLoad` |
+| `CYLSearchTableViewController.viewWillAppear(_:)` | N/A: a UIKit view life cycle override (iOS clears the tapped result's selection on return; the result rows here keep none) |
+| `CYLSearchTableViewController.viewDidLayoutSubviews()` | N/A: a UIKit layout pass override (iOS hides the bar the first time and places the empty view there; the list component lays both out itself) |
 | `CYLSearchTableViewController.setUpSearchBar()` | `CYLSearchTableViewController.setUpSearchBar` |
 | `CYLSearchTableViewController.searchController(_:updateResultsFor:)` | `CYLSearchTableViewController.searchControllerUpdateResultsForSearchString` |
 | `CYLSearchTableViewController.showEmptyView(text:detailText:)` | `CYLSearchTableViewController.showEmptyView` |

@@ -30,6 +30,7 @@ RENAMES = {
     'resourceBundle': 'resourceBundle',
     'cache(policy:name:)': 'cacheWithPolicy',
     'item(dictionary:)': 'fromMap',
+    'default': 'defaultAppearance',
     # CYLSearchBarAppearance: the Android names say "field" for the iOS "textField", "Icon" for "IconImage".
     'searchIconImage': 'searchIcon', 'clearIconImage': 'clearIcon', 'textFieldBackgroundColor': 'fieldBackgroundColor',
     'textFieldBorderColor': 'fieldBorderColor', 'textFieldCornerRadius': 'fieldCornerRadius',
@@ -81,6 +82,7 @@ NOT_APPLICABLE = {
 }
 # Kotlin constructors that stand for Swift initializers: a regex on the class's file.
 INITIALIZERS = {
+    ('CYLSearchBarAppearance', 'init()'): (r'class CYLSearchBarAppearance \{', 'constructor()'),
     ('CYLSearchPlaceholderView', 'init(kind:)'): (r'constructor\(context: Context, kind: CYLSearchPlaceholderKind\)', 'constructor(context, kind)'),
     ('CYLSearchPlaceholderView', 'init(style:message:)'): (r'constructor\(context: Context, style: CYLSearchPlaceholderStyle, message:', 'constructor(context, style, message)'),
     ('CYLSearchPlaceholderView', 'init(style:text:)'): (r'constructor\(context: Context, style: CYLSearchPlaceholderStyle, text:', 'constructor(context, style, text)'),
@@ -130,6 +132,7 @@ OVERRIDES = {
     'traitCollectionDidChange(_:)': (None, 'framework override (Android recreates views on configuration changes)', 'N/A'),
     'tintColorDidChange()': (None, 'framework override (Android has no inherited tint)', 'N/A'),
     'safeAreaInsetsDidChange()': (None, 'framework override (Android: window insets listener)', 'N/A'),
+    'viewWillAppear(_:)': (None, 'framework override (iOS clears the tapped result\'s selection on return; the Android result rows keep none)', 'N/A'),
     'viewDidLoad()': (None, 'framework override (Android: `onViewCreated`)', 'N/A'),
     'viewDidLayoutSubviews()': (None, 'framework override (Android lays out with its layout classes)', 'N/A'),
 }
@@ -177,11 +180,15 @@ def parse_swift():
             comment_now = note
             if stripped and not re.fullmatch(r'@\w+(\(.*\))?', stripped):
                 comment = []
-            m = re.match(r'^(?:@objc\(\S+\)\s*)?(open|public)\s+(?:final\s+)?(class|protocol|enum)\s+(\w+)', stripped)
+            m = re.match(r'^(?:@objc(?:\(\S+\))?\s+)*(open|public)\s+(?:final\s+)?(class|protocol|enum)\s+(\w+)', stripped)
             if m and not line.startswith(' '):
                 owner, kind = m.group(3), m.group(2)
                 rows.append((owner, owner, kind, comment_now, None))
                 objc = None
+                continue
+            # A top-level type that is not public ends the public one before it: its members are no rows.
+            if not line.startswith(' ') and re.match(r'^(?:@\w+(?:\([^)]*\))?\s+)*(?:(?:internal|private|fileprivate)\s+)?(?:final\s+)?(?:class|struct|enum|protocol)\s+\w+', line):
+                owner, kind = None, None
                 continue
             # Members of an `extension` belong to the extended type, not to whatever type was declared before it.
             m = re.match(r'^(?:(?:public|private|fileprivate|internal)\s+)?extension\s+(\w+)', line)
@@ -206,6 +213,8 @@ def parse_swift():
             if not m or 'private(set)' in stripped and False:
                 continue
             body = m.group(2).split(' {')[0].strip()
+            # Modifiers between the access level and the keyword say nothing about which row it is.
+            body = re.sub(r'^(?:(?:override|final|lazy|weak|(?:private|internal|fileprivate)\(set\))\s+)+', '', body)
             # A method may have default arguments (`animated: Bool = true`); only a property is cut at its value.
             if not re.match(r'(?:static\s+)?func\s|(?:convenience\s+|required\s+)*init', body):
                 body = body.split(' =')[0].strip()
@@ -215,7 +224,7 @@ def parse_swift():
                     body += ' ' + following.strip().split(' {')[0]
                     if body.count('(') <= body.count(')'):
                         break
-            pm = re.match(r'(?:private\(set\)\s+)?(?:weak\s+)?(?:static\s+)?(?:let|var)\s+(\w+)', body)
+            pm = re.match(r'(?:static\s+)?(?:let|var)\s+`?(\w+)', body)
             fm = re.match(r'(?:static\s+)?func\s+(\w+)\((.*?)\)', body)
             im = re.match(r'(?:convenience\s+|required\s+)*init\??\((.*?)\)', body)
             if pm:

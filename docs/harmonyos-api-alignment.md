@@ -24,11 +24,12 @@ Score = rows whose third column is not `TODO` / rows × 100.
 | :--- | :--- | ---: |
 | 2026-11-13 | Table listed, no HarmonyOS module | 0 |
 | 2026-11-16 | UIKit-only rows relabeled `TODO: N/A on HarmonyOS: <reason>` (67 rows, counted as handled); accessibility labels and localized defaults added | 100 |
+| 2026-11-29 | Parser fix: 18 public declarations had no row (`@objc public` types, `override` / `lazy` / `internal(set)` members, `default`), so the table had 444 of 462; `isEmbeddedInNavigationBar` is open | 99 |
 
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 444; implemented or N/A 444, TODO 0; score 100/100.
+Rows: 462; implemented or N/A 461, TODO 1; score 99/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -49,6 +50,8 @@ Rows: 444; implemented or N/A 444, TODO 0; score 100/100.
 | `CYLSearchBarAppearance.barBackgroundColor` | The background color of the bar; `barBackgroundImage` is generated from it (a background image rather than `barTintColor`, so that the bottom border's color can change as well). | `CYLSearchBarAppearance.barBackgroundColor` |
 | `CYLSearchBarAppearance.barBorderColor` | The color of the bar's bottom border, one pixel wide. | `CYLSearchBarAppearance.barBorderColor` |
 | `CYLSearchBarAppearance.hidesBarBackground` | Whether a bar without any background image, color or border draws no background at all (the legacy CYLSearchBar deleted the system's `the system bar background`). Default `true`. | `CYLSearchBarAppearance.hidesBarBackground` |
+| `CYLSearchBarAppearance.default` | The app-wide default style, merged from QMUI's template and the legacy CYLSearchBar. A change affects bars created afterwards. | `CYLSearchBarAppearance.defaultAppearance` |
+| `CYLSearchBarAppearance.init()` | A style with the merged defaults. | `new CYLSearchBarAppearance()` |
 | `CYLSearchBarAppearance.copy(with:)` | Returns an independent copy of this style. | `CYLSearchBarAppearance.copy` |
 | **enum `CYLSearchBarMode`** | What a `CYLSearchBarView` holds: one field, or several searches side by side. | `CYLSearchBarMode` |
 | `CYLSearchBarMode.single` | One search field (the default). | `CYLSearchBarMode.single` |
@@ -130,6 +133,7 @@ Rows: 444; implemented or N/A 444, TODO 0; score 100/100.
 | `CYLSearchBarView.searchButtonTitle` | The title of the default search button (also its accessibility label in the icon style); nil is the localized "Search". | `CYLSearchBarView.searchButtonTitle` |
 | `CYLSearchBarView.searchButtonImage` | The icon of the default search button in the `.icon` style; nil is the core's built-in magnifier (SF Symbol `magnifyingglass`). | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | Called instead of the default action when the default search button is tapped. | `CYLSearchBarView.searchButtonHandler` |
+| `CYLSearchBarView.searchButtonItem` | The default search button as an item, for its tint, its badge or its accessibility identifier. It is not in `items`. Replaced (with the tint and identifier kept) when the style, title or icon changes. | `CYLSearchBarView.searchButtonItem` |
 | `CYLSearchBarView.itemViews` | The views of `items` (`CYLTagButton`s), in the same order. | `CYLSearchBarView.itemViews` |
 | `CYLSearchBarView.itemTintColor` | The icon and title color of every item without its own `tintColor`; nil uses the label color. | `CYLSearchBarView.itemTintColor` |
 | `CYLSearchBarView.searchBarStyle` | The fixed look of the bar. `.bordered` draws the field and its items inside one capsule outline. | `CYLSearchBarView.searchBarStyle` |
@@ -217,6 +221,7 @@ Rows: 444; implemented or N/A 444, TODO 0; score 100/100.
 | `CYLSearchBarView.decodeRestorableState(with:)` | Restores the text, the iconified state and editing (`onRestoreInstanceState`). | `CYLSearchBarView.decodeRestorableState` |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | TODO: N/A on HarmonyOS: system colors (`sys.color.*`) follow the color mode by themselves |
 | `CYLSearchBarView.tintColorDidChange()` | — | TODO: N/A on HarmonyOS: system colors follow the theme by themselves (`searchIndicatorColor` overrides) |
+| `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | TODO |
 | `CYLSearchBarView.intrinsicContentSize` | — | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | TODO: N/A on HarmonyOS: ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height) |
 | `CYLSearchBarView.layoutSubviews()` | — | TODO: N/A on HarmonyOS: ArkUI lays a component out from its declaration |
@@ -260,6 +265,7 @@ Rows: 444; implemented or N/A 444, TODO 0; score 100/100.
 | `CYLSearchBarItem.badgeContentInsets` | Space around the badge text. | `CYLSearchBarItem.badgeContentInsets` |
 | `CYLSearchBarItem.badgePositionAdjustment` | Moves the badge from the icon's top trailing corner. | `CYLSearchBarItem.badgePositionAdjustment` |
 | `CYLSearchBarItem.handler` | Called on each tap, after `-searchBarView:didSelectItem:`. | `CYLSearchBarItem.handler` |
+| `CYLSearchBarItem.searchBarView` | The bar the item was appended to; nil before `-addItem:` and after `-removeItem:`. | `CYLSearchBarItem.searchBarView` |
 | `CYLSearchBarItem.index` | The item's position in its bar's `items`; `NSNotFound` when it is in no bar. | `CYLSearchBarItem.index` |
 | `CYLSearchBarItem.itemView` | The item's view, a `CYLTagButton` (CollectionViewClassifyMenu) created on first use. The bar adds it inside its field and sends its taps to `-searchBarView:didSelectItem:` and `handler`. | `CYLSearchBarItem.itemView` |
 | `CYLSearchBarItem.init(style:title:image:)` | An item of the given style with a title and an icon. | `new CYLSearchBarItem(…)` |
@@ -341,6 +347,16 @@ Rows: 444; implemented or N/A 444, TODO 0; score 100/100.
 | `CYLSearchResources.image(named:)` | An image of the resource bundle, or nil (logged) when it is missing. | `CYLSearchResources.imageNamed` |
 | `CYLSearchResources.localizedString(forKey:)` | The text of `key` in the language the app shows (the preferred languages), English when the key has no translation, or the key itself (logged) when it is missing everywhere. | `CYLSearchResources.localizedString` |
 | `CYLSearchResources.localizedString(forKey:language:)` | The text of `key` in `language` (for example "zh-Hans"), or in the preferred languages when `language` is nil. | `CYLSearchResources.localizedString` |
+| **enum `CYLSearchSuggestionCachePolicy`** | Where the suggestion cache keeps the submitted queries. More policies can be added later; an app can also plug in its own store through `CYLSearchSuggestionCache`. | `CYLSearchSuggestionCachePolicy` |
+| `CYLSearchSuggestionCachePolicy.none` | No cache: the suggestion list shows only `suggestions`. | `CYLSearchSuggestionCachePolicy.none` |
+| `CYLSearchSuggestionCachePolicy.database` | A SQLite database in the app's Application Support folder (the local cache, the default). | `CYLSearchSuggestionCachePolicy.database` |
+| `CYLSearchSuggestionCachePolicy.userDefaults` | `NSUserDefaults`, as the legacy `CYLSearchController` did. | `CYLSearchSuggestionCachePolicy.userDefaults` |
+| `CYLSearchSuggestionCachePolicy.sandboxFile` | A JSON file in the app's sandbox (Application Support). | `CYLSearchSuggestionCachePolicy.sandboxFile` |
+| **protocol `CYLSearchSuggestionCache`** | A store of submitted queries, newest first. `CYLSearchView` makes the built-in store of its `suggestionCachePolicy`; implement this protocol and set `CYLSearchView.suggestionCache` to use another store. | `CYLSearchSuggestionCache` |
+| `CYLSearchSuggestionCache.cachedQueries` | The cached queries, newest first. | `CYLSearchSuggestionCache.cachedQueries` |
+| `CYLSearchSuggestionCache.addQuery` | Adds `query` at the front; an equal query already cached moves to the front instead of being repeated. | `CYLSearchSuggestionCache.addQuery` |
+| `CYLSearchSuggestionCache.removeQuery` | Removes `query`. | `CYLSearchSuggestionCache.removeQuery` |
+| `CYLSearchSuggestionCache.removeAllQueries` | Removes every cached query. | `CYLSearchSuggestionCache.removeAllQueries` |
 | **class `CYLSearchTableViewController`** | A table view controller that can show a `CYLSearchBarView` as its table header, with the `CYLSearchController` that drives it (QMUI's `QMUICommonTableViewController (Search)`). Set `showsSearchBar`; configure the bar in `setUpSearchBar()… | `CYLSearchTableViewController` |
 | `CYLSearchTableViewController.showsSearchBar` | Whether the search bar is shown as the table header (QMUI `shouldShowSearchBar`, default `false`). The controller and the bar are created, or removed, once the view is loaded: a value set before `viewDidLoad` takes effect in `viewDidLoad… | `CYLSearchTableViewController.showsSearchBar` |
 | `CYLSearchTableViewController.searchController` | The search controller, `nil` while `showsSearchBar` is off or the view is not loaded (QMUI `searchController`). | `CYLSearchTableViewController.searchController` |
@@ -348,6 +364,9 @@ Rows: 444; implemented or N/A 444, TODO 0; score 100/100.
 | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` | Whether the search bar leaves the table header while an empty view shows and returns when it is hidden (QMUI `shouldHideSearchBarWhenEmptyViewShowing`, default `false`). | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` |
 | `CYLSearchTableViewController.hidesSearchBarInitially` | Whether the table is scrolled so that the search bar is out of sight when it is first shown (QMUI `shouldHideTableHeaderViewInitial`, default `false`), and again each time the bar returns after an empty view. | `CYLSearchTableViewController.hidesSearchBarInitially` |
 | `CYLSearchTableViewController.isEmptyViewShowing` | Whether the empty view is on screen. | `CYLSearchTableViewController.isEmptyViewShowing` |
+| `CYLSearchTableViewController.viewDidLoad()` | — | `CYLSearchTableViewController.viewDidLoad` |
+| `CYLSearchTableViewController.viewWillAppear(_:)` | — | N/A: a UIKit view life cycle override (iOS clears the tapped result's selection on return; the result rows here keep none) |
+| `CYLSearchTableViewController.viewDidLayoutSubviews()` | — | N/A: a UIKit layout pass override (iOS hides the bar the first time and places the empty view there; the list component lays both out itself) |
 | `CYLSearchTableViewController.setUpSearchBar()` | Called once after the search controller and the bar are created and before the bar becomes the table header: set the bar's style, margins and accessory views here (QMUI `initSearchController`, which subclasses extend). | `CYLSearchTableViewController.setUpSearchBar` |
 | `CYLSearchTableViewController.searchController(_:updateResultsFor:)` | Called with every text change of the search, also with "" (QMUI `searchController:updateResultsForSearchString:`); does nothing by default. | `CYLSearchTableViewController.searchControllerUpdateResultsForSearchString` |
 | `CYLSearchTableViewController.showEmptyView(text:detailText:)` | Shows CYLTableViewPlaceHolder's placeholder with a title and an optional detail over the table (QMUI `showEmptyViewWithText:detailText:buttonTitle:buttonAction:`, without the button). With `hidesSearchBarWhenEmptyViewShowing` the search… | `CYLSearchTableViewController.showEmptyView` |
