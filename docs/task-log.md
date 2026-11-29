@@ -2783,3 +2783,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   wrote this entry. The rules put iOS on a Mac. Say so here if it should be split differently. CYLBadge's HarmonyOS,
   Android and mini program units may be pinned on their own (`cylbadge` with `cylutils`), which need not move
   `cylanimateditem` or `cyltabbar`; this is being checked.
+- Windows blockers (2026-11-29, read from the sources, nothing built yet): (1) on Android, `cylbadge` and `cylutils`
+  cannot be pinned alone: the `cyltabbar` of the old pin `af56db22` has its own `com.cyl.tabbar.CYLBadge` classes, so
+  `cyltabbar` and `cylanimateditem` move too. (2) The newer engine declares `badgeValue`, which hides the one of
+  ClassifyMenu `c0b183de`'s `CYLTagButton`, so the ClassifyMenu pin moves as well. (3) The search bar item badges of
+  Android, HarmonyOS and the mini program are drawn by ClassifyMenu's `CYLTagButton`, so "badges only through CYLBadge"
+  is a change of that sub-repository first. The Windows pins move when ClassifyMenu has pushed that commit. iOS has the
+  same name clash by the sources (`CYLTagButton.swift` declares `open var badgeValue` at `c0b183de` and at `e3ad92d4`).
