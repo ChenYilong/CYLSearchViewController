@@ -179,6 +179,54 @@ class CYLSearchBarItemTest {
     }
 
     @Test
+    fun theSearchButtonKeepsItsLookWhenRebuiltAndGivesItBack() {
+        val bar = CYLSearchBarView(activity)
+        val ownHeight = bar.searchButtonItem.itemHeight
+        bar.setSearchButtonLook(mapOf("itemHeight" to 40, "badgeValue" to "3", "accessibilityIdentifier" to "go"))
+        assertEquals(40f, bar.searchButtonItem.itemHeight)
+        bar.searchButtonStyle = CYLSearchBarSearchButtonStyle.Text
+        assertEquals(40f, bar.searchButtonItem.itemHeight)
+        assertEquals("3", bar.searchButtonItem.badgeValue)
+        assertEquals("go", bar.searchButtonItem.itemAccessibilityIdentifier)
+        bar.setSearchButtonLook(emptyMap())
+        bar.searchButtonStyle = CYLSearchBarSearchButtonStyle.Icon
+        assertEquals(ownHeight, bar.searchButtonItem.itemHeight)
+        assertNull(bar.searchButtonItem.badgeValue)
+        assertEquals("CYLSearchBarSearchButton", bar.searchButtonItem.itemAccessibilityIdentifier)
+    }
+
+    @Test
+    fun submitFromKeyboardRunsTheEditingHandlerOfAnEditingBar() {
+        val bar = CYLSearchBarView.editingBar(activity, "Name", "Save")
+        var refuse = true
+        val submitted = mutableListOf<String>()
+        bar.delegate = object : CYLSearchBarViewDelegate {
+            override fun searchBarViewShouldSubmitText(searchBarView: CYLSearchBarView, text: String) = !refuse
+        }
+        bar.editingSubmitHandler = { _, text -> submitted.add(text) }
+        bar.text = " Ada "
+        bar.submitFromKeyboard()
+        assertTrue(submitted.isEmpty())
+        refuse = false
+        bar.submitFromKeyboard()
+        assertEquals(listOf("Ada"), submitted)
+    }
+
+    @Test
+    fun aChangeOfTheDefaultAppearanceReachesTheStylesMadeAfterwards() {
+        val before = CYLSearchBarAppearance.defaultAppearance(activity)
+        try {
+            CYLSearchBarAppearance.defaultChanges = { it.tintColor = Color.RED }
+            val after = CYLSearchBarAppearance.defaultAppearance(activity)
+            assertEquals(Color.RED, after.tintColor)
+            assertEquals(before.fieldBackgroundColor, after.fieldBackgroundColor)
+            assertTrue(before.tintColor != Color.RED)
+        } finally {
+            CYLSearchBarAppearance.defaultChanges = null
+        }
+    }
+
+    @Test
     fun anItemMapCarriesTheLookAndKeepsTheDefaultsOfWhatItLeavesOut() {
         val plain = CYLSearchBarItem.fromMap(activity, mapOf("style" to "icon", "image" to "camera"))
         assertNull(plain.tintColor)

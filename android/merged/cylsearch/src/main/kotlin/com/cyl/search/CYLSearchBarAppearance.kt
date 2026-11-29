@@ -162,8 +162,17 @@ class CYLSearchBarAppearance {
 
     companion object {
         /**
+         * The app's changes to the default style (what a change to iOS `CYLSearchBarAppearance.default` does): run on
+         * each style `defaultAppearance` makes, so what it leaves alone keeps following the night mode. It affects the
+         * styles made afterwards; null (the default) changes nothing.
+         */
+        @JvmStatic
+        var defaultChanges: ((CYLSearchBarAppearance) -> Unit)? = null
+
+        /**
          * The default style for the night mode of `context`: the legacy field RGB(187, 186, 193), in the dark RGB(58,
-         * 58, 60), tint RGB(0, 104, 248), the localized placeholder and Cancel (iOS `CYLSearchBarAppearance.default`).
+         * 58, 60), tint RGB(0, 104, 248), the localized placeholder and Cancel, then `defaultChanges` (iOS
+         * `CYLSearchBarAppearance.default`).
          */
         @JvmStatic
         fun defaultAppearance(context: Context): CYLSearchBarAppearance {
@@ -173,6 +182,7 @@ class CYLSearchBarAppearance {
                 it.cancelTitle = CYLSearchResources.localizedString(context, "search.cancel")
                 it.tintColor = Color.rgb(0, 104, 248)
                 it.fieldBackgroundColor = if (dark) Color.rgb(58, 58, 60) else Color.rgb(187, 186, 193)
+                defaultChanges?.invoke(it)
             }
         }
     }

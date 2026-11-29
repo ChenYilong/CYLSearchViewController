@@ -703,12 +703,27 @@ class CYLSearchBarView @JvmOverloads constructor(
      */
     var searchButtonHandler: ((CYLSearchBarView) -> Unit)? = null
 
+    // Declared before `searchButtonItem`, whose first value reads it.
+    private var searchButtonLook: Map<String, Any?> = emptyMap()
+
     /**
      * The default search button as an item, for its tint, badge or accessibility identifier. It is not in `items`; it is replaced
      * (the identifier kept) when the style, title or icon changes.
      */
     var searchButtonItem: CYLSearchBarItem = makeSearchButtonItem()
         private set
+
+    /**
+     * The look of the default search button from plain values, for the cross-platform wrappers: the keys of
+     * `CYLSearchBarItem.fromMap` for the look, `badgeValue` and `accessibilityIdentifier`. It stays when the button is
+     * rebuilt; a key that is left out has the button's own value, so an empty map takes the look back.
+     */
+    fun setSearchButtonLook(look: Map<String, Any?>) {
+        if (look == searchButtonLook) return
+        if (searchButtonLook["accessibilityIdentifier"] != null) searchButtonItem.itemAccessibilityIdentifier = SEARCH_BUTTON_ID
+        searchButtonLook = look
+        rebuildSearchButton()
+    }
 
     // The divider before the default search button, shown only when an item of the owner precedes it.
     private val searchButtonDivider = CYLSearchBarItem.divider()
@@ -734,7 +749,7 @@ class CYLSearchBarView @JvmOverloads constructor(
                 imageSize = SizeF(16f, 16f)
             }
         }
-        item.itemAccessibilityIdentifier = "CYLSearchBarSearchButton"
+        item.itemAccessibilityIdentifier = SEARCH_BUTTON_ID
         item.searchBarView = this
         return item
     }
@@ -743,6 +758,9 @@ class CYLSearchBarView @JvmOverloads constructor(
         val old = searchButtonItem
         val item = makeSearchButtonItem()
         item.itemAccessibilityIdentifier = old.itemAccessibilityIdentifier
+        with(CYLSearchBarItem.Companion) { item.applyLook(context, searchButtonLook) }
+        (searchButtonLook["badgeValue"] as? String)?.let { item.badgeValue = it }
+        (searchButtonLook["accessibilityIdentifier"] as? String)?.let { item.itemAccessibilityIdentifier = it }
         old.itemView?.let { (it.parent as? ViewGroup)?.removeView(it) }
         old.searchBarView = null
         searchButtonItem = item
@@ -2040,6 +2058,14 @@ class CYLSearchBarView @JvmOverloads constructor(
     }
 
     /**
+     * What the keyboard's search key does: `submit()`, and on an editing bar also `editingSubmitHandler` with the trimmed
+     * text. For a host that holds a submit back in `searchBarViewShouldSubmitText` and runs it once it has decided.
+     */
+    fun submitFromKeyboard() {
+        if (isEditingBar) submitEditing() else submit()
+    }
+
+    /**
      * Starts editing and shows the keyboard. When `searchBarViewShouldBeginEditing` refuses, reports a tap instead.
      */
     fun showKeyboard() {
@@ -3029,6 +3055,7 @@ class CYLSearchBarView @JvmOverloads constructor(
 
     companion object {
         private const val NO_SELECTION = -1
+        private const val SEARCH_BUTTON_ID = "CYLSearchBarSearchButton"
 
         /** The navigation field preset's corner radius in dp. */
         internal const val NAVIGATION_FIELD_CORNER_RADIUS = 18f
@@ -3589,7 +3616,7 @@ class CYLSearchBarItem @JvmOverloads constructor(
 
         // The look of an item from its map: a key that is left out keeps the item's default. Colors are an ARGB number or
         // "#RRGGBB" / "#AARRGGBB", lengths dp, insets [left, top, right, bottom], adjustments [x, y], a size [width, height].
-        private fun CYLSearchBarItem.applyLook(context: Context, map: Map<String, Any?>) {
+        internal fun CYLSearchBarItem.applyLook(context: Context, map: Map<String, Any?>) {
             namedImage(context, map["selectedImage"] as? String)?.let { selectedImage = it }
             (map["itemAccessibilityLabel"] as? String)?.let { itemAccessibilityLabel = it }
             mapColor(map["tintColor"])?.let { tintColor = it }
