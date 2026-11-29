@@ -2740,7 +2740,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     React Native's `launchView` are views of the app drawn by the package over the native page, as Flutter's list and
     launch view already were.
 
-## TODO (2026-11-29): the last seven wrapper rows (suggestion cache and CYLSearchResources)
+## DONE (2026-11-29): the last seven wrapper rows (suggestion cache and CYLSearchResources)
 
 - Context: the entry above. Both parity tables are at 98 with the same 7 open rows: the `CYLSearchSuggestionCache`
   protocol, `CYLSearchView.suggestionCache` (an app's own store), `CYLSearchResources` and its 4 methods. The Android
@@ -2755,7 +2755,21 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance 100: no open row in either table, each with a working counterpart or an `N/A` reason that holds; core,
   Dart and TypeScript tests, `tsc` and both packages' Android compiles pass; the reverse table of each table that reaches
   100 exists; pushed. 60: 5 of the 7 rows in each table, with the same checks.
-- Status: TODO.
+- Status: DONE (2026-11-29, Windows). Commits `1acc572` (core) and `129c0b6` (wrappers, tables). Both forward tables
+  have no open row (100; many rows say `[Android only]`, and nothing was built for iOS).
+- Evidence, run on Windows: the three core test classes of the new members 22/22; the whole `:cylsearch` unit tests 165
+  run, the same 10 `CYLSearchViewQMUIPortTest` failures as before; `flutter test` 70 passed, `flutter analyze` 16
+  infos, all `material.dart` deprecations; Jest 46 passed, `tsc` clean; `compileDebugKotlin` of both packages
+  (forced rerun) passed; the React Native example's `:app:assembleDebug` (x86_64) passed with 211 tasks executed, so
+  the new TurboModule's codegen C++ built; the table scripts' tests 5 passed; all 9 checks of PR #11 passed at `129c0b6`.
+- The React Native build needed what the 2026-11-26 one needed: a short worktree (`ninja` stops at Windows' 260
+  characters under this long checkout path) with `vendor/CYLTabBarController` at the pin. The git-ignored `vendor/` of the
+  main checkout is still at `08343e9f`, not `af56db22`; building there fails in `react-native-cyltabbar`.
+- Reverse tables (new generator `scripts/wrapper-reverse-alignment.py`): Flutter 75 (102 `TODO` of 409 rows), React
+  Native 75 (95 of 382). Their rows come from the forward tables and nobody has checked them by hand; many React Native
+  rows have no doc comment.
+- Not run: no device or emulator run of the new calls; the bridge Kotlin has no unit tests of its own; no iOS (Mac
+  handoff, section 7).
 
 ## TODO (2026-11-29): repin CYLTabBarController `e7bb672`; badges only through CYLBadge
 
@@ -2790,3 +2804,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Android, HarmonyOS and the mini program are drawn by ClassifyMenu's `CYLTagButton`, so "badges only through CYLBadge"
   is a change of that sub-repository first. The Windows pins move when ClassifyMenu has pushed that commit. iOS has the
   same name clash by the sources (`CYLTagButton.swift` declares `open var badgeValue` at `c0b183de` and at `e3ad92d4`).
+- Correction and recheck (Windows, 2026-11-29 evening, ClassifyMenu `f9e6c9fd`, read from the sources): `cylbadge` can
+  not be pinned alone on Android also because one commit checks out the whole CYLTabBarController. At `e3ad92d4`, Android
+  `CYLTagButton` renames its property to `tagBadgeValue` (`9b62c229`), which ends blocker (2) on Android, but it still
+  draws its own `badgeLabel` with a `GradientDrawable`, so blocker (3) stands. `f9e6c9fd` adds only the task entry of
+  ClassifyMenu's Mac session; no CYLBadge code is pushed yet. That entry leaves ClassifyMenu's vendored `harmony/`
+  modules to the Windows session. No Windows pin has moved.
