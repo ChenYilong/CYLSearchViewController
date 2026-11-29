@@ -3183,3 +3183,38 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   has been adapted; give the scoring rubric and acceptance criteria for merging into master, list the gaps (missing
   points) with fix suggestions, and give at least ten detailed steps. The document is entirely in English."
 - Status: started.
+
+## DONE (2026-11-30): the plus button title is gray, unlike the other tab titles
+
+- Context: `feat/harmonyos-parity`; seen in the iOS default search bar screenshot.
+- Requirements: fix it through the CYLTabBarController repin (its default already aligns the plus title); verify whether
+  CYLTabBarController has fixed it, else ask its session to fix it.
+- Prompt (verbatim): "/private/tmp/xpr/csvc-badge/build/shots/preview.png plusbutton 的title太灰 与其他tabbaritem样式不一致的问题应通过repin cyltabbarcontroller。cyltabbarcontroller默认已经完成实现plusbutton强制对齐的代理。请再次验证cyltabbarcontroller是否完成修复，没有修复通知其session再次修复"
+- Prompt (English): "In that screenshot the plus button title is too gray and unlike the other tab bar items; fix it
+  through the CYLTabBarController repin, whose default already implements the forced plus button alignment. Verify again
+  whether CYLTabBarController has completed the fix; if not, tell its session to fix it."
+- Result: CYLTabBarController is fixed at the pinned `e7bb672e`; no change was asked of its session. Cause: the example
+  set `CYLPlusButtonAlignsTitle` false (three configuration files and the app delegate), a workaround from 2026-11-16
+  for the button not rising on iOS 26; the library then leaves the button's initial gray. Removed. The newer tab bar
+  commits (up to `c3689cec`) do not change the plus button file, so no further repin was needed for this.
+- Evidence: screenshots on iOS 27.2 and 26.5 (title like the other tabs, button raised); unit tests 157/157 on iOS 27.2.
+  One earlier run failed `testFirstLevelPageInstallsAPushingBar` (the pushed bar had not focused); the next run passed,
+  cause unknown.
+  - Screenshot (iOS simulators iPhone 18 Pro iOS 27.2 and iPhone 17 Pro iOS 26.5, macOS 27, Xcode 27.2, commit ddc2df4, 2026-11-30 NZDT): ![plus title follows the tab titles](assets/ios-sim-ios272-ios265-20261130-plus-title-at-ddc2df4.png)
+- Seen in the same run, TODO: in dark mode the placeholder image of the empty `CYLSearchView` overlay is nearly
+  invisible.
+
+- Checks asked by the advisor (2026-11-30): the Flutter and React Native iOS bridges write the field radius, fill and
+  font only when an appearance or value is sent, so the default radius 18 and fill stay; React Native sent shadow 0
+  when unset (fixed, not built or type checked: no `node_modules`). No skill under `.agents/skills` mentions the
+  per-tab search bar looks. iOS now pins CYLTableViewPlaceHolder `a96b71e7`, as Android and HarmonyOS. The example has
+  no search bar item with a badge, so the item badge is still not seen on screen.
+
+## TODO (2026-11-30): follow the advisor's fix steps until the merge score is 100
+
+- Context: the readiness assessment requested above.
+- Requirements: Sonnet carries out the advisor's recommendations and fix steps and raises the score until it is 100.
+- Prompt (verbatim): "sonnet根据advisor建议以及修复步骤完成分数提升，一直到100分"
+- Prompt (English): "Sonnet: raise the score following the advisor's recommendations and fix steps, up to 100."
+- Status: started (waits for the assessment).
+
