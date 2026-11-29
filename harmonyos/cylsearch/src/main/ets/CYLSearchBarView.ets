@@ -2658,6 +2658,22 @@ export class CYLSearchBarView {
   }
 
   /**
+   * The component is leaving the screen: nothing keeps observing the window for it, even while editing has not ended.
+   */
+  componentWillDisappear(): void {
+    this.stopObservingOutsideTouches();
+  }
+
+  /**
+   * The component is on screen: a bar that is still editing observes outside touches again.
+   */
+  componentWillAppear(): void {
+    if (this.isEditing) {
+      this.startObservingOutsideTouches();
+    }
+  }
+
+  /**
    * The component reports that editing started or ended.
    */
   editingChanged(editing: boolean): void {
@@ -2992,6 +3008,7 @@ export struct CYLSearchBarComponent {
 
   aboutToAppear(): void {
     this.searchBarView.uiContext = this.getUIContext();
+    this.searchBarView.componentWillAppear();
     this.searchBarView.defaultSearchButtonTitle = this.resolvedText($r('app.string.cyl_search_button')) || 'Search';
     if (this.searchBarView.iconifiedByDefault) {
       this.searchBarView.setIconified(true, false);
@@ -3004,6 +3021,7 @@ export struct CYLSearchBarComponent {
 
   aboutToDisappear(): void {
     this.barVisible = false;
+    this.searchBarView.componentWillDisappear();
     if (this.foregroundCallback !== undefined) {
       try {
         const context = this.getUIContext().getHostContext() as common.UIAbilityContext;

@@ -890,3 +890,14 @@ describe('default search button: the icon pill is concentric in the field', () =
     assert.equal(logic.cylSearchButtonTrailingInset(36, 0, 12, false), 12);
   });
 });
+
+describe('outside-touch observers follow the component', () => {
+  const bar = readFileSync(join(core, 'CYLSearchBarView.ets'), 'utf8').replace(/\r\n/g, '\n');
+  const method = (name) => bar.match(new RegExp(`\\n  ${name}\\(\\): void \\{\\n([\\s\\S]*?)\\n  \\}\\n`))?.[1] ?? '';
+  it('a bar that leaves the screen stops observing, and one that comes back while editing observes again', () => {
+    assert.match(method('aboutToDisappear'), /this\.searchBarView\.componentWillDisappear\(\);/);
+    assert.match(method('componentWillDisappear'), /this\.stopObservingOutsideTouches\(\);/);
+    assert.match(method('aboutToAppear'), /this\.searchBarView\.componentWillAppear\(\);/);
+    assert.match(method('componentWillAppear'), /if \(this\.isEditing\) \{\s*this\.startObservingOutsideTouches\(\);/);
+  });
+});
