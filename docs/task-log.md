@@ -2364,7 +2364,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - **Status**: started 2026-11-27.
 - **Progress (2026-11-29, Windows session)**: the Android tab roots are full width and its table is at 100 (`d958f73`);
   the HarmonyOS table is at 100 (`fe9d844`); I6 is done outside the React Native iOS side (`fe19fb9`).
-  **TODO**: the mini program table is at 97 (10 rows, rerun 2026-11-29); the reverse Android-to-iOS table (31 `TODO` rows
+  The mini program table is at 100 and all three tables were recounted at 444 rows (entry of 2026-11-29, "the ten mini
+  program parity rows"). **TODO**: the reverse Android-to-iOS table (31 `TODO` rows
   when regenerated in `115ef09`, not rerun) is the Mac session's; Flutter and React Native have no table; no device runs.
 
 ## DONE (2026-11-27, `feat/harmonyos-parity`, Mac iOS session): handover bug I6, iOS side: `searchButtonImage` in the Flutter iOS bridge
@@ -2529,13 +2530,37 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Owner or other sessions: confirm the HarmonyOS outside-touch default against the handover's "deferred"; the merge order
     with PR #18; the history rewrite for old local paths; cloud records; the pin pair (waiting for the ClassifyMenu
     commit); the `goBack()` README; Linux and a new learn-codebase run.
-  - Mini program parity table: 10 rows left (97 / 100).
+  - Mini program parity table: the 10 rows are filled (entry below).
 
-## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the ten mini program parity rows, then the remaining TODOs
+## DONE (2026-11-29, `feat/harmonyos-parity`, Windows session): the ten mini program parity rows, then the remaining TODOs
 
 - Context: `docs/miniprogram-api-alignment.md` is at 97 / 100 (437 rows, 10 `TODO`): `CYLSearchBarView` `pushesOnTap`, `onFirstLevelTap`, `performFirstLevelTap()`, `isBackButtonShown`, `backButtonProgress`, `focusesOnAppear`, `pageDepth`, `dismissesKeyboardOnOutsideTouch`; `CYLSearchBarItem.automaticCornerRadius`; `CYLSearchNavigationBar.applyNavigationFieldStyle()`. By reading, several of them exist only in the component `cyl-search-bar` or on `CYLSearchNavigationBar`, not on the core bar class.
 - Requirements: core first (`src/core` and the components), the same meaning as iOS (the reference) and HarmonyOS; no counterpart faked: what the platform cannot do is written as `N/A: reason`. No README edits, no example edits without asking. Then continue with the remaining TODOs a Windows session can do without an owner decision or a Mac, and report the blocked ones.
 - Prompt (owner, verbatim): "继续 fix 剩下的 todo，先补小程序接口对齐那 10 行"
 - Prompt (English): "Continue fixing the remaining TODOs; first fill the 10 rows of the mini program API alignment."
 - Acceptance 100: the generator reports 100 / 100 (0 `TODO`) with every filled row backed by working core or component behavior and a node test; `npm test` and the public API comment check pass; a DevTools or device run shows the behavior. 60: the 10 rows are implemented and unit tested, with nothing run in DevTools.
-- Status: TODO.
+- Status: DONE (2026-11-29).
+  - The ten rows (`fd04fd9`): the members are on the core `CYLSearchBarView` and `<cyl-search-bar>` reads them; new test
+    `test/first_level_bar_api.test.js`. `automaticCornerRadius` is the existing `CYLSearchBarItemCornerRadiusAutomatic`.
+  - Behaviour change in the mini program: an editing bar no longer drops the keyboard on a tap outside it (as iOS), and
+    the navigation arrow now leaves with the leading view (`showsLeadingView`).
+  - Found while checking (`88fe570`): the Swift parser shared by the Android, HarmonyOS and mini program tables dropped
+    public methods with default arguments or multi-line signatures, and dropped or mis-attributed members of extensions.
+    The earlier 100 / 100 results counted 437 rows; there are 444. All three tables are now 444 / 444. The mini program
+    gained `CYLSearchController.showEmptyView(text, detailText, buttonTitle, buttonAction)`; the other new rows were
+    existing counterparts or `N/A` with a reason. Rows filled by name show that a counterpart is declared, not that its
+    behaviour matches.
+  - HarmonyOS (`f6f450d`): `CYLSearchBarComponent` removes the outside-touch observers when it leaves and adds them back
+    while editing.
+  - Checks: mini program `npm test` 183 / 183, HarmonyOS host tests 111 / 111, public API comment check OK, the three
+    generators `--check` 100, HarmonyOS `entry@emulator` BUILD SUCCESSFUL (compile only, no emulator).
+  - WeChat DevTools simulator (base library 3.6.6, a temporary copy of the package at `fd04fd9`, the project's private
+    AppID; one bar was given an `id` in the copy): on `pages/searchSecond` the field has focus; `showBackButton` gives a
+    40 px back slot and `isBackButtonShown`, `hideBackButton` 0 px; `dismissesKeyboardOnOutsideTouch: false` sets the
+    input's `hold-keyboard` data; `performFirstLevelTap()` on the Search tab pushes `pages/searchSecond`, which focuses.
+    No console line matched `error`. No screenshot.
+  - **TODO**: not seen anywhere: the keyboard staying or dropping on a real device (the simulator run read data only),
+    whether the start of a scroll drops it, `showEmptyView` on screen, the HarmonyOS observer change at run time.
+  - **TODO (decision)**: HarmonyOS `pageDepth` counts the first level as 1; iOS, Android and the mini program count it as
+    0. HarmonyOS `performFirstLevelTap()` also needs `pushesOnTap` and brings the back button in; iOS and the mini program
+    only run the hook. Changing either changes the HarmonyOS package's behaviour.

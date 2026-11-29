@@ -201,6 +201,10 @@ Dated task entries below record the work in their own time and name the componen
   - Speech recognition needs a plugin: the Voice sample shows "Speech recognition is not available." as iOS does when
     recognition is unavailable. Hold to ask changes the hint only, as on iOS.
   - The camera of the Discover bar opens a modal with the iOS alert's texts.
+  - `dismissesKeyboardOnOutsideTouch` is WeChat's own behaviour (a tap on the page collapses the keyboard); false, and an
+    editing bar, set the input's `hold-keyboard` (base library 2.8.2). iOS also drops the keyboard when a scroll or a drag
+    starts; whether WeChat does is not checked.
+  - `onFirstLevelTap` is the model's hook; a page listens to the component's `firstleveltap` event.
 - Verified in WeChat DevTools 2.02.2609250 (base library 3.6.6, Windows 11 Pro 10.0.22631) with `wechatide-skill`: all
   18 pages and 11 interactions (the overlay filtering, Repro ON with no results, the Themed sample's suggestions, the
   tags folded and unfolded, the snackbar after a submit, lapism's filtered content, yechaoa's expanded bar and result,
