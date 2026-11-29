@@ -3158,3 +3158,16 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   affordance, and each navigation bar holds only the search bar. TODO: the CYLBadge badge on a search bar item is
   still not seen on screen; dark mode, the bar inside `CYLSearchView`, CI, Flutter and React Native iOS builds.
   - Screenshot (iOS simulator iPhone 18 Pro, iOS 27.2, macOS 27, Xcode 27.2, commit fc1483b, pins e7bb672e / fd5b804a / 6ae1c6e, 2026-11-30 11:58 NZDT): ![default search bar on every iOS tab root](assets/ios-sim-iphone18pro-ios272-20261130-default-search-bar-at-fc1483b.png)
+
+## TODO (2026-11-30): advisor assessment of readiness to merge `feat/harmonyos-parity` into `master`
+
+- Context: branch `feat/harmonyos-parity`, PR #11, the only open pull request.
+- Requirements: an all-English document under `docs/` (the matching one, else a new one) with the advisor's assessment
+  of whether the branch can be merged into `master`, focused on the CYLBadge repin on every platform: a scoring rubric,
+  acceptance criteria, the gaps (missing points) with fix suggestions, and at least ten detailed steps.
+- Prompt (verbatim): "请advisor在本分支对应文档，没有就新建文档，评估目前是否达到合并master分支要求 重点查看cylbadge repin适配情况，给出合并master的评分标准以及验收标准，支持gap missing point 并给出修复建议，给出详细步骤至少十条。全英文文档"
+- Prompt (English): "Have the advisor, in the matching document of this branch (create one if there is none), assess
+  whether the branch now meets the requirements for merging into master, looking especially at how the CYLBadge repin
+  has been adapted; give the scoring rubric and acceptance criteria for merging into master, list the gaps (missing
+  points) with fix suggestions, and give at least ten detailed steps. The document is entirely in English."
+- Status: started.
