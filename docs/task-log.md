@@ -2624,4 +2624,27 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   with every filled row naming an existing member or an `N/A` reason, the Dart and TypeScript tests and the Android
   build green, the Mac items listed; pushed. 60: items 1 to 4, and a first batch of wrapper rows on both packages
   with their tests and the Android build green.
-- Status: TODO.
+- Status: PARTLY (2026-11-29). The 60 bar is met; 100 is not: the Flutter table is at 78 and React Native at 73.
+  - Item 1: `42744ce`. Mini program tests 183 / 183, HarmonyOS host tests 113 / 113 and a HarmonyOS mirror compile
+    passed; the Android member already existed. Android, HarmonyOS and mini program tables 462 / 462; scorecard 487 / 487.
+  - Item 2: the type alias gets no row (it is only the type of two properties that have rows); the five table
+    headers say so.
+  - Item 3: `b88ed1c`, `.github/workflows/api-alignment.yml`. Its first run on pull request #11 passed. `actionlint`
+    was not run on it: the session's permission check refused to run the downloaded binary; the owner decides.
+  - Item 4: [Mac-Flutter-RN-iOS-Bridge-Gaps.md](todo/20261129/Mac-Flutter-RN-iOS-Bridge-Gaps.md). No Swift or
+    Objective-C changed.
+  - Item 5, batch 1 (`5fd1561`): 38 search bar settings, `isEditable` and the bar's events in both packages
+    (Flutter 73, React Native 69). Batch 2 (`60923d3`): the look of a bar item, 17 properties, read by the Android
+    core's item map first (Flutter 78, React Native 73). Open rows: Flutter 100, React Native 121.
+  - Regression from batch 1, fixed in `9b6eeb7`: React Native's `minimumTextLength` moved from a native prop into
+    `optionsJSON`, which the iOS bridge does not read (found by reading the code, not by running iOS). A Jest test
+    covers it. No other options key shared a name with a native prop.
+  - Tests: Flutter 49 / 49; `yarn tsc` clean; Jest 26 / 26; `compileDebugKotlin` of both packages passed; wrapper
+    script tests 4 / 4; public API comments pass. Android core unit tests with batch 2: 148 in one run, 10 failures,
+    all in `CYLSearchViewQMUIPortTest`, which passes 10 / 10 run alone. Earlier entries of this log record the same 10
+    full-run failures (Robolectric SQLite); this run's failure messages were not compared with them. `flutter analyze` after batch 1: 13
+    deprecation notes. ESLint on `src` with line endings ignored left 4 errors on lines this work did not write.
+  - Not run: no device or emulator run of either package. React Native's Android JSON and color string parsing has no
+    runtime test. The package READMEs do not describe the new members yet.
+- TODO: the open rows (core first), then the reverse tables once a table reaches 100; the Mac list; READMEs;
+  `CYLSearchViewQMUIPortTest` failing in the full run.
