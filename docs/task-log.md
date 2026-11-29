@@ -2960,6 +2960,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - TODO, Flutter and React Native screenshots: not started, the build lock is held. With them, check the React Native
     Android `fieldShadowOpacity` default of `1e21aaf` (the Mac session did not type check or build it).
 
+- Continued (2026-11-30, Windows session). Prompt (verbatim): "完成本pr合并master评分标准中的missing point为合并到master做准备"
+  Prompt (English): "Complete the missing points of this pull request's scoring rubric for merging into master, to prepare
+  the merge into master." Status: TODO, started. The assessment with that rubric ("advisor assessment of readiness to
+  merge" in this file) was not found on any remote branch (read at 154c449); asked the macOS session for it. Merging
+  into master is not part of this task.
+
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
 - Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report
