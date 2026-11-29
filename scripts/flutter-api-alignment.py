@@ -42,7 +42,7 @@ def dart_index():
         for line in wrapper.code_lines(wrapper.read(os.path.join(LIB, name))):
             text = line.strip()
             if braces == 0 and parens == 0:
-                m = re.match(r'^(?:abstract )?(class|enum) (\w+)', text)
+                m = re.match(r'^(?:abstract )?(?:final )?(class|enum) (\w+)', text)
                 if m:
                     kind, owner = m.group(1), m.group(2)
                     if not owner.startswith('_') and owner not in INTERNAL:
@@ -270,11 +270,22 @@ to(header, 'applyRefreshIcon(to:)', f'{tag_list}.showsRefreshButton', 'applied w
 to(header, 'refreshAccessibilityLabel', f'{tag_list}.showsRefreshButton', "the icon carries the core's localized label")
 MANUAL[(header, 'refreshImage')] = ('N/A: the Material refresh icon (the SF Symbol on iOS), which the native header draws; '
                                      'a Dart view has it as Icons.refresh')
-to('CYLSearchSuggestionCache', 'cachedQueries', 'CYLSearchViewWidgetController.history', 'reads the cache of the page')
-to('CYLSearchSuggestionCache', 'removeAllQueries', 'CYLSearchViewWidgetController.clearHistory', 'clears the cache of the page')
-for name in ('addQuery', 'removeQuery'):
-    to('CYLSearchSuggestionCache', name, f'CYLSearchViewWidgetController.{name}', 'on the cache of the page')
 ANDROID_ONLY |= {'CYLSearchViewWidgetController.addQuery', 'CYLSearchViewWidgetController.removeQuery'}
+
+# The app's own history store and the package's resources.
+store, resources = 'CYLSearchSuggestionCache', 'CYLSearchResources'
+to(store, store, store, "implement it; the page lists a copy of its queries")
+for name in ('cachedQueries', 'addQuery', 'removeQuery', 'removeAllQueries'):
+    to(store, name, f'{store}.{name}', 'asynchronous')
+to('CYLSearchView', 'suggestionCache', 'CYLSearchView.suggestionCache', "a store of yours; the built-in one is suggestionCachePolicy's")
+to(resources, resources, resources)
+to(resources, 'suggestionCache(policy:name:)', f'{resources}.suggestionCache')
+to(resources, 'image(named:)', f'{resources}.image', 'PNG data')
+for swift in ('localizedString(forKey:)', 'localizedString(forKey:language:)'):
+    to(resources, swift, f'{resources}.localizedString', 'asynchronous')
+ANDROID_ONLY |= {store, 'CYLSearchView.suggestionCache', resources} | {
+    f'{store}.{name}' for name in ('cachedQueries', 'addQuery', 'removeQuery', 'removeAllQueries')} | {
+    f'{resources}.{name}' for name in ('suggestionCache', 'image', 'localizedString')}
 
 # The list with a search bar (a Dart widget).
 table = 'CYLSearchTableViewController'

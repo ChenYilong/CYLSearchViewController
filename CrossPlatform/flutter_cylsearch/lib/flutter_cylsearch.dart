@@ -4,5 +4,6 @@
 /// `CYLSearchBarWidgetController`, and CollectionViewClassifyMenu's `CYLTagListView`.
 library;
 
+export 'src/cyl_search_resources.dart';
 export 'src/cyl_search_view.dart';
 export 'src/cyl_search_list_view.dart';

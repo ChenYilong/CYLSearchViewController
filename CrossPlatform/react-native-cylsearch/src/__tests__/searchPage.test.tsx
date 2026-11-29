@@ -12,6 +12,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
   codegenNativeComponent: (name: string) => name,
   codegenNativeCommands: () => ({}),
+  TurboModuleRegistry: { get: () => null },
 }));
 jest.mock('../CylsearchViewNativeComponent', () => ({
   __esModule: true,

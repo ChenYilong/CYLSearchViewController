@@ -25,6 +25,8 @@ import com.cyl.search.CYLSearchBarPreset
 import com.cyl.search.CYLSearchBarSearchButtonStyle
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
+import com.cyl.search.CYLSearchMirroredSuggestionCache
+import com.cyl.search.CYLSearchResources
 import com.cyl.search.CYLSearchSuggestionCachePolicy
 import com.cyl.search.CYLSearchSuggestionCell
 import com.cyl.search.CYLSearchSuggestionStyle
@@ -37,6 +39,7 @@ import com.cyl.search.CYLSearchViewDelegate
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.BinaryMessenger
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
@@ -50,8 +53,14 @@ import io.flutter.plugin.platform.PlatformViewFactory
  */
 class FlutterCylsearchPlugin : FlutterPlugin {
 
+    private var resources: MethodChannel? = null
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         val messenger = binding.binaryMessenger
+        val context = binding.applicationContext
+        resources = MethodChannel(messenger, "cyl_search/resources").apply {
+            setMethodCallHandler { call, result -> cylResources(context, call, result) }
+        }
         binding.platformViewRegistry.registerViewFactory("cyl_search/search_view", Factory(messenger) { context, args, channel ->
             CYLFlutterSearchView(context, args, channel)
         })
@@ -66,7 +75,34 @@ class FlutterCylsearchPlugin : FlutterPlugin {
         })
     }
 
-    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) = Unit
+    override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        resources?.setMethodCallHandler(null)
+        resources = null
+    }
+
+    // The package-level calls: the core's `CYLSearchResources`. A change to a built-in store reaches the open pages
+    // that list it through the core's history signal.
+    private fun cylResources(context: Context, call: MethodCall, result: MethodChannel.Result) {
+        val arguments = call.arguments as? Map<*, *> ?: emptyMap<Any, Any>()
+        val name = arguments["name"] as? String ?: ""
+        when (call.method) {
+            "localizedString" -> result.success(
+                CYLSearchResources.localizedString(context, arguments["key"] as? String ?: "", arguments["language"] as? String))
+            "image" -> result.success(CYLSearchResources.imagePNGData(context, name))
+            "suggestionCache" -> {
+                val policy = CYLSearchSuggestionCachePolicy.named(arguments["policy"] as? String, CYLSearchSuggestionCachePolicy.None)
+                val cache = CYLSearchResources.suggestionCache(context, policy, name)
+                val query = arguments["query"] as? String
+                when (arguments["call"]) {
+                    "addQuery" -> query?.let { cache?.addQuery(it) }
+                    "removeQuery" -> query?.let { cache?.removeQuery(it) }
+                    "removeAllQueries" -> cache?.removeAllQueries()
+                }
+                result.success(cache?.cachedQueries().orEmpty())
+            }
+            else -> result.notImplemented()
+        }
+    }
 
     private class Factory(
         private val messenger: BinaryMessenger,
@@ -99,6 +135,10 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
     private var appliedResults: List<String>? = null
     // The last history reported to Dart: an event goes out only for a change.
     private var reportedHistory: List<String> = emptyList()
+    // The native copy of a store written in Dart (`CYLSearchView.suggestionCache` there).
+    private val ownCache = CYLSearchMirroredSuggestionCache { call, query ->
+        channel.invokeMethod("suggestionCacheCall", mapOf("call" to call, "query" to query))
+    }
     private val settings = CYLSearchViewSettings(searchView) { key, completion -> completion(cylFlutterAssetDrawable(context, key)) }
     private var handlesNavigationButton = false
     private var reportsContent = false
@@ -165,6 +205,11 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
                     result.success(null)
                 }
                 "history" -> result.success(history())
+                "setCachedQueries" -> {
+                    ownCache.replace((call.arguments as? List<*>)?.filterIsInstance<String>().orEmpty())
+                    reportHistory()
+                    result.success(null)
+                }
                 "addQuery", "removeQuery" -> {
                     (call.arguments as? String)?.let {
                         if (call.method == "addQuery") searchView.suggestionCache?.addQuery(it) else searchView.suggestionCache?.removeQuery(it)
@@ -246,6 +291,8 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
             searchView.suggestionCacheName = name
             searchView.suggestionCachePolicy = policy
         }
+        // After the policy and the name, which each replace the store.
+        searchView.useMirroredSuggestionCache(ownCache.takeIf { arguments["ownsSuggestionCache"] == true })
         searchView.focusesSearchFieldOnShow = arguments["focusesSearchFieldOnShow"] as? Boolean ?: true
         searchView.showsSuggestionCacheHeader = arguments["showsSuggestionCacheHeader"] as? Boolean ?: true
         searchView.suggestionsFoldControl = cylFoldControl(arguments["suggestionsFoldControlPosition"], arguments["suggestionsFoldControlContent"])

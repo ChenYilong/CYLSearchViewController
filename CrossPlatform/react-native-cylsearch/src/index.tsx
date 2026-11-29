@@ -22,10 +22,20 @@ import CylsearchTagListViewNative, {
 import CylsearchPlaceholderViewNative, {
   type NativeProps as PlaceholderProps,
 } from './CylsearchPlaceholderViewNativeComponent';
+import {
+  cylSuggestionCacheSync,
+  type CYLSearchSuggestionCache,
+} from './CYLSearchResources';
 import CylsearchViewNative, {
   Commands as ViewCommands,
   type NativeProps as NativeSearchViewProps,
 } from './CylsearchViewNativeComponent';
+
+export { CYLSearchResources } from './CYLSearchResources';
+export type {
+  CYLSearchSuggestionCache,
+  CYLSearchSuggestionCachePolicy,
+} from './CYLSearchResources';
 
 import {
   cylBarForwards,
@@ -219,9 +229,17 @@ export type SearchViewProps = Omit<
   | 'onSearchPageChange'
   | 'onSearchViewState'
   | 'onEmptyViewButtonPress'
+  | 'ownsSuggestionCache'
+  | 'onSuggestionCacheCall'
 > &
   CYLSearchViewSettings & {
     ref?: Ref<CYLSearchViewHandle>;
+    /**
+     * A store of yours in place of the built-in one of `suggestionCachePolicy` (`suggestionCache`). Keep one instance:
+     * a new one is read again. A change you make to the store yourself shows when the page gets another instance.
+     * Android only so far.
+     */
+    suggestionCache?: CYLSearchSuggestionCache;
     /**
      * A view of yours under the bar while the query is empty, in place of what the page lists there (iOS
      * `launchView`). It is drawn over the native view. Android only so far.
@@ -575,6 +593,7 @@ export function CYLSearchView({
   style,
   onTextChange,
   onNavigationButtonTap,
+  suggestionCache,
   ...props
 }: SearchViewProps) {
   const scheme = useColorScheme();
@@ -599,6 +618,18 @@ export function CYLSearchView({
       supported,
     })
   );
+  const cacheInUse = useRef(suggestionCache);
+  const [syncSuggestionCache] = useState(() =>
+    cylSuggestionCacheSync((cache, queries) => {
+      if (cacheInUse.current === cache && native.current) {
+        ViewCommands.setCachedQueries(native.current, JSON.stringify(queries));
+      }
+    })
+  );
+  useEffect(() => {
+    cacheInUse.current = suggestionCache;
+    if (supported && suggestionCache) syncSuggestionCache(suggestionCache);
+  }, [supported, suggestionCache, syncSuggestionCache]);
   const overlay = !supported
     ? null
     : query === '' && launchView
@@ -644,6 +675,13 @@ export function CYLSearchView({
           );
         }}
         onEmptyViewButtonPress={() => emptyViewAction.current?.()}
+        ownsSuggestionCache={suggestionCache !== undefined}
+        onSuggestionCacheCall={(event) => {
+          const { call, query: calledWith } = event.nativeEvent;
+          if (suggestionCache) {
+            syncSuggestionCache(suggestionCache, call, calledWith);
+          }
+        }}
       />
       {overlay ? (
         <View style={[OVERLAY, { top: page.barBottom }]}>{overlay}</View>

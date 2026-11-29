@@ -1,0 +1,425 @@
+# Flutter reverse API alignment
+
+Every public name of [`flutter_cylsearch`](../CrossPlatform/flutter_cylsearch) next to the iOS core (`Sources/CYLSearchBar`) declarations
+whose row of [flutter-api-alignment.md](flutter-api-alignment.md) names it. It is the reverse table the parity rule
+asks for once the forward table reaches 100. `TODO` marks a name no forward row names: it may be plumbing of the
+package, a member of a sub-repository's view (the tag list and the placeholder are not in `Sources/CYLSearchBar`), or a
+member the iOS core lacks. Nobody has checked these rows by hand yet, and a filled row says only that the forward table
+names the member.
+
+Run `python3 scripts/wrapper-reverse-alignment.py` (`--check` fails when a table is out of date, `--todo` lists the open
+rows). This file is generated; edit the script. Score log: first table 2026-11-29, 75/100 for both packages.
+
+Rows: 409; counterpart 307, N/A 0, TODO 102; score 75/100 (counterpart or N/A / rows).
+
+| Flutter public API | Doc comment | iOS core |
+| :--- | :--- | :--- |
+| `CYLLineBreakMode` | How a long suggestion is cut (iOS `NSLineBreakMode`, Android `CYLLineBreakMode`). | TODO |
+| `CYLLineBreakMode.charWrapping` | The whole text on several lines, wrapped at any character. | TODO |
+| `CYLLineBreakMode.clipping` | One line, cut off at the edge. | TODO |
+| `CYLLineBreakMode.truncatingHead` | One line with an ellipsis at the start. | TODO |
+| `CYLLineBreakMode.truncatingMiddle` | One line with an ellipsis in the middle. | TODO |
+| `CYLLineBreakMode.truncatingTail` | One line with an ellipsis at the end. | TODO |
+| `CYLLineBreakMode.wordWrapping` | The whole text on several lines, wrapped at word boundaries. | TODO |
+| `CYLPlaceholderScenario` | The CYLTableViewPlaceHolder scenario of the empty results placeholder (iOS `CYLPlaceholderScenario`). | TODO |
+| `CYLPlaceholderScenario.noContent` | Nothing to show: an illustration and "Nothing here yet". | TODO |
+| `CYLPlaceholderScenario.noSearchResults` | A search found nothing: an icon, "No matching results" and a hint. | TODO |
+| `CYLPlaceholderStyle` | The image of a [CYLPlaceholderView] (CYLTableViewPlaceHolder's `CYLPlaceholderStyle`). | TODO |
+| `CYLPlaceholderStyle.empty` | An empty tray. | TODO |
+| `CYLPlaceholderStyle.noResults` | A magnifier with a cross. | TODO |
+| `CYLPlaceholderStyle.personOff` | A person with a slash (no contacts). | TODO |
+| `CYLPlaceholderView` | CYLTableViewPlaceHolder's placeholder (iOS and Android `CYLPlaceholderView`): the image of a [CYLPlaceholderStyle] above a text, centred in the size it is given. | TODO |
+| `CYLPlaceholderView.new` | Creates the placeholder. | TODO |
+| `CYLPlaceholderView.placeholderStyle` | The image. | TODO |
+| `CYLPlaceholderView.text` | The text under the image. | TODO |
+| `CYLSearchBarAnimatedImage` | An animated icon from its frames (iOS `UIImage.animatedImage(with:duration:)`). | TODO |
+| `CYLSearchBarAnimatedImage.duration` | The seconds of one pass. | TODO |
+| `CYLSearchBarAnimatedImage.images` | The names of the frames. | TODO |
+| `CYLSearchBarAnimatedImage.new` | The frames, each named as [CYLSearchBarItem.image] is, shown over [duration] seconds, again and again. | TODO |
+| `CYLSearchBarAppearance` | The merged default style of a [CYLSearchBarView] (iOS `CYLSearchBarAppearance`, Android `CYLSearchBarAppearance`): the field's colors and corners, the tint and the Cancel title. A null value leaves the native default of that property. | `CYLSearchBarAppearance` |
+| `CYLSearchBarAppearance.barBackgroundColor` | The color behind the whole bar (iOS `barBackgroundColor`). | `CYLSearchBarAppearance.barBackgroundColor` |
+| `CYLSearchBarAppearance.barBackgroundImage` | An asset key for the background of the whole bar (iOS `barBackgroundImage`); it wins over the color and the border. | `CYLSearchBarAppearance.barBackgroundImage` |
+| `CYLSearchBarAppearance.barBorderColor` | The color of the line under the bar (iOS `barBorderColor`). | `CYLSearchBarAppearance.barBorderColor` |
+| `CYLSearchBarAppearance.cancelTitle` | The Cancel button's title (iOS `cancelTitle`). | `CYLSearchBarAppearance.cancelTitle`, `CYLSearchBarView.cancelButtonTitle` |
+| `CYLSearchBarAppearance.clearIconImage` | An asset key for the clear button (iOS `clearIconImage`). | `CYLSearchBarAppearance.clearIconImage` |
+| `CYLSearchBarAppearance.copyWith` | A copy of this style with the given values in place of its own (iOS `copy(with:)`). | `CYLSearchBarAppearance.copy(with:)` |
+| `CYLSearchBarAppearance.defaultAppearance` | The app-wide style of the bars with [CYLSearchBarView.usesDefaultAppearance] (iOS `CYLSearchBarAppearance.default`). A bar takes the value there is when it is created, so a change affects bars created afterwards; what stays null keeps th… | `CYLSearchBarAppearance.default` |
+| `CYLSearchBarAppearance.fieldBackgroundColor` | The field's background (iOS `textFieldBackgroundColor`). | `CYLSearchBarAppearance.textFieldBackgroundColor`, `CYLSearchBarView.fieldBackgroundColor` |
+| `CYLSearchBarAppearance.fieldBorderColor` | The field's border (iOS `textFieldBorderColor`). | `CYLSearchBarAppearance.textFieldBorderColor`, `CYLSearchBarView.fieldBorderColor` |
+| `CYLSearchBarAppearance.fieldCornerRadius` | The field's corner radius; negative makes a capsule (iOS `textFieldCornerRadius`). | `CYLSearchBarAppearance.textFieldCornerRadius`, `CYLSearchBarView.fieldCornerRadius` |
+| `CYLSearchBarAppearance.font` | The font of the text and of the placeholder (iOS `font`). | `CYLSearchBarAppearance.font` |
+| `CYLSearchBarAppearance.hidesBarBackground` | False draws the window background behind a bar that has no background of its own (iOS `hidesBarBackground`). | `CYLSearchBarAppearance.hidesBarBackground` |
+| `CYLSearchBarAppearance.new` | An appearance; every value is optional. | `CYLSearchBarAppearance.init()` |
+| `CYLSearchBarAppearance.searchIconImage` | An asset key for the magnifier (iOS `searchIconImage`). | `CYLSearchBarAppearance.searchIconImage` |
+| `CYLSearchBarAppearance.textFieldBackgroundImage` | An asset key for the background of the field (iOS `textFieldBackgroundImage`); it wins over [fieldBackgroundColor]. | `CYLSearchBarAppearance.textFieldBackgroundImage` |
+| `CYLSearchBarAppearance.tintColor` | The color of Cancel and of the cursor (iOS `tintColor`). | `CYLSearchBarAppearance.tintColor` |
+| `CYLSearchBarExpansionAnimation` | How the field of an iconified bar opens and closes (iOS `CYLSearchBarExpansionAnimation`). | `CYLSearchBarExpansionAnimation` |
+| `CYLSearchBarExpansionAnimation.circularReveal` | A circle grows from the icon until it uncovers the field. | `CYLSearchBarExpansionAnimation.circularReveal` |
+| `CYLSearchBarExpansionAnimation.fade` | The field grows from the icon and fades in. | `CYLSearchBarExpansionAnimation.fade` |
+| `CYLSearchBarFont` | A font of the system family for [CYLSearchBarAppearance.font]. | TODO |
+| `CYLSearchBarFont.new` | A size, a weight or both. | TODO |
+| `CYLSearchBarFont.size` | The size; null keeps the bar's own. | TODO |
+| `CYLSearchBarFont.weight` | The weight; null keeps the bar's own. | TODO |
+| `CYLSearchBarIconPosition` | Where the button of an iconified bar sits (iOS `CYLSearchBarIconPosition`). | `CYLSearchBarIconPosition` |
+| `CYLSearchBarIconPosition.center` | In the middle. | `CYLSearchBarIconPosition.center` |
+| `CYLSearchBarIconPosition.leading` | At the start. | `CYLSearchBarIconPosition.leading` |
+| `CYLSearchBarIconPosition.trailing` | At the end. | `CYLSearchBarIconPosition.trailing` |
+| `CYLSearchBarItem` | One element after the text of a [CYLSearchBarView] (iOS and Android `CYLSearchBarItem`, like the FlatDesign tab bar's items). The field stays; the bar only appends items. | `CYLSearchBarItem` |
+| `CYLSearchBarItem.accessibilityIdentifier` | A test identifier of the item view (iOS `itemAccessibilityIdentifier`). | `CYLSearchBarItem.itemAccessibilityIdentifier` |
+| `CYLSearchBarItem.animatedImage` | An animated icon drawn instead of [image] (iOS `animatedImage`). | `CYLSearchBarItem.animatedImage` |
+| `CYLSearchBarItem.animationLoops` | Whether [animationURL] plays again after each pass (iOS and Android `animationLoops`); false plays once on each tap. | `CYLSearchBarItem.animationLoops` |
+| `CYLSearchBarItem.animationSpeed` | The playback speed of [animationURL] (iOS and Android `animationSpeed`); 1 is the file's own. | `CYLSearchBarItem.animationSpeed` |
+| `CYLSearchBarItem.animationURL` | The animated file of the icon (iOS and Android `animationURL`): Lottie `.json`, `.pag`, `.riv`, `.svga` or `.gif`, with `#` options; null shows [image] still. It plays on each tap, and again after each pass with [animationLoops]. | `CYLSearchBarItem.animationURL` |
+| `CYLSearchBarItem.backgroundColor` | The background of the item (iOS `backgroundColor`). | `CYLSearchBarItem.backgroundColor` |
+| `CYLSearchBarItem.badgeColor` | The badge background (iOS `badgeColor`). | `CYLSearchBarItem.badgeColor` |
+| `CYLSearchBarItem.badgeContentInsets` | The space around the badge text (iOS `badgeContentInsets`). | `CYLSearchBarItem.badgeContentInsets` |
+| `CYLSearchBarItem.badgePositionAdjustment` | Moves the badge from its corner (iOS `badgePositionAdjustment`). | `CYLSearchBarItem.badgePositionAdjustment` |
+| `CYLSearchBarItem.badgeSize` | The smallest badge size (iOS `badgeSize`). | `CYLSearchBarItem.badgeSize` |
+| `CYLSearchBarItem.badgeTextAttributes` | The badge text attributes per state (iOS `setBadgeTextAttributes(_:for:)` and `badgeTextAttributes(for:)`). | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)`, `CYLSearchBarItem.badgeTextAttributes(for:)` |
+| `CYLSearchBarItem.badgeValue` | The badge text; an empty string draws a dot (iOS `badgeValue`). | `CYLSearchBarItem.badgeValue` |
+| `CYLSearchBarItem.borderColor` | The color of the outline of the item (iOS `borderColor`). | `CYLSearchBarItem.borderColor` |
+| `CYLSearchBarItem.borderWidth` | The width of the outline (iOS `borderWidth`). | `CYLSearchBarItem.borderWidth` |
+| `CYLSearchBarItem.contentInsets` | The space around the icon and title (iOS `contentInsets`). | `CYLSearchBarItem.contentInsets` |
+| `CYLSearchBarItem.cornerRadius` | The corner radius; null follows the item (iOS `cornerRadius` and `automaticCornerRadius`). | `CYLSearchBarItem.automaticCornerRadius`, `CYLSearchBarItem.cornerRadius` |
+| `CYLSearchBarItem.divider` | A divider between two items. | `CYLSearchBarItem.divider()` |
+| `CYLSearchBarItem.icon` | An icon item; [title] is what screen readers read. | `CYLSearchBarItem.init(title:image:)`, `CYLSearchBarItem.iconItem(image:title:handler:)` |
+| `CYLSearchBarItem.image` | The icon: `camera`, `mic`, `search` or `back` (drawn by the core on both platforms), else an image of the app (an iOS asset or SF Symbol name, an Android drawable name). | `CYLSearchBarItem.image`, `CYLSearchBarItem.init(title:image:selectedImage:)` |
+| `CYLSearchBarItem.imagePositionAdjustment` | Moves the icon without resizing the item (iOS `imagePositionAdjustment`). | `CYLSearchBarItem.imagePositionAdjustment` |
+| `CYLSearchBarItem.imageSize` | The icon size (iOS `imageSize`). | `CYLSearchBarItem.imageSize` |
+| `CYLSearchBarItem.isEnabled` | False dims the item and ignores taps (iOS `isEnabled`). | `CYLSearchBarItem.isEnabled` |
+| `CYLSearchBarItem.isSelectable` | Each tap toggles [isSelected] on the native side (iOS `isSelectable`). | `CYLSearchBarItem.isSelectable` |
+| `CYLSearchBarItem.isSelected` | The selected state (iOS `isSelected`). | `CYLSearchBarItem.isSelected` |
+| `CYLSearchBarItem.itemAccessibilityLabel` | What a screen reader reads; null reads [title] (iOS `itemAccessibilityLabel`). | `CYLSearchBarItem.itemAccessibilityLabel` |
+| `CYLSearchBarItem.itemHeight` | The height of the item (iOS `itemHeight`). | `CYLSearchBarItem.itemHeight` |
+| `CYLSearchBarItem.new` | An item of the given style. | `CYLSearchBarItem.init(style:title:image:)`, `CYLSearchBarItem.item(dictionary:)` |
+| `CYLSearchBarItem.onTap` | Called on each tap with the selected state after the tap (iOS `handler`). | `CYLSearchBarItem.handler` |
+| `CYLSearchBarItem.selectedBackgroundColor` | The background while selected (iOS `selectedBackgroundColor`). | `CYLSearchBarItem.selectedBackgroundColor` |
+| `CYLSearchBarItem.selectedImage` | The icon while the item is selected, named as [image] is (iOS `selectedImage`). | `CYLSearchBarItem.selectedImage`, `CYLSearchBarItem.init(title:image:selectedImage:)` |
+| `CYLSearchBarItem.style` | The look (iOS `style`). | `CYLSearchBarItem.style` |
+| `CYLSearchBarItem.text` | A text item (a "Search" button). | `CYLSearchBarItem.init(title:image:)`, `CYLSearchBarItem.textItem(title:handler:)` |
+| `CYLSearchBarItem.tintColor` | The icon and title color (iOS `tintColor`). | `CYLSearchBarItem.tintColor` |
+| `CYLSearchBarItem.title` | The text of a text item, and the screen reader label of an icon item (iOS `title`). | `CYLSearchBarItem.title`, `CYLSearchBarItem.init(title:image:selectedImage:)` |
+| `CYLSearchBarItem.titlePositionAdjustment` | Moves the title without resizing the item (iOS `titlePositionAdjustment`). | `CYLSearchBarItem.titlePositionAdjustment` |
+| `CYLSearchBarItem.titleTextAttributes` | The title attributes per state (iOS `setTitleTextAttributes(_:for:)` and `titleTextAttributes(for:)`). | `CYLSearchBarItem.setTitleTextAttributes(_:for:)`, `CYLSearchBarItem.titleTextAttributes(for:)` |
+| `CYLSearchBarItemState` | A state of an item (iOS `UIControlState`, Android `CYLSearchBarItemState`). | TODO |
+| `CYLSearchBarItemState.disabled` | Disabled. | TODO |
+| `CYLSearchBarItemState.normal` | At rest. | TODO |
+| `CYLSearchBarItemState.selected` | Selected. | TODO |
+| `CYLSearchBarItemStyle` | How an item appended to a search bar looks (iOS and Android `CYLSearchBarItemStyle`). | `CYLSearchBarItemStyle` |
+| `CYLSearchBarItemStyle.divider` | A thin vertical line between two items; screen readers skip it. | `CYLSearchBarItemStyle.divider` |
+| `CYLSearchBarItemStyle.icon` | An icon button with a 36-point touch area (a camera, a filter). | `CYLSearchBarItemStyle.icon` |
+| `CYLSearchBarItemStyle.text` | A text button (a "Search" button). | `CYLSearchBarItemStyle.text` |
+| `CYLSearchBarItemTextAttributes` | How an item draws its title or badge text in one state (Android `CYLSearchBarItemTextAttributes`). | TODO |
+| `CYLSearchBarItemTextAttributes.color` | The text color. | TODO |
+| `CYLSearchBarItemTextAttributes.fontSize` | The text size. | TODO |
+| `CYLSearchBarItemTextAttributes.new` | Attributes; a null value keeps the item's own. | TODO |
+| `CYLSearchBarItemTextAttributes.weight` | The font weight. | TODO |
+| `CYLSearchBarMode` | What a [CYLSearchBarView] holds (iOS and Android `CYLSearchBarMode`). | `CYLSearchBarMode` |
+| `CYLSearchBarMode.multiple` | Several searches side by side: the new search button starts one, and a completed search becomes an entry of `searches`, with an indicator under the selected one and a remove button on it. | `CYLSearchBarMode.multiple` |
+| `CYLSearchBarMode.single` | One search field (the default). | `CYLSearchBarMode.single` |
+| `CYLSearchBarNavigationIcon` | The built-in navigation button before the field (iOS `CYLSearchBarNavigationIcon`). | `CYLSearchBarNavigationIcon` |
+| `CYLSearchBarNavigationIcon.arrow` | A back arrow. | `CYLSearchBarNavigationIcon.arrow` |
+| `CYLSearchBarNavigationIcon.none` | No button. | `CYLSearchBarNavigationIcon.none` |
+| `CYLSearchBarNavigationIcon.search` | A magnifier. | `CYLSearchBarNavigationIcon.search` |
+| `CYLSearchBarPreset` | The looks of a search bar the core ships (iOS and Android `CYLSearchBarPreset`). | `CYLSearchBarPreset` |
+| `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` |
+| `CYLSearchBarPreset.navigationField` | The navigation field, the Discover look. | `CYLSearchBarPreset.navigationField` |
+| `CYLSearchBarPreset.outlined` | A bordered rounded rectangle with a magnifier. | `CYLSearchBarPreset.outlined` |
+| `CYLSearchBarPreset.pill` | A borderless full capsule with a magnifier. | `CYLSearchBarPreset.pill` |
+| `CYLSearchBarPreset.rounded` | A borderless rounded rectangle with a magnifier. | `CYLSearchBarPreset.rounded` |
+| `CYLSearchBarSearchButtonStyle` | What the default search button of a bar shows (iOS and Android `CYLSearchBarSearchButtonStyle`). | `CYLSearchBarSearchButtonStyle` |
+| `CYLSearchBarSearchButtonStyle.icon` | An icon, the core's built-in magnifier, in a filled capsule in the inverse color (28 high, black in light mode, white in dark mode). | `CYLSearchBarSearchButtonStyle.icon` |
+| `CYLSearchBarSearchButtonStyle.text` | A title, the localized "Search" by default ([CYLSearchBarView.searchButtonTitle] changes it). | `CYLSearchBarSearchButtonStyle.text` |
+| `CYLSearchBarState` | What a [CYLSearchBarView] shows now, read from its native view with [CYLSearchBarWidgetController.state]. | TODO |
+| `CYLSearchBarState.backButtonProgress` | 1 while that button is in, 0 while it is out (iOS `backButtonProgress`). | `CYLSearchBarView.backButtonProgress` |
+| `CYLSearchBarState.isBackButtonShown` | Whether the back button before the field is shown (iOS `isBackButtonShown`). | `CYLSearchBarView.isBackButtonShown` |
+| `CYLSearchBarState.isEditingNewSearch` | "multiple" mode: whether a new search is being typed (iOS `isEditingNewSearch`). | `CYLSearchBarView.isEditingNewSearch` |
+| `CYLSearchBarState.isEmbeddedInNavigationBar` | Whether the native bar is the title of a native navigation bar (iOS `isEmbeddedInNavigationBar`). | `CYLSearchBarView.isEmbeddedInNavigationBar` |
+| `CYLSearchBarState.new` | A state from the values of the native view. | TODO |
+| `CYLSearchBarState.selectedIndex` | The index in [CYLSearchBarView.items] of the first selected item, -1 when none is (iOS `selectedIndex`). | `CYLSearchBarView.selectedItem`, `CYLSearchBarView.selectedIndex` |
+| `CYLSearchBarState.selectedSearchIndex` | "multiple" mode: the index of the selected search, -1 when none is (iOS `selectedSearchIndex`). | TODO |
+| `CYLSearchBarStyle` | The fixed look of the whole bar (iOS and Android `CYLSearchBarStyle`). | `CYLSearchBarStyle` |
+| `CYLSearchBarStyle.bordered` | A capsule with a 1-point outline: the field and its items inside one outline. | `CYLSearchBarStyle.bordered` |
+| `CYLSearchBarStyle.plain` | The field as configured by its own parameters. | `CYLSearchBarStyle.plain` |
+| `CYLSearchBarView` | The search bar of CYLSearchViewController (iOS and Android `CYLSearchBarView`) as a widget: a rounded field with a magnifier, the text, a clear button, appended [items] and an optional Cancel button. With [mode] set to [CYLSearchBarMode.… | `CYLSearchBarViewDelegate`, `CYLSearchBarView` |
+| `CYLSearchBarView.actionTitle` | [editingBar]: the action button's title. | `CYLSearchBarView.editingBar(placeholder:actionTitle:)` |
+| `CYLSearchBarView.activeCancelButtonMargins` | The space around the Cancel button while the bar is active (iOS `cancelButtonMarginsProvider(bar, true)`); null uses [cancelButtonMargins]. | `CYLSearchBarView.cancelButtonMarginsProvider` |
+| `CYLSearchBarView.activeTextFieldMargins` | The space around the field while the bar is active, that is edited (iOS `textFieldMarginsProvider(bar, true)`); null uses [textFieldMargins] in both states. | `CYLSearchBarView.textFieldMarginsProvider` |
+| `CYLSearchBarView.animatesBackButton` | With [showsBackButton]: the bar starts whole (no back button) and the back button slides in while the width shrinks, the continuation of the first-level bar that pushed this page (native `CYLSearchBarView.showBackButton(animated)`); a la… | `CYLSearchBarView.showBackButton(animated:)` |
+| `CYLSearchBarView.animationDuration` | The length of the opening and closing animations (iOS `animationDuration`). | `CYLSearchBarView.animationDuration` |
+| `CYLSearchBarView.appearance` | The merged default style (iOS `appearanceStyle`); null keeps the native default. | `CYLSearchBarView.appearanceStyle` |
+| `CYLSearchBarView.autocapitalizationType` | Automatic capitalization (iOS `autocapitalizationType`). | `CYLSearchBarView.autocapitalizationType` |
+| `CYLSearchBarView.autocorrectionType` | Autocorrection (iOS `autocorrectionType`). | `CYLSearchBarView.autocorrectionType` |
+| `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
+| `CYLSearchBarView.cancelButtonFontSize` | The Cancel button's text size (iOS `cancelButtonFont`); null uses the text's. | `CYLSearchBarView.cancelButtonFont` |
+| `CYLSearchBarView.cancelButtonMargins` | The space around the Cancel button at rest (iOS `cancelButtonMarginsProvider(bar, false)`). A negative left value pulls Cancel toward the field. | `CYLSearchBarView.cancelButtonMarginsProvider` |
+| `CYLSearchBarView.centersPlaceholder` | Draws the magnifier and the placeholder in the middle of the field while the bar is not edited and has no text, and at the start otherwise (iOS `centersPlaceholder`, QMUI `qmui_centerPlaceholder`). | `CYLSearchBarView.centersPlaceholder` |
+| `CYLSearchBarView.clearImage` | An asset for the clear button (iOS `clearImage`). | `CYLSearchBarView.clearImage` |
+| `CYLSearchBarView.clearsTextOnCancel` | Whether Cancel clears the text (iOS `clearsTextOnCancel`). | `CYLSearchBarView.clearsTextOnCancel` |
+| `CYLSearchBarView.clearsTextOnEndEditing` | Whether ending editing clears the text (iOS `clearsTextOnEndEditing`). | `CYLSearchBarView.clearsTextOnEndEditing` |
+| `CYLSearchBarView.contentInsets` | The space around the field (iOS `contentInsets`). | `CYLSearchBarView.contentInsets` |
+| `CYLSearchBarView.controller` | Calls the native bar's multiple-search methods; optional. | TODO |
+| `CYLSearchBarView.cursorColor` | The color of the text cursor (iOS `cursorColor`; Android needs API 29). | `CYLSearchBarView.cursorColor` |
+| `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | Whether a touch outside the bar hides the keyboard (iOS `dismissesKeyboardOnOutsideTouch`). | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` |
+| `CYLSearchBarView.editingBar` | The core's editing bar (iOS and Android `CYLSearchBarView.editingBar`) in place of the search bar: a field and an action button ("Add", "Done") to put above the keyboard. Read when the native view is created; give the widget another key… | `CYLSearchBarView.isEditingBar`, `CYLSearchBarView.editingBar(placeholder:actionTitle:)` |
+| `CYLSearchBarView.embedsInNavigationBar` | The bar sits in a navigation bar the core creates (`CYLSearchNavigationBar`, 44 pt high, the field 36 pt) instead of being a plain view: the page always has its search bar in a navigation bar. Place it as the `Scaffold.appBar` of a `Pref… | `CYLSearchNavigationBar`, `CYLSearchNavigationBar.init(frame:)`, `CYLSearchNavigationBar.holding(_:)`, `CYLSearchNavigationBar.holding(_:showsBackButton:)` and 1 more |
+| `CYLSearchBarView.expansionAnimation` | How the field opens and closes (iOS `expansionAnimation`). | `CYLSearchBarView.expansionAnimation` |
+| `CYLSearchBarView.fieldBackgroundImage` | An asset drawn behind the content of the field (iOS `fieldBackgroundImage`). | `CYLSearchBarView.fieldBackgroundImage` |
+| `CYLSearchBarView.fieldBorderWidth` | The width of the field border (iOS `fieldBorderWidth`). | `CYLSearchBarView.fieldBorderWidth` |
+| `CYLSearchBarView.fieldHeight` | The height of the field (iOS `fieldHeight`). | `CYLSearchBarView.fieldHeight` |
+| `CYLSearchBarView.fieldShadowOpacity` | The field's shadow, 0 to 1 (iOS `fieldShadowOpacity`). | `CYLSearchBarView.fieldShadowOpacity` |
+| `CYLSearchBarView.focusesOnAppear` | The field focuses itself (and the keyboard shows) every time the bar appears on screen, like a `viewDidAppear`: the first entry, a tab switch, a push and pop and the return from the background. The native core handles attach, visibility… | `CYLSearchBarView.focusesOnAppear` |
+| `CYLSearchBarView.fontSize` | The text and placeholder size in logical pixels (iOS `font`); null keeps the native default. | `CYLSearchBarView.font` |
+| `CYLSearchBarView.hasItem` | Whether [items] holds an item of [style] (iOS `hasItem(of:)`). | `CYLSearchBarView.hasItem(of:)` |
+| `CYLSearchBarView.iconPosition` | Where the button of an iconified bar sits (iOS `iconPosition`). | `CYLSearchBarView.iconPosition` |
+| `CYLSearchBarView.iconifiedByDefault` | Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`). | `CYLSearchBarView.iconifiedByDefault` |
+| `CYLSearchBarView.isEditable` | Whether a tap may start editing; false uses the bar as a button, reported by [onTapWhileNotEditable] (a fixed answer to iOS `searchBarViewShouldBeginEditing(_:)`). Default true. | `CYLSearchBarViewDelegate.-searchBarViewShouldBeginEditing:` |
+| `CYLSearchBarView.isIconified` | Shows only a search button instead of the field (iOS `isIconified`). The native view follows a new value; the user opens and closes the field in between, reported by [onIconifiedChanged]. | `CYLSearchBarView.isIconified` |
+| `CYLSearchBarView.isSecureTextEntry` | Hides the typed characters (iOS `isSecureTextEntry`). | `CYLSearchBarView.isSecureTextEntry` |
+| `CYLSearchBarView.itemTintColor` | The icon and title color of items without their own (iOS `itemTintColor`). | `CYLSearchBarView.itemTintColor` |
+| `CYLSearchBarView.items` | The items appended after the text, in order (iOS `addItem(_:)`). | `CYLSearchBarView.items`, `CYLSearchBarView.addItem(_:)`, `CYLSearchBarView.insertItem(_:at:)`, `CYLSearchBarView.addItem(style:title:image:index:handler:)` and 3 more |
+| `CYLSearchBarView.keyboardType` | The keyboard (iOS `keyboardType`). Sent: text, e-mail address, URL, phone, number and decimal number; any other type is sent as text. | `CYLSearchBarView.keyboardType` |
+| `CYLSearchBarView.leadingView` | A widget of yours beside the field, before it (iOS `leadingView`), centered on the field. Dart only, on purpose: the native `leadingView` is a native view, and a platform view cannot host a Flutter widget, so the bar lays this widget out… | `CYLSearchBarView.leadingView` |
+| `CYLSearchBarView.leadingViewMargins` | The space around [leadingView] (iOS `leadingViewMargins`). | TODO |
+| `CYLSearchBarView.maximumTextLength` | The longest text a person can type, 0 for no limit (iOS `maximumTextLength`). | `CYLSearchBarView.maximumTextLength` |
+| `CYLSearchBarView.minimumTextLength` | [CYLSearchBarMode.multiple]: a shorter search is dropped (iOS `minimumTextLength`). | `CYLSearchBarView.minimumTextLength` |
+| `CYLSearchBarView.mode` | One field, or several searches side by side (iOS and Android `mode`). | `CYLSearchBarView.mode` |
+| `CYLSearchBarView.navigationAccessibilityLabel` | What a screen reader reads for the navigation button (iOS `navigationAccessibilityLabel`). | `CYLSearchBarView.navigationAccessibilityLabel` |
+| `CYLSearchBarView.navigationBackgroundColor` | A circle behind the navigation icon (iOS `navigationBackgroundColor`). | `CYLSearchBarView.navigationBackgroundColor` |
+| `CYLSearchBarView.navigationFieldStyle` | The core navigation field preset (iOS `applyNavigationFieldStyle()`): bordered capsule radius 18, soft shadow 0.06, no magnifier, 16 text that scales, an opaque white (light) or black (dark) fill. It wins over [searchBarStyle], [fieldSha… | `CYLSearchBarView.applyNavigationFieldStyle()`, `CYLSearchBarView.applyPreset(_:)` |
+| `CYLSearchBarView.navigationIcon` | A built-in navigation button before the field (iOS `navigationIcon`). | `CYLSearchBarView.navigationIcon` |
+| `CYLSearchBarView.navigationImage` | An asset for the navigation button; it wins over [navigationIcon] (iOS `navigationImage`). | `CYLSearchBarView.navigationImage` |
+| `CYLSearchBarView.navigationShadowOpacity` | The shadow of that circle, 0 to 1 (iOS `navigationShadowOpacity`). | `CYLSearchBarView.navigationShadowOpacity` |
+| `CYLSearchBarView.new` | Creates the search bar. | `CYLSearchBarView.init(frame:)` |
+| `CYLSearchBarView.newSearchImage` | [CYLSearchBarMode.multiple]: an asset for the new search button (iOS `newSearchImage`). | `CYLSearchBarView.newSearchImage` |
+| `CYLSearchBarView.onBackPressed` | The back button of the navigation bar was tapped ([showsBackButton]): pop the route. | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:`, `CYLSearchBarView.navigationHandler`, `CYLSearchNavigationBar.backHandler` |
+| `CYLSearchBarView.onBeginEditing` | Editing started (iOS `searchBarViewDidBeginEditing(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewDidBeginEditing:` |
+| `CYLSearchBarView.onCancel` | Cancel was tapped (iOS `searchBarViewCancelButtonClicked(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:`, `CYLSearchBarView.delegate` |
+| `CYLSearchBarView.onCompleteSearch` | [CYLSearchBarMode.multiple]: a search was completed and became an entry of the searches, with its index (iOS `searchBarView(_:didCompleteSearch:at:)`). | `CYLSearchBarViewDelegate.-searchBarView:didCompleteSearch:atIndex:` |
+| `CYLSearchBarView.onEditingSubmitted` | [editingBar]: the action button or the return key, with the trimmed text; the field is cleared after it and [onSubmitted] is not called. | `CYLSearchBarView.editingSubmitHandler` |
+| `CYLSearchBarView.onEndEditing` | Editing ended (iOS `searchBarViewDidEndEditing(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:` |
+| `CYLSearchBarView.onFirstLevelTap` | The first-level field was tapped ([pushesOnTap]): push the second-level search page. | `CYLSearchBarView.onFirstLevelTap` |
+| `CYLSearchBarView.onIconifiedChanged` | The field opened or closed (iOS `searchBarView(_:didChangeIconified:)`; see [isIconified]). | `CYLSearchBarViewDelegate.-searchBarView:didChangeIconified:` |
+| `CYLSearchBarView.onItemSelected` | An item was tapped, with its index (iOS `searchBarView(_:didSelect:)`), after the item's own `onTap`. | `CYLSearchBarViewDelegate.-searchBarView:didSelectItem:`, `CYLSearchBarView.delegate`, `CYLSearchBarItem.index` |
+| `CYLSearchBarView.onNavigationButtonTap` | The button of [navigationIcon] or [navigationImage] was tapped (iOS `searchBarViewNavigationButtonClicked(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` |
+| `CYLSearchBarView.onRemoveSearch` | [CYLSearchBarMode.multiple]: a search was removed by its remove button or [CYLSearchBarWidgetController.removeSearch] (iOS `searchBarView(_:didRemoveSearchAt:)`). | `CYLSearchBarViewDelegate.-searchBarView:didRemoveSearchAtIndex:` |
+| `CYLSearchBarView.onSelectSearch` | [CYLSearchBarMode.multiple]: a search was selected by a tap or [CYLSearchBarWidgetController.selectSearch] (iOS `searchBarView(_:didSelectSearch:at:)`). | `CYLSearchBarViewDelegate.-searchBarView:didSelectSearch:atIndex:` |
+| `CYLSearchBarView.onSubmitted` | The search key or the submit button (iOS `searchBarViewSearchButtonClicked(_:)`), with the text. | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:`, `CYLSearchBarView.delegate` |
+| `CYLSearchBarView.onTapWhileNotEditable` | The bar was tapped while [isEditable] is false (iOS `searchBarViewDidTapWhileNotEditable(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewDidTapWhileNotEditable:` |
+| `CYLSearchBarView.onTextChange` | [CYLSearchBarMode.multiple]: the text of the search being typed changed, with its index (iOS `searchBarView(_:textDidChange:at:)`). [CYLSearchBarMode.single] reports [onTextChanged] instead. | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:atIndex:` |
+| `CYLSearchBarView.onTextChanged` | [CYLSearchBarMode.single]: the text changed (iOS `searchBarView(_:textDidChange:)`). | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:`, `CYLSearchBarView.delegate` |
+| `CYLSearchBarView.onVoiceButtonTap` | The voice button was tapped (iOS `searchBarViewVoiceButtonClicked(_:)`); [showsVoiceButton] shows it. | `CYLSearchBarViewDelegate.-searchBarViewVoiceButtonClicked:` |
+| `CYLSearchBarView.placeholder` | The placeholder (iOS `placeholder`). | `CYLSearchBarAppearance.placeholder`, `CYLSearchBarView.placeholder` |
+| `CYLSearchBarView.placeholderColor` | The placeholder's color (iOS `placeholderColor`); null keeps the native default. | `CYLSearchBarAppearance.placeholderColor`, `CYLSearchBarView.placeholderColor` |
+| `CYLSearchBarView.preset` | One of the looks the core ships (iOS `applyPreset(_:)`). While it is set it decides the field's look: [searchBarStyle], [fieldShadowOpacity], [showsSearchIcon], [centersPlaceholder] and [navigationFieldStyle] are not applied. Android onl… | TODO |
+| `CYLSearchBarView.pushesOnTap` | First-level page (with [embedsInNavigationBar]): the bar is shown whole and a tap on its field does not edit. The native core brings the back button in (animated) and calls [onFirstLevelTap], where the page pushes the second-level search… | `CYLSearchBarView.pushesOnTap` |
+| `CYLSearchBarView.removeSearchImage` | [CYLSearchBarMode.multiple]: an asset for the remove button (iOS `removeSearchImage`). | `CYLSearchBarView.removeSearchImage` |
+| `CYLSearchBarView.returnKeyType` | The return key (iOS `returnKeyType`). Android knows search, go, done, send and next; another value keeps the key the core has. | `CYLSearchBarView.returnKeyType` |
+| `CYLSearchBarView.searchBarStyle` | The fixed look of the bar (iOS `searchBarStyle`). | `CYLSearchBarView.searchBarStyle` |
+| `CYLSearchBarView.searchButtonHandler` | Called with the text instead of the default submit when the default search button is tapped (`searchButtonHandler`). | `CYLSearchBarView.searchButtonHandler` |
+| `CYLSearchBarView.searchButtonImage` | The Flutter asset key of the default search button's icon in the icon style; null (the default) or empty is the core's built-in magnifier (`searchButtonImage`). | `CYLSearchBarView.searchButtonImage` |
+| `CYLSearchBarView.searchButtonItem` | The look of the default search button (iOS `searchButtonItem`): the look values of the item, its `badgeValue` and its `accessibilityIdentifier`; the rest is not used. Android only so far. | `CYLSearchBarView.searchButtonItem` |
+| `CYLSearchBarView.searchButtonStyle` | Whether the default search button shows an icon in a filled capsule (the default) or a title (`searchButtonStyle`). | `CYLSearchBarView.searchButtonStyle` |
+| `CYLSearchBarView.searchButtonTitle` | The title of the default search button; null is the localized "Search" (`searchButtonTitle`). | `CYLSearchBarView.searchButtonTitle` |
+| `CYLSearchBarView.searchFieldWidth` | [CYLSearchBarMode.multiple]: the width of the field of a new search (iOS `searchFieldWidth`). | `CYLSearchBarView.searchFieldWidth` |
+| `CYLSearchBarView.searchIconTintColor` | The tint of the magnifier (iOS `searchIconTintColor`). | `CYLSearchBarView.searchIconTintColor` |
+| `CYLSearchBarView.searchIndicatorColor` | [CYLSearchBarMode.multiple]: the color of the indicator (iOS `searchIndicatorColor`). | `CYLSearchBarView.searchIndicatorColor` |
+| `CYLSearchBarView.searches` | [CYLSearchBarMode.multiple]: the completed searches (iOS and Android `searches`, filled with `addSearch(_:)`). The native bar takes a list that differs from its own completed searches, unless a search is being typed; keep it in sync thro… | `CYLSearchBarView.searches` |
+| `CYLSearchBarView.shouldSubmitText` | Asks whether a text may be submitted, before [onSubmitted] (iOS `searchBarView(_:shouldSubmitText:)`). The native view holds the submit and runs it once the answer is true; a text changed in the meantime is not submitted. Android only so… | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:` |
+| `CYLSearchBarView.showsBackButton` | With [embedsInNavigationBar]: the navigation bar has the back button of a second-level page on its leading side and the search bar takes the width that is left; a tap calls [onBackPressed]. Read when the platform view is created. Default… | `CYLSearchBarView.showBackButton(animated:)`, `CYLSearchNavigationBar.holding(_:showsBackButton:)` |
+| `CYLSearchBarView.showsCancelButton` | Shows Cancel after the field (iOS `showsCancelButton`). | `CYLSearchBarView.showsCancelButton` |
+| `CYLSearchBarView.showsLeadingView` | Whether [leadingView] is shown (iOS `showsLeadingView`); true by default. | `CYLSearchBarView.showsLeadingView` |
+| `CYLSearchBarView.showsSearchButton` | The core's default search button after the field and the items (iOS and Android `showsSearchButton`): true by default; an editing bar ([editingBar]) and [CYLSearchBarMode.multiple] never show it. A tap submits the text ([onSubmitted]), a… | `CYLSearchBarView.showsSearchButton` |
+| `CYLSearchBarView.showsSearchIcon` | Draws the magnifier at the start of the field (iOS `searchIcon` set or nil). | `CYLSearchBarView.searchIcon` |
+| `CYLSearchBarView.showsSubmitButton` | Shows the submit button while there is text (iOS `showsSubmitButton`). | `CYLSearchBarView.showsSubmitButton` |
+| `CYLSearchBarView.showsTrailingAccessoryViews` | Whether [trailingAccessoryViews] is shown (iOS `showsTrailingAccessoryViews`); true by default. | `CYLSearchBarView.showsTrailingAccessoryViews` |
+| `CYLSearchBarView.showsVoiceButton` | Shows the voice button while the text is empty (iOS `showsVoiceButton`). | `CYLSearchBarView.showsVoiceButton` |
+| `CYLSearchBarView.submitImage` | An asset for the submit button (iOS `submitImage`). | `CYLSearchBarView.submitImage` |
+| `CYLSearchBarView.text` | The text (iOS `text`); null keeps what the user typed. | `CYLSearchBarView.text` |
+| `CYLSearchBarView.textColor` | The text's color (iOS `textColor`); null keeps the native default. | `CYLSearchBarAppearance.textColor`, `CYLSearchBarView.textColor` |
+| `CYLSearchBarView.textFieldMargins` | The space around the field at rest, on top of the native margins (iOS `textFieldMargins`). | `CYLSearchBarView.textFieldMarginsProvider` |
+| `CYLSearchBarView.trailingAccessoryViews` | Widgets of yours beside the field, after it, in order (iOS `trailingAccessoryViews`); Dart only like [leadingView]. | `CYLSearchBarView.trailingAccessoryViews` |
+| `CYLSearchBarView.trailingAccessoryViewsMargins` | The space around [trailingAccessoryViews] (iOS `trailingAccessoryViewsMargins`). | TODO |
+| `CYLSearchBarView.unselectedSearchAlpha` | [CYLSearchBarMode.multiple]: the opacity of unselected searches (iOS `unselectedSearchAlpha`). | `CYLSearchBarView.unselectedSearchAlpha` |
+| `CYLSearchBarView.usesDefaultAppearance` | The bar starts from [CYLSearchBarAppearance.defaultAppearance] (iOS `applyDefaultAppearance()`); what [appearance] sets wins over it. | `CYLSearchBarView.applyDefaultAppearance()` |
+| `CYLSearchBarView.voiceImage` | An asset for the voice button (iOS `voiceImage`). | `CYLSearchBarView.voiceImage` |
+| `CYLSearchBarWidgetController` | Drives a [CYLSearchBarView] in [CYLSearchBarMode.multiple] from code (iOS and Android `CYLSearchBarView`). Pass it as [CYLSearchBarView.controller]; one controller serves one search bar at a time. | TODO |
+| `CYLSearchBarWidgetController.addSearch` | Adds a completed search without typing it, and selects it (`addSearch(_:)`). | `CYLSearchBarView.addSearch(_:)` |
+| `CYLSearchBarWidgetController.beginNewSearch` | Starts a new search and shows the keyboard (`beginNewSearch()`). | `CYLSearchBarView.beginNewSearch()` |
+| `CYLSearchBarWidgetController.completeSearch` | Completes the search being typed (`completeSearch()`): it becomes the selected search, or is dropped when it is too short. | `CYLSearchBarView.completeSearch()` |
+| `CYLSearchBarWidgetController.hideBackButton` | Takes the back button before the field out (iOS `hideBackButton(animated:)`). | `CYLSearchBarView.hideBackButton(animated:)` |
+| `CYLSearchBarWidgetController.hideKeyboard` | Ends editing and hides the keyboard (iOS `hideKeyboard()`). | `CYLSearchBarView.hideKeyboard()`, `CYLSearchBarView.resignFirstResponder()` |
+| `CYLSearchBarWidgetController.performFirstLevelTap` | What a tap on the field of a first-level bar does (iOS `performFirstLevelTap()`). | `CYLSearchBarView.performFirstLevelTap()` |
+| `CYLSearchBarWidgetController.removeSearch` | Removes a search, like a tap on its remove button (`removeSearch(at:)`). | `CYLSearchBarView.removeSearch(at:)` |
+| `CYLSearchBarWidgetController.restartItemAnimation` | Plays the animation of the item at [index] of [CYLSearchBarView.items] again from the start (iOS and Android `CYLSearchBarItem.restartAnimation()`); nothing happens for an item without [CYLSearchBarItem.animationURL]. | `CYLSearchBarItem.restartAnimation()` |
+| `CYLSearchBarWidgetController.searches` | The texts of the searches, completed searches first, then the one being typed (`searches`). | TODO |
+| `CYLSearchBarWidgetController.selectSearch` | Selects a search, like a tap on it (`selectSearch(at:)`). | `CYLSearchBarView.selectSearch(at:)` |
+| `CYLSearchBarWidgetController.selectedSearchIndex` | The index of the selected search, or -1 when none is selected (`selectedSearchIndex`; iOS `NSNotFound`). | `CYLSearchBarView.selectedSearchIndex` |
+| `CYLSearchBarWidgetController.setIconified` | Opens or closes the field of an iconified bar (iOS `setIconified(_:animated:)`). | `CYLSearchBarView.setIconified(_:animated:)` |
+| `CYLSearchBarWidgetController.setShowsCancelButton` | Shows or hides Cancel, with an animation when [animated] is true (iOS `setShowsCancelButton(_:animated:)`, Android `setShowsCancelButton`). The last call decides: two quick calls end in the state of the second. | `CYLSearchBarView.setShowsCancelButton(_:animated:)` |
+| `CYLSearchBarWidgetController.setShowsLeadingView` | Shows or hides [CYLSearchBarView.leadingView], with an animation when [animated] is true (iOS `setShowsLeadingView(_:animated:)`). The last call decides. | `CYLSearchBarView.setShowsLeadingView(_:animated:)` |
+| `CYLSearchBarWidgetController.setShowsTrailingAccessoryViews` | Shows or hides [CYLSearchBarView.trailingAccessoryViews], with an animation when [animated] is true (iOS `setShowsTrailingAccessoryViews(_:animated:)`). The last call decides. | `CYLSearchBarView.setShowsTrailingAccessoryViews(_:animated:)` |
+| `CYLSearchBarWidgetController.setText` | Sets the text; with [submit], a text that is not empty is submitted as if the search key were tapped (iOS `setText(_:submit:)`). | `CYLSearchBarView.setText(_:submit:)` |
+| `CYLSearchBarWidgetController.showKeyboard` | Focuses the field and raises the keyboard (iOS and Android `showKeyboard()`). | `CYLSearchBarView.showKeyboard()`, `CYLSearchBarView.becomeFirstResponder()` |
+| `CYLSearchBarWidgetController.state` | What the native bar shows now; null before the native view exists. | TODO |
+| `CYLSearchBarWidgetController.submit` | Submits the current text (iOS `submit()`). False when the text is empty, or while [CYLSearchBarView.shouldSubmitText] is still to answer. | `CYLSearchBarView.submit()` |
+| `CYLSearchListView` | A list whose first item is a search bar (iOS `CYLSearchTableViewController` with `showsSearchBar`, Android `CYLSearchListView`): the bar scrolls with the rows, can start hidden, can give way to an empty view, and a bar dragged half way s… | `CYLSearchTableViewController` |
+| `CYLSearchListView.controller` | The scroll controller of the list; optional. | TODO |
+| `CYLSearchListView.emptyView` | A widget that replaces the rows, such as a placeholder (iOS `showEmptyView`); null shows the rows. | `CYLSearchTableViewController.isEmptyViewShowing`, `CYLSearchTableViewController.showEmptyView(text:detailText:)`, `CYLSearchTableViewController.showEmptyView(scenario:)`, `CYLSearchTableViewController.hideEmptyView()` |
+| `CYLSearchListView.hidesSearchBarInitially` | Scrolls the bar out of sight at first, so a pull down shows it (iOS `hidesSearchBarInitially`). | `CYLSearchTableViewController.hidesSearchBarInitially` |
+| `CYLSearchListView.hidesSearchBarWhenEmptyViewShowing` | Takes the bar away while [emptyView] shows, and puts it back hidden when the empty view goes (iOS `hidesSearchBarWhenEmptyViewShowing`). | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` |
+| `CYLSearchListView.itemBuilder` | Builds a row. | TODO |
+| `CYLSearchListView.itemCount` | The number of rows under the bar. | TODO |
+| `CYLSearchListView.new` | Creates the list. | TODO |
+| `CYLSearchListView.onSearchBarTap` | The bar was tapped (Android `opensSearchViewOnTap`); the bar's own field then does not take the tap. | TODO |
+| `CYLSearchListView.searchBar` | The bar, the list's first item; give it no height of its own, [searchBarHeight] sets it. | `CYLSearchController.installSearchBar(asHeaderOf:)`, `CYLSearchTableViewController.searchBar`, `CYLSearchTableViewController.setUpSearchBar()` |
+| `CYLSearchListView.searchBarHeight` | The height of the bar's row. | TODO |
+| `CYLSearchListView.showsSearchBar` | Whether the bar is the first item (iOS `showsSearchBar`); false removes it. | `CYLSearchTableViewController.showsSearchBar` |
+| `CYLSearchListView.snapsHeaderSearchBar` | Settles the bar fully shown or hidden when scrolling ends, and lets a short list scroll it out (iOS `snapsHeaderSearchBar`, issue #1160). | `CYLSearchController.snapsHeaderSearchBar`, `CYLSearchView.setSnapsHeader(_:for:in:)` |
+| `CYLSearchNavigationBar` | The measures of the navigation bar that holds a search bar (iOS and Android `CYLSearchNavigationBar`). | TODO |
+| `CYLSearchNavigationBar._` | — | TODO |
+| `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar: 44 on iOS, 56 on Android, as each native core has it. | `CYLSearchNavigationBar.standardHeight` |
+| `CYLSearchResources` | The images, strings and built-in history stores of the native search library (iOS `CYLSearchResources`). Android only so far: elsewhere a string answers its key, an image null and a store stays empty. | `CYLSearchResources` |
+| `CYLSearchResources.image` | An image of the native library by its iOS name ("CYLSearchNoResults") as PNG data, for `Image.memory`; null when it is missing (iOS `image(named:)`). | `CYLSearchResources.image(named:)` |
+| `CYLSearchResources.localizedString` | The library's text of [key] in [language] (for example "zh-Hans"), or in the app's language without one; the key itself when it is missing (iOS `localizedString(forKey:)` and `localizedString(forKey:language:)`). | `CYLSearchResources.localizedString(forKey:)`, `CYLSearchResources.localizedString(forKey:language:)` |
+| `CYLSearchResources.suggestionCache` | The built-in store of submitted queries that [CYLSearchSuggestionCachePolicy] names, for other screens: the same policy and name is the history a search page with them lists. Null for the policy none (iOS `suggestionCache(policy:name:)`). | `CYLSearchResources.suggestionCache(policy:name:)` |
+| `CYLSearchSuggestionCache` | A store of submitted queries, newest first (iOS `CYLSearchSuggestionCache`). Implement it and pass it as `CYLSearchView.suggestionCache` to keep the history of a page in a store of your own. Android only so far. The native page cannot wa… | `CYLSearchSuggestionCache` |
+| `CYLSearchSuggestionCache.addQuery` | Adds [query] at the front; an equal query already cached moves to the front instead of being repeated (iOS `addQuery(_:)`). | `CYLSearchSuggestionCache.addQuery` |
+| `CYLSearchSuggestionCache.cachedQueries` | The cached queries, newest first (iOS `cachedQueries()`). | `CYLSearchSuggestionCache.cachedQueries` |
+| `CYLSearchSuggestionCache.removeAllQueries` | Removes every cached query (iOS `removeAllQueries()`). | `CYLSearchSuggestionCache.removeAllQueries` |
+| `CYLSearchSuggestionCache.removeQuery` | Removes [query] (iOS `removeQuery(_:)`). | `CYLSearchSuggestionCache.removeQuery` |
+| `CYLSearchSuggestionCachePolicy` | Where the search page caches submitted queries for its suggestion list (iOS `CYLSearchSuggestionCachePolicy`). | `CYLSearchSuggestionCachePolicy` |
+| `CYLSearchSuggestionCachePolicy.database` | A local SQLite database (the default). | `CYLSearchSuggestionCachePolicy.database` |
+| `CYLSearchSuggestionCachePolicy.none` | No cache: the list shows only the suggestions. | `CYLSearchSuggestionCachePolicy.none` |
+| `CYLSearchSuggestionCachePolicy.sandboxFile` | A JSON file in the app's sandbox. | `CYLSearchSuggestionCachePolicy.sandboxFile` |
+| `CYLSearchSuggestionCachePolicy.userDefaults` | `NSUserDefaults` on iOS, `SharedPreferences` on Android. | `CYLSearchSuggestionCachePolicy.userDefaults` |
+| `CYLSearchSuggestionStyle` | How the suggestions are shown under the search bar (iOS `CYLSearchSuggestionStyle`). | `CYLSearchSuggestionStyle` |
+| `CYLSearchSuggestionStyle.list` | One suggestion per row with its icon. | `CYLSearchSuggestionStyle.list` |
+| `CYLSearchSuggestionStyle.tags` | Tags that wrap like words (CollectionViewClassifyMenu's tag list). | `CYLSearchSuggestionStyle.tags` |
+| `CYLSearchView` | The search page of CYLSearchViewController (iOS `CYLSearchView`, Android `CYLSearchView`) as a widget: its native search bar at the top of the safe area, the suggestions filtered as the user types (a list or tags), and CYLTableViewPlaceH… | `CYLSearchController`, `CYLSearchViewDelegate`, `CYLSearchView` |
+| `CYLSearchView.alwaysShowsSearchResultsController` | Lists [results] even while the query is empty (iOS `alwaysShowsSearchResultsController`). | `CYLSearchController.alwaysShowsSearchResultsController` |
+| `CYLSearchView.animationDuration` | The length of the open and close animations in seconds (iOS `animationDuration`). | `CYLSearchView.animationDuration` |
+| `CYLSearchView.backgroundColor` | The page background (iOS `backgroundColor`). | `CYLSearchView.backgroundColor` |
+| `CYLSearchView.closesOnSubmit` | Closes the search after a submitted query (iOS `closesOnSubmit`). In this package the page stays open by default. | `CYLSearchView.closesOnSubmit` |
+| `CYLSearchView.contentView` | A widget of yours under the bar while the native page lists nothing there (iOS `contentView`, which sits behind the suggestions: it shows where nothing covers it). | `CYLSearchView.contentView` |
+| `CYLSearchView.controller` | Calls the native view's refresh and results methods; optional. | TODO |
+| `CYLSearchView.dividerColor` | The color of the divider under the bar (iOS `dividerColor`); transparent hides it. | `CYLSearchView.dividerColor` |
+| `CYLSearchView.emptyResultsScenario` | The scenario of that placeholder (iOS `emptyResultsScenario`). | `CYLSearchView.emptyResultsScenario` |
+| `CYLSearchView.emptySuggestionsScenario` | The scenario of that placeholder (iOS `emptySuggestionsScenario`). | `CYLSearchView.emptySuggestionsScenario` |
+| `CYLSearchView.focusesSearchFieldOnShow` | Focuses the search field when the page opens, which raises the keyboard (iOS `focusesSearchFieldOnShow`). False shows the suggestion list (or an empty placeholder) with the keyboard down until the field is tapped. | `CYLSearchView.focusesSearchFieldOnShow` |
+| `CYLSearchView.highlightsResultMatches` | Colors the first part of each result that matches the query, ignoring case and diacritics ("e" matches "É"), in [resultMatchHighlightColor] (iOS `highlightsResultMatches`). False lists plain texts. | `CYLSearchController.highlightsResultMatches`, `CYLSearchView.highlightsResultMatches` |
+| `CYLSearchView.launchViewBuilder` | A widget of yours under the search bar while the query is empty, in place of the core's launch area. The core already has a launch area, the ClassifyMenu tag list with the recent searches, their header and the trash button, folded with t… | `CYLSearchController.launchView` |
+| `CYLSearchView.new` | Creates the search page. | `CYLSearchController.init(contentsViewController:resultsViewController:)`, `CYLSearchController.init(contentsViewController:resultsTableViewStyle:)`, `CYLSearchController.init(contentsViewController:)`, `CYLSearchController.install(in:)` and 5 more |
+| `CYLSearchView.noResultsText` | The title of the empty results placeholder (iOS `CYLSearchController.noResultsText`): shown with [showsEmptyResultsPlaceholder] while a query has no result. Null keeps the placeholder's own title. | `CYLSearchController.noResultsText`, `CYLSearchView.noResultsText` |
+| `CYLSearchView.onClose` | The search closed, by the back arrow, Cancel, a swipe or [CYLSearchViewWidgetController.setActive] (iOS `searchViewDidClose(_:)`): pop the route here. | `CYLSearchViewDelegate.-searchViewDidClose:`, `CYLSearchView.delegate`, `CYLSearchView.closeSearch()`, `CYLSearchView.closeSearch(animated:)` and 1 more |
+| `CYLSearchView.onDidShow` | The search is open (iOS `searchViewDidShow(_:)`): the native page exists, or was opened again. | `CYLSearchViewDelegate.-searchViewDidShow:` |
+| `CYLSearchView.onFocusChanged` | The field started or stopped editing (iOS `searchView(_:didChangeFocus:)`). | `CYLSearchViewDelegate.-searchView:didChangeFocus:` |
+| `CYLSearchView.onHistoryChanged` | The submitted queries changed (iOS `historyDidChangeNotification`): after a submit and after [CYLSearchViewWidgetController.clearHistory], with the history, newest first. Also once when the page opens. | `CYLSearchController.historyDidChangeNotification`, `CYLSearchResources.historyDidChangeNotification` |
+| `CYLSearchView.onNavigationButtonTap` | The back arrow was tapped (iOS `searchViewNavigationButtonClicked(_:)`). With it the search stays open: close it yourself. Without it the tap closes the search. | `CYLSearchViewDelegate.-searchViewNavigationButtonClicked:` |
+| `CYLSearchView.onRefresh` | The results list was pulled to refresh (iOS and Android `refreshHandler`). Call [CYLSearchViewWidgetController.endRefreshing] on every completion path. | `CYLSearchView.refreshHandler` |
+| `CYLSearchView.onSelectResult` | A result row was tapped (iOS `searchView(_:didSelectResult:)`), with the result and its index in [results]. | `CYLSearchController.searchResultsDelegate`, `CYLSearchViewDelegate.-searchView:didSelectResult:` |
+| `CYLSearchView.onSubmitted` | The query was submitted (iOS `searchView(_:didSubmitText:)`); the page stays open. | `CYLSearchViewDelegate.-searchView:didSubmitText:`, `CYLSearchView.delegate` |
+| `CYLSearchView.onSuggestionSelected` | A suggestion was tapped (iOS `searchView(_:didSelectSuggestion:at:)`), with its index. | `CYLSearchViewDelegate.-searchView:didSelectSuggestion:atIndex:`, `CYLSearchView.delegate` |
+| `CYLSearchView.onTextChanged` | The query changed (iOS `searchView(_:textDidChange:)`). | `CYLSearchControllerDelegate`, `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:`, `CYLSearchTableViewController.searchController(_:updateResultsFor:)`, `CYLSearchViewDelegate.-searchView:textDidChange:` and 2 more |
+| `CYLSearchView.onVoiceButtonTap` | The voice button was tapped (iOS `searchViewVoiceButtonClicked(_:)`): recognize speech, then call [CYLSearchViewWidgetController.setQuery]. | `CYLSearchViewDelegate.-searchViewVoiceButtonClicked:` |
+| `CYLSearchView.onWillClose` | The search is about to close (iOS `searchViewWillClose(_:)`): [CYLSearchViewWidgetController.setActive] with false, Cancel, the back arrow or a swipe. [onClose] follows it. | `CYLSearchViewDelegate.-searchViewWillClose:` |
+| `CYLSearchView.onWillShow` | The search is about to open (iOS `searchViewWillShow(_:)`): when the page is built, and when [CYLSearchViewWidgetController.setActive] opens it again. | `CYLSearchViewDelegate.-searchViewWillShow:` |
+| `CYLSearchView.onWillShowEmptyView` | A placeholder of [CYLSearchViewWidgetController.showEmptyView] is about to show (iOS `searchController(_:willShowEmptyView:)`). It reports only: the native view cannot be styled from Dart. | `CYLSearchControllerDelegate.-searchController:willShowEmptyView:` |
+| `CYLSearchView.placeholder` | The search bar's placeholder (iOS `searchBarView.placeholder`). | TODO |
+| `CYLSearchView.query` | The query to start with (iOS `query`). | `CYLSearchView.query` |
+| `CYLSearchView.refreshEnabled` | Adds pull-to-refresh to the results list (iOS and Android `refreshHandler`, CYLTableViewPlaceHolder's normal header). A pull, or [CYLSearchViewWidgetController.beginRefreshing], calls [onRefresh]. | `CYLSearchView.refreshHandler` |
+| `CYLSearchView.resultMatchHighlightColor` | The color of the highlighted match (iOS `resultMatchHighlightColor`); null uses the tint color. | `CYLSearchController.resultMatchHighlightColor`, `CYLSearchView.resultMatchHighlightColor` |
+| `CYLSearchView.results` | The results of the current query, one row each (iOS and Android `resultsDataSource`, `searchResults`). Non-null lists them in `resultsTableView` while the query is not empty, instead of the suggestions; an empty list shows the empty resu… | `CYLSearchControllerDelegate`, `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:`, `CYLSearchController.searchResultsDelegate`, `CYLSearchTableViewController.searchController(_:updateResultsFor:)` and 4 more |
+| `CYLSearchView.resultsHeaderTextColor` | The color of the results header text (iOS `resultsHeaderTextColor`). | `CYLSearchView.resultsHeaderTextColor` |
+| `CYLSearchView.resultsHeaderTitleProvider` | What the header above the results says for a query (iOS `resultsHeaderTitleProvider`); null for a query shows no header. It is asked in Dart as the query changes, so the header follows the text by one message. | `CYLSearchView.resultsHeaderTitleProvider` |
+| `CYLSearchView.scrimColor` | The color of the scrim under the bar while the query is empty (iOS `scrimColor`): the page below the bar is dimmed with it, and a tap on it ends the search. Null shows no scrim. The native overlay, one view for every platform. | `CYLSearchController.dimmingColor`, `CYLSearchView.scrimColor` |
+| `CYLSearchView.showsEmptyResultsPlaceholder` | Shows CYLTableViewPlaceHolder's placeholder while a query matches nothing (iOS `showsEmptyResultsPlaceholder`). | `CYLSearchView.showsEmptyResultsPlaceholder` |
+| `CYLSearchView.showsEmptySuggestionsPlaceholder` | Whether a placeholder shows while the query is empty and nothing is cached (iOS `showsEmptySuggestionsPlaceholder`). | `CYLSearchView.showsEmptySuggestionsPlaceholder` |
+| `CYLSearchView.showsSuggestionCacheHeader` | Shows the header above the cached queries: the title and the trash button (iOS `showsSuggestionCacheHeader`). False takes it away, for a page that clears the history with its own control. | `CYLSearchView.showsSuggestionCacheHeader` |
+| `CYLSearchView.showsSuggestionsForEmptyQuery` | Lists every suggestion while the query is empty (iOS `showsSuggestionsForEmptyQuery`). | `CYLSearchView.showsSuggestionsForEmptyQuery` |
+| `CYLSearchView.showsSuggestionsLaunchView` | Makes the built-in launch view the launch view (iOS `showsSuggestionsLaunchView`): the history, else [suggestions], as folded tags while the query is empty. | `CYLSearchController.showsSuggestionsLaunchView` |
+| `CYLSearchView.showsVoiceButton` | Shows the voice button in the search bar (iOS `searchBarView.showsVoiceButton`); see [onVoiceButtonTap]. | TODO |
+| `CYLSearchView.submitsOnSuggestionSelection` | Submits a suggestion as soon as it is tapped (iOS `submitsOnSuggestionSelection`). | `CYLSearchView.submitsOnSuggestionSelection` |
+| `CYLSearchView.suggestionBackgroundColor` | The background of the suggestion rows (iOS `suggestionBackgroundColor`). | `CYLSearchView.suggestionBackgroundColor` |
+| `CYLSearchView.suggestionCache` | A store of yours in place of the built-in one of [suggestionCachePolicy] (iOS `suggestionCache`). Keep one instance: a new one is read again. The page lists a copy of its queries, read again after each call the page makes; a change you m… | `CYLSearchView.suggestionCache` |
+| `CYLSearchView.suggestionCacheFooterTitle` | A text button under the cached queries that clears them (iOS `suggestionCacheFooterTitle`). | `CYLSearchView.suggestionCacheFooterTitle` |
+| `CYLSearchView.suggestionCacheName` | Separates the caches of different search pages (iOS `suggestionCacheName`). | `CYLSearchView.suggestionCacheName` |
+| `CYLSearchView.suggestionCachePolicy` | Where submitted queries are cached (iOS `suggestionCachePolicy`): an empty query lists them, newest first, under a header whose delete button clears them. A local database by default. | `CYLSearchView.suggestionCachePolicy` |
+| `CYLSearchView.suggestionFilter` | Whether a suggestion matches the query (iOS `suggestionFilter`), in place of the native "contains" test. It runs in Dart over [suggestions] and the submitted queries as the query changes, so the list follows the text by one message. An e… | `CYLSearchView.suggestionFilter` |
+| `CYLSearchView.suggestionImage` | An asset for the icon before each suggestion (iOS `suggestionImage`); "" shows none. | `CYLSearchView.suggestionImage` |
+| `CYLSearchView.suggestionImageTintColor` | The tint of that icon (iOS `suggestionImageTintColor`). | `CYLSearchView.suggestionImageTintColor` |
+| `CYLSearchView.suggestionLineBreakMode` | How a long suggestion is cut (iOS `suggestionLineBreakMode`). | `CYLSearchView.suggestionLineBreakMode` |
+| `CYLSearchView.suggestionStyle` | How the suggestions are shown (iOS `suggestionStyle`): tags by default. | `CYLSearchView.suggestionStyle` |
+| `CYLSearchView.suggestionTextColor` | The color of the suggestion text (iOS `suggestionTextColor`). | `CYLSearchView.suggestionTextColor` |
+| `CYLSearchView.suggestions` | The suggestions to filter as the text changes (iOS `suggestions`). | `CYLSearchController.suggestions`, `CYLSearchView.suggestions` |
+| `CYLSearchView.suggestionsFoldControlContent` | What that control shows (iOS `suggestionsFoldControl.content`). | `CYLSearchView.suggestionsFoldControl` |
+| `CYLSearchView.suggestionsFoldControlPosition` | Where the tag suggestions' fold control is (iOS `suggestionsFoldControl.position`): a chevron as the last tag by default. | `CYLSearchView.suggestionsFoldControl` |
+| `CYLSearchView.suggestionsFoldedRowCount` | The rows of tag suggestions shown while folded (iOS `suggestionsFoldedRowCount`); 0 shows every row. | `CYLSearchView.suggestionsFoldedRowCount` |
+| `CYLSearchView.supportsSwipeToDismissSearch` | Lets a swipe from the left edge drag the page sideways and end the search when it passes a quarter of the width (iOS `supportsSwipeToDismissSearch`, the native gesture); a shorter swipe springs back. False by default. | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
+| `CYLSearchViewWidgetController` | Drives a [CYLSearchView] from code (iOS and Android `CYLSearchView` methods): the refresh of its results and their reload. Pass it as [CYLSearchView.controller]; one controller serves one search view at a time. | TODO |
+| `CYLSearchViewWidgetController.addQuery` | Adds [query] at the front of that cache, as a submit does (iOS `historyStore.addQuery(_:)`). Android only so far. | TODO |
+| `CYLSearchViewWidgetController.beginRefreshing` | Starts the refresh of the results, as a pull would; the native view then calls [CYLSearchView.onRefresh] (iOS and Android `beginRefreshing()`). | `CYLSearchView.beginRefreshing()` |
+| `CYLSearchViewWidgetController.clearHistory` | Clears that cache (iOS `historyStore.removeAllQueries()`); [CYLSearchView.onHistoryChanged] reports the empty list. | `CYLSearchController.historyStore`, `CYLSearchView.clearSuggestionCache()` |
+| `CYLSearchViewWidgetController.dismissSuggestions` | Hides the suggestions (iOS `dismissSuggestions()`). | `CYLSearchView.dismissSuggestions()` |
+| `CYLSearchViewWidgetController.endRefreshing` | Stops the refresh of the results (iOS and Android `endRefreshing()`). Call it on every completion path of [CYLSearchView.onRefresh]. | `CYLSearchView.endRefreshing()` |
+| `CYLSearchViewWidgetController.filteredSuggestions` | The suggestions that match the current query, in their original order (iOS `filteredSuggestions`). | `CYLSearchView.filteredSuggestions` |
+| `CYLSearchViewWidgetController.hideEmptyView` | Removes the placeholder of [showEmptyView] (iOS `hideEmptyView()`). | `CYLSearchController.hideEmptyView()` |
+| `CYLSearchViewWidgetController.history` | The submitted queries kept in the search page's cache, newest first (iOS `historyStore.cachedQueries()`); empty with [CYLSearchSuggestionCachePolicy.none]. | `CYLSearchController.historyStore` |
+| `CYLSearchViewWidgetController.isActive` | Whether the search is active, that is open (iOS `isActive`, Android `isActive`): true from the moment the page opens until a Cancel, the back arrow or [setActive] closes it. Listen to this controller to follow it. | `CYLSearchController.isActive`, `CYLSearchController.searchOpen`, `CYLSearchView.searchOpen`, `CYLSearchView.isActive` |
+| `CYLSearchViewWidgetController.isEmptyViewShowing` | Whether the placeholder of [showEmptyView] is on screen (iOS `isEmptyViewShowing`). | `CYLSearchController.isEmptyViewShowing` |
+| `CYLSearchViewWidgetController.isRefreshing` | Whether the results refresh (iOS and Android `isRefreshing`); false before the native view exists. | `CYLSearchView.isRefreshing` |
+| `CYLSearchViewWidgetController.reloadResults` | Queries the results again for the current query and reloads their list (iOS and Android `reloadResults()`). A new [CYLSearchView.results] list reloads them already. | `CYLSearchView.reloadResults()` |
+| `CYLSearchViewWidgetController.removeQuery` | Removes [query] from that cache (iOS `historyStore.removeQuery(_:)`). Android only so far. | TODO |
+| `CYLSearchViewWidgetController.searchBarMaxY` | The bottom edge of the search field in the native view, in logical pixels (iOS `searchBarMaxY`); 0 before the view exists. | `CYLSearchController.searchBarMaxY` |
+| `CYLSearchViewWidgetController.setActive` | Opens or closes the search from code (iOS `setActive(_:animated:)`, Android `setActive`). Closing ends with [CYLSearchView.onClose] (pop the route there); opening again shows the page as it was. | `CYLSearchController.setActive(_:animated:)`, `CYLSearchController.showSearch(animated:)`, `CYLSearchController.closeSearch(animated:)`, `CYLSearchView.setActive(_:animated:)` and 6 more |
+| `CYLSearchViewWidgetController.setQuery` | Sets the query and, with [submit], submits it (iOS `setQuery(_:submit:)`, Android `setQuery`): the results follow through [CYLSearchView.onTextChanged], and a submit goes into the history and [CYLSearchView.onSubmitted]. A tapped recent… | `CYLSearchView.setQuery(_:submit:)` |
+| `CYLSearchViewWidgetController.showEmptyView` | Shows CYLTableViewPlaceHolder's placeholder under the bar, over the results (iOS `showEmptyView`): the one of [scenario], else one with [text], [detailText] and a button titled [buttonTitle] that calls [buttonAction]. Nothing happens whi… | `CYLSearchController.showEmptyView(text:detailText:buttonTitle:buttonAction:)`, `CYLSearchController.showEmptyView(scenario:)` |
+| `CYLSearchViewWidgetController.showSuggestions` | Lists the suggestions that match the current query (iOS `showSuggestions()`). | `CYLSearchView.showSuggestions()` |
+| `CYLTagFoldControlContent` | What a tag list's fold control shows (CollectionViewClassifyMenu's `CYLMenuFoldControlContent`). | TODO |
+| `CYLTagFoldControlContent.icon` | An icon (the default). | TODO |
+| `CYLTagFoldControlContent.iconAndTitle` | An icon and a title. | TODO |
+| `CYLTagFoldControlContent.title` | A title. | TODO |
+| `CYLTagFoldControlPosition` | Where a tag list's fold control is (CollectionViewClassifyMenu's `CYLMenuFoldControlPosition`). | TODO |
+| `CYLTagFoldControlPosition.bottom` | Under the tags. | TODO |
+| `CYLTagFoldControlPosition.inline` | A chevron as the last tag (the default). | TODO |
+| `CYLTagFoldControlPosition.none` | No control: every tag shows. | TODO |
+| `CYLTagFoldControlPosition.topLeading` | At the top leading corner. | TODO |
+| `CYLTagFoldControlPosition.topTrailing` | At the top trailing corner. | TODO |
+| `CYLTagListView` | CollectionViewClassifyMenu's tag list (iOS and Android `CYLTagListView`, the view of `CYLSearchView`'s tag style) as a widget: the tags wrap like words. It takes the height its tags need at its width, so put it in a scrolling or unbounde… | `CYLSearchTagListStyle`, `CYLSearchTagListStyle.applyDefaults(to:)`, `CYLSearchTagListStyle.applyDefaultStyle(to:)` |
+| `CYLTagListView.backgroundStyle` | The background of every tag: 'liquidGlass' is the Liquid Glass material (flat where the system draws none), '' or 'flat' (default) the tag's own colors. The one parameter that turns a list into Liquid Glass tags (CollectionViewClassifyMe… | `CYLSearchTagListStyle.tagBackgroundStyle`, `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` |
+| `CYLTagListView.columns` | More than 0 shows the tags as a grid of that many plain titles per row (CollectionViewClassifyMenu's `gridStyle(itemsPerRow:)`, the iOS example's discover topics); 0 (default) is the flowing capsule tags. | `CYLSearchTagListStyle.applyGrid(columns:to:)` |
+| `CYLTagListView.editing` | Editing mode (iOS `setEditing(_:animated:)`): a cross on each tag ([onTagDeleted]) and dragging ([onTagMoved]). | TODO |
+| `CYLTagListView.foldControlContent` | What the fold control shows (`foldControl.content`). | TODO |
+| `CYLTagListView.foldControlPosition` | Where the fold control is (`foldControl.position`): a chevron as the last tag by default. | TODO |
+| `CYLTagListView.foldedRowCount` | The rows shown while folded (`defaultVisibleRows`); 0 shows every row. | TODO |
+| `CYLTagListView.new` | Creates the tag list. | TODO |
+| `CYLTagListView.onClearButtonTapped` | The header's clear button was tapped. | TODO |
+| `CYLTagListView.onDraggingChanged` | A drag of a tag or a smear selection started (true) or ended or was cancelled (false), the counterpart of the mini program's `reorderingchange` and `smearingchange`. The list already keeps an ancestor scroll view from scrolling with the… | TODO |
+| `CYLTagListView.onRefreshButtonTapped` | The refresh icon of the header was tapped ([showsRefreshButton]). | TODO |
+| `CYLTagListView.onRenameRequested` | The edit icon or the title of a tag was tapped while [editing] with [supportsRenaming]. | TODO |
+| `CYLTagListView.onTagDeleted` | A tag's cross was tapped; the list already dropped it: update [tags] and [tagIds]. | TODO |
+| `CYLTagListView.onTagMoved` | A tag was dragged from one index to another; the list already moved it. | TODO |
+| `CYLTagListView.onTagSelected` | A tag was tapped (`tagClickHandler`), with its index and title. | TODO |
+| `CYLTagListView.onTagToggled` | A tag was tapped, with its index, id and whether it is now selected ([CYLTagSelectionMode.multiple]). | TODO |
+| `CYLTagListView.sectionTitle` | The section's header title; with [showsClearButton] or a title, the header shows. | TODO |
+| `CYLTagListView.selectedIds` | The ids of the selected tags ([CYLTagSelectionMode.multiple]). | TODO |
+| `CYLTagListView.selectionMode` | Whether taps select tags (`selectionMode`). | TODO |
+| `CYLTagListView.showsClearButton` | A trash button in the header (iOS `menuShowsClearButton(forSection:)`): [onClearButtonTapped]. | TODO |
+| `CYLTagListView.showsRefreshButton` | A refresh icon (the SF Symbol "arrow.clockwise", a localized VoiceOver label) at the trailing end of the header, in place of the three dots of the More button: [onRefreshButtonTapped]. One header action: it wins over [showsClearButton]. | `CYLSearchTagListHeader`, `CYLSearchTagListHeader.refreshAccessibilityLabel`, `CYLSearchTagListHeader.applyRefreshIcon(to:)` |
+| `CYLTagListView.supportsRenaming` | While [editing], an edit icon before each cross; it and a title tap call [onRenameRequested] (rename by id and send the new [tags]). | TODO |
+| `CYLTagListView.tagCornerRadius` | The corner radius of every tag of this list (iOS `CYLSearchTagListStyle.tagCornerRadius`, there for every list): null is the core's value, a capsule; 0 is square corners. Not used with [columns]. Android only so far. | `CYLSearchTagListStyle.tagCornerRadius` |
+| `CYLTagListView.tagIds` | The tags' ids, one per title (iOS `menuIdentifierForItem(at:)`): kept by renaming and reordering, and reported by the callbacks. Empty: the titles are the ids. | TODO |
+| `CYLTagListView.tagImageLabels` | The accessibility label of each tag's image, localized, parallel to [tagImages] ('' for none): VoiceOver and TalkBack read it as the tag's value (for the hot icon, "Hot"). | TODO |
+| `CYLTagListView.tagImages` | An image after each tag's title, one Flutter asset key per tag ('' for none), shown at its own size: the discover topics' hot icon. The 2.0x and 3.0x variants beside the asset are used as Flutter does. | TODO |
+| `CYLTagListView.tagSubtitles` | The subtitle of each tag, parallel to [tags] ('' none). A long press on a tag with one shows it in a small callout with an arrow (CollectionViewClassifyMenu's `longPressAction` callout, `menuSubtitleForItem`); a tap is unchanged. | TODO |
+| `CYLTagListView.tags` | The titles of the tags (`setTagsWithTitles`). | TODO |
+| `CYLTagListView.titleMaxLines` | The most lines a tag's title may wrap onto: [cylTagTitleSingleLine] (default, one line, truncated), [cylTagTitleUnlimited], or a count (ClassifyMenu's `titleMaxLines`). | TODO |
+| `CYLTagSelectionMode` | Whether taps on a tag list select tags (CollectionViewClassifyMenu's `CYLMenuSelectionMode`). | TODO |
+| `CYLTagSelectionMode.multiple` | Taps select and deselect tags. | TODO |
+| `CYLTagSelectionMode.none` | Taps report the tag and select nothing (the default). | TODO |
+| `CYLTextAutocorrectionType` | Autocorrection in the field (iOS `UITextAutocorrectionType`, Android `CYLTextAutocorrectionType`). | TODO |
+| `CYLTextAutocorrectionType.no` | Off. | TODO |
+| `CYLTextAutocorrectionType.systemDefault` | The default of the keyboard. | TODO |
+| `CYLTextAutocorrectionType.yes` | On. | TODO |
+| `cylTagTitleSingleLine` | [CYLTagListView.titleMaxLines]: one line, the default; a title too wide for its tag is truncated. | TODO |
+| `cylTagTitleUnlimited` | [CYLTagListView.titleMaxLines]: no limit, a title wraps onto as many lines as it needs. | TODO |

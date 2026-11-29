@@ -123,6 +123,12 @@ def typescript_index():
         index[union] = 'union'
         for value in re.findall(r"'(\w+)'", values):
             index[f'{union}.{value}'] = 'value'
+    stores = wrapper.read(os.path.join(SRC, 'CYLSearchResources.ts'))
+    for name, kind, pattern in (('CYLSearchSuggestionCache', 'type', r'export interface CYLSearchSuggestionCache \{'),
+                                ('CYLSearchResources', 'export', r'export const CYLSearchResources = \{')):
+        index[name] = kind
+        for member in members(block_after(stores, pattern, name)):
+            index[f'{name}.{member}'] = 'field'
     for name in re.findall(r'^export (?:const|function) (\w+)', types, re.M):
         index[name] = 'export'
     return index
@@ -362,10 +368,22 @@ MANUAL[(style, 'styleCustomizer')] = ('N/A: a closure over the native CYLMenuSty
 to(header, header, f'{tag_list}.showsRefreshButton', 'the native header')
 to(header, 'applyRefreshIcon(to:)', f'{tag_list}.showsRefreshButton', 'applied when true')
 to(header, 'refreshAccessibilityLabel', f'{tag_list}.showsRefreshButton', "the icon carries the core's localized label")
-for swift, name in (('cachedQueries', 'getState'), ('addQuery', 'addQuery'), ('removeQuery', 'removeQuery'),
-                    ('removeAllQueries', 'clearHistory')):
-    to('CYLSearchSuggestionCache', swift, f'CYLSearchView.{name}', 'its history' if name == 'getState' else 'on the cache of the page')
 ANDROID_ONLY |= {f'CYLSearchView.{name}' for name in ('addQuery', 'removeQuery', 'clearHistory', 'getState')}
+
+# The app's own history store and the package's resources.
+store, resources = 'CYLSearchSuggestionCache', 'CYLSearchResources'
+to(store, store, store, "implement it; the page lists a copy of its queries")
+for name in ('cachedQueries', 'addQuery', 'removeQuery', 'removeAllQueries'):
+    to(store, name, f'{store}.{name}')
+to('CYLSearchView', 'suggestionCache', 'CYLSearchView.suggestionCache', "a store of yours; the built-in one is suggestionCachePolicy's")
+to(resources, resources, resources)
+to(resources, 'suggestionCache(policy:name:)', f'{resources}.suggestionCache')
+to(resources, 'image(named:)', f'{resources}.image', 'a data URI')
+for swift in ('localizedString(forKey:)', 'localizedString(forKey:language:)'):
+    to(resources, swift, f'{resources}.localizedString', 'asynchronous')
+ANDROID_ONLY |= {store, 'CYLSearchView.suggestionCache', resources} | {
+    f'{store}.{name}' for name in ('cachedQueries', 'addQuery', 'removeQuery', 'removeAllQueries')} | {
+    f'{resources}.{name}' for name in ('suggestionCache', 'image', 'localizedString')}
 MANUAL[(header, 'refreshImage')] = 'N/A: a native image, drawn by the native header (showsRefreshButton); it does not cross to TypeScript'
 
 # The list with a search bar (the core's CYLSearchListView).

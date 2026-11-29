@@ -101,6 +101,9 @@ class CylsearchViewManager : SimpleViewManager<CylsearchView>(), CylsearchViewMa
   @ReactProp(name = "settingsJSON")
   override fun setSettingsJSON(view: CylsearchView, value: String?) { view.settingsJSON = value }
 
+  @ReactProp(name = "ownsSuggestionCache")
+  override fun setOwnsSuggestionCache(view: CylsearchView, value: Boolean) { view.ownsSuggestionCache = value }
+
   @ReactProp(name = "handlesNavigationButton")
   override fun setHandlesNavigationButton(view: CylsearchView, value: Boolean) { view.handlesNavigationButton = value }
 
@@ -135,6 +138,8 @@ class CylsearchViewManager : SimpleViewManager<CylsearchView>(), CylsearchViewMa
   override fun showEmptyView(view: CylsearchView, valuesJSON: String) = view.showEmptyView(valuesJSON)
 
   override fun hideEmptyView(view: CylsearchView) = view.searchView.hideEmptyView()
+
+  override fun setCachedQueries(view: CylsearchView, queriesJSON: String) = view.setCachedQueries(queriesJSON)
 
   override fun requestState(view: CylsearchView, requestId: Int) = view.requestState(requestId)
 

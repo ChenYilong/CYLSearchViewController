@@ -131,6 +131,20 @@ implement, and this iOS build has not been compiled.
 `CYLSearchViewSettings`, `CYLSearchListView.showEmptyView(scenario)` and the three new item keys are in the Android
 core; `docs/ios-api-alignment.md` has not been regenerated since an older commit, so it does not list them.
 
+## 7. App's own history store and CYLSearchResources (batch 5)
+
+Android has these (core: public `CYLSearchResources.suggestionCache`, `imagePNGData`, `CYLSearchMirroredSuggestionCache`
+and `CYLSearchView.useMirroredSuggestionCache`). The iOS halves are open; `CYLSearchSuggestionCache` is synchronous, so
+the iOS bridge needs the same mirrored store (core first) that lists a copy and reports each change.
+
+| What | Flutter | React Native |
+|:---|:---|:---|
+| Own store | With `ownsSuggestionCache` in the view parameters, set the mirrored store after the policy and the name; send `suggestionCacheCall` {call, query} for addQuery, removeQuery, removeAllQueries; take `setCachedQueries` (a list) | Prop `ownsSuggestionCache`, event `onSuggestionCacheCall` {call, query}, command `setCachedQueries` (a JSON array) |
+| Package calls | Plugin channel `cyl_search/resources`: `localizedString` {key, language}, `image` {name} (PNG data or nil), `suggestionCache` {policy, name, call, query}, answering the queries | TurboModule `CylsearchResources` (`src/NativeCylsearchResources.ts`): `localizedString`, `image` (data URI or ""), `suggestionCache`; add it to `codegenConfig.ios.modulesProvider` in `package.json` |
+
+Without a native half Dart catches `MissingPluginException` and TypeScript finds no module, so the calls answer a
+string's key, a null image and an empty store.
+
 ## Done when
 
 Every row above is read or sent by the iOS bridge (and the Swift core for section 2), a test or a screenshot on a

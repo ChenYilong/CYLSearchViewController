@@ -7,6 +7,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'cyl_search_resources.dart';
+
 /// How the suggestions are shown under the search bar (iOS `CYLSearchSuggestionStyle`).
 enum CYLSearchSuggestionStyle {
   /// One suggestion per row with its icon.
@@ -468,6 +470,7 @@ class CYLSearchView extends StatefulWidget {
     this.emptyResultsScenario = CYLPlaceholderScenario.noSearchResults,
     this.suggestionCachePolicy = CYLSearchSuggestionCachePolicy.database,
     this.suggestionCacheName = 'CYLSearchView',
+    this.suggestionCache,
     this.focusesSearchFieldOnShow = true,
     this.showsSuggestionCacheHeader = true,
     this.suggestionsFoldControlPosition = CYLTagFoldControlPosition.inline,
@@ -686,6 +689,11 @@ class CYLSearchView extends StatefulWidget {
   /// Separates the caches of different search pages (iOS `suggestionCacheName`).
   final String suggestionCacheName;
 
+  /// A store of yours in place of the built-in one of [suggestionCachePolicy] (iOS `suggestionCache`). Keep one
+  /// instance: a new one is read again. The page lists a copy of its queries, read again after each call the page makes;
+  /// a change you make to the store yourself shows when the page gets another instance. Android only so far.
+  final CYLSearchSuggestionCache? suggestionCache;
+
   /// Focuses the search field when the page opens, which raises the keyboard (iOS `focusesSearchFieldOnShow`). False
   /// shows the suggestion list (or an empty placeholder) with the keyboard down until the field is tapped.
   final bool focusesSearchFieldOnShow;
@@ -751,6 +759,7 @@ class _CYLSearchViewState extends State<CYLSearchView> {
     setState(() => _channel = channel);
     // The native view has the creation parameters; a change made before it existed reaches it now.
     channel.invokeMethod<void>('update', _parameters);
+    _syncSuggestionCache();
     widget.onDidShow?.call();
     channel.invokeMethod<List<Object?>>('history').then((list) {
       if (!mounted || list == null) return;
@@ -761,9 +770,36 @@ class _CYLSearchViewState extends State<CYLSearchView> {
     });
   }
 
+  // The calls to the app's store run one after the other, each followed by its list for the native copy.
+  Future<void> _cacheQueue = Future<void>.value();
+
+  void _syncSuggestionCache([Future<void> Function(CYLSearchSuggestionCache cache)? change]) {
+    final cache = widget.suggestionCache;
+    if (cache == null) return;
+    _cacheQueue = _cacheQueue.then((_) async {
+      await change?.call(cache);
+      final queries = await cache.cachedQueries();
+      if (mounted && identical(cache, widget.suggestionCache)) {
+        await _channel?.invokeMethod<void>('setCachedQueries', queries);
+      }
+    }).catchError((Object error, StackTrace stack) {
+      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'flutter_cylsearch'));
+    });
+  }
+
   Future<Object?> _handle(MethodCall call) async {
     final arguments = (call.arguments as Map<Object?, Object?>?) ?? const <Object?, Object?>{};
     switch (call.method) {
+      case 'suggestionCacheCall':
+        final query = arguments['query'] as String? ?? '';
+        switch (arguments['call']) {
+          case 'addQuery':
+            _syncSuggestionCache((cache) => cache.addQuery(query));
+          case 'removeQuery':
+            _syncSuggestionCache((cache) => cache.removeQuery(query));
+          case 'removeAllQueries':
+            _syncSuggestionCache((cache) => cache.removeAllQueries());
+        }
       case 'textDidChange':
         setState(() => _query = arguments['text'] as String? ?? '');
         // The filter and the header answer for the new text.
@@ -801,6 +837,7 @@ class _CYLSearchViewState extends State<CYLSearchView> {
       widget.controller?.attach(_channel);
     }
     _channel?.invokeMethod<void>('update', _parameters);
+    if (!identical(oldWidget.suggestionCache, widget.suggestionCache) && _channel != null) _syncSuggestionCache();
   }
 
   @override
@@ -2037,6 +2074,7 @@ Map<String, Object?> cylSearchViewParameters(CYLSearchView widget,
       'emptyResultsScenario': widget.emptyResultsScenario.name,
       'suggestionCachePolicy': widget.suggestionCachePolicy.name,
       'suggestionCacheName': widget.suggestionCacheName,
+      if (widget.suggestionCache != null) 'ownsSuggestionCache': true,
       'focusesSearchFieldOnShow': widget.focusesSearchFieldOnShow,
       'showsSuggestionCacheHeader': widget.showsSuggestionCacheHeader,
       'suggestionsFoldControlPosition': widget.suggestionsFoldControlPosition.name,

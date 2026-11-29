@@ -4,6 +4,7 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
 import com.cyl.placeholder.CYLPlaceholderScenario
+import com.cyl.search.CYLSearchMirroredSuggestionCache
 import com.cyl.search.CYLSearchSuggestionCachePolicy
 import com.cyl.search.CYLSearchSuggestionStyle
 import com.cyl.search.CYLSearchView
@@ -37,6 +38,21 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
     searchView.installInView(this)
   }
 
+  /** The app has its own history store (`suggestionCache` in JavaScript). */
+  var ownsSuggestionCache = false
+
+  // The native copy of that store.
+  private val ownCache = CYLSearchMirroredSuggestionCache { call, query ->
+    emit("topSuggestionCacheCall", "call" to call, "query" to query.orEmpty())
+  }
+
+  /** The `setCachedQueries` command. */
+  fun setCachedQueries(queriesJSON: String) {
+    val queries = JSONArray(queriesJSON)
+    ownCache.replace(List(queries.length()) { queries.getString(it) })
+    reportPage()
+  }
+
   private val settings = CYLSearchViewSettings(searchView) { location, completion -> cylLoadImage(reactContext, location, completion) }
   private var appliedSettingsJSON = ""
 
@@ -56,6 +72,8 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
    * Applies the settings after every prop of an update, so a setting wins over the plain props.
    */
   fun applySettings() {
+    // After the policy and the name, which each replace the store.
+    searchView.useMirroredSuggestionCache(ownCache.takeIf { ownsSuggestionCache })
     val json = settingsJSON.orEmpty()
     val values = cylJsonMap(json)
     // The launch view lists for the empty query; `showsSuggestionsForEmptyQuery` must not take that away.

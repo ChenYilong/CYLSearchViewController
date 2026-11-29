@@ -26,6 +26,7 @@ jobs:
           python3 -B scripts/miniprogram-api-alignment.py
           python3 -B scripts/flutter-api-alignment.py
           python3 -B scripts/react-native-api-alignment.py
+          python3 -B scripts/wrapper-reverse-alignment.py
           python3 -B scripts/harmonyos-scorecard.py
       - name: Fail when a committed table is out of date
         run: git diff --exit-code -- docs

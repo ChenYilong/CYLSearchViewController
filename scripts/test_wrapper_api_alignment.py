@@ -30,6 +30,9 @@ class WrapperAlignmentTest(unittest.TestCase):
         for name in ('flutter-api-alignment', 'react-native-api-alignment'):
             self.assertEqual(check(load(name)), (0, ''), name)
 
+    def test_the_reverse_tables_are_current(self):
+        self.assertEqual(check(load('wrapper-reverse-alignment')), (0, ''))
+
     def test_a_member_that_does_not_exist_fails(self):
         for name in ('flutter-api-alignment', 'react-native-api-alignment'):
             module = load(name)

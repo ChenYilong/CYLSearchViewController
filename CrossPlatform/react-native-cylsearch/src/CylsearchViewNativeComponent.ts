@@ -37,6 +37,11 @@ type SearchPageEvent = Readonly<{
   historyJSON: string;
 }>;
 
+type SuggestionCacheCallEvent = Readonly<{
+  call: string;
+  query: string;
+}>;
+
 type SearchViewStateEvent = Readonly<{
   requestId: CodegenTypes.Int32;
   stateJSON: string;
@@ -152,6 +157,14 @@ export interface NativeProps extends ViewProps {
    */
   settingsJSON?: string;
   /**
+   * The app has its own history store: the page lists the copy that `setCachedQueries` sends.
+   */
+  ownsSuggestionCache?: boolean;
+  /**
+   * A call the page made on that store: "addQuery", "removeQuery" or "removeAllQueries".
+   */
+  onSuggestionCacheCall?: CodegenTypes.DirectEventHandler<SuggestionCacheCallEvent>;
+  /**
    * The back arrow calls `onNavigationButtonTap` and leaves the search open.
    */
   handlesNavigationButton?: boolean;
@@ -252,6 +265,13 @@ interface NativeCommands {
    */
   clearHistory: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
   /**
+   * Gives the page the queries of the app's own store, newest first, as a JSON array.
+   */
+  setCachedQueries: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    queriesJSON: string
+  ) => void;
+  /**
    * Asks what the page shows; answered with `onSearchViewState`.
    */
   requestState: (
@@ -271,6 +291,7 @@ export const Commands = codegenNativeCommands<NativeCommands>({
     'clearHistory',
     'showEmptyView',
     'hideEmptyView',
+    'setCachedQueries',
     'requestState',
   ],
 });
