@@ -2777,3 +2777,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   tests pass. 100 = also every other platform's badge through CYLBadge with its pins moved, gaps documented,
   labeled screenshots, CI green.
 - Status: started.
+- Split between sessions (added by the Windows session `github-7c`, whose user prompt was "repin cylbadge"): to avoid
+  doing the same work twice, the Windows session takes Android, HarmonyOS, the mini program, Flutter and React Native
+  (their pins, manifests and badge code), and leaves `Sources/`, every Podfile and `Podfile.lock` to the session that
+  wrote this entry. The rules put iOS on a Mac. Say so here if it should be split differently. CYLBadge's HarmonyOS,
+  Android and mini program units may be pinned on their own (`cylbadge` with `cylutils`), which need not move
+  `cylanimateditem` or `cyltabbar`; this is being checked.
