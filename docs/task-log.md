@@ -2966,7 +2966,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   sub-repository; the pass above was at `f85cf7d9`), screenshots, CI, Flutter and React Native iOS builds and lockfiles,
   iOS PlaceHolder pin (`6ae1c6e` here, Android and HarmonyOS are at `a96b71e7`).
 
-## TODO (2026-11-30): merge every open pull request into `feat/harmonyos-parity`, keep one
+## DONE (2026-11-30): merge every open pull request into `feat/harmonyos-parity`, keep one
 
 - Context: open pull requests #11 (`feat/harmonyos-parity` to `master`), #16 (`fix/qmui-score-100` to
   `feat/harmonyos-parity`, 1 docs commit) and #18 (`docs/agents-tag-format` to `master`, 19 docs commits). Conflicts
@@ -2975,7 +2975,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   close what GitHub does not close by itself; only #11 stays open. Branches are not deleted.
 - Prompt (verbatim): "合并所有open pr到本pr所在分支，仅仅保留一个pr". Prompt (English): "Merge all open pull requests into the
   branch of this pull request and keep only one pull request."
-- Status: started.
+- Status: DONE. Merges `a37a8e1` (#16) and `e863f3a` (#18), pushed; no line of this branch's `AGENTS.md`,
+  `instructions.md`, `skills.md` or task log was removed. GitHub marked #16 merged; #18 was closed with a note
+  (`master` is its base). `gh pr list --state open` shows only #11, mergeable. Branches are kept. CI not checked.
 
 ## TODO (2026-11-23): the open items of "Remaining TODO" in docs/qmui-search-controller.md, score to 100
 
