@@ -2716,4 +2716,26 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   platform); Dart and TypeScript tests, `tsc` and both packages' Android compiles pass; new members that send values or
   calls to Android have a test; the handoff document lists them; the reverse table of each table that reaches 100
   exists; pushed. 60: 60 percent of each table's open rows (Flutter 43, React Native 54), with the same checks.
-- Status: TODO.
+- Status: PARTLY (2026-11-29). Acceptance 60 is met; 100 is not: 7 rows are open in each table.
+  - Tables: Flutter 98 (373 counterpart, 82 N/A, 7 open, from 71); React Native 98 (370, 85, 7 open, from 89). The 7 are
+    the same in both: the `CYLSearchSuggestionCache` protocol, `CYLSearchView.suggestionCache` (an app's own store),
+    `CYLSearchResources` and its 4 methods. They need a store the native side can call back into, and a package-wide
+    channel (Flutter) and TurboModule (React Native). No table reached 100, so no reverse table was made.
+  - Commits `1098ee3`, `4b87a38`, `2282660`, pushed.
+  - Checks on `2282660`: Flutter tests 66/66; `flutter analyze` 15 issues, all deprecation notices; Jest 43/43 and
+    `tsc` clean; ESLint's 4 errors are on lines this work did not write; core `CYLSearchViewSettingsTest` 9/9; the full
+    core run has 160 tests and fails only the 10 known `CYLSearchViewQMUIPortTest` ones; both packages' Android Kotlin
+    compiled from these sources; both tables pass `--check`.
+  - A review after `4b87a38` found two preset bugs, fixed in `2282660`: the Flutter bridge put the magnifier back over a
+    preset, and React Native lost `searchBarStyle` and `fieldShadowOpacity` when a preset was taken back. Taking a preset
+    back now restores the saved values (core `saveFieldLook`, with a test); before, it applied the plain preset.
+  - Not verified: no device or emulator run. The two bridges' Kotlin (the preset apply order and its fix, the commands
+    and events, the tag corner radius) is compiled only, with no test. Robolectric reports no font weight, so a text
+    attribute's `weight` needs a device. Nothing was built for iOS: the iOS bridges lack the new members, and React
+    Native's iOS views do not implement the new commands.
+  - `docs/ios-api-alignment.md` (Android core to iOS) was not regenerated: it is far behind the sources. It would list
+    this work's new Android members without an iOS counterpart, among others (`CYLSearchViewSettings`, and the earlier
+    `setSearchButtonLook` and `submitFromKeyboard`).
+  - Rule disagreement: `core` says the core owns the content below the search bar; `contentView` (both packages) and
+    React Native's `launchView` are views of the app drawn by the package over the native page, as Flutter's list and
+    launch view already were.
