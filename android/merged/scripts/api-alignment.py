@@ -37,6 +37,7 @@ RENAMES = {
     # CYLSearchTagListHeader / CYLSearchTagListStyle / CYLSearchNavigationBar / CYLSearchResources.
     'refreshAccessibilityLabel': 'refreshLabel', 'standardHeight': 'STANDARD_HEIGHT',
     'embedInNavigationBar(of:)': 'embedInToolbar', 'historyDidChangeNotification': 'observeHistoryDidChange',
+    'isEmbeddedInNavigationBar': 'embedsInToolbar',
 }
 # iOS types whose Android counterpart is another class (docs/search-core-merge.md): iOS type -> (Kotlin class, its file).
 # Their members are looked for in that file only, so a name found elsewhere does not count.

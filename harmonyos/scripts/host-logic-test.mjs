@@ -382,6 +382,20 @@ describe('navigation title builder: the core adapts the bar width', () => {
   });
 });
 
+// iOS `isEmbeddedInNavigationBar`: every path that sets the bar up for a navigation bar also sets the flag (read from the
+// sources; the components themselves do not run on the host).
+describe('isEmbeddedInNavigationBar', () => {
+  for (const name of ['CYLSearchBarView.ets', 'CYLSearchNavigationBar.ets']) {
+    it(`is set wherever ${name} gives a bar the navigation field height`, () => {
+      const source = readFileSync(join(core, name), 'utf8').replace(/\r\n/g, '\n');
+      const heights = source.match(/\.fieldHeight = CYL_SEARCH_NAVIGATION_FIELD_HEIGHT;/g) ?? [];
+      const flagged = source.match(/\.fieldHeight = CYL_SEARCH_NAVIGATION_FIELD_HEIGHT;\n\s*[\w.]*isEmbeddedInNavigationBar = true;/g) ?? [];
+      assert.ok(heights.length > 0);
+      assert.equal(flagged.length, heights.length);
+    });
+  }
+});
+
 // The refresh button's accessibility label (CYLSearchRefreshButton): the localized `tagList.refresh` as accessibilityText
 // in the core, the string in the base language and the four iOS languages with the iOS text, and in every other language
 // the library localizes (the CYLTabBarController translations). The ohosTest case discoverRefreshButtonHasItsLabel

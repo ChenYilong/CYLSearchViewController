@@ -21,6 +21,8 @@ workflow runs any of the alignment scripts.
   there is nothing to set. "Not wrapped yet" is never `N/A`.
 - `TODO`: open. Most are settings of the search bar and its items that the core has and the TypeScript API does not pass.
 
+Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
+
 ## Score log
 
 Score = (counterpart + N/A) / rows × 100. `N/A` rows count, so the summary line under this log also gives the number of

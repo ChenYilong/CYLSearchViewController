@@ -256,10 +256,14 @@ MaterialSearchView sample (`pages/materialSample`), the pages that show the anim
 
 2026-11-29: the shared Swift parser skipped 18 public declarations (`@objc public` types, `override` / `lazy` /
 `internal(set)` members, `default`), so the table had 444 of 462 rows. With them it scores 99:
-`isEmbeddedInNavigationBar` is open.
+`isEmbeddedInNavigationBar` is open. It was added the same day (a getter that `CYLSearchNavigationBar.holding` sets), and
+the score is 100 again. `<cyl-search-navigation-bar>` never receives a `CYLSearchBarView` object (the bar sits in its slot), so
+only the `holding` path sets it.
+
+Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 <!-- miniprogram-api-alignment:begin -->
-Rows: 462; implemented or N/A 461, TODO 1; score 99/100.
+Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | Mini program |
 | :--- | :--- | :--- |
@@ -451,7 +455,7 @@ Rows: 462; implemented or N/A 461, TODO 1; score 99/100.
 | `CYLSearchBarView.decodeRestorableState(with:)` | Restores the text, the iconified state and editing (`onRestoreInstanceState`). | `CYLSearchBarView.decodeRestorableState` |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | N/A: system colors (the page styles) follow the color mode by themselves |
 | `CYLSearchBarView.tintColorDidChange()` | — | N/A: no inherited tint in the mini program (`searchIndicatorColor` and the colors are properties) |
-| `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | TODO |
+| `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarView.isEmbeddedInNavigationBar` |
 | `CYLSearchBarView.intrinsicContentSize` | — | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | N/A: the mini program measures a component from its declaration (`intrinsicContentSize` gives the height) |
 | `CYLSearchBarView.layoutSubviews()` | — | N/A: the mini program lays a component out from its declaration |

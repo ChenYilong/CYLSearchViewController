@@ -25,11 +25,14 @@ Score = rows whose third column is not `TODO` / rows × 100.
 | 2026-11-13 | Table listed, no HarmonyOS module | 0 |
 | 2026-11-16 | UIKit-only rows relabeled `TODO: N/A on HarmonyOS: <reason>` (67 rows, counted as handled); accessibility labels and localized defaults added | 100 |
 | 2026-11-29 | Parser fix: 18 public declarations had no row (`@objc public` types, `override` / `lazy` / `internal(set)` members, `default`), so the table had 444 of 462; `isEmbeddedInNavigationBar` is open | 99 |
+| 2026-11-29 | `isEmbeddedInNavigationBar` added; every core path that puts a bar into a navigation bar sets it (ArkTS has no `internal(set)`, so it is a plain field) | 100 |
+
+Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 462; implemented or N/A 461, TODO 1; score 99/100.
+Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -221,7 +224,7 @@ Rows: 462; implemented or N/A 461, TODO 1; score 99/100.
 | `CYLSearchBarView.decodeRestorableState(with:)` | Restores the text, the iconified state and editing (`onRestoreInstanceState`). | `CYLSearchBarView.decodeRestorableState` |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | TODO: N/A on HarmonyOS: system colors (`sys.color.*`) follow the color mode by themselves |
 | `CYLSearchBarView.tintColorDidChange()` | — | TODO: N/A on HarmonyOS: system colors follow the theme by themselves (`searchIndicatorColor` overrides) |
-| `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | TODO |
+| `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarView.isEmbeddedInNavigationBar` |
 | `CYLSearchBarView.intrinsicContentSize` | — | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | TODO: N/A on HarmonyOS: ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height) |
 | `CYLSearchBarView.layoutSubviews()` | — | TODO: N/A on HarmonyOS: ArkUI lays a component out from its declaration |

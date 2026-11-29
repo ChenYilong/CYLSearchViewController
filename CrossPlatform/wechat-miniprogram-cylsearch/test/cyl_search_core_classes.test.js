@@ -237,7 +237,9 @@ test('CYLSearchTableViewController: the bar is created on viewDidLoad, the hooks
 test('CYLSearchNavigationBar: the holding bar is set up, the back button calls the handler and keeps the items', () => {
   assert.equal(CYLSearchNavigationBar.standardHeight, 44);
   const view = new CYLSearchBarView();
+  assert.equal(view.isEmbeddedInNavigationBar, false);
   const bar = CYLSearchNavigationBar.holding(view, true);
+  assert.equal(view.isEmbeddedInNavigationBar, true);
   assert.equal(bar.searchBarView, view);
   assert.equal(bar.showsBackButton, true);
   assert.equal(view.fieldHeight, 36);

@@ -1385,6 +1385,11 @@ export class CYLSearchBarView {
    */
   @Trace fieldHeight: number = 36;
   /**
+   * True once the core put this bar into a navigation bar (`CYLSearchNavigationBar`, `CYLSearchNavigationTitleBar`,
+   * `CYLSearchNavigationPage`). The core sets it; pages only read it (iOS `isEmbeddedInNavigationBar`).
+   */
+  isEmbeddedInNavigationBar: boolean = false;
+  /**
    * The space around the field inside the bar.
    */
   @Trace contentInsets: Padding = { top: 6, left: 12, bottom: 6, right: 12 };
@@ -3390,6 +3395,7 @@ export struct CYLSearchNavigationTitleBar {
 
   aboutToAppear(): void {
     this.searchBarView.fieldHeight = CYL_SEARCH_NAVIGATION_FIELD_HEIGHT;
+    this.searchBarView.isEmbeddedInNavigationBar = true;
     this.searchBarView.uiContext = this.getUIContext();
     const bar = this.searchBarView;
     this.stack?.setInterception({
@@ -3467,6 +3473,7 @@ export struct CYLSearchNavigationPage {
 
   aboutToAppear(): void {
     this.searchBarView.fieldHeight = CYL_SEARCH_NAVIGATION_FIELD_HEIGHT;
+    this.searchBarView.isEmbeddedInNavigationBar = true;
     this.searchBarView.pageDepth = this.stack !== undefined ? this.stack.size() + 1 : (this.showsBack ? 2 : 1);
     if (this.showsBack) {
       this.searchBarView.showBackButton(false);

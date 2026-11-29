@@ -38,6 +38,9 @@ Score = (DONE + N/A) / rows × 100, recomputed by the script after each change.
 | 2026-11-17 | Regenerated: two new rows, `viewDidLayoutSubviews()` of `CYLSearchController` and `CYLSearchResultsViewController`, marked N/A as UIKit overrides (397 rows) |
 | 2026-11-24 | Regenerated against the Swift core of PR #11 (443 rows): 83 before (71 `TODO`). The iOS types that Android merged into one class are mapped by the script (`ALIASES`: `CYLSearchBar` is `CYLSearchBarView`, `CYLSearchController` and its delegate are `CYLSearchView` and `CYLSearchViewDelegate`, `CYLSearchTableViewController` is `CYLSearchListView`), and their members are looked for in that class's file only. New in the core: `CYLSearchNavigationBar`, `CYLSearchHeaderSnapper` (internal), the Appearance fields `textFieldBackgroundImage`, `barBackgroundImage`, `barBorderColor`, `hidesBarBackground`, the bar's `usedAsTableHeaderView`, `alwaysEnablesCancelButton`, `backgroundView`, `segmentedControl` (`scopeButtonTitles`), `backgroundImage`, `textFieldBackgroundImage`, and in `CYLSearchView` `showsSuggestionsLaunchView`, `hidesNavigationBarDuringPresentation`, `alwaysShowsSearchResultsController`, the two status bar providers, `installSearchBar`, `setSnapsHeader`, `snapsHeaderSearchBar`, `resultsHeaderTitleProvider`, `resultsHeaderTextColor`, `suggestionCacheFooterTitle`, `searchViewDidLoadResultsTableView`; `CYLSearchResources.observeHistoryDidChange`, `CYLSearchTagListHeader.refreshImage`, `CYLSearchTagListStyle.applyDefaultStyle` and `applyBackgroundStyle`. N/A (9, each with its reason in the table): no system search controller, appearance transitions, gesture recognizers, `UITableView.Style`, Liquid Glass, and the UIKit conformances of the navigation bar. Not compiled or run (no JDK 17 for AGP on this Mac); the host tests are in `CYLSearchControllerAlignmentTest` | 100 | 100 |
 | 2026-11-29 | Parser fix: 18 public declarations had no row (`@objc public` types, `override` / `lazy` / `internal(set)` members, `default`), so the table had 444 of 462; `isEmbeddedInNavigationBar` is open | 99 |
+| 2026-11-29 | `isEmbeddedInNavigationBar` mapped to `embedsInToolbar`, which Android already had (the script lacked the rename) | 100 |
+
+Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 The scores per step are replayed with `--only=<classes added so far>` on the final sources, so they include the
 `requestFocus` / `clearFocus` / `setBackgroundColor` overrides that were added last.
@@ -52,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 462; DONE 429, N/A 32, TODO 1; score 99/100.
+Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -244,7 +247,7 @@ Rows: 462; DONE 429, N/A 32, TODO 1; score 99/100.
 | `CYLSearchBarView.decodeRestorableState(with:)` | `onRestoreInstanceState` | `onRestoreInstanceState(state)` | DONE |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | framework override (Android recreates views on configuration changes) | N/A |
 | `CYLSearchBarView.tintColorDidChange()` | — | framework override (Android has no inherited tint) | N/A |
-| `CYLSearchBarView.isEmbeddedInNavigationBar` | — | `CYLSearchBarView.isEmbeddedInNavigationBar` | TODO |
+| `CYLSearchBarView.isEmbeddedInNavigationBar` | — | `CYLSearchBarView.embedsInToolbar` | DONE |
 | `CYLSearchBarView.intrinsicContentSize` | — | framework override (Android: measured height, `minimumHeight`) | N/A |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | framework override (Android: `onMeasure`) | N/A |
 | `CYLSearchBarView.layoutSubviews()` | — | framework override (Android lays out with its layout classes) | N/A |

@@ -735,6 +735,7 @@ class CYLSearchBarView {
     this.cursorColor = undefined;
     this.fieldHeight = 36;
     this.contentInsets = { top: 6, left: 12, bottom: 6, right: 12 };
+    this._isEmbeddedInNavigationBar = false;
     this.fieldBackgroundColor = undefined;
     this.fieldCornerRadius = -1;
     this.fieldBorderColor = undefined;
@@ -852,6 +853,14 @@ class CYLSearchBarView {
   /**
    * The fixed look of the bar. `bordered` draws the field and its items inside one capsule outline.
    */
+  /**
+   * True once `CYLSearchNavigationBar.holding` made this bar the title of a navigation bar (iOS
+   * `isEmbeddedInNavigationBar`). Read only; the core sets it.
+   */
+  get isEmbeddedInNavigationBar() {
+    return this._isEmbeddedInNavigationBar;
+  }
+
   get searchBarStyle() {
     return this.style;
   }

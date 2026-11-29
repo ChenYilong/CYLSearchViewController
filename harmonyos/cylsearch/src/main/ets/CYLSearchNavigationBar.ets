@@ -121,6 +121,7 @@ export class CYLSearchNavigationBar {
   private static prepare(searchBarView: CYLSearchBarView): void {
     const insets = cylSearchNavigationContentInsets();
     searchBarView.fieldHeight = CYL_SEARCH_NAVIGATION_FIELD_HEIGHT;
+    searchBarView.isEmbeddedInNavigationBar = true;
     searchBarView.contentInsets = { top: insets[0], left: insets[1], bottom: insets[2], right: insets[3] };
   }
 }
