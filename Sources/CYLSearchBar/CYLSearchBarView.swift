@@ -4,6 +4,9 @@
 import CYLAnimatedItem
 import CYLDeallocBlockExecutor
 #endif
+#if canImport(CYLBadge)
+import CYLBadge
+#endif
 import CollectionViewClassifyMenu
 import UIKit
 
@@ -675,7 +678,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             // mode, white with a black one in dark mode): one CYLAnimatedItemView, the icon and its background and corner together.
             item.backgroundColor = .label
             item.tintColor = .systemBackground
-            item.cornerRadius = CYLAnimatedItemCornerRadiusCapsule
+            item.cornerRadius = cylAnimatedItemCornerRadiusCapsule
             item.itemHeight = 28
             item.contentInsets = UIEdgeInsets(top: 0, left: 16, bottom: 0, right: 16)
         }
@@ -2453,7 +2456,7 @@ public final class CYLSearchBarItem: NSObject {
     @objc public static let automaticCornerRadius: CGFloat = -1
 
     /**
-     * The corner radius of the item's background and border, in points: 0 is square, `CYLAnimatedItemCornerRadiusCapsule` a capsule,
+     * The corner radius of the item's background and border, in points: 0 is square, `cylAnimatedItemCornerRadiusCapsule` a capsule,
      * `automaticCornerRadius` (the default) 10 pt with a background and square without one. The icon, the background and the border
      * are one view, the item's `CYLAnimatedItemView`.
      */
@@ -2495,12 +2498,12 @@ public final class CYLSearchBarItem: NSObject {
     @objc public var badgeColor: UIColor? { didSet { itemChanged() } }
 
     /**
-     * The smallest badge size; zero uses 16 x 16 pt (a dot is 8 x 8 pt).
+     * Has no effect: CYLBadge sizes the badge from its text (a dot is 8 x 8 pt); it has no smallest-size setting.
      */
     @objc public var badgeSize: CGSize = .zero { didSet { itemChanged() } }
 
     /**
-     * Space around the badge text.
+     * Space around the badge text. CYLBadge takes only a horizontal margin: `left + right` is used, `top` and `bottom` have no effect.
      */
     @objc public var badgeContentInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4) { didSet { itemChanged() } }
 
@@ -2667,7 +2670,7 @@ public final class CYLSearchBarItem: NSObject {
     }
 
     /**
-     * The badge text attributes for a state.
+     * The badge text attributes for a state. CYLBadge takes the font and the foreground color; other keys have no effect.
      */
     @objc(setBadgeTextAttributes:forState:)
     public func setBadgeTextAttributes(_ attributes: [NSAttributedString.Key: Any]?, for state: UIControl.State) {
@@ -2708,7 +2711,7 @@ public final class CYLSearchBarItem: NSObject {
 /**
  * The view of a `CYLSearchBarItem`: CollectionViewClassifyMenu's `CYLTagButton` (the one icon + title + animated icon
  * component), styled from the item for each state, plus what only a bar item has: the link to its item, the divider
- * line, the 36 pt touch area and the item's badge metrics. The item's `itemView` returns it.
+ * line, the 36 pt touch area and the item's badge settings (drawn by CYLBadge). The item's `itemView` returns it.
  */
 @MainActor
 final class CYLSearchBarItemButton: CYLTagButton {
@@ -2741,7 +2744,6 @@ final class CYLSearchBarItemButton: CYLTagButton {
         imageView.isUserInteractionEnabled = false
         titleLabel.isUserInteractionEnabled = false
         titleLabel.adjustsFontForContentSizeCategory = true
-        badgeLabel.isUserInteractionEnabled = false
         layer.addSublayer(dividerLayer)
         showsLargeContentViewer = true
         addInteraction(UILargeContentViewerInteraction())
@@ -2778,6 +2780,30 @@ final class CYLSearchBarItemButton: CYLTagButton {
         case .icon, .divider:
             return .zero
         }
+    }
+
+    /**
+     * The item's badge through CYLBadge only: `badgeValue` and `badgeAttributes` of the tag (a CYLAnimatedItemView), and
+     * the text margin on its badge anchor. CYLBadge draws, sizes and places the badge.
+     */
+    private func applyBadge(for item: CYLSearchBarItem) {
+        guard item.style != .divider, let value = item.badgeValue else {
+            badgeValue = nil
+            badgeAttributes = nil
+            return
+        }
+        let text = item.badgeTextAttributes(for: item.currentState) ?? item.badgeTextAttributes(for: .normal)
+        var attributes: [String: Any] = [:]
+        attributes[CYLBadgeAttributeKey.color] = item.badgeColor
+        attributes[CYLBadgeAttributeKey.textColor] = text?[.foregroundColor]
+        attributes[CYLBadgeAttributeKey.font] = text?[.font]
+        if item.badgePositionAdjustment != .zero {
+            attributes[CYLBadgeAttributeKey.centerOffset] = NSValue(cgPoint: CGPoint(
+                x: item.badgePositionAdjustment.horizontal, y: item.badgePositionAdjustment.vertical))
+        }
+        badgeAnchorView.cyl_badgeMargin = item.badgeContentInsets.left + item.badgeContentInsets.right
+        badgeAttributes = attributes
+        badgeValue = value
     }
 
     /**
@@ -2838,8 +2864,7 @@ final class CYLSearchBarItemButton: CYLTagButton {
         animationURL = item.style == .divider ? nil : item.animationURL
         animationLoops = item.animationLoops
         animationSpeed = item.animationSpeed
-        badgeValue = item.style == .divider ? nil : item.badgeValue
-        badgeColor = item.badgeColor
+        applyBadge(for: item)
         isEnabled = item.isEnabled
         isSelected = item.isSelected
         alpha = item.isEnabled ? 1 : Self.disabledAlpha
@@ -2926,49 +2951,6 @@ final class CYLSearchBarItemButton: CYLTagButton {
         }
         // The whole item is dimmed while disabled; the animated icon is not dimmed a second time.
         animationView?.alpha = 1
-        layOutItemBadge(item: item)
-    }
-
-    /**
-     * The item's badge metrics on the tag's badge: its text attributes, smallest size, text insets and position
-     * adjustment, at the top trailing corner of the icon (or of the title).
-     */
-    private func layOutItemBadge(item: CYLSearchBarItem) {
-        guard let value = item.badgeValue, item.style != .divider else {
-            return
-        }
-        let attributes = item.badgeTextAttributes(for: currentItemState) ?? item.badgeTextAttributes(for: .normal)
-        if let attributes, !value.isEmpty {
-            badgeLabel.attributedText = NSAttributedString(string: value, attributes: attributes)
-        }
-        let isDot = value.isEmpty
-        let minimum = item.badgeSize.width > 0 && item.badgeSize.height > 0 ? item.badgeSize : CGSize(width: 16, height: 16)
-        var size = isDot ? CGSize(width: 8, height: 8) : minimum
-        if !isDot {
-            let text = badgeLabel.intrinsicContentSize
-            size.width = max(size.width, ceil(text.width) + item.badgeContentInsets.left + item.badgeContentInsets.right)
-            size.height = max(size.height, ceil(text.height) + item.badgeContentInsets.top + item.badgeContentInsets.bottom)
-        }
-        let anchor: CGRect
-        if let animationView {
-            anchor = animationView.frame
-        } else if imageView.image != nil && imageView.bounds.width > 0 {
-            anchor = imageView.frame
-        } else {
-            anchor = titleLabel.frame
-        }
-        // Kept inside the tag, which clips its content.
-        let x = max(0, min(anchor.maxX - size.width / 2 + item.badgePositionAdjustment.horizontal, bounds.width - size.width))
-        let y = max(0, min(anchor.minY - size.height / 2 + item.badgePositionAdjustment.vertical, bounds.height - size.height))
-        badgeLabel.frame = CGRect(x: x, y: y, width: size.width, height: size.height)
-        badgeLabel.layer.cornerRadius = size.height / 2
-    }
-
-    private var currentItemState: UIControl.State {
-        if !isEnabled {
-            return .disabled
-        }
-        return isSelected ? .selected : .normal
     }
 }
 

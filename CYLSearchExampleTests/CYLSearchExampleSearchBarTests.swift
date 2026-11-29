@@ -758,7 +758,7 @@ extension CYLSearchExampleSearchBarTests {
         CYLSearchTagListStyle.styleCustomizer = { $0.itemHeight = 44 }
         defer {
             CYLSearchTagListStyle.tagBackgroundStyle = .flat
-            CYLSearchTagListStyle.tagCornerRadius = CYLAnimatedItemCornerRadiusCapsule
+            CYLSearchTagListStyle.tagCornerRadius = cylAnimatedItemCornerRadiusCapsule
             CYLSearchTagListStyle.styleCustomizer = nil
         }
         let custom = CYLMenuStyle()
@@ -987,7 +987,7 @@ extension CYLSearchExampleSearchBarTests {
         // The icon style is a filled capsule with the icon in the inverse color: one item view with its own background and corner.
         XCTAssertEqual(bar.searchButtonItem.backgroundColor, .label)
         XCTAssertEqual(bar.searchButtonItem.tintColor, .systemBackground)
-        XCTAssertEqual(bar.searchButtonItem.cornerRadius, CYLAnimatedItemCornerRadiusCapsule)
+        XCTAssertEqual(bar.searchButtonItem.cornerRadius, cylAnimatedItemCornerRadiusCapsule)
         XCTAssertGreaterThan(bar.searchButtonItem.itemHeight, 0)
         XCTAssertEqual(bar.searchButtonItem.itemAccessibilityIdentifier, "mine", "kept when the item is replaced")
         let image = UIImage(systemName: "arrow.right")

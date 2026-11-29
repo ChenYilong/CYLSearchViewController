@@ -19,10 +19,10 @@ import UIKit
 public final class CYLSearchTagListStyle: NSObject {
 
     /**
-     * The corner radius of every tag, in points. The default `CYLAnimatedItemCornerRadiusCapsule` (CYLAnimatedItem's one named constant, 1000; pass it, never the literal) is a capsule, as in the iOS example's
+     * The corner radius of every tag, in points. The default `cylAnimatedItemCornerRadiusCapsule` (CYLAnimatedItem's one named constant, 1000; pass it, never the literal) is a capsule, as in the iOS example's
      * recent searches; 0 is square corners; another value is a rounded rectangle.
      */
-    @objc public static var tagCornerRadius: CGFloat = CYLAnimatedItemCornerRadiusCapsule
+    @objc public static var tagCornerRadius: CGFloat = cylAnimatedItemCornerRadiusCapsule
 
     /**
      * The background of every tag, handed to CollectionViewClassifyMenu's `CYLMenuStyle.backgroundStyle`: `.flat` by

@@ -24,7 +24,7 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
         let source = CYLSearchExampleDataSource()
         let controller = CYLSearchExampleViewController(searchDataSource: source, refreshProvider: source)
         controller.loadViewIfNeeded()
-        XCTAssertNotNil(controller.tableView.cyl_header)
+        XCTAssertNotNil(controller.tableView.cylHeader)
         XCTAssertEqual(controller.searchResults.count, 40)
         controller.searchBar.text = "not a result"
         controller.reloadResults()
@@ -218,13 +218,13 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
     func testSearchViewRefreshWrapsThePullToRefresh() throws {
         // The only refresh API of the core: refreshHandler on resultsTableView, and the class methods for another table.
         let searchView = CYLSearchView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        XCTAssertNil(searchView.resultsTableView.cyl_header, "no pull-to-refresh by default")
+        XCTAssertNil(searchView.resultsTableView.cylHeader, "no pull-to-refresh by default")
         XCTAssertFalse(searchView.isRefreshing)
         var calls = 0
         searchView.refreshHandler = { calls += 1 }
-        XCTAssertNotNil(searchView.resultsTableView.cyl_header, "a handler installs the header")
-        XCTAssertTrue(searchView.resultsTableView.cyl_header is CYLRefreshNormalHeader)
-        try XCTUnwrap(searchView.resultsTableView.cyl_header?.refreshingBlock)()
+        XCTAssertNotNil(searchView.resultsTableView.cylHeader, "a handler installs the header")
+        XCTAssertTrue(searchView.resultsTableView.cylHeader is CYLRefreshNormalHeader)
+        try XCTUnwrap(searchView.resultsTableView.cylHeader?.refreshingBlock)()
         XCTAssertEqual(calls, 1, "the header calls the handler")
         searchView.beginRefreshing()
         XCTAssertTrue(searchView.isRefreshing)
@@ -235,14 +235,14 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
         }, evaluatedWith: searchView, handler: nil)
         waitForExpectations(timeout: 5, handler: nil)
         searchView.refreshHandler = nil
-        XCTAssertNil(searchView.resultsTableView.cyl_header, "nil removes the header")
+        XCTAssertNil(searchView.resultsTableView.cylHeader, "nil removes the header")
 
         // The class methods on a table of the app (the Issue #1317 page).
         let table = UITableView(frame: CGRect(x: 0, y: 0, width: 390, height: 600), style: .plain)
         var tableCalls = 0
         CYLSearchView.setRefreshHandler({ tableCalls += 1 }, for: table)
-        XCTAssertNotNil(table.cyl_header)
-        try XCTUnwrap(table.cyl_header?.refreshingBlock)()
+        XCTAssertNotNil(table.cylHeader)
+        try XCTUnwrap(table.cylHeader?.refreshingBlock)()
         XCTAssertEqual(tableCalls, 1)
         CYLSearchView.beginRefreshing(in: table)
         XCTAssertTrue(CYLSearchView.isRefreshing(in: table))
@@ -252,7 +252,7 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
         }, evaluatedWith: table, handler: nil)
         waitForExpectations(timeout: 5, handler: nil)
         CYLSearchView.setRefreshHandler(nil, for: table)
-        XCTAssertNil(table.cyl_header)
+        XCTAssertNil(table.cylHeader)
         XCTAssertFalse(CYLSearchView.isRefreshing(in: table), "no header: not refreshing")
     }
 
@@ -263,7 +263,7 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
             let source = CYLSearchExampleDataSource()
             let controller = CYLSearchExampleViewController(searchDataSource: source, refreshProvider: source)
             controller.loadViewIfNeeded()
-            header = controller.tableView.cyl_header
+            header = controller.tableView.cylHeader
             weakController = controller
         }
         XCTAssertNil(weakController)
@@ -278,7 +278,7 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
         controller.loadViewIfNeeded()
         XCTAssertEqual(controller.searchResults.count, 1)
         controller.searchBar.text = "empty"
-        try XCTUnwrap(controller.tableView.cyl_header?.refreshingBlock)()
+        try XCTUnwrap(controller.tableView.cylHeader?.refreshingBlock)()
         let finished = expectation(description: "Refresh completion updates the search results")
         DispatchQueue.main.async {
             XCTAssertEqual(refresh.refreshCount, 1)

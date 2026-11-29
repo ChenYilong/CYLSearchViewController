@@ -336,10 +336,10 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
     @objc(setRefreshHandler:forScrollView:)
     public static func setRefreshHandler(_ handler: (() -> Void)?, for scrollView: UIScrollView) {
         guard let handler else {
-            scrollView.cyl_header = nil
+            scrollView.cylHeader = nil
             return
         }
-        scrollView.cyl_header = CYLRefreshNormalHeader(refreshingBlock: handler)
+        scrollView.cylHeader = CYLRefreshNormalHeader(refreshingBlock: handler)
     }
 
     /**
@@ -347,7 +347,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
      */
     @objc(beginRefreshingInScrollView:)
     public static func beginRefreshing(in scrollView: UIScrollView) {
-        scrollView.cyl_header?.beginRefreshing()
+        scrollView.cylHeader?.beginRefreshing()
     }
 
     /**
@@ -356,7 +356,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
      */
     @objc(endRefreshingInScrollView:)
     public static func endRefreshing(in scrollView: UIScrollView) {
-        scrollView.cyl_header?.endRefreshing()
+        scrollView.cylHeader?.endRefreshing()
     }
 
     /**
@@ -364,7 +364,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
      */
     @objc(isRefreshingInScrollView:)
     public static func isRefreshing(in scrollView: UIScrollView) -> Bool {
-        scrollView.cyl_header?.isRefreshing ?? false
+        scrollView.cylHeader?.isRefreshing ?? false
     }
 
     private var emptyResultsVisible = false

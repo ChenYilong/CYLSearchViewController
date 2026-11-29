@@ -52,7 +52,7 @@ final class CYLContactListViewController: UITableViewController, CYLTableViewPla
         view.backgroundColor = .systemGroupedBackground
         tableView.backgroundColor = .systemGroupedBackground
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: "CYLContact")
-        tableView.cyl_reloadData()
+        tableView.cylReloadData()
     }
 
     override func viewWillAppear(_ animated: Bool) {

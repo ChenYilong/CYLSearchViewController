@@ -25,6 +25,9 @@ Pod::Spec.new do |s|
   # (CYLAnimatedItem/LottieSwift, .../PAG, .../Rive, .../SVGA, .../GIF). The pod is not on the trunk yet: Podfiles name it
   # by :git and :commit.
   s.dependency 'CYLAnimatedItem'
+  # Every badge of the search bar is CYLBadge's (a pod in CYLTabBarController's repository, not on the trunk yet:
+  # Podfiles name it, and its base CYLUtils, by :git and :commit).
+  s.dependency 'CYLBadge'
   # The empty search results placeholder (CYLSearchView.emptyResultsScenario) is CYLTableViewPlaceHolder's
   # CYLPlaceholderStackView, and the refresh API of CYLSearchView (refreshHandler, +setRefreshHandler:forScrollView:)
   # wraps its pull-to-refresh (CYLRefreshNormalHeader). Also pinned by commit in the Podfile. No other search library:

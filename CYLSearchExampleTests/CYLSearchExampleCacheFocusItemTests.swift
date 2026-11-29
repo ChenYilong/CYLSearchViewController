@@ -7,6 +7,7 @@
 //
 
 import CYLAnimatedItem
+import CYLBadge
 import CYLSearchViewController
 import CYLTabBarController
 import CYLTableViewPlaceHolder
@@ -437,8 +438,10 @@ final class CYLSearchExampleCacheFocusItemTests: CYLSearchExampleTestCase {
         camera.badgeValue = "5"
         camera.badgeColor = UIColor.systemOrange
         XCTAssertEqual(camera.itemView.badgeValue, "5")
-        XCTAssertEqual(camera.itemView.badgeColor, UIColor.systemOrange)
-        XCTAssertEqual(camera.itemView.accessibilityValue, "5")
+        XCTAssertTrue(camera.itemView.isShowingBadge, "CYLBadge shows the item badge")
+        XCTAssertEqual(camera.itemView.badgeAnchorView.cyl_badgeBackgroundColor, UIColor.systemOrange)
+        // CYLBadge describes its badge to VoiceOver (localized, for example "5 new messages").
+        XCTAssertEqual(camera.itemView.accessibilityValue?.hasPrefix("5"), true)
         camera.badgeValue = nil
         camera.badgeColor = nil
         let animationURL = URL(fileURLWithPath: "/nonexistent/CYLSearchBarItemIcon.json")
@@ -466,11 +469,11 @@ final class CYLSearchExampleCacheFocusItemTests: CYLSearchExampleTestCase {
         // Badge, text attributes and tint.
         camera.badgeValue = "3"
         camera.itemView.layoutIfNeeded()
-        let badge = camera.itemView.badgeLabel
-        XCTAssertFalse(badge.isHidden)
-        XCTAssertEqual(badge.text, "3")
+        let badge = camera.itemView.badgeAnchorView.cyl_badge
+        XCTAssertTrue(camera.itemView.isShowingBadge)
+        XCTAssertEqual(badge?.text, "3")
         camera.badgeValue = nil
-        XCTAssertTrue(badge.isHidden)
+        XCTAssertFalse(camera.itemView.isShowingBadge)
         search.setTitleTextAttributes([.foregroundColor: UIColor.systemBlue], for: .normal)
         XCTAssertEqual(search.titleTextAttributes(for: .normal)?[.foregroundColor] as? UIColor, UIColor.systemBlue)
         bar.itemTintColor = UIColor.systemGreen

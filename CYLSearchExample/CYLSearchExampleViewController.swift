@@ -187,7 +187,7 @@ public final class CYLSearchExampleViewController: UITableViewController, CYLSea
     @objc public func reloadResults() {
         let query = searchBar.text ?? ""
         searchResults = searchDataSource.searchView(overlaySearchView, resultsForQuery: query)
-        tableView.cyl_reloadData()
+        tableView.cylReloadData()
     }
 
     /**
