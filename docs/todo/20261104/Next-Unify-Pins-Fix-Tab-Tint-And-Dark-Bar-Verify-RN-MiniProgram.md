@@ -438,6 +438,6 @@ Next for the Windows side: run the Flutter Android example on `CYL_Second_API_37
 | Item | State | Evidence |
 |:---|:---|:---|
 | I6: custom image for the default search button in Flutter and React Native | DONE except the React Native iOS side (Mac session); no device run | [task-log.md](../../task-log.md), "fix the open TODOs of the recently updated documents"; commit `fe19fb9` |
-| API scorecards (section 9) | Android, HarmonyOS and mini program 100 over 444 rows (`88fe570`; the parser had missed public members) | task-log.md, "the ten mini program parity rows" |
+| API scorecards (section 9) | Corrected 2026-11-29: 462 rows, not 444 (the parser still skipped 18). Android, HarmonyOS, mini program 99 (1 open: `isEmbeddedInNavigationBar`), Flutter 61, React Native 58 | task-log.md, "the ten mini program parity rows" |
 | Section 8 item 11, `dismissesKeyboardOnOutsideTouch` on Windows platforms | In the Android (`d958f73`) and HarmonyOS (`fe9d844`) cores, on by default (core.md rule 6); owner to confirm; no device run | same entry |
 | `docs/no-system-searchbar.md` work list (section 6) | Marked; row E1 to E22 item still TODO | commit `a25904c` |

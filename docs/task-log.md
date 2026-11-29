@@ -2566,7 +2566,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     0. HarmonyOS `performFirstLevelTap()` also needs `pushesOnTap` and brings the back button in; iOS and the mini program
     only run the hook. Changing either changes the HarmonyOS package's behaviour.
 
-## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the Flutter and React Native API parity tables
+## DONE (2026-11-29, `feat/harmonyos-parity`, Windows session): the Flutter and React Native API parity tables
 
 - Context: the iOS public API (444 members) has parity tables for Android, HarmonyOS and the mini program; Flutter
   (`CrossPlatform/flutter_cylsearch`) and React Native (`CrossPlatform/react-native-cylsearch`) have none (open since
@@ -2580,4 +2580,23 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance 100: both tables exist with every iOS member as a row, every filled row names an existing wrapper member or
   an `N/A` reason, `--check` passes, the score is written under each table, and a test or the script fails when a hand
   mapping names a member that does not exist; pushed. 60: both tables exist with scores from automatic matching.
-- Status: TODO.
+- Status: DONE, with these results.
+  - [flutter-api-alignment.md](flutter-api-alignment.md): 462 rows; 214 with a Dart counterpart, 72 `N/A`, 176 `TODO`;
+    score 61. [react-native-api-alignment.md](react-native-api-alignment.md): 197, 71, 194; score 58. Shared code:
+    `scripts/wrapper_api_alignment.py`.
+  - A mapping that names a missing member, a missing string value or no iOS declaration fails the script:
+    `python3 scripts/test_wrapper_api_alignment.py`, 4 / 4. All five generators pass with `--check`. No CI workflow
+    runs any of them.
+  - Correction to the entry above: the shared Swift parser still skipped 18 public declarations (`@objc public` types
+    and their members, `override` / `lazy` / `internal(set)` members, `default`), and it gave an internal type's
+    methods to the public type before it. The tables have 462 rows, not 444. Android, HarmonyOS and the mini program
+    are at 99, not 100: `CYLSearchBarView.isEmbeddedInNavigationBar` is open in all three; the other new rows were
+    matched or are lifecycle overrides marked `N/A`. The scorecard is regenerated (486 of 487). The public
+    `typealias CYLSearchBarViewMarginsProvider` has no row (the tables list no type aliases). The audit that found
+    these was a one-off script; nothing guards against another skipped form.
+  - Found by the text search of the native bridges, confirmed by a second search, not run and not fixed: React Native
+    iOS ignores `searchButtonImage` (known), `animatesBackButton` and `CYLSearchListView`'s
+    `hidesSearchBarWhenEmptyViewShowing`; Flutter iOS ignores `animatesBackButton`.
+  - Not run: no Flutter or React Native build, test or device (only scripts and documents changed). "Counterpart" means declared, not behaving like iOS.
+  - TODO: implement the open rows (core and wrapper), then the reverse tables; the three iOS bridge gaps (Mac session);
+    `isEmbeddedInNavigationBar` on Android, HarmonyOS and the mini program.
