@@ -26,7 +26,6 @@ import {
   CYLTagListView
 } from '@cyl/classifymenu';
 import {
-  CYLSearchBarAppearance,
   CYLSearchBarComponent,
   CYLSearchBarNavigationIcon,
   CYLSearchBarView,
@@ -2072,7 +2071,8 @@ export class CYLSearchTableView {
    * A list with a default bar.
    */
   constructor() {
-    this.searchBarView.appearanceStyle = CYLSearchBarAppearance.defaultAppearance;
+    // The bar keeps the core's default look; the shared appearance (a gray field) would replace it.
+    this.searchBarView.placeholder = $r('app.string.cyl_search_field');
     this.searchBarView.automaticallyShowsCancelButton = true;
     this.searchBarView.clearsTextOnCancel = true;
   }

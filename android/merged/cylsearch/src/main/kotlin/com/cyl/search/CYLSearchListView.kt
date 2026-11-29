@@ -154,7 +154,8 @@ open class CYLSearchListView @JvmOverloads constructor(
         recyclerView.clipToPadding = false
         recyclerView.setBackgroundColor(themeColor(android.R.attr.colorBackground))
         addView(recyclerView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
-        searchBarView.applyDefaultAppearance()
+        // The bar keeps the core's default look (no `applyDefaultAppearance()`, whose gray field replaced it).
+        searchBarView.placeholder = CYLSearchResources.localizedString(context, "search.field")
         searchBarView.usedAsTableHeaderView = true
         searchView.delegate = object : CYLSearchViewDelegate {
             override fun searchViewUpdateResults(searchView: CYLSearchView, searchString: String) {

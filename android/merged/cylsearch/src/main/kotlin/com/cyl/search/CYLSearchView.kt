@@ -906,7 +906,6 @@ class CYLSearchView @JvmOverloads constructor(
      */
     fun installSearchBar(recyclerView: RecyclerView): CYLSearchBarView {
         val bar = CYLSearchBarView(context)
-        bar.applyDefaultAppearance()
         bar.usedAsTableHeaderView = true
         bar.placeholder = searchBarView.placeholder
         bar.delegate = object : CYLSearchBarViewDelegate {
