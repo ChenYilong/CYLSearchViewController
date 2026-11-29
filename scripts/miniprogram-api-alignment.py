@@ -174,7 +174,7 @@ def main():
     block = BEGIN + '\n' + summary + '\n\n' + '\n'.join(table) + '\n' + END
     doc = re.sub(re.escape(BEGIN) + '.*?' + re.escape(END), lambda _: block, doc, flags=re.S)
     if '--check' not in sys.argv:
-        open(DOC, 'w', encoding='utf-8').write(doc)
+        open(DOC, 'w', encoding='utf-8', newline='\n').write(doc)
     print(summary)
     if '--todo' in sys.argv:
         for line in table[2:]:

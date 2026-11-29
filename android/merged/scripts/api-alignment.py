@@ -315,7 +315,7 @@ def main():
     doc = open(DOC, encoding='utf-8').read()
     doc = re.sub(re.escape(BEGIN) + '.*?' + re.escape(END), lambda _: block, doc, flags=re.S)
     if '--check' not in sys.argv:
-        open(DOC, 'w', encoding='utf-8').write(doc)
+        open(DOC, 'w', encoding='utf-8', newline='\n').write(doc)
     print(summary)
 
 

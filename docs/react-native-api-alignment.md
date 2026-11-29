@@ -6,8 +6,8 @@ the core inside does without a TypeScript member cannot be called or configured 
 [task-log.md](task-log.md), 2026-11-29.
 
 Run `python3 scripts/react-native-api-alignment.py` (`--check` fails when the table is out of date, `--todo` lists the open
-rows, `--unused` the TypeScript members no row names). The tests: `python3 scripts/test_wrapper_api_alignment.py`. No CI
-workflow runs any of the alignment scripts.
+rows, `--unused` the TypeScript members no row names). The tests: `python3 scripts/test_wrapper_api_alignment.py`. CI
+(`.github/workflows/api-alignment.yml`) regenerates every table, fails when a committed one differs, and runs these tests.
 
 ## How to read the third column
 
