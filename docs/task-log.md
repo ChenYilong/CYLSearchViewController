@@ -2565,3 +2565,19 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - **TODO (decision)**: HarmonyOS `pageDepth` counts the first level as 1; iOS, Android and the mini program count it as
     0. HarmonyOS `performFirstLevelTap()` also needs `pushesOnTap` and brings the back button in; iOS and the mini program
     only run the hook. Changing either changes the HarmonyOS package's behaviour.
+
+## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the Flutter and React Native API parity tables
+
+- Context: the iOS public API (444 members) has parity tables for Android, HarmonyOS and the mini program; Flutter
+  (`CrossPlatform/flutter_cylsearch`) and React Native (`CrossPlatform/react-native-cylsearch`) have none (open since
+  the 2026-11-27 entry). Both wrap the native views, so only what the Dart or TypeScript API exposes counts.
+- Requirements: `docs/flutter-api-alignment.md` and `docs/react-native-api-alignment.md`, written by a script from the
+  same Swift parser; column 3 names a member that exists in the package's Dart or TypeScript sources, else `N/A` with a
+  platform reason, else `TODO`. "Not wrapped yet" is `TODO`, never `N/A`. Hand mappings are checked against the sources.
+  No new wrapper API in this step; implementing the `TODO` rows is the next loop of the parity rule.
+- Prompt (owner, verbatim): "继续做 Flutter 和 React Native 的接口对齐表"
+- Prompt (English): "Continue: make the Flutter and React Native API parity tables."
+- Acceptance 100: both tables exist with every iOS member as a row, every filled row names an existing wrapper member or
+  an `N/A` reason, `--check` passes, the score is written under each table, and a test or the script fails when a hand
+  mapping names a member that does not exist; pushed. 60: both tables exist with scores from automatic matching.
+- Status: TODO.
