@@ -487,7 +487,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchBarItem.selectedBackgroundColor` | The item background while selected; nil uses `backgroundColor`. | `CYLSearchBarItem.selectedBackgroundColor` |
 | `CYLSearchBarItem.contentInsets` | Space around the icon and title inside the item; `UIEdgeInsetsZero` uses the style's default. | `CYLSearchBarItem.contentInsets` |
 | `CYLSearchBarItem.automaticCornerRadius` | `cornerRadius` that follows the item: 10 pt with a background, square without one. | `CYLSearchBarItemCornerRadiusAutomatic` (exported with the bar item) |
-| `CYLSearchBarItem.cornerRadius` | The corner radius of the item's background and border, in points: 0 is square, `CYLAnimatedItemCornerRadiusCapsule` a capsule, `automaticCornerRadius` (the default) 10 pt with a background and square without one. The icon, the background… | `CYLSearchBarItem.cornerRadius` |
+| `CYLSearchBarItem.cornerRadius` | The corner radius of the item's background and border, in points: 0 is square, `cylAnimatedItemCornerRadiusCapsule` a capsule, `automaticCornerRadius` (the default) 10 pt with a background and square without one. The icon, the background… | `CYLSearchBarItem.cornerRadius` |
 | `CYLSearchBarItem.borderColor` | The border color of the item's own outline; nil (the default) draws none. | `CYLSearchBarItem.borderColor` |
 | `CYLSearchBarItem.borderWidth` | The width of the item's own outline, in points; 0 by default. | `CYLSearchBarItem.borderWidth` |
 | `CYLSearchBarItem.itemHeight` | The height of the item in points; 0 (the default) is the 36 pt touch size. | `CYLSearchBarItem.itemHeight` |
@@ -495,8 +495,8 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchBarItem.titlePositionAdjustment` | Moves the title without changing the item's size. | `CYLSearchBarItem.titlePositionAdjustment` |
 | `CYLSearchBarItem.badgeValue` | The badge text; nil hides the badge, an empty string draws a dot. | `CYLSearchBarItem.badgeValue` |
 | `CYLSearchBarItem.badgeColor` | The badge background; nil is system red. | `CYLSearchBarItem.badgeColor` |
-| `CYLSearchBarItem.badgeSize` | The smallest badge size; zero uses 16 x 16 pt (a dot is 8 x 8 pt). | `CYLSearchBarItem.badgeSize` |
-| `CYLSearchBarItem.badgeContentInsets` | Space around the badge text. | `CYLSearchBarItem.badgeContentInsets` |
+| `CYLSearchBarItem.badgeSize` | Has no effect: CYLBadge sizes the badge from its text (a dot is 8 x 8 pt); it has no smallest-size setting. | `CYLSearchBarItem.badgeSize` |
+| `CYLSearchBarItem.badgeContentInsets` | Space around the badge text. CYLBadge takes only a horizontal margin: `left + right` is used, `top` and `bottom` have no effect. | `CYLSearchBarItem.badgeContentInsets` |
 | `CYLSearchBarItem.badgePositionAdjustment` | Moves the badge from the icon's top trailing corner. | `CYLSearchBarItem.badgePositionAdjustment` |
 | `CYLSearchBarItem.handler` | Called on each tap, after `-searchBarView:didSelectItem:`. | `CYLSearchBarItem.handler` |
 | `CYLSearchBarItem.searchBarView` | The bar the item was appended to; nil before `-addItem:` and after `-removeItem:`. | `CYLSearchBarItem.searchBarView` |
@@ -511,7 +511,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchBarItem.item(dictionary:)` | An item from plain values, for the cross-platform wrappers (Flutter, React Native): `style` (`icon`, `divider`, `text`), `title`, `image` (`camera`, `mic`, `search`, `back`, else an asset or SF Symbol name), `accessibilityIdentifier`, `i… | `CYLSearchBarItem.item` |
 | `CYLSearchBarItem.setTitleTextAttributes(_:for:)` | The title attributes for a state (`UIControlStateNormal`, `UIControlStateSelected`, `UIControlStateDisabled`). | `CYLSearchBarItem.setTitleTextAttributes` |
 | `CYLSearchBarItem.titleTextAttributes(for:)` | The title attributes set for a state, or nil. | `CYLSearchBarItem.titleTextAttributes` |
-| `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | The badge text attributes for a state. | `CYLSearchBarItem.setBadgeTextAttributes` |
+| `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | The badge text attributes for a state. CYLBadge takes the font and the foreground color; other keys have no effect. | `CYLSearchBarItem.setBadgeTextAttributes` |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | The badge text attributes set for a state, or nil. | `CYLSearchBarItem.badgeTextAttributes` |
 | `CYLSearchBarItem.actualBadgeSuperView()` | The view the badge is drawn in (the item view). | N/A: the mini program has no view objects; the badge is drawn by the item's `<cyl-tag-button>` |
 | **protocol `CYLSearchControllerDelegate`** | What a `CYLSearchController` asks of its owner (QMUI `QMthe system search controllerDelegate`): the search results (called on every text change) and the data source and delegate of the results table view, plus optional life cycle callbacks. | `CYLSearchControllerDelegate` |
@@ -611,7 +611,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchTagListHeader.refreshAccessibilityLabel` | The VoiceOver label of the refresh icon, in the language the app shows ("Refresh", 更新, 刷新, 重新整理). | `CYLSearchTagListHeader.refreshAccessibilityLabel` |
 | `CYLSearchTagListHeader.applyRefreshIcon(to:)` | Sets the refresh icon as the icon of `list`'s header More button (`menuShowsMoreButton(inSection:)`), in place of the three dots. | `CYLSearchTagListHeader.applyRefreshIcon` |
 | **class `CYLSearchTagListStyle`** | The search bar core's default style of a tag list, the look of the iOS example's recent searches. | `CYLSearchTagListStyle` |
-| `CYLSearchTagListStyle.tagCornerRadius` | The corner radius of every tag, in points. The default `CYLAnimatedItemCornerRadiusCapsule` (CYLAnimatedItem's one named constant, 1000; pass it, never the literal) is a capsule, as in the iOS example's recent searches; 0 is square corne… | `CYLSearchTagListStyle.tagCornerRadius` |
+| `CYLSearchTagListStyle.tagCornerRadius` | The corner radius of every tag, in points. The default `cylAnimatedItemCornerRadiusCapsule` (CYLAnimatedItem's one named constant, 1000; pass it, never the literal) is a capsule, as in the iOS example's recent searches; 0 is square corne… | `CYLSearchTagListStyle.tagCornerRadius` |
 | `CYLSearchTagListStyle.tagBackgroundStyle` | The background of every tag, handed to CollectionViewClassifyMenu's `CYLMenuStyle.backgroundStyle`: `.flat` by default (the tag's own colors), `.liquidGlass` for the glass material (flat below iOS 26). | `CYLSearchTagListStyle.tagBackgroundStyle` |
 | `CYLSearchTagListStyle.styleCustomizer` | Called with the style after the defaults are set, to change any value of it. nil by default. | `CYLSearchTagListStyle.styleCustomizer` |
 | `CYLSearchTagListStyle.applyDefaults(to:)` | Sets the defaults on `style`: white tags with a 1 pt separator border and `tagCornerRadius`, 17 pt text, 36 pt high, 12 pt apart, a 16 pt section inset, a bold 20 pt section header and a clear list background (the page's color shows thro… | `CYLSearchTagListStyle.applyDefaults` |
