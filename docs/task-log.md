@@ -2951,3 +2951,26 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `tsc` and tests 46/46, `flutter analyze` without errors or warnings, the API tables current at 100/100.
   Not yet: Android and HarmonyOS compile, a screenshot, iOS (sent to the Mac session, which is on both items; the
   Flutter and React Native iOS bridges receive the new defaults).
+
+- iOS result (2026-11-30, Mac session): CollectionViewClassifyMenu `fd5b804a` in the three iOS Podfiles (it bundles tab
+  bar `e7bb672e`). Default search bar look: a new `CYLSearchBarView` has the navigation field look; the magnifier is
+  hidden while the default search button shows; setting the current `searchBarStyle` keeps radius and fill, and going
+  back to `.plain` drops the outline. The Flutter and React Native iOS bridges use the new defaults. The example sets no
+  look on its tab bars (the Lapism and Reveal ports set `.plain` to stay flat); the overlay button moved from the
+  navigation bar to the list header. The bar inside `CYLSearchView` is unchanged, as on Android (it now gets the
+  outline; not looked at on screen). Evidence: `scripts/unit-tests.sh` on "iPhone 18 Pro (CYLSearch iOS TODOs)",
+  157 tests, 0 failures; API tables regenerated, public API comment, license and screenshot label checks pass.
+  TODO: rerun `pod lib lint` at this pin (the run after the repin stopped on a network error while fetching a
+  sub-repository; the pass above was at `f85cf7d9`), screenshots, CI, Flutter and React Native iOS builds and lockfiles,
+  iOS PlaceHolder pin (`6ae1c6e` here, Android and HarmonyOS are at `a96b71e7`).
+
+## TODO (2026-11-30): merge every open pull request into `feat/harmonyos-parity`, keep one
+
+- Context: open pull requests #11 (`feat/harmonyos-parity` to `master`), #16 (`fix/qmui-score-100` to
+  `feat/harmonyos-parity`, 1 docs commit) and #18 (`docs/agents-tag-format` to `master`, 19 docs commits). Conflicts
+  are in `AGENTS.md`, `instructions.md`, `docs/instructions/skills.md` and `docs/task-log.md`.
+- Requirements: merge #16 and #18 into `feat/harmonyos-parity`; keep the rules of both sides (append, never drop);
+  close what GitHub does not close by itself; only #11 stays open. Branches are not deleted.
+- Prompt (verbatim): "合并所有open pr到本pr所在分支，仅仅保留一个pr". Prompt (English): "Merge all open pull requests into the
+  branch of this pull request and keep only one pull request."
+- Status: started.
