@@ -2756,3 +2756,24 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Dart and TypeScript tests, `tsc` and both packages' Android compiles pass; the reverse table of each table that reaches
   100 exists; pushed. 60: 5 of the 7 rows in each table, with the same checks.
 - Status: TODO.
+
+## TODO (2026-11-29): repin CYLTabBarController `e7bb672`; badges only through CYLBadge
+
+- Context: `feat/harmonyos-parity` (PR #11). The iOS search bar item badge is laid out by hand
+  (`Sources/CYLSearchBar/CYLSearchBarView.swift`, `layOutItemBadge`, on `CYLTagButton.badgeLabel`). Other platforms draw
+  badges too. Pins today: CYLTabBarController and CYLAnimatedItem `08343e9f` (iOS Podfiles), `cyl.tabbar.commit`
+  `af56db22` (`android/merged/gradle.properties`), plus pubspec, mini program and HarmonyOS manifests. Another session
+  also pushes to this branch: fetch and rebase before every push, never force.
+- Requirements:
+  - Repin CYLTabBarController to `e7bb672ede94742794ad52b208f812d6befbbb7f` on `feat/harmonyos-parity`.
+  - Badges only through the new CYLBadge API: no self-drawn dot or number views or layers, no image snapshots, no system
+    `badgeValue` styling, no third-party badge library, no copied badge source. Remove the old implementations.
+  - A badge effect CYLBadge cannot do is recorded as a gap and reported, not worked around.
+- Prompt (verbatim): "repin badge", then "现在改", then "确认：在 feat/harmonyos-parity 分支上 repin CYLTabBarController 到
+  e7bb672ede94742794ad52b208f812d6befbbb7f，角标只能用 CYLBadge 的新 API 实现。"
+- Prompt (English): "repin badge"; "change it now"; "Confirmed: on branch feat/harmonyos-parity, repin CYLTabBarController
+  to e7bb672ede94742794ad52b208f812d6befbbb7f; badges may only be implemented with CYLBadge's new API."
+- Acceptance: 60 = every iOS pin moved, the iOS core badge goes through CYLBadge only, the example builds and the unit
+  tests pass. 100 = also every other platform's badge through CYLBadge with its pins moved, gaps documented,
+  labeled screenshots, CI green.
+- Status: started.
