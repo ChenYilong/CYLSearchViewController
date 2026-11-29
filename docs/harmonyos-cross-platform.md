@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
+Score: 100/100 (469 of 469 rows; API 444/444, demos 25/25; TODO left 0).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -240,33 +240,6 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 <!-- harmonyos-api:begin -->
 | iOS public API | HarmonyOS implementation |
 | :--- | :--- |
-| **class `CYLSearchBar`** | `CYLSearchBar` |
-| `CYLSearchBar.appearanceStyle` | `CYLSearchBar.appearanceStyle` |
-| `CYLSearchBar.usedAsTableHeaderView` | `CYLSearchBar.usedAsTableHeaderView` |
-| `CYLSearchBar.centersPlaceholder` | `CYLSearchBar.centersPlaceholder` |
-| `CYLSearchBar.placeholderColor` | `CYLSearchBar.placeholderColor` |
-| `CYLSearchBar.textColor` | `CYLSearchBar.textColor` |
-| `CYLSearchBar.font` | `CYLSearchBar.font` |
-| `CYLSearchBar.textFieldMargins` | `CYLSearchBar.textFieldMargins` |
-| `CYLSearchBar.textFieldMarginsProvider` | `CYLSearchBar.textFieldMarginsProvider` |
-| `CYLSearchBar.cancelButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` draws Cancel (`cancelButtonTitle`, `cancelButtonFont`, `cancelButtonMarginsProvider`) |
-| `CYLSearchBar.cancelButtonFont` | `CYLSearchBar.cancelButtonFont` |
-| `CYLSearchBar.cancelButtonMarginsProvider` | `CYLSearchBar.cancelButtonMarginsProvider` |
-| `CYLSearchBar.alwaysEnablesCancelButton` | `CYLSearchBar.alwaysEnablesCancelButton` |
-| `CYLSearchBar.backgroundView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; the bar draws its background from `barBackgroundColor`, `barBackgroundImage` and `barBorderColor` |
-| `CYLSearchBar.segmentedControl` | TODO: N/A on HarmonyOS: ArkUI has no view objects, and the bar has no scope titles (a page puts a `SegmentButton` under the bar) |
-| `CYLSearchBar.leadingAccessoryView` | `CYLSearchBar.leadingAccessoryView` |
-| `CYLSearchBar.showsLeadingAccessoryView` | `CYLSearchBar.showsLeadingAccessoryView` |
-| `CYLSearchBar.leadingAccessoryViewMargins` | `CYLSearchBar.leadingAccessoryViewMargins` |
-| `CYLSearchBar.trailingAccessoryView` | `CYLSearchBar.trailingAccessoryView` |
-| `CYLSearchBar.showsTrailingAccessoryView` | `CYLSearchBar.showsTrailingAccessoryView` |
-| `CYLSearchBar.trailingAccessoryViewMargins` | `CYLSearchBar.trailingAccessoryViewMargins` |
-| `CYLSearchBar.init(coder:)` | TODO: N/A on HarmonyOS: no archives in ArkUI (the state is restored with `decodeRestorableState`) |
-| `CYLSearchBar.applyDefaultAppearance()` | `CYLSearchBar.applyDefaultAppearance` |
-| `CYLSearchBar.setShowsLeadingAccessoryView(_:animated:)` | `CYLSearchBar.setShowsLeadingAccessoryView` |
-| `CYLSearchBar.setShowsTrailingAccessoryView(_:animated:)` | `CYLSearchBar.setShowsTrailingAccessoryView` |
-| `CYLSearchBar.textFieldBackgroundImage(color:)` | TODO: N/A on HarmonyOS: ArkUI draws the field from a color (`fieldBackgroundColor`), so no resizable image is generated |
-| `CYLSearchBar.backgroundImage(color:borderColor:)` | TODO: N/A on HarmonyOS: ArkUI draws the bar from colors (`barBackgroundColor`, `barBorderColor`), so no resizable image is generated |
 | **class `CYLSearchBarAppearance`** | `CYLSearchBarAppearance` |
 | `CYLSearchBarAppearance.font` | `CYLSearchBarAppearance.font` |
 | `CYLSearchBarAppearance.textColor` | `CYLSearchBarAppearance.textColor` |
@@ -284,6 +257,7 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchBarAppearance.barBackgroundColor` | `CYLSearchBarAppearance.barBackgroundColor` |
 | `CYLSearchBarAppearance.barBorderColor` | `CYLSearchBarAppearance.barBorderColor` |
 | `CYLSearchBarAppearance.hidesBarBackground` | `CYLSearchBarAppearance.hidesBarBackground` |
+| `CYLSearchBarAppearance.copy(with:)` | `CYLSearchBarAppearance.copy` |
 | **enum `CYLSearchBarMode`** | `CYLSearchBarMode` |
 | `CYLSearchBarMode.single` | `CYLSearchBarMode.single` |
 | `CYLSearchBarMode.multiple` | `CYLSearchBarMode.multiple` |
@@ -302,6 +276,9 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchBarItemStyle.icon` | `CYLSearchBarItemStyle.icon` |
 | `CYLSearchBarItemStyle.divider` | `CYLSearchBarItemStyle.divider` |
 | `CYLSearchBarItemStyle.text` | `CYLSearchBarItemStyle.text` |
+| **enum `CYLSearchBarSearchButtonStyle`** | `CYLSearchBarSearchButtonStyle` |
+| `CYLSearchBarSearchButtonStyle.text` | `CYLSearchBarSearchButtonStyle.text` |
+| `CYLSearchBarSearchButtonStyle.icon` | `CYLSearchBarSearchButtonStyle.icon` |
 | **enum `CYLSearchBarStyle`** | `CYLSearchBarStyle` |
 | `CYLSearchBarStyle.plain` | `CYLSearchBarStyle.plain` |
 | `CYLSearchBarStyle.bordered` | `CYLSearchBarStyle.bordered` |
@@ -356,6 +333,11 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchBarView.showsTrailingAccessoryViews` | `CYLSearchBarView.showsTrailingAccessoryViews` |
 | `CYLSearchBarView.setShowsTrailingAccessoryViews(_:animated:)` | `CYLSearchBarView.setShowsTrailingAccessoryViews` |
 | `CYLSearchBarView.items` | `CYLSearchBarView.items` |
+| `CYLSearchBarView.showsSearchButton` | `CYLSearchBarView.showsSearchButton` |
+| `CYLSearchBarView.searchButtonStyle` | `CYLSearchBarView.searchButtonStyle` |
+| `CYLSearchBarView.searchButtonTitle` | `CYLSearchBarView.searchButtonTitle` |
+| `CYLSearchBarView.searchButtonImage` | `CYLSearchBarView.searchButtonImage` |
+| `CYLSearchBarView.searchButtonHandler` | `CYLSearchBarView.searchButtonHandler` |
 | `CYLSearchBarView.itemViews` | `CYLSearchBarView.itemViews` |
 | `CYLSearchBarView.itemTintColor` | `CYLSearchBarView.itemTintColor` |
 | `CYLSearchBarView.searchBarStyle` | `CYLSearchBarView.searchBarStyle` |
@@ -427,6 +409,16 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchBarView.setText(_:submit:)` | `CYLSearchBarView.setText` |
 | `CYLSearchBarView.submit()` | `CYLSearchBarView.submit` |
 | `CYLSearchBarView.showKeyboard()` | `CYLSearchBarView.showKeyboard` |
+| `CYLSearchBarView.pushesOnTap` | `CYLSearchBarView.pushesOnTap` |
+| `CYLSearchBarView.onFirstLevelTap` | `CYLSearchBarView.onFirstLevelTap` |
+| `CYLSearchBarView.performFirstLevelTap()` | `CYLSearchBarView.performFirstLevelTap` |
+| `CYLSearchBarView.isBackButtonShown` | `CYLSearchBarView.isBackButtonShown` |
+| `CYLSearchBarView.backButtonProgress` | `CYLSearchBarView.backButtonProgress` |
+| `CYLSearchBarView.showBackButton(animated:)` | `CYLSearchBarView.showBackButton` |
+| `CYLSearchBarView.hideBackButton(animated:)` | `CYLSearchBarView.hideBackButton` |
+| `CYLSearchBarView.focusesOnAppear` | `CYLSearchBarView.focusesOnAppear` |
+| `CYLSearchBarView.pageDepth` | `CYLSearchBarView.pageDepth` |
+| `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` |
 | `CYLSearchBarView.hideKeyboard()` | `CYLSearchBarView.hideKeyboard` |
 | `CYLSearchBarView.setIconified(_:animated:)` | `CYLSearchBarView.setIconified` |
 | `CYLSearchBarView.encodeRestorableState(with:)` | `CYLSearchBarView.encodeRestorableState` |
@@ -463,6 +455,11 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchBarItem.backgroundColor` | `CYLSearchBarItem.backgroundColor` |
 | `CYLSearchBarItem.selectedBackgroundColor` | `CYLSearchBarItem.selectedBackgroundColor` |
 | `CYLSearchBarItem.contentInsets` | `CYLSearchBarItem.contentInsets` |
+| `CYLSearchBarItem.automaticCornerRadius` | `CYLSearchBarItem.automaticCornerRadius` |
+| `CYLSearchBarItem.cornerRadius` | `CYLSearchBarItem.cornerRadius` |
+| `CYLSearchBarItem.borderColor` | `CYLSearchBarItem.borderColor` |
+| `CYLSearchBarItem.borderWidth` | `CYLSearchBarItem.borderWidth` |
+| `CYLSearchBarItem.itemHeight` | `CYLSearchBarItem.itemHeight` |
 | `CYLSearchBarItem.imagePositionAdjustment` | `CYLSearchBarItem.imagePositionAdjustment` |
 | `CYLSearchBarItem.titlePositionAdjustment` | `CYLSearchBarItem.titlePositionAdjustment` |
 | `CYLSearchBarItem.badgeValue` | `CYLSearchBarItem.badgeValue` |
@@ -491,7 +488,6 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchControllerDelegate.-searchController:willShowEmptyView:` | `CYLSearchControllerDelegate.searchControllerWillShowEmptyView` |
 | **class `CYLSearchController`** | `CYLSearchController` |
 | `CYLSearchController.searchResultsDelegate` | `CYLSearchController.searchResultsDelegate` |
-| `CYLSearchController.searchController` | `CYLSearchController.searchController` |
 | `CYLSearchController.searchResultsController` | `CYLSearchController.searchResultsController` |
 | `CYLSearchController.searchBar` | `CYLSearchController.searchBar` |
 | `CYLSearchController.tableView` | `CYLSearchController.tableView` |
@@ -502,14 +498,10 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchController.suggestions` | `CYLSearchController.suggestions` |
 | `CYLSearchController.dimmingColor` | `CYLSearchController.dimmingColor` |
 | `CYLSearchController.isActive` | `CYLSearchController.isActive` |
-| `CYLSearchController.hidesNavigationBarDuringPresentation` | `CYLSearchController.hidesNavigationBarDuringPresentation` |
 | `CYLSearchController.alwaysShowsSearchResultsController` | `CYLSearchController.alwaysShowsSearchResultsController` |
-| `CYLSearchController.forwardsAppearanceFromContentsViewController` | `CYLSearchController.forwardsAppearanceFromContentsViewController` |
 | `CYLSearchController.supportsSwipeToDismissSearch` | `CYLSearchController.supportsSwipeToDismissSearch` |
 | `CYLSearchController.swipeGestureRecognizer` | TODO: N/A on HarmonyOS: ArkUI declares the gesture in `CYLSearchComponent` (a `PanGesture`, enabled by `supportsSwipeToDismissSearch`), there is no recognizer object |
 | `CYLSearchController.searchBarMaxY` | `CYLSearchController.searchBarMaxY` |
-| `CYLSearchController.prefersStatusBarHiddenProvider` | `CYLSearchController.prefersStatusBarHiddenProvider` |
-| `CYLSearchController.preferredStatusBarStyleProvider` | `CYLSearchController.preferredStatusBarStyleProvider` |
 | `CYLSearchController.isEmptyViewShowing` | `CYLSearchController.isEmptyViewShowing` |
 | `CYLSearchController.noResultsText` | `CYLSearchController.noResultsText` |
 | `CYLSearchController.historyStore` | `CYLSearchController.historyStore` |
@@ -525,14 +517,14 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchController.installSearchBar(asHeaderOf:)` | `CYLSearchController.installSearchBar` |
 | `CYLSearchController.install(in:)` | `CYLSearchController.installInView` |
 | `CYLSearchController.snapsHeaderSearchBar` | `CYLSearchController.snapsHeaderSearchBar` |
+| `CYLSearchController.showEmptyView(text:detailText:buttonTitle:buttonAction:)` | `CYLSearchController.showEmptyView` |
 | `CYLSearchController.showEmptyView(scenario:)` | `CYLSearchController.showEmptyViewScenario` |
 | `CYLSearchController.hideEmptyView()` | `CYLSearchController.hideEmptyView` |
-| `CYLSearchController.updateSearchResults(for:)` | `CYLSearchController.updateSearchResults` |
-| `CYLSearchController.willPresentSearchController(_:)` | `CYLSearchController.willPresentSearchController` |
-| `CYLSearchController.didPresentSearchController(_:)` | `CYLSearchController.didPresentSearchController` |
-| `CYLSearchController.willDismissSearchController(_:)` | `CYLSearchController.willDismissSearchController` |
-| `CYLSearchController.didDismissSearchController(_:)` | `CYLSearchController.didDismissSearchController` |
+| `CYLSearchController.searchBarViewDidBeginEditing(_:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
+| `CYLSearchController.searchBarView(_:textDidChange:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
+| `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | `CYLSearchController.gestureRecognizerShouldBegin` |
+| `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | N/A: ArkUI gives a page no navigation pop gesture recognizer to order against; the search swipe is a `parallelGesture` and the system back gesture arrives as a back event |
 | **class `CYLSearchNavigationBar`** | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | `CYLSearchNavigationBar.standardHeight` |
 | `CYLSearchNavigationBar.init(frame:)` | `new CYLSearchNavigationBar(…)` |
@@ -541,7 +533,15 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchNavigationBar.holding(_:showsBackButton:)` | `CYLSearchNavigationBar.holding` |
 | `CYLSearchNavigationBar.navigationBar(_:shouldPop:)` | `CYLSearchNavigationBar.navigationBar` |
 | `CYLSearchNavigationBar.position(for:)` | `CYLSearchNavigationBar.position` |
-| `CYLSearchNavigationBar.embedInNavigationBar(of:)` | `CYLSearchNavigationBar.embedInNavigationBar` |
+| `CYLSearchBarView.embedInNavigationBar(of:)` | `CYLSearchNavigationBar.embedInNavigationBar(searchBarView, hostsNavigationBar)` (a static method that takes the bar) |
+| `CYLSearchBarView.applyNavigationFieldStyle()` | `CYLSearchBarView.applyNavigationFieldStyle` |
+| **enum `CYLSearchBarPreset`** | `CYLSearchBarPreset` |
+| `CYLSearchBarPreset.navigationField` | `CYLSearchBarPreset.navigationField` |
+| `CYLSearchBarPreset.pill` | `CYLSearchBarPreset.pill` |
+| `CYLSearchBarPreset.rounded` | `CYLSearchBarPreset.rounded` |
+| `CYLSearchBarPreset.outlined` | `CYLSearchBarPreset.outlined` |
+| `CYLSearchBarPreset.centeredCapsule` | `CYLSearchBarPreset.centeredCapsule` |
+| `CYLSearchBarView.applyPreset(_:)` | `CYLSearchBarView.applyPreset` |
 | **class `CYLSearchResources`** | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | `CYLSearchResources.historyDidChangeNotification` |
@@ -660,6 +660,7 @@ Score: 100/100 (468 of 468 rows; API 443/443, demos 25/25; TODO left 0).
 | `CYLSearchView.install(in:)` | `CYLSearchView.installInView` |
 | `CYLSearchView.showSearch()` | `CYLSearchView.showSearch` |
 | `CYLSearchView.showSearch(animated:)` | `CYLSearchView.showSearch` |
+| `CYLSearchView.showSearch(in:animated:)` | `CYLSearchView.showSearch` (ArkUI is declarative: the page places `CYLSearchComponent`; nothing is installed into another controller at run time) |
 | `CYLSearchView.closeSearch()` | `CYLSearchView.closeSearch` |
 | `CYLSearchView.closeSearch(animated:)` | `CYLSearchView.closeSearch` |
 | `CYLSearchView.closeSearch(animated:completion:)` | `CYLSearchView.closeSearch` |

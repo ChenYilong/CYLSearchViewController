@@ -2549,7 +2549,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     The earlier 100 / 100 results counted 437 rows; there are 444. All three tables are now 444 / 444. The mini program
     gained `CYLSearchController.showEmptyView(text, detailText, buttonTitle, buttonAction)`; the other new rows were
     existing counterparts or `N/A` with a reason. Rows filled by name show that a counterpart is declared, not that its
-    behaviour matches.
+    behaviour matches. The HarmonyOS scorecard (`docs/harmonyos-cross-platform.md`), built from the same table, was
+    regenerated: 469 / 469 (it still listed types removed from iOS earlier, such as `CYLSearchBar`).
   - HarmonyOS (`f6f450d`): `CYLSearchBarComponent` removes the outside-touch observers when it leaves and adds them back
     while editing.
   - Checks: mini program `npm test` 183 / 183, HarmonyOS host tests 111 / 111, public API comment check OK, the three
