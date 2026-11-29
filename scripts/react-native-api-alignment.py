@@ -166,6 +166,12 @@ def value(owner, case, ref, text):
 
 MANUAL.update(wrapper.native_only('TypeScript'))
 
+# The look of an item.
+to('CYLSearchBarItem', 'init(title:image:selectedImage:)', 'CYLSearchBarItem.title CYLSearchBarItem.image CYLSearchBarItem.selectedImage')
+to('CYLSearchBarItem', 'automaticCornerRadius', 'CYLSearchBarItem.cornerRadius', 'leave it unset')
+to('CYLSearchBarItem', 'index', 'CYLSearchBarView.onItemSelect', 'passed with a tap')
+MANUAL[('CYLSearchBarItem', 'searchBarView')] = 'N/A: a native view; no native view handle crosses to TypeScript'
+
 # The search bar.
 bar, handle = 'CYLSearchBarView', 'CYLSearchBarView.setActive'
 to('CYLSearchBarViewDelegate', 'CYLSearchBarViewDelegate', bar, 'its event props')

@@ -177,4 +177,38 @@ class CYLSearchBarItemTest {
         assertEquals(CYLSearchBarItemStyle.Divider, CYLSearchBarItem.fromMap(activity, mapOf("style" to "divider")).style)
         assertEquals(CYLSearchBarItemStyle.Text, CYLSearchBarItem.fromMap(activity, mapOf("style" to "text", "title" to "Search")).style)
     }
+
+    @Test
+    fun anItemMapCarriesTheLookAndKeepsTheDefaultsOfWhatItLeavesOut() {
+        val plain = CYLSearchBarItem.fromMap(activity, mapOf("style" to "icon", "image" to "camera"))
+        assertNull(plain.tintColor)
+        assertNull(plain.contentInsets)
+        assertEquals(0f, plain.itemHeight)
+        assertEquals(android.util.SizeF(22f, 22f), plain.imageSize)
+        val item = CYLSearchBarItem.fromMap(activity, mapOf(
+            "style" to "icon", "image" to "camera", "selectedImage" to "mic", "itemAccessibilityLabel" to "Take a photo",
+            "tintColor" to 0xFF336699L, "backgroundColor" to "#112233", "selectedBackgroundColor" to "#80112233",
+            "borderColor" to "not a color", "badgeColor" to 0xFF00FF00L, "cornerRadius" to 6, "borderWidth" to 1.5,
+            "itemHeight" to 40, "badgeSize" to 12, "imageSize" to listOf(24, 18), "contentInsets" to listOf(1, 2, 3, 4),
+            "badgeContentInsets" to listOf(1.0, 2.0), "imagePositionAdjustment" to listOf(1, -1),
+            "titlePositionAdjustment" to listOf(2, -2), "badgePositionAdjustment" to listOf(3, -3),
+        ))
+        assertTrue(item.selectedImage != null)
+        assertEquals("Take a photo", item.itemAccessibilityLabel)
+        assertEquals(0xFF336699.toInt(), item.tintColor)
+        assertEquals(0xFF112233.toInt(), item.backgroundColor)
+        assertEquals(0x80112233.toInt(), item.selectedBackgroundColor)
+        assertNull(item.borderColor)
+        assertEquals(0xFF00FF00.toInt(), item.badgeColor)
+        assertEquals(6f, item.cornerRadius)
+        assertEquals(1.5f, item.borderWidth)
+        assertEquals(40f, item.itemHeight)
+        assertEquals(12f, item.badgeSize)
+        assertEquals(android.util.SizeF(24f, 18f), item.imageSize)
+        assertEquals(listOf(1f, 2f, 3f, 4f), item.contentInsets!!.toList())
+        assertEquals(listOf(4f, 0f, 4f, 0f), item.badgeContentInsets.toList())
+        assertEquals(listOf(1f, -1f), item.imagePositionAdjustment.toList())
+        assertEquals(listOf(2f, -2f), item.titlePositionAdjustment.toList())
+        assertEquals(listOf(3f, -3f), item.badgePositionAdjustment.toList())
+    }
 }

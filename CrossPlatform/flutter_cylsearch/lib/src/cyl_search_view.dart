@@ -644,14 +644,31 @@ class CYLSearchBarItem {
     this.animationLoops = false,
     this.animationSpeed = 1,
     this.onTap,
+    this.selectedImage,
+    this.itemAccessibilityLabel,
+    this.tintColor,
+    this.backgroundColor,
+    this.selectedBackgroundColor,
+    this.borderColor,
+    this.badgeColor,
+    this.cornerRadius,
+    this.borderWidth,
+    this.itemHeight,
+    this.badgeSize,
+    this.imageSize,
+    this.contentInsets,
+    this.badgeContentInsets,
+    this.imagePositionAdjustment,
+    this.titlePositionAdjustment,
+    this.badgePositionAdjustment,
   });
 
   /// An icon item; [title] is what screen readers read.
-  const CYLSearchBarItem.icon({required String this.image, required String this.title, this.accessibilityIdentifier, this.isEnabled = true, this.isSelectable = false, this.isSelected = false, this.badgeValue, this.animationURL, this.animationLoops = false, this.animationSpeed = 1, this.onTap})
+  const CYLSearchBarItem.icon({required String this.image, required String this.title, this.accessibilityIdentifier, this.isEnabled = true, this.isSelectable = false, this.isSelected = false, this.badgeValue, this.animationURL, this.animationLoops = false, this.animationSpeed = 1, this.onTap, this.selectedImage, this.itemAccessibilityLabel, this.tintColor, this.backgroundColor, this.selectedBackgroundColor, this.borderColor, this.badgeColor, this.cornerRadius, this.borderWidth, this.itemHeight, this.badgeSize, this.imageSize, this.contentInsets, this.badgeContentInsets, this.imagePositionAdjustment, this.titlePositionAdjustment, this.badgePositionAdjustment})
       : style = CYLSearchBarItemStyle.icon;
 
   /// A text item (a "Search" button).
-  const CYLSearchBarItem.text({required String this.title, this.accessibilityIdentifier, this.isEnabled = true, this.onTap})
+  const CYLSearchBarItem.text({required String this.title, this.accessibilityIdentifier, this.isEnabled = true, this.onTap, this.selectedImage, this.itemAccessibilityLabel, this.tintColor, this.backgroundColor, this.selectedBackgroundColor, this.borderColor, this.badgeColor, this.cornerRadius, this.borderWidth, this.itemHeight, this.badgeSize, this.imageSize, this.contentInsets, this.badgeContentInsets, this.imagePositionAdjustment, this.titlePositionAdjustment, this.badgePositionAdjustment})
       : style = CYLSearchBarItemStyle.text,
         image = null,
         isSelectable = false,
@@ -674,7 +691,24 @@ class CYLSearchBarItem {
         animationURL = null,
         animationLoops = false,
         animationSpeed = 1,
-        onTap = null;
+        onTap = null,
+        selectedImage = null,
+        itemAccessibilityLabel = null,
+        tintColor = null,
+        backgroundColor = null,
+        selectedBackgroundColor = null,
+        borderColor = null,
+        badgeColor = null,
+        cornerRadius = null,
+        borderWidth = null,
+        itemHeight = null,
+        badgeSize = null,
+        imageSize = null,
+        contentInsets = null,
+        badgeContentInsets = null,
+        imagePositionAdjustment = null,
+        titlePositionAdjustment = null,
+        badgePositionAdjustment = null;
 
   /// The look (iOS `style`).
   final CYLSearchBarItemStyle style;
@@ -714,6 +748,59 @@ class CYLSearchBarItem {
   /// Called on each tap with the selected state after the tap (iOS `handler`).
   final ValueChanged<bool>? onTap;
 
+  // The look of the item, null by default (the core's own). The Android core reads these keys; the iOS core does not yet.
+
+  /// The icon while the item is selected, named as [image] is (iOS `selectedImage`).
+  final String? selectedImage;
+
+  /// What a screen reader reads; null reads [title] (iOS `itemAccessibilityLabel`).
+  final String? itemAccessibilityLabel;
+
+  /// The icon and title color (iOS `tintColor`).
+  final Color? tintColor;
+
+  /// The background of the item (iOS `backgroundColor`).
+  final Color? backgroundColor;
+
+  /// The background while selected (iOS `selectedBackgroundColor`).
+  final Color? selectedBackgroundColor;
+
+  /// The color of the outline of the item (iOS `borderColor`).
+  final Color? borderColor;
+
+  /// The badge background (iOS `badgeColor`).
+  final Color? badgeColor;
+
+  /// The corner radius; null follows the item (iOS `cornerRadius` and `automaticCornerRadius`).
+  final double? cornerRadius;
+
+  /// The width of the outline (iOS `borderWidth`).
+  final double? borderWidth;
+
+  /// The height of the item (iOS `itemHeight`).
+  final double? itemHeight;
+
+  /// The smallest badge size (iOS `badgeSize`).
+  final double? badgeSize;
+
+  /// The icon size (iOS `imageSize`).
+  final Size? imageSize;
+
+  /// The space around the icon and title (iOS `contentInsets`).
+  final EdgeInsets? contentInsets;
+
+  /// The space around the badge text (iOS `badgeContentInsets`).
+  final EdgeInsets? badgeContentInsets;
+
+  /// Moves the icon without resizing the item (iOS `imagePositionAdjustment`).
+  final Offset? imagePositionAdjustment;
+
+  /// Moves the title without resizing the item (iOS `titlePositionAdjustment`).
+  final Offset? titlePositionAdjustment;
+
+  /// Moves the badge from its corner (iOS `badgePositionAdjustment`).
+  final Offset? badgePositionAdjustment;
+
   /// The parameters the native view builds the item from.
   Map<String, Object?> toMap() => <String, Object?>{
         'style': style.name,
@@ -727,6 +814,23 @@ class CYLSearchBarItem {
         'animationURL': animationURL,
         'animationLoops': animationLoops,
         'animationSpeed': animationSpeed,
+        if (selectedImage != null) 'selectedImage': selectedImage,
+        if (itemAccessibilityLabel != null) 'itemAccessibilityLabel': itemAccessibilityLabel,
+        if (tintColor != null) 'tintColor': tintColor!.toARGB32(),
+        if (backgroundColor != null) 'backgroundColor': backgroundColor!.toARGB32(),
+        if (selectedBackgroundColor != null) 'selectedBackgroundColor': selectedBackgroundColor!.toARGB32(),
+        if (borderColor != null) 'borderColor': borderColor!.toARGB32(),
+        if (badgeColor != null) 'badgeColor': badgeColor!.toARGB32(),
+        if (cornerRadius != null) 'cornerRadius': cornerRadius,
+        if (borderWidth != null) 'borderWidth': borderWidth,
+        if (itemHeight != null) 'itemHeight': itemHeight,
+        if (badgeSize != null) 'badgeSize': badgeSize,
+        if (imageSize != null) 'imageSize': <double>[imageSize!.width, imageSize!.height],
+        if (contentInsets != null) 'contentInsets': _insetsList(contentInsets!),
+        if (badgeContentInsets != null) 'badgeContentInsets': _insetsList(badgeContentInsets!),
+        if (imagePositionAdjustment != null) 'imagePositionAdjustment': <double>[imagePositionAdjustment!.dx, imagePositionAdjustment!.dy],
+        if (titlePositionAdjustment != null) 'titlePositionAdjustment': <double>[titlePositionAdjustment!.dx, titlePositionAdjustment!.dy],
+        if (badgePositionAdjustment != null) 'badgePositionAdjustment': <double>[badgePositionAdjustment!.dx, badgePositionAdjustment!.dy],
       };
 }
 

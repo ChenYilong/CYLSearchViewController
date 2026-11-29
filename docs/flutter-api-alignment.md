@@ -34,9 +34,10 @@ rows with a Dart counterpart.
 | :--- | :--- | ---: |
 | 2026-11-29 | First table, 462 rows; no wrapper API added | 61 |
 | 2026-11-29 | Batch 1: the optional settings of the search bar (field, buttons, keyboard, iconified, several searches) and its editing, voice, navigation and iconified events, on the Android bridge only; iOS is open (docs/todo/20261129) | 73 |
+| 2026-11-29 | Batch 2: the look of a bar item (17 properties), parsed by the Android core's item map; the iOS parser does not read them yet (docs/todo/20261129) | 78 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 462; counterpart 269, N/A 72, TODO 121; score 73/100 (counterpart or N/A / rows).
+Rows: 462; counterpart 289, N/A 73, TODO 100; score 78/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -243,41 +244,41 @@ Rows: 462; counterpart 269, N/A 72, TODO 121; score 73/100 (counterpart or N/A /
 | `CYLSearchBarItem.style` | How the item looks (icon, divider or text); set when the item is created. | `CYLSearchBarItem.style` |
 | `CYLSearchBarItem.title` | The text of a text item, and the VoiceOver label of an icon item without `accessibilityLabel`. | `CYLSearchBarItem.title` |
 | `CYLSearchBarItem.image` | The icon (a template image is tinted with `tintColor`). | `CYLSearchBarItem.image` |
-| `CYLSearchBarItem.selectedImage` | The icon while `selected` is YES; nil uses `image`. | TODO |
+| `CYLSearchBarItem.selectedImage` | The icon while `selected` is YES; nil uses `image`. | `CYLSearchBarItem.selectedImage` [Android only: the iOS bridge does not read `selectedImage`] |
 | `CYLSearchBarItem.animatedImage` | An animated icon (`+[UIImage animatedImageWithImages:duration:]`), drawn instead of `image` when set. | TODO |
 | `CYLSearchBarItem.animationURL` | An animated icon file (Lottie .json, .pag, .riv, .svga, .gif), drawn by the item's `CYLTagButton` (a `CYLAnimatedItemView`) when the app adds the engine of its type (`CYLAnimatedItem/<Type>`; the core adds none) and played on each tap. O… | `CYLSearchBarItem.animationURL` |
 | `CYLSearchBarItem.animationLoops` | Whether `animationURL` plays again after each pass; NO plays once on each tap. The same on every platform. | `CYLSearchBarItem.animationLoops` |
 | `CYLSearchBarItem.animationSpeed` | The playback speed of `animationURL`; 1 is the file's own. An engine without speed ignores it. The same on every platform. | `CYLSearchBarItem.animationSpeed` |
 | `CYLSearchBarItem.restartAnimation()` | Plays `animationURL` again from the start, as a tap does. Does nothing without an animation. The same on every platform. | `CYLSearchBarWidgetController.restartItemAnimation` (by index) |
-| `CYLSearchBarItem.imageSize` | The icon size; zero uses 20 x 20 pt. | TODO |
-| `CYLSearchBarItem.itemAccessibilityLabel` | What VoiceOver reads; nil reads `title`. | TODO |
+| `CYLSearchBarItem.imageSize` | The icon size; zero uses 20 x 20 pt. | `CYLSearchBarItem.imageSize` [Android only: the iOS bridge does not read `imageSize`] |
+| `CYLSearchBarItem.itemAccessibilityLabel` | What VoiceOver reads; nil reads `title`. | `CYLSearchBarItem.itemAccessibilityLabel` [Android only: the iOS bridge does not read `itemAccessibilityLabel`] |
 | `CYLSearchBarItem.itemAccessibilityIdentifier` | A test identifier for the item view. | `CYLSearchBarItem.accessibilityIdentifier` |
 | `CYLSearchBarItem.isEnabled` | NO dims the item and ignores taps. YES by default. | `CYLSearchBarItem.isEnabled` |
 | `CYLSearchBarItem.isSelectable` | YES makes each tap toggle `selected` (a filter that stays on). NO by default. | `CYLSearchBarItem.isSelectable` |
 | `CYLSearchBarItem.isSelected` | The selected state (drawn with `selectedImage`, `selectedBackgroundColor` and the selected title attributes). | `CYLSearchBarItem.isSelected` |
-| `CYLSearchBarItem.tintColor` | The icon and title color; nil uses the bar's `itemTintColor`. | TODO |
-| `CYLSearchBarItem.backgroundColor` | The item background; nil is clear. | TODO |
-| `CYLSearchBarItem.selectedBackgroundColor` | The item background while selected; nil uses `backgroundColor`. | TODO |
-| `CYLSearchBarItem.contentInsets` | Space around the icon and title inside the item; `UIEdgeInsetsZero` uses the style's default. | TODO |
-| `CYLSearchBarItem.automaticCornerRadius` | `cornerRadius` that follows the item: 10 pt with a background, square without one. | TODO |
-| `CYLSearchBarItem.cornerRadius` | The corner radius of the item's background and border, in points: 0 is square, `CYLAnimatedItemCornerRadiusCapsule` a capsule, `automaticCornerRadius` (the default) 10 pt with a background and square without one. The icon, the background… | TODO |
-| `CYLSearchBarItem.borderColor` | The border color of the item's own outline; nil (the default) draws none. | TODO |
-| `CYLSearchBarItem.borderWidth` | The width of the item's own outline, in points; 0 by default. | TODO |
-| `CYLSearchBarItem.itemHeight` | The height of the item in points; 0 (the default) is the 36 pt touch size. | TODO |
-| `CYLSearchBarItem.imagePositionAdjustment` | Moves the icon without changing the item's size. | TODO |
-| `CYLSearchBarItem.titlePositionAdjustment` | Moves the title without changing the item's size. | TODO |
+| `CYLSearchBarItem.tintColor` | The icon and title color; nil uses the bar's `itemTintColor`. | `CYLSearchBarItem.tintColor` [Android only: the iOS bridge does not read `tintColor`] |
+| `CYLSearchBarItem.backgroundColor` | The item background; nil is clear. | `CYLSearchBarItem.backgroundColor` [Android only: the iOS bridge does not read `backgroundColor`] |
+| `CYLSearchBarItem.selectedBackgroundColor` | The item background while selected; nil uses `backgroundColor`. | `CYLSearchBarItem.selectedBackgroundColor` [Android only: the iOS bridge does not read `selectedBackgroundColor`] |
+| `CYLSearchBarItem.contentInsets` | Space around the icon and title inside the item; `UIEdgeInsetsZero` uses the style's default. | `CYLSearchBarItem.contentInsets` [Android only: the iOS bridge does not read `contentInsets`] |
+| `CYLSearchBarItem.automaticCornerRadius` | `cornerRadius` that follows the item: 10 pt with a background, square without one. | `CYLSearchBarItem.cornerRadius` (leave it unset) [Android only: the iOS bridge does not read `cornerRadius`] |
+| `CYLSearchBarItem.cornerRadius` | The corner radius of the item's background and border, in points: 0 is square, `CYLAnimatedItemCornerRadiusCapsule` a capsule, `automaticCornerRadius` (the default) 10 pt with a background and square without one. The icon, the background… | `CYLSearchBarItem.cornerRadius` [Android only: the iOS bridge does not read `cornerRadius`] |
+| `CYLSearchBarItem.borderColor` | The border color of the item's own outline; nil (the default) draws none. | `CYLSearchBarItem.borderColor` [Android only: the iOS bridge does not read `borderColor`] |
+| `CYLSearchBarItem.borderWidth` | The width of the item's own outline, in points; 0 by default. | `CYLSearchBarItem.borderWidth` [Android only: the iOS bridge does not read `borderWidth`] |
+| `CYLSearchBarItem.itemHeight` | The height of the item in points; 0 (the default) is the 36 pt touch size. | `CYLSearchBarItem.itemHeight` [Android only: the iOS bridge does not read `itemHeight`] |
+| `CYLSearchBarItem.imagePositionAdjustment` | Moves the icon without changing the item's size. | `CYLSearchBarItem.imagePositionAdjustment` [Android only: the iOS bridge does not read `imagePositionAdjustment`] |
+| `CYLSearchBarItem.titlePositionAdjustment` | Moves the title without changing the item's size. | `CYLSearchBarItem.titlePositionAdjustment` [Android only: the iOS bridge does not read `titlePositionAdjustment`] |
 | `CYLSearchBarItem.badgeValue` | The badge text; nil hides the badge, an empty string draws a dot. | `CYLSearchBarItem.badgeValue` |
-| `CYLSearchBarItem.badgeColor` | The badge background; nil is system red. | TODO |
-| `CYLSearchBarItem.badgeSize` | The smallest badge size; zero uses 16 x 16 pt (a dot is 8 x 8 pt). | TODO |
-| `CYLSearchBarItem.badgeContentInsets` | Space around the badge text. | TODO |
-| `CYLSearchBarItem.badgePositionAdjustment` | Moves the badge from the icon's top trailing corner. | TODO |
+| `CYLSearchBarItem.badgeColor` | The badge background; nil is system red. | `CYLSearchBarItem.badgeColor` [Android only: the iOS bridge does not read `badgeColor`] |
+| `CYLSearchBarItem.badgeSize` | The smallest badge size; zero uses 16 x 16 pt (a dot is 8 x 8 pt). | `CYLSearchBarItem.badgeSize` [Android only: the iOS bridge does not read `badgeSize`] |
+| `CYLSearchBarItem.badgeContentInsets` | Space around the badge text. | `CYLSearchBarItem.badgeContentInsets` [Android only: the iOS bridge does not read `badgeContentInsets`] |
+| `CYLSearchBarItem.badgePositionAdjustment` | Moves the badge from the icon's top trailing corner. | `CYLSearchBarItem.badgePositionAdjustment` [Android only: the iOS bridge does not read `badgePositionAdjustment`] |
 | `CYLSearchBarItem.handler` | Called on each tap, after `-searchBarView:didSelectItem:`. | `CYLSearchBarItem.onTap` |
-| `CYLSearchBarItem.searchBarView` | The bar the item was appended to; nil before `-addItem:` and after `-removeItem:`. | TODO |
-| `CYLSearchBarItem.index` | The item's position in its bar's `items`; `NSNotFound` when it is in no bar. | TODO |
+| `CYLSearchBarItem.searchBarView` | The bar the item was appended to; nil before `-addItem:` and after `-removeItem:`. | N/A: a native view; no native view handle crosses to Dart |
+| `CYLSearchBarItem.index` | The item's position in its bar's `items`; `NSNotFound` when it is in no bar. | `CYLSearchBarView.onItemSelected` (passed with a tap) |
 | `CYLSearchBarItem.itemView` | The item's view, a `CYLTagButton` (CollectionViewClassifyMenu) created on first use. The bar adds it inside its field and sends its taps to `-searchBarView:didSelectItem:` and `handler`. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarItem.init(style:title:image:)` | An item of the given style with a title and an icon. | `CYLSearchBarItem.new` |
 | `CYLSearchBarItem.init(title:image:)` | An icon item, or a text item when the title is set and the image is nil. | `CYLSearchBarItem.icon`, `CYLSearchBarItem.text` |
-| `CYLSearchBarItem.init(title:image:selectedImage:)` | Like `-initWithTitle:image:`, with an icon for the selected state. | TODO |
+| `CYLSearchBarItem.init(title:image:selectedImage:)` | Like `-initWithTitle:image:`, with an icon for the selected state. | `CYLSearchBarItem.title`, `CYLSearchBarItem.image`, `CYLSearchBarItem.selectedImage` [Android only: the iOS bridge does not read `selectedImage`] |
 | `CYLSearchBarItem.iconItem(image:title:handler:)` | An icon item: the title is what VoiceOver reads. | `CYLSearchBarItem.icon` |
 | `CYLSearchBarItem.textItem(title:handler:)` | A text item (a "Search" button). | `CYLSearchBarItem.text` |
 | `CYLSearchBarItem.divider()` | A divider between two items. | `CYLSearchBarItem.divider` |

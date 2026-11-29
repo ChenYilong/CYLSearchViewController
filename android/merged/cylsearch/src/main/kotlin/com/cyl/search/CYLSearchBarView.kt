@@ -3557,7 +3557,11 @@ class CYLSearchBarItem @JvmOverloads constructor(
          * An item from plain values, for the cross-platform wrappers (Flutter, React Native): `style` (`icon`,
          * `divider`, `text`), `title`, `image` (`camera`, `mic`, `search`, `back`, else a drawable name of the app),
          * `accessibilityIdentifier`, `isEnabled`, `isSelectable`, `isSelected`, `badgeValue` (iOS
-         * `+itemWithDictionary:`).
+         * `+itemWithDictionary:`). Also read, under the property names (not yet by the iOS parser): `selectedImage`,
+         * `itemAccessibilityLabel`, `tintColor`, `backgroundColor`, `selectedBackgroundColor`, `borderColor`, `badgeColor`
+         * (an ARGB number or "#RRGGBB" / "#AARRGGBB"), `cornerRadius`, `borderWidth`, `itemHeight`, `badgeSize` (dp),
+         * `imageSize` ([width, height]), `contentInsets`, `badgeContentInsets` ([left, top, right, bottom]) and
+         * `imagePositionAdjustment`, `titlePositionAdjustment`, `badgePositionAdjustment` ([x, y]).
          */
         @JvmStatic
         fun fromMap(context: Context, map: Map<String, Any?>): CYLSearchBarItem {
@@ -3579,7 +3583,41 @@ class CYLSearchBarItem @JvmOverloads constructor(
                 animationLoops = map["animationLoops"] as? Boolean ?: false
                 animationSpeed = (map["animationSpeed"] as? Number)?.toFloat() ?: 1f
                 if (style == CYLSearchBarItemStyle.Icon) imageSize = SizeF(22f, 22f)
+                applyLook(context, map)
             }
+        }
+
+        // The look of an item from its map: a key that is left out keeps the item's default. Colors are an ARGB number or
+        // "#RRGGBB" / "#AARRGGBB", lengths dp, insets [left, top, right, bottom], adjustments [x, y], a size [width, height].
+        private fun CYLSearchBarItem.applyLook(context: Context, map: Map<String, Any?>) {
+            namedImage(context, map["selectedImage"] as? String)?.let { selectedImage = it }
+            (map["itemAccessibilityLabel"] as? String)?.let { itemAccessibilityLabel = it }
+            mapColor(map["tintColor"])?.let { tintColor = it }
+            mapColor(map["backgroundColor"])?.let { backgroundColor = it }
+            mapColor(map["selectedBackgroundColor"])?.let { selectedBackgroundColor = it }
+            mapColor(map["borderColor"])?.let { borderColor = it }
+            mapColor(map["badgeColor"])?.let { badgeColor = it }
+            (map["cornerRadius"] as? Number)?.let { cornerRadius = it.toFloat() }
+            (map["borderWidth"] as? Number)?.let { borderWidth = it.toFloat() }
+            (map["itemHeight"] as? Number)?.let { itemHeight = it.toFloat() }
+            (map["badgeSize"] as? Number)?.let { badgeSize = it.toFloat() }
+            mapNumbers(map["imageSize"], 2)?.let { imageSize = SizeF(it[0], it[1]) }
+            mapNumbers(map["contentInsets"], 4)?.let { contentInsets = it }
+            mapNumbers(map["badgeContentInsets"], 4)?.let { badgeContentInsets = it }
+            mapNumbers(map["imagePositionAdjustment"], 2)?.let { imagePositionAdjustment = it }
+            mapNumbers(map["titlePositionAdjustment"], 2)?.let { titlePositionAdjustment = it }
+            mapNumbers(map["badgePositionAdjustment"], 2)?.let { badgePositionAdjustment = it }
+        }
+
+        private fun mapColor(value: Any?): Int? = when (value) {
+            is Number -> value.toInt()
+            is String -> runCatching { android.graphics.Color.parseColor(value) }.getOrNull()
+            else -> null
+        }
+
+        private fun mapNumbers(value: Any?, count: Int): FloatArray? {
+            val numbers = (value as? List<*>)?.filterIsInstance<Number>() ?: return null
+            return if (numbers.size == count) FloatArray(count) { numbers[it].toFloat() } else null
         }
 
         private fun namedImage(context: Context, name: String?): Drawable? {

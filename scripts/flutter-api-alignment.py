@@ -110,6 +110,12 @@ MANUAL.update(wrapper.native_only('Dart'))
 MANUAL[('CYLSearchBarView', 'pageDepth')] = 'N/A: nothing to set; the widget derives it from its Flutter route (`ModalRoute`) and sends it to the native bar'
 
 
+# The look of an item.
+to('CYLSearchBarItem', 'init(title:image:selectedImage:)', 'CYLSearchBarItem.title CYLSearchBarItem.image CYLSearchBarItem.selectedImage')
+to('CYLSearchBarItem', 'automaticCornerRadius', 'CYLSearchBarItem.cornerRadius', 'leave it unset')
+to('CYLSearchBarItem', 'index', 'CYLSearchBarView.onItemSelected', 'passed with a tap')
+MANUAL[('CYLSearchBarItem', 'searchBarView')] = 'N/A: a native view; no native view handle crosses to Dart'
+
 # The search bar.
 bar = 'CYLSearchBarView'
 to('CYLSearchBarViewDelegate', 'CYLSearchBarViewDelegate', 'CYLSearchBarView', 'its callbacks')

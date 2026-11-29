@@ -377,6 +377,31 @@ describe('optional settings of the search bar', () => {
   });
 });
 
+describe('the look of a search bar item', () => {
+  it('sends insets, sizes and offsets in the order the core reads, and leaves out what is not set', () => {
+    const json = cylSearchBarItemsJSON([
+      {
+        style: 'icon',
+        image: 'camera',
+        tintColor: '#336699',
+        imageSize: { width: 24, height: 18 },
+        contentInsets: { top: 1, left: 2, bottom: 3, right: 4 },
+        badgePositionAdjustment: { x: 1, y: -1 },
+      },
+    ]);
+    expect(JSON.parse(json)).toEqual([
+      {
+        style: 'icon',
+        image: 'camera',
+        tintColor: '#336699',
+        imageSize: [24, 18],
+        contentInsets: [2, 1, 4, 3],
+        badgePositionAdjustment: [1, -1],
+      },
+    ]);
+  });
+});
+
 describe('CYLSearchBarHandle', () => {
   const commands = () => ({
     setActive: jest.fn(),

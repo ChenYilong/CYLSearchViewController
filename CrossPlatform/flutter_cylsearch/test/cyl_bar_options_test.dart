@@ -109,6 +109,52 @@ void main() {
     names.forEach((type, name) => expect(options(CYLSearchBarView(keyboardType: type))['keyboardType'], name));
   });
 
+  test('an item sends its look under the iOS names, and only what is set', () {
+    final plain = const CYLSearchBarItem.icon(image: 'camera', title: 'Camera').toMap();
+    for (final key in <String>['selectedImage', 'itemAccessibilityLabel', 'tintColor', 'backgroundColor', 'selectedBackgroundColor', 'borderColor', 'badgeColor', 'cornerRadius', 'borderWidth', 'itemHeight', 'badgeSize', 'imageSize', 'contentInsets', 'badgeContentInsets', 'imagePositionAdjustment', 'titlePositionAdjustment', 'badgePositionAdjustment']) {
+      expect(plain.containsKey(key), isFalse, reason: key);
+    }
+    const item = CYLSearchBarItem.icon(
+      image: 'camera',
+      title: 'Camera',
+      selectedImage: 'a',
+      itemAccessibilityLabel: 'a',
+      tintColor: Color(0xFF336699),
+      backgroundColor: Color(0xFF336699),
+      selectedBackgroundColor: Color(0xFF336699),
+      borderColor: Color(0xFF336699),
+      badgeColor: Color(0xFF336699),
+      cornerRadius: 6,
+      borderWidth: 6,
+      itemHeight: 6,
+      badgeSize: 6,
+      imageSize: Size(24, 18),
+      contentInsets: EdgeInsets.fromLTRB(1, 2, 3, 4),
+      badgeContentInsets: EdgeInsets.fromLTRB(1, 2, 3, 4),
+      imagePositionAdjustment: Offset(1, -1),
+      titlePositionAdjustment: Offset(1, -1),
+      badgePositionAdjustment: Offset(1, -1),
+    );
+    final sent = item.toMap();
+    expect(sent['selectedImage'], 'a');
+    expect(sent['itemAccessibilityLabel'], 'a');
+    expect(sent['tintColor'], 0xFF336699);
+    expect(sent['backgroundColor'], 0xFF336699);
+    expect(sent['selectedBackgroundColor'], 0xFF336699);
+    expect(sent['borderColor'], 0xFF336699);
+    expect(sent['badgeColor'], 0xFF336699);
+    expect(sent['cornerRadius'], 6.0);
+    expect(sent['borderWidth'], 6.0);
+    expect(sent['itemHeight'], 6.0);
+    expect(sent['badgeSize'], 6.0);
+    expect(sent['imageSize'], <double>[24, 18]);
+    expect(sent['contentInsets'], <double>[1, 2, 3, 4]);
+    expect(sent['badgeContentInsets'], <double>[1, 2, 3, 4]);
+    expect(sent['imagePositionAdjustment'], <double>[1, -1]);
+    expect(sent['titlePositionAdjustment'], <double>[1, -1]);
+    expect(sent['badgePositionAdjustment'], <double>[1, -1]);
+  });
+
   test('the new events reach their callbacks', () {
     final events = <String>[];
     final bar = CYLSearchBarView(

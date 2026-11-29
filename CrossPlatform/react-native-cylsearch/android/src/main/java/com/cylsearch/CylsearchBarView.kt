@@ -414,5 +414,5 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     }
   }
 
-  private fun JSONObject.toMap(): Map<String, Any?> = keys().asSequence().associateWith { key -> opt(key).takeUnless { it == JSONObject.NULL } }
+  private fun JSONObject.toMap(): Map<String, Any?> = keys().asSequence().associateWith { key -> plain(opt(key)) }
 }

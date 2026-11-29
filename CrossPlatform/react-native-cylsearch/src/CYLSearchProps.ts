@@ -52,6 +52,75 @@ export type CYLSearchBarItem = {
    * The playback speed of `animationURL`; 1 is the file's own.
    */
   animationSpeed?: number;
+  // The look of the item; leave a value out to keep the core's own. The Android core reads these; the iOS core does not yet.
+  /**
+   * The icon while the item is selected, named as `image` is (iOS `selectedImage`).
+   */
+  selectedImage?: string;
+  /**
+   * What a screen reader reads; null reads `title` (iOS `itemAccessibilityLabel`).
+   */
+  itemAccessibilityLabel?: string;
+  /**
+   * The icon and title color (iOS `tintColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  tintColor?: string;
+  /**
+   * The background of the item (iOS `backgroundColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  backgroundColor?: string;
+  /**
+   * The background while selected (iOS `selectedBackgroundColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  selectedBackgroundColor?: string;
+  /**
+   * The color of the outline of the item (iOS `borderColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  borderColor?: string;
+  /**
+   * The badge background (iOS `badgeColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  badgeColor?: string;
+  /**
+   * The corner radius; null follows the item (iOS `cornerRadius` and `automaticCornerRadius`).
+   */
+  cornerRadius?: number;
+  /**
+   * The width of the outline (iOS `borderWidth`).
+   */
+  borderWidth?: number;
+  /**
+   * The height of the item (iOS `itemHeight`).
+   */
+  itemHeight?: number;
+  /**
+   * The smallest badge size (iOS `badgeSize`).
+   */
+  badgeSize?: number;
+  /**
+   * The icon size (iOS `imageSize`).
+   */
+  imageSize?: { width: number; height: number };
+  /**
+   * The space around the icon and title (iOS `contentInsets`).
+   */
+  contentInsets?: CYLEdgeInsets;
+  /**
+   * The space around the badge text (iOS `badgeContentInsets`).
+   */
+  badgeContentInsets?: CYLEdgeInsets;
+  /**
+   * Moves the icon without resizing the item (iOS `imagePositionAdjustment`).
+   */
+  imagePositionAdjustment?: { x: number; y: number };
+  /**
+   * Moves the title without resizing the item (iOS `titlePositionAdjustment`).
+   */
+  titlePositionAdjustment?: { x: number; y: number };
+  /**
+   * Moves the badge from its corner (iOS `badgePositionAdjustment`).
+   */
+  badgePositionAdjustment?: { x: number; y: number };
   /**
    * Called on each tap with the selected state after the tap.
    */
@@ -65,7 +134,29 @@ export function cylSearchBarItemsJSON(
   items: readonly CYLSearchBarItem[]
 ): string {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  return JSON.stringify(items.map(({ onPress, ...values }) => values));
+  return JSON.stringify(items.map(({ onPress, ...values }) => wired(values)));
+}
+
+// An item as the core's map has it: insets as [left, top, right, bottom], a size as [width, height], an offset as [x, y].
+function wired(item: Omit<CYLSearchBarItem, 'onPress'>) {
+  const sides = (insets?: CYLEdgeInsets) =>
+    insets && [
+      insets.left ?? 0,
+      insets.top ?? 0,
+      insets.right ?? 0,
+      insets.bottom ?? 0,
+    ];
+  const point = (offset?: { x: number; y: number }) =>
+    offset && [offset.x, offset.y];
+  return {
+    ...item,
+    imageSize: item.imageSize && [item.imageSize.width, item.imageSize.height],
+    contentInsets: sides(item.contentInsets),
+    badgeContentInsets: sides(item.badgeContentInsets),
+    imagePositionAdjustment: point(item.imagePositionAdjustment),
+    titlePositionAdjustment: point(item.titlePositionAdjustment),
+    badgePositionAdjustment: point(item.badgePositionAdjustment),
+  };
 }
 
 /**
