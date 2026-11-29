@@ -2650,3 +2650,21 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     runtime test. The package READMEs do not describe the new members yet.
 - TODO: the open rows (core first), then the reverse tables once a table reaches 100; the Mac list; READMEs;
   `CYLSearchViewQMUIPortTest` failing in the full run.
+
+## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the open `CYLSearchBarView` and `CYLSearchBarAppearance` rows
+
+- Context: the entry above. The Flutter table is at 78 (100 open rows), React Native at 73 (121). Of the open rows,
+  `CYLSearchBarView`, its appearance and its delegate hold about 30 in Flutter and 32 in React Native. The Android core
+  table is at 100.
+- Requirements: fill those rows in both packages, core first (a member the Android core lacks is added there first,
+  then the Dart or TypeScript member and the Android bridge); no Swift or Objective-C (Windows session); each new
+  member without its iOS half is added to the Mac handoff document.
+- Prompt (owner, verbatim): "继续按核心层优先补齐剩下的接口，先做 CYLSearchBarView 和 CYLSearchBarAppearance"; pasted with it, the six
+  TODO lines of the previous reply.
+- Prompt (English): "Continue filling the remaining interfaces core first; do CYLSearchBarView and
+  CYLSearchBarAppearance first."
+- Acceptance 100: in both tables every `CYLSearchBarView`, `CYLSearchBarAppearance` and
+  `CYLSearchBarViewDelegate` row names an existing member or has an `N/A` reason that holds on that platform; Dart
+  and TypeScript tests, `tsc` and both Android compiles pass; the new members that send values or calls to Android
+  have a test; the handoff document lists them; pushed. 60: half of those rows, with the same checks.
+- Status: TODO.
