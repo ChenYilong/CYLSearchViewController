@@ -270,10 +270,6 @@ export type SearchBarProps = Omit<
    */
   animationDuration?: number;
   /**
-   * "multiple" mode: a shorter search is dropped (iOS `minimumTextLength`).
-   */
-  minimumTextLength?: number;
-  /**
    * "multiple" mode: the color of the indicator (iOS `searchIndicatorColor`). "#RRGGBB" or "#AARRGGBB".
    */
   searchIndicatorColor?: string;

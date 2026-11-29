@@ -64,7 +64,6 @@ internal class CylsearchBarOptions(
         set("expansionAnimation", { bar.expansionAnimation }, { bar.expansionAnimation = it }) { named<CYLSearchBarExpansionAnimation>(it) }
         set("iconPosition", { bar.iconPosition }, { bar.iconPosition = it }) { named<CYLSearchBarIconPosition>(it) }
         set("animationDuration", { bar.animationDuration }, { bar.animationDuration = it }) { (it as? Number)?.toDouble() }
-        set("minimumTextLength", { bar.minimumTextLength }, { bar.minimumTextLength = it }, ::int)
         set("searchIndicatorColor", { bar.searchIndicatorColor }, { bar.searchIndicatorColor = it }, ::color)
         set("unselectedSearchAlpha", { bar.unselectedSearchAlpha }, { bar.unselectedSearchAlpha = it }, ::float)
         set("searchFieldWidth", { bar.searchFieldWidth }, { bar.searchFieldWidth = it }, ::float)

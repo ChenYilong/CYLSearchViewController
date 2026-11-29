@@ -247,7 +247,6 @@ export const CYL_SEARCH_BAR_OPTION_KEYS = [
   'expansionAnimation',
   'iconPosition',
   'animationDuration',
-  'minimumTextLength',
   'searchIndicatorColor',
   'unselectedSearchAlpha',
   'searchFieldWidth',

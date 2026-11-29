@@ -354,7 +354,6 @@ describe('optional settings of the search bar', () => {
       expansionAnimation: 'circularReveal',
       iconPosition: 'center',
       animationDuration: 0.25,
-      minimumTextLength: 4,
       searchIndicatorColor: '#336699',
       unselectedSearchAlpha: 2,
       searchFieldWidth: 2,
@@ -374,6 +373,16 @@ describe('optional settings of the search bar', () => {
       [...CYLSearch.CYL_SEARCH_BAR_OPTION_KEYS].sort()
     );
     expect(rest).toEqual({ placeholder: 'Song' });
+  });
+});
+
+describe('a setting that is a native prop', () => {
+  it('minimumTextLength stays on the native view, where both bridges read it', () => {
+    const { optionsJSON, rest } = CYLSearch.cylSearchBarOptions({
+      minimumTextLength: 4,
+    });
+    expect(rest).toEqual({ minimumTextLength: 4 });
+    expect(optionsJSON ?? '').not.toContain('minimumTextLength');
   });
 });
 
