@@ -2697,3 +2697,23 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     appearance and search button parsing) has no runtime test. Neither package's iOS half was compiled; the React
     Native codegen spec gained 11 commands, 2 props and 2 events that `CylsearchBarView.mm` does not implement
     (handoff section 5). READMEs not updated.
+
+## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the remaining Flutter and React Native rows
+
+- Context: the entry above. The Flutter table is at 84 (71 open rows), React Native at 80 (89 open rows); the 71
+  Flutter rows are also open in React Native. The Android table marks the open members DONE, so the work is mostly in
+  the two packages. The Flutter `CYLSearchListView` is a Dart widget, not the core's list view.
+- Requirements: fill the open rows, core first (a gap or a bug of the Android core is fixed there, with a test, before
+  a package uses it); no Swift or Objective-C from a Windows session; add each new member without an iOS half to the
+  Mac handoff document and to `ANDROID_ONLY` of the generators where the text search cannot tell. When a table reaches
+  100, make its reverse table (the package's public API against iOS).
+- Prompt (verbatim): "继续按核心层优先补齐剩下的接口" followed by the pasted list "TODO (13 points): 按核心层优先补齐剩下的接口（Flutter
+  71 行，React Native 89 行）；某张表到 100 分后做它的反向对齐表。" and five lines for other work (the iOS halves on a Mac, device
+  checks, running `actionlint`, the 10 `CYLSearchViewQMUIPortTest` failures, the READMEs).
+- Prompt (English): "Continue filling the remaining interfaces, core first." The request names the interfaces only, so
+  the five other pasted lines are not part of this task.
+- Acceptance 100: no open row in either table (a counterpart that exists, or an `N/A` reason that holds on that
+  platform); Dart and TypeScript tests, `tsc` and both packages' Android compiles pass; new members that send values or
+  calls to Android have a test; the handoff document lists them; the reverse table of each table that reaches 100
+  exists; pushed. 60: 60 percent of each table's open rows (Flutter 43, React Native 54), with the same checks.
+- Status: TODO.
