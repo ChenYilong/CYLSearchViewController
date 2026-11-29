@@ -71,7 +71,7 @@ export interface NativeProps extends ViewProps {
   /**
    * The field's shadow, 0 to 1.
    */
-  fieldShadowOpacity?: CodegenTypes.Double;
+  fieldShadowOpacity?: CodegenTypes.WithDefault<CodegenTypes.Double, 0.06>;
   /**
    * "light" or "dark".
    */
