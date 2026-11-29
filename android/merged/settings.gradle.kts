@@ -25,7 +25,8 @@ rootProject.name = "CYLSearchAndroid"
 // newest commit on any branch of each repository) are checked out into .cyl-deps/ and their library modules are built
 // from source. `-Pcyl.tabbar.dir=<checkout>` / `-Pcyl.classifymenu.dir=<checkout>` (or CYL_TABBAR_DIR /
 // CYL_CLASSIFYMENU_DIR) use a local checkout instead, for development only.
-fun pinnedCheckout(name: String, url: String, commitProperty: String, dirProperty: String, environment: String): File {
+fun pinnedCheckout(name: String, url: String, commitProperty: String, dirProperty: String, environment: String,
+    vararg folders: String): File {
     val commit = providers.gradleProperty(commitProperty).get()
     (providers.gradleProperty(dirProperty).orNull ?: System.getenv(environment))?.let { return File(it) }
     val dir = File(settingsDir, ".cyl-deps/$name")
@@ -49,6 +50,9 @@ fun pinnedCheckout(name: String, url: String, commitProperty: String, dirPropert
     }
     val head = ProcessBuilder("git", "rev-parse", "HEAD").directory(dir).start().inputStream.bufferedReader().readText().trim()
     if (head != commit) {
+        // Only the folders the build reads (and the root files): a full checkout downloads hundreds of MB of docs
+        // and screenshots, which passed the time limit on a slow network (2026-11-30).
+        git("-C", dir.name, "sparse-checkout", "set", *folders)
         git("-C", dir.name, "fetch", "--filter=blob:none", "origin", commit)
         git("-C", dir.name, "checkout", "--force", commit)
     }
@@ -56,7 +60,8 @@ fun pinnedCheckout(name: String, url: String, commitProperty: String, dirPropert
 }
 
 val cylTabBarDir = pinnedCheckout("CYLTabBarController", "https://github.com/ChenYilong/CYLTabBarController.git",
-    "cyl.tabbar.commit", "cyl.tabbar.dir", "CYL_TABBAR_DIR")
+    "cyl.tabbar.commit", "cyl.tabbar.dir", "CYL_TABBAR_DIR",
+    "Example-Android", "Example-Shared")
 include(":tabpages", ":cylutils", ":cylbadge", ":cylanimateditem", ":cyltabbar")
 project(":tabpages").projectDir = File(cylTabBarDir, "Example-Android/tabpages")
 // CYLBadge, the one badge component (:cylanimateditem and :cyltabbar depend on it), and its base CYLUtils.
@@ -71,13 +76,13 @@ project(":cyltabbar").projectDir = File(cylTabBarDir, "Example-Android/cyltabbar
 
 // CollectionViewClassifyMenu's merged Android library: the tag views of the tag suggestion style (CYLTagListView).
 val cylClassifyMenuDir = pinnedCheckout("CollectionViewClassifyMenu", "https://github.com/ChenYilong/CollectionViewClassifyMenu.git",
-    "cyl.classifymenu.commit", "cyl.classifymenu.dir", "CYL_CLASSIFYMENU_DIR")
+    "cyl.classifymenu.commit", "cyl.classifymenu.dir", "CYL_CLASSIFYMENU_DIR", "android")
 include(":classifymenu")
 project(":classifymenu").projectDir = File(cylClassifyMenuDir, "android/merged/library")
 
 // CYLTableViewPlaceHolder's Android placeholder module: the empty search results placeholder (CYLPlaceholderStackView).
 val cylPlaceholderDir = pinnedCheckout("CYLTableViewPlaceHolder", "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git",
-    "cyl.placeholder.commit", "cyl.placeholder.dir", "CYL_PLACEHOLDER_DIR")
+    "cyl.placeholder.commit", "cyl.placeholder.dir", "CYL_PLACEHOLDER_DIR", "android")
 include(":placeholder")
 project(":placeholder").projectDir = File(cylPlaceholderDir, "android/placeholder")
 // Its animations play through CYLTabBarController's :cylanimateditem engine (included above); since CYLTableViewPlaceHolder
