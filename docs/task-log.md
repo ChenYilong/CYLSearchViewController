@@ -2600,3 +2600,28 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Not run: no Flutter or React Native build, test or device (only scripts and documents changed). "Counterpart" means declared, not behaving like iOS.
   - TODO: implement the open rows (core and wrapper), then the reverse tables; the three iOS bridge gaps (Mac session);
     `isEmbeddedInNavigationBar` on Android, HarmonyOS and the mini program.
+
+## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the open parity items, then the Flutter and React Native rows
+
+- Context: the entry above. All tables have 462 rows: Android, HarmonyOS and the mini program 99, Flutter 61, React
+  Native 58. Windows session: the iOS side (including the iOS halves of the Flutter and React Native bridges) belongs
+  to a `Mac` session (workflow.md, "Sessions by platform"); no session with that name is listed today.
+- Requirements, in order: (1) `isEmbeddedInNavigationBar` in the Android, HarmonyOS and mini program cores;
+  (2) decide whether `typealias CYLSearchBarViewMarginsProvider` gets a row; (3) run the alignment checks in CI;
+  (4) hand the four iOS bridge gaps to a Mac session; (5) fill the open Flutter and React Native rows, core first: a
+  member the Android core lacks is added there first, then the Dart or TypeScript member and the Android bridge. Each
+  row filled without its iOS bridge shows the table's "[Android only: …]" note until a Mac session adds it. When a
+  table reaches 100, its reverse table.
+- Prompt (owner, verbatim): "继续补齐 Flutter 和 React Native 的待办接口，核心层优先"; then, pasted: "下一步 按对齐流程，接下来是在核心层和两个包里补齐待办接口，两张表到 100 分后再做反向对齐表。" with the TODO lines "在
+  Android、HarmonyOS 和小程序上实现 isEmbeddedInNavigationBar。", "决定公开类型别名 CYLSearchBarViewMarginsProvider 是否单独占一行；目前各表都不列类型别名。",
+  "由 Mac 会话补上并验证上面 4 处 iOS 桥接缺口。", "由你决定是否把对齐脚本和新测试接入 CI。"
+- Prompt (English): "Continue filling the open Flutter and React Native interfaces, core first. Next, by the parity
+  loop, fill the open interfaces in the cores and both packages; after both tables reach 100, make the reverse
+  tables." The pasted lines: implement `isEmbeddedInNavigationBar` on Android, HarmonyOS and the mini program; decide
+  the type alias's row; a Mac session adds and verifies the four iOS bridge gaps; decide whether the alignment scripts
+  and the new test run in CI (read here as the go-ahead to wire them in).
+- Acceptance 100: items 1 to 3 done and checked; item 4 written down for a Mac session; both wrapper tables at 100
+  with every filled row naming an existing member or an `N/A` reason, the Dart and TypeScript tests and the Android
+  build green, the Mac items listed; pushed. 60: items 1 to 4, and a first batch of wrapper rows on both packages
+  with their tests and the Android build green.
+- Status: TODO.
