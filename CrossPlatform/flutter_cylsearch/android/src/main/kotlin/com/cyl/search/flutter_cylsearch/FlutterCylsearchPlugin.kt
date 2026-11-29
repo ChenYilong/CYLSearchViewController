@@ -575,7 +575,7 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
      */
     private fun applyStyle(arguments: Map<String, Any?>) {
         (arguments["appearance"] as? Map<*, *>)?.let {
-            // An image set on the bar itself wins; the options send an image only when it changes, so leave it alone here.
+            // An image set on the bar itself wins; the bar options load an image only when it changes, so leave it alone here.
             val options = arguments["options"] as? Map<*, *> ?: emptyMap<Any, Any>()
             bar.appearanceStyle = appearance(it).also { style ->
                 if (options.containsKey("clearImage")) style.clearIcon = null

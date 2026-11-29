@@ -2681,7 +2681,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Generators: `ANDROID_ONLY` lists the members the text search cannot judge (state fields, functions, names the iOS
     bridge uses for something else), so those rows say "Android only". It must be emptied as iOS catches up.
   - Fixed on review: in Flutter an appearance image would have replaced `clearImage` / `fieldBackgroundImage` set on
-    the bar from the second update on. No test covers this Android path.
+    the bar from the second update on. No test covers this Android path. Left as is: in the one update that takes the
+    bar's own image away, the appearance's image is cleared too and comes back with the next update.
+  - Checked after the push: none of the 178 rows of the three types is open in either table; no
+    `CYL_SEARCH_BAR_OPTION_KEYS` name is also a React Native native prop; the default appearance rows lost a wrong
+    "Android only" note (it is merged in Dart and TypeScript, so iOS gets the keys it reads).
+  - CI: the runs were still queued during a GitHub Actions incident (`0fj57jwq889s`).
   - Tests: Flutter 55 / 55, `flutter analyze` 13 deprecation notes; `yarn tsc` clean, Jest 34 / 34; both packages'
     `compileDebugKotlin` passed (the generated React Native interface has the new commands); wrapper script tests and
     public API comments pass. A temporary Robolectric probe of the submit gate passed 2 / 2 (search bar and editing

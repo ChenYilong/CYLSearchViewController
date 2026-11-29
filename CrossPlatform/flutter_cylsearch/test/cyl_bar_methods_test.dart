@@ -89,12 +89,18 @@ void main() {
     final sent = plain.copyWith(
       font: const CYLSearchBarFont(size: 15, weight: FontWeight.w600),
       searchIconImage: 's.png',
+      clearIconImage: 'c.png',
+      textFieldBackgroundImage: 't.png',
+      barBackgroundImage: 'b.png',
       barBorderColor: const Color(0xFF010203),
       hidesBarBackground: false,
     ).toMap();
     expect(sent['cancelTitle'], 'a');
     expect(sent['font'], <String, Object?>{'size': 15.0, 'weight': 600});
     expect(sent['searchIconImage'], 's.png');
+    expect(sent['clearIconImage'], 'c.png');
+    expect(sent['textFieldBackgroundImage'], 't.png');
+    expect(sent['barBackgroundImage'], 'b.png');
     expect(sent['barBorderColor'], 0xFF010203);
     expect(sent['hidesBarBackground'], isFalse);
   });
