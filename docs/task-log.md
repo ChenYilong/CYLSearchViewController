@@ -2931,6 +2931,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     CYLTableViewPlaceHolder `6ae1c6e`; Android and HarmonyOS have `a96b71e7`. The mini program stays on `f4cf978`.
   - Badges through CYLBadge: blocked. The CollectionViewClassifyMenu session has not started; it is asking its owner,
     and a new base there should be the merged commit its macOS session is preparing.
+    Later report from the macOS CollectionViewClassifyMenu session: its open pull requests are merged into
+    `feat/harmony` at `28e2df97` (includes `fd5b804a`; its pull request 38 removes the duplicate tag containers, so
+    check imports when the pin moves; badges not reworked). Not verified here; the pin stays at `fd5b804a`.
 
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
@@ -2968,8 +2971,16 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   tab bars set no look values. Also: setting the same `searchBarStyle` again keeps the radius and fill (the wrappers set
   it on every update), and a light / dark switch keeps them too. Checked: mini program tests 183/183, React Native
   `tsc` and tests 46/46, `flutter analyze` without errors or warnings, the API tables current at 100/100.
-  Not yet: Android and HarmonyOS compile, a screenshot, iOS (sent to the Mac session, which is on both items; the
-  Flutter and React Native iOS bridges receive the new defaults).
+  iOS went to the Mac session (its result is below).
+- Status update (2026-11-30, Windows session): Android and HarmonyOS compile (at `cf485ea` and again after the repin),
+  as do the React Native and Flutter Android hosts. Android screenshot of the tab roots: in the CYLBadge repin entry
+  (`5ea02be`). iOS: done by the Mac session (`261ac4d`). Fixed now (cause d, mini program only): the compat
+  `CYLSearchBar` applied its gray appearance to a view passed in too, so `CYLSearchController`'s bar lost the default
+  look; it now styles only a bar it makes, as HarmonyOS does (new test `test/search_bar_wrap_look.test.js`, fails
+  without the fix; 184/184). Score: 60 met, 100 not met. Open: (1) `new CYLSearchBar()` without a view still has the
+  gray appearance on HarmonyOS and the mini program (documented behaviour of that class; iOS removed its
+  `CYLSearchBar` in `8995a7c`): keep or drop is the owner's decision; (2) the iOS workflow has no finished run;
+  (3) no screenshot on HarmonyOS, the mini program, Flutter or React Native.
 
 - iOS result (2026-11-30, Mac session): CollectionViewClassifyMenu `fd5b804a` in the three iOS Podfiles (it bundles tab
   bar `e7bb672e`). Default search bar look: a new `CYLSearchBarView` has the navigation field look; the magnifier is

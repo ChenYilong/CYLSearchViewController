@@ -11,7 +11,8 @@ const { CYLSearchBarView, CYLSearchBarAppearance } = require('./CYLSearchBarView
  */
 class CYLSearchBar {
   /**
-   * A bar styled with the default appearance, over `barView` (a new `CYLSearchBarView` by default).
+   * A bar over `barView`, which keeps its look; without one, a new `CYLSearchBarView` styled with the default
+   * appearance.
    */
   constructor(barView) {
     this.barView = barView || new CYLSearchBarView();
@@ -19,7 +20,8 @@ class CYLSearchBar {
     this.usedAsTableHeaderView = false;
     /** Whether the Cancel button stays enabled although the keyboard is down; default true. */
     this.alwaysEnablesCancelButton = true;
-    this.applyDefaultAppearance();
+    // A view passed in keeps its look (the core's default one), as on HarmonyOS; only a bar made here is styled.
+    if (!barView) this.applyDefaultAppearance();
   }
 
   /**
