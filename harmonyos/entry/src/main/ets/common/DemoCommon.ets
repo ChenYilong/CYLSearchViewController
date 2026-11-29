@@ -70,10 +70,9 @@ export class CYLDemoRoute {
 }
 
 /**
- * The second-level search page's parameter: the preset of the tab whose bar was tapped (its bar looks the same).
+ * The second-level search page's parameter: what the tapped tab's bar set besides the default look.
  */
 export interface CYLSearchSecondLevelParam {
-  preset: number;
   // Undefined keeps the core default (the icon style); only an example that wants the text style sets it.
   searchButtonStyle?: number;
 }

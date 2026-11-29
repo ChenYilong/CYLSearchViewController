@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { CYLSearchBarComponent, CYLSearchBarPreset, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
+import { CYLSearchBarComponent, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
 import { cylFirstLevelBar } from './FirstLevel';
 import { CYLDemoNavBar, cylDemoText, CYLDemoRoute, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
 import { CYLDemoTagMenuView, CYLDemoTagRow, CYLDemoTagSection } from '../common/DemoTagMenu';
@@ -25,7 +25,7 @@ export struct SearchBarDemoView {
   aboutToAppear(): void {
     const stack = this.stack;
     if (stack !== undefined) {
-      this.firstLevelBar = cylFirstLevelBar(CYLSearchBarPreset.outlined, cylDemoText(this.context, 'demo.searchBar.placeholder'),
+      this.firstLevelBar = cylFirstLevelBar(cylDemoText(this.context, 'demo.searchBar.placeholder'),
         stack);
     }
     this.bar.placeholder = cylDemoText(this.context, 'demo.searchBar.placeholder');

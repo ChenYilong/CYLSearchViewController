@@ -69,6 +69,9 @@ class CYLSearchBarQMUIPortTest {
     fun placeholderIsCenteredAtRestAndLeadingWhileEditing() {
         val bar = bar()
         bar.placeholder = "Search the whole catalogue"
+        // A new bar has no magnifier, and one never shows beside the default search button.
+        bar.showsSearchButton = false
+        bar.searchIcon = activity.getDrawable(R.drawable.cyl_search_ic_search)
         layout(bar)
         val leading = bar.searchIconView.left
         bar.centersPlaceholder = true

@@ -83,7 +83,7 @@ export interface NativeProps extends ViewProps {
   /**
    * Draws the magnifier at the start of the field.
    */
-  showsSearchIcon?: CodegenTypes.WithDefault<boolean, true>;
+  showsSearchIcon?: CodegenTypes.WithDefault<boolean, false>;
   /**
    * The core navigation field preset (iOS `applyNavigationFieldStyle()`): bordered capsule radius 18, soft shadow 0.06, no
    * magnifier, 16 text that scales, an opaque white (light) or black (dark) fill. It wins over `searchBarStyle`,

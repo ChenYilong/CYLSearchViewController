@@ -269,7 +269,7 @@ class CYLSearchDemoPage extends StatelessWidget {
   /// Creates the page of `tab`.
   const CYLSearchDemoPage({super.key, required this.tab, required this.tabIndex});
 
-  /// The index of the tab, which picks its search bar style (`cylTabBarLooks`).
+  /// The index of the tab, which decides whether its bar has the camera (`cylTabHasCamera`).
   final int tabIndex;
 
   /// The demos of the tab.

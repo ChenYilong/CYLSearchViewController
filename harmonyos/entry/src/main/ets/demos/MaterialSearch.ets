@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { CYLSearchBarPreset, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
+import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
 import { cylFirstLevelBar } from './FirstLevel';
 import {
   CYLMenuFoldControl,
@@ -67,7 +67,7 @@ export struct MaterialMenuView {
 
   aboutToAppear(): void {
     if (!this.showsBack) {
-      this.searchBar = cylFirstLevelBar(CYLSearchBarPreset.centeredCapsule, cylDemoText(this.context, 'search.placeholder'),
+      this.searchBar = cylFirstLevelBar(cylDemoText(this.context, 'search.placeholder'),
         this.stack);
     }
   }

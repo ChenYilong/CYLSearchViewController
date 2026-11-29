@@ -144,20 +144,13 @@ test('the component lays the bar out by flex and CSS transitions, never by a pag
   assert.match(read('src', 'cyl-search-bar', 'index.wxml'), /<view wx:if="{{!editable || pushesOnTap}}" class="cyl-tap-cover"/);
 });
 
-test('the example: every tab shows its own preset as the whole bar and pushes on tap', () => {
+test('the example: every tab shows the default bar as the whole bar and pushes on tap', () => {
   const example = ['example', 'miniprogram'];
-  const presets = {
-    'pages/search/index.wxml': 'pill',
-    'pages/examples/index.wxml': 'rounded',
-    'demo-components/cyl-demo-search-bar/index.wxml': 'outlined',
-    'demo-components/cyl-demo-material-menu/index.wxml': 'centeredCapsule',
-    'pages/discover/index.wxml': 'navigationField',
-  };
-  Object.entries(presets).forEach(([file, preset]) => {
-    const text = read(...example, file);
-    assert.match(text, new RegExp(`<cyl-demo-first-level-bar[^>]*preset="${preset}"`), `${file}: ${preset}`);
+  ['pages/search/index.wxml', 'pages/examples/index.wxml', 'demo-components/cyl-demo-search-bar/index.wxml',
+    'demo-components/cyl-demo-material-menu/index.wxml', 'pages/discover/index.wxml', 'pages/searchSecond/index.wxml',
+    'demo-components/cyl-demo-first-level-bar/index.wxml'].forEach((file) => {
+    assert.doesNotMatch(read(...example, file), /\spreset=/, `${file} sets no look`);
   });
-  assert.equal(new Set(Object.values(presets)).size, 5, 'one preset per tab');
   assert.match(read(...example, 'demo-components/cyl-demo-first-level-bar/index.wxml'), /<cyl-search-navigation-bar id="nav" pushesOnTap pushUrl=/);
   assert.match(read(...example, 'app.json'), /pages\/searchSecond\/index/);
   assert.doesNotMatch(read(...example, 'pages/discover/index.js'), /navigateTo/, 'the Discover tab no longer opens its page by itself');

@@ -49,7 +49,9 @@ function loadBar() {
 
 test('cyl-search-bar: the property navigationFieldStyle and the method applyNavigationFieldStyle apply the preset', () => {
   const { instance, definition } = loadBar();
-  assert.equal(definition.properties.navigationFieldStyle.value, false);
+  assert.equal(definition.properties.navigationFieldStyle.value, true);
+  assert.equal(definition.properties.fieldCornerRadius.value, 18);
+  assert.equal(definition.properties.showsSearchIcon.value, false);
   instance.onNavigationFieldStyle(true);
   assert.equal(instance.properties.searchBarStyle, 'bordered');
   assert.equal(instance.properties.showsSearchIcon, false);

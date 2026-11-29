@@ -383,7 +383,7 @@ class CYLSearchBarView @JvmOverloads constructor(
         }
 
     /**
-     * The text size in sp (the iOS font's point size). 17 by default (iOS body).
+     * The text size in sp (the iOS font's point size). 16 in a new bar (the navigation field look).
      */
     var fontSize: Float = 17f
         set(value) {
@@ -449,7 +449,7 @@ class CYLSearchBarView @JvmOverloads constructor(
         }
 
     /**
-     * The field's corner radius in dp; negative makes a capsule. -1 by default.
+     * The field's corner radius in dp; negative makes a capsule. 18 in a new bar (the navigation field look).
      */
     var fieldCornerRadius: Float = -1f
         set(value) {
@@ -476,7 +476,7 @@ class CYLSearchBarView @JvmOverloads constructor(
         }
 
     /**
-     * The field's shadow, 0 to 1 (drawn as elevation). 0 by default.
+     * The field's shadow, 0 to 1 (drawn as elevation). 0.06 in a new bar (the navigation field look).
      */
     var fieldShadowOpacity: Float = 0f
         set(value) {
@@ -485,7 +485,8 @@ class CYLSearchBarView @JvmOverloads constructor(
         }
 
     /**
-     * The magnifier; null shows none. A magnifier by default.
+     * The magnifier before the text; null shows none, the default of a new bar. It stays hidden while the default search button
+     * shows (`showsSearchButton`), so a bar has one search affordance.
      */
     var searchIcon: Drawable? = ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_search)
         set(value) {
@@ -544,6 +545,8 @@ class CYLSearchBarView @JvmOverloads constructor(
      */
     var searchBarStyle: CYLSearchBarStyle = CYLSearchBarStyle.Plain
         set(value) {
+            // Only a change applies the style: setting the same one again keeps the field's radius and fill.
+            if (field == value) return
             field = value
             applySearchBarStyle()
         }
@@ -705,6 +708,9 @@ class CYLSearchBarView @JvmOverloads constructor(
      */
     var searchButtonHandler: ((CYLSearchBarView) -> Unit)? = null
 
+    // The fill `applyNavigationFieldStyle()` set last, so a light/dark switch can follow it.
+    private var navigationFieldFill: Int? = null
+
     // Declared before `searchButtonItem`, whose first value reads it.
     private var searchButtonLook: Map<String, Any?> = emptyMap()
 
@@ -826,8 +832,14 @@ class CYLSearchBarView @JvmOverloads constructor(
         searchBarStyle = CYLSearchBarStyle.Bordered
         fieldCornerRadius = NAVIGATION_FIELD_CORNER_RADIUS
         fieldShadowOpacity = NAVIGATION_FIELD_SHADOW_OPACITY
-        fieldBackgroundColor = if (isNightMode()) Color.BLACK else Color.WHITE
+        applyNavigationFieldFill()
         fontSize = NAVIGATION_FIELD_FONT_SIZE
+    }
+
+    private fun applyNavigationFieldFill() {
+        val fill = if (isNightMode()) Color.BLACK else Color.WHITE
+        navigationFieldFill = fill
+        fieldBackgroundColor = fill
     }
 
     /**
@@ -854,7 +866,7 @@ class CYLSearchBarView @JvmOverloads constructor(
 
     /**
      * Takes the values a preset changes as they are now; calling the result puts them back (for a host whose preset can be
-     * taken back: the plain preset is not the look of a new bar, which has a 17 sp text).
+     * taken back: the plain preset is not the look of a new bar, which has the navigation field look).
      */
     fun saveFieldLook(): () -> Unit {
         val style = searchBarStyle
@@ -1344,7 +1356,11 @@ class CYLSearchBarView @JvmOverloads constructor(
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
         applyStyle()
+        val radius = fieldCornerRadius
+        val navigationFill = navigationFieldFill != null && fieldBackgroundColor == navigationFieldFill
         applySearchBarStyle()
+        if (searchBarStyle == CYLSearchBarStyle.Bordered) fieldCornerRadius = radius
+        if (navigationFill) applyNavigationFieldFill()
         mutableItems.forEach { it.loadedItemView?.reload() }
         if (searchButtonStyle == CYLSearchBarSearchButtonStyle.Icon) rebuildSearchButton() else searchButtonItem.loadedItemView?.reload()
         searchButtonDivider.loadedItemView?.reload()
@@ -2038,6 +2054,8 @@ class CYLSearchBarView @JvmOverloads constructor(
         applyStyle()
         applyLayout()
         textStateChanged()
+        // The one default look (the Discover bar): a new bar has it without any call.
+        applyNavigationFieldStyle()
     }
 
     private fun iconButton(): ImageButton = ImageButton(context).apply {
@@ -2170,14 +2188,21 @@ class CYLSearchBarView @JvmOverloads constructor(
         voiceButton.setImageDrawable(voiceImage)
         submitButton.setImageDrawable(submitImage)
         clearButton.setImageDrawable(clearImage ?: ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_clear))
-        iconButton.setImageDrawable(searchIcon)
+        // The iconified button is the whole bar, so it keeps a magnifier when the field has none.
+        iconButton.setImageDrawable(searchIcon ?: ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_search))
         searchIconView.setImageDrawable(searchIcon)
-        searchIconView.visibility = if (searchIcon != null) VISIBLE else GONE
+        applySearchIconVisibility()
         applyIconifiedVisibility()
         applyStyle()
     }
 
+    // One search affordance per bar: the leading magnifier never shows while the default search button does.
+    private fun applySearchIconVisibility() {
+        searchIconView.visibility = if (searchIcon != null && !showsDefaultSearchButton) VISIBLE else GONE
+    }
+
     private fun updateAccessories() {
+        applySearchIconVisibility()
         // Everything but the container of `trailingAccessoryViews` (the first child) is rebuilt.
         if (accessoryContainer.childCount > 1) {
             accessoryContainer.removeViews(1, accessoryContainer.childCount - 1)

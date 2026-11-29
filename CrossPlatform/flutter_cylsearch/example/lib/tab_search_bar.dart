@@ -4,47 +4,9 @@ import 'package:flutter_cylsearch/flutter_cylsearch.dart';
 import 'discover_page.dart';
 import 'example_texts.dart';
 
-/// The look of the search bar of one tab: every tab root owns its bar, in its own style (CYLTabBarController owns the tabs).
-class CYLTabBarLook {
-  /// Creates a look.
-  const CYLTabBarLook({
-    this.navigationFieldStyle = false,
-    this.searchBarStyle = CYLSearchBarStyle.plain,
-    this.showsSearchIcon = true,
-    this.fieldShadowOpacity = 0,
-    this.centersPlaceholder = false,
-    this.camera = false,
-  });
-
-  /// The core navigation field preset (Discover look).
-  final bool navigationFieldStyle;
-
-  /// The fixed look of the bar when [navigationFieldStyle] is off.
-  final CYLSearchBarStyle searchBarStyle;
-
-  /// The magnifier at the start of the field.
-  final bool showsSearchIcon;
-
-  /// The field's shadow.
-  final double fieldShadowOpacity;
-
-  /// The placeholder is centered until the field is edited.
-  final bool centersPlaceholder;
-
-  /// A camera button inside the capsule before the default search button (which is then the round icon style).
-  final bool camera;
-}
-
-/// One look per tab, in the order of the tabs: List style, Tag style, Empty results, Discover (the reference recording).
-const List<CYLTabBarLook> cylTabBarLooks = <CYLTabBarLook>[
-  CYLTabBarLook(navigationFieldStyle: true),
-  CYLTabBarLook(searchBarStyle: CYLSearchBarStyle.bordered),
-  CYLTabBarLook(centersPlaceholder: true),
-  CYLTabBarLook(searchBarStyle: CYLSearchBarStyle.bordered, showsSearchIcon: false, fieldShadowOpacity: 0.06, camera: true),
-];
-
-/// The look of `tab`.
-CYLTabBarLook cylTabBarLookOf(int tab) => cylTabBarLooks[tab.clamp(0, cylTabBarLooks.length - 1)];
+/// Whether the bar of `tab` has the camera inside its capsule: the Discover tab, the last one (the reference recording).
+/// Every tab's bar has the core's default look; the example sets no look values.
+bool cylTabHasCamera(int tab) => tab >= 3;
 
 /// Pushes the second-level search page of `tab` (recent and popular tag lists). A short cross fade: the second page's bar is the
 /// same bar, so it looks like the first-level bar stays and only its back button and width change.
@@ -61,25 +23,19 @@ void cylPushSearchPage(BuildContext context, int tab) {
 /// A tap on the field makes the native core bring the back button in and shrink the bar, and pushes [cylPushSearchPage].
 /// The page sets no width.
 PreferredSizeWidget cylFirstLevelAppBar(BuildContext context, {required int tab}) {
-  final look = cylTabBarLookOf(tab);
   void push() => cylPushSearchPage(context, tab);
   return PreferredSize(
     preferredSize: const Size.fromHeight(44),
     child: SafeArea(
       child: CYLSearchBarView(
         placeholder: cylExampleText('Search'),
-        navigationFieldStyle: look.navigationFieldStyle,
-        searchBarStyle: look.searchBarStyle,
-        showsSearchIcon: look.showsSearchIcon,
-        fieldShadowOpacity: look.fieldShadowOpacity,
-        centersPlaceholder: look.centersPlaceholder,
         embedsInNavigationBar: true,
         pushesOnTap: true,
         onFirstLevelTap: push,
         // The core's default search button (no item of ours), the default icon style.
         searchButtonHandler: (_) => push(),
         items: <CYLSearchBarItem>[
-          if (look.camera) ...<CYLSearchBarItem>[
+          if (cylTabHasCamera(tab)) ...<CYLSearchBarItem>[
             CYLSearchBarItem.icon(image: 'camera', title: 'Camera', animationURL: 'search_camera.json', onTap: (_) => push()),
           ],
         ],

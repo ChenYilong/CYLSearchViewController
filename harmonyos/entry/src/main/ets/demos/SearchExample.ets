@@ -1,7 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import {
   CYLSearchBarComponent,
-  CYLSearchBarPreset,
   CYLSearchBarView,
   CYLSearchNavigationTitleBar,
   CYLSearchComponent,
@@ -80,7 +79,7 @@ export struct SearchExampleView {
     const stack = this.stack;
     if (stack !== undefined) {
       // The Search tab uses the default search button (the icon style, the round black button of the recording).
-      this.firstLevelBar = cylFirstLevelBar(CYLSearchBarPreset.pill, cylDemoText(this.context, 'search.placeholder'),
+      this.firstLevelBar = cylFirstLevelBar(cylDemoText(this.context, 'search.placeholder'),
         stack);
     }
     this.searchBar.placeholder = cylDemoText(this.context, 'search.placeholder');

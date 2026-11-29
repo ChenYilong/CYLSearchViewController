@@ -170,7 +170,7 @@ class CYLSearchDiscoverPage extends StatefulWidget {
   /// Creates the page.
   const CYLSearchDiscoverPage({super.key, this.tab = 3});
 
-  /// The tab whose bar style the page keeps (`cylTabBarLooks`).
+  /// The tab whose bar style the page keeps (`cylTabHasCamera`).
   final int tab;
 
   @override
@@ -249,21 +249,16 @@ class _CYLSearchDiscoverPageState extends State<CYLSearchDiscoverPage> {
                           text: _barText,
                           // The field's placeholder is the first topic (iOS `reloadLists`); Search uses it when nothing is typed.
                           placeholder: _placeholder(data),
-                          navigationFieldStyle: cylTabBarLookOf(widget.tab).navigationFieldStyle,
-                          searchBarStyle: cylTabBarLookOf(widget.tab).searchBarStyle,
-                          centersPlaceholder: cylTabBarLookOf(widget.tab).centersPlaceholder,
-                          showsSearchIcon: cylTabBarLookOf(widget.tab).showsSearchIcon,
                           embedsInNavigationBar: true,
                           // The page is always a second-level page: the back button on the left of the bar (owner's rule).
                           showsBackButton: true,
                           // A search page with a back button: the field takes focus whenever the page appears (page-depth rule: this route is not the first, so it focuses).
                           focusesOnAppear: true,
                           onBackPressed: () => Navigator.of(context).maybePop(),
-                          fieldShadowOpacity: cylTabBarLookOf(widget.tab).fieldShadowOpacity,
                           items: <CYLSearchBarItem>[
                             // The camera button itself plays the animation (the Animation demo rule): a search-related Lottie, the same
                             // search_camera.json on every platform. The static camera stays the fallback; loops, speed and restart below.
-                            if (cylTabBarLookOf(widget.tab).camera) ...<CYLSearchBarItem>[
+                            if (cylTabHasCamera(widget.tab)) ...<CYLSearchBarItem>[
                             CYLSearchBarItem.icon(
                               image: 'camera',
                               title: data.text('discover.imageSearch'),

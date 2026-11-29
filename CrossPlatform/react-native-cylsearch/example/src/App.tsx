@@ -408,13 +408,8 @@ function discoverStrings() {
  * The discover demo (iOS CYLSearchDiscoverViewController, Android CYLSearchDiscoverFragment, the Flutter discover
  * page): the native search bar, the recent searches as native tags (folded behind a chevron), topics in two columns.
  */
-/** One search bar look per tab (CYLTabBarController owns the tabs, each tab root owns its bar): the same props on both levels. */
-const TAB_LOOKS: Record<string, { navigationFieldStyle?: boolean; searchBarStyle?: string; showsSearchIcon?: boolean; fieldShadowOpacity?: number; centersPlaceholder?: boolean; camera?: boolean }> = {
-  list: { navigationFieldStyle: true },
-  tags: { searchBarStyle: 'bordered' },
-  empty: { centersPlaceholder: true },
-  discover: { searchBarStyle: 'bordered', showsSearchIcon: false, fieldShadowOpacity: 0.06, camera: true },
-};
+/** Whether the tab's bar has the camera inside its capsule. Every bar has the core's default look: no look values here. */
+const tabHasCamera = (tabKey: string) => tabKey === 'discover';
 
 /**
  * The first-level page's search bar: the WHOLE bar in the navigation bar, full width inside the safe area (no back button).
@@ -422,24 +417,18 @@ const TAB_LOOKS: Record<string, { navigationFieldStyle?: boolean; searchBarStyle
  * `onFirstLevelTap`, where the page pushes the second-level search page. The page sets no width.
  */
 function FirstLevelBar({ tabKey, onOpen }: { tabKey: string; onOpen: () => void }) {
-  const look = TAB_LOOKS[tabKey] ?? {};
   const text = discoverStrings();
   return (
     <CYLSearchBarView
       style={styles.discoverBar}
       placeholder={text['discover.search']}
-      navigationFieldStyle={look.navigationFieldStyle}
-      searchBarStyle={look.searchBarStyle}
-      showsSearchIcon={look.showsSearchIcon}
-      fieldShadowOpacity={look.fieldShadowOpacity}
-      centersPlaceholder={look.centersPlaceholder}
       embedsInNavigationBar
       pushesOnTap
       onFirstLevelTap={onOpen}
       // The core's default search button (no item of ours), the default icon style.
       searchButtonHandler={onOpen}
       items={[
-        ...(look.camera ? [{ style: 'icon' as const, image: 'camera', title: text['discover.imageSearch'], animationURL: 'search_camera.json', onPress: onOpen }] : []),
+        ...(tabHasCamera(tabKey) ? [{ style: 'icon' as const, image: 'camera', title: text['discover.imageSearch'], animationURL: 'search_camera.json', onPress: onOpen }] : []),
       ]}
     />
   );
@@ -468,7 +457,6 @@ function DiscoverEntry() {
 }
 
 function DiscoverDemo({ tabKey, onBack }: { tabKey: string; onBack: () => void }) {
-  const look = TAB_LOOKS[tabKey] ?? {};
   const palette = usePalette();
   const barRef = useRef<CYLSearchBarHandle>(null);
   // The hardware back key leaves like the bar's back arrow: the arrow slides out, then onBackButtonTap (onBack).
@@ -508,23 +496,18 @@ function DiscoverDemo({ tabKey, onBack }: { tabKey: string; onBack: () => void }
         style={styles.discoverBar}
         text={barText}
         placeholder={placeholder}
-        navigationFieldStyle={look.navigationFieldStyle}
-        searchBarStyle={look.searchBarStyle}
-        centersPlaceholder={look.centersPlaceholder}
-        showsSearchIcon={look.showsSearchIcon}
         embedsInNavigationBar
         showsBackButton
         focusesOnAppear
         pageDepth={1}
         onBackButtonTap={onBack}
-        fieldShadowOpacity={look.fieldShadowOpacity}
         onTextChange={(event) => { typed.current = event.nativeEvent.text; }}
         onSubmit={(event) => search(event.nativeEvent.text || placeholder)}
         searchButtonHandler={(value) => search(value || placeholder)}
         ref={barRef}
         items={[
           // The camera button itself plays the animation (Animation demo rule): search_camera.json, the same Lottie file on every platform.
-          ...(look.camera ? [{ style: 'icon' as const, image: 'camera', title: text['discover.imageSearch'], animationURL: 'search_camera.json', animationLoops, animationSpeed, onPress: () => setMessage(text['discover.imageSearchUnavailable'] ?? '') }] : []),
+          ...(tabHasCamera(tabKey) ? [{ style: 'icon' as const, image: 'camera', title: text['discover.imageSearch'], animationURL: 'search_camera.json', animationLoops, animationSpeed, onPress: () => setMessage(text['discover.imageSearchUnavailable'] ?? '') }] : []),
         ]}
       />
       {/* The native tag list brings its own section header (title and trash) and lines up with the bar: no custom header. */}

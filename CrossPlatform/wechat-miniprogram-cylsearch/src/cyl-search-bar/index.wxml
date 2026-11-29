@@ -50,11 +50,11 @@
       style="{{fieldStyle}}; {{fieldPadStyle}}; transition-duration: {{animationDuration}}s">
       <!-- centersPlaceholder: the magnifier and the placeholder centred while the field rests (iOS centersPlaceholder). -->
       <view wx:if="{{centered}}" class="cyl-center-group" aria-hidden="true">
-        <view wx:if="{{showsSearchIcon && !editingBar}}" class="cyl-mask-icon cyl-mask-search cyl-center-icon" aria-hidden="true" />
+        <view wx:if="{{showsSearchIcon && !searchButton.visible && !editingBar}}" class="cyl-mask-icon cyl-mask-search cyl-center-icon" aria-hidden="true" />
         <text class="cyl-center-text" style="font-size: {{fontSize}}px; {{placeholderStyle}}">{{placeholder || labels.search}}</text>
       </view>
-      <view wx:if="{{showsSearchIcon && !editingBar && searchIconTintColor && !centered}}" class="cyl-mask-icon cyl-mask-search cyl-field-icon" style="background-color: {{searchIconTintColor}}" aria-hidden="true" />
-      <image wx:elif="{{showsSearchIcon && !editingBar && searchIcon && !centered}}" class="cyl-field-icon" src="{{searchIcon}}" aria-hidden="true" />
+      <view wx:if="{{showsSearchIcon && !searchButton.visible && !editingBar && searchIconTintColor && !centered}}" class="cyl-mask-icon cyl-mask-search cyl-field-icon" style="background-color: {{searchIconTintColor}}" aria-hidden="true" />
+      <image wx:elif="{{showsSearchIcon && !searchButton.visible && !editingBar && searchIcon && !centered}}" class="cyl-field-icon" src="{{searchIcon}}" aria-hidden="true" />
       <input class="cyl-input" value="{{text}}" placeholder="{{centered ? '' : placeholder}}" placeholder-style="{{placeholderStyle}}" aria-label="{{placeholder || labels.search}}"
         style="{{inputStyle}}" focus="{{inputFocus}}" password="{{secure}}" maxlength="{{maximumTextLength > 0 ? maximumTextLength : -1}}"
         confirm-type="{{editingBar ? 'done' : returnKeyType}}" cursor-color="{{cursorColor}}" disabled="{{!editable || pushesOnTap}}" hold-keyboard="{{holdsKeyboard}}"

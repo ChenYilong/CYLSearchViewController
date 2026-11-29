@@ -90,7 +90,7 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
   @ReactProp(name = "pageDepth", defaultInt = -1)
   override fun setPageDepth(view: CylsearchBarView, value: Int) { view.bar.pageDepth = value.takeIf { it >= 0 } }
 
-  @ReactProp(name = "showsSearchIcon", defaultBoolean = true)
+  @ReactProp(name = "showsSearchIcon", defaultBoolean = false)
   override fun setShowsSearchIcon(view: CylsearchBarView, value: Boolean) {
     view.showsSearchIconProp = value
     view.applyPlainLook()

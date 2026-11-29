@@ -676,11 +676,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         applyStyle(arguments)
         bar.showsCancelButton = arguments["showsCancelButton"] as? Boolean ?: false
         if (preset == null) {
-            bar.fieldShadowOpacity = (arguments["fieldShadowOpacity"] as? Number)?.toFloat() ?: 0f
-            bar.searchBarStyle = if (arguments["searchBarStyle"] == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
+            bar.fieldShadowOpacity = (arguments["fieldShadowOpacity"] as? Number)?.toFloat() ?: 0.06f
+            bar.searchBarStyle = if (arguments["searchBarStyle"] == "plain") CYLSearchBarStyle.Plain else CYLSearchBarStyle.Bordered
         }
         if (preset == null) {
-            bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean != false) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
+            bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean == true) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
         }
         if (preset == null && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`),

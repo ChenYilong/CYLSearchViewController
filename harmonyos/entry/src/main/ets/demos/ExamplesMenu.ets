@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { CYLSearchBarPreset, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
+import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
 import { cylFirstLevelBar } from './FirstLevel';
 import { CYLPlaceholderMessage, CYLPlaceholderStyle, CYLPlaceholderViewModel } from 'cylplaceholder';
 import {
@@ -93,7 +93,7 @@ export struct ExamplesMenuView {
   }
 
   aboutToAppear(): void {
-    this.searchBar = cylFirstLevelBar(CYLSearchBarPreset.rounded, cylDemoText(this.context, 'search.placeholder'),
+    this.searchBar = cylFirstLevelBar(cylDemoText(this.context, 'search.placeholder'),
       this.stack);
     // Plays once when shown, as the tab icons do when selected (iOS `didMoveToWindow`).
     this.svgaButton.playAnimation();

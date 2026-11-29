@@ -1,18 +1,17 @@
 import { common } from '@kit.AbilityKit';
 import { LengthMetrics } from '@kit.ArkUI';
-import { CYLSearchBarPreset, CYLSearchBarSearchButtonStyle, CYLSearchBarView, CYLSearchNavigationPage } from 'cylsearch';
+import { CYLSearchBarSearchButtonStyle, CYLSearchBarView, CYLSearchNavigationPage } from 'cylsearch';
 import { cylAppText, CYLDemoRoute, CYLSearchSecondLevelParam } from '../common/DemoCommon';
 import { CYLDiscoverTopic, cylLoadDiscoverData } from './Discover';
 
 /**
- * A first-level search bar (owner directive 2026-11-26, example-demos rule 10): the core's preset for the tab, the tap
- * pushes the second-level search page. The page only names the preset, the placeholder and the push; the core brings the
+ * A first-level search bar (owner directive 2026-11-26, example-demos rule 10): the core's default look, the tap
+ * pushes the second-level search page. The page only names the placeholder and the push; the core brings the
  * back button in, narrows the bar and reverses both on the way back.
  */
-export function cylFirstLevelBar(preset: CYLSearchBarPreset, placeholder: ResourceStr, stack: NavPathStack,
+export function cylFirstLevelBar(placeholder: ResourceStr, stack: NavPathStack,
   searchButtonStyle?: CYLSearchBarSearchButtonStyle): CYLSearchBarView {
   const bar = new CYLSearchBarView();
-  bar.applyPreset(preset);
   if (searchButtonStyle !== undefined) {
     bar.searchButtonStyle = searchButtonStyle; // opt-in; the core default is the icon style
   }
@@ -20,14 +19,14 @@ export function cylFirstLevelBar(preset: CYLSearchBarPreset, placeholder: Resour
   bar.placeholder = placeholder;
   bar.pushesOnTap = true;
   bar.onFirstLevelTap = () => {
-    const param: CYLSearchSecondLevelParam = { preset: preset, searchButtonStyle: searchButtonStyle };
+    const param: CYLSearchSecondLevelParam = { searchButtonStyle: searchButtonStyle };
     stack.pushPath({ name: CYLDemoRoute.searchSecondLevel, param: param });
   };
   return bar;
 }
 
 /**
- * The second-level search page every first-level bar pushes: the same bar look (the tab's preset) with the back button
+ * The second-level search page every first-level bar pushes: the same default bar look with the back button
  * on the left, the keyboard up, and the Recently searched and Popular right now tag lists below. Tapping a tag searches it.
  */
 @ComponentV2
@@ -44,7 +43,6 @@ export struct SearchSecondLevelPage {
     this.recent = data.recentSearches;
     this.topics = data.discover;
     const bar = this.searchBar;
-    bar.applyPreset(this.param.preset as CYLSearchBarPreset);
     if (this.param.searchButtonStyle !== undefined) {
       bar.searchButtonStyle = this.param.searchButtonStyle as CYLSearchBarSearchButtonStyle;
     }

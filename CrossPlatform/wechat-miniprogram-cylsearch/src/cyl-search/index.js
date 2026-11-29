@@ -78,7 +78,7 @@ Component({
     showsCancelButton: { type: Boolean, value: false },
     cancelButtonTitle: { type: String, value: '' },
     showsVoiceButton: { type: Boolean, value: false },
-    showsSearchIcon: { type: Boolean, value: true },
+    showsSearchIcon: { type: Boolean, value: false },
     secure: { type: Boolean, value: false },
     cursorColor: { type: String, value: '' },
     // The look (iOS backgroundColor, searchBarView.textColor / placeholderColor / navigationButton tint,

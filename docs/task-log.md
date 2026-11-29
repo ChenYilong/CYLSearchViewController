@@ -2865,4 +2865,16 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   iOS does the same and its CI passes (Mac session).
 - Acceptance 60: the above on Android with a compile check, the causes written down, and the iOS part sent to the Mac
   session.
-- Status: started.
+- Causes: (a) in the core, the leading magnifier (`searchIcon`) and the default search button were on by default
+  independently, so a bar without the navigation field preset had a search affordance at both ends; (b) in the core, a
+  new bar was the plain look and the Discover capsule was opt-in; (c) the examples set a radius, fill and style per tab,
+  which replaced the capsule default. The text "Search" button of the screenshot was already replaced by the icon
+  style (`77a5193`, `4e65ee6`), and the extra toolbar actions by `d958f73`. The core has no field-level Liquid Glass;
+  Liquid Glass is the tag lists' style.
+- Status (Windows session): on Android, HarmonyOS and the mini program a new bar has the navigation field look and
+  never draws the magnifier while the search button shows; the Flutter and React Native defaults match; every example's
+  tab bars set no look values. Also: setting the same `searchBarStyle` again keeps the radius and fill (the wrappers set
+  it on every update), and a light / dark switch keeps them too. Checked: mini program tests 183/183, React Native
+  `tsc` and tests 46/46, `flutter analyze` without errors or warnings, the API tables current at 100/100.
+  Not yet: Android and HarmonyOS compile, a screenshot, iOS (sent to the Mac session, which is on both items; the
+  Flutter and React Native iOS bridges receive the new defaults).

@@ -1418,9 +1418,10 @@ export class CYLSearchBarView {
    */
   @Trace fieldBackgroundImage: ResourceStr | undefined = undefined;
   /**
-   * The magnifier at the start of the field; undefined hides it.
+   * The magnifier at the start of the field; undefined hides it, the default of a new bar. It stays hidden while the bar
+   * draws its search button, so a bar has one search affordance.
    */
-  @Trace searchIcon: Resource | undefined = $r('sys.symbol.magnifyingglass');
+  @Trace searchIcon: Resource | undefined = undefined;
   /**
    * The magnifier's color; undefined uses the secondary text color.
    */
@@ -1601,6 +1602,11 @@ export class CYLSearchBarView {
     return cylSearchButtonVisible(this.showsSearchButton, this.isEditingBar, this.mode === CYLSearchBarMode.multiple);
   }
 
+  // The magnifier the field draws: none while the search button shows.
+  get drawnSearchIcon(): Resource | undefined {
+    return this.hasSearchButton ? undefined : this.searchIcon;
+  }
+
   /**
    * The item the bar draws as its search button (iOS `searchButtonItem`): not in `items`; it follows `searchButtonStyle`,
    * `searchButtonTitle` and `searchButtonImage`, and a change of one of them builds it again. Customize it (a tint, a
@@ -1756,6 +1762,8 @@ export class CYLSearchBarView {
     CYLSearchBarView.nextIdentifier += 1;
     this.textFieldId = `CYLSearchBarTextField${CYLSearchBarView.nextIdentifier}`;
     this.barId = `CYLSearchBar${CYLSearchBarView.nextIdentifier}`;
+    // The one default look (the Discover bar): a new bar has it without any call.
+    this.applyNavigationFieldStyle();
   }
 
   /**
@@ -2411,17 +2419,11 @@ export class CYLSearchBarView {
       return;
     }
     const spec = cylSearchBarPresetSpec(preset);
-    if (spec.bordered) {
-      this.searchBarStyle = CYLSearchBarStyle.bordered;
-    }
+    this.searchBarStyle = spec.bordered ? CYLSearchBarStyle.bordered : CYLSearchBarStyle.plain;
     this.fieldCornerRadius = spec.cornerRadius;
     this.fieldShadowOpacity = spec.shadowOpacity;
-    if (spec.usesNavigationFill) {
-      this.fieldBackgroundColor = $r('app.color.cyl_search_navigation_field_fill');
-    }
-    if (!spec.showsSearchIcon) {
-      this.searchIcon = undefined;
-    }
+    this.fieldBackgroundColor = spec.usesNavigationFill ? $r('app.color.cyl_search_navigation_field_fill') : undefined;
+    this.searchIcon = spec.showsSearchIcon ? $r('sys.symbol.magnifyingglass') : undefined;
     this.centersPlaceholder = spec.centersPlaceholder;
     this.font = spec.fontSize;
   }
@@ -3080,8 +3082,8 @@ export struct CYLSearchBarComponent {
   field() {
     Stack({ alignContent: Alignment.Center }) {
     Row({ space: CYL_SEARCH_TRAILING_SPACING }) {
-      if (this.searchBarView.searchIcon !== undefined && !this.searchBarView.placeholderCentered) {
-        SymbolGlyph(this.searchBarView.searchIcon)
+      if (this.searchBarView.drawnSearchIcon !== undefined && !this.searchBarView.placeholderCentered) {
+        SymbolGlyph(this.searchBarView.drawnSearchIcon)
           .fontSize(18)
           .fontColor([this.secondary()])
           .accessibilityLevel('no')
@@ -3187,8 +3189,8 @@ export struct CYLSearchBarComponent {
     // At rest, the magnifier and the placeholder are centered together; a tap goes through to the text input.
     if (this.searchBarView.placeholderCentered) {
       Row({ space: 8 }) {
-        if (this.searchBarView.searchIcon !== undefined) {
-          SymbolGlyph(this.searchBarView.searchIcon)
+        if (this.searchBarView.drawnSearchIcon !== undefined) {
+          SymbolGlyph(this.searchBarView.drawnSearchIcon)
             .fontSize(18)
             .fontColor([this.secondary()])
         }

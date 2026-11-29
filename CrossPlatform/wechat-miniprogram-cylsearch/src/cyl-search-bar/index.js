@@ -53,16 +53,17 @@ Component({
     // A tap on the page outside the field hides the keyboard (iOS dismissesKeyboardOnOutsideTouch), WeChat's own behaviour;
     // false, and always for an editing bar, keeps it (the input's hold-keyboard, base library 2.8.2).
     dismissesKeyboardOnOutsideTouch: { type: Boolean, value: true },
-    searchBarStyle: { type: String, value: 'plain' },
+    searchBarStyle: { type: String, value: 'bordered' },
     // The navigation field preset, the Discover look of every screen (iOS applyNavigationFieldStyle()): a bordered capsule
     // (radius 18), a soft shadow (0.06), an opaque white / black fill, no magnifier, 16 text. A page sets this property
     // (or calls the method applyNavigationFieldStyle()) and never the values; a JS method cannot share the property's name.
-    navigationFieldStyle: { type: Boolean, value: false, observer: 'onNavigationFieldStyle' },
+    navigationFieldStyle: { type: Boolean, value: true, observer: 'onNavigationFieldStyle' },
     // One of the looks the core ships (CYLSearchBarPreset): "navigationField" (the same as `navigationFieldStyle`), "pill",
     // "rounded", "outlined" or "centeredCapsule"; a page names it and never sets the values. Empty: none.
     preset: { type: String, value: '', observer: 'onPreset' },
     searchIcon: { type: String, value: '../images/search.svg' },
-    showsSearchIcon: { type: Boolean, value: true },
+    // The magnifier before the text: off in a new bar, and never drawn while the default search button shows.
+    showsSearchIcon: { type: Boolean, value: false },
     showsCancelButton: { type: Boolean, value: false },
     // An editing bar (iOS CYLSearchBarView.editingBar): no magnifier, `cancelButtonTitle` ("Add", "Done") is the action;
     // it and the confirm key send `editingsubmit` {text} with the trimmed text.
@@ -89,13 +90,13 @@ Component({
     // The field (iOS fieldHeight, fieldCornerRadius, fieldBackgroundColor, fieldBorderColor, fieldBorderWidth,
     // fieldShadowOpacity, contentInsets as a CSS padding, font size, colors). Sizes are in px, as points on iOS.
     fieldHeight: { type: Number, value: 36 },
-    fieldCornerRadius: { type: Number, value: -1 },
+    fieldCornerRadius: { type: Number, value: 18 },
     fieldBackgroundColor: { type: String, value: '' },
     fieldBorderColor: { type: String, value: '' },
     fieldBorderWidth: { type: Number, value: 0 },
-    fieldShadowOpacity: { type: Number, value: 0 },
+    fieldShadowOpacity: { type: Number, value: 0.06 },
     contentInsets: { type: String, value: '' },
-    fontSize: { type: Number, value: 17 },
+    fontSize: { type: Number, value: 16 },
     textColor: { type: String, value: '' },
     placeholderColor: { type: String, value: '' },
     cursorColor: { type: String, value: '' },
@@ -334,9 +335,8 @@ Component({
         return;
       }
       const spec = cylSearchBarPresetSpec(name);
-      const values = { showsSearchIcon: spec.showsSearchIcon, fieldCornerRadius: spec.cornerRadius, fieldShadowOpacity: spec.shadowOpacity, fontSize: spec.fontSize,
+      const values = { navigationFieldStyle: false, searchBarStyle: spec.bordered ? 'bordered' : 'plain', showsSearchIcon: spec.showsSearchIcon, fieldCornerRadius: spec.cornerRadius, fieldShadowOpacity: spec.shadowOpacity, fontSize: spec.fontSize,
         centersPlaceholder: spec.centersPlaceholder, navigationFill: spec.usesNavigationFill };
-      if (spec.bordered) values.searchBarStyle = 'bordered';
       this.setData(values);
     },
     /**
@@ -354,7 +354,7 @@ Component({
       const model = this.model;
       model.centersPlaceholder = p.centersPlaceholder;
       const active = !!this.data.focused;
-      const radiusValue = p.fieldCornerRadius >= 0 ? p.fieldCornerRadius : (ap && ap.radius >= 0 ? ap.radius : -1);
+      const radiusValue = ap && ap.radius >= 0 && p.fieldCornerRadius === 18 ? ap.radius : p.fieldCornerRadius;
       const radius = radiusValue < 0 ? p.fieldHeight / 2 : radiusValue;
       const field = [`min-height: ${p.fieldHeight}px`, `border-radius: ${radius}px`];
       if (ap) field.push(ap.field);
@@ -364,7 +364,7 @@ Component({
       const fieldMargins = cylInsetsCSS(model.textFieldMarginsProvider ? model.textFieldMarginsFor(active)
         : (active ? p.activeTextFieldMargins || p.textFieldMargins : p.textFieldMargins));
       if (fieldMargins) field.push(`margin: ${fieldMargins}`);
-      const fontSize = p.fontSize !== 17 || !ap ? p.fontSize : ap.fontSize;
+      const fontSize = p.fontSize !== 16 || !ap ? p.fontSize : ap.fontSize;
       const input = [`font-size: ${fontSize}px`, `height: ${p.fieldHeight}px`];
       const textColor = p.textColor || (ap && ap.textColor);
       if (textColor) input.push(`color: ${textColor}`);

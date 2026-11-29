@@ -848,6 +848,8 @@ class CYLSearchBarView {
     this.iconified = false;
     this.completed = [];
     this.editingNewSearch = false;
+    // The one default look (the Discover bar): a new bar has it without any call.
+    this.applyNavigationFieldStyle();
   }
 
   /**
@@ -899,11 +901,12 @@ class CYLSearchBarView {
       return;
     }
     const spec = cylSearchBarPresetSpec(name);
-    if (spec.bordered) this.searchBarStyle = CYLSearchBarStyle.bordered;
+    // A preset replaces the whole look: a new bar is not the plain one.
+    this.searchBarStyle = spec.bordered ? CYLSearchBarStyle.bordered : CYLSearchBarStyle.plain;
     this.fieldCornerRadius = spec.cornerRadius;
     this.fieldShadowOpacity = spec.shadowOpacity;
-    if (spec.usesNavigationFill) this.fieldBackgroundColor = $r('app.color.cyl_search_navigation_field_fill');
-    if (!spec.showsSearchIcon) this.searchIcon = undefined;
+    this.fieldBackgroundColor = spec.usesNavigationFill ? $r('app.color.cyl_search_navigation_field_fill') : undefined;
+    this.searchIcon = spec.showsSearchIcon ? $r('sys.symbol.magnifyingglass') : undefined;
     this.centersPlaceholder = spec.centersPlaceholder;
     this.font = spec.fontSize;
   }
