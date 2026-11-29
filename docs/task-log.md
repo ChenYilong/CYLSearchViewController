@@ -2877,6 +2877,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - iOS (Mac session): move the CollectionViewClassifyMenu pin from `f85cf7d9` to `fd5b804a` so every platform pins one
   commit (message sent; not confirmed).
 
+- Continued (2026-11-30, Windows session). Prompt (verbatim): "检查本地uncommitted code ，结合上下文继续完成，并整合进正在完成的任务中 提交到本分支。"
+  Prompt (English): "Check the local uncommitted code, finish it in light of the context, fold it into the task in progress and
+  commit it to this branch." Status: TODO, in progress.
+
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
 - Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report
