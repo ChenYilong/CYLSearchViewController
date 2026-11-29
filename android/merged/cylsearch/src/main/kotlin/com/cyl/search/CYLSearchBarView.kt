@@ -1,5 +1,7 @@
 package com.cyl.search
 
+import android.graphics.drawable.AnimationDrawable
+import android.os.Build
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
 import android.app.Activity
@@ -3614,10 +3616,38 @@ class CYLSearchBarItem @JvmOverloads constructor(
             }
         }
 
+        // Text attributes per state: {"normal": {"color", "fontSize", "weight"}, "selected": ..., "disabled": ...}, weight a
+        // number from 100 to 900.
+        private fun mapAttributes(value: Any?, set: (CYLSearchBarItemTextAttributes, CYLSearchBarItemState) -> Unit) {
+            val states = value as? Map<*, *> ?: return
+            for (state in CYLSearchBarItemState.entries) {
+                val map = states.entries.firstOrNull { state.name.equals(it.key as? String, ignoreCase = true) }?.value as? Map<*, *> ?: continue
+                val weight = (map["weight"] as? Number)?.toInt()
+                set(CYLSearchBarItemTextAttributes(mapColor(map["color"]), (map["fontSize"] as? Number)?.toFloat(), weight?.let(::weighted)), state)
+            }
+        }
+
+        private fun weighted(weight: Int): Typeface =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) Typeface.create(Typeface.DEFAULT, weight, false)
+            else Typeface.defaultFromStyle(if (weight >= 600) Typeface.BOLD else Typeface.NORMAL)
+
+        // An animated icon from its frames (named as `image` is) and the seconds of one pass, which repeats.
+        private fun mapAnimation(context: Context, value: Any?): Drawable? {
+            val map = value as? Map<*, *> ?: return null
+            val frames = (map["images"] as? List<*>).orEmpty().mapNotNull { namedImage(context, it as? String) }
+            if (frames.isEmpty()) return null
+            val seconds = (map["duration"] as? Number)?.toDouble() ?: (frames.size / 30.0)
+            val frameMillis = (seconds * 1000 / frames.size).toInt().coerceAtLeast(1)
+            return AnimationDrawable().apply { frames.forEach { addFrame(it, frameMillis) } }
+        }
+
         // The look of an item from its map: a key that is left out keeps the item's default. Colors are an ARGB number or
         // "#RRGGBB" / "#AARRGGBB", lengths dp, insets [left, top, right, bottom], adjustments [x, y], a size [width, height].
         internal fun CYLSearchBarItem.applyLook(context: Context, map: Map<String, Any?>) {
             namedImage(context, map["selectedImage"] as? String)?.let { selectedImage = it }
+            mapAnimation(context, map["animatedImage"])?.let { animatedImage = it }
+            mapAttributes(map["titleTextAttributes"], ::setTitleTextAttributes)
+            mapAttributes(map["badgeTextAttributes"], ::setBadgeTextAttributes)
             (map["itemAccessibilityLabel"] as? String)?.let { itemAccessibilityLabel = it }
             mapColor(map["tintColor"])?.let { tintColor = it }
             mapColor(map["backgroundColor"])?.let { backgroundColor = it }

@@ -2,6 +2,8 @@
 package com.cyl.search
 
 import android.content.Context
+import com.cyl.placeholder.CYLPlaceholderScenario
+import com.cyl.placeholder.CYLPlaceholderStackView
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
@@ -239,6 +241,16 @@ open class CYLSearchListView @JvmOverloads constructor(
     fun showEmptyView(text: String?, detailText: String? = null, buttonTitle: String? = null, buttonAction: (() -> Unit)? = null) {
         hideEmptyView()
         emptySlot.adopt(CYLSearchView.emptyPlaceholder(context, text, detailText, buttonTitle, buttonAction), themeColor(android.R.attr.colorBackground))
+        headerAdapter.refresh()
+    }
+
+    /**
+     * Puts one of CYLTableViewPlaceHolder's scenarios over the list (iOS `showEmptyView(scenario:)`), as the other
+     * `showEmptyView` does.
+     */
+    fun showEmptyView(scenario: CYLPlaceholderScenario) {
+        hideEmptyView()
+        emptySlot.adopt(CYLPlaceholderStackView(context, scenario), themeColor(android.R.attr.colorBackground))
         headerAdapter.refresh()
     }
 

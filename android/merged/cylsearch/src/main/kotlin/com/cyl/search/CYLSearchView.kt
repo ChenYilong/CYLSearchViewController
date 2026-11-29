@@ -1606,6 +1606,11 @@ class CYLSearchView @JvmOverloads constructor(
         updateSuggestionsVisibility()
     }
 
+    // True while anything is listed under the bar: suggestions, results, a placeholder or the launch view.
+    internal val listsContent: Boolean
+        get() = suggestionsVisible || resultsVisible || emptyResultsVisible || emptySuggestionsVisible || launchVisible ||
+            isEmptyViewShowing
+
     /**
      * Lists the suggestions that match the current query (`showSuggestions`).
      */
