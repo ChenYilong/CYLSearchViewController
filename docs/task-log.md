@@ -2843,6 +2843,14 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Continued (2026-11-30, Mac session). Prompt (verbatim): "继续repin cylbadge". Prompt (English): "Continue the CYLBadge
   repin." Start state: PR #11 at `b32d7ec`, only `pod lib lint` fails; an uncommitted `scripts/pod-lint.sh` change
   aimed at it is in the worktree. Status: TODO.
+- Continued (2026-11-30, Windows session `windows/CYLSearchBarView`). Prompt (verbatim): "继续repin cylbadge todo 工作。"
+  Prompt (English): "Continue the repin cylbadge TODO work." Pins checked: CollectionViewClassifyMenu `f85cf7d9` (the
+  iOS pin) still pins CYLTabBarController `1cbb260a` for Android and has no HarmonyOS `cylbadge`, so the Windows
+  platforms take `fd5b804a` (e7bb672e on Android, `harmony/` and the mini program, with the mini program rename fix).
+  iOS has to move to the same SHA (Mac session). Status: TODO, pins in progress.
+- Compile check of the default-look commits before the repin (`cf485ea`, old pins): Android
+  `:cylsearch:compileDebugUnitTestKotlin :app:compileDebugKotlin` and HarmonyOS `entry@emulator assembleHap` both
+  succeed.
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
