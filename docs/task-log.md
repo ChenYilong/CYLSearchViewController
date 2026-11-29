@@ -2840,3 +2840,29 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Native's are stale, so "every iOS pin moved" is not met for Flutter.
 - TODO: Android, HarmonyOS, mini program, Flutter, React Native (Windows session); pin notes in
   `docs/instructions/dependencies.md`; labeled screenshots.
+
+## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
+
+- Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report
+  (`docs/assets/android-emulator-api37-20261126-native-light-first-level-at-ea757a4.png`) is older than the icon-style
+  default of the search button (`77a5193`, `4e65ee6`) and the full-width tab bars (`d958f73`). The iOS workflow fails
+  at `b32d7ec` in `pod lib lint`: "multiple dependencies with different sources for `CYLAnimatedItem`".
+- Requirements:
+  - Fix the CI error (iOS: Mac session).
+  - A navigation bar holds only the `CYLSearchBarView`; unrelated components are removed.
+  - The core's default look is the last screen of the screenshot (Discover), on every platform.
+  - Only one of the search icon and the "Search" text shows; all of it in the core.
+  - Find why both show, and why the capsule default does not take effect; fix both in the core.
+- Prompt (verbatim): "fix ci error C:\Users\Chen Yilong\OneDrive - AUT University\Documents\GitHub\CYLSearchViewController\docs\assets\android-emulator-api37-20261126-native-light-first-level-at-ea757a4.png 导航栏仅保留 cylsearchbarview 移除无关组件。修改cylsearchbarview core核心代码，保证默认样式统一为最后一个图片。icon seach 文字，仅保留一个，一切都在cylsearchbarview core核心代码。排查为什么icon与search文字按钮同时出现，并修复到最后一个图的效果。排查为什么液态样式默认胶囊样式没有生效，修复cylsearchbarview core核心代码。"
+- Prompt (English; the home folder is the owner's local path): "Fix the CI error. (Screenshot.) The navigation bar keeps
+  only CYLSearchBarView; remove unrelated components. Change the CYLSearchBarView core so that the default style is the
+  one of the last picture. Keep only one of the search icon and the 'Search' text, all in the CYLSearchBarView core. Find
+  why the icon and the 'Search' text button show together and fix it to the look of the last picture. Find why the
+  Liquid Glass default capsule style does not take effect and fix the CYLSearchBarView core."
+- Acceptance 100: a new bar on Android, HarmonyOS, the mini program, Flutter and React Native has the Discover look
+  without any call; no bar shows the leading magnifier together with the default search button; the example's tab bars
+  set no look values; tab roots show only the bar; every changed module compiles; a labeled screenshot of the tab roots;
+  iOS does the same and its CI passes (Mac session).
+- Acceptance 60: the above on Android with a compile check, the causes written down, and the iOS part sent to the Mac
+  session.
+- Status: started.
