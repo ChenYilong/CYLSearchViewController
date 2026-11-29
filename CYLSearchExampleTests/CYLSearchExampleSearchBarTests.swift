@@ -1059,6 +1059,38 @@ extension CYLSearchExampleSearchBarTests {
         window.isHidden = true
     }
 
+    /// A new bar has the navigation field look without any call, with one search affordance.
+    @MainActor
+    func testNewBarHasTheNavigationFieldLookAndOneSearchAffordance() {
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44))
+        XCTAssertEqual(bar.searchBarStyle, .bordered)
+        XCTAssertEqual(bar.fieldCornerRadius, 18)
+        XCTAssertEqual(bar.fieldShadowOpacity, 0.06, accuracy: 0.001)
+        XCTAssertNil(bar.searchIcon)
+        // A wrapper sets the same style on every update: the radius stays.
+        bar.searchBarStyle = .bordered
+        XCTAssertEqual(bar.fieldCornerRadius, 18)
+        // A magnifier is drawn only while the default search button is hidden.
+        // An image of its own: the system magnifier is one shared object, which the search button draws too.
+        let magnifier = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 8)).image { $0.fill(CGRect(x: 0, y: 0, width: 8, height: 8)) }
+        bar.searchIcon = magnifier
+        bar.layoutIfNeeded()
+        let drawn = { Self.shownImageViews(in: bar).contains { $0.image === magnifier && !$0.frame.isEmpty } }
+        XCTAssertFalse(drawn(), "the search button is the one search affordance")
+        bar.showsSearchButton = false
+        bar.setNeedsLayout()
+        bar.layoutIfNeeded()
+        XCTAssertTrue(drawn())
+        bar.searchBarStyle = .plain
+        XCTAssertNil(bar.fieldBorderColor, "plain drops the outline")
+        XCTAssertEqual(bar.fieldCornerRadius, -1)
+    }
+
+    // Without the contents of hidden views (the hidden iconified button keeps an image view of its own).
+    private static func shownImageViews(in view: UIView) -> [UIImageView] {
+        view.subviews.filter { !$0.isHidden }.flatMap { (($0 as? UIImageView).map { [$0] } ?? []) + shownImageViews(in: $0) }
+    }
+
     /// The five looks of the core, each replacing the one before; the back button API toggles the bar's own arrow.
     @MainActor
     func testPresetsAndTheBackButtonAPI() {
@@ -1108,7 +1140,7 @@ extension CYLSearchExampleSearchBarTests {
         let navigation = UINavigationController(rootViewController: root)
         window.rootViewController = navigation
         window.makeKeyAndVisible()
-        let bar = root.cylInstallFirstLevelSearchBar(preset: .rounded, placeholder: "Search examples")
+        let bar = root.cylInstallFirstLevelSearchBar(placeholder: "Search examples")
         runLoop(0.3)
         XCTAssertTrue(bar.pushesOnTap)
         XCTAssertTrue(root.navigationItem.titleView === bar, "the whole bar sits in the navigation bar")

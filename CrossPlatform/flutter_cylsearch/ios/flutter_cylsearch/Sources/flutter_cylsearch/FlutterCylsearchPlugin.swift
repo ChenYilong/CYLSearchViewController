@@ -579,8 +579,8 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             // The core's one navigation field look (bordered capsule, soft shadow, no magnifier, opaque fill).
             bar.applyNavigationFieldStyle()
         } else {
-            bar.fieldShadowOpacity = CGFloat(arguments["fieldShadowOpacity"] as? Double ?? 0)
-            bar.searchBarStyle = (arguments["searchBarStyle"] as? String) == "bordered" ? .bordered : .plain
+            bar.fieldShadowOpacity = CGFloat(arguments["fieldShadowOpacity"] as? Double ?? 0.06)
+            bar.searchBarStyle = (arguments["searchBarStyle"] as? String) == "plain" ? .plain : .bordered
         }
         if bar.isEditingBar {
             // The core's own setup stays: no magnifier, its action button always shown.
@@ -593,7 +593,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
                 bar.showsCancelButton = showsCancel
             }
             if arguments["navigationFieldStyle"] as? Bool != true {
-                bar.searchIcon = arguments["showsSearchIcon"] as? Bool ?? true ? UIImage(systemName: "magnifyingglass") : nil
+                bar.searchIcon = arguments["showsSearchIcon"] as? Bool ?? false ? UIImage(systemName: "magnifyingglass") : nil
             }
         }
         let items = arguments["items"] as? [[String: Any]] ?? []
