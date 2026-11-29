@@ -122,6 +122,18 @@ export type CYLSearchViewHandle = {
    */
   dismissSuggestions: () => void;
   /**
+   * Adds a query at the front of the page's cache, as a submit does (`historyStore.addQuery(_:)`). Android only so far.
+   */
+  addQuery: (query: string) => void;
+  /**
+   * Removes a query from that cache (`historyStore.removeQuery(_:)`). Android only so far.
+   */
+  removeQuery: (query: string) => void;
+  /**
+   * Clears that cache (`historyStore.removeAllQueries()`); `getState()` answers it in `history`. Android only so far.
+   */
+  clearHistory: () => void;
+  /**
    * Shows CYLTableViewPlaceHolder's placeholder under the bar; nothing happens while the query is empty.
    */
   showEmptyView: (values: CYLSearchEmptyView) => void;
@@ -145,6 +157,9 @@ export function cylSearchViewHandle<T>(
     closeSearch: (view: T, animated: boolean, requestId: number) => void;
     showSuggestions: (view: T) => void;
     dismissSuggestions: (view: T) => void;
+    addQuery: (view: T, query: string) => void;
+    removeQuery: (view: T, query: string) => void;
+    clearHistory: (view: T) => void;
     showEmptyView: (view: T, valuesJSON: string) => void;
     hideEmptyView: (view: T) => void;
     requestState: (view: T, requestId: number) => void;
@@ -178,6 +193,10 @@ export function cylSearchViewHandle<T>(
     },
     showSuggestions: () => send((view) => commands.showSuggestions(view)),
     dismissSuggestions: () => send((view) => commands.dismissSuggestions(view)),
+    addQuery: (query: string) => send((view) => commands.addQuery(view, query)),
+    removeQuery: (query: string) =>
+      send((view) => commands.removeQuery(view, query)),
+    clearHistory: () => send((view) => commands.clearHistory(view)),
     showEmptyView: ({ buttonAction, ...values }: CYLSearchEmptyView) => {
       emptyViewAction.current = buttonAction;
       send((view) => commands.showEmptyView(view, JSON.stringify(values)));

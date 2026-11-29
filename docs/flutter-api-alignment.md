@@ -36,10 +36,10 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 1: the optional settings of the search bar (field, buttons, keyboard, iconified, several searches) and its editing, voice, navigation and iconified events, on the Android bridge only; iOS is open (docs/todo/20261129) | 73 |
 | 2026-11-29 | Batch 2: the look of a bar item (17 properties), parsed by the Android core's item map; the iOS parser does not read them yet (docs/todo/20261129) | 78 |
 | 2026-11-29 | Batch 3: every open row of the search bar, its appearance and its delegate: the calls and the state, `shouldSubmitText`, the default appearance, 7 appearance values and the search button look; the iOS bridge has none of the new ones (docs/todo/20261129) | 84 |
-| 2026-11-29 | Batch 4: the search page (settings, calls, state, events), the list's empty view, item text attributes and animated image, the presets and the tag list; Android only where a row says so (docs/todo/20261129). 9 suggestion cache and resources rows stay open | 98 |
+| 2026-11-29 | Batch 4: the search page (settings, calls, state, events), the list's empty view, item text attributes and animated image, the presets and the tag list; Android only where a row says so (docs/todo/20261129). 7 rows stay open: the cache protocol, an app's own cache and 5 of CYLSearchResources | 98 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 462; counterpart 372, N/A 81, TODO 9; score 98/100 (counterpart or N/A / rows).
+Rows: 462; counterpart 373, N/A 82, TODO 7; score 98/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -364,12 +364,12 @@ Rows: 462; counterpart 372, N/A 81, TODO 9; score 98/100 (counterpart or N/A / r
 | `CYLSearchSuggestionCachePolicy.sandboxFile` | A JSON file in the app's sandbox (Application Support). | `CYLSearchSuggestionCachePolicy.sandboxFile` |
 | `CYLSearchSuggestionCache` | A store of submitted queries, newest first. `CYLSearchView` makes the built-in store of its `suggestionCachePolicy`; implement this protocol and set `CYLSearchView.suggestionCache` to use another store. | TODO |
 | `CYLSearchSuggestionCache.cachedQueries` | The cached queries, newest first. | `CYLSearchViewWidgetController.history` (reads the cache of the page) |
-| `CYLSearchSuggestionCache.addQuery` | Adds `query` at the front; an equal query already cached moves to the front instead of being repeated. | TODO |
-| `CYLSearchSuggestionCache.removeQuery` | Removes `query`. | TODO |
+| `CYLSearchSuggestionCache.addQuery` | Adds `query` at the front; an equal query already cached moves to the front instead of being repeated. | `CYLSearchViewWidgetController.addQuery` (on the cache of the page) [Android only: the iOS bridge does not read `addQuery`] |
+| `CYLSearchSuggestionCache.removeQuery` | Removes `query`. | `CYLSearchViewWidgetController.removeQuery` (on the cache of the page) [Android only: the iOS bridge does not read `removeQuery`] |
 | `CYLSearchSuggestionCache.removeAllQueries` | Removes every cached query. | `CYLSearchViewWidgetController.clearHistory` (clears the cache of the page) |
 | `CYLSearchTableViewController` | A table view controller that can show a `CYLSearchBarView` as its table header, with the `CYLSearchController` that drives it (QMUI's `QMUICommonTableViewController (Search)`). Set `showsSearchBar`; configure the bar in `setUpSearchBar()… | `CYLSearchListView` |
 | `CYLSearchTableViewController.showsSearchBar` | Whether the search bar is shown as the table header (QMUI `shouldShowSearchBar`, default `false`). The controller and the bar are created, or removed, once the view is loaded: a value set before `viewDidLoad` takes effect in `viewDidLoad… | `CYLSearchListView.showsSearchBar` |
-| `CYLSearchTableViewController.searchController` | The search controller, `nil` while `showsSearchBar` is off or the view is not loaded (QMUI `searchController`). | `CYLSearchListView.onSearchBarTap` (push your CYLSearchView there and keep its controller) |
+| `CYLSearchTableViewController.searchController` | The search controller, `nil` while `showsSearchBar` is off or the view is not loaded (QMUI `searchController`). | N/A: the controller UIKit presents from the table; the Dart list has no search page of its own (onSearchBarTap pushes yours) |
 | `CYLSearchTableViewController.searchBar` | The search bar that is the table header, `nil` while `showsSearchBar` is off or the view is not loaded (QMUI `searchBar`). | `CYLSearchListView.searchBar` |
 | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` | Whether the search bar leaves the table header while an empty view shows and returns when it is hidden (QMUI `shouldHideSearchBarWhenEmptyViewShowing`, default `false`). | `CYLSearchListView.hidesSearchBarWhenEmptyViewShowing` |
 | `CYLSearchTableViewController.hidesSearchBarInitially` | Whether the table is scrolled so that the search bar is out of sight when it is first shown (QMUI `shouldHideTableHeaderViewInitial`, default `false`), and again each time the bar returns after an empty view. | `CYLSearchListView.hidesSearchBarInitially` |

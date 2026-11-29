@@ -165,6 +165,12 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
                     result.success(null)
                 }
                 "history" -> result.success(history())
+                "addQuery", "removeQuery" -> {
+                    (call.arguments as? String)?.let {
+                        if (call.method == "addQuery") searchView.suggestionCache?.addQuery(it) else searchView.suggestionCache?.removeQuery(it)
+                    }
+                    result.success(null)
+                }
                 "clearHistory" -> {
                     searchView.clearSuggestionCache()
                     result.success(null)
@@ -611,8 +617,13 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         val preset = CYLSearchBarPreset.entries.firstOrNull { it.name.equals(arguments["preset"] as? String, ignoreCase = true) }
         if (preset != appliedPreset) {
             appliedPreset = preset
-            // Taking the preset back: the pill is the core's plain look.
-            bar.applyPreset(preset ?: CYLSearchBarPreset.Pill)
+            if (preset != null) {
+                if (restoreFieldLook == null) restoreFieldLook = bar.saveFieldLook()
+                bar.applyPreset(preset)
+            } else {
+                restoreFieldLook?.invoke()
+                restoreFieldLook = null
+            }
             barOptions.forgetApplied()
         }
         applyStyle(arguments)
@@ -621,7 +632,9 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             bar.fieldShadowOpacity = (arguments["fieldShadowOpacity"] as? Number)?.toFloat() ?: 0f
             bar.searchBarStyle = if (arguments["searchBarStyle"] == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
         }
-        bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean != false) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
+        if (preset == null) {
+            bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean != false) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
+        }
         if (preset == null && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`),
         // else the core submits (`didSubmit`).
@@ -646,6 +659,7 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
 
     private var appliedItems: List<Map<String, Any?>> = emptyList()
     private var appliedPreset: CYLSearchBarPreset? = null
+    private var restoreFieldLook: (() -> Unit)? = null
 
     /**
      * The QMUI style options of the bar (iOS `CYLSearchBar` members, here on `CYLSearchBarView`): appearance first, so

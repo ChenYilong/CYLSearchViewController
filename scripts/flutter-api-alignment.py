@@ -272,13 +272,17 @@ MANUAL[(header, 'refreshImage')] = ('N/A: the Material refresh icon (the SF Symb
                                      'a Dart view has it as Icons.refresh')
 to('CYLSearchSuggestionCache', 'cachedQueries', 'CYLSearchViewWidgetController.history', 'reads the cache of the page')
 to('CYLSearchSuggestionCache', 'removeAllQueries', 'CYLSearchViewWidgetController.clearHistory', 'clears the cache of the page')
+for name in ('addQuery', 'removeQuery'):
+    to('CYLSearchSuggestionCache', name, f'CYLSearchViewWidgetController.{name}', 'on the cache of the page')
+ANDROID_ONLY |= {'CYLSearchViewWidgetController.addQuery', 'CYLSearchViewWidgetController.removeQuery'}
 
 # The list with a search bar (a Dart widget).
 table = 'CYLSearchTableViewController'
 LIFECYCLE = 'N/A: a UIKit view controller lifecycle method; the widget has Flutter\'s own State lifecycle'
 for swift in ('viewDidLoad()', 'viewWillAppear(_:)', 'viewDidLayoutSubviews()'):
     MANUAL[(table, swift)] = LIFECYCLE
-to(table, 'searchController', 'CYLSearchListView.onSearchBarTap', 'push your CYLSearchView there and keep its controller')
+MANUAL[(table, 'searchController')] = ('N/A: the controller UIKit presents from the table; the Dart list has no search page of its own '
+                                       '(onSearchBarTap pushes yours)')
 to(table, 'setUpSearchBar()', 'CYLSearchListView.searchBar', 'build the bar yourself, with the values it should have')
 to(table, 'isEmptyViewShowing', 'CYLSearchListView.emptyView', 'not null while it shows')
 to(table, 'showEmptyView(scenario:)', 'CYLSearchListView.emptyView', 'a CYLPlaceholderView of the scenario')

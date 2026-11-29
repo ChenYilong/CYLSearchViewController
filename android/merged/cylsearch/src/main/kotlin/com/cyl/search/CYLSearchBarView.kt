@@ -853,6 +853,33 @@ class CYLSearchBarView @JvmOverloads constructor(
     }
 
     /**
+     * Takes the values a preset changes as they are now; calling the result puts them back (for a host whose preset can be
+     * taken back: the plain preset is not the look of a new bar, which has a 17 sp text).
+     */
+    fun saveFieldLook(): () -> Unit {
+        val style = searchBarStyle
+        val borderColor = fieldBorderColor
+        val borderWidth = fieldBorderWidth
+        val fill = fieldBackgroundColor
+        val radius = fieldCornerRadius
+        val shadow = fieldShadowOpacity
+        val centers = centersPlaceholder
+        val icon = searchIcon
+        val size = fontSize
+        return {
+            searchBarStyle = style
+            fieldBorderColor = borderColor
+            fieldBorderWidth = borderWidth
+            fieldBackgroundColor = fill
+            fieldCornerRadius = radius
+            fieldShadowOpacity = shadow
+            centersPlaceholder = centers
+            searchIcon = icon
+            fontSize = size
+        }
+    }
+
+    /**
      * Back to the plain look (iOS `resetFieldLook()`): no outline, no fill of its own, capsule field, magnifier, no shadow, a
      * left-aligned placeholder, 16 sp text. The presets start from it.
      */

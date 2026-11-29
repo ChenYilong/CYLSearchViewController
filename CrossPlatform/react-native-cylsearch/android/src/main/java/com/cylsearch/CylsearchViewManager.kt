@@ -120,6 +120,18 @@ class CylsearchViewManager : SimpleViewManager<CylsearchView>(), CylsearchViewMa
 
   override fun dismissSuggestions(view: CylsearchView) = view.searchView.dismissSuggestions()
 
+  override fun addQuery(view: CylsearchView, query: String) {
+    view.searchView.suggestionCache?.addQuery(query)
+  }
+
+  override fun removeQuery(view: CylsearchView, query: String) {
+    view.searchView.suggestionCache?.removeQuery(query)
+  }
+
+  override fun clearHistory(view: CylsearchView) {
+    view.searchView.clearSuggestionCache()
+  }
+
   override fun showEmptyView(view: CylsearchView, valuesJSON: String) = view.showEmptyView(valuesJSON)
 
   override fun hideEmptyView(view: CylsearchView) = view.searchView.hideEmptyView()

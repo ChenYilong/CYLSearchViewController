@@ -212,6 +212,12 @@ class CYLSearchViewWidgetController extends _CYLPlatformViewController with Chan
   /// Clears that cache (iOS `historyStore.removeAllQueries()`); [CYLSearchView.onHistoryChanged] reports the empty list.
   Future<void> clearHistory() => _invoke<void>('clearHistory');
 
+  /// Adds [query] at the front of that cache, as a submit does (iOS `historyStore.addQuery(_:)`). Android only so far.
+  Future<void> addQuery(String query) async => _invokeIfSupported<void>('addQuery', query);
+
+  /// Removes [query] from that cache (iOS `historyStore.removeQuery(_:)`). Android only so far.
+  Future<void> removeQuery(String query) async => _invokeIfSupported<void>('removeQuery', query);
+
   /// Starts the refresh of the results, as a pull would; the native view then calls [CYLSearchView.onRefresh] (iOS and
   /// Android `beginRefreshing()`).
   Future<void> beginRefreshing() => _invoke<void>('beginRefreshing');
@@ -1564,7 +1570,8 @@ class CYLSearchBarView extends StatefulWidget {
   final CYLSearchBarItem? searchButtonItem;
 
   /// One of the looks the core ships (iOS `applyPreset(_:)`). While it is set it decides the field's look:
-  /// [searchBarStyle], [fieldShadowOpacity], [centersPlaceholder] and [navigationFieldStyle] are not applied. Android
+  /// [searchBarStyle], [fieldShadowOpacity], [showsSearchIcon], [centersPlaceholder] and [navigationFieldStyle] are
+  /// not applied. Android
   /// only so far.
   final CYLSearchBarPreset? preset;
 
@@ -2049,7 +2056,7 @@ Map<String, Object?> _pageSettings(CYLSearchView widget, String query, List<Stri
   final header = widget.resultsHeaderTitleProvider?.call(query);
   return <String, Object?>{
     if (widget.resultsHeaderTextColor != null) 'resultsHeaderTextColor': widget.resultsHeaderTextColor!.toARGB32(),
-    if (header != null) 'resultsHeaderTitle': header,
+    'resultsHeaderTitle': ?header,
     if (header != null) 'resultsHeaderQuery': query,
     if (widget.dividerColor != null) 'dividerColor': widget.dividerColor!.toARGB32(),
     if (filter != null) 'suggestionFilter': true,

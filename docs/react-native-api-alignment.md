@@ -34,10 +34,10 @@ rows with a TypeScript counterpart.
 | 2026-11-29 | Batch 1: the optional settings of the search bar (one `optionsJSON` prop natively) and its voice, navigation, iconified and not-editable events, on the Android bridge only; iOS is open (docs/todo/20261129) | 69 |
 | 2026-11-29 | Batch 2: the look of a bar item (17 properties), parsed by the Android core's item map; the iOS parser does not read them yet (docs/todo/20261129) | 73 |
 | 2026-11-29 | Batch 3: every open row of the search bar, its appearance and its delegate: 11 commands (Android only, not sent on iOS), the state, `shouldSubmitText`, the default appearance, the appearance values and the search button look (docs/todo/20261129) | 80 |
-| 2026-11-29 | Batch 4: the search page (settings, calls, state, events), the list's empty view, item text attributes and animated image, the presets and the tag list; Android only where a row says so (docs/todo/20261129). 11 suggestion cache and resources rows stay open | 97 |
+| 2026-11-29 | Batch 4: the search page (settings, calls, state, events), the list's empty view, item text attributes and animated image, the presets and the tag list; Android only where a row says so (docs/todo/20261129). 7 rows stay open: the cache protocol, an app's own cache and 5 of CYLSearchResources | 98 |
 
 <!-- react-native-api-alignment:begin -->
-Rows: 462; counterpart 366, N/A 85, TODO 11; score 97/100 (counterpart or N/A / rows).
+Rows: 462; counterpart 370, N/A 85, TODO 7; score 98/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | React Native (TypeScript API) |
 | :--- | :--- | :--- |
@@ -361,10 +361,10 @@ Rows: 462; counterpart 366, N/A 85, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchSuggestionCachePolicy.userDefaults` | `NSUserDefaults`, as the legacy `CYLSearchController` did. | `CYLSearchView.suggestionCachePolicy` ("userDefaults") |
 | `CYLSearchSuggestionCachePolicy.sandboxFile` | A JSON file in the app's sandbox (Application Support). | `CYLSearchView.suggestionCachePolicy` ("sandboxFile") |
 | `CYLSearchSuggestionCache` | A store of submitted queries, newest first. `CYLSearchView` makes the built-in store of its `suggestionCachePolicy`; implement this protocol and set `CYLSearchView.suggestionCache` to use another store. | TODO |
-| `CYLSearchSuggestionCache.cachedQueries` | The cached queries, newest first. | TODO |
-| `CYLSearchSuggestionCache.addQuery` | Adds `query` at the front; an equal query already cached moves to the front instead of being repeated. | TODO |
-| `CYLSearchSuggestionCache.removeQuery` | Removes `query`. | TODO |
-| `CYLSearchSuggestionCache.removeAllQueries` | Removes every cached query. | TODO |
+| `CYLSearchSuggestionCache.cachedQueries` | The cached queries, newest first. | `CYLSearchView.getState` (its history) [Android only: the iOS bridge does not implement `getState`] |
+| `CYLSearchSuggestionCache.addQuery` | Adds `query` at the front; an equal query already cached moves to the front instead of being repeated. | `CYLSearchView.addQuery` (on the cache of the page) [Android only: the iOS bridge does not read `addQuery`] |
+| `CYLSearchSuggestionCache.removeQuery` | Removes `query`. | `CYLSearchView.removeQuery` (on the cache of the page) [Android only: the iOS bridge does not read `removeQuery`] |
+| `CYLSearchSuggestionCache.removeAllQueries` | Removes every cached query. | `CYLSearchView.clearHistory` (on the cache of the page) [Android only: the iOS bridge does not read `clearHistory`] |
 | `CYLSearchTableViewController` | A table view controller that can show a `CYLSearchBarView` as its table header, with the `CYLSearchController` that drives it (QMUI's `QMUICommonTableViewController (Search)`). Set `showsSearchBar`; configure the bar in `setUpSearchBar()… | `CYLSearchListView` |
 | `CYLSearchTableViewController.showsSearchBar` | Whether the search bar is shown as the table header (QMUI `shouldShowSearchBar`, default `false`). The controller and the bar are created, or removed, once the view is loaded: a value set before `viewDidLoad` takes effect in `viewDidLoad… | `CYLSearchListView.showsSearchBar` |
 | `CYLSearchTableViewController.searchController` | The search controller, `nil` while `showsSearchBar` is off or the view is not loaded (QMUI `searchController`). | N/A: the native controller of the list; no native view handle crosses to TypeScript (drive the search with the props and the ref) |

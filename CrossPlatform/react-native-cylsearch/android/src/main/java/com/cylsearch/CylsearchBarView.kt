@@ -12,6 +12,7 @@ import com.cyl.search.CYLSearchBarAppearance
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
 import com.cyl.search.CYLSearchBarPreset
+import com.cyl.search.CYLSearchBarStyle
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
 import com.facebook.react.uimanager.ThemedReactContext
@@ -313,8 +314,15 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     val preset = CYLSearchBarPreset.entries.firstOrNull { it.name.equals(presetName, ignoreCase = true) }
     if (preset != appliedPreset) {
       appliedPreset = preset
-      // Taking the preset back: the pill is the core's plain look.
-      bar.applyPreset(preset ?: CYLSearchBarPreset.Pill)
+      if (preset != null) {
+        if (restoreFieldLook == null) restoreFieldLook = bar.saveFieldLook()
+        bar.applyPreset(preset)
+      } else {
+        restoreFieldLook?.invoke()
+        restoreFieldLook = null
+        // React Native sends a prop only when it changes: write what arrived while the preset decided.
+        applyPlainLook()
+      }
       appliedAppearance = null
       barOptions?.forgetApplied()
     }
@@ -322,6 +330,23 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
 
   /** The preset decides these while it is set. */
   val usesPreset: Boolean get() = appliedPreset != null
+
+  private var restoreFieldLook: (() -> Unit)? = null
+
+  /** The `fieldShadowOpacity`, `searchBarStyle` and `showsSearchIcon` props; null until JavaScript sends one. */
+  var fieldShadowProp: Float? = null
+  var searchBarStyleProp: CYLSearchBarStyle? = null
+  var showsSearchIconProp: Boolean? = null
+
+  /** Writes those props to the bar, unless a preset decides them. */
+  fun applyPlainLook() {
+    if (usesPreset) return
+    fieldShadowProp?.let { bar.fieldShadowOpacity = it }
+    searchBarStyleProp?.let { bar.searchBarStyle = it }
+    showsSearchIconProp?.let { shows ->
+      bar.searchIcon = if (shows) ContextCompat.getDrawable(context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
+    }
+  }
 
   /** Called once per prop update (the manager's onAfterUpdateTransaction). */
   fun applyQMUIStyle() {

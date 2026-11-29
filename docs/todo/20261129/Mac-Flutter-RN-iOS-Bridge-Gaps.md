@@ -125,6 +125,8 @@ implement, and this iOS build has not been compiled.
 | Item look | Item keys `animatedImage` {images, duration}, `titleTextAttributes` and `badgeTextAttributes` {normal, selected, disabled: {color, fontSize, weight}}; the Swift item parser must read them (core first) | The same |
 | Bar preset | `preset` (navigationField, pill, rounded, outlined, centeredCapsule): apply `applyPreset` only when it changes, then the appearance and options again; while set, skip searchBarStyle, fieldShadowOpacity, centersPlaceholder, navigationFieldStyle | `preset` prop, the same |
 | Tag corner radius | `tagCornerRadius` of the tag list: set `CYLSearchTagListStyle.tagCornerRadius` for that list's defaults, then restore it | `tagCornerRadius` prop (below 0: the core's value) |
+| History calls | `addQuery`, `removeQuery` on the page (`history`, `clearHistory` exist) | Commands `addQuery`, `removeQuery`, `clearHistory`; the state holds `history` |
+| Taking a preset back | Restore the field values saved before the first preset (Android `saveFieldLook()`; the plain preset is not the look of a new bar) | The same, then write `fieldShadowOpacity`, `searchBarStyle` and `showsSearchIcon` again |
 
 `CYLSearchViewSettings`, `CYLSearchListView.showEmptyView(scenario)` and the three new item keys are in the Android
 core; `docs/ios-api-alignment.md` has not been regenerated since an older commit, so it does not list them.

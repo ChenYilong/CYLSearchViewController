@@ -149,6 +149,7 @@ class CYLSearchViewSettings(
             "searchBarMaxY" to view.searchBarMaxY / density.toDouble(),
             "filteredSuggestions" to view.filteredSuggestions,
             "listsContent" to view.listsContent,
+            "history" to view.suggestionCache?.cachedQueries().orEmpty(),
         )
     }
 

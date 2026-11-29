@@ -678,6 +678,10 @@ export function cylSearchViewSplit<T extends CYLSearchViewSettings>(props: T) {
  */
 export type CYLSearchViewState = {
   /**
+   * The submitted queries of the page's cache, newest first (`historyStore.cachedQueries()`).
+   */
+  history: string[];
+  /**
    * Whether the search is open.
    */
   isActive: boolean;

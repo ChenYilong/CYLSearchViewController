@@ -100,6 +100,17 @@ void main() {
     expect(seen, <String>['empty', 'focus true', 'voice', 'back']);
   });
 
+  test('the controller adds and removes a query of the history', () async {
+    answer((call) async {
+      calls.add(call);
+      return null;
+    });
+    final controller = CYLSearchViewWidgetController()..attach(channel);
+    await controller.addQuery('a');
+    await controller.removeQuery('b');
+    expect(calls.map((call) => '${call.method} ${call.arguments}'), <String>['addQuery a', 'removeQuery b']);
+  });
+
   test('the controller sends each call and reads the state', () async {
     answer((call) async {
       calls.add(call);

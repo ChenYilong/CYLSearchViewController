@@ -362,6 +362,10 @@ MANUAL[(style, 'styleCustomizer')] = ('N/A: a closure over the native CYLMenuSty
 to(header, header, f'{tag_list}.showsRefreshButton', 'the native header')
 to(header, 'applyRefreshIcon(to:)', f'{tag_list}.showsRefreshButton', 'applied when true')
 to(header, 'refreshAccessibilityLabel', f'{tag_list}.showsRefreshButton', "the icon carries the core's localized label")
+for swift, name in (('cachedQueries', 'getState'), ('addQuery', 'addQuery'), ('removeQuery', 'removeQuery'),
+                    ('removeAllQueries', 'clearHistory')):
+    to('CYLSearchSuggestionCache', swift, f'CYLSearchView.{name}', 'its history' if name == 'getState' else 'on the cache of the page')
+ANDROID_ONLY |= {f'CYLSearchView.{name}' for name in ('addQuery', 'removeQuery', 'clearHistory', 'getState')}
 MANUAL[(header, 'refreshImage')] = 'N/A: a native image, drawn by the native header (showsRefreshButton); it does not cross to TypeScript'
 
 # The list with a search bar (the core's CYLSearchListView).

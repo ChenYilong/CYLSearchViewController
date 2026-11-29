@@ -105,6 +105,9 @@ describe('the search page handle', () => {
     closeSearch: jest.fn(),
     showSuggestions: jest.fn(),
     dismissSuggestions: jest.fn(),
+    addQuery: jest.fn(),
+    removeQuery: jest.fn(),
+    clearHistory: jest.fn(),
     showEmptyView: jest.fn(),
     hideEmptyView: jest.fn(),
     requestState: jest.fn(),
@@ -121,6 +124,12 @@ describe('the search page handle', () => {
     handle.setActive(false);
     handle.showSuggestions();
     handle.dismissSuggestions();
+    handle.addQuery('a');
+    handle.removeQuery('b');
+    handle.clearHistory();
+    expect(sent.addQuery).toHaveBeenCalledWith('view', 'a');
+    expect(sent.removeQuery).toHaveBeenCalledWith('view', 'b');
+    expect(sent.clearHistory).toHaveBeenCalledWith('view');
     const buttonAction = () => {};
     handle.showEmptyView({ text: 't', buttonTitle: 'b', buttonAction });
     handle.hideEmptyView();

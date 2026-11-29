@@ -234,6 +234,24 @@ interface NativeCommands {
     viewRef: React.ElementRef<HostComponent<NativeProps>>
   ) => void;
   /**
+   * Adds a query at the front of the page's cache.
+   */
+  addQuery: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    query: string
+  ) => void;
+  /**
+   * Removes a query from the page's cache.
+   */
+  removeQuery: (
+    viewRef: React.ElementRef<HostComponent<NativeProps>>,
+    query: string
+  ) => void;
+  /**
+   * Clears the page's cache.
+   */
+  clearHistory: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
+  /**
    * Asks what the page shows; answered with `onSearchViewState`.
    */
   requestState: (
@@ -248,6 +266,9 @@ export const Commands = codegenNativeCommands<NativeCommands>({
     'closeSearch',
     'showSuggestions',
     'dismissSuggestions',
+    'addQuery',
+    'removeQuery',
+    'clearHistory',
     'showEmptyView',
     'hideEmptyView',
     'requestState',

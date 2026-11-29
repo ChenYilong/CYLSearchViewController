@@ -51,12 +51,14 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
 
   @ReactProp(name = "fieldShadowOpacity")
   override fun setFieldShadowOpacity(view: CylsearchBarView, value: Double) {
-    if (!view.usesPreset) view.bar.fieldShadowOpacity = value.toFloat()
+    view.fieldShadowProp = value.toFloat()
+    view.applyPlainLook()
   }
 
   @ReactProp(name = "searchBarStyle")
   override fun setSearchBarStyle(view: CylsearchBarView, value: String?) {
-    if (!view.usesPreset) view.bar.searchBarStyle = if (value == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
+    view.searchBarStyleProp = if (value == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
+    view.applyPlainLook()
   }
 
   @ReactProp(name = "navigationFieldStyle", defaultBoolean = false)
@@ -90,7 +92,8 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
 
   @ReactProp(name = "showsSearchIcon", defaultBoolean = true)
   override fun setShowsSearchIcon(view: CylsearchBarView, value: Boolean) {
-    view.bar.searchIcon = if (value) ContextCompat.getDrawable(view.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
+    view.showsSearchIconProp = value
+    view.applyPlainLook()
   }
 
   @ReactProp(name = "embedsInNavigationBar")

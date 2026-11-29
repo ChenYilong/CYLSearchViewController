@@ -145,6 +145,21 @@ class CYLSearchViewSettingsTest {
     }
 
     @Test
+    fun aSavedFieldLookComesBackAfterEveryPreset() {
+        val bar = CYLSearchBarView(activity)
+        fun look() = listOf(
+            bar.searchBarStyle, bar.fieldBorderColor, bar.fieldBorderWidth, bar.fieldBackgroundColor, bar.fieldCornerRadius,
+            bar.fieldShadowOpacity, bar.centersPlaceholder, bar.searchIcon, bar.fontSize)
+        val before = look()
+        val restore = bar.saveFieldLook()
+        for (preset in CYLSearchBarPreset.entries) {
+            bar.applyPreset(preset)
+            restore()
+            assertEquals(preset.name, before, look())
+        }
+    }
+
+    @Test
     fun theStateTellsWhatIsListed() {
         view.showSearch(false)
         view.query = "zzz"
