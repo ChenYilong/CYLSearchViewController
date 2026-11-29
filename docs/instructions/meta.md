@@ -29,3 +29,17 @@ Details of the `meta` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
   6. `AGENTS.md` and `instructions.md` keep the same tags and headings. Skills (`.agents/skills`) stay as they are and
      are listed in the `skills` category; a skill that repeats a rule links the tag file.
 - First reorganization: 2026-11-22 (`docs/task-log.md`, "sort the instruction files by tag"). Skill: `cyl-docs`.
+
+## Reference files merged from `master` (2026-11-30, pull request 18)
+
+Written for the older Objective-C tree: where one differs from the rules of this branch or from the code, those win.
+
+- `project-rules`: [project-rules.md](project-rules.md)
+- `public-api-comments`: [public-api-comments.md](public-api-comments.md)
+- `xcode-project`: [xcode-project.md](xcode-project.md)
+- `search-bar-placement`: [search-bar-placement.md](search-bar-placement.md)
+- `issue-1317`: [issue-1317.md](issue-1317.md)
+- `cyl-tabbar`: [cyl-tabbar.md](cyl-tabbar.md)
+- `verification`: [verification.md](verification.md)
+- `task-log`: [task-log.md](task-log.md)
+- `commit-readiness`: [commit-readiness.md](commit-readiness.md)

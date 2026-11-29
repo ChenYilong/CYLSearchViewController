@@ -177,3 +177,21 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - Output goes to `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The repository is public: draft outside that folder,
   remove private information and mark unverified claims before the files move in.
 - Details: [docs/instructions/memory.md](docs/instructions/memory.md).
+
+## Finding the document a prompt refers to (tag: `docs-lookup`)
+
+- When a prompt mentions a related document without naming it, find it in memory and the conversation context first: prefer the file mentioned most often and most recently.
+- If it is still unclear which document is meant, create a new document instead of searching for one.
+- Never scan the contents of every file under `docs/`, and never read a document under `docs/` in full unless the owner explicitly names that document and asks for a full read, or authorizes it. Details: [docs-lookup](docs/instructions/docs-lookup.md).
+
+## Reply greeting (tag: `reply-greeting`)
+
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the folder name of the Git project being worked in, not the folder the agent was launched in.
+- Example: launched in `chenyilong`, then `cd` into the Git project `CYLTabBarController`: start with `Hi, macOS/CYLTabBarController:`. Details: [reply-greeting](docs/instructions/reply-greeting.md).
+
+## File read scope (tag: `file-scope`)
+
+- By default, read only files inside the Git project named in the reply greeting (`Hi, <OS>/<folder>:`, tag `reply-greeting`).
+- Never read, search or scan files outside that project without the owner's authorization: ask first, naming the path and the reason.
+- This covers every way of reading, including searches, scripts and subagents, and also applies when another rule points outside the project.
+- Enforced by the vault `PreToolUse` hook `file_scope.py`, partly: see the full rule for what it does not catch. Details: [file-scope](docs/instructions/file-scope.md).
