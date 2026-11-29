@@ -15,11 +15,13 @@ import wrapper_api_alignment as wrapper
 PACKAGE = os.path.join(wrapper.ROOT, 'CrossPlatform', 'flutter_cylsearch')
 LIB = os.path.join(PACKAGE, 'lib', 'src')
 DOC = os.path.join(wrapper.ROOT, 'docs', 'flutter-api-alignment.md')
+# Each platform's bridge files, read together.
 BRIDGES = {
     'iOS': os.path.join(PACKAGE, 'ios', 'flutter_cylsearch', 'Sources', 'flutter_cylsearch', 'FlutterCylsearchPlugin.swift'),
     'Android': os.path.join(PACKAGE, 'android', 'src', 'main', 'kotlin', 'com', 'cyl', 'search', 'flutter_cylsearch',
                             'FlutterCylsearchPlugin.kt'),
 }
+ANDROID_OPTIONS = os.path.join(os.path.dirname(BRIDGES['Android']), 'CYLFlutterBarOptions.kt')
 # The cores' parsers of an item map.
 ITEM_PARSERS = {
     'iOS': os.path.join(wrapper.ROOT, 'Sources', 'CYLSearchBar', 'CYLSearchBarView.swift'),
@@ -117,7 +119,13 @@ for selector, ref in (('-searchBarView:textDidChange:', 'onTextChanged'), ('-sea
                       ('-searchBarView:textDidChange:atIndex:', 'onTextChange'), ('-searchBarView:didCompleteSearch:atIndex:', 'onCompleteSearch'),
                       ('-searchBarView:didRemoveSearchAtIndex:', 'onRemoveSearch'), ('-searchBarView:didSelectSearch:atIndex:', 'onSelectSearch')):
     to('CYLSearchBarViewDelegate', selector, f'{bar}.{ref}')
-to('CYLSearchBarViewDelegate', '-searchBarViewNavigationButtonClicked:', f'{bar}.onBackPressed', 'the back button of `embedsInNavigationBar` only')
+to('CYLSearchBarViewDelegate', '-searchBarViewNavigationButtonClicked:', f'{bar}.onNavigationButtonTap {bar}.onBackPressed',
+   'the button of `navigationIcon`, and the back button of `embedsInNavigationBar`')
+to('CYLSearchBarViewDelegate', '-searchBarViewShouldBeginEditing:', f'{bar}.isEditable', 'a fixed answer, not a callback')
+for selector, ref in (('-searchBarViewDidTapWhileNotEditable:', 'onTapWhileNotEditable'), ('-searchBarViewDidBeginEditing:', 'onBeginEditing'),
+                      ('-searchBarViewDidEndEditing:', 'onEndEditing'), ('-searchBarViewVoiceButtonClicked:', 'onVoiceButtonTap'),
+                      ('-searchBarView:didChangeIconified:', 'onIconifiedChanged')):
+    to('CYLSearchBarViewDelegate', selector, f'{bar}.{ref}')
 to(bar, 'navigationHandler', f'{bar}.onBackPressed', 'the back button of `embedsInNavigationBar` only')
 to(bar, 'textFieldMarginsProvider', f'{bar}.textFieldMargins {bar}.activeTextFieldMargins', 'two values instead of a closure')
 to(bar, 'cancelButtonMarginsProvider', f'{bar}.cancelButtonMargins {bar}.activeCancelButtonMargins', 'two values instead of a closure')
@@ -223,6 +231,7 @@ def main():
         print('\n'.join(f'{key} {kind}' for key, kind in index.items()))
         return 0
     bridges = {side: wrapper.read(path) for side, path in BRIDGES.items()}
+    bridges['Android'] += wrapper.read(ANDROID_OPTIONS)
 
     parsers = {side: wrapper.read(path) for side, path in ITEM_PARSERS.items()}
     events = dart_events()

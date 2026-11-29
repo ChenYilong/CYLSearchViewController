@@ -29,6 +29,7 @@ import {
   cylListForwards,
   cylInsetsArray,
   cylSearchBarItemsJSON,
+  cylSearchBarOptions,
   cylSearchBarSelectedItem,
   cylSearchViewShowsResults,
   cylSearchViewSuggestionStyle,
@@ -53,6 +54,8 @@ export type {
 export {
   cylBarForwards,
   cylListForwards,
+  cylSearchBarOptions,
+  CYL_SEARCH_BAR_OPTION_KEYS,
   cylAccessoriesJSON,
   cylAccessoryJSON,
   cylFontJSON,
@@ -69,6 +72,37 @@ export {
  * The search page's props: the native props, `showsResults` defaulting to whether `results` is given.
  */
 export type SearchViewProps = NativeSearchViewProps;
+
+/**
+ * The built-in navigation button before the field (`CYLSearchBarNavigationIcon`).
+ */
+export type CYLSearchBarNavigationIcon = 'none' | 'arrow' | 'search';
+/**
+ * Where the button of an iconified bar sits (`CYLSearchBarIconPosition`).
+ */
+export type CYLSearchBarIconPosition = 'trailing' | 'center' | 'leading';
+/**
+ * How the field of an iconified bar opens and closes (`CYLSearchBarExpansionAnimation`).
+ */
+export type CYLSearchBarExpansionAnimation = 'fade' | 'circularReveal';
+/**
+ * The keyboard of the field (`UIKeyboardType`).
+ */
+export type CYLSearchKeyboardType =
+  'text' | 'emailAddress' | 'url' | 'phone' | 'number' | 'decimal';
+/**
+ * The return key of the keyboard (`UIReturnKeyType`).
+ */
+export type CYLSearchReturnKeyType = 'search' | 'go' | 'done' | 'send' | 'next';
+/**
+ * Automatic capitalization in the field (`UITextAutocapitalizationType`).
+ */
+export type CYLTextAutocapitalizationType =
+  'none' | 'words' | 'sentences' | 'characters';
+/**
+ * Autocorrection in the field (`UITextAutocorrectionType`).
+ */
+export type CYLTextAutocorrectionType = 'default' | 'no' | 'yes';
 
 /**
  * The search bar's props: the native props, with `items` in place of their JSON.
@@ -88,6 +122,7 @@ export type SearchBarProps = Omit<
   | 'showsTrailingAccessoryViews'
   | 'appearanceStyleJSON'
   | 'cancelButtonFontJSON'
+  | 'optionsJSON'
   | 'hasSearchButtonHandler'
   | 'onSearchButtonTap'
 > & {
@@ -101,6 +136,169 @@ export type SearchBarProps = Omit<
    */
   cancelMargins?: CYLEdgeInsets;
   searchingCancelMargins?: CYLEdgeInsets;
+  /**
+   * Whether a tap may start editing; false uses the bar as a button, reported by `onTapWhileNotEditable` (a fixed answer to
+   * `searchBarViewShouldBeginEditing(_:)`). Default true.
+   */
+  isEditable?: boolean;
+  // The settings below keep what the native core has while they are left out. Only the Android bridge reads them so far.
+  /**
+   * The color of the text cursor (iOS `cursorColor`; Android needs API 29). "#RRGGBB" or "#AARRGGBB".
+   */
+  cursorColor?: string;
+  /**
+   * The height of the field (iOS `fieldHeight`).
+   */
+  fieldHeight?: number;
+  /**
+   * The space around the field (iOS `contentInsets`).
+   */
+  contentInsets?: CYLEdgeInsets;
+  /**
+   * The width of the field border (iOS `fieldBorderWidth`).
+   */
+  fieldBorderWidth?: number;
+  /**
+   * The tint of the magnifier (iOS `searchIconTintColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  searchIconTintColor?: string;
+  /**
+   * The icon and title color of items without their own (iOS `itemTintColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  itemTintColor?: string;
+  /**
+   * An image (a URL, a file URI or a resource name) drawn behind the content of the field (iOS
+   * `fieldBackgroundImage`).
+   */
+  fieldBackgroundImage?: string;
+  /**
+   * Whether Cancel ends editing (iOS `cancelButtonEndsEditing`).
+   */
+  cancelButtonEndsEditing?: boolean;
+  /**
+   * Whether Cancel clears the text (iOS `clearsTextOnCancel`).
+   */
+  clearsTextOnCancel?: boolean;
+  /**
+   * Whether ending editing clears the text (iOS `clearsTextOnEndEditing`).
+   */
+  clearsTextOnEndEditing?: boolean;
+  /**
+   * A built-in navigation button before the field (iOS `navigationIcon`).
+   */
+  navigationIcon?: CYLSearchBarNavigationIcon;
+  /**
+   * An image (a URL, a file URI or a resource name) for the navigation button; it wins over `navigationIcon` (iOS
+   * `navigationImage`).
+   */
+  navigationImage?: string;
+  /**
+   * What a screen reader reads for the navigation button (iOS `navigationAccessibilityLabel`).
+   */
+  navigationAccessibilityLabel?: string;
+  /**
+   * A circle behind the navigation icon (iOS `navigationBackgroundColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  navigationBackgroundColor?: string;
+  /**
+   * The shadow of that circle, 0 to 1 (iOS `navigationShadowOpacity`).
+   */
+  navigationShadowOpacity?: number;
+  /**
+   * Shows the voice button while the text is empty (iOS `showsVoiceButton`).
+   */
+  showsVoiceButton?: boolean;
+  /**
+   * An image (a URL, a file URI or a resource name) for the voice button (iOS `voiceImage`).
+   */
+  voiceImage?: string;
+  /**
+   * Shows the submit button while there is text (iOS `showsSubmitButton`).
+   */
+  showsSubmitButton?: boolean;
+  /**
+   * An image (a URL, a file URI or a resource name) for the submit button (iOS `submitImage`).
+   */
+  submitImage?: string;
+  /**
+   * An image (a URL, a file URI or a resource name) for the clear button (iOS `clearImage`).
+   */
+  clearImage?: string;
+  /**
+   * The keyboard (iOS `keyboardType`).
+   */
+  keyboardType?: CYLSearchKeyboardType;
+  /**
+   * The return key (iOS `returnKeyType`).
+   */
+  returnKeyType?: CYLSearchReturnKeyType;
+  /**
+   * Automatic capitalization (iOS `autocapitalizationType`).
+   */
+  autocapitalizationType?: CYLTextAutocapitalizationType;
+  /**
+   * Autocorrection (iOS `autocorrectionType`).
+   */
+  autocorrectionType?: CYLTextAutocorrectionType;
+  /**
+   * Hides the typed characters (iOS `isSecureTextEntry`).
+   */
+  isSecureTextEntry?: boolean;
+  /**
+   * The longest text a person can type, 0 for no limit (iOS `maximumTextLength`).
+   */
+  maximumTextLength?: number;
+  /**
+   * Shows only a search button instead of the field (iOS `isIconified`). The native view follows a new value; the
+   * user opens and closes the field in between, reported by `onIconifiedChange`.
+   */
+  isIconified?: boolean;
+  /**
+   * Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`).
+   */
+  iconifiedByDefault?: boolean;
+  /**
+   * How the field opens and closes (iOS `expansionAnimation`).
+   */
+  expansionAnimation?: CYLSearchBarExpansionAnimation;
+  /**
+   * Where the button of an iconified bar sits (iOS `iconPosition`).
+   */
+  iconPosition?: CYLSearchBarIconPosition;
+  /**
+   * The length of the opening and closing animations (iOS `animationDuration`). In seconds.
+   */
+  animationDuration?: number;
+  /**
+   * "multiple" mode: a shorter search is dropped (iOS `minimumTextLength`).
+   */
+  minimumTextLength?: number;
+  /**
+   * "multiple" mode: the color of the indicator (iOS `searchIndicatorColor`). "#RRGGBB" or "#AARRGGBB".
+   */
+  searchIndicatorColor?: string;
+  /**
+   * "multiple" mode: the opacity of unselected searches (iOS `unselectedSearchAlpha`).
+   */
+  unselectedSearchAlpha?: number;
+  /**
+   * "multiple" mode: the width of the field of a new search (iOS `searchFieldWidth`).
+   */
+  searchFieldWidth?: number;
+  /**
+   * "multiple" mode: an image (a URL, a file URI or a resource name) for the new search button (iOS
+   * `newSearchImage`).
+   */
+  newSearchImage?: string;
+  /**
+   * "multiple" mode: an image (a URL, a file URI or a resource name) for the remove button (iOS
+   * `removeSearchImage`).
+   */
+  removeSearchImage?: string;
+  /**
+   * Whether a touch outside the bar hides the keyboard (iOS `dismissesKeyboardOnOutsideTouch`).
+   */
+  dismissesKeyboardOnOutsideTouch?: boolean;
   /**
    * The view before the field (`leadingView`) and the views after the text (`trailingAccessoryViews`); give the specs to
    * have the views and `showsLeadingView` / `showsTrailingAccessoryViews` to show them, animated unless `animatesChanges`
@@ -213,8 +411,9 @@ export function CYLSearchBarView({
   appearance,
   searchButtonHandler,
   ref,
-  ...props
+  ...allProps
 }: SearchBarProps) {
+  const { optionsJSON, rest: props } = cylSearchBarOptions(allProps);
   const scheme = useColorScheme();
   const native = useRef<ElementRef<typeof CylsearchBarViewNative>>(null);
   useImperativeHandle(ref, () =>
@@ -243,6 +442,7 @@ export function CYLSearchBarView({
         appearance,
       })}
       itemsJSON={cylSearchBarItemsJSON(items)}
+      optionsJSON={optionsJSON}
       hasSearchButtonHandler={searchButtonHandler != null}
       onSearchButtonTap={(event) =>
         searchButtonHandler?.(event.nativeEvent.text)

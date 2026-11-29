@@ -103,6 +103,12 @@ def typescript_index():
     index['CYLSearchBarMode'] = 'union'
     for value in re.findall(r"'(\w+)'", m.group(1)):
         index[f'CYLSearchBarMode.{value}'] = 'value'
+    # The unions of index.tsx that stand for iOS enums of the search bar.
+    for union in ('CYLSearchBarNavigationIcon', 'CYLSearchBarIconPosition', 'CYLSearchBarExpansionAnimation'):
+        values = re.search(r'export type ' + union + r' =([^;]+);', entry).group(1)
+        index[union] = 'union'
+        for value in re.findall(r"'(\w+)'", values):
+            index[f'{union}.{value}'] = 'value'
     for name in re.findall(r'^export (?:const|function) (\w+)', types, re.M):
         index[name] = 'export'
     return index
@@ -112,7 +118,7 @@ def bridges_of(component):
     stem = COMPONENTS[component]
     shared = [name for name in os.listdir(IOS) if name.startswith('CYLRN') and name.endswith('.mm')]
     ios = [stem + '.mm'] + (shared if component == 'CYLSearchListView' else ['CYLRNSearchSupport.mm'])
-    android = [stem + '.kt', stem + 'Manager.kt']
+    android = [stem + '.kt', stem + 'Manager.kt'] + (['CylsearchBarOptions.kt'] if component == 'CYLSearchBarView' else [])
     return {
         'iOS': '\n'.join(wrapper.read(os.path.join(IOS, name)) for name in ios if os.path.exists(os.path.join(IOS, name))),
         'Android': '\n'.join(wrapper.read(os.path.join(ANDROID, name)) for name in android if os.path.exists(os.path.join(ANDROID, name))),
@@ -168,13 +174,18 @@ for selector, ref, note in (('-searchBarView:textDidChange:', 'onTextChange', 'i
                             ('-searchBarViewSearchButtonClicked:', 'onSubmit', ''), ('-searchBarViewCancelButtonClicked:', 'onCancel', ''),
                             ('-searchBarViewDidBeginEditing:', 'onActiveChange', 'active true'),
                             ('-searchBarViewDidEndEditing:', 'onActiveChange', 'active false'),
-                            ('-searchBarViewNavigationButtonClicked:', 'onBackButtonTap', 'the back button of `embedsInNavigationBar` only'),
+                            ('-searchBarViewDidTapWhileNotEditable:', 'onTapWhileNotEditable', ''),
+                            ('-searchBarViewVoiceButtonClicked:', 'onVoiceButtonTap', ''),
+                            ('-searchBarView:didChangeIconified:', 'onIconifiedChange', ''),
                             ('-searchBarView:didSelectItem:', 'onItemSelect', ''),
                             ('-searchBarView:textDidChange:atIndex:', 'onTextChange', ''),
                             ('-searchBarView:didCompleteSearch:atIndex:', 'onCompleteSearch', ''),
                             ('-searchBarView:didRemoveSearchAtIndex:', 'onRemoveSearch', ''),
                             ('-searchBarView:didSelectSearch:atIndex:', 'onSelectSearch', '')):
     to('CYLSearchBarViewDelegate', selector, f'{bar}.{ref}', note)
+to('CYLSearchBarViewDelegate', '-searchBarViewShouldBeginEditing:', f'{bar}.isEditable', 'a fixed answer, not a callback')
+to('CYLSearchBarViewDelegate', '-searchBarViewNavigationButtonClicked:', f'{bar}.onNavigationButtonTap {bar}.onBackButtonTap',
+   'the button of `navigationIcon`, and the back button of `embedsInNavigationBar`')
 to(bar, 'navigationHandler', f'{bar}.onBackButtonTap', 'the back button of `embedsInNavigationBar` only')
 to(bar, 'textFieldMarginsProvider', f'{bar}.fieldMargins {bar}.searchingFieldMargins', 'two values instead of a closure')
 to(bar, 'cancelButtonMarginsProvider', f'{bar}.cancelMargins {bar}.searchingCancelMargins', 'two values instead of a closure')

@@ -27,6 +27,10 @@ type ItemSelectEvent = Readonly<{
   selected: boolean;
 }>;
 
+type IconifiedEvent = Readonly<{
+  iconified: boolean;
+}>;
+
 type ActiveEvent = Readonly<{
   active: boolean;
 }>;
@@ -202,6 +206,28 @@ export interface NativeProps extends ViewProps {
    * The font of Cancel's title (`cancelButtonFont`) as JSON (`{"size":17,"weight":"semibold"}`); empty keeps the bar's font.
    */
   cancelButtonFontJSON?: string;
+  /**
+   * The optional settings of the bar as JSON, under the iOS names (see `CYLSearchBarView` in index.tsx). Android reads it;
+   * iOS does not yet.
+   */
+  optionsJSON?: string;
+  /**
+   * The bar was tapped while `isEditable` is false (`searchBarViewDidTapWhileNotEditable(_:)`). Android only so far.
+   */
+  onTapWhileNotEditable?: CodegenTypes.DirectEventHandler<CancelEvent>;
+  /**
+   * The voice button was tapped (`searchBarViewVoiceButtonClicked(_:)`; `showsVoiceButton`). Android only so far.
+   */
+  onVoiceButtonTap?: CodegenTypes.DirectEventHandler<CancelEvent>;
+  /**
+   * The button of `navigationIcon` or `navigationImage` was tapped (`searchBarViewNavigationButtonClicked(_:)`). Android only
+   * so far.
+   */
+  onNavigationButtonTap?: CodegenTypes.DirectEventHandler<CancelEvent>;
+  /**
+   * The field of an iconified bar opened or closed (`searchBarView(_:didChangeIconified:)`). Android only so far.
+   */
+  onIconifiedChange?: CodegenTypes.DirectEventHandler<IconifiedEvent>;
   /**
    * The field gained or lost the focus (iOS: the bar is editing; `searchController.isActive` once a controller owns it).
    */

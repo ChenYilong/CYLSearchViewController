@@ -230,6 +230,44 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   private var shownTrailing: Boolean? = null
   private var shownCancel: Boolean? = null
 
+  /** The optional settings of the bar as JSON (`optionsJSON`), applied after the other props. */
+  var optionsJSON: String? = null
+  private var barOptions: CylsearchBarOptions? = null
+  private var optionsBar: CYLSearchBarView? = null
+
+  /** A parser for the bar on screen: `editingBar` swaps the bar, and the new one starts from its own values. */
+  private fun optionsOfBar(): CylsearchBarOptions {
+    barOptions?.takeIf { optionsBar === bar }?.let { return it }
+    val target = bar
+    return CylsearchBarOptions(target) { location, done -> cylLoadImage(reactContext, location, done) }.also {
+      barOptions = it
+      optionsBar = target
+    }
+  }
+
+  private fun applyOptions() {
+    val json = optionsJSON?.takeIf { it.isNotEmpty() }?.let { runCatching { JSONObject(it) }.getOrNull() }
+    val values = json?.keys()?.asSequence()?.associateWith { key -> plain(json.opt(key)) } ?: emptyMap()
+    optionsOfBar().apply(values)
+  }
+
+  private fun plain(value: Any?): Any? = when (value) {
+    JSONObject.NULL -> null
+    is JSONArray -> (0 until value.length()).map { plain(value.opt(it)) }
+    else -> value
+  }
+
+  override fun searchBarViewShouldBeginEditing(searchBarView: CYLSearchBarView): Boolean = barOptions?.isEditable ?: true
+
+  override fun searchBarViewDidTapWhileNotEditable(searchBarView: CYLSearchBarView) = emit("topTapWhileNotEditable")
+
+  override fun searchBarViewVoiceButtonClicked(searchBarView: CYLSearchBarView) = emit("topVoiceButtonTap")
+
+  override fun searchBarViewNavigationButtonClicked(searchBarView: CYLSearchBarView) = emit("topNavigationButtonTap")
+
+  override fun searchBarViewDidChangeIconified(searchBarView: CYLSearchBarView, iconified: Boolean) =
+    emit("topIconifiedChange", "iconified" to iconified)
+
   /** Called once per prop update (the manager's onAfterUpdateTransaction). */
   fun applyQMUIStyle() {
     val appearance = usesDefaultAppearance to appearanceStyleJSON
@@ -272,6 +310,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
       shownCancel = showsCancel
     }
     if (navigationFieldStyle) bar.applyNavigationFieldStyle()
+    applyOptions()
   }
 
   private fun parseColor(value: String?): Int? = cylParseColor(value)

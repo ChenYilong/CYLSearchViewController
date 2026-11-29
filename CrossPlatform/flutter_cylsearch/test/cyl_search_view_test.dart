@@ -195,6 +195,7 @@ void main() {
             'activeCancelButtonMargins': <double>[0, 0, 0, 0],
             'cancelButtonFontSize': null,
             'appearance': null,
+            'options': <String, Object?>{},
           });
       cylSearchBarViewDispatch(bar, const MethodCall('textDidChange', <String, Object?>{'text': 'a'}));
       cylSearchBarViewDispatch(bar, const MethodCall('didSubmit', <String, Object?>{'text': 'a'}));

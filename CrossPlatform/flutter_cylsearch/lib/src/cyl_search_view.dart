@@ -775,6 +775,51 @@ class CYLSearchBarAppearance {
 
 List<double> _insetsList(EdgeInsets insets) => <double>[insets.left, insets.top, insets.right, insets.bottom];
 
+/// The built-in navigation button before the field (iOS `CYLSearchBarNavigationIcon`).
+enum CYLSearchBarNavigationIcon {
+  /// No button.
+  none,
+
+  /// A back arrow.
+  arrow,
+
+  /// A magnifier.
+  search,
+}
+
+/// Where the button of an iconified bar sits (iOS `CYLSearchBarIconPosition`).
+enum CYLSearchBarIconPosition {
+  /// At the end.
+  trailing,
+
+  /// In the middle.
+  center,
+
+  /// At the start.
+  leading,
+}
+
+/// How the field of an iconified bar opens and closes (iOS `CYLSearchBarExpansionAnimation`).
+enum CYLSearchBarExpansionAnimation {
+  /// The field grows from the icon and fades in.
+  fade,
+
+  /// A circle grows from the icon until it uncovers the field.
+  circularReveal,
+}
+
+/// Autocorrection in the field (iOS `UITextAutocorrectionType`, Android `CYLTextAutocorrectionType`).
+enum CYLTextAutocorrectionType {
+  /// The default of the keyboard.
+  systemDefault,
+
+  /// Off.
+  no,
+
+  /// On.
+  yes,
+}
+
 /// The search bar of CYLSearchViewController (iOS and Android `CYLSearchBarView`) as a widget: a rounded field with a
 /// magnifier, the text, a clear button, appended [items] and an optional Cancel button. With [mode] set to
 /// [CYLSearchBarMode.multiple] it holds several searches side by side instead ([searches], [controller]). Give it a
@@ -817,6 +862,51 @@ class CYLSearchBarView extends StatefulWidget {
     this.editingBar = false,
     this.actionTitle,
     this.onEditingSubmitted,
+    this.isEditable = true,
+    this.onBeginEditing,
+    this.onEndEditing,
+    this.onTapWhileNotEditable,
+    this.onVoiceButtonTap,
+    this.onNavigationButtonTap,
+    this.onIconifiedChanged,
+    this.cursorColor,
+    this.fieldHeight,
+    this.contentInsets,
+    this.fieldBorderWidth,
+    this.searchIconTintColor,
+    this.itemTintColor,
+    this.fieldBackgroundImage,
+    this.cancelButtonEndsEditing,
+    this.clearsTextOnCancel,
+    this.clearsTextOnEndEditing,
+    this.navigationIcon,
+    this.navigationImage,
+    this.navigationAccessibilityLabel,
+    this.navigationBackgroundColor,
+    this.navigationShadowOpacity,
+    this.showsVoiceButton,
+    this.voiceImage,
+    this.showsSubmitButton,
+    this.submitImage,
+    this.clearImage,
+    this.keyboardType,
+    this.returnKeyType,
+    this.autocapitalizationType,
+    this.autocorrectionType,
+    this.isSecureTextEntry,
+    this.maximumTextLength,
+    this.isIconified,
+    this.iconifiedByDefault,
+    this.expansionAnimation,
+    this.iconPosition,
+    this.animationDuration,
+    this.minimumTextLength,
+    this.searchIndicatorColor,
+    this.unselectedSearchAlpha,
+    this.searchFieldWidth,
+    this.newSearchImage,
+    this.removeSearchImage,
+    this.dismissesKeyboardOnOutsideTouch,
     this.placeholderColor,
     this.textColor,
     this.fontSize,
@@ -1019,6 +1109,147 @@ class CYLSearchBarView extends StatefulWidget {
 
   /// Cancel was tapped (iOS `searchBarViewCancelButtonClicked(_:)`).
   final VoidCallback? onCancel;
+
+  /// Whether a tap may start editing; false uses the bar as a button, reported by [onTapWhileNotEditable] (a fixed answer
+  /// to iOS `searchBarViewShouldBeginEditing(_:)`). Default true.
+  final bool isEditable;
+
+  /// Editing started (iOS `searchBarViewDidBeginEditing(_:)`).
+  final VoidCallback? onBeginEditing;
+
+  /// Editing ended (iOS `searchBarViewDidEndEditing(_:)`).
+  final VoidCallback? onEndEditing;
+
+  /// The bar was tapped while [isEditable] is false (iOS `searchBarViewDidTapWhileNotEditable(_:)`).
+  final VoidCallback? onTapWhileNotEditable;
+
+  /// The voice button was tapped (iOS `searchBarViewVoiceButtonClicked(_:)`); [showsVoiceButton] shows it.
+  final VoidCallback? onVoiceButtonTap;
+
+  /// The button of [navigationIcon] or [navigationImage] was tapped (iOS `searchBarViewNavigationButtonClicked(_:)`).
+  final VoidCallback? onNavigationButtonTap;
+
+  /// The field opened or closed (iOS `searchBarView(_:didChangeIconified:)`; see [isIconified]).
+  final ValueChanged<bool>? onIconifiedChanged;
+
+  // The settings below are null by default, which keeps what the native core has. Only the Android bridge reads them so far.
+
+  /// The color of the text cursor (iOS `cursorColor`; Android needs API 29).
+  final Color? cursorColor;
+
+  /// The height of the field (iOS `fieldHeight`).
+  final double? fieldHeight;
+
+  /// The space around the field (iOS `contentInsets`).
+  final EdgeInsets? contentInsets;
+
+  /// The width of the field border (iOS `fieldBorderWidth`).
+  final double? fieldBorderWidth;
+
+  /// The tint of the magnifier (iOS `searchIconTintColor`).
+  final Color? searchIconTintColor;
+
+  /// The icon and title color of items without their own (iOS `itemTintColor`).
+  final Color? itemTintColor;
+
+  /// An asset drawn behind the content of the field (iOS `fieldBackgroundImage`).
+  final String? fieldBackgroundImage;
+
+  /// Whether Cancel ends editing (iOS `cancelButtonEndsEditing`).
+  final bool? cancelButtonEndsEditing;
+
+  /// Whether Cancel clears the text (iOS `clearsTextOnCancel`).
+  final bool? clearsTextOnCancel;
+
+  /// Whether ending editing clears the text (iOS `clearsTextOnEndEditing`).
+  final bool? clearsTextOnEndEditing;
+
+  /// A built-in navigation button before the field (iOS `navigationIcon`).
+  final CYLSearchBarNavigationIcon? navigationIcon;
+
+  /// An asset for the navigation button; it wins over [navigationIcon] (iOS `navigationImage`).
+  final String? navigationImage;
+
+  /// What a screen reader reads for the navigation button (iOS `navigationAccessibilityLabel`).
+  final String? navigationAccessibilityLabel;
+
+  /// A circle behind the navigation icon (iOS `navigationBackgroundColor`).
+  final Color? navigationBackgroundColor;
+
+  /// The shadow of that circle, 0 to 1 (iOS `navigationShadowOpacity`).
+  final double? navigationShadowOpacity;
+
+  /// Shows the voice button while the text is empty (iOS `showsVoiceButton`).
+  final bool? showsVoiceButton;
+
+  /// An asset for the voice button (iOS `voiceImage`).
+  final String? voiceImage;
+
+  /// Shows the submit button while there is text (iOS `showsSubmitButton`).
+  final bool? showsSubmitButton;
+
+  /// An asset for the submit button (iOS `submitImage`).
+  final String? submitImage;
+
+  /// An asset for the clear button (iOS `clearImage`).
+  final String? clearImage;
+
+  /// The keyboard (iOS `keyboardType`). Sent: text, e-mail address, URL, phone, number and decimal number; any
+  /// other type is sent as text.
+  final TextInputType? keyboardType;
+
+  /// The return key (iOS `returnKeyType`). Android knows search, go, done, send and next; another value keeps the
+  /// key the core has.
+  final TextInputAction? returnKeyType;
+
+  /// Automatic capitalization (iOS `autocapitalizationType`).
+  final TextCapitalization? autocapitalizationType;
+
+  /// Autocorrection (iOS `autocorrectionType`).
+  final CYLTextAutocorrectionType? autocorrectionType;
+
+  /// Hides the typed characters (iOS `isSecureTextEntry`).
+  final bool? isSecureTextEntry;
+
+  /// The longest text a person can type, 0 for no limit (iOS `maximumTextLength`).
+  final int? maximumTextLength;
+
+  /// Shows only a search button instead of the field (iOS `isIconified`). The native view follows a new value; the
+  /// user opens and closes the field in between, reported by [onIconifiedChanged].
+  final bool? isIconified;
+
+  /// Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`).
+  final bool? iconifiedByDefault;
+
+  /// How the field opens and closes (iOS `expansionAnimation`).
+  final CYLSearchBarExpansionAnimation? expansionAnimation;
+
+  /// Where the button of an iconified bar sits (iOS `iconPosition`).
+  final CYLSearchBarIconPosition? iconPosition;
+
+  /// The length of the opening and closing animations (iOS `animationDuration`).
+  final Duration? animationDuration;
+
+  /// [CYLSearchBarMode.multiple]: a shorter search is dropped (iOS `minimumTextLength`).
+  final int? minimumTextLength;
+
+  /// [CYLSearchBarMode.multiple]: the color of the indicator (iOS `searchIndicatorColor`).
+  final Color? searchIndicatorColor;
+
+  /// [CYLSearchBarMode.multiple]: the opacity of unselected searches (iOS `unselectedSearchAlpha`).
+  final double? unselectedSearchAlpha;
+
+  /// [CYLSearchBarMode.multiple]: the width of the field of a new search (iOS `searchFieldWidth`).
+  final double? searchFieldWidth;
+
+  /// [CYLSearchBarMode.multiple]: an asset for the new search button (iOS `newSearchImage`).
+  final String? newSearchImage;
+
+  /// [CYLSearchBarMode.multiple]: an asset for the remove button (iOS `removeSearchImage`).
+  final String? removeSearchImage;
+
+  /// Whether a touch outside the bar hides the keyboard (iOS `dismissesKeyboardOnOutsideTouch`).
+  final bool? dismissesKeyboardOnOutsideTouch;
 
   @override
   State<CYLSearchBarView> createState() => _CYLSearchBarViewState();
@@ -1254,7 +1485,60 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget, {Bright
       'activeCancelButtonMargins': _insetsList(widget.activeCancelButtonMargins ?? widget.cancelButtonMargins),
       'cancelButtonFontSize': widget.cancelButtonFontSize,
       'appearance': widget.appearance?.toMap(),
+      'options': _barOptions(widget),
     };
+
+// The optional settings that are set, under their iOS names; the native bridges apply them after everything else.
+Map<String, Object?> _barOptions(CYLSearchBarView widget) => <String, Object?>{
+      if (!widget.isEditable) 'isEditable': false,
+      if (widget.cursorColor != null) 'cursorColor': widget.cursorColor!.toARGB32(),
+      if (widget.fieldHeight != null) 'fieldHeight': widget.fieldHeight,
+      if (widget.contentInsets != null) 'contentInsets': _insetsList(widget.contentInsets!),
+      if (widget.fieldBorderWidth != null) 'fieldBorderWidth': widget.fieldBorderWidth,
+      if (widget.searchIconTintColor != null) 'searchIconTintColor': widget.searchIconTintColor!.toARGB32(),
+      if (widget.itemTintColor != null) 'itemTintColor': widget.itemTintColor!.toARGB32(),
+      if (widget.fieldBackgroundImage != null) 'fieldBackgroundImage': widget.fieldBackgroundImage,
+      if (widget.cancelButtonEndsEditing != null) 'cancelButtonEndsEditing': widget.cancelButtonEndsEditing,
+      if (widget.clearsTextOnCancel != null) 'clearsTextOnCancel': widget.clearsTextOnCancel,
+      if (widget.clearsTextOnEndEditing != null) 'clearsTextOnEndEditing': widget.clearsTextOnEndEditing,
+      if (widget.navigationIcon != null) 'navigationIcon': widget.navigationIcon!.name,
+      if (widget.navigationImage != null) 'navigationImage': widget.navigationImage,
+      if (widget.navigationAccessibilityLabel != null) 'navigationAccessibilityLabel': widget.navigationAccessibilityLabel,
+      if (widget.navigationBackgroundColor != null) 'navigationBackgroundColor': widget.navigationBackgroundColor!.toARGB32(),
+      if (widget.navigationShadowOpacity != null) 'navigationShadowOpacity': widget.navigationShadowOpacity,
+      if (widget.showsVoiceButton != null) 'showsVoiceButton': widget.showsVoiceButton,
+      if (widget.voiceImage != null) 'voiceImage': widget.voiceImage,
+      if (widget.showsSubmitButton != null) 'showsSubmitButton': widget.showsSubmitButton,
+      if (widget.submitImage != null) 'submitImage': widget.submitImage,
+      if (widget.clearImage != null) 'clearImage': widget.clearImage,
+      if (widget.keyboardType != null) 'keyboardType': _keyboardName(widget.keyboardType!),
+      if (widget.returnKeyType != null) 'returnKeyType': widget.returnKeyType!.name,
+      if (widget.autocapitalizationType != null) 'autocapitalizationType': widget.autocapitalizationType!.name,
+      if (widget.autocorrectionType != null) 'autocorrectionType': widget.autocorrectionType!.name,
+      if (widget.isSecureTextEntry != null) 'isSecureTextEntry': widget.isSecureTextEntry,
+      if (widget.maximumTextLength != null) 'maximumTextLength': widget.maximumTextLength,
+      if (widget.isIconified != null) 'isIconified': widget.isIconified,
+      if (widget.iconifiedByDefault != null) 'iconifiedByDefault': widget.iconifiedByDefault,
+      if (widget.expansionAnimation != null) 'expansionAnimation': widget.expansionAnimation!.name,
+      if (widget.iconPosition != null) 'iconPosition': widget.iconPosition!.name,
+      if (widget.animationDuration != null) 'animationDuration': widget.animationDuration!.inMicroseconds / Duration.microsecondsPerSecond,
+      if (widget.minimumTextLength != null) 'minimumTextLength': widget.minimumTextLength,
+      if (widget.searchIndicatorColor != null) 'searchIndicatorColor': widget.searchIndicatorColor!.toARGB32(),
+      if (widget.unselectedSearchAlpha != null) 'unselectedSearchAlpha': widget.unselectedSearchAlpha,
+      if (widget.searchFieldWidth != null) 'searchFieldWidth': widget.searchFieldWidth,
+      if (widget.newSearchImage != null) 'newSearchImage': widget.newSearchImage,
+      if (widget.removeSearchImage != null) 'removeSearchImage': widget.removeSearchImage,
+      if (widget.dismissesKeyboardOnOutsideTouch != null) 'dismissesKeyboardOnOutsideTouch': widget.dismissesKeyboardOnOutsideTouch,
+    };
+
+// The name of a keyboard on the channel.
+String _keyboardName(TextInputType type) {
+  if (type == TextInputType.emailAddress) return 'emailAddress';
+  if (type == TextInputType.url) return 'url';
+  if (type == TextInputType.phone) return 'phone';
+  if (type.index == TextInputType.number.index) return type.decimal == true ? 'decimal' : 'number';
+  return 'text';
+}
 
 /// Calls the [CYLSearchBarView] callback of an event from its native view.
 @visibleForTesting
@@ -1283,6 +1567,18 @@ void cylSearchBarViewDispatch(CYLSearchBarView widget, MethodCall call) {
       widget.onRemoveSearch?.call(arguments['index'] as int? ?? 0);
     case 'didSelectSearch':
       widget.onSelectSearch?.call(arguments['text'] as String? ?? '', arguments['index'] as int? ?? 0);
+    case 'didBeginEditing':
+      widget.onBeginEditing?.call();
+    case 'didEndEditing':
+      widget.onEndEditing?.call();
+    case 'didTapWhileNotEditable':
+      widget.onTapWhileNotEditable?.call();
+    case 'didTapVoiceButton':
+      widget.onVoiceButtonTap?.call();
+    case 'didTapNavigationButton':
+      widget.onNavigationButtonTap?.call();
+    case 'didChangeIconified':
+      widget.onIconifiedChanged?.call(arguments['iconified'] as bool? ?? false);
     case 'didSelectItem':
       final index = arguments['index'] as int? ?? -1;
       if (index < 0 || index >= widget.items.length) return;

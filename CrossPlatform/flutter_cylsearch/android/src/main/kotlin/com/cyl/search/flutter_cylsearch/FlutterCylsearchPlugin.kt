@@ -380,6 +380,9 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     /** Dart's `searchButtonImage` (an asset key, "" the core's magnifier) as applied last: decoded once per key. */
     private var appliedSearchButtonImage = ""
 
+    /** Dart's optional settings (`options`). */
+    private val barOptions = CYLFlutterBarOptions(bar) { key, done -> done(cylFlutterAssetDrawable(bar.context, key)) }
+
     init {
         bar.delegate = this
         if (bar.isEditingBar) {
@@ -388,13 +391,13 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
                 view.text = ""
             }
         }
-        apply(arguments)
+        update(arguments)
         channel.setMethodCallHandler { call, result ->
             @Suppress("UNCHECKED_CAST")
             val callArguments = (call.arguments as? Map<String, Any?>) ?: emptyMap()
             val index = (callArguments["index"] as? Number)?.toInt() ?: -1
             when (call.method) {
-                "update" -> apply(callArguments)
+                "update" -> update(callArguments)
                 "beginNewSearch" -> bar.beginNewSearch()
                 "completeSearch" -> bar.completeSearch()
                 "addSearch" -> bar.addSearch(callArguments["text"] as? String ?: "")
@@ -412,6 +415,12 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             }
             result.success(null)
         }
+    }
+
+    /** Everything Dart sends: the settings of `apply`, then the optional ones, so a value set there wins. */
+    private fun update(arguments: Map<String, Any?>) {
+        apply(arguments)
+        barOptions.apply(arguments["options"] as? Map<*, *> ?: emptyMap<Any, Any>())
     }
 
     /**
@@ -555,6 +564,32 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
 
     override fun searchBarViewDidSelectItem(searchBarView: CYLSearchBarView, item: CYLSearchBarItem) {
         channel.invokeMethod("didSelectItem", mapOf("index" to item.index, "selected" to item.isSelected))
+    }
+
+    override fun searchBarViewShouldBeginEditing(searchBarView: CYLSearchBarView): Boolean = barOptions.isEditable
+
+    override fun searchBarViewDidTapWhileNotEditable(searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didTapWhileNotEditable", null)
+    }
+
+    override fun searchBarViewDidBeginEditing(searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didBeginEditing", null)
+    }
+
+    override fun searchBarViewDidEndEditing(searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didEndEditing", null)
+    }
+
+    override fun searchBarViewVoiceButtonClicked(searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didTapVoiceButton", null)
+    }
+
+    override fun searchBarViewNavigationButtonClicked(searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didTapNavigationButton", null)
+    }
+
+    override fun searchBarViewDidChangeIconified(searchBarView: CYLSearchBarView, iconified: Boolean) {
+        channel.invokeMethod("didChangeIconified", mapOf("iconified" to iconified))
     }
 
     override fun getView(): View = toolbar ?: bar

@@ -121,6 +121,76 @@ export function cylInsetsArray(insets: CYLEdgeInsets | undefined): number[] {
 }
 
 /**
+ * The props of the bar that cross to the native view as one JSON value (`optionsJSON`), under their iOS names.
+ */
+export const CYL_SEARCH_BAR_OPTION_KEYS = [
+  'isEditable',
+  'cursorColor',
+  'fieldHeight',
+  'contentInsets',
+  'fieldBorderWidth',
+  'searchIconTintColor',
+  'itemTintColor',
+  'fieldBackgroundImage',
+  'cancelButtonEndsEditing',
+  'clearsTextOnCancel',
+  'clearsTextOnEndEditing',
+  'navigationIcon',
+  'navigationImage',
+  'navigationAccessibilityLabel',
+  'navigationBackgroundColor',
+  'navigationShadowOpacity',
+  'showsVoiceButton',
+  'voiceImage',
+  'showsSubmitButton',
+  'submitImage',
+  'clearImage',
+  'keyboardType',
+  'returnKeyType',
+  'autocapitalizationType',
+  'autocorrectionType',
+  'isSecureTextEntry',
+  'maximumTextLength',
+  'isIconified',
+  'iconifiedByDefault',
+  'expansionAnimation',
+  'iconPosition',
+  'animationDuration',
+  'minimumTextLength',
+  'searchIndicatorColor',
+  'unselectedSearchAlpha',
+  'searchFieldWidth',
+  'newSearchImage',
+  'removeSearchImage',
+  'dismissesKeyboardOnOutsideTouch',
+] as const;
+
+/**
+ * Takes the `CYL_SEARCH_BAR_OPTION_KEYS` out of `props`: those that are set become `optionsJSON` ("" for none, which
+ * keeps what the native core has); `contentInsets` is sent as [top, left, bottom, right]. `rest` is every other prop.
+ */
+export function cylSearchBarOptions<T extends object>(
+  props: T
+): {
+  optionsJSON: string;
+  rest: Omit<T, (typeof CYL_SEARCH_BAR_OPTION_KEYS)[number]>;
+} {
+  const rest: Record<string, unknown> = { ...props } as Record<string, unknown>;
+  const options: Record<string, unknown> = {};
+  for (const key of CYL_SEARCH_BAR_OPTION_KEYS) {
+    const value = rest[key];
+    delete rest[key];
+    if (value === undefined || value === null) continue;
+    options[key] =
+      key === 'contentInsets' ? cylInsetsArray(value as CYLEdgeInsets) : value;
+  }
+  return {
+    optionsJSON: Object.keys(options).length ? JSON.stringify(options) : '',
+    rest: rest as Omit<T, (typeof CYL_SEARCH_BAR_OPTION_KEYS)[number]>,
+  };
+}
+
+/**
  * A view beside the field (`leadingAccessoryView` / `trailingAccessoryView`): a rounded square with a stroke, drawn by the core's
  * wrapper (QDSearchBarViewController's 30 x 30 accessory).
  */

@@ -310,6 +310,73 @@ describe('default search button props', () => {
   });
 });
 
+describe('optional settings of the search bar', () => {
+  it('sends nothing while none is set, so the native core keeps its own values', () => {
+    const { optionsJSON, rest } = CYLSearch.cylSearchBarOptions({
+      placeholder: 'Song',
+      keyboardType: undefined,
+    });
+    expect(optionsJSON).toBe('');
+    expect(rest).toEqual({ placeholder: 'Song' });
+  });
+
+  it('sends every setting under its iOS name and takes it out of the other props', () => {
+    const settings = {
+      isEditable: false,
+      cursorColor: '#336699',
+      fieldHeight: 2,
+      contentInsets: { top: 1, left: 2, bottom: 3, right: 4 },
+      fieldBorderWidth: 2,
+      searchIconTintColor: '#336699',
+      itemTintColor: '#336699',
+      fieldBackgroundImage: 'assets/fieldBackgroundImage.png',
+      cancelButtonEndsEditing: true,
+      clearsTextOnCancel: true,
+      clearsTextOnEndEditing: true,
+      navigationIcon: 'arrow',
+      navigationImage: 'assets/navigationImage.png',
+      navigationAccessibilityLabel: 'assets/navigationAccessibilityLabel.png',
+      navigationBackgroundColor: '#336699',
+      navigationShadowOpacity: 2,
+      showsVoiceButton: true,
+      voiceImage: 'assets/voiceImage.png',
+      showsSubmitButton: true,
+      submitImage: 'assets/submitImage.png',
+      clearImage: 'assets/clearImage.png',
+      keyboardType: 'decimal',
+      returnKeyType: 'go',
+      autocapitalizationType: 'characters',
+      autocorrectionType: 'no',
+      isSecureTextEntry: true,
+      maximumTextLength: 4,
+      isIconified: true,
+      iconifiedByDefault: true,
+      expansionAnimation: 'circularReveal',
+      iconPosition: 'center',
+      animationDuration: 0.25,
+      minimumTextLength: 4,
+      searchIndicatorColor: '#336699',
+      unselectedSearchAlpha: 2,
+      searchFieldWidth: 2,
+      newSearchImage: 'assets/newSearchImage.png',
+      removeSearchImage: 'assets/removeSearchImage.png',
+      dismissesKeyboardOnOutsideTouch: true,
+    };
+    const { optionsJSON, rest } = CYLSearch.cylSearchBarOptions({
+      placeholder: 'Song',
+      ...settings,
+    });
+    expect(JSON.parse(optionsJSON)).toEqual({
+      ...settings,
+      contentInsets: [1, 2, 3, 4],
+    });
+    expect(Object.keys(JSON.parse(optionsJSON)).sort()).toEqual(
+      [...CYLSearch.CYL_SEARCH_BAR_OPTION_KEYS].sort()
+    );
+    expect(rest).toEqual({ placeholder: 'Song' });
+  });
+});
+
 describe('CYLSearchBarHandle', () => {
   const commands = () => ({
     setActive: jest.fn(),

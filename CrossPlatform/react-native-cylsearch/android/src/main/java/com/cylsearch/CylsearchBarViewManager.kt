@@ -170,6 +170,9 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
   @ReactProp(name = "appearanceStyleJSON")
   override fun setAppearanceStyleJSON(view: CylsearchBarView, value: String?) { view.appearanceStyleJSON = value }
 
+  @ReactProp(name = "optionsJSON")
+  override fun setOptionsJSON(view: CylsearchBarView, value: String?) { view.optionsJSON = value }
+
   @ReactProp(name = "cancelButtonFontJSON")
   override fun setCancelButtonFontJSON(view: CylsearchBarView, value: String?) { view.cancelButtonFontJSON = value }
 
