@@ -3200,7 +3200,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Evidence: screenshots on iOS 27.2 and 26.5 (title like the other tabs, button raised); unit tests 157/157 on iOS 27.2.
   One earlier run failed `testFirstLevelPageInstallsAPushingBar` (the pushed bar had not focused); the next run passed,
   cause unknown.
-  - Screenshot (iOS simulators iPhone 18 Pro iOS 27.2 and iPhone 17 Pro iOS 26.5, macOS 27, Xcode 27.2, commit ddc2df4, 2026-11-30 NZDT): ![plus title follows the tab titles](assets/ios-sim-ios272-ios265-20261130-plus-title-at-ddc2df4.png)
+  - Screenshot (iOS simulators iPhone 18 Pro iOS 27.2 and iPhone 17 Pro iOS 26.5, macOS 27, Xcode 27.2, commit 423375d, 2026-11-30 NZDT): ![plus title follows the tab titles](assets/ios-sim-ios272-ios265-20261130-plus-title-at-423375d.png)
 - Seen in the same run, TODO: in dark mode the placeholder image of the empty `CYLSearchView` overlay is nearly
   invisible.
 
