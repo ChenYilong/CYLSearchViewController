@@ -2843,6 +2843,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Continued (2026-11-30, Mac session). Prompt (verbatim): "继续repin cylbadge". Prompt (English): "Continue the CYLBadge
   repin." Start state: PR #11 at `b32d7ec`, only `pod lib lint` fails; an uncommitted `scripts/pod-lint.sh` change
   aimed at it is in the worktree. Status: TODO.
+- `pod lib lint` fixed (2026-11-30): `5ab0a6f` listed CYLBadge and CYLUtils in `scripts/pod-lint.sh`, so their
+  podspecs came from three checkouts of CYLTabBarController; the CYLAnimatedItem checkout alone provides all of them.
+  `sh scripts/pod-lint.sh` passes validation locally (macOS 27, Xcode 27.2; script as changed here, core sources of
+  `6fb4048`) and `shellcheck` is clean. CI (macOS 26) is not checked yet.
 - Continued (2026-11-30, Windows session `windows/CYLSearchBarView`). Prompt (verbatim): "继续repin cylbadge todo 工作。"
   Prompt (English): "Continue the repin cylbadge TODO work." Pins checked: CollectionViewClassifyMenu `f85cf7d9` (the
   iOS pin) still pins CYLTabBarController `1cbb260a` for Android and has no HarmonyOS `cylbadge`, so the Windows
