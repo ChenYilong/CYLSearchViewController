@@ -2947,6 +2947,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     keep it (its report); this session made no change in that repository and will move the pins to its pushed commit.
   - HarmonyOS screenshot (HarmonyOS 6.0.1 API 21 emulator Mate 70 Pro x86_64, DevEco Studio 6.0.1, Windows 11 Pro 10.0.22631, 2026-11-30 12:37 NZDT, commit 81df787, pins e7bb672e / fd5b804a / a96b71e7): ![default search bar on the five HarmonyOS tabs](assets/harmonyos601-mate70pro-20261130-default-search-bar-at-81df787.png)
     Not compared pixel by pixel; light mode only.
+  - CYLTableViewPlaceHolder: iOS moved to `a96b71e7` by the Mac session (`8481586`, its report), so iOS, Android and
+    HarmonyOS now match. TODO: the mini program stays on `f4cf978` (a search of its sources at `085fef00` found no
+    CYLBadge use, so it still waits for that migration).
+  - iOS CI of `a460733` (run 46321518148, read 2026-11-30 12:45 NZDT): shellcheck, public API comments, example build
+    and analyze and unit tests passed; example screenshots and `pod lib lint` still queued, so no final result. The
+    run of the newer `03bcdb1` was pending.
+  - TODO, mini program screenshot: the repository script `scripts/devtools-screenshots.js` did not launch DevTools here;
+    over an automation port it saved its first step, then failed (`#reproduction` not found). Later `cli.bat auto` calls
+    failed with `ETIMEDOUT` while fetching AppID permissions. Those DevTools calls ran while another session held the
+    machine's build lock for a DevTools run (this session did not check the lock first); that session was told.
+  - TODO, Flutter and React Native screenshots: not started, the build lock is held. With them, check the React Native
+    Android `fieldShadowOpacity` default of `1e21aaf` (the Mac session did not type check or build it).
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
