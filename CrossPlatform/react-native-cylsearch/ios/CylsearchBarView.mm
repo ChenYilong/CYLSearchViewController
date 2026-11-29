@@ -184,7 +184,7 @@ using namespace facebook::react;
     [_bar applyNavigationFieldStyle];
   } else {
     _bar.fieldShadowOpacity = p.fieldShadowOpacity;
-    _bar.searchBarStyle = [CYLRNString(p.searchBarStyle) isEqualToString:@"bordered"] ? CYLSearchBarStyleBordered : CYLSearchBarStylePlain;
+    _bar.searchBarStyle = [CYLRNString(p.searchBarStyle) isEqualToString:@"plain"] ? CYLSearchBarStylePlain : CYLSearchBarStyleBordered;
   }
   // An editing bar keeps the core's own setup: no magnifier, its action button always shown.
   if (!_bar.isEditingBar) {

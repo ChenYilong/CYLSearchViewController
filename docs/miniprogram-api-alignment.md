@@ -352,11 +352,11 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchBarView.appearanceStyle` | The style of the field, one `CYLSearchBarAppearance` for this bar and `CYLSearchBar`; nil by default (the bar keeps its own look). Assigning a style maps it onto `font`, `textColor`, `placeholderColor`, `placeholder`, `tintColor`, `searc… | `CYLSearchBarView.appearanceStyle` |
 | `CYLSearchBarView.applyDefaultAppearance()` | Applies `CYLSearchBarAppearance.defaultAppearance` (the same method as `CYLSearchBar`). | `CYLSearchBarView.applyDefaultAppearance` |
 | `CYLSearchBarView.fieldBackgroundColor` | The field's background. `tertiarySystemFillColor` by default. | `CYLSearchBarView.fieldBackgroundColor` |
-| `CYLSearchBarView.fieldCornerRadius` | The field's corner radius; negative makes a capsule. -1 by default. | `CYLSearchBarView.fieldCornerRadius` |
+| `CYLSearchBarView.fieldCornerRadius` | The field's corner radius; negative makes a capsule. 18 in a new bar (the navigation field look). | `CYLSearchBarView.fieldCornerRadius` |
 | `CYLSearchBarView.fieldBorderColor` | The field's border color; nil draws no border. | `CYLSearchBarView.fieldBorderColor` |
 | `CYLSearchBarView.fieldBorderWidth` | The field's border width, used with `fieldBorderColor`. 0 by default. | `CYLSearchBarView.fieldBorderWidth` |
-| `CYLSearchBarView.fieldShadowOpacity` | The field's shadow, 0 to 1. 0 by default. | `CYLSearchBarView.fieldShadowOpacity` |
-| `CYLSearchBarView.searchIcon` | The magnifier; nil shows none. `magnifyingglass` by default. | `CYLSearchBarView.searchIcon` |
+| `CYLSearchBarView.fieldShadowOpacity` | The field's shadow, 0 to 1. 0.06 in a new bar (the navigation field look). | `CYLSearchBarView.fieldShadowOpacity` |
+| `CYLSearchBarView.searchIcon` | The magnifier before the text; nil shows none, as in a new bar (the navigation field look). It stays hidden while the default search button shows (`showsSearchButton`), so a bar has one search affordance. | `CYLSearchBarView.searchIcon` |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. `secondaryLabelColor` by default. | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.trailingAccessoryViews` | Views of yours inside the field after the text, scaled down when they would squeeze it. | `<cyl-search-bar>` slot `trailing` (multiple slots) |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | Whether `trailingAccessoryViews` are shown, without animation. YES by default; hidden views give their room to the text. | `CYLSearchBarView.showsTrailingAccessoryViews` |
@@ -370,7 +370,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchBarView.searchButtonItem` | The default search button as an item, for its tint, its badge or its accessibility identifier. It is not in `items`. Replaced (with the tint and identifier kept) when the style, title or icon changes. | `CYLSearchBarView.searchButtonItem` |
 | `CYLSearchBarView.itemViews` | The views of `items` (`CYLTagButton`s), in the same order. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws each item of `items` with `<cyl-tag-button>` |
 | `CYLSearchBarView.itemTintColor` | The icon and title color of every item without its own `tintColor`; nil uses the label color. | `CYLSearchBarView.itemTintColor` |
-| `CYLSearchBarView.searchBarStyle` | The fixed look of the bar. `.bordered` draws the field and its items inside one capsule outline. | `CYLSearchBarView.searchBarStyle` |
+| `CYLSearchBarView.searchBarStyle` | The fixed look of the bar. `.bordered`, the style of a new bar, draws the field and its items inside one capsule outline. Setting the current style again changes nothing, so the field keeps its radius and fill. | `CYLSearchBarView.searchBarStyle` |
 | `CYLSearchBarView.fieldBackgroundImage` | An image drawn behind the field's content, clipped to its corners. | `CYLSearchBarView.fieldBackgroundImage` |
 | `CYLSearchBarView.selectedItem` | The first selected item (an item with `selectable` YES that was tapped on), or nil. | `CYLSearchBarView.selectedItem` |
 | `CYLSearchBarView.selectedIndex` | The index of `selectedItem`, or `NSNotFound`. | `CYLSearchBarView.selectedIndex` |
@@ -566,7 +566,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchNavigationBar.navigationBar(_:shouldPop:)` | The back button was tapped: the host's `backHandler` runs, the bar keeps its items. | `CYLSearchNavigationBar.navigationBar` |
 | `CYLSearchNavigationBar.position(for:)` | Attached to the top edge: the background extends under the status bar. | N/A: WeChat's custom navigation bar always reaches under the status bar (`<cyl-search-navigation-bar>` pads by `statusBarHeight`) |
 | `CYLSearchBarView.embedInNavigationBar(of:)` | Puts this bar into the navigation bar of `viewController` and returns that navigation bar; a navigation bar always exists afterwards. With a `navigationController` the bar becomes the `navigationItem`'s title view and the controller's ow… | `<cyl-search-navigation-bar>` (a page with `"navigationStyle": "custom"` declares it; a page cannot be given a bar at run time) |
-| `CYLSearchBarView.applyNavigationFieldStyle()` | The look of the input box of a navigation bar, the one every screen uses: a bordered capsule (`.bordered`, corner radius 18) with a soft shadow, an opaque white (light) or black (dark) fill, no magnifier, 16 pt text that scales with Dyna… | `CYLSearchBarView.applyNavigationFieldStyle` |
+| `CYLSearchBarView.applyNavigationFieldStyle()` | The look of the input box of a navigation bar, the one every screen uses and the look of a new bar: a bordered capsule (`.bordered`, corner radius 18) with a soft shadow, an opaque white (light) or black (dark) fill, no magnifier, 16 pt… | `CYLSearchBarView.applyNavigationFieldStyle` |
 | **enum `CYLSearchBarPreset`** | The looks of a search bar the core ships, one per tab of the example (`CYLSearchBarView.applyPreset(_:)`); the same names on every platform. | `CYLSearchBarPreset` |
 | `CYLSearchBarPreset.navigationField` | The navigation field, the Discover look (bordered capsule radius 18, soft shadow, no magnifier, opaque fill). | `CYLSearchBarPreset.navigationField` |
 | `CYLSearchBarPreset.pill` | A borderless full capsule with a magnifier. | `CYLSearchBarPreset.pill` |

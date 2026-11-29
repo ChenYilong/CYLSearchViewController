@@ -37,9 +37,9 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
 
         XCTAssertTrue(controller.overlaySearchView.resultsDataSource === source, "the overlay searches the same data")
         // The field is the core's one navigation-bar search field, typing in it requeries the list.
-        // The Search tab's look is the pill preset (a borderless capsule with a magnifier); every tab root has its own look.
-        XCTAssertEqual(controller.searchBar.searchBarStyle, .plain)
-        XCTAssertEqual(controller.searchBar.fieldCornerRadius, -1)
+        // Every tab root keeps the core's default look.
+        XCTAssertEqual(controller.searchBar.searchBarStyle, .bordered)
+        XCTAssertEqual(controller.searchBar.fieldCornerRadius, 18)
         controller.searchBar.text = "1"
         controller.searchBarView(controller.searchBar, textDidChange: "1")
         XCTAssertLessThan(controller.searchResults.count, 40)
@@ -301,9 +301,10 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
         let recorder = CYLParityRecorder()
         overlay.delegate = recorder
         overlay.animationDuration = 0
-        let openItem = try XCTUnwrap(controller.navigationItem.leftBarButtonItem)
-        let openAction = try XCTUnwrap(openItem.action)
-        UIApplication.shared.sendAction(openAction, to: openItem.target, from: openItem, for: nil)
+        // The navigation bar holds only the search bar: the button heads the list.
+        XCTAssertNil(controller.navigationItem.leftBarButtonItem)
+        let openButton = try XCTUnwrap(controller.tableView.tableHeaderView as? UIButton)
+        openButton.sendActions(for: .touchUpInside)
         XCTAssertTrue(overlay.searchOpen)
         XCTAssertTrue(overlay.superview === navigation.view)
         overlay.setQuery("1", submit: false)

@@ -128,7 +128,7 @@ extension CYLSearchBarView {
 extension CYLSearchBarView {
 
     /**
-     * The look of the input box of a navigation bar, the one every screen uses: a bordered capsule (`.bordered`, corner
+     * The look of the input box of a navigation bar, the one every screen uses and the look of a new bar: a bordered capsule (`.bordered`, corner
      * radius 18) with a soft shadow, an opaque white (light) or black (dark) fill, no magnifier, 16 pt text that scales with Dynamic Type. The border, the divider
      * and the items (a camera, a search button) adapt to light and dark mode as in the core's bar. Call it before
      * `addItem(_:)` and `embedInNavigationBar(of:)`; items, text and delegate stay the caller's.
@@ -137,6 +137,8 @@ extension CYLSearchBarView {
     public func applyNavigationFieldStyle() {
         searchIcon = nil
         searchBarStyle = .bordered
+        // Also on a bar that is already bordered, whose outline the caller may have changed.
+        applySearchBarStyle()
         fieldCornerRadius = 18
         fieldShadowOpacity = 0.06
         // An opaque fill in both modes (white, black) on any page: a sheet's elevated trait or a gradient never shows through.

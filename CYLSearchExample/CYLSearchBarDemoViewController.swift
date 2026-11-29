@@ -26,7 +26,6 @@ public final class CYLSearchBarDemoViewController: UIViewController, CYLSearchBa
 
         searchBarView.placeholder = demoText("demo.searchBar.placeholder")
         searchBarView.showsCancelButton = true
-        searchBarView.fieldShadowOpacity = 0.12
         searchBarView.delegate = self
         let camera = UIButton(type: .system)
         camera.setImage(UIImage(systemName: "camera"), for: .normal)

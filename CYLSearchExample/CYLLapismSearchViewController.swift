@@ -29,6 +29,7 @@ final class CYLLapismSearchViewController: UIViewController {
 
         // MaterialSearchBar: navigationIconCompat = SEARCH, setHint, setOnClickListener / setNavigationOnClickListener.
         searchBar.navigationIcon = .search
+        searchBar.searchBarStyle = .plain
         searchBar.searchIcon = nil
         searchBar.placeholder = cylDemoText("search.field")
         searchBar.fieldCornerRadius = -1

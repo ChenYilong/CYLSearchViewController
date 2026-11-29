@@ -68,7 +68,7 @@ PODS:
     - Protobuf (= 3.27.2)
 
 DEPENDENCIES:
-  - CollectionViewClassifyMenu (from `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, commit `f85cf7d9ecf6cb53c8a17eee6ac5d9ea1b6311da`)
+  - CollectionViewClassifyMenu (from `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, commit `fd5b804a47283b67f40fc2428d7dcdd8352b8b25`)
   - CYLAnimatedItem/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
   - CYLAnimatedItem/LottieSwift (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
   - CYLAnimatedItem/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
@@ -91,7 +91,7 @@ SPEC REPOS:
 
 EXTERNAL SOURCES:
   CollectionViewClassifyMenu:
-    :commit: f85cf7d9ecf6cb53c8a17eee6ac5d9ea1b6311da
+    :commit: fd5b804a47283b67f40fc2428d7dcdd8352b8b25
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLAnimatedItem:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
@@ -116,7 +116,7 @@ EXTERNAL SOURCES:
 
 CHECKOUT OPTIONS:
   CollectionViewClassifyMenu:
-    :commit: f85cf7d9ecf6cb53c8a17eee6ac5d9ea1b6311da
+    :commit: fd5b804a47283b67f40fc2428d7dcdd8352b8b25
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLAnimatedItem:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
@@ -151,6 +151,6 @@ SPEC CHECKSUMS:
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
 
-PODFILE CHECKSUM: 0c48cc8432b4e6c1010213068ac62370265b9ace
+PODFILE CHECKSUM: 12322993e678be3e709385485307028fe6b16533
 
 COCOAPODS: 1.17.0

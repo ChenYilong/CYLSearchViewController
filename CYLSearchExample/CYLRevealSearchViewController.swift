@@ -18,6 +18,7 @@ final class CYLRevealSearchViewController: UIViewController {
 
         // CardView: background #f2f2f2, corner radius 2; EditText: hint "search", text color #ffd46c, single line.
         searchBar.backgroundColor = .clear
+        searchBar.searchBarStyle = .plain
         searchBar.fieldBackgroundColor = UIColor(white: 0xf2 / 255.0, alpha: 1)
         searchBar.fieldCornerRadius = 2
         searchBar.fieldHeight = 60

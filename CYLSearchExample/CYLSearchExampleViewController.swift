@@ -102,10 +102,8 @@ public final class CYLSearchExampleViewController: UITableViewController, CYLSea
         // navigationItem.title, not title: a view controller's title also renames its tab item, whose title comes
         // from CYLTabBarConfiguration.json.
         navigationItem.title = CYLSearchResources.localizedString(forKey: "search.title")
-        searchBar.applyPreset(.pill)
         // A root tab page has no back button, so the bar never focuses itself here (focusesOnAppear needs a back button).
         searchBar.focusesOnAppear = true
-        // The icon style of the default search button: a filled capsule with the built-in magnifier (Discover shows the text style).
         searchBar.placeholder = CYLSearchResources.localizedString(forKey: "search.placeholder")
         searchBar.accessibilityIdentifier = "CYLSearchResultsField"
         searchBar.delegate = self
@@ -114,14 +112,13 @@ public final class CYLSearchExampleViewController: UITableViewController, CYLSea
         if navigationController?.viewControllers.first === self {
             searchBar.pushesOnTap = true
             searchBar.onFirstLevelTap = { [weak self] _ in
-                self?.navigationController?.pushViewController(CYLSearchSecondLevelViewController(preset: .pill, placeholder: self?.searchBar.placeholder), animated: true)
+                self?.navigationController?.pushViewController(CYLSearchSecondLevelViewController(placeholder: self?.searchBar.placeholder), animated: true)
             }
         }
         definesPresentationContext = true
         tableView.tableFooterView = UIView()
-        navigationItem.leftBarButtonItem = UIBarButtonItem(title: CYLSearchResources.localizedString(forKey: "action.overlay"),
-                                                           style: .plain, target: self, action: #selector(showOverlay))
-        navigationItem.leftBarButtonItem?.accessibilityIdentifier = "CYLSearchOverlayButton"
+        // The navigation bar holds only the search bar: the overlay demo's button heads the list.
+        tableView.tableHeaderView = overlayButton()
         overlaySearchView.resultsDataSource = searchDataSource
         overlaySearchView.showsEmptyResultsPlaceholder = true
         // The core dims the host below the short results and highlights the match in each row.
@@ -195,6 +192,17 @@ public final class CYLSearchExampleViewController: UITableViewController, CYLSea
      */
     public func searchBarView(_ searchBarView: CYLSearchBarView, textDidChange text: String) {
         reloadResults()
+    }
+
+    private func overlayButton() -> UIButton {
+        let button = UIButton(type: .system)
+        button.setTitle(CYLSearchResources.localizedString(forKey: "action.overlay"), for: .normal)
+        button.titleLabel?.font = .preferredFont(forTextStyle: .body)
+        button.titleLabel?.adjustsFontForContentSizeCategory = true
+        button.accessibilityIdentifier = "CYLSearchOverlayButton"
+        button.addTarget(self, action: #selector(showOverlay), for: .touchUpInside)
+        button.frame = CGRect(x: 0, y: 0, width: 0, height: max(44, ceil(UIFont.preferredFont(forTextStyle: .body).lineHeight + 16)))
+        return button
     }
 
     @objc private func showOverlay() {

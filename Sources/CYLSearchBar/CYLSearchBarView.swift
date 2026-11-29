@@ -475,7 +475,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     /**
-     * The field's corner radius; negative makes a capsule. -1 by default.
+     * The field's corner radius; negative makes a capsule. 18 in a new bar (the navigation field look).
      */
     @objc public var fieldCornerRadius: CGFloat = -1 { didSet { setNeedsLayout() } }
 
@@ -490,12 +490,13 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     @objc public var fieldBorderWidth: CGFloat = 0 { didSet { fieldBorderWidth = max(0, fieldBorderWidth); applyStyle() } }
 
     /**
-     * The field's shadow, 0 to 1. 0 by default.
+     * The field's shadow, 0 to 1. 0.06 in a new bar (the navigation field look).
      */
     @objc public var fieldShadowOpacity: CGFloat = 0 { didSet { fieldShadowOpacity = min(1, max(0, fieldShadowOpacity)); applyStyle() } }
 
     /**
-     * The magnifier; nil shows none. `magnifyingglass` by default.
+     * The magnifier before the text; nil shows none, as in a new bar (the navigation field look). It stays hidden while the
+     * default search button shows (`showsSearchButton`), so a bar has one search affordance.
      */
     @objc public var searchIcon: UIImage? = UIImage(systemName: "magnifyingglass") {
         didSet { searchIconView.image = searchIcon; updateButtonImages() }
@@ -605,7 +606,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         let content = items.filter { $0.style != .divider }
         var controls = content.map { $0.itemControl }
         // The default search button is the last control, after the owner's items, with a divider when an item precedes it.
-        let showsDefaultButton = showsSearchButton && !isEditingBar && mode != .multiple
+        let showsDefaultButton = showsDefaultSearchButton
         if showsDefaultButton { controls.append(searchButtonItem.itemControl) }
         itemStack.replaceItemViews(controls)
         for view in itemStack.itemViews {
@@ -727,10 +728,14 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     /**
-     * The fixed look of the bar. `.bordered` draws the field and its items inside one capsule outline.
+     * The fixed look of the bar. `.bordered`, the style of a new bar, draws the field and its items inside one capsule outline.
+     * Setting the current style again changes nothing, so the field keeps its radius and fill.
      */
     @objc public var searchBarStyle: CYLSearchBarStyle = .plain {
-        didSet { applySearchBarStyle() }
+        didSet {
+            guard searchBarStyle != oldValue else { return }
+            applySearchBarStyle()
+        }
     }
 
     /**
@@ -875,10 +880,15 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         item.handler?(item)
     }
 
-    private func applySearchBarStyle() {
+    func applySearchBarStyle() {
         switch searchBarStyle {
         case .plain:
-            break
+            // Back from `.bordered`: no outline, no fill of its own, a capsule field.
+            fieldBorderColor = nil
+            fieldBorderWidth = 0
+            customFieldBackgroundColor = nil
+            fieldCornerRadius = -1
+            applyStyle()
         case .bordered:
             fieldBorderColor = .secondaryLabel
             fieldBorderWidth = 1
@@ -1537,6 +1547,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         updateButtonImages()
         rebuildItemStack()
         applyStyle()
+        // The one default look (the Discover bar): a new bar has it without any call.
+        applyNavigationFieldStyle()
     }
 
     // MARK: - Text and keyboard
@@ -1811,6 +1823,15 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         return views
     }
 
+    private var showsDefaultSearchButton: Bool {
+        showsSearchButton && !isEditingBar && mode != .multiple
+    }
+
+    // One search affordance per bar: the leading magnifier never shows while the default search button does.
+    private var shownSearchIcon: UIImage? {
+        showsDefaultSearchButton ? nil : searchIcon
+    }
+
     private func updateButtonImages() {
         var navigation = navigationImage
         if navigation == nil && navigationIcon == .arrow {
@@ -1832,7 +1853,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         voiceButton.setImage(voiceImage, for: .normal)
         submitButton.setImage(submitImage, for: .normal)
         clearButton.setImage(clearImage, for: .normal)
-        iconButton.setImage(searchIcon, for: .normal)
+        // The iconified button is the whole bar, so it keeps a magnifier when the field has none.
+        iconButton.setImage(searchIcon ?? UIImage(systemName: "magnifyingglass"), for: .normal)
         setNeedsLayout()
     }
 
@@ -2121,7 +2143,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
         let inner = max(10, min(14, fieldHeight / 3))
         var x = inner
-        if searchIcon != nil {
+        searchIconView.isHidden = shownSearchIcon == nil
+        if shownSearchIcon != nil {
             searchIconView.frame = CGRect(x: x, y: floor((fieldHeight - Self.iconSize) / 2), width: Self.iconSize, height: Self.iconSize)
             x += Self.iconSize + 6
         } else {
@@ -2170,7 +2193,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     private func centerPlaceholderBlock(fieldWidth: CGFloat, baseline: CGFloat, textStart: CGFloat, end: CGFloat) {
         guard centersPlaceholder, !isSearchActive, (textField.text ?? "").isEmpty,
               let text = placeholderLabel.text, !text.isEmpty else { return }
-        let iconBlock = searchIcon != nil ? Self.iconSize + 6 : 0
+        let iconBlock = shownSearchIcon != nil ? Self.iconSize + 6 : 0
         let contentWidth = iconBlock + CYLSearchBarAppearance.textWidth(text, font: placeholderLabel.font)
         let shift = CYLSearchBarAppearance.centeringOffset(
             fieldWidth: fieldWidth, contentWidth: contentWidth, baseline: baseline, room: end - baseline - contentWidth)

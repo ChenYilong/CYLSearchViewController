@@ -148,7 +148,7 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.fieldBorderColor` | — | `CYLSearchBarView.fieldBorderColor` | DONE |
 | `CYLSearchBarView.fieldBorderWidth` | — | `CYLSearchBarView.fieldBorderWidth` | DONE |
 | `CYLSearchBarView.fieldShadowOpacity` | — | `CYLSearchBarView.fieldShadowOpacity` | DONE |
-| `CYLSearchBarView.searchIcon` | — | `CYLSearchBarView.searchIcon` | DONE |
+| `CYLSearchBarView.searchIcon` | `showsSearchButton` | `CYLSearchBarView.searchIcon` | DONE |
 | `CYLSearchBarView.searchIconTintColor` | — | `CYLSearchBarView.searchIconTintColor` | DONE |
 | `CYLSearchBarView.trailingAccessoryViews` | — | `CYLSearchBarView.trailingAccessoryViews` | DONE |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | — | `CYLSearchBarView.showsTrailingAccessoryViews` | DONE |
