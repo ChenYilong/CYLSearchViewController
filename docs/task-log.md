@@ -2936,6 +2936,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     check imports when the pin moves; badges not reworked). Not verified here; the pin stays at `fd5b804a`.
 
 
+- Continued again (2026-11-30, Windows session). Prompt (verbatim): "fix todo TODO (35 points): 各端搜索栏角标改走 CYLBadge，包括 “hot” 图片角标（等 ClassifyMenu 的改动）。 TODO (5 points): ClassifyMenu 版本移到包含角标改造的提交；统一各端 PlaceHolder 版本。 TODO (5 points): HarmonyOS、小程序、Flutter、React Native 的截图。 TODO (5 points): 最新提交 a460733 的 iOS CI 结果。"
+  Prompt (English): "Fix the TODOs. (35 points) The search bar badges of every platform go through CYLBadge, the 'hot' image
+  badge included (waiting for the ClassifyMenu change). (5) Move the ClassifyMenu pin to the commit with the badge
+  rework; one CYLTableViewPlaceHolder version on every platform. (5) Screenshots on HarmonyOS, the mini program,
+  Flutter and React Native. (5) The iOS CI result of the latest commit a460733." Status: TODO, started. The work
+  outside this repository needs the owner's path authorization first (docs/instructions/file-scope.md); asked.
+
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
 - Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report
