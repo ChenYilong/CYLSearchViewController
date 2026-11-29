@@ -2829,5 +2829,14 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   CYLBadge's description ("5 new messages") instead of "5".
 - TODO, sub-repository: CYLTableViewPlaceHolder `6ae1c6e` still draws its own `CYLPlaceholderView.badgeLabel`; fix it
   there first, then pin.
+- Fix after `5ab0a6f` (that docs commit carries the feature subject by mistake; it changes only this file): the item
+  clips its content, and CYLBadge's badge left it (badge x 18.5 to 37.5 in a 32 pt item, y -1.5), so it was cut. A
+  plain icon item now reserves the badge's overhang on both sides, and the badge center is 2 pt lower
+  (`centerOffset`). New assertion: the badge lies inside the item. 156 tests, 0 failures, same simulator. Only the "3"
+  badge on an icon item is asserted; taller fonts, text items and the look on screen are not checked.
+- For the Windows session: `CrossPlatform/flutter_cylsearch/example/ios/Podfile` now pins `e7bb672`, while
+  `example/pubspec.yaml` (`flutter_cyltabbar`) still refs `08343e9f`. The core needs the new CYLAnimatedItem and
+  CYLBadge, so the Flutter iOS example is not expected to build until that ref moves. Its `Podfile.lock` and React
+  Native's are stale, so "every iOS pin moved" is not met for Flutter.
 - TODO: Android, HarmonyOS, mini program, Flutter, React Native (Windows session); pin notes in
   `docs/instructions/dependencies.md`; labeled screenshots.

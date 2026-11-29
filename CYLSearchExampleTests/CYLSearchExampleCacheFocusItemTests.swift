@@ -472,6 +472,13 @@ final class CYLSearchExampleCacheFocusItemTests: CYLSearchExampleTestCase {
         let badge = camera.itemView.badgeAnchorView.cyl_badge
         XCTAssertTrue(camera.itemView.isShowingBadge)
         XCTAssertEqual(badge?.text, "3")
+        bar.layoutIfNeeded()
+        camera.itemView.layoutIfNeeded()
+        if let badge {
+            let shown = badge.convert(badge.bounds, to: camera.itemView)
+            XCTAssertTrue(camera.itemView.bounds.insetBy(dx: -0.5, dy: -0.5).contains(shown),
+                          "badge \(shown) leaves the item \(camera.itemView.bounds), clips: \(camera.itemView.clipsToBounds)")
+        }
         camera.badgeValue = nil
         XCTAssertFalse(camera.itemView.isShowingBadge)
         search.setTitleTextAttributes([.foregroundColor: UIColor.systemBlue], for: .normal)

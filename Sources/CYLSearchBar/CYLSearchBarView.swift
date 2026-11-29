@@ -2726,6 +2726,11 @@ final class CYLSearchBarItemButton: CYLTagButton {
      */
     private static let squareCornerRadius: CGFloat = 0
     private static let disabledAlpha: CGFloat = 0.4
+    /**
+     * CYLBadge centers a badge on the icon's top edge; in the bar's 36 pt item a text badge would then be cut at the top,
+     * so its center sits this much lower.
+     */
+    private static let badgeDrop: CGFloat = 2
     private static let states: [UIControl.State] = [.normal, .selected, .disabled]
 
     /**
@@ -2797,10 +2802,8 @@ final class CYLSearchBarItemButton: CYLTagButton {
         attributes[CYLBadgeAttributeKey.color] = item.badgeColor
         attributes[CYLBadgeAttributeKey.textColor] = text?[.foregroundColor]
         attributes[CYLBadgeAttributeKey.font] = text?[.font]
-        if item.badgePositionAdjustment != .zero {
-            attributes[CYLBadgeAttributeKey.centerOffset] = NSValue(cgPoint: CGPoint(
-                x: item.badgePositionAdjustment.horizontal, y: item.badgePositionAdjustment.vertical))
-        }
+        attributes[CYLBadgeAttributeKey.centerOffset] = NSValue(cgPoint: CGPoint(
+            x: item.badgePositionAdjustment.horizontal, y: item.badgePositionAdjustment.vertical + Self.badgeDrop))
         badgeAnchorView.cyl_badgeMargin = item.badgeContentInsets.left + item.badgeContentInsets.right
         badgeAttributes = attributes
         badgeValue = value
@@ -2910,7 +2913,9 @@ final class CYLSearchBarItemButton: CYLTagButton {
             if !drawsOwnShape {
                 // A plain icon hugs its glyph: the stack view's spacing is then the visible gap on both sides of a divider (the
                 // touch area is widened to the 36 pt minimum by `point(inside:with:)`, not by empty room around the glyph).
-                return CGSize(width: fitting.width, height: Self.minimumTouchSide)
+                // With a badge: the tag's size already holds the badge's overhang once, and the glyph is centered, so the
+                // same room is added again for the other side; the tag clips what leaves it.
+                return CGSize(width: fitting.width + badgeOverhang, height: Self.minimumTouchSide)
             }
             let side = max(Self.minimumTouchSide, max(fitting.width, fitting.height))
             return CGSize(width: side, height: side)
@@ -2919,6 +2924,20 @@ final class CYLSearchBarItemButton: CYLTagButton {
                 return CGSize(width: fitting.width, height: max(Self.minimumTouchSide, fitting.height))
             }
             return CGSize(width: max(Self.minimumTouchSide, fitting.width), height: max(Self.minimumTouchSide, fitting.height))
+        }
+    }
+
+    /**
+     * How far CYLBadge's badge reaches past the side of its anchor (the icon), read from where CYLBadge placed it; 0
+     * without a badge.
+     */
+    private var badgeOverhang: CGFloat {
+        guard isShowingBadge else {
+            return 0
+        }
+        let anchor = badgeAnchorView
+        return anchor.subviews.filter { !$0.isHidden }.reduce(0) { room, badge in
+            max(room, ceil(max(badge.frame.maxX - anchor.bounds.width, -badge.frame.minX)))
         }
     }
 
