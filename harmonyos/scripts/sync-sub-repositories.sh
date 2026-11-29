@@ -5,6 +5,8 @@
 # - CYLTabBarController CrossPlatform/harmonyos-cyltabbar/cyltabbar (+ LICENSE)        -> vendor/cyltabbar
 # - CYLTableViewPlaceHolder CrossPlatform/harmonyos-cylplaceholder/cylplaceholder (+ LICENSE) -> vendor/cylplaceholder
 # - CollectionViewClassifyMenu harmony/classifymenu                                    -> vendor/classifymenu
+# - CYLTabBarController CrossPlatform/harmonyos-cyltabbar/cylbadge, cylutils (+ LICENSE) -> vendor/cylbadge, cylutils
+#   (CYLBadge, the one badge component, and its base; cyltabbar and cylanimateditem depend on them)
 # - CYLTabBarController CrossPlatform/harmonyos-cyltabbar/cylanimateditem             -> vendor/cylanimateditem
 #   (from the tab bar commit: cyltabbar imports files that ClassifyMenu's older vendored copy lacks)
 # - CYLTabBarController CrossPlatform/harmonyos-cyltabbar/cylanimateditem_lottie      -> vendor/cylanimateditem_lottie
@@ -62,6 +64,10 @@ sync cylplaceholder https://github.com/ChenYilong/CYLTableViewPlaceHolder.git cy
   CrossPlatform/harmonyos-cylplaceholder/cylplaceholder CYL_PLACEHOLDER_DIR LICENSE
 sync classifymenu https://github.com/ChenYilong/CollectionViewClassifyMenu.git collectionViewClassifyMenuCommit \
   harmony/classifymenu CYL_CLASSIFYMENU_DIR
+sync cylbadge https://github.com/ChenYilong/CYLTabBarController.git cylTabBarControllerCommit \
+  CrossPlatform/harmonyos-cyltabbar/cylbadge CYL_TABBAR_DIR LICENSE
+sync cylutils https://github.com/ChenYilong/CYLTabBarController.git cylTabBarControllerCommit \
+  CrossPlatform/harmonyos-cyltabbar/cylutils CYL_TABBAR_DIR LICENSE
 sync cylanimateditem https://github.com/ChenYilong/CYLTabBarController.git cylTabBarControllerCommit \
   CrossPlatform/harmonyos-cyltabbar/cylanimateditem CYL_TABBAR_DIR
 sync cylanimateditem_lottie https://github.com/ChenYilong/CYLTabBarController.git cylTabBarControllerCommit \

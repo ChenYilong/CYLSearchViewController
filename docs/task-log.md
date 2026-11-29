@@ -2866,6 +2866,14 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `badgeAnchorView` and the tag clips to its outline, so the item keeps `tagBadgeValue` (the tag's own badge). The fix
   belongs in CollectionViewClassifyMenu first. The sessions asked (macOS ClassifyMenu, and the one that held the
   Windows ClassifyMenu work) say they are not doing it and have no branch for it. Status: TODO, Windows score 50/100.
+- Badge gaps by file: Android `CYLSearchBarView.kt` (`tagBadgeValue`, `layOutItemBadge` on `badgeLabel`) and the
+  example's `CYLBadgeDrawable` "hot" image badge (`CYLSearchDiscoverFragment.kt`); HarmonyOS: `button.badgeValue` in
+  `CYLSearchBarView.ets` reaches ClassifyMenu's `tagviews/CYLTagButton.ets` (`badgeLabel`, its own drawing); mini
+  program: `badgeValue` of `cyl-tag-button`, drawn as `<text class="cyl-badge">` in its wxml. Owner's decision to
+  accept CYLBadge's behaviour on every platform: recorded in CYLTableViewPlaceHolder `722bd536` (its task log).
+- Follow-up (2026-11-30): `sync-sub-repositories.sh` now copies `cylbadge` and `cylutils` too (run to a scratch folder:
+  same 11 modules as the Python script).
+
 - iOS (Mac session): move the CollectionViewClassifyMenu pin from `f85cf7d9` to `fd5b804a` so every platform pins one
   commit (message sent; not confirmed).
 
