@@ -2739,3 +2739,20 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Rule disagreement: `core` says the core owns the content below the search bar; `contentView` (both packages) and
     React Native's `launchView` are views of the app drawn by the package over the native page, as Flutter's list and
     launch view already were.
+
+## TODO (2026-11-29): the last seven wrapper rows (suggestion cache and CYLSearchResources)
+
+- Context: the entry above. Both parity tables are at 98 with the same 7 open rows: the `CYLSearchSuggestionCache`
+  protocol, `CYLSearchView.suggestionCache` (an app's own store), `CYLSearchResources` and its 4 methods. The Android
+  core has no public counterpart of `CYLSearchResources.suggestionCache(policy:name:)`.
+- Requirements: core first (the public built-in store and anything else the packages need, with tests). The native
+  `cachedQueries()` is synchronous and Dart and JavaScript cannot answer it, so an app's store is mirrored on the native
+  side. Package-level calls use a plugin channel (Flutter) and a TurboModule (React Native); without a native half (iOS)
+  they must not crash. No Swift or Objective-C from a Windows session; new members go to `ANDROID_ONLY` and the Mac
+  handoff document. When a table reaches 100, make its reverse table (the package's public API against the iOS core).
+- Prompt (verbatim): "继续按核心层优先补齐剩下的接口"
+- Prompt (English): "Continue filling the remaining interfaces, core first."
+- Acceptance 100: no open row in either table, each with a working counterpart or an `N/A` reason that holds; core,
+  Dart and TypeScript tests, `tsc` and both packages' Android compiles pass; the reverse table of each table that reaches
+  100 exists; pushed. 60: 5 of the 7 rows in each table, with the same checks.
+- Status: TODO.
