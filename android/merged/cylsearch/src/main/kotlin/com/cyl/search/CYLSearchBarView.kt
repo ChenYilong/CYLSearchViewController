@@ -3879,7 +3879,8 @@ internal class CYLSearchBarItemButton(context: Context, item: CYLSearchBarItem) 
         animationURL = if (isDivider) null else item.animationURL?.toString()
         animationLoops = item.animationLoops
         animationSpeed = item.animationSpeed
-        badgeValue = if (isDivider) null else item.badgeValue
+        // The tag's own badge: its `badgeValue` is CYLBadge's, which CYLTagButton does not lay out yet (docs/task-log.md).
+        tagBadgeValue = if (isDivider) null else item.badgeValue
         badgeColor = item.badgeColor
         isEnabled = item.isEnabled
         isSelected = item.isSelected

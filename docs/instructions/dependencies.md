@@ -120,6 +120,18 @@ results and empty suggestions, and wraps its pull-to-refresh header in the refre
 same commit, `62e40c0` (its newest commit, on `CYLAnimatedItem`). Status: done on iOS, Android, HarmonyOS, the mini program, React Native and Flutter. Tracked in `docs/sub-repositories.md` and `docs/search-core-merge.md`. Use
 the `cyl-sub-repositories` skill.
 
+### Pins on Android, HarmonyOS, the mini program, Flutter and React Native (2026-11-30)
+
+The shared commit named above (`62e40c0`) is history. Current pins of these platforms (task log, CYLBadge repin):
+
+- CYLTabBarController `e7bb672ede94742794ad52b208f812d6befbbb7f` (with its `cylbadge` and `cylutils` modules).
+- CollectionViewClassifyMenu `fd5b804a47283b67f40fc2428d7dcdd8352b8b25`.
+- CYLTableViewPlaceHolder: Android `6ae1c6e2e52ac928168f191e488a09f0ab879951`, which depends on
+  `io.github.chenyilong:cyltabbarcontroller-badge` (substitute it with `:cylbadge` in every host build). HarmonyOS and
+  the mini program stay on `f4cf978567e43288b44f6ddc266510fa837a0e72`: the PlaceHolder session reported HarmonyOS not
+  ready and the mini program not verified at the newer commit. This is a known exception to "every platform pins the
+  same commit".
+
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 
 - A sibling project in the same local folder used by this library is a sub-repository. The requirements set for

@@ -2851,6 +2851,19 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Compile check of the default-look commits before the repin (`cf485ea`, old pins): Android
   `:cylsearch:compileDebugUnitTestKotlin :app:compileDebugKotlin` and HarmonyOS `entry@emulator assembleHap` both
   succeed.
+- Windows result (2026-11-30): pins moved as listed in `docs/instructions/dependencies.md`. Checked: Android
+  `:cylsearch:compileDebugUnitTestKotlin :app:compileDebugKotlin` succeeds (PlaceHolder taken from a local export of
+  `6ae1c6e` with `-Pcyl.placeholder.dir`: the online partial-clone checkout stalled past the build's 10 minute limit,
+  so the default checkout of that pin is not verified); HarmonyOS `entry@emulator assembleHap` succeeds; mini program
+  tests 183/183 after `npm run sync-example`; `flutter analyze` of the example shows deprecation infos only. Not
+  checked: the React Native and Flutter Android host builds, unit test runs, screenshots, CI.
+- Badges, NOT yet through CYLBadge (search bar items, drawn by CollectionViewClassifyMenu's `CYLTagButton` on Android,
+  HarmonyOS and the mini program). Android gap at `fd5b804a`: the tag's `onLayout` never places the inherited
+  `badgeAnchorView` and the tag clips to its outline, so the item keeps `tagBadgeValue` (the tag's own badge). The fix
+  belongs in CollectionViewClassifyMenu first. The sessions asked (macOS ClassifyMenu, and the one that held the
+  Windows ClassifyMenu work) say they are not doing it and have no branch for it. Status: TODO, Windows score 50/100.
+- iOS (Mac session): move the CollectionViewClassifyMenu pin from `f85cf7d9` to `fd5b804a` so every platform pins one
+  commit (message sent; not confirmed).
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 

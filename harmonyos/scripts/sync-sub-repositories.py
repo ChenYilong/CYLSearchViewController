@@ -38,6 +38,11 @@ REPOS = [
      'CrossPlatform/harmonyos-cylplaceholder/cylplaceholder', 'CYL_PLACEHOLDER_DIR', ['LICENSE']),
     ('classifymenu', 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', 'collectionViewClassifyMenuCommit',
      'harmony/classifymenu', 'CYL_CLASSIFYMENU_DIR', []),
+    # CYLBadge, the one badge component, and its base CYLUtils: cyltabbar and cylanimateditem depend on both with `file:`.
+    ('cylbadge', 'https://github.com/ChenYilong/CYLTabBarController.git', 'cylTabBarControllerCommit',
+     'CrossPlatform/harmonyos-cyltabbar/cylbadge', 'CYL_TABBAR_DIR', ['LICENSE']),
+    ('cylutils', 'https://github.com/ChenYilong/CYLTabBarController.git', 'cylTabBarControllerCommit',
+     'CrossPlatform/harmonyos-cyltabbar/cylutils', 'CYL_TABBAR_DIR', ['LICENSE']),
     ('cylanimateditem', 'https://github.com/ChenYilong/CYLTabBarController.git', 'cylTabBarControllerCommit',
      'CrossPlatform/harmonyos-cyltabbar/cylanimateditem', 'CYL_TABBAR_DIR', []),
     ('cylanimateditem_lottie', 'https://github.com/ChenYilong/CYLTabBarController.git', 'cylTabBarControllerCommit',

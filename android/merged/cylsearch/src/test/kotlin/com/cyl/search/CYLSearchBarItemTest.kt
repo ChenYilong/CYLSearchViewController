@@ -114,7 +114,7 @@ class CYLSearchBarItemTest {
         assertSame(camera.image, cameraView.image)
         camera.badgeValue = "5"
         camera.badgeColor = Color.YELLOW
-        assertEquals("5", cameraView.badgeValue)
+        assertEquals("5", cameraView.tagBadgeValue)
         assertEquals(Color.YELLOW, cameraView.badgeColor)
         camera.badgeValue = null
         camera.badgeColor = null

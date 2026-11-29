@@ -34,5 +34,7 @@ includeBuild("../../../../android/merged") {
         // CollectionViewClassifyMenu's CYLTagButton (the search bar items) subclasses CYLTabBarController's
         // CYLAnimatedItemView, by this Maven coordinate: android/merged builds it from the pinned checkout.
         substitute(module("io.github.chenyilong:cyltabbarcontroller-animateditem")).using(project(":cylanimateditem"))
+        // CYLTableViewPlaceHolder's :placeholder draws its badge with CYLTabBarController's CYLBadge, by this coordinate.
+        substitute(module("io.github.chenyilong:cyltabbarcontroller-badge")).using(project(":cylbadge"))
     }
 }

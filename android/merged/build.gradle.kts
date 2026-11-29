@@ -12,6 +12,8 @@ subprojects {
     configurations.configureEach {
         resolutionStrategy.dependencySubstitution {
             substitute(module("io.github.chenyilong:cyltabbarcontroller-animateditem")).using(project(":cylanimateditem"))
+            // CYLTableViewPlaceHolder's :placeholder draws its badge with CYLTabBarController's CYLBadge, by this coordinate.
+            substitute(module("io.github.chenyilong:cyltabbarcontroller-badge")).using(project(":cylbadge"))
         }
     }
 }
