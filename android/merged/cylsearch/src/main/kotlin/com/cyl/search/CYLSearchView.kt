@@ -418,6 +418,21 @@ class CYLSearchView @JvmOverloads constructor(
         }
 
     /**
+     * Makes `cache` the store of this view, or with null gives the view the built-in store of `suggestionCachePolicy`
+     * back. For a host that applies its settings again and again: call it after the policy and the name, which each
+     * replace the store.
+     */
+    fun useMirroredSuggestionCache(cache: CYLSearchMirroredSuggestionCache?) {
+        if (cache != null) {
+            if (suggestionCache !== cache) {
+                suggestionCache = cache
+            }
+        } else if (suggestionCache is CYLSearchMirroredSuggestionCache) {
+            rebuildSuggestionCache()
+        }
+    }
+
+    /**
      * The header above the cached queries: a title and, at its end, `clearSuggestionCacheButton`.
      */
     val suggestionCacheHeaderView = LinearLayout(context)

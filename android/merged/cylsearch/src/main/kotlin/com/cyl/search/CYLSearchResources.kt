@@ -4,11 +4,14 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.res.Configuration
 import android.content.res.Resources
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.graphics.drawable.Drawable
 import android.util.Log
 import androidx.core.content.ContextCompat
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.Locale
 import org.json.JSONArray
@@ -37,6 +40,34 @@ object CYLSearchResources {
     @JvmStatic
     fun observeHistoryDidChange(cache: CYLSearchSuggestionCache, listener: () -> Unit): () -> Unit =
         CYLSearchHistorySignal.observe(cache, listener)
+
+    /**
+     * The built-in store of submitted queries (database, `SharedPreferences` or file, newest first, no duplicates) that
+     * `CYLSearchView` uses, for other screens; null for the policy none (iOS `suggestionCache(policy:name:)`).
+     */
+    @JvmStatic
+    fun suggestionCache(context: Context, policy: CYLSearchSuggestionCachePolicy, name: String): CYLSearchSuggestionCache? =
+        CYLSearchSuggestionStore.cacheWithPolicy(context, policy, name)
+
+    /**
+     * The image of [imageNamed] drawn at its own size and encoded as PNG, for a host that sends plain values (the Flutter
+     * and React Native packages); null when the image is missing or has no size.
+     */
+    @JvmStatic
+    fun imagePNGData(context: Context, name: String): ByteArray? {
+        val image = imageNamed(context, name) ?: return null
+        val width = image.intrinsicWidth
+        val height = image.intrinsicHeight
+        if (width <= 0 || height <= 0) {
+            return null
+        }
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        // A copy: drawing sets the bounds, which a drawable shared with a view must keep.
+        val copy = image.constantState?.newDrawable()?.mutate() ?: image
+        copy.setBounds(0, 0, width, height)
+        copy.draw(Canvas(bitmap))
+        return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    }
 
     /**
      * An image of this library by its iOS name ("CYLSearchNoResults"), or null (logged) when it is missing.
@@ -104,7 +135,56 @@ enum class CYLSearchSuggestionCachePolicy {
     /**
      * A JSON file in the app's files folder (the sandbox).
      */
-    SandboxFile,
+    SandboxFile;
+
+    companion object {
+        /**
+         * The policy whose name is `name` in any case ("userDefaults"), or `fallback`, for a host that sends plain values.
+         * The names are the iOS case names.
+         */
+        @JvmStatic
+        fun named(name: String?, fallback: CYLSearchSuggestionCachePolicy): CYLSearchSuggestionCachePolicy =
+            entries.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: fallback
+    }
+}
+
+/**
+ * A [CYLSearchSuggestionCache] for a store that cannot answer at once, such as one written in Dart or JavaScript: it
+ * keeps a copy of the queries, which the list reads, and reports every change to `onChange`. The store then sends its own
+ * list back with [replace].
+ */
+class CYLSearchMirroredSuggestionCache(private val onChange: (call: String, query: String?) -> Unit) : CYLSearchSuggestionCache {
+    private var queries: List<String> = emptyList()
+
+    override fun cachedQueries(): List<String> = queries
+
+    override fun addQuery(query: String) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            return
+        }
+        queries = listOf(trimmed) + queries.filter { it != trimmed }
+        onChange("addQuery", trimmed)
+    }
+
+    override fun removeQuery(query: String) {
+        queries = queries.filter { it != query }
+        onChange("removeQuery", query)
+    }
+
+    override fun removeAllQueries() {
+        queries = emptyList()
+        onChange("removeAllQueries", null)
+    }
+
+    /**
+     * Takes the list of the store behind this one, newest first, and tells the screens that show it to list it again,
+     * also when it equals the copy (a change made through this cache reaches them only this way).
+     */
+    fun replace(queries: List<String>) {
+        this.queries = queries.toList()
+        CYLSearchHistorySignal.post(this)
+    }
 }
 
 /**
