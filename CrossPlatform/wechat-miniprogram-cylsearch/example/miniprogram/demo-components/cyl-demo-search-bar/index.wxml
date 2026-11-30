@@ -1,4 +1,5 @@
 <view class="screen">
+  <cyl-demo-backdrop />
   <!-- The plus tab is a first-level page: the whole outlined bar in the navigation bar, a tap pushes the search page. -->
   <cyl-demo-first-level-bar wx:if="{{inTabBar}}" placeholder="{{placeholder}}" />
   <cyl-demo-nav wx:else title="{{title}}" />

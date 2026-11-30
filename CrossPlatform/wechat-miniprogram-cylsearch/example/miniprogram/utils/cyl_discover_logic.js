@@ -1,3 +1,4 @@
+const { cylDemoUsesLiquidGlass, cylDemoTagListStyle } = require('./cyl_demo_appearance');
 // The rules of the Discover page without views (the tag fold is the core's cylFoldTags, core/CYLSearchView.js) (iOS CYLSearchDiscoverData and CYLSearchDiscoverViewController), tested
 // with Node.
 
@@ -56,12 +57,13 @@ function cylHotIconSize(language) {
  */
 function cylDiscoverCloudStyle(base, options = {}) {
   const style = JSON.parse(JSON.stringify(base));
-  // The one parameter: the glass is the tag background (no fill, no border here).
-  style.backgroundStyle = 'liquidGlass';
+  // The one parameter, from the example's look: on glass no fill and no border here; flat tags get a visible fill.
+  const glass = cylDemoUsesLiquidGlass();
+  style.backgroundStyle = cylDemoTagListStyle();
   const text = options.dark ? '#FFFFFF' : '#000000';
   ['normal', 'selected', 'disabled'].forEach((state) => {
     Object.assign(style[state], {
-      backgroundColor: 'transparent', borderColor: null, borderWidth: 0, fontSize: 17, fontWeight: 500, textColor: text,
+      backgroundColor: glass ? 'transparent' : 'rgba(118,118,128,0.12)', borderColor: null, borderWidth: 0, fontSize: 17, fontWeight: 500, textColor: text,
       contentInsets: { top: 0, left: 0, bottom: 0, right: 0 },
     });
   });

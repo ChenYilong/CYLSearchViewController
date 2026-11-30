@@ -1,4 +1,5 @@
 <view class="screen">
+  <cyl-demo-backdrop />
   <!-- A first-level page: the whole search bar (pill preset) in the navigation bar; a tap pushes the search page. The Issue #1317
        reproduction (search field under the title, pull to refresh) is the Examples row "Search and refresh". -->
   <cyl-demo-first-level-bar placeholder="{{placeholder}}" />

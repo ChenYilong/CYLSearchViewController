@@ -3,6 +3,7 @@
 const { cylSelectTab } = require('../../utils/cyl_tab_page');
 const { cylDemoText } = require('../../utils/cyl_demo_text');
 const { cylDemoTagConfiguration } = require('../../utils/cyl_demo_tag_list');
+const { cylDemoUsesLiquidGlass, cylSetDemoFlatStyle } = require('../../utils/cyl_demo_appearance');
 
 const ROWS = [
   { key: 'demo.reproduction', url: '/pages/reproduction/index' },
@@ -33,7 +34,13 @@ Page({
       title: cylDemoText('demo.title'), placeholder: cylDemoText('search.placeholder'), svgaTitle: cylDemoText('svga.demo'),
       rows: ROWS.map((row) => ({ title: cylDemoText(row.key), url: row.url })),
       tagConfiguration: this.tagConfiguration(),
+      styleTitle: cylDemoText('demo.style', cylDemoText(cylDemoUsesLiquidGlass() ? 'demo.style.liquid' : 'demo.style.flat')),
     });
+  },
+  onStyleTap() {
+    cylSetDemoFlatStyle(cylDemoUsesLiquidGlass());
+    // Every page and its tab bar are built again with the new look.
+    wx.reLaunch({ url: '/pages/examples/index' });
   },
   tagConfiguration() {
     return cylDemoTagConfiguration([{ title: cylDemoText('demo.title'), items: ROWS.map((row) => ({ title: cylDemoText(row.key), subtitle: '' })) }]);

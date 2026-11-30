@@ -1,0 +1,4 @@
+<view class="cyl-backdrop" aria-hidden="{{true}}">
+  <view class="cyl-wave cyl-wave-1"><view class="cyl-wave-crest"></view><view class="cyl-wave-body"></view></view>
+  <view class="cyl-wave cyl-wave-2"><view class="cyl-wave-crest"></view><view class="cyl-wave-body"></view></view>
+</view>

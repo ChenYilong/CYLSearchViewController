@@ -1,3 +1,4 @@
+const { cylDemoUsesLiquidGlass, cylDemoTagListStyle } = require('./cyl_demo_appearance');
 // The contact tags demo's data (iOS CYLContactTagStore + CYLContactTagServer): the tags with ids, the recent ones and the
 // contacts of contact-tags.json (CYLContactTags.bundle, imported into utils/cyl_demo_resources.js), cache A (the store's
 // storage) and the simulated server's cache B (another storage key, reached after a delay). Texts: cylDemoText('contactTags.x').
@@ -250,11 +251,12 @@ class CYLContactTagServer {
  */
 function cylContactTagStyle(base) {
   const style = JSON.parse(JSON.stringify(base));
-  style.backgroundStyle = 'liquidGlass';
+  style.backgroundStyle = cylDemoTagListStyle();
+  style.sectionBackgroundStyle = cylDemoTagListStyle();
   ['normal', 'selected', 'disabled'].forEach((state) => {
     Object.assign(style[state], { fontSize: 16, cornerRadius: 6, borderWidth: 0, borderColor: null, contentInsets: { top: 5, left: 14, bottom: 5, right: 14 } });
   });
-  Object.assign(style.normal, { backgroundColor: '', textColor: '#000000' });
+  Object.assign(style.normal, { backgroundColor: cylDemoUsesLiquidGlass() ? '' : '#F2F2F7', textColor: '#000000' });
   Object.assign(style.selected, { backgroundColor: 'rgba(7,193,96,0.2)', textColor: '#07C160' });
   Object.assign(style, { itemHeight: 36, interitemSpacing: 12, lineSpacing: 12, sectionInsets: { top: 4, left: 16, bottom: 12, right: 16 } });
   return style;

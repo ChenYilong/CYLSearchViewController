@@ -1,4 +1,5 @@
 <view class="screen gradient-screen">
+  <cyl-demo-backdrop />
   <!-- A first-level page: the whole search bar (rounded preset) in the navigation bar; a tap pushes the search page. -->
   <cyl-demo-first-level-bar placeholder="{{placeholder}}" />
   <!-- The SVGA demo (iOS CYLSVGADemoHeaderView, Android and HarmonyOS): CollectionViewClassifyMenu's cyl-tag-button with
@@ -8,6 +9,8 @@
       generic:cyl-svga-view="cyl-svga" generic:cyl-lottie-view="cyl-lottie" generic:cyl-pag-view="cyl-animation-placeholder"
       generic:cyl-rive-view="cyl-animation-placeholder" />
   </view>
+  <!-- The one switch of the example's look (iOS CYLDemoStyleButton): the tab bar and every tag list; the choice is kept. -->
+  <view class="style-switch" role="button" bindtap="onStyleTap" id="CYLDemoStyleButton">{{styleTitle}}</view>
   <!-- The rows as ClassifyMenu's tag list (docs/instructions/example-demos.md): a titled section, glass board and glass tags over the gradient page,
        wrapping titles, a 3-row fold whose control is the last tag (icon only), a tap opens the row, a long press shows the subtitle. -->
   <cyl-tag-list class="demo-tags" configuration="{{tagConfiguration}}" bind:tagtap="onTag" />

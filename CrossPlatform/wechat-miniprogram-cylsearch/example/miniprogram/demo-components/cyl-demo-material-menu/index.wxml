@@ -1,4 +1,5 @@
 <view class="screen gradient-screen">
+  <cyl-demo-backdrop />
   <!-- The Tag style tab is a first-level page: the whole centered capsule bar in the navigation bar. -->
   <cyl-demo-first-level-bar wx:if="{{inTabBar}}" placeholder="{{placeholder}}" />
   <cyl-demo-nav wx:else title="MaterialSearchView" />
