@@ -2992,7 +2992,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   until its `iOS` run ends.
 - Acceptance 100: every failure seen in the hour is fixed and CI shows it green on the newest commit. Acceptance 60:
   every failure is fixed, or handed to its owner with the log, and fixes are shown by the command CI runs.
-- Status: started.
+- Status (2026-11-30, 17:05 NZDT): score 85: acceptance 60 met, 100 not.
+  - One kind of failure: `Screenshot labels` on `cfe1ae8` (runs 46344023867, 46344032049), and the same in the files
+    `243b22a` renamed: two image links without a date on their line. Fixed in `d19b6df`. Shown by the check script run
+    locally over the whole pull request (ok, again at `764e21e`); the later green CI runs check only newer images, so
+    they do not repeat it, and the two red runs on `cfe1ae8` stay.
+  - `API alignment`: green on the newer commits; its steps also passed locally at `44faeae`.
+  - Skip markers: this session's commits with one left the pull request with no checks. The macOS session added "Never
+    skip CI" (`docs/instructions/git.md`, `01aca73`), followed from then on.
+  - `iOS`: `46340308166` (`1913786`) success; no failed `iOS` run seen. At 17:05, `46346308901` (`01aca73`) still ran
+    `Example screenshots` (its other jobs success), and `46348664295` (`764e21e`) waited; this entry's push replaces that
+    waiting run. Cancelled runs were superseded.
+- TODO: the `iOS` result of the newest commit (macOS and Windows sessions; this watch has ended).
 
 ## TODO (2026-11-30): the Windows rows of the merge assessment, third round
 
