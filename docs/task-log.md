@@ -3232,6 +3232,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   One earlier run failed `testFirstLevelPageInstallsAPushingBar` (the pushed bar had not focused); the next run passed,
   cause unknown.
   - Screenshot (iOS simulators iPhone 18 Pro iOS 27.2 and iPhone 17 Pro iOS 26.5, macOS 27, Xcode 27.2, commit 423375d, 2026-11-30 NZDT): ![plus title follows the tab titles](assets/ios-sim-ios272-ios265-20261130-plus-title-at-423375d.png)
+- Non Liquid Glass check (iOS 17.5, temporary simulator, deleted afterwards): the button stays raised, its title has
+  the font and color of the other tabs, and turns blue when the plus button is tapped. A page selected by the launch
+  argument `-CYLDemoTab 2` does not turn it blue there (it does on iOS 26.5 and 27.2). Also seen, TODO: in the first
+  light mode capture the area behind the first tab's search bar is black on iOS 17.5.
+  - Screenshot (iOS simulator iPhone 15, iOS 17.5, macOS 27, Xcode 27.2, commit 478b932, 2026-11-30 NZDT): ![plus title without Liquid Glass](assets/ios-sim-iphone15-ios175-20261130-plus-title-not-liquid-glass-at-478b932.png)
 - Seen in the same run, TODO: in dark mode the placeholder image of the empty `CYLSearchView` overlay is nearly
   invisible.
 
