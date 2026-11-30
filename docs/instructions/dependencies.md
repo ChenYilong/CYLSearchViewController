@@ -126,15 +126,17 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
 
 - CYLTabBarController `e7bb672ede94742794ad52b208f812d6befbbb7f` (with its `cylbadge` and `cylutils` modules).
 - CollectionViewClassifyMenu `fd5b804a47283b67f40fc2428d7dcdd8352b8b25`.
-- CYLTableViewPlaceHolder: Android and HarmonyOS `a96b71e744bf0ee6f41f7e4f85c7a186012c90be`. Its Android
+- CYLTableViewPlaceHolder: Android and HarmonyOS `3c196dd919bcb71f74bf4b75ff02a731873b283a`, the iOS commit. Its Android
   `:placeholder` depends on `io.github.chenyilong:cyltabbarcontroller-badge` (substitute it with `:cylbadge` in every
   host build); its HarmonyOS `cylplaceholder` depends on `cylbadge`. The mini program stays on
   `f4cf978567e43288b44f6ddc266510fa837a0e72` (its badge is not migrated there): a known exception to "every platform
   pins the same commit".
 - iOS (root `Podfile`, the Flutter and React Native iOS examples), 2026-11-30: CYLTableViewPlaceHolder
   `3c196dd919bcb71f74bf4b75ff02a731873b283a` (default placeholder icons in the label color, one color
-  `CYLPlaceholderEmpty.json`). A temporary difference from Android and HarmonyOS until the Windows session moves its pin.
-  Its pull request (CYLTableViewPlaceHolder 31) was not merged on that day.
+  `CYLPlaceholderEmpty.json`). Android and HarmonyOS moved to the same commit later that day (the owner's decision).
+  Open: their library code does not have the iOS color change yet, so their static template icons still default to the
+  accent color (reported by the library's Windows session: no port commit exists). Its pull request
+  (CYLTableViewPlaceHolder 31) was not merged on that day.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 
