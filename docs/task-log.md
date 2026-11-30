@@ -2982,6 +2982,25 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): header facts of old screenshots, inferred from their documents
+
+- Context: `feat/harmonyos-parity` (PR #11). 2026-11-23 labeled old screenshots with "device, OS and SDK: not
+  recorded" (`aa40cef`); 9 images that documents show (older than the branch) have no header and footer.
+- Prompt (verbatim): "•\t补成合规拼图： 页眉需要的设备、IDE 版本等信息我手里没有，不能凭猜测填写。请根据图片所在文档上下文推测完成拼图任务"
+- Prompt (English): "Make them compliant stitched images: the header needs the device, IDE version and so on, which I do
+  not have and may not fill in by guessing. Infer them from the context of the documents that show the images, and
+  finish the stitching."
+- Owner's answer to the scope question: the 9 images without a header, and those of the old images whose documents give
+  grounds for a device or a version (not all of them; the repository grows with every rewritten image).
+- Rules: stitch the original pixels again (`scripts/stitch-screenshots.ps1`; originals from `aa40cef^`); take a value
+  only from the file name, the Markdown line that shows the image, or the text just above it in the same section, only
+  when it fits the image's platform and is the only such value there; say on the image where each value comes from and
+  that it is inferred, not read from the device; what has no ground stays "not recorded".
+- Acceptance 100: the 9 images have header and footer and a label line with date and commit; every old image with a
+  ground has the value and its source; `sh scripts/check-screenshot-labels.sh BASE HEAD` says ok.
+- Acceptance 60: the 9 images done, and the old images with a ground on the line that shows them or in the file name.
+- Status: started.
+
 ## TODO (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment
 
 - Context: `feat/harmonyos-parity` (PR #11); `docs/merge-readiness-feat-harmonyos-parity.md` (41 / 100 at `6c153fb`).
