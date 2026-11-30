@@ -2982,6 +2982,30 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment
+
+- Context: `feat/harmonyos-parity` (PR #11); `docs/merge-readiness-feat-harmonyos-parity.md` (41 / 100 at `6c153fb`).
+- Requirements: (1) every platform's launch screen matches the iOS one; (2) keep closing the missing points of the
+  merge-to-master score, to prepare the merge (merging is not part of this task).
+- Prompt (verbatim): "多端启动图统一 与iOS保持一致并继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Unify the launch screens of all platforms, matching iOS, and continue to close the missing points
+  of this pull request's merge-to-master score, to prepare the merge into master."
+- iOS (`CYLSearchViewController/CYLLaunchScreen.storyboard`): a white background in light and dark, the
+  `CYLTabBar` image (2354 x 945) centered in the safe area, aspect fit.
+- Assumption: "启动图" is the launch screen, not the launcher icon.
+- Today: the Android example and the React Native Android example set no launch screen (system default: the app icon);
+  Flutter Android shows plain white; HarmonyOS shows a 144 px `startIcon`, black in dark mode; the mini program's
+  loading page is WeChat's, with no setting in the project. The Flutter and React Native iOS storyboards are the macOS
+  session's.
+- Merge rows of this session: B4, B5, B6 (wait for the ClassifyMenu pin the assessment describes; the pins stay), V4
+  (Android, HarmonyOS and mini program unit tests), D1 (migration notes outside iOS), K3 (Android: React Native type
+  check and build), D3 (this session's task log entries).
+- Acceptance 100: Android, Flutter Android, React Native Android and HarmonyOS show the iOS image on white in light and
+  dark, as close as each system allows (every difference written down), with a labeled screenshot per platform; V4, D1,
+  K3 and D3 met for the Windows side; B4-B6 closed or listed with their blocker.
+- Acceptance 60: the four launch screens changed and built; V4 and D1 met.
+- Status: started.
+
 ## TODO (2026-11-30): a `resources` tag for resource files, and one pass over every core
 
 - Context: `feat/harmonyos-parity` (PR #11); follows the icon task below.
