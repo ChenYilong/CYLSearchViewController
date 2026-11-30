@@ -2812,6 +2812,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   draws its own `badgeLabel` with a `GradientDrawable`, so blocker (3) stands. `f9e6c9fd` adds only the task entry of
   ClassifyMenu's Mac session; no CYLBadge code is pushed yet. That entry leaves ClassifyMenu's vendored `harmony/`
   modules to the Windows session. No Windows pin has moved.
+- Later on 2026-11-30: that is no longer so. Other sessions moved the Windows pins; the current ones are listed in
+  [dependencies](instructions/dependencies.md).
 - iOS result (2026-11-29, Mac session): score 60 / 100.
   - Pins: CYLTabBarController, CYLAnimatedItem, CYLBadge, CYLUtils `e7bb672`; CollectionViewClassifyMenu `f85cf7d9`;
     CYLTableViewPlaceHolder `6ae1c6e` (`f4cf978` does not compile with the new base class). CYLDeallocBlockExecutor
@@ -3919,7 +3921,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Not worked on here beyond listing this entry for row D3: the entry "the Windows rows of the merge assessment, fifth
   round" has the same prompt, and its session had uncommitted changes in the main checkout.
 
-## TODO (2026-11-30): the merge score from session github-7c: keep row D3 true
+## DONE (2026-11-30): the merge score from session github-7c: keep row D3 true
 
 - Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 69 / 100.
   The open Windows rows are B4-B6, which the entry "the Windows rows of the merge assessment, fifth round" claims; its
@@ -3930,5 +3932,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   correct what became stale in the rows and notes this session wrote or closed, and change no score.
 - Acceptance 100: a comparison of the headings with the list finds no entry headed `TODO` without a row; the stale
   rows say which commits closed their items; pushed. 60: every entry headed `TODO` has a row.
-- Status: started.
+- Status: DONE (2026-11-30), score 100. Rows 49 and 50 added (the fourth and fifth round entries); rows 23 and 25 now
+  name the commits that closed their items; the repin entry has a dated correction. A comparison of the headings with
+  the list finds no entry headed `TODO` without a row. One row has no such heading: row 29, headed `DONE` on purpose.
+  No score changed. Check again at the freeze (step 13).
+- The prompt was sent a second time during this task. Seen then, for the session of the fifth round: ClassifyMenu
+  `feat/harmony` `340ba56a`, read in the dependency checkout, pins CYLTabBarController `8ef055f0`, which contains
+  `a2bb8681` (target condition 3). Its Android tag button, HarmonyOS tag button and mini program tag button name
+  CYLBadge. A name search of `cylbadge` Android at `8ef055f0` found no image badge call, which row B4 waits for; this
+  is not proof that none exists. Its iOS CI (condition 2) was not checked, and nothing was built.
 
