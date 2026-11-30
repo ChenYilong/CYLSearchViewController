@@ -3901,4 +3901,21 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `N/A` reason true; the forward tables stay at 100; every generator's `--check` and the table tests (with new tests
   for the two generator fixes) pass; pushed; the API alignment check passes in CI. 60: at most 20 open rows in each
   table, each open row explained, with the same checks.
-- Status: TODO.
+- Status (2026-11-30, Windows): PARTLY, code in `9dca319`. 60 is met, 100 is not: both reverse tables are at 99, with
+  2 open rows each, and all 4 are members the iOS code lacks (Flutter `CYLSearchBarView.leadingViewMargins` and
+  `trailingAccessoryViewsMargins`; React Native `CYLSearchBarHandle.goBack` and `CYLSearchViewState.listsContent`).
+  They are core work for a Mac session (handoff section 8).
+- Rows: Flutter 402 counterpart, 4 `N/A`, 2 `TODO` of 408; React Native 349, 31, 2 of 382. Many counterparts are
+  ClassifyMenu's and CYLTableViewPlaceHolder's iOS names. The hand entries were written from the sources; the script
+  checks that each name is declared (a sub-repository name: in a file that declares or extends its type), not that the
+  two sides behave alike.
+- Fixed on the way: a `TODO:` text now counts as open; a hand reference that is not declared fails; the private name
+  `CYLSearchNavigationBar._` left the table; the forward rows of the history calls name the page's calls again; two
+  Dart comments no longer claim iOS properties that do not exist.
+- Checks (Windows): the table tests 9 passed with the pinned sub-repository checkouts (8 and 1 skipped without them,
+  as in CI); every forward table still 100 with `--check`; public API comments OK. No package build or test run: the
+  only package change is in Dart comments.
+- Second prompt, received during this task (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备".
+  Not worked on here beyond listing this entry for row D3: the entry "the Windows rows of the merge assessment, fifth
+  round" has the same prompt, and its session had uncommitted changes in the main checkout.
+
