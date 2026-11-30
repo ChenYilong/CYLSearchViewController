@@ -33,6 +33,35 @@ class WrapperAlignmentTest(unittest.TestCase):
     def test_the_reverse_tables_are_current(self):
         self.assertEqual(check(load('wrapper-reverse-alignment')), (0, ''))
 
+    def reverse_errors(self, platform, name, entry):
+        module = load('wrapper-reverse-alignment')
+        module.REVERSE[(platform, name)] = entry
+        _, _, _, open_rows, errors = module.document(platform)
+        return module, open_rows, errors
+
+    def test_a_reverse_reference_that_is_not_an_ios_declaration_fails(self):
+        _, _, errors = self.reverse_errors('react-native', 'CYLSearchView.showsResults',
+                                           (['CYLSearchView.noSuchDeclaration'], ''))
+        self.assertIn('CYLSearchView.noSuchDeclaration', '\n'.join(errors))
+
+    def test_a_todo_with_a_reason_stays_open(self):
+        _, open_rows, errors = self.reverse_errors('react-native', 'CYLSearchView.showsResults', 'TODO: iOS lacks it')
+        self.assertEqual(errors, [])
+        self.assertIn('`CYLSearchView.showsResults`', [row[0] for row in open_rows])
+
+    def test_a_reverse_text_without_a_prefix_fails(self):
+        _, _, errors = self.reverse_errors('react-native', 'CYLSearchView.showsResults', 'later')
+        self.assertTrue(errors)
+
+    def test_a_name_a_sub_repository_does_not_declare_fails(self):
+        module = load('wrapper-reverse-alignment')
+        if any(module.sub_sources(prefix) is None for prefix in module.SUB_REPOSITORIES):
+            self.skipTest('no sub-repository checkout')
+        for ref in ('CVCM:CYLTagListView.noSuchMember', 'PH:CYLPlaceholderStyle.noSuchCase',
+                    'CVCM:CYLMenuDelegate.menu(_:didNoSuchThing:)'):
+            _, _, errors = self.reverse_errors('react-native', 'CYLSearchView.showsResults', ([ref], ''))
+            self.assertTrue(errors, ref)
+
     def test_a_member_that_does_not_exist_fails(self):
         for name in ('flutter-api-alignment', 'react-native-api-alignment'):
             module = load(name)

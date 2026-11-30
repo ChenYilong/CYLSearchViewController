@@ -273,10 +273,12 @@ MANUAL[(header, 'refreshImage')] = ('N/A: the Material refresh icon (the SF Symb
 ANDROID_ONLY |= {'CYLSearchViewWidgetController.addQuery', 'CYLSearchViewWidgetController.removeQuery'}
 
 # The app's own history store and the package's resources.
+driver_name = 'CYLSearchViewWidgetController'
 store, resources = 'CYLSearchSuggestionCache', 'CYLSearchResources'
 to(store, store, store, "implement it; the page lists a copy of its queries")
-for name in ('cachedQueries', 'addQuery', 'removeQuery', 'removeAllQueries'):
-    to(store, name, f'{store}.{name}', 'asynchronous')
+for name, calls_of_page in (('cachedQueries', ''), ('addQuery', f' {driver_name}.addQuery'),
+                            ('removeQuery', f' {driver_name}.removeQuery'), ('removeAllQueries', '')):
+    to(store, name, f'{store}.{name}{calls_of_page}', 'asynchronous')
 to('CYLSearchView', 'suggestionCache', 'CYLSearchView.suggestionCache', "a store of yours; the built-in one is suggestionCachePolicy's")
 to(resources, resources, resources)
 to(resources, 'suggestionCache(policy:name:)', f'{resources}.suggestionCache')

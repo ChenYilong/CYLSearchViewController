@@ -373,8 +373,9 @@ ANDROID_ONLY |= {f'CYLSearchView.{name}' for name in ('addQuery', 'removeQuery',
 # The app's own history store and the package's resources.
 store, resources = 'CYLSearchSuggestionCache', 'CYLSearchResources'
 to(store, store, store, "implement it; the page lists a copy of its queries")
-for name in ('cachedQueries', 'addQuery', 'removeQuery', 'removeAllQueries'):
-    to(store, name, f'{store}.{name}')
+for name, of_page in (('cachedQueries', 'getState'), ('addQuery', 'addQuery'), ('removeQuery', 'removeQuery'),
+                      ('removeAllQueries', 'clearHistory')):
+    to(store, name, f'{store}.{name} CYLSearchView.{of_page}')
 to('CYLSearchView', 'suggestionCache', 'CYLSearchView.suggestionCache', "a store of yours; the built-in one is suggestionCachePolicy's")
 to(resources, resources, resources)
 to(resources, 'suggestionCache(policy:name:)', f'{resources}.suggestionCache')

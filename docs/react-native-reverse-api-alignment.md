@@ -1,36 +1,41 @@
 # React Native reverse API alignment
 
-Every public name of [`react-native-cylsearch`](../CrossPlatform/react-native-cylsearch) next to the iOS core (`Sources/CYLSearchBar`) declarations
-whose row of [react-native-api-alignment.md](react-native-api-alignment.md) names it. It is the reverse table the parity rule
-asks for once the forward table reaches 100. `TODO` marks a name no forward row names: it may be plumbing of the
-package, a member of a sub-repository's view (the tag list and the placeholder are not in `Sources/CYLSearchBar`), or a
-member the iOS core lacks. Nobody has checked these rows by hand yet, and a filled row says only that the forward table
-names the member.
+Every public name of [`react-native-cylsearch`](../CrossPlatform/react-native-cylsearch) next to its iOS counterpart: the iOS core
+(`Sources/CYLSearchBar`) declarations whose row of [react-native-api-alignment.md](react-native-api-alignment.md) names
+it, or a hand entry of the script. A name in a sub-repository (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) says
+so; it was read from the iOS sources at the pinned commit. `N/A` marks what only a wrapper needs. `TODO` marks what
+the iOS code lacks. A filled row says that the counterpart is declared; it does not say that the two behave alike.
 
-Run `python3 scripts/wrapper-reverse-alignment.py` (`--check` fails when a table is out of date, `--todo` lists the open
-rows). This file is generated; edit the script. Score log: first table 2026-11-29, 75/100 for both packages.
+Run `python3 scripts/wrapper-reverse-alignment.py` (`--check` fails when a table is out of date, `--todo` lists the
+open rows). Sub-repository names are checked only where their checkouts exist (`android/merged/.cyl-deps` or
+`CYL_DEPS_DIR`), which CI does not have. This file is generated; edit the script.
 
-Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / rows).
+| Date | Change | Score |
+| :--- | :--- | ---: |
+| 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
+
+Rows: 382; counterpart 349, N/A 31, TODO 2; score 99/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
-| `CYLEdgeInsets` | Margins in points (iOS) or dp (Android): `UIEdgeInsets` order. | TODO |
-| `CYLEdgeInsets.bottom` | — | TODO |
-| `CYLEdgeInsets.left` | — | TODO |
-| `CYLEdgeInsets.right` | — | TODO |
-| `CYLEdgeInsets.top` | — | TODO |
-| `CYLFont` | The font of Cancel's title (`cancelButtonFont`): a size in points / sp and a weight. | TODO |
-| `CYLFont.size` | — | TODO |
-| `CYLFont.weight` | — | TODO |
-| `CYLPlaceholderView` | CYLTableViewPlaceHolder's placeholder (`CYLPlaceholderView`): the image of `placeholderStyle` ("empty", "noResults", "personOff", …) above `text`, at its content size (give it a height or let flex size it). | TODO |
-| `CYLPlaceholderView.colorScheme` | "light" or "dark". | TODO |
-| `CYLPlaceholderView.placeholderStyle` | CYLTableViewPlaceHolder's `CYLPlaceholderStyle`, by name: "empty", "noResults", "personOff", … (the image). | TODO |
-| `CYLPlaceholderView.text` | The text under the image. | TODO |
-| `CYLSearchBarAccessory` | A view beside the field (`leadingAccessoryView` / `trailingAccessoryView`): a rounded square with a stroke, drawn by the core's wrapper (QDSearchBarViewController's 30 x 30 accessory). | TODO |
-| `CYLSearchBarAccessory.color` | "#RRGGBB" or "#AARRGGBB". | TODO |
-| `CYLSearchBarAccessory.kind` | — | TODO |
-| `CYLSearchBarAccessory.label` | The screen reader label. | TODO |
-| `CYLSearchBarAccessory.size` | Width and height; 30 by default. | TODO |
+| `CYLEdgeInsets` | Margins in points (iOS) or dp (Android): `UIEdgeInsets` order. | `CYLSearchBarView.textFieldMarginsProvider`, `CYLSearchBarView.cancelButtonMarginsProvider` (a `UIEdgeInsets`) |
+| `CYLEdgeInsets.bottom` | — | `CYLSearchBarView.textFieldMarginsProvider`, `CYLSearchBarView.cancelButtonMarginsProvider` (a `UIEdgeInsets`) |
+| `CYLEdgeInsets.left` | — | `CYLSearchBarView.textFieldMarginsProvider`, `CYLSearchBarView.cancelButtonMarginsProvider` (a `UIEdgeInsets`) |
+| `CYLEdgeInsets.right` | — | `CYLSearchBarView.textFieldMarginsProvider`, `CYLSearchBarView.cancelButtonMarginsProvider` (a `UIEdgeInsets`) |
+| `CYLEdgeInsets.top` | — | `CYLSearchBarView.textFieldMarginsProvider`, `CYLSearchBarView.cancelButtonMarginsProvider` (a `UIEdgeInsets`) |
+| `CYLFont` | The font of Cancel's title (`cancelButtonFont`): a size in points / sp and a weight. | `CYLSearchBarView.cancelButtonFont` (a `UIFont`) |
+| `CYLFont.size` | — | `CYLSearchBarView.cancelButtonFont` (a `UIFont`) |
+| `CYLFont.weight` | — | `CYLSearchBarView.cancelButtonFont` (a `UIFont`) |
+| `CYLPlaceholderView` | CYLTableViewPlaceHolder's placeholder (`CYLPlaceholderView`): the image of `placeholderStyle` ("empty", "noResults", "personOff", …) above `text`, at its content size (give it a height or let flex size it). | `CYLPlaceholderView` (CYLTableViewPlaceHolder) |
+| `CYLPlaceholderView.colorScheme` | "light" or "dark". | N/A: carries React Native's color scheme to the native view; an iOS view follows its trait collection |
+| `CYLPlaceholderView.placeholderStyle` | CYLTableViewPlaceHolder's `CYLPlaceholderStyle`, by name: "empty", "noResults", "personOff", … (the image). | `CYLPlaceholderStyle` (CYLTableViewPlaceHolder) (the first argument of `init(style:text:)`) |
+| `CYLPlaceholderView.text` | The text under the image. | `CYLPlaceholderView.textLabel` (CYLTableViewPlaceHolder) (or `init(style:text:)`) |
+| `CYLSearchBarAccessory` | A view beside the field (`leadingAccessoryView` / `trailingAccessoryView`): a rounded square with a stroke, drawn by the core's wrapper (QDSearchBarViewController's 30 x 30 accessory). | `CYLSearchBarView.leadingView`, `CYLSearchBarView.trailingAccessoryViews` (iOS takes any `UIView`: its kind, tint, size and accessibility label are your view's) |
+| `CYLSearchBarAccessory.color` | "#RRGGBB" or "#AARRGGBB". | `CYLSearchBarView.leadingView`, `CYLSearchBarView.trailingAccessoryViews` (iOS takes any `UIView`: its kind, tint, size and accessibility label are your view's) |
+| `CYLSearchBarAccessory.kind` | — | `CYLSearchBarView.leadingView`, `CYLSearchBarView.trailingAccessoryViews` (iOS takes any `UIView`: its kind, tint, size and accessibility label are your view's) |
+| `CYLSearchBarAccessory.label` | The screen reader label. | `CYLSearchBarView.leadingView`, `CYLSearchBarView.trailingAccessoryViews` (iOS takes any `UIView`: its kind, tint, size and accessibility label are your view's) |
+| `CYLSearchBarAccessory.size` | Width and height; 30 by default. | `CYLSearchBarView.leadingView`, `CYLSearchBarView.trailingAccessoryViews` (iOS takes any `UIView`: its kind, tint, size and accessibility label are your view's) |
 | `CYLSearchBarAppearance` | `CYLSearchBarAppearance`: the values that are set replace the default style's (colors "#RRGGBB" or "#AARRGGBB"). | `CYLSearchBarAppearance` |
 | `CYLSearchBarAppearance.barBackgroundColor` | The color behind the whole bar (iOS `barBackgroundColor`). | `CYLSearchBarAppearance.barBackgroundColor` |
 | `CYLSearchBarAppearance.barBackgroundImage` | The background of the whole bar (iOS `barBackgroundImage`); it wins over the color and the border. | `CYLSearchBarAppearance.barBackgroundImage` |
@@ -101,7 +106,7 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchBarPreset.outlined` | — | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.pill` | — | `CYLSearchBarPreset.pill` |
 | `CYLSearchBarPreset.rounded` | — | `CYLSearchBarPreset.rounded` |
-| `CYLSearchBarState` | What a search bar shows now, as its native view reports it to `getState()`. | TODO |
+| `CYLSearchBarState` | What a search bar shows now, as its native view reports it to `getState()`. | `CYLSearchBarView` (iOS reads the properties of the view) |
 | `CYLSearchBarState.backButtonProgress` | 1 while that button is in, 0 while it is out (iOS `backButtonProgress`). | `CYLSearchBarView.backButtonProgress` |
 | `CYLSearchBarState.isBackButtonShown` | Whether the back button before the field is shown (iOS `isBackButtonShown`). | `CYLSearchBarView.isBackButtonShown` |
 | `CYLSearchBarState.isEditingNewSearch` | "multiple" mode: whether a new search is being typed (iOS `isEditingNewSearch`). | `CYLSearchBarView.isEditingNewSearch` |
@@ -124,7 +129,7 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchBarView.clearImage` | An image (a URL, a file URI or a resource name) for the clear button (iOS `clearImage`). | `CYLSearchBarView.clearImage` |
 | `CYLSearchBarView.clearsTextOnCancel` | Whether Cancel clears the text (iOS `clearsTextOnCancel`). | `CYLSearchBarView.clearsTextOnCancel` |
 | `CYLSearchBarView.clearsTextOnEndEditing` | Whether ending editing clears the text (iOS `clearsTextOnEndEditing`). | `CYLSearchBarView.clearsTextOnEndEditing` |
-| `CYLSearchBarView.colorScheme` | "light" or "dark". | TODO |
+| `CYLSearchBarView.colorScheme` | "light" or "dark". | N/A: carries React Native's color scheme to the native view; an iOS view follows its trait collection |
 | `CYLSearchBarView.completeSearch` | "multiple" mode: completes the search being typed (`completeSearch()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.completeSearch()` |
 | `CYLSearchBarView.contentInsets` | The space around the field (iOS `contentInsets`). | `CYLSearchBarView.contentInsets` |
 | `CYLSearchBarView.cursorColor` | The color of the text cursor (iOS `cursorColor`; Android needs API 29). "#RRGGBB" or "#AARRGGBB". | `CYLSearchBarView.cursorColor` |
@@ -139,8 +144,8 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchBarView.fieldMargins` | The field's margins in points / dp, [top, left, bottom, right], at rest and while searching (`textFieldMarginsProvider(bar, active)`); empty means none. | `CYLSearchBarView.textFieldMarginsProvider` |
 | `CYLSearchBarView.fieldShadowOpacity` | The field's shadow, 0 to 1. | `CYLSearchBarView.fieldShadowOpacity` |
 | `CYLSearchBarView.focusesOnAppear` | The field focuses itself (and the keyboard shows) every time the bar appears on screen, like a `viewDidAppear`: the first entry, a tab switch, a push and pop and the return from the background. Default false. Page-depth rule (owner, 2026… | `CYLSearchBarView.focusesOnAppear` |
-| `CYLSearchBarView.getState` | What the bar shows now; null before the native view exists and on iOS, which does not answer yet. | TODO |
-| `CYLSearchBarView.goBack` | Does what a tap on the back arrow does: the arrow slides out, then `onBackButtonTap` (call it from the hardware back key). | TODO |
+| `CYLSearchBarView.getState` | What the bar shows now; null before the native view exists and on iOS, which does not answer yet. | N/A: React's way to the native view (a ref and an asked-for snapshot); iOS code holds the view |
+| `CYLSearchBarView.goBack` | Does what a tap on the back arrow does: the arrow slides out, then `onBackButtonTap` (call it from the hardware back key). | TODO: the iOS bar has no call that does what a tap on its back arrow does; the iOS bridge only sends the event |
 | `CYLSearchBarView.hideBackButton` | Takes the back button before the field out (`hideBackButton(animated:)`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.hideBackButton(animated:)` |
 | `CYLSearchBarView.hideKeyboard` | Ends editing and hides the keyboard (`hideKeyboard()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.hideKeyboard()`, `CYLSearchBarView.resignFirstResponder()` |
 | `CYLSearchBarView.iconPosition` | Where the button of an iconified bar sits (iOS `iconPosition`). | `CYLSearchBarView.iconPosition` |
@@ -183,7 +188,7 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchBarView.placeholderColor` | Colors as "#RRGGBB" or "#AARRGGBB"; empty keeps the appearance's. | `CYLSearchBarView.placeholderColor` |
 | `CYLSearchBarView.preset` | One of the looks the core ships (`applyPreset(_:)`): "navigationField", "pill", "rounded", "outlined" or "centeredCapsule". While it is set it decides the field's look: `searchBarStyle`, `fieldShadowOpacity`, `centersPlaceholder` and `na… | `CYLSearchBarPreset` |
 | `CYLSearchBarView.pushesOnTap` | First-level page (with `embedsInNavigationBar`): the bar is shown whole and a tap on its field does not edit. The native core brings the back button in (animated) and sends `onFirstLevelTap`, where the page pushes the second-level search… | `CYLSearchBarView.pushesOnTap` |
-| `CYLSearchBarView.ref` | The handle: `setActive(true)` starts the search (focus, the keyboard rises), `setActive(false)` ends it; `restartItemAnimation(index)` plays that item's animation again from the start. | TODO |
+| `CYLSearchBarView.ref` | The handle: `setActive(true)` starts the search (focus, the keyboard rises), `setActive(false)` ends it; `restartItemAnimation(index)` plays that item's animation again from the start. | N/A: React's way to the native view (a ref and an asked-for snapshot); iOS code holds the view |
 | `CYLSearchBarView.removeSearchImage` | "multiple" mode: an image (a URL, a file URI or a resource name) for the remove button (iOS `removeSearchImage`). | `CYLSearchBarView.removeSearchImage` |
 | `CYLSearchBarView.restartItemAnimation` | Plays the animation of the item at `index` again from the start (`CYLSearchBarItem.restartAnimation()`). | `CYLSearchBarItem.restartAnimation()` |
 | `CYLSearchBarView.returnKeyType` | The return key (iOS `returnKeyType`). | `CYLSearchBarView.returnKeyType` |
@@ -221,37 +226,37 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchBarView.usesDefaultAppearance` | Applies `CYLSearchBarAppearance.default` (`applyDefaultAppearance()`) before the other style options. The options below (`centersPlaceholder` to `onActiveChange`) are members of `CYLSearchBarView` on iOS and Android. | `CYLSearchBarView.applyDefaultAppearance()` |
 | `CYLSearchBarView.voiceImage` | An image (a URL, a file URI or a resource name) for the voice button (iOS `voiceImage`). | `CYLSearchBarView.voiceImage` |
 | `CYLSearchListView` | The list of CYLSearchViewController whose first item is the search bar (iOS: a table under a `CYLSearchBarView` that opens the core's `CYLSearchView`; Android: `CYLSearchListView`) with its search: the `rows`, the `results` of the text (… | `CYLSearchController`, `CYLSearchController.init(contentsViewController:resultsViewController:)`, `CYLSearchController.init(contentsViewController:resultsTableViewStyle:)`, `CYLSearchController.init(contentsViewController:)` and 2 more |
-| `CYLSearchListView.centersPlaceholder` | The placeholder is centered at rest (`centersPlaceholder`). | TODO |
+| `CYLSearchListView.centersPlaceholder` | The placeholder is centered at rest (`centersPlaceholder`). | `CYLSearchTableViewController.searchBar`, `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchListView.clearHistory` | Removes every query of the history (the launch view's clear button). | `CYLSearchController.historyStore`, `CYLSearchView.clearSuggestionCache()` |
-| `CYLSearchListView.colorScheme` | "light" or "dark". | TODO |
+| `CYLSearchListView.colorScheme` | "light" or "dark". | N/A: carries React Native's color scheme to the native view; an iOS view follows its trait collection |
 | `CYLSearchListView.hideEmptyView` | Removes that placeholder. Android only so far. | `CYLSearchTableViewController.hideEmptyView()` |
 | `CYLSearchListView.hidesSearchBarInitially` | The list starts scrolled so that the bar is out of sight (`hidesSearchBarInitially`). | `CYLSearchTableViewController.hidesSearchBarInitially` |
 | `CYLSearchListView.hidesSearchBarWhenEmptyViewShowing` | The bar leaves the list while the empty view shows (`hidesSearchBarWhenEmptyViewShowing`). | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` |
 | `CYLSearchListView.highlightsResultMatches` | The first match of the text in each result is drawn in `resultMatchHighlightColor` (the tint color by default), case and diacritic insensitive (`highlightsResultMatches`). | `CYLSearchController.highlightsResultMatches` |
 | `CYLSearchListView.isEmptyViewShowing` | Whether it is on screen (`isEmptyViewShowing`); false on iOS and before the native view exists. | `CYLSearchTableViewController.isEmptyViewShowing` |
 | `CYLSearchListView.noResultsText` | The empty view's text ("No matching results") for a text whose results are empty; empty shows none (`noResultsText`). | `CYLSearchController.noResultsText`, `CYLSearchView.noResultsText` |
-| `CYLSearchListView.onDidDismiss` | — | TODO |
+| `CYLSearchListView.onDidDismiss` | — | `CYLSearchViewDelegate.-searchViewDidClose:` |
 | `CYLSearchListView.onDidPresent` | — | `CYLSearchViewDelegate.-searchViewDidShow:` |
 | `CYLSearchListView.onHistoryChange` | A submitted query went into the history (`historyDidChangeNotification`). | `CYLSearchController.historyStore`, `CYLSearchController.historyDidChangeNotification`, `CYLSearchResources.historyDidChangeNotification` |
 | `CYLSearchListView.onSelectResult` | — | `CYLSearchController.searchResultsDelegate` |
-| `CYLSearchListView.onSelectRow` | — | TODO |
-| `CYLSearchListView.onSubmit` | A query was submitted: the return key or a tapped tag. | TODO |
+| `CYLSearchListView.onSelectRow` | — | `CYLSearchTableViewController` (its `UITableViewDelegate`) |
+| `CYLSearchListView.onSubmit` | A query was submitted: the return key or a tapped tag. | `CYLSearchViewDelegate.-searchView:didSubmitText:` |
 | `CYLSearchListView.onUpdateResults` | The text changed, also "" (`updateResultsFor`): send the `results` of it. | `CYLSearchControllerDelegate`, `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:`, `CYLSearchTableViewController.searchController(_:updateResultsFor:)` |
 | `CYLSearchListView.onWillDismiss` | — | `CYLSearchViewDelegate.-searchViewWillClose:` |
 | `CYLSearchListView.onWillPresent` | — | `CYLSearchViewDelegate.-searchViewWillShow:` |
-| `CYLSearchListView.placeholder` | The placeholder of the search bar; empty keeps the localized default. | TODO |
+| `CYLSearchListView.placeholder` | The placeholder of the search bar; empty keeps the localized default. | `CYLSearchTableViewController.searchBar`, `CYLSearchBarView.placeholder` |
 | `CYLSearchListView.resultMatchHighlightColor` | — | `CYLSearchController.resultMatchHighlightColor` |
 | `CYLSearchListView.results` | The results of `resultsQuery`, listed while the search has that text; the match is drawn in the tint color. Answer `onUpdateResults` with them: results of another text are not shown (a late answer never fills the list of a newer text). | `CYLSearchControllerDelegate`, `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:`, `CYLSearchController.searchResultsDelegate`, `CYLSearchTableViewController.searchController(_:updateResultsFor:)` |
-| `CYLSearchListView.resultsQuery` | The text `results` belong to. | TODO |
-| `CYLSearchListView.rows` | The rows of the list under the bar (iOS: a table under a `CYLSearchBarView` that opens the core's `CYLSearchView`; Android: `CYLSearchListView`). | TODO |
+| `CYLSearchListView.resultsQuery` | The text `results` belong to. | N/A: drops results that arrive late across the bridge; the iOS data source is asked with the query |
+| `CYLSearchListView.rows` | The rows of the list under the bar (iOS: a table under a `CYLSearchBarView` that opens the core's `CYLSearchView`; Android: `CYLSearchListView`). | `CYLSearchTableViewController` (its `UITableViewDataSource`) |
 | `CYLSearchListView.scrimColor` | The color behind the open search, as "#RRGGBB" or "#AARRGGBB"; a tap on it ends the search (`scrimColor`). | `CYLSearchController.dimmingColor`, `CYLSearchView.scrimColor` |
 | `CYLSearchListView.setActive` | Starts or ends the search from code (`setActive(_:animated:)`). | `CYLSearchController.setActive(_:animated:)`, `CYLSearchController.showSearch(animated:)`, `CYLSearchController.closeSearch(animated:)` |
 | `CYLSearchListView.showEmptyView` | Shows CYLTableViewPlaceHolder's placeholder over the list (`showEmptyView`). Android only so far. | `CYLSearchTableViewController.showEmptyView(text:detailText:)`, `CYLSearchTableViewController.showEmptyView(scenario:)` |
 | `CYLSearchListView.showsSearchBar` | The bar is the first item of the list (`showsSearchBar`). | `CYLSearchController.installSearchBar(asHeaderOf:)`, `CYLSearchTableViewController.showsSearchBar` |
 | `CYLSearchListView.snapsHeaderSearchBar` | A bar above a short list settles fully shown or fully hidden when scrolling ends (`snapsHeaderSearchBar`, QMUI #1160). | `CYLSearchController.snapsHeaderSearchBar`, `CYLSearchView.setSnapsHeader(_:for:in:)` |
-| `CYLSearchListView.submitsOnSuggestionSelection` | A tapped tag submits the query like the return key (`submitsOnSuggestionSelection`). | TODO |
-| `CYLSearchListView.suggestionCacheName` | Separates the histories of different screens (`suggestionCacheName`). | TODO |
-| `CYLSearchListView.suggestionCachePolicy` | Where submitted queries are kept (`suggestionCachePolicy`): "none" (default), "userDefaults", "database" or "sandboxFile". | TODO |
+| `CYLSearchListView.submitsOnSuggestionSelection` | A tapped tag submits the query like the return key (`submitsOnSuggestionSelection`). | `CYLSearchView.submitsOnSuggestionSelection` (of the controller's search page) |
+| `CYLSearchListView.suggestionCacheName` | Separates the histories of different screens (`suggestionCacheName`). | `CYLSearchView.suggestionCacheName` (of the controller's search page) |
+| `CYLSearchListView.suggestionCachePolicy` | Where submitted queries are kept (`suggestionCachePolicy`): "none" (default), "userDefaults", "database" or "sandboxFile". | `CYLSearchView.suggestionCachePolicy` (of the controller's search page) |
 | `CYLSearchListView.suggestions` | The launch area (the core's suggestion area, shown under the bar while the text is empty): these tags while there is no history, then the history, with its title and clear button (`suggestions`, `showsSuggestionsForEmptyQuery`). | `CYLSearchController.suggestions` |
 | `CYLSearchListView.supportsSwipeToDismissSearch` | A swipe from the edge ends the search (`supportsSwipeToDismissSearch`; Android: the predictive back swipe). | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
 | `CYLSearchResources` | The images, strings and built-in history stores of the native search library (`CYLSearchResources`). Android only so far: elsewhere a string answers its key, an image null and a store stays empty. | `CYLSearchResources` |
@@ -264,21 +269,21 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchSuggestionCache.removeAllQueries` | Removes every cached query. | `CYLSearchSuggestionCache.removeAllQueries` |
 | `CYLSearchSuggestionCache.removeQuery` | Removes `query`. | `CYLSearchSuggestionCache.removeQuery` |
 | `CYLSearchView` | The search page of CYLSearchViewController (iOS `CYLSearchView`, Android `CYLSearchView`): its search bar at the top, the suggestions (a list or tags, the cached queries first), the `results` of the current query with pull-to-refresh (`r… | `CYLSearchViewDelegate`, `CYLSearchView`, `CYLSearchView.init(frame:)`, `CYLSearchView.install(in:)` and 3 more |
-| `CYLSearchView.addQuery` | Adds a query at the front of the page's cache, as a submit does (`historyStore.addQuery(_:)`). Android only so far. | TODO |
+| `CYLSearchView.addQuery` | Adds a query at the front of the page's cache, as a submit does (`historyStore.addQuery(_:)`). Android only so far. | `CYLSearchSuggestionCache.addQuery` |
 | `CYLSearchView.alwaysShowsSearchResultsController` | Lists `results` even while the query is empty. | `CYLSearchController.alwaysShowsSearchResultsController` |
 | `CYLSearchView.animationDuration` | The length of the open and close animations in seconds. | `CYLSearchView.animationDuration` |
 | `CYLSearchView.backgroundColor` | The page background. | `CYLSearchView.backgroundColor` |
-| `CYLSearchView.clearHistory` | Clears that cache (`historyStore.removeAllQueries()`); `getState()` answers it in `history`. Android only so far. | TODO |
+| `CYLSearchView.clearHistory` | Clears that cache (`historyStore.removeAllQueries()`); `getState()` answers it in `history`. Android only so far. | `CYLSearchSuggestionCache.removeAllQueries` |
 | `CYLSearchView.closeSearch` | Closes the search (`closeSearch(animated:completion:)`); resolves once it is hidden. | `CYLSearchView.closeSearch()`, `CYLSearchView.closeSearch(animated:)`, `CYLSearchView.closeSearch(animated:completion:)` |
 | `CYLSearchView.closesOnSubmit` | Closes the search after a submitted query. In this package the page stays open by default. | `CYLSearchView.closesOnSubmit` |
-| `CYLSearchView.colorScheme` | "light" or "dark": the native view follows the app's color scheme. | TODO |
+| `CYLSearchView.colorScheme` | "light" or "dark": the native view follows the app's color scheme. | N/A: carries React Native's color scheme to the native view; an iOS view follows its trait collection |
 | `CYLSearchView.contentView` | A view of yours under the bar while the page lists nothing there (iOS `contentView`, which sits behind the suggestions). It is drawn over the native view. Android only so far. | `CYLSearchView.contentView` |
 | `CYLSearchView.dismissSuggestions` | Hides the suggestions. | `CYLSearchView.dismissSuggestions()` |
 | `CYLSearchView.dividerColor` | The color of the divider under the bar; "#00000000" hides it. | `CYLSearchView.dividerColor` |
 | `CYLSearchView.emptyResultsScenario` | "noSearchResults" or "noContent". | `CYLSearchView.emptyResultsScenario` |
 | `CYLSearchView.emptySuggestionsScenario` | The CYLTableViewPlaceHolder scenario of that placeholder, such as "noContent". | `CYLSearchView.emptySuggestionsScenario` |
 | `CYLSearchView.focusesSearchFieldOnShow` | Focuses the field when the page opens (the keyboard rises); false waits for a tap. | `CYLSearchView.focusesSearchFieldOnShow` |
-| `CYLSearchView.getState` | What the page shows now; null before the native view exists. | TODO |
+| `CYLSearchView.getState` | What the page shows now; null before the native view exists. | `CYLSearchSuggestionCache.cachedQueries` |
 | `CYLSearchView.hideEmptyView` | Removes that placeholder. | `CYLSearchController.hideEmptyView()` |
 | `CYLSearchView.highlightsResultMatches` | The first match of the text in each result is drawn in `resultMatchHighlightColor` (the tint color by default), case and diacritic insensitive (`highlightsResultMatches`). | `CYLSearchView.highlightsResultMatches` |
 | `CYLSearchView.launchView` | A view of yours under the bar while the query is empty, in place of what the page lists there (iOS `launchView`). It is drawn over the native view. Android only so far. | `CYLSearchController.launchView` |
@@ -292,12 +297,12 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchView.onTextChange` | — | `CYLSearchViewDelegate.-searchView:textDidChange:`, `CYLSearchViewDataSource.-searchView:resultsForQuery:`, `CYLSearchView.delegate` |
 | `CYLSearchView.onVoiceButtonTap` | The voice button was tapped. | `CYLSearchViewDelegate.-searchViewVoiceButtonClicked:` |
 | `CYLSearchView.onWillShowEmptyView` | A placeholder of `showEmptyView` is about to show; it reports only. | `CYLSearchControllerDelegate.-searchController:willShowEmptyView:` |
-| `CYLSearchView.placeholder` | The search bar's placeholder. | TODO |
+| `CYLSearchView.placeholder` | The search bar's placeholder. | `CYLSearchView.searchBarView`, `CYLSearchBarView.placeholder` |
 | `CYLSearchView.query` | The query to start with. | `CYLSearchView.query`, `CYLSearchView.setQuery(_:submit:)` |
-| `CYLSearchView.ref` | — | TODO |
+| `CYLSearchView.ref` | — | N/A: React's way to the native view (a ref and an asked-for snapshot); iOS code holds the view |
 | `CYLSearchView.refreshEnabled` | Adds pull-to-refresh to the results list (the core's `refreshHandler`, CYLTableViewPlaceHolder's header). | `CYLSearchView.refreshHandler` |
 | `CYLSearchView.refreshing` | True starts the refresh indicator (`beginRefreshing`), false stops it (`endRefreshing`); set it to false on every completion path of `onRefresh`. | `CYLSearchView.beginRefreshing()`, `CYLSearchView.endRefreshing()` |
-| `CYLSearchView.removeQuery` | Removes a query from that cache (`historyStore.removeQuery(_:)`). Android only so far. | TODO |
+| `CYLSearchView.removeQuery` | Removes a query from that cache (`historyStore.removeQuery(_:)`). Android only so far. | `CYLSearchSuggestionCache.removeQuery` |
 | `CYLSearchView.resultMatchHighlightColor` | — | `CYLSearchView.resultMatchHighlightColor` |
 | `CYLSearchView.results` | The results of the current query (the core's `resultsDataSource`): listed under the bar instead of the suggestions while the query is not empty. Update them in `onTextChange` / `onSubmit`. | `CYLSearchViewDataSource`, `CYLSearchViewDataSource.-searchView:resultsForQuery:`, `CYLSearchView.resultsDataSource`, `CYLSearchView.searchResults` and 1 more |
 | `CYLSearchView.resultsHeaderTextColor` | The color of the results header text. | `CYLSearchView.resultsHeaderTextColor` |
@@ -307,11 +312,11 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchView.showSuggestions` | Lists the suggestions that match the query. | `CYLSearchView.showSuggestions()` |
 | `CYLSearchView.showsEmptyResultsPlaceholder` | Shows CYLTableViewPlaceHolder's placeholder while a query matches nothing. | `CYLSearchView.showsEmptyResultsPlaceholder` |
 | `CYLSearchView.showsEmptySuggestionsPlaceholder` | Whether a placeholder shows while the query is empty and nothing is cached. | `CYLSearchView.showsEmptySuggestionsPlaceholder` |
-| `CYLSearchView.showsResults` | Lists `results` (sets the core's `resultsDataSource`); false keeps the suggestions only. | TODO |
+| `CYLSearchView.showsResults` | Lists `results` (sets the core's `resultsDataSource`); false keeps the suggestions only. | `CYLSearchView.resultsDataSource` (set it, or leave it nil) |
 | `CYLSearchView.showsSuggestionCacheHeader` | Shows the header above the cached queries (the title and the trash button); false takes it away, for a page that clears the history with its own control (iOS `showsSuggestionCacheHeader`). | `CYLSearchView.showsSuggestionCacheHeader` |
 | `CYLSearchView.showsSuggestionsForEmptyQuery` | Lists every suggestion while the query is empty. | `CYLSearchView.showsSuggestionsForEmptyQuery` |
 | `CYLSearchView.showsSuggestionsLaunchView` | Makes the built-in launch view the launch view: the history, else `suggestions`, as folded tags. | `CYLSearchController.showsSuggestionsLaunchView` |
-| `CYLSearchView.showsVoiceButton` | Shows the voice button in the search bar; see `onVoiceButtonTap`. | TODO |
+| `CYLSearchView.showsVoiceButton` | Shows the voice button in the search bar; see `onVoiceButtonTap`. | `CYLSearchView.searchBarView`, `CYLSearchBarView.showsVoiceButton` |
 | `CYLSearchView.submitsOnSuggestionSelection` | Submits a suggestion as soon as it is tapped. | `CYLSearchView.submitsOnSuggestionSelection` |
 | `CYLSearchView.suggestionBackgroundColor` | The background of the suggestion rows. | `CYLSearchView.suggestionBackgroundColor` |
 | `CYLSearchView.suggestionCache` | A store of yours in place of the built-in one of `suggestionCachePolicy` (`suggestionCache`). Keep one instance: a new one is read again. A change you make to the store yourself shows when the page gets another instance. Android only so… | `CYLSearchView.suggestionCache` |
@@ -328,71 +333,71 @@ Rows: 382; counterpart 287, N/A 0, TODO 95; score 75/100 (counterpart or N/A / r
 | `CYLSearchView.suggestionsFoldControlContent` | What it shows: "icon" (default), "title" or "iconAndTitle". | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldControlPosition` | The tag suggestions' fold control: "none", "inline" (default), "bottom", "topTrailing" or "topLeading". | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldedRowCount` | The rows of tag suggestions shown while folded; 0 shows every row. | `CYLSearchView.suggestionsFoldedRowCount` |
-| `CYLSearchViewState` | What the native search page shows now (`getState()`). | TODO |
+| `CYLSearchViewState` | What the native search page shows now (`getState()`). | `CYLSearchView` (iOS reads the properties of the view) |
 | `CYLSearchViewState.filteredSuggestions` | The suggestions that match the current query. | `CYLSearchView.filteredSuggestions` |
-| `CYLSearchViewState.history` | The submitted queries of the page's cache, newest first (`historyStore.cachedQueries()`). | TODO |
+| `CYLSearchViewState.history` | The submitted queries of the page's cache, newest first (`historyStore.cachedQueries()`). | `CYLSearchView.suggestionCache`, `CYLSearchSuggestionCache.cachedQueries` |
 | `CYLSearchViewState.isActive` | Whether the search is open. | `CYLSearchController.isActive`, `CYLSearchView.isActive` |
 | `CYLSearchViewState.isEmptyViewShowing` | Whether the placeholder of `showEmptyView` is on screen. | `CYLSearchController.isEmptyViewShowing` |
 | `CYLSearchViewState.isRefreshing` | Whether the results refresh. | `CYLSearchView.isRefreshing` |
-| `CYLSearchViewState.listsContent` | False while nothing is listed under the bar. | TODO |
+| `CYLSearchViewState.listsContent` | False while nothing is listed under the bar. | TODO: the iOS page does not tell whether it lists anything under the bar |
 | `CYLSearchViewState.searchBarMaxY` | The bottom edge of the search field in the native view, in dp. | `CYLSearchController.searchBarMaxY` |
 | `CYLSearchViewState.searchOpen` | The same state under its other iOS name. | `CYLSearchController.searchOpen`, `CYLSearchView.searchOpen` |
 | `CYLTagListView` | CollectionViewClassifyMenu's tag list (the view of the tag style): it takes the height its tags need, folded to two rows behind a chevron by default. | `CYLSearchTagListStyle`, `CYLSearchTagListStyle.applyDefaults(to:)`, `CYLSearchTagListStyle.applyDefaultStyle(to:)` |
-| `CYLTagListView.allowsSmearSelection` | A drag that starts on a tag selects every tag it crosses (CollectionViewClassifyMenu `allowsSmearSelection`), with `selectionMode` "multiple" and not while editing; `onSmearingChange` reports it. Default false. | TODO |
+| `CYLTagListView.allowsSmearSelection` | A drag that starts on a tag selects every tag it crosses (CollectionViewClassifyMenu `allowsSmearSelection`), with `selectionMode` "multiple" and not while editing; `onSmearingChange` reports it. Default false. | `CYLTagListView.allowsSmearSelection` (CollectionViewClassifyMenu) |
 | `CYLTagListView.backgroundStyle` | The background of every tag: "liquidGlass" is the Liquid Glass material (flat where the system draws none), "flat" or "" (default) the tag's own colors. The one parameter that turns a list into Liquid Glass tags (CollectionViewClassifyMe… | `CYLSearchTagListStyle.tagBackgroundStyle`, `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` |
-| `CYLTagListView.colorScheme` | "light" or "dark". | TODO |
+| `CYLTagListView.colorScheme` | "light" or "dark". | N/A: carries React Native's color scheme to the native view; an iOS view follows its trait collection |
 | `CYLTagListView.columns` | More than 0 shows the tags as a grid of that many plain titles per row (CollectionViewClassifyMenu's `gridStyle(itemsPerRow:)`, the iOS example's discover topics); 0 (default) is the flowing capsule tags. | `CYLSearchTagListStyle.applyGrid(columns:to:)` |
-| `CYLTagListView.editing` | Editing mode (iOS `setEditing(_:animated:)`): a cross on each tag (`onTagDelete`) and dragging (`onTagMove`). | TODO |
-| `CYLTagListView.foldControlContent` | What it shows: "icon" (default), "title" or "iconAndTitle". | TODO |
-| `CYLTagListView.foldControlPosition` | The fold control: "none", "inline" (default), "bottom", "topTrailing" or "topLeading". | TODO |
-| `CYLTagListView.foldedRowCount` | The rows shown while folded; 0 shows every row. | TODO |
-| `CYLTagListView.onClearButtonTap` | — | TODO |
-| `CYLTagListView.onHeightChange` | The height the tags need at the view's width (folding and unfolding change it). | TODO |
-| `CYLTagListView.onRefreshButtonTap` | — | TODO |
-| `CYLTagListView.onRenameRequest` | — | TODO |
-| `CYLTagListView.onReorderingChange` | A drag to reorder started or ended (CollectionViewClassifyMenu `menuDidChangeReordering`; the mini program's `reorderingchange`). The native list already holds an ancestor scroll view during the drag; this reports the state. Android and… | TODO |
-| `CYLTagListView.onSmearingChange` | A smear selection started or ended (CollectionViewClassifyMenu `menuDidChangeSmearing`; the mini program's `smearingchange`). Android and iOS, as `onReorderingChange`. | TODO |
-| `CYLTagListView.onTagDelete` | — | TODO |
-| `CYLTagListView.onTagMove` | — | TODO |
-| `CYLTagListView.onTagSelect` | — | TODO |
-| `CYLTagListView.sectionTitle` | The section's header title; empty hides the header. | TODO |
-| `CYLTagListView.selectedIds` | The ids of the selected tags (with `selectionMode` "multiple"). | TODO |
-| `CYLTagListView.selectionMode` | "none" (default: taps report `onTagSelect` and select nothing) or "multiple". | TODO |
-| `CYLTagListView.showsClearButton` | A trash button in the header (iOS `menuShowsClearButton(forSection:)`): `onClearButtonTap`. | TODO |
+| `CYLTagListView.editing` | Editing mode (iOS `setEditing(_:animated:)`): a cross on each tag (`onTagDelete`) and dragging (`onTagMove`). | `CYLTagListView.setEditing(_:animated:)` (CollectionViewClassifyMenu), `CYLTagListView.isEditing` (CollectionViewClassifyMenu) |
+| `CYLTagListView.foldControlContent` | What it shows: "icon" (default), "title" or "iconAndTitle". | `CYLMenuFoldControl.content` (CollectionViewClassifyMenu) |
+| `CYLTagListView.foldControlPosition` | The fold control: "none", "inline" (default), "bottom", "topTrailing" or "topLeading". | `CYLMenuFoldControl.position` (CollectionViewClassifyMenu) |
+| `CYLTagListView.foldedRowCount` | The rows shown while folded; 0 shows every row. | `CYLTagListView.defaultVisibleRows` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onClearButtonTap` | — | `CYLTagListView.clearButtonHandler` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onHeightChange` | The height the tags need at the view's width (folding and unfolding change it). | `CYLMenuDelegate.menu(_:didChangeContentHeight:)` (CollectionViewClassifyMenu), `CYLTagListView.contentHeight` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onRefreshButtonTap` | — | `CYLMenuDelegate.menu(_:didTapMoreButtonInSection:)` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onRenameRequest` | — | `CYLTagListView.renameRequestHandler` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onReorderingChange` | A drag to reorder started or ended (CollectionViewClassifyMenu `menuDidChangeReordering`; the mini program's `reorderingchange`). The native list already holds an ancestor scroll view during the drag; this reports the state. Android and… | `CYLMenuDelegate.menu(_:didChangeReordering:)` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onSmearingChange` | A smear selection started or ended (CollectionViewClassifyMenu `menuDidChangeSmearing`; the mini program's `smearingchange`). Android and iOS, as `onReorderingChange`. | `CYLMenuDelegate.menu(_:didChangeSmearing:)` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onTagDelete` | — | `CYLTagListView.tagDeleteHandler` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onTagMove` | — | `CYLTagListView.tagMoveHandler` (CollectionViewClassifyMenu) |
+| `CYLTagListView.onTagSelect` | — | `CYLTagListView.tagClickHandler` (CollectionViewClassifyMenu) |
+| `CYLTagListView.sectionTitle` | The section's header title; empty hides the header. | `CYLMenuDataSource.menuTitle` (CollectionViewClassifyMenu) |
+| `CYLTagListView.selectedIds` | The ids of the selected tags (with `selectionMode` "multiple"). | `CYLTagListView.selectedIndexPaths` (CollectionViewClassifyMenu), `CYLMenuDataSource.menuIdentifierForItem` (CollectionViewClassifyMenu) (the identifiers of the items at those index paths) |
+| `CYLTagListView.selectionMode` | "none" (default: taps report `onTagSelect` and select nothing) or "multiple". | `CYLTagListView.selectionMode` (CollectionViewClassifyMenu) |
+| `CYLTagListView.showsClearButton` | A trash button in the header (iOS `menuShowsClearButton(forSection:)`): `onClearButtonTap`. | `CYLMenuDataSource.menuShowsClearButton` (CollectionViewClassifyMenu) |
 | `CYLTagListView.showsRefreshButton` | A refresh icon (the SF Symbol "arrow.clockwise", a localized VoiceOver label) at the trailing end of the header, in place of the More button's three dots (iOS `menuShowsMoreButton(inSection:)`, the core's `CYLSearchTagListHeader`): `onRe… | `CYLSearchTagListHeader`, `CYLSearchTagListHeader.refreshAccessibilityLabel`, `CYLSearchTagListHeader.applyRefreshIcon(to:)` |
-| `CYLTagListView.supportsRenaming` | While editing, an edit icon before each cross; it and a title tap send `onRenameRequest` (the host renames by id and sends the new `tags`). | TODO |
+| `CYLTagListView.supportsRenaming` | While editing, an edit icon before each cross; it and a title tap send `onRenameRequest` (the host renames by id and sends the new `tags`). | `CYLMenuDataSource.menuRenameItem` (CollectionViewClassifyMenu), `CYLTagListView.renamesOnTitleTapWhileEditing` (CollectionViewClassifyMenu) (renaming is offered when the data source implements it) |
 | `CYLTagListView.tagCornerRadius` | The corner radius of every tag of this list (`CYLSearchTagListStyle.tagCornerRadius`, on iOS one value for every list): left out (or below 0) is the core's value, a capsule; 0 is square corners. Not used with `columns`. Android only so far. | `CYLSearchTagListStyle.tagCornerRadius` |
-| `CYLTagListView.tagIds` | The tags' ids, one per title (iOS `menuIdentifierForItem(at:)`): kept by renaming and reordering, and reported by the events. Empty: the titles are the ids. | TODO |
-| `CYLTagListView.tagImageLabels` | The accessibility label of each tag's image, localized, one entry per tag ("" for none): VoiceOver and TalkBack read it as the tag's value (for the hot icon, "Hot"). | TODO |
-| `CYLTagListView.tagImages` | An image after each tag's title, one entry per tag (a file URL or path, "" for none), shown at its own size: the discover topics' hot icon. Empty means no images. | TODO |
-| `CYLTagListView.tagSubtitles` | The subtitle of each tag, one entry per tag ("" for none): a long press on a tag with one shows it in a small callout with an arrow (CollectionViewClassifyMenu's `longPressAction` callout, `menuSubtitleForItem`); a tap is unchanged. Andr… | TODO |
-| `CYLTagListView.tags` | The titles of the tags. | TODO |
-| `CYLTagListView.titleMaxLines` | The most lines a tag's title may wrap onto: 1 (default, truncated), 0 no limit, n at most n lines (ClassifyMenu's `titleMaxLines`). | TODO |
-| `CYL_SEARCH_BAR_OPTION_KEYS` | The props of the bar that cross to the native view as one JSON value (`optionsJSON`), under their iOS names. | TODO |
-| `CYL_SEARCH_VIEW_SETTING_KEYS` | The names of `CYLSearchViewSettings`, which the component takes out of its props. | TODO |
-| `CYL_TAG_TITLE_SINGLE_LINE` | `titleMaxLines` of a tag list: one line, the default; a title too wide for its tag is truncated. | TODO |
-| `CYL_TAG_TITLE_UNLIMITED` | `titleMaxLines` of a tag list: no limit, a title wraps onto as many lines as it needs. | TODO |
-| `cylAccessoriesJSON` | The views after the text as the JSON array the native bar reads; "" for none. | TODO |
-| `cylAccessoryJSON` | The accessory as the JSON the native bar reads; "" for none. | TODO |
-| `cylAppearanceJSON` | The appearance as the JSON the native bar reads; "" for none. | TODO |
-| `cylBarForwards` | The native values of a bar's accessory, font and appearance props: the iOS names (`leadingView`, `trailingAccessoryViews`, `showsLeadingView`, `showsTrailingAccessoryViews`, `appearanceStyle`) win over the names of the first QMUI port (`… | TODO |
+| `CYLTagListView.tagIds` | The tags' ids, one per title (iOS `menuIdentifierForItem(at:)`): kept by renaming and reordering, and reported by the events. Empty: the titles are the ids. | `CYLMenuDataSource.menuIdentifierForItem` (CollectionViewClassifyMenu) |
+| `CYLTagListView.tagImageLabels` | The accessibility label of each tag's image, localized, one entry per tag ("" for none): VoiceOver and TalkBack read it as the tag's value (for the hot icon, "Hot"). | `CYLMenuDataSource.menuImageForItem` (CollectionViewClassifyMenu) (the image's `accessibilityLabel`, which the tag reads) |
+| `CYLTagListView.tagImages` | An image after each tag's title, one entry per tag (a file URL or path, "" for none), shown at its own size: the discover topics' hot icon. Empty means no images. | `CYLMenuDataSource.menuImageForItem` (CollectionViewClassifyMenu), `CYLMenuStyle.imagePlacement` (CollectionViewClassifyMenu), `CYLMenuDataSource.menuKeepsImageSizeForItem` (CollectionViewClassifyMenu) (trailing, at the image's own size) |
+| `CYLTagListView.tagSubtitles` | The subtitle of each tag, one entry per tag ("" for none): a long press on a tag with one shows it in a small callout with an arrow (CollectionViewClassifyMenu's `longPressAction` callout, `menuSubtitleForItem`); a tap is unchanged. Andr… | `CYLMenuDataSource.menuSubtitleForItem` (CollectionViewClassifyMenu) |
+| `CYLTagListView.tags` | The titles of the tags. | `CYLTagListView.setTags(withTitles:colors:)` (CollectionViewClassifyMenu) |
+| `CYLTagListView.titleMaxLines` | The most lines a tag's title may wrap onto: 1 (default, truncated), 0 no limit, n at most n lines (ClassifyMenu's `titleMaxLines`). | `CYLMenuStyle.titleMaxLines` (CollectionViewClassifyMenu) |
+| `CYL_SEARCH_BAR_OPTION_KEYS` | The props of the bar that cross to the native view as one JSON value (`optionsJSON`), under their iOS names. | N/A: sorts or renames the props the component sends to the native view |
+| `CYL_SEARCH_VIEW_SETTING_KEYS` | The names of `CYLSearchViewSettings`, which the component takes out of its props. | N/A: sorts or renames the props the component sends to the native view |
+| `CYL_TAG_TITLE_SINGLE_LINE` | `titleMaxLines` of a tag list: one line, the default; a title too wide for its tag is truncated. | `CYLTagTitleMaxLines.single` (CollectionViewClassifyMenu) |
+| `CYL_TAG_TITLE_UNLIMITED` | `titleMaxLines` of a tag list: no limit, a title wraps onto as many lines as it needs. | `CYLTagTitleMaxLines.unlimited` (CollectionViewClassifyMenu) (the packages write 0, iOS `Int.max`) |
+| `cylAccessoriesJSON` | The views after the text as the JSON array the native bar reads; "" for none. | N/A: turns a value into what crosses to the native view; iOS code passes the typed value |
+| `cylAccessoryJSON` | The accessory as the JSON the native bar reads; "" for none. | N/A: turns a value into what crosses to the native view; iOS code passes the typed value |
+| `cylAppearanceJSON` | The appearance as the JSON the native bar reads; "" for none. | N/A: turns a value into what crosses to the native view; iOS code passes the typed value |
+| `cylBarForwards` | The native values of a bar's accessory, font and appearance props: the iOS names (`leadingView`, `trailingAccessoryViews`, `showsLeadingView`, `showsTrailingAccessoryViews`, `appearanceStyle`) win over the names of the first QMUI port (`… | N/A: sorts or renames the props the component sends to the native view |
 | `cylDefaultSearchBarAppearance` | A copy of the style `setCylDefaultSearchBarAppearance` set. | `CYLSearchBarAppearance.default` |
-| `cylFontJSON` | The font as the JSON the native bar reads; "" for none. | TODO |
-| `cylInsetsArray` | The margins as the native [top, left, bottom, right] array; undefined sends none. | TODO |
-| `cylListForwards` | The native values of a list's props that were renamed for the iOS names: `noResultsText` (was `emptyViewText`), `scrimColor` (`dimmingColor`), `suggestions` (`launchSuggestions`), `suggestionCachePolicy` (`historyPolicy`) and `suggestion… | TODO |
-| `cylResultsForQuery` | The results of a text for a list that stands for `resultsQuery`: results of another text are not shown (a late answer never fills the list of a newer text), as the native list does. | TODO |
-| `cylSearchBarAppearance` | The style a bar sends: its own, over `defaults` when it uses the default appearance. | TODO |
+| `cylFontJSON` | The font as the JSON the native bar reads; "" for none. | N/A: turns a value into what crosses to the native view; iOS code passes the typed value |
+| `cylInsetsArray` | The margins as the native [top, left, bottom, right] array; undefined sends none. | N/A: turns a value into what crosses to the native view; iOS code passes the typed value |
+| `cylListForwards` | The native values of a list's props that were renamed for the iOS names: `noResultsText` (was `emptyViewText`), `scrimColor` (`dimmingColor`), `suggestions` (`launchSuggestions`), `suggestionCachePolicy` (`historyPolicy`) and `suggestion… | N/A: sorts or renames the props the component sends to the native view |
+| `cylResultsForQuery` | The results of a text for a list that stands for `resultsQuery`: results of another text are not shown (a late answer never fills the list of a newer text), as the native list does. | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
+| `cylSearchBarAppearance` | The style a bar sends: its own, over `defaults` when it uses the default appearance. | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
 | `cylSearchBarHasItem` | Whether `items` holds an item of the style (iOS `hasItem(of:)`). | `CYLSearchBarView.hasItem(of:)` |
-| `cylSearchBarItemsJSON` | The items as the JSON the native bar reads (`CYLSearchBarItem itemWithDictionary:` / `fromMap`), without handlers. | TODO |
-| `cylSearchBarOptions` | Takes the `CYL_SEARCH_BAR_OPTION_KEYS` out of `props`: those that are set become `optionsJSON` ("" for none, which keeps what the native core has); `contentInsets` is sent as [top, left, bottom, right]. `rest` is every other prop. | TODO |
-| `cylSearchBarSelectedItem` | The tapped item for a native `onItemSelect` event, after calling its own `onPress`; undefined for an unknown index. | TODO |
-| `cylSearchBarStateRequests` | The open `getState()` questions of one bar: each has a number the native view sends back with its answer. | TODO |
-| `cylSearchButtonLookJSON` | The search button's look as the core's map has it; "" for none. | TODO |
+| `cylSearchBarItemsJSON` | The items as the JSON the native bar reads (`CYLSearchBarItem itemWithDictionary:` / `fromMap`), without handlers. | N/A: turns a value into what crosses to the native view; iOS code passes the typed value |
+| `cylSearchBarOptions` | Takes the `CYL_SEARCH_BAR_OPTION_KEYS` out of `props`: those that are set become `optionsJSON` ("" for none, which keeps what the native core has); `contentInsets` is sent as [top, left, bottom, right]. `rest` is every other prop. | N/A: sorts or renames the props the component sends to the native view |
+| `cylSearchBarSelectedItem` | The tapped item for a native `onItemSelect` event, after calling its own `onPress`; undefined for an unknown index. | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
+| `cylSearchBarStateRequests` | The open `getState()` questions of one bar: each has a number the native view sends back with its answer. | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
+| `cylSearchButtonLookJSON` | The search button's look as the core's map has it; "" for none. | N/A: turns a value into what crosses to the native view; iOS code passes the typed value |
 | `cylSearchNavigationBarStandardHeight` | The height of a navigation bar below the status bar (`CYLSearchNavigationBar.standardHeight`): 44 on iOS, 56 on Android, as each native core has it. | `CYLSearchNavigationBar.standardHeight` |
-| `cylSearchViewSettingsJSON` | The settings as the JSON the Android core reads (`CYLSearchViewSettings`), "" when none is set. The filter and the header answer for `query`; the filter sees the submitted queries (`history`) and `suggestions`. | TODO |
-| `cylSearchViewShowsResults` | Whether the search page lists results: the explicit `showsResults`, else whether `results` is given. | TODO |
-| `cylSearchViewSplit` | Splits the settings off the other props of the search page. | TODO |
-| `cylSearchViewSuggestionStyle` | The suggestion style `CYLSearchView` sends to the core: `"tags"` (folded, the fold control as the last tag) unless the app asks for `"list"`, as the core's default. | TODO |
-| `cylSplitMatch` | The text split around the first match of `query`, case and diacritic insensitive like the core's `highlightsResultMatches` (`range(of:options: [.caseInsensitive, .diacriticInsensitive])`): `match` is the text of the result as written, no… | TODO |
-| `cylTagSubtitles` | The `tagSubtitles` of a tag list for `count` tags: one entry per tag, "" where a tag has no subtitle, so a list shorter or longer than the tags never misaligns the callouts. | TODO |
+| `cylSearchViewSettingsJSON` | The settings as the JSON the Android core reads (`CYLSearchViewSettings`), "" when none is set. The filter and the header answer for `query`; the filter sees the submitted queries (`history`) and `suggestions`. | N/A: turns a value into what crosses to the native view; iOS code passes the typed value |
+| `cylSearchViewShowsResults` | Whether the search page lists results: the explicit `showsResults`, else whether `results` is given. | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
+| `cylSearchViewSplit` | Splits the settings off the other props of the search page. | N/A: sorts or renames the props the component sends to the native view |
+| `cylSearchViewSuggestionStyle` | The suggestion style `CYLSearchView` sends to the core: `"tags"` (folded, the fold control as the last tag) unless the app asks for `"list"`, as the core's default. | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
+| `cylSplitMatch` | The text split around the first match of `query`, case and diacritic insensitive like the core's `highlightsResultMatches` (`range(of:options: [.caseInsensitive, .diacriticInsensitive])`): `match` is the text of the result as written, no… | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
+| `cylTagSubtitles` | The `tagSubtitles` of a tag list for `count` tags: one entry per tag, "" where a tag has no subtitle, so a list shorter or longer than the tags never misaligns the callouts. | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
 | `setCylDefaultSearchBarAppearance` | Sets the app-wide style of the bars with `usesDefaultAppearance` (a change to iOS `CYLSearchBarAppearance.default`). A bar takes the value there is when it is created; what is left out keeps the core's own default. | `CYLSearchBarAppearance.default` |

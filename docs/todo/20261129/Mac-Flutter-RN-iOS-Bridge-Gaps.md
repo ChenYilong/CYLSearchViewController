@@ -145,6 +145,17 @@ the iOS bridge needs the same mirrored store (core first) that lists a copy and 
 Without a native half Dart catches `MissingPluginException` and TypeScript finds no module, so the calls answer a
 string's key, a null image and an empty store.
 
+## 8. Package members the iOS code lacks (the open rows of the reverse tables)
+
+Core first: add each to `Sources/CYLSearchBar`, then name it in a hand entry of
+`scripts/wrapper-reverse-alignment.py` (or in its forward row).
+
+| Package member | What iOS needs |
+|:---|:---|
+| Flutter `CYLSearchBarView.leadingViewMargins`, `trailingAccessoryViewsMargins` | Margins around the bar's leading and trailing accessory views. The Dart widget lays its accessories out itself |
+| React Native `CYLSearchBarHandle.goBack` | A call that does what a tap on the back arrow does (the arrow slides out, then the handler runs); the iOS bridge only sends the event |
+| React Native `CYLSearchViewState.listsContent` | A property that tells whether the page lists anything under the bar |
+
 ## Done when
 
 Every row above is read or sent by the iOS bridge (and the Swift core for section 2), a test or a screenshot on a

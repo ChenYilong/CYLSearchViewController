@@ -1624,7 +1624,7 @@ class CYLSearchBarView extends StatefulWidget {
   /// Whether [leadingView] is shown (iOS `showsLeadingView`); true by default.
   final bool showsLeadingView;
 
-  /// The space around [leadingView] (iOS `leadingViewMargins`).
+  /// The space around [leadingView]; this widget lays it out (the iOS bar has no such property).
   final EdgeInsets leadingViewMargins;
 
   /// Widgets of yours beside the field, after it, in order (iOS `trailingAccessoryViews`); Dart only like [leadingView].
@@ -1633,7 +1633,7 @@ class CYLSearchBarView extends StatefulWidget {
   /// Whether [trailingAccessoryViews] is shown (iOS `showsTrailingAccessoryViews`); true by default.
   final bool showsTrailingAccessoryViews;
 
-  /// The space around [trailingAccessoryViews] (iOS `trailingAccessoryViewsMargins`).
+  /// The space around [trailingAccessoryViews]; this widget lays them out (the iOS bar has no such property).
   final EdgeInsets trailingAccessoryViewsMargins;
 
   /// The core's editing bar (iOS and Android `CYLSearchBarView.editingBar`) in place of the search bar: a field and an
