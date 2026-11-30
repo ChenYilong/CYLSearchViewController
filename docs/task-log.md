@@ -2982,6 +2982,24 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): the Windows rows of the merge assessment, fifth round, with the example look ports
+
+- Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 69 / 100.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
+- Owner's answers (this round only): CollectionViewClassifyMenu and CYLTabBarController may be read (files, GitHub
+  commits and CI), not changed; the build, emulator and DevTools paths outside the project are granted as before; port
+  rules 11-13 of [example-demos](instructions/example-demos.md) in this round, with the light and dark mapping the
+  macOS session chose; keep the tab bar pin (the HarmonyOS icon tint fix waits for the target pin).
+- Requirements: B4-B6 (18 points, the open Windows rows) if the target pin pair exists. In the Android, HarmonyOS,
+  mini program, Flutter and React Native Android examples: Liquid Glass first for the tab bar and every tag list, one
+  switch that makes both flat and is kept, and the `#00033F` / `#00FFBC` gradient behind the tab pages, from the cores'
+  own style parameters. A missing core capability goes into the core first.
+- Acceptance 100: B4-B6 done, or their blocker checked and recorded with commits and run IDs; rules 11-13 work on all
+  five platforms, with unit tests passing and a labeled screenshot of both looks on each. Acceptance 60: the blocker
+  recorded, and rules 11-13 built and seen on Android, HarmonyOS and the mini program.
+- Status: started.
+
 ## TODO (2026-11-30): the Windows rows of the merge assessment, fourth round
 
 - Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 61 / 100.
