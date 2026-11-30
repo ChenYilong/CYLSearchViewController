@@ -3808,12 +3808,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Result: the example shows Liquid Glass first; the "Style" button on the Examples page (user default
   `CYLDemoFlatStyle`) makes the tab bar and the tag lists flat. Unit tests: 161, no failure, iOS 27.2 simulator (two
   runs; two tests are new). The iOS 17.5 black area behind the first tab's search bar is gone.
-- Screenshots (2026-11-30, `5ae281a`, iOS 27.2 simulator iPhone 18 Pro, Xcode 27.2):
-  `assets/ios-sim-iphone18pro-ios272-20261130-liquid-glass-first-at-5ae281a.png` (2026-11-30, `5ae281a`) and
-  `assets/ios-sim-iphone18pro-ios272-20261130-flat-switch-at-5ae281a.png` (2026-11-30, `5ae281a`). iOS 17.5 simulator
-  iPhone 15: `assets/ios-sim-iphone15-ios175-20261130-gradient-behind-search-bar-at-5ae281a.png` (2026-11-30,
-  `5ae281a`). The pushed Discover page was opened by tapping its search bar; the switch itself was not tapped on screen
-  (the flat pictures use the launch argument `-CYLDemoFlatStyle YES`).
-- TODO: the Windows platforms' ports (rules 11-13); Flutter and React Native iOS; in the flat style the raised plus
-  button covers part of its tab's title (position settings had no effect; a CYLTabBarController fix); the light and dark
-  color mapping waits for the owner's opinion.
+- Screenshots (iOS 27.2 simulator iPhone 18 Pro, Xcode 27.2):
+  `assets/ios-sim-iphone18pro-ios272-20261130-liquid-glass-first-at-5ae281a.png` (2026-11-30, `5ae281a`),
+  `assets/ios-sim-iphone18pro-ios272-20261130-flat-switch-at-af88fc1.png` (2026-11-30, `af88fc1`; style set by the launch
+  argument) and `assets/ios-sim-iphone18pro-ios272-20261130-style-switch-tapped-at-af88fc1.png` (2026-11-30, `af88fc1`).
+  iOS 17.5 simulator iPhone 15:
+  `assets/ios-sim-iphone15-ios175-20261130-gradient-behind-search-bar-at-5ae281a.png` (2026-11-30, `5ae281a`).
+- Switch, tapped on screen at `af88fc1` (by position: the button's identifier matched two elements): one tap made the tab
+  bar, the button's text and the Discover tags flat, a relaunch kept it, a second tap restored Liquid Glass.
+- Second fix (`af88fc1`): in the flat style the plus button covered its title; the example now sets
+  `CYLPlusButtonCenterYOffset` -16 there. An earlier trial here had wrongly found no effect (its negative values were
+  passed as launch arguments and not applied). The SwiftUI host's tab bar takes the style too. Unit tests: 161, no
+  failure.
+- Seen, not changed: with SVGA tab icons the unselected icons look faint, in the Liquid Glass and in the `default` style.
+- TODO: the Windows platforms' ports (rules 11-13); Flutter and React Native iOS; the light and dark color mapping waits
+  for the owner's opinion.

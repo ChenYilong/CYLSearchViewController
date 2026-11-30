@@ -108,7 +108,7 @@ project code draws or animates it.
       dark mapping is the Mac session's choice, not the owner's wording.
 - Status: iOS done (`docs/task-log.md`, 2026-11-30). Android, HarmonyOS, the mini program, Flutter and React Native
   Android: the Windows session's work, not checked here. Flutter and React Native iOS: not done.
-- Known limit on iOS: in the flat style the raised plus button covers part of its tab's title. Setting
-  `CYLPlusButtonCenterYMultiplier` (0.3, 0.15, 0.05) or `CYLPlusButtonCenterYOffset` (-14, -26, -40) changed nothing on
-  screen (iOS 27.2, 2026-11-30). A fix belongs in CYLTabBarController (rule 5), not in the example.
+- Flat style, raised plus button (iOS): the flat tab bar does not follow `CYLPlusButtonCenterYMultiplier` (0.3 and -0.5
+  drew the same, iOS 27.2, 2026-11-30), so the button covered its tab's title. The example sets
+  `CYLPlusButtonCenterYOffset` to -16 in the flat style (`af88fc1`); the title is readable and the button stays raised.
   Skills: `cyl-example-taglist`, `cyl-tabbar-integration`.
