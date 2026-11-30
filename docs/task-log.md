@@ -3973,7 +3973,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   times, `pod lib lint`, screenshot. Score 70 / 100.
 - Not verified: the React Native and Flutter iOS examples were not rebuilt at `ff878571` (a core change after their
   builds at `75f39a67`). Parity item for the Windows ports: the iOS default `badgeContentInsets` is now 4 on every edge.
-- Open: the other platforms' repin, B4-B6, V3.
+- After the Windows sixth round (pushed up to `d8cd98f`): P1, B4 and B5 scored, 89 / 100. Decided with the `advisor` tool
+  from each row's criterion and "Done when"; the owner can overrule it. B5's text item defect is outside K2's criterion.
+- The `f9b48bca` iOS run was canceled while all its macOS jobs were queued, so that `bd0670fa` could start (owner's
+  written rule). `75f39a67`, `bd0670fa`, `6b100ba`: hosted runners did not pick up jobs; one network failure in the
+  dependency fetch. No code failure was seen.
+- Process: after a session context summary `docs/instructions/git.md` was not read again before `ff878571`,
+  `f9b48bca` and `bd0670fa`. It was read in full afterwards; the three messages pass
+  `scripts/check-commit-message.sh`, carry the author line and no `Co-Authored-By`.
+- Open: B6 (Windows screenshot), V3.
 - Decided by the advisor: move iOS to ClassifyMenu `5d40c0c7` with CYLTabBarController `e4647950` now. Basis: the "Target"
   paragraph of the merge assessment and CollectionViewClassifyMenu's `docs/instructions/testing.md`, "Local first, GitHub
   CI last". The owner can overrule it.
