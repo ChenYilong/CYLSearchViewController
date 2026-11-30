@@ -3001,7 +3001,28 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance 100: every platform changed, built where this machine can, a labeled screenshot of each launch screen;
   iOS sent to the macOS session to build. Acceptance 60: every platform changed and the Android, Flutter Android,
   React Native Android and HarmonyOS builds seen on screen with the picture.
-- Status: started.
+- Status (2026-11-30): score 80: acceptance 60 met, 100 not (iOS is neither built nor seen).
+  - Changed (`3df4baa`): one byte-identical copy of the picture (sha1 018b4565) in this app, the Flutter and React
+    Native iOS examples, the three Android examples, the HarmonyOS example and the mini program example.
+  - Found on the emulator and fixed (`1879ef8`): the Android 1 s started in `onCreate`, under the system splash, so the
+    Flutter example never showed the picture; it now starts at the picture's first draw.
+  - Built: Android native (`:app:assembleDebug`; `:cylsearch:testDebugUnitTest` 165 / 165), Flutter Android (debug
+    APK), React Native Android (release APK from a short folder copy without the `build` caches, whose
+    `autolinking.json` holds the original paths and passes 260 characters), HarmonyOS HAP; mini program `npm test`
+    186 / 186. This closes the Android part of K3.
+  - Seen on screen:
+  - [android-emulator-api37](assets/android-emulator-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, native example, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - [flutter-android-api37](assets/flutter-android-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, Flutter example, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - [react-native-android-api37](assets/react-native-android-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, React Native example, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - [harmonyos-mate70pro-api21](assets/harmonyos-mate70pro-api21-20261130-launch-2016-at-1879ef8.png): HarmonyOS API 21 emulator Mate 70 Pro, DevEco Studio 6.0.1, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - [wechat-miniprogram-devtools](assets/wechat-miniprogram-devtools-20261130-launch-2016-at-1879ef8.png): WeChat DevTools simulator (its 1 s raised in a local copy for the picture), Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - Differences that stay: Android 12+ shows its system splash first (the picture's middle in a circle on its
+    orange), Android below 12 the picture centered on orange; the picture stays 1 s on Android and in the mini
+    program, while iOS and HarmonyOS end it at the first frame; WeChat's own loading page cannot be set.
+  - Not checked: dark mode on screen, Android below 12, real devices. The mini program launch page ignores launch
+    parameters and always opens the search tab. `CYLTabBar.imageset` of the app is no longer used and was left.
+- TODO: build and see the three iOS launch screens (macOS session, asked 2026-11-30).
+
 
 ## DONE (2026-11-30): header facts of old screenshots, inferred from their documents
 
@@ -3042,6 +3063,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment
 
+- Replaced the same day: the picture and the build state are in "one launch screen with the 2016 image".
 - Context: `feat/harmonyos-parity` (PR #11); `docs/merge-readiness-feat-harmonyos-parity.md` (41 / 100 at `6c153fb`).
 - Requirements: (1) every platform's launch screen matches the iOS one; (2) keep closing the missing points of the
   merge-to-master score, to prepare the merge (merging is not part of this task).
