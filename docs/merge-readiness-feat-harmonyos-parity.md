@@ -19,7 +19,7 @@ gates below.
 |:---|:---|
 | Distance to `master` | 0 behind, 1262 commits ahead; 2249 files, +210331 / -4784 |
 | Pull request | `MERGEABLE`, merge state `CLEAN`, 0 reviews; `master` is not branch protected |
-| iOS CI | Last green run: `46340308166` on `1913786`, success. The pull request listed no checks while its head commit carried a skip marker; fixed in `01aca73` (the message checker rejects it), run `46346308901` on that commit. G1 asks for the merge commit |
+| iOS CI | Last green run: `46346308901` on `01aca73` (2026-11-30). Run `46353158487` on `d8d0081` failed one unit test (a fixed 0.3 s focus wait; 20 / 20 local passes; the test now waits for focus) and was cancelled. The run of the head with that change is pending. G1 asks for the merge commit |
 | iOS unit tests | 157 / 157, iOS 27.2 simulator, Xcode 27.2: three passing runs in a row on the same app sources (the plus title assertion changed between the first two), the last at `b1a5df6` |
 | `pod lib lint` (library) | Passed locally on `49464b7` (2026-11-30) with CYLTableViewPlaceHolder `3c196dd9` and CollectionViewClassifyMenu `fd5b804a` |
 
