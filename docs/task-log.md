@@ -4031,3 +4031,24 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `AGENTS.md` and `instructions.md`, each file at most 200 lines, no AppID value in any tracked file. 60: the rules
   are in the tag file.
 - Status: 100 / 100. Documents only: the AppID file was not opened, and no mini program build or run was part of this.
+
+## TODO (2026-12-01): the Windows rows of the merge assessment, sixth round, move to the new pin pair
+
+- Context: `feat/harmonyos-parity` (PR #11). Merge score 66 / 100. The macOS session moved iOS to
+  CYLTabBarController `e4647950` with CollectionViewClassifyMenu `5d40c0c7` (`75f39a6`). Open Windows rows: P1 (6) and
+  B4-B6 (18). Earlier entries of this day and of 2026-11-30 cover the fifth round and "sync the tab bar fix".
+- Requirements: move every Windows manifest to the pair, build and test each platform, draw the search bar badges
+  through CYLBadge (assessment step 5), add the API break to `CHANGELOG.md`, record evidence in the assessment's
+  Windows section without changing scores.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Keep completing the missing points of this pull request's merge score, to prepare the merge into
+  master."
+- Owner's answers (this round): move the pins and push once the local tests pass; the Android "hot" image badge becomes
+  a CYLBadge text badge "hot" for now, with the image kept as a gap (the Mac decides whether that meets B4); read-only
+  access to CYLTabBarController and CollectionViewClassifyMenu; the build environments outside the project
+  (`C:\cylbuild\harmonyos`, `C:\w`, Android SDK, emulator and Gradle cache, DevEco Studio and its emulator, Flutter,
+  WeChat DevTools).
+- Acceptance: 60 = every Windows manifest at the pair, builds and unit tests pass on Android, HarmonyOS and the mini
+  program, pushed. 100 = also B4-B6 met with a clean search, Flutter and React Native Android built, labeled
+  screenshots per platform, CI green.
+- Status: started.
