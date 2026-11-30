@@ -5,7 +5,8 @@ Assessed 2026-11-30 (NZDT) at `6c153fb` by the Mac iOS session.
 **Who judged what.** The `advisor` tool (a stronger review model) proposed the structure of the score: the five areas,
 their weights, most rows, and the split between merging and releasing. The session chose the points of each row and
 decided "met" or "not met" from the evidence listed here. The score is a judgment aid, not a measurement. Evidence that
-only another session reported is marked **reported**.
+only another session reported is marked **reported**. The advisor did not review this written document: the call made
+for that was rate limited.
 
 ## Verdict
 
@@ -17,7 +18,7 @@ gates below.
 | Distance to `master` | 0 behind, 1262 commits ahead; 2249 files, +210331 / -4784 |
 | Pull request | `MERGEABLE`, merge state `CLEAN`, 0 reviews; `master` is not branch protected |
 | iOS CI | No finished successful run of the head. Run `46327036875` (`478b932`) was pending; later commits `b1a5df6` and `6c153fb` only add documents and screenshots |
-| iOS unit tests | 157 / 157, iOS 27.2 simulator, Xcode 27.2: three runs in a row, the last at `b1a5df6` |
+| iOS unit tests | 157 / 157, iOS 27.2 simulator, Xcode 27.2: three passing runs in a row on the same app sources (the plus title assertion changed between the first two), the last at `b1a5df6` |
 | `pod lib lint` (library) | Passed locally with CYLTableViewPlaceHolder `a96b71e7` and CollectionViewClassifyMenu `fd5b804a` |
 
 ## Gates (all must hold, whatever the score)

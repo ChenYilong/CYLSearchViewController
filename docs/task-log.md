@@ -3205,7 +3205,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   still not seen on screen; dark mode, the bar inside `CYLSearchView`, CI, Flutter and React Native iOS builds.
   - Screenshot (iOS simulator iPhone 18 Pro, iOS 27.2, macOS 27, Xcode 27.2, commit fc1483b, pins e7bb672e / fd5b804a / 6ae1c6e, 2026-11-30 11:58 NZDT): ![default search bar on every iOS tab root](assets/ios-sim-iphone18pro-ios272-20261130-default-search-bar-at-fc1483b.png)
 
-## TODO (2026-11-30): advisor assessment of readiness to merge `feat/harmonyos-parity` into `master`
+## DONE (2026-11-30): advisor assessment of readiness to merge `feat/harmonyos-parity` into `master`
 
 - Context: branch `feat/harmonyos-parity`, PR #11, the only open pull request.
 - Requirements: an all-English document under `docs/` (the matching one, else a new one) with the advisor's assessment
@@ -3216,7 +3216,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   whether the branch now meets the requirements for merging into master, looking especially at how the CYLBadge repin
   has been adapted; give the scoring rubric and acceptance criteria for merging into master, list the gaps (missing
   points) with fix suggestions, and give at least ten detailed steps. The document is entirely in English."
-- Status: started.
+- Status: done. [merge-readiness-feat-harmonyos-parity.md](merge-readiness-feat-harmonyos-parity.md) (`ef0bfa5`):
+  not ready, 41 / 100, four gates, 15 steps. The advisor proposed the rubric before the writing; its review of the
+  written document did not run (rate limited).
 
 ## DONE (2026-11-30): the plus button title is gray, unlike the other tab titles
 
@@ -3255,5 +3257,5 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Requirements: Sonnet carries out the advisor's recommendations and fix steps and raises the score until it is 100.
 - Prompt (verbatim): "sonnet根据advisor建议以及修复步骤完成分数提升，一直到100分"
 - Prompt (English): "Sonnet: raise the score following the advisor's recommendations and fix steps, up to 100."
-- Status: started (waits for the assessment).
+- Status: in progress. Baseline 41 / 100 (`ef0bfa5`); the document lists each open row and its owner.
 
