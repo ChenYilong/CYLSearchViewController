@@ -58,13 +58,13 @@ iPhone 17 Pro simulator, 2026-11-12, top to bottom: the demo menu, the bar in
 English, in Simplified Chinese, and in English at the largest accessibility
 text size.
 
-<img src="assets/search-bar-demo-menu.png" width="300" alt="Demo menu with the Search bar row"> (commit 70ad7de, 2026-11-12)
+<img src="assets/search-bar-demo-menu.png" width="300" alt="Demo menu with the Search bar row"> iOS, iPhone 17 Pro simulator (inferred), OS and SDK not recorded (commit 70ad7de, 2026-11-12)
 
-<img src="assets/search-bar-demo-english.png" width="300" alt="Search bar in English"> (commit 6cbe5fd, 2026-11-12)
+<img src="assets/search-bar-demo-english.png" width="300" alt="Search bar in English"> iOS, iPhone 17 Pro simulator (inferred), OS and SDK not recorded (commit 6cbe5fd, 2026-11-12)
 
-<img src="assets/search-bar-demo-chinese.png" width="300" alt="Search bar in Simplified Chinese"> (commit 6cbe5fd, 2026-11-12)
+<img src="assets/search-bar-demo-chinese.png" width="300" alt="Search bar in Simplified Chinese"> iOS, iPhone 17 Pro simulator (inferred), OS and SDK not recorded (commit 6cbe5fd, 2026-11-12)
 
-<img src="assets/search-bar-demo-large-text.png" width="300" alt="Search bar at the largest accessibility text size"> (commit 6cbe5fd, 2026-11-12)
+<img src="assets/search-bar-demo-large-text.png" width="300" alt="Search bar at the largest accessibility text size"> iOS, iPhone 17 Pro simulator (inferred), OS and SDK not recorded (commit 6cbe5fd, 2026-11-12)
 
 ## Verification
 

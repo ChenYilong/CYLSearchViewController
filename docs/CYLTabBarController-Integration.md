@@ -149,15 +149,15 @@ Top to bottom: the Search tab in English and in Simplified Chinese (the list
 starts below the search bar); the Examples tab in Simplified Chinese; the
 plus page; the Examples tab at the largest accessibility text size.
 
-<img src="assets/tab-bar-search-english.png" width="300" alt="Search tab in English"> (commit ef40e3a, 2026-11-12)
+<img src="assets/tab-bar-search-english.png" width="300" alt="Search tab in English"> iOS, device, OS and SDK not recorded (commit ef40e3a, 2026-11-12)
 
-<img src="assets/tab-bar-search-chinese.png" width="300" alt="Search tab in Simplified Chinese"> (commit ef40e3a, 2026-11-12)
+<img src="assets/tab-bar-search-chinese.png" width="300" alt="Search tab in Simplified Chinese"> iOS, device, OS and SDK not recorded (commit ef40e3a, 2026-11-12)
 
-<img src="assets/tab-bar-examples-chinese.png" width="300" alt="Examples tab in Simplified Chinese"> (commit 8b4af67, 2026-11-12)
+<img src="assets/tab-bar-examples-chinese.png" width="300" alt="Examples tab in Simplified Chinese"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
 
-<img src="assets/tab-bar-plus-page-english.png" width="300" alt="The plus page, the search bar demo"> (commit 8b4af67, 2026-11-12)
+<img src="assets/tab-bar-plus-page-english.png" width="300" alt="The plus page, the search bar demo"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
 
-<img src="assets/tab-bar-large-text.png" width="300" alt="Examples tab at the largest text size"> (commit 8b4af67, 2026-11-12)
+<img src="assets/tab-bar-large-text.png" width="300" alt="Examples tab at the largest text size"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
 
 ## Maintenance
 

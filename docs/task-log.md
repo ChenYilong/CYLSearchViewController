@@ -2999,8 +2999,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance 100: the 9 images have header and footer and a label line with date and commit; every old image with a
   ground has the value and its source; `sh scripts/check-screenshot-labels.sh BASE HEAD` says ok.
 - Acceptance 60: the 9 images done, and the old images with a ground on the line that shows them or in the file name.
-- Status: DONE (2026-11-30), score 95. 123 images restitched, original pixels: the 9 without a header, and 114 of the
-  202 old ones that have a ground (iOS 44, HarmonyOS 40, Android 25, mini program 5). The other 88 are unchanged.
+- Status: DONE (2026-11-30), score 90. 121 images restitched, original pixels: the 9 without a header, and 112 of the
+  202 old ones that have a ground (iOS 42, HarmonyOS 40, Android 25, mini program 5). The other 90 are unchanged.
   - Rules tightened after reading sample source lines: in a table row only the cell that names the image counts (a
     row's "after" facts had reached its "before" image); lines of test results are not about a screenshot; an image
     from a user report takes nothing.
@@ -3008,10 +3008,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     "iPhone 17 Pro simulator" from the text above them; OS, SDK/IDE, and the device of the other 5 stay "not
     recorded". Their lines now end with the commit that last changed the file and its date. The "iOS 26.1, Xcode 27.2"
     of the test result in the section before is not used.
-  - Verified: each of the 123 has one header and the original width plus the 32 px margin; 4 viewed;
+  - Verified: each of the restitched has one header and the original width plus the 32 px margin; 4 viewed;
     `sh scripts/check-screenshot-labels.sh BASE HEAD` says ok (it does not look at the 9, which `master` has too, so
     their label lines were checked separately: 9 of 9).
-  - Left: the values are inferences from documents, only a sample of source lines was read; the new files are 45 MB.
+  - Follow-up after reading every source line that is not a file name: six images corrected. A paragraph naming two
+    runs had given "iPhone 15 Pro" to three iOS 26.3 images (the FlatDesign one is "CYL 17Pro", two now "not recorded");
+    a unit test line had given a device and OS to two images (restored to their earlier labels); "React Native 0.88.0"
+    from the Android clause of a line was removed from an iOS image. The lines of the 9 now also name the platform
+    and device. The `doc:line` sources in the footers refer to the documents at `842b0d4`.
+  - Left: the values are inferences from documents, not read from devices; the first push added about 45 MB of images.
 
 
 ## TODO (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment
