@@ -3970,6 +3970,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   unit tests 162 / 162 three times, `pod lib lint`, React Native and Flutter iOS simulator builds (not launched), React
   Native `tsc`. Merge score 66 / 100: K3 +3, P1 −6 until the other platforms move.
 - Open: B2 (set the new CYLBadge options), the other platforms' repin, B4-B6, V3.
+- Decided by the advisor: move iOS to ClassifyMenu `5d40c0c7` with CYLTabBarController `e4647950` now. Basis: the "Target"
+  paragraph of the merge assessment and CollectionViewClassifyMenu's `docs/instructions/testing.md`, "Local first, GitHub
+  CI last". The owner can overrule it.
 - Status: PARTLY.
 
 ## TODO (2026-11-30): sync the tab bar fix to the Windows platforms
