@@ -3539,3 +3539,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Sent to the CYLTableViewPlaceHolder session; the fix belongs in that file. TODO: pin the fixed commit, screenshot again.
   - Dark mode tag added: `docs/instructions/dark-mode.md`, skill `cyl-dark-mode`.
   - `pod lib lint` passed on `c33dcf2` (the icon and one-search-surface changes).
+  - Merge score 45 to 52 of 100: the iOS migration notes (row D1) are in `CHANGELOG.md` (`db36092`).
+  - K3, React Native iOS build: the cause is in CYLTabBarController (see the merge assessment); reported, not fixed.
+  - TODO (48 points): CYLBadge outside iOS (B4 to B6) and other platforms' tests (V4), Windows session; iOS badge
+    settings and demo (B2, B3; B2 waits for a ClassifyMenu that bundles `b4be370c`); a green iOS CI run (V3); the dark
+    placeholder fix, iOS 17.5 defects (K2); the React Native iOS build (K3); close the open task log entries (D3).
