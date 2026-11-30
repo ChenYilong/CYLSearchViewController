@@ -2982,6 +2982,30 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): a `resources` tag for resource files, and one pass over every core
+
+- Context: `feat/harmonyos-parity` (PR #11); follows the icon task below.
+- Requirements: create the resource files tag (instruction files and a skill, all in English, within 200 lines per
+  instruction file) and apply it once: the same resource images on every platform, iOS files copied into the cores'
+  resource folders, differences fixed.
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+  新建或更新 资源文件 tag
+   全平台资源图保持一致 复制iOS端icon到croasplatform平台，放进core核心代码资源包文件中，修复资源图不一致的问题。"
+- Prompt (English): "Find this project's instruction files (maybe the root agent / Claude / instructions files; first
+  decide where the content below belongs; when an agent or Claude file would pass 200 lines, put the text into a fitting
+  file in `docs/instructions`) and the skill files; add files when missing, make sure the write succeeds, write in
+  English, and carry this out once in this task: create or update the resource files tag. Keep the resource images the
+  same on every platform: copy the iOS icons to the cross-platform ports, put them into the cores' resource files, and
+  fix the differences."
+- Found before the work: the iOS core already ships 41 PNGs in `Resources/CYLSearchViewController.bundle` (so the rule
+  sentence "no image files" is wrong); Android and HarmonyOS hold byte-identical copies; the mini program core holds
+  none, and its `imageNamed` knows only eight SVG names.
+- Acceptance 100: a `resources` tag file and skill, listed in both instruction files (200 lines or fewer each); every
+  core holds byte-identical copies of the iOS bundle's images, shown by a check; the search bar icons too, from iOS
+  image files (needs the icon task below).
+- Acceptance 60: tag and skill written; the 41 PNGs identical in the Android, HarmonyOS and mini program cores.
+- Status: started.
+
 ## TODO (2026-11-30): the same search bar icon files on every platform
 
 - Context: `feat/harmonyos-parity` (PR #11). Report: the React Native Android screenshot
