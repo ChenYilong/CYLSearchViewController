@@ -3981,7 +3981,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Process: after a session context summary `docs/instructions/git.md` was not read again before `ff878571`,
   `f9b48bca` and `bd0670fa`. It was read in full afterwards; the three messages pass
   `scripts/check-commit-message.sh`, carry the author line and no `Co-Authored-By`.
-- Open: B6 (Windows screenshot), V3.
+- B6 scored after the Windows screenshot (`d0a59e0`), 94 / 100. On the Mac at `d0a59e0`: mini program 189 / 189 after
+  `npm run sync-example` (without it 8 tests fail on missing generated files). Local `Example build and analyze` job at
+  `9677cc6`: both pass, 0 warnings in `Sources/`.
+- Freeze: this is the last commit. V3 is the `iOS` run on it; its ID is not written back (merge assessment, step 14).
+- Open: V3.
 - Decided by the advisor: move iOS to ClassifyMenu `5d40c0c7` with CYLTabBarController `e4647950` now. Basis: the "Target"
   paragraph of the merge assessment and CollectionViewClassifyMenu's `docs/instructions/testing.md`, "Local first, GitHub
   CI last". The owner can overrule it.

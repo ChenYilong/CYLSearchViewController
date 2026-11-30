@@ -10,7 +10,7 @@ for that was rate limited.
 
 ## Verdict
 
-**Not ready to merge. Score: 89 / 100** (updated 2026-12-01 after the Windows sixth round: P1 +6, B4 +8, B5 +5; before that 70 / 100, B2 +4; before that 66 / 100 after the iOS repin: P1 −6 until the other platforms move, K3 +3; before that 69 / 100: P2 +5 after the Android and HarmonyOS repin; before that 64 / 100, K2 +3, every item fixed or explained; 61 / 100 after P2 −5 after the iOS-only placeholder repin; 66 / 100 after
+**Not ready to merge. Score: 94 / 100** (updated 2026-12-01: B6 +5; before that 89 / 100 after the Windows sixth round: P1 +6, B4 +8, B5 +5; before that 70 / 100, B2 +4; before that 66 / 100 after the iOS repin: P1 −6 until the other platforms move, K3 +3; before that 69 / 100: P2 +5 after the Android and HarmonyOS repin; before that 64 / 100, K2 +3, every item fixed or explained; 61 / 100 after P2 −5 after the iOS-only placeholder repin; 66 / 100 after
 B3 +5, V4 +5, D3 +4; 52 / 100 with the iOS migration
 notes; `pod lib lint` also passed on `c33dcf2`; 45 / 100 after `65fb3c4`, 41 / 100 at the first assessment). Merge needs 100, or the owner's written acceptance of each open row, and all
 gates below.
@@ -44,7 +44,7 @@ A row scores all its points or none. "Proof" is the one command, test or screens
 | B3 | 5 | 5 | Mac | An iOS example shows a search bar item badge, with a labeled screenshot | Met at `8404227`: the Search bar demo's item badge `3`, light and dark, not clipped, not over the divider or the button; a tap clears it ([screenshot](assets/ios-sim-iphone18pro-ios272-20261130-search-bar-item-badge-at-8404227.png), 2026-11-30, `8404227`) |
 | B4 | 8 | 8 | Windows | Android search bar and tag badges are drawn by CYLBadge, including the Flutter and React Native Android hosts | Met on 2026-12-01 (criterion and "Done when"). ClassifyMenu `5d40c0c7` contains its badge change `c5634164` (GitHub compare: 101 ahead, 0 behind). A Mac search finds no `tagBadgeValue`, `CYLBadgeDrawable` or `cyl-tag-cloud` outside `docs`. Tests **reported** by the Windows session: app 19 / 19, `:cylsearch` 166 / 166 at `0c5b6fc`; `flutter test` 70, React Native `jest` 48 / 48 and both debug APKs at `f6490bb` (not rebuilt after `0c5b6fc`). Screenshots seen: [item badge](assets/android-emu-api37-20261201-item-badge-cylbadge-at-0c5b6fc.png) (Android emulator, API 37, compileSdk 35, 2026-12-01, `0c5b6fc`), [tag badge, native, Flutter, React Native](assets/android-emu-api37-20261201-hot-text-badge-native-flutter-rn.png) (Android emulator, API 37, compileSdk 35, 2026-12-01, `0c5b6fc` and `f6490bb`). The "hot" picture shows as a text badge: CYLBadge draws it, and `CHANGELOG.md` lists the change, so gate G4 covers the owner's acceptance |
 | B5 | 5 | 5 | Windows | HarmonyOS badges are drawn by CYLBadge | Met on 2026-12-01: CYLBadge draws the badge and a tap clears it; `ohosTest` 57 / 57 at `bd02d07` (**reported**); [screenshot](assets/harmonyos-mate70pro-api21-20261201-item-badge-cylbadge-at-bd02d07.png) (HarmonyOS emulator Mate 70 Pro, API 21, DevEco Studio 6.0.1, 2026-12-01, `bd02d07`), seen on the Mac. **Open defect, outside this criterion and outside K2 (defects seen on 2026-11-30):** on a text-only item the badge covers the first character. CYLTabBarController `c262d60a` says the cause is its zero-size badge anchor and fixes it (commit message read; **not in the pinned pair, not verified here**). It comes with the next pin move that ClassifyMenu bundles |
-| B6 | 5 | 0 | Windows | Mini program badges use `cyl-badge` for the search bar and the tags | Drawn by `cyl-badge`; unit tests only (**reported**). Not met: "Done when" needs a labeled screenshot (WeChat DevTools needs an AppID; the Windows session is working on it) |
+| B6 | 5 | 5 | Windows | Mini program badges use `cyl-badge` for the search bar and the tags | Met on 2026-12-01 (`b565ced`, `d0a59e0`): `cyl-badge` draws the search bar item badge and a tag badge; a Mac search of the mini program finds no `cyl-tag-cloud` or `tagBadgeValue` outside Markdown; `npm run sync-example` and `npm test` on the Mac at `d0a59e0`: 189 / 189. [screenshot](assets/miniprogram-devtools-20261201-cyl-badge-search-bar-and-tag-at-d8cd98f.png) (WeChat DevTools 2.02.2609250 simulator, iPhone 12/13 Pro as simulated, base library 3.6.6, 2026-12-01, `d8cd98f`), seen on the Mac. Limits: no demo tag has a badge value, so DevTools automation set it at run time (no code changed); the tap that clears the item badge was not run in DevTools |
 | **P. Pins** | **15** | **10** | | | |
 | P1 | 6 | 6 | Both | Every manifest pins the CYLTabBarController commit that the pinned ClassifyMenu bundles | Met on 2026-12-01 (`f6490bb`): every manifest names `e4647950`, which ClassifyMenu `5d40c0c7` bundles. Checked on the Mac at `d8cd98f`: `git grep -nE 'e7bb672|fd5b804'` outside `docs` and `*.md` finds nothing |
 | P2 | 5 | 5 | Both | One CYLTableViewPlaceHolder commit, with documented exceptions | Open since `49464b7`: iOS `3c196dd9`, Android and HarmonyOS still `a96b71e7` (`docs/instructions/dependencies.md`). Was met before that repin. The mini program stays at `f4cf978` (documented exception) **2026-11-30, Windows, to be scored by the Mac**: Android and HarmonyOS now pin `3c196dd9` too; Android 15 / 15 and 165 / 165 unit tests, HarmonyOS 57 / 57 on the emulator, light and dark screenshots (task log, fourth round). Open exception: both ports still default static template icons to the accent color (iOS: label color). Also older than the repin: HarmonyOS shows a static icon where Android plays the cactus. **Scored by the Mac, 2026-11-30 at `20290bb`**: a search of the manifests and lockfiles finds `3c196dd9` in the root, Flutter iOS and React Native iOS Podfiles and lockfiles, `gradle.properties` and `oh-package.json5`; only the mini program keeps `f4cf978` (documented exception). The row asks for one commit, so it is met. The default color difference of the two ports stays open as library work (0 points); the unit counts are **reported** |
@@ -73,7 +73,7 @@ Total: 13 + 15 + 19 + 15 + 7 = **69**.
 | iOS | tab bar `e4647950`, ClassifyMenu `5d40c0c7`, PlaceHolder `3c196dd9` | CYLBadge only | None open on iOS: B2 and B3 are met. VoiceOver reads CYLBadge's description unless the app sets its own |
 | Android, Flutter and React Native Android | same pair | CYLBadge (search bar and tags) | CYLBadge has no Android image badge: "hot" is a text badge |
 | HarmonyOS | same pair | CYLBadge | The badge covers the first character of a text-only item (row B5) |
-| Mini program | tab bar `e4647950`, ClassifyMenu `5d40c0c7` | `cyl-badge` | B6: no screenshot |
+| Mini program | tab bar `e4647950`, ClassifyMenu `5d40c0c7` | `cyl-badge` | None open: B6 is met (limits in its row) |
 
 ### The pin pair
 
@@ -135,11 +135,11 @@ Rewritten 2026-11-30 with the `advisor` tool's plan. The owner's list showed 39 
 (36), and P2's 5 after the Windows repin. On 2026-12-01 K3's 3 were scored and P1's 6 reopened by the iOS repin.
 B2's 4 were scored later that day.
 After the Windows sixth round P1, B4 and B5 were scored.
-**11 points are open.**
+B6 was scored after its screenshot.
+**6 points are open.**
 
 | Gap | Rows | Points | Fix suggestion | Done when |
 |:---|:---|--:|:---|:---|
-| Mini program badge screenshot | B6 | 5 | A labeled screenshot of `cyl-badge` on the search bar and the tags; the last Windows commit before the freeze | The screenshot is committed |
 | Green iOS CI on the merging commit | V3 (G1) | 6 | Steps 6-8 | A green `iOS` run ID on that commit |
 | Defects explained, not fixed | K2 | 0 | Step 11 | The owner accepts or closes each |
 
@@ -157,7 +157,7 @@ Do them in this order within each row. "Done when" is the acceptance check.
 | 2 | ClassifyMenu sessions | Draw every badge through CYLBadge on iOS, Android, HarmonyOS and the mini program, including the `CYLTag.badgeText` image path | Their tests and screenshots per platform |
 | 3 | ClassifyMenu sessions | Publish the target commit: step 2, a green iOS run, and a bundled CYLTabBarController at or after `a2bb8681` | Commit SHA and run ID |
 | 4 | Both | Repin: done on 2026-12-01 (iOS `75f39a67`, others `f6490bb`) | One search finds no old SHA (P1) |
-| 5 | Windows | B4, B5: done on 2026-12-01 (sixth round). B6: add the screenshot | B6 screenshot committed |
+| 5 | Windows | B4-B6: done on 2026-12-01 (sixth round, screenshot `d0a59e0`) | Rows met |
 | 6 | Mac | V3: after the last change, stop committing, push once and wait for the run. Never skip CI in a commit message ([git](instructions/git.md)) | Run ID recorded |
 | 7 | Mac | V3: if a job fails, fix it and push once. If the keyboard test fails again despite its 15 s wait, the wait was not the cause: print the key window and first responder in that assertion | Green run |
 | 8 | Both | Push only after the running run ends, or while all its macOS jobs are still queued: otherwise the new head shows no iOS checks | The pull request lists the head's checks |
@@ -165,8 +165,8 @@ Do them in this order within each row. "Done when" is the acceptance check.
 | 10 | Mac | K3: done on 2026-12-01 (type check, build, launch, screenshot) | Build log and screenshot |
 | 11 | Mac, CYLTabBarController session, owner | K2: (b) fixed by the gradient (`5ae281a`); (c) gray plus title on iOS 17.5: reported to that session, which has not investigated it and said it will ask its user; (d) back button during swipe back: UIKit's own, no project fix unless the owner wants a design change | Owner accepts or closes (c) and (d) |
 | 12 | PlaceHolder session | Keep `3c196dd9` reachable: a pin tag, or a merge of pull request 31 that keeps the commit. If the ports' default color change lands, move all platforms once more and add a `CHANGELOG.md` line. The next pin pair has the same risk: `8ef055f0` is the head of unmerged tab bar pull request 813 (not an ancestor of pull request 824's `b611aaf2`), and ClassifyMenu's commits are on its unmerged pull request 32: ask both for pin tags | Tag or merge commit seen on the remote |
-| 13 | Mac | Repeat V1 and V2 at the final pins; D3: close or list every `TODO` | Three passing runs, lint passes, no unlisted `TODO` |
-| 14 | Mac | Freeze the branch, wait for CI, update this score, ask for a review | G1 met; score 100 |
+| 13 | Mac | Done on 2026-12-01: V1 and V2 at `ff878571` (no iOS source, test, example, Podfile, workflow or script change up to the freeze); the example build and analyze job passed locally at `9677cc6` (0 warnings in `Sources/`); D3 rows match the headings | Three passing runs, lint passes, no unlisted `TODO` |
+| 14 | Mac | Freeze: the commit that scores B6 is the last one. Its `iOS` run must be green; the run ID goes in the reply and is read from the pull request's checks, not written in another commit (that commit would need a run of its own). If a hosted runner does not pick up a job, rerun the failed jobs without a push. Then ask for a review | G1 met; V3 +6, 100 / 100 |
 | 15 | Owner | Accept the breaking changes (G4) and merge | Merge commit on `master` |
 
 ## Not part of the merge score: release
@@ -185,7 +185,7 @@ Merging does not publish. A release also needs, each with the owner's decision b
 - No line by line code review of the 2249 changed files was done.
 - The earlier scores in `docs/todo/20261104/Next-Unify-Pins-Fix-Tab-Tint-And-Dark-Bar-Verify-RN-MiniProgram.md` use
   other rubrics; its 84 / 100 and 52 / 100 are that session's own estimates (see the correction there).
-- Row B6 (5 points) belongs to the Windows session, and V3 needs a GitHub run after the last commit.
+- V3 needs a green GitHub run on the last commit (step 14).
 
 ## Windows evidence, second round (2026-11-30)
 
@@ -279,6 +279,6 @@ were headed `DONE` on 2026-11-30, and row 29 later the same day.
 | 48 | (2026-11-30): the open rows of the Flutter and React Native reverse tables | Status: PARTLY: 60 met, 100 not. | 2 open rows in each reverse table: members the iOS code lacks (handoff section 8) |
 | 49 | (2026-11-30): the Windows rows of the merge assessment, fourth round | Status: P2 part done, 90 / 100 (2026-11-30). Not marked DONE: B4-B6 have no target yet. | B4-B6 (waiting for an image badge in CYLBadge Android); the two ports' default color of static template icons (CYLTableViewPlaceHolder's); HarmonyOS shows a static icon for an empty cache where Android plays the cactus |
 | 50 | (2026-11-30): the Windows rows of the merge assessment, fifth round, with the example look ports | Status: started. | No result recorded when this row was written: B4-B6, and example rules 11-13 on the Windows platforms |
-| 51 | (2026-11-30): merge readiness, recheck the pin target and the gates | Status: PARTLY (2026-12-01): every platform repinned, 89 / 100. | B6; V3 |
+| 51 | (2026-11-30): merge readiness, recheck the pin target and the gates | Status: PARTLY (2026-12-01): every platform repinned, B6 met, 94 / 100. | V3 |
 | 52 | (2026-11-30): sync the tab bar fix to the Windows platforms | Status: pins built and tested locally, not pushed; 60 / 100. | The Windows manifests' move to the pair (row P1); the tab bar on screen on Android, Flutter and React Native; CI |
-| 53 | (2026-12-01): the Windows rows of the merge assessment, sixth round, move to the new pin pair | Status (2026-12-01): PARTLY, 92 / 100. | The HarmonyOS text item badge position (upstream); a green iOS run; follow-up outside the score: the Android image badge |
+| 53 | (2026-12-01): the Windows rows of the merge assessment, sixth round, move to the new pin pair | Status (2026-12-01): PARTLY, 92 / 100. | The HarmonyOS text item badge position (upstream; row B5); a green iOS run (V3); follow-up outside the score: the Android image badge |
