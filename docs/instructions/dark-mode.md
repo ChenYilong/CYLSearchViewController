@@ -47,4 +47,8 @@ Added 2026-11-30.
   tint" result above was this customization, not the default. A trial with the one-color file and without that default
   gave black in light and white in dark (`docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-cfe1ae8.png`). Needed in CYLTableViewPlaceHolder: both changes. Its
   `fa4664a8` has the file only; the color change waits for its owner. The pin here has not moved.
-
+- 2026-11-30, fixed on iOS at `49464b7`: CYLTableViewPlaceHolder `3c196dd9` has both changes (its owner chose the label
+  color, reported by its macOS session). The cactus is black in light and white in dark; a selected icon keeps the tint
+  color and an explicit icon color still wins (the last two reported, not checked here). On iOS every template
+  placeholder icon without an explicit color now uses the label color instead of the app tint. Before and after:
+  `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-fixed-at-49464b7.png`. Android, HarmonyOS and the mini program keep their pins.

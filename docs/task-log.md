@@ -3690,6 +3690,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - TODO (defects, not fixed): near the end of the swipe back the back button covers the first-level bar's text; during
   the push the bar's width does not change in place.
 
+- Result (2026-11-30): iOS repinned to CYLTableViewPlaceHolder `3c196dd9` at `49464b7`. Unit tests 159/159 and
+  `pod lib lint` passed locally. Android and HarmonyOS not repinned. That library's pull request was not merged and its
+  CI had not finished when checked.
+- Screenshot (iOS Simulator, iOS 27.2): `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-fixed-at-49464b7.png` (2026-11-30, `49464b7`).
+
 ## TODO (2026-11-30): restore the pull request's CI checks and keep closing the merge score's missing points
 
 - Context: `feat/harmonyos-parity`, pull request 11; merge score 52 / 100.

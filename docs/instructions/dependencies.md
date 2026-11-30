@@ -131,6 +131,10 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   host build); its HarmonyOS `cylplaceholder` depends on `cylbadge`. The mini program stays on
   `f4cf978567e43288b44f6ddc266510fa837a0e72` (its badge is not migrated there): a known exception to "every platform
   pins the same commit".
+- iOS (root `Podfile`, the Flutter and React Native iOS examples), 2026-11-30: CYLTableViewPlaceHolder
+  `3c196dd919bcb71f74bf4b75ff02a731873b283a` (default placeholder icons in the label color, one color
+  `CYLPlaceholderEmpty.json`). A temporary difference from Android and HarmonyOS until the Windows session moves its pin.
+  Its pull request (CYLTableViewPlaceHolder 31) was not merged on that day.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 
