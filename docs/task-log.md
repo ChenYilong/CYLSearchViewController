@@ -3497,13 +3497,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   the same files; never export an SF Symbol; examples change only with the owner's permission.
 - Prompt (verbatim): "做 iOS 图标资源"
 - Prompt (English): "Do the iOS icon resources."
-- Status: done (`f1f68e8`). `CYLSearchMagnifier` and `CYLSearchCameraViewfinder` (@1x, @2x, @3x; 24 pt) are in
+- Status: done (`c349706`). `CYLSearchMagnifier` and `CYLSearchCameraViewfinder` (@1x, @2x, @3x; 24 pt) are in
   `Resources/CYLSearchViewController.bundle`, drawn from the paths proposed in the entry above (sources in
   `scripts/search-icons`, rendered by `scripts/render-search-icons.swift`, checked enlarged). The core reads them as
   templates for the default magnifiers and the item names `search` and `camera`. Unit tests 159 / 159 on iOS 27.2,
   with `testSearchIconsAreTheCoreImageFiles`. In the app the default button magnifier changed (a little thinner and
   smaller than the SF Symbol) and keeps its tint in light and dark.
-  - Screenshot (iOS simulator iPhone 18 Pro, iOS 27.2, macOS 27, Xcode 27.2, commit f1f68e8, 2026-11-30 NZDT): ![search icon files](assets/ios-sim-iphone18pro-ios272-20261130-search-icon-files-at-f1f68e8.png)
+  - Screenshot (iOS simulator iPhone 18 Pro, iOS 27.2, macOS 27, Xcode 27.2, commit c349706, 2026-11-30 NZDT): ![search icon files](assets/ios-sim-iphone18pro-ios272-20261130-search-icon-files-at-c349706.png)
   - Not seen in the app: the core's viewfinder camera. The iOS Discover example sets its own
     `UIImage(systemName: "camera.viewfinder")`; changing an example needs the owner's permission.
   - TODO: `mic`, `back` and the other bar icons are still SF Symbols (no artwork). The PNG icons do not follow symbol
