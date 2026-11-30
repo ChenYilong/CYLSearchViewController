@@ -4059,10 +4059,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 60 = every Windows manifest at the pair, builds and unit tests pass on Android, HarmonyOS and the mini
   program, pushed. 100 = also B4-B6 met with a clean search, Flutter and React Native Android built, labeled
   screenshots per platform, CI green.
-- Status (2026-12-01): PARTLY, 85 / 100 (acceptance 60 met once pushed; 100 not). Pins and badge drawing `f6490bb`,
-  demo item `bd02d07`, Android badge clipping fix `0c5b6fc`. Results and screenshots: the merge assessment, "Windows
-  evidence, sixth round". It also holds the result of the "sync the tab bar fix" entry's pin move.
-- TODO (7 points): the mini program badge screenshot (needs the owner's permission to read the AppID host file).
-- TODO (5 points): HarmonyOS, the badge of a text only item covers its first character (CYLTabBarController).
+- Status (2026-12-01): PARTLY, 92 / 100 (acceptance 60 met; 100 not). Pins and badge drawing `f6490bb`, demo item
+  `bd02d07`, Android badge clipping fix `0c5b6fc`, pushed up to `d8cd98f`; then the mini program screenshot (the owner
+  allowed reading the AppID file in this round; the git-ignored local config already held the same AppID, so no file
+  changed). Results and screenshots: the merge assessment, "Windows evidence, sixth round". It also holds the result of
+  the "sync the tab bar fix" entry's pin move. The macOS session scored P1, B4 and B5 at `9677cc6` (89 / 100).
+- TODO (5 points): HarmonyOS, the badge of a text only item covers its first character (CYLTabBarController; its
+  session **reported** a fix in `c262d60a`, outside the pinned pair, not checked here).
 - TODO (3 points): a green iOS run on the branch head (macOS session).
-- Gap for the Mac to judge: no Android image badge; "hot" is a text badge.
+- Follow-up outside the score: no Android image badge; "hot" is a text badge.
