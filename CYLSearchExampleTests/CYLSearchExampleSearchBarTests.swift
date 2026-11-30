@@ -1236,8 +1236,13 @@ extension CYLSearchExampleSearchBarTests {
         XCTAssertFalse(bar.textField.isFirstResponder, "an outside touch hides the keyboard")
         runLoop(0.2)
         XCTAssertFalse(bar.cylCancelLifecycleCallback(key: "CYLSearchBarViewOutsideTouch"), "no longer observed after editing ended")
-        bar.showKeyboard()
-        runLoop(0.3)
+        // A slow machine (the CI run of d8d0081) did not have the focus back 0.3 s after one request: ask until it has it.
+        let focusDeadline = Date(timeIntervalSinceNow: 15)
+        repeat {
+            bar.showKeyboard()
+            runLoop(0.3)
+        } while !bar.textField.isFirstResponder && Date() < focusDeadline
+        XCTAssertTrue(bar.textField.isFirstResponder, "focused again after an outside touch")
         XCTAssertTrue(bar.cylCancelLifecycleCallback(key: "CYLSearchBarViewOutsideTouch"), "observed while editing")
         bar.dismissesKeyboardOnOutsideTouch = false
         bar.hideKeyboardForOutsideTouch()

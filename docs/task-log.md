@@ -3727,4 +3727,20 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
 - Prompt (English): "Keep completing the missing points of this pull request's merge score, to prepare the merge into
   master."
-- Status: started. Committed locally only until the iOS run 46353158487 ends (a push would hide the new head's checks).
+- Status: in progress. (b) and (c) explained, not fixed; (d) open; K2 stays 0.
+  - (b) happens on every launch (four of four settled frames: 16% near-black pixels in the strip around the bar; 3% in
+    the trial), not only in one first capture as written before. Cause: the example's first page keeps its view below the
+    navigation bar (`edgesForExtendedLayout.remove(.top)`) and nothing paints behind the transparent bar of iOS 17.5.
+    Setting the navigation controller view's background removes the black (local trial, not committed).
+  - (c) the plus button is selected (`isSelected`, state 4) but its title stays gray when the app launches on its tab;
+    selected in code after tab 0 was shown, it is blue. Likely mechanism, from reading CYLTabBarController `e7bb672e`
+    `CYLPlusButton+CYLImplementation.swift` line 1373: with no tab title shown selected, the selected color falls back
+    to the normal gray. The trial does not prove which fallback runs. Reported to its macOS session.
+- Screenshot (iOS Simulator, iOS 17.5, temporary iPhone 15, 2026-11-30, `d8d0081`): `docs/assets/ios-sim-iphone15-ios175-20261130-two-defect-causes-at-d8d0081.png` (2026-11-30, `d8d0081`).
+- CI: run `46353158487` (`d8d0081`) failed in Unit tests, `testSearchKeyAndOutsideTouchHidesTheKeyboard` (two asserts
+  after the second `showKeyboard()`; the test took 25.2 s there, 1.3 s locally). Not reproduced: 20 of 20 local passes.
+  The bar's focus-losing paths on this route are synchronous (its two async calls only take focus), so the test's fixed
+  0.3 s wait is the likely cause; not proven. The test now asks for focus until it has it (15 s at most) and asserts it.
+  Full local run after the change with a 5 s limit: 159/159. The run was cancelled and replaced by a push.
+- TODO (owner): allow the one-line example fix for (b) (an example-only change).
+- TODO: (d); a green iOS run (V3).
