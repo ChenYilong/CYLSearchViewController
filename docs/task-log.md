@@ -3177,8 +3177,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `core.md`. The 41 PNGs of the iOS bundle are byte-identical in the Android, HarmonyOS and mini program cores (the
   tag file's check prints nothing); the mini program core got them with their notices, and `imageNamed` returns them
   by iOS name (new test red first, then `npm test` 186/186; not drawn on a screen).
-  TODO: the search bar icons (waiting for the iOS image files, which the macOS session adds only after its user
-  approves); HarmonyOS `imageNamed` does not return the 41 images it ships.
+  Update 2026-11-30: the magnifier and viewfinder camera files are in the three cores (`3170a05`).
+  TODO: make them the default icons of the ports, with screenshots (the other icons wait for iOS image files); HarmonyOS `imageNamed` does not return the 41 images it ships.
 
 ## TODO (2026-11-30): the same search bar icon files on every platform
 
@@ -3214,7 +3214,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance 100: iOS, Android, HarmonyOS, the mini program, Flutter and React Native Android draw these icons from the
   same files in their cores; examples bring no own artwork for them; builds pass; a labeled screenshot per platform.
 - Acceptance 60: the iOS and Android cores use the same files, with a React Native Android screenshot.
-- Status: waiting for the iOS image files.
+- Status (2026-11-30): the magnifier and viewfinder camera files are in the Android, HarmonyOS and mini program cores
+  (`3170a05`); the ports still draw their own.
+- TODO: make the files the default icons of the ports, with screenshots; the other icons wait for iOS image files.
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
