@@ -1,3 +1,4 @@
+import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
 import { CYLSearchBarComponent, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
 import { cylFirstLevelBar } from './FirstLevel';
@@ -58,26 +59,31 @@ export struct SearchBarDemoView {
   }
 
   build() {
-    Column() {
-      if (this.firstLevelBar !== undefined) {
-        CYLSearchNavigationTitleBar({ searchBarView: this.firstLevelBar, stack: this.stack })
-      } else {
-        CYLDemoNavBar({ title: cylDemoText(this.context, 'demo.searchBar'), showsBack: this.showsBack, onBack: () => this.onBack() })
-        CYLSearchBarComponent({ searchBarView: this.bar, trailingAccessoryViews: () => {
-          this.camera()
-        } })
+    // The backdrop is a sibling behind the content: a `.background` builder draws once and its waves would not move.
+    Stack() {
+      CYLDemoBackdrop()
+      Column() {
+        if (this.firstLevelBar !== undefined) {
+          CYLSearchNavigationTitleBar({ searchBarView: this.firstLevelBar, stack: this.stack })
+        } else {
+          CYLDemoNavBar({ title: cylDemoText(this.context, 'demo.searchBar'), showsBack: this.showsBack, onBack: () => this.onBack() })
+          CYLSearchBarComponent({ searchBarView: this.bar, trailingAccessoryViews: () => {
+            this.camera()
+          } })
+        }
+        Text(this.status)
+          .fontSize(17)
+          .fontColor($r('sys.color.font_secondary'))
+          .width('100%')
+          .padding({ left: 16, right: 16, top: 16 })
+          .id('CYLSearchBarDemoStatus')
+        Blank()
       }
-      Text(this.status)
-        .fontSize(17)
-        .fontColor($r('sys.color.font_secondary'))
-        .width('100%')
-        .padding({ left: 16, right: 16, top: 16 })
-        .id('CYLSearchBarDemoStatus')
-      Blank()
+      .width('100%')
+      .height('100%')
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('sys.color.background_primary'))
   }
 }
 
@@ -129,27 +135,31 @@ export struct PortsMenuPage {
 
   build() {
     NavDestination() {
-      Column() {
-        CYLDemoNavBar({
-          title: cylDemoText(this.context, 'demo.ports'),
-          showsBack: true,
-          barColor: Color.Transparent,
-          onBack: () => this.stack.pop()
-        })
-        Scroll() {
-          CYLDemoTagMenuView({
-            sections: this.tagSections(),
-            tagId: 'CYLDemoPortsTags',
-            onSelect: (section: number, item: number) => this.stack.pushPath({ name: this.rows[item].route })
+      // The backdrop is a sibling behind the content: a `.background` builder draws once and its waves would not move.
+      Stack() {
+        CYLDemoBackdrop()
+        Column() {
+          CYLDemoNavBar({
+            title: cylDemoText(this.context, 'demo.ports'),
+            showsBack: true,
+            barColor: Color.Transparent,
+            onBack: () => this.stack.pop()
           })
+          Scroll() {
+            CYLDemoTagMenuView({
+              sections: this.tagSections(),
+              tagId: 'CYLDemoPortsTags',
+              onSelect: (section: number, item: number) => this.stack.pushPath({ name: this.rows[item].route })
+            })
+          }
+          .margin({ bottom: CYL_PLUS_OVERHANG })
+          .layoutWeight(1)
+          .scrollBar(BarState.Off)
         }
-        .margin({ bottom: CYL_PLUS_OVERHANG })
-        .layoutWeight(1)
-        .scrollBar(BarState.Off)
+        .height('100%')
       }
+      .width('100%')
       .height('100%')
-      // A gradient page (docs/instructions/example-demos.md rule 7); the tag list draws no background, so the glass sits on it.
-      .linearGradient({ angle: 135, colors: [['#7FB7FF', 0.0], ['#FF9EC7', 0.5], ['#FFC27A', 1.0]] })
     }
     .hideTitleBar(true)
   }

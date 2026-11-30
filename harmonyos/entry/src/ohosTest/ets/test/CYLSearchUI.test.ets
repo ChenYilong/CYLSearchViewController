@@ -158,7 +158,8 @@ export default function cylSearchUITest() {
       await driver.swipe(Math.round(size.x / 2), Math.round(size.y * 0.9), Math.round(size.x / 2),
         Math.round(size.y * 0.3), 600);
       await driver.delayMs(1000);
-      const want: Want = { bundleName: BUNDLE, abilityName: 'EntryAbility' };
+      // The waves of the backdrop stand still under the UI tests (example-demos.md rule 14).
+      const want: Want = { bundleName: BUNDLE, abilityName: 'EntryAbility', parameters: { 'CYLDemoStillWaves': 1 } };
       await abilityDelegatorRegistry.getAbilityDelegator().startAbility(want);
       await driver.delayMs(2000);
     });

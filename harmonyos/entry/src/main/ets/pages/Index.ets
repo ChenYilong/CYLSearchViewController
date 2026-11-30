@@ -1,3 +1,4 @@
+import { CYL_DEMO_FLAT_STYLE_KEY } from '../common/DemoAppearance';
 import { common } from '@kit.AbilityKit';
 import {
   CYLConfiguredTabBarItem,
@@ -6,7 +7,8 @@ import {
   CYLTabBarConfiguration,
   CYLTabBarConfigurationResult,
   CYLTabBarController,
-  CYLTabBarItemAttributes
+  CYLTabBarItemAttributes,
+  CYLTabBarStyleType
 } from 'cyltabbar';
 import {
   cylAppText,
@@ -78,6 +80,8 @@ struct Index {
   @StorageLink('CYLDemoTab') @Watch('demoTabChanged') demoTab: number = -1;
   // Where the tab icons come from (iOS `CYLDemoTabIconSource`): the Examples page's "Tab icons: …" button switches it.
   @StorageLink(CYL_TAB_ICON_SOURCE_KEY) @Watch('iconSourceChanged') iconSource: number = 0;
+  // The example's look (Liquid Glass first): the Examples page's style button switches it.
+  @StorageLink(CYL_DEMO_FLAT_STYLE_KEY) @Watch('lookChanged') flatStyle: boolean = false;
   private context: common.Context = this.getUIContext().getHostContext() as common.Context;
   @State private items: CYLConfiguredTabBarItem[] = [];
   private plusButton: CYLPlusButton | undefined = undefined;
@@ -93,6 +97,11 @@ struct Index {
 
   private iconSourceChanged(): void {
     this.loadTabs();
+  }
+
+  // The pages are rebuilt with the new look, each from its root.
+  private lookChanged(): void {
+    this.stacks = {};
   }
 
   /**
@@ -257,18 +266,22 @@ struct Index {
 
   build() {
     Column() {
-      CYLTabBarController({
-        tabBarItemsAttributes: this.items as CYLTabBarItemAttributes[],
-        plusButton: this.plusButton,
-        selectedIndex: $selectedIndex,
-        tintColor: '#007AFF',
-        unselectedColor: '#8E8E93',
-        tabBarBackgroundColor: $r('sys.color.background_primary'),
-        titlePositionAdjustment: this.result?.titlePositionAdjustment ?? { horizontal: 0, vertical: 0 },
-        pageBuilder: (index: number, identifier: string) => {
-          this.page(index, identifier)
-        }
-      })
+      // Keyed by the look: switching it builds the tab bar and its pages again.
+      ForEach([this.flatStyle], (flat: boolean) => {
+        CYLTabBarController({
+          tabBarItemsAttributes: this.items as CYLTabBarItemAttributes[],
+          plusButton: this.plusButton,
+          selectedIndex: $selectedIndex,
+          tintColor: '#007AFF',
+          tabBarStyleType: flat ? CYLTabBarStyleType.FlatDesign : CYLTabBarStyleType.LiquidGlass,
+          unselectedColor: '#8E8E93',
+          tabBarBackgroundColor: $r('sys.color.background_primary'),
+          titlePositionAdjustment: this.result?.titlePositionAdjustment ?? { horizontal: 0, vertical: 0 },
+          pageBuilder: (index: number, identifier: string) => {
+            this.page(index, identifier)
+          }
+        })
+      }, (flat: boolean) => 'look' + flat)
     }
     .width('100%')
     .height('100%')

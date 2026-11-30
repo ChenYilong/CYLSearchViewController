@@ -1,9 +1,11 @@
+import { cylDemoTagStyle, cylDemoUsesLiquidGlass } from '../common/DemoAppearance';
+import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
 import { LengthMetrics } from '@kit.ArkUI';
 import { util } from '@kit.ArkTS';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuSelectionMode,
-  CYLMenuStyle, CYLSize, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView
+  CYLMenuStyle, CYLSize, CYLTagListState, CYLTagListView
 } from '@cyl/classifymenu';
 import {
   CYLSearchBarItem,
@@ -166,14 +168,18 @@ class CYLDiscoverSource implements CYLMenuDataSource {
  */
 function cylDiscoverStyle(hotWidth: number): CYLMenuStyle {
   const style = CYLMenuStyle.gridStyle(2);
-  // The one parameter: the glass is the tag background (the preset's fill and border stay empty).
-  style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+  // The one parameter, from the example's look: on glass the preset's fill and border stay empty.
+  style.backgroundStyle = cylDemoTagStyle();
   [CYLControlState.NORMAL, CYLControlState.SELECTED, CYLControlState.DISABLED].forEach((state: number) => {
     const appearance = style.appearance(state);
     appearance.font = new CYLFont(17, FontWeight.Medium);
     appearance.textColor = $r('sys.color.font_primary');
     // A template icon with a static color on glass (core CYLIconContrast).
     appearance.iconColor = $r('sys.color.font_primary');
+    if (!cylDemoUsesLiquidGlass()) {
+      // Flat: a visible card fill (iOS `tertiarySystemFill`).
+      appearance.backgroundColor = $r('sys.color.comp_background_tertiary');
+    }
   });
   style.imageSize = new CYLSize(hotWidth, 18);
   style.itemHeight = TAG_HEIGHT;
@@ -417,150 +423,155 @@ export struct DiscoverView {
 
   @Builder
   discoverContent() {
-    Column() {
-      // Playback of the animated item: loop switch, speed slider (0.25 to 3) with its value, and Play again.
-      Row({ space: 8 }) {
-        Toggle({ type: ToggleType.Switch, isOn: this.animationLoops })
-          .constraintSize({ minWidth: 44, minHeight: 44 })
-          .accessibilityText(this.text('discover_animationLoops'))
-          .id('CYLSearchDiscoverAnimationLoops')
-          .onChange((isOn: boolean) => {
-            this.animationLoops = isOn;
-            if (this.animatedItem !== undefined) {
-              this.animatedItem.animationLoops = isOn;
-            }
-          })
-        Slider({ value: this.animationSpeed, min: 0.25, max: 3, step: 0.25, style: SliderStyle.OutSet })
-          .layoutWeight(1)
-          .height(44)
-          .accessibilityText(this.text('discover_animationSpeed'))
-          // The current speed, read after the label (ArkUI's Slider has no accessibilityValue).
-          .accessibilityDescription(`${this.animationSpeed.toFixed(2)}x`)
-          .id('CYLSearchDiscoverAnimationSpeed')
-          .onChange((value: number) => {
-            this.animationSpeed = value;
-            if (this.animatedItem !== undefined) {
-              this.animatedItem.animationSpeed = value;
-            }
-          })
-        Text(`${this.animationSpeed.toFixed(2)}x`)
-          .fontSize(14)
-          .fontColor($r('sys.color.font_secondary'))
-          .accessibilityLevel('no')
-        Button(this.text('discover_animationPlay'), { type: ButtonType.Capsule })
-          .fontSize(14)
-          .constraintSize({ minWidth: 44, minHeight: 44 })
-          .accessibilityText(this.text('discover_animationPlay'))
-          .id('CYLSearchDiscoverAnimationPlay')
-          .onClick(() => this.animatedItem?.restartAnimation())
-      }
-      .width('100%')
-      .padding({ left: 14, right: 14, top: 4 })
-
-      Scroll() {
-        Column({ space: 4 }) {
-          if (this.recent.length > 0) {
-            this.header(this.text('discover_recent'), 1)
-            Flex({ wrap: FlexWrap.Wrap, space: { main: LengthMetrics.vp(TAG_SPACING), cross: LengthMetrics.vp(TAG_SPACING) } }) {
-              ForEach(this.visibleRecent(), (title: string) => {
-                this.recentTag(title)
-              }, (title: string) => title)
-              if (this.showsChevron()) {
-                Row() {
-                  SymbolGlyph($r('sys.symbol.chevron_down'))
-                    .fontSize(16)
-                    .fontColor([$r('sys.color.font_primary')])
-                    .rotate({ angle: this.recentFolded ? 0 : 180 })
-                }
-                .width(CHEVRON_WIDTH)
-                .height(TAG_HEIGHT)
-                .justifyContent(FlexAlign.Center)
-                .backgroundColor($r('sys.color.background_primary'))
-                .border({ width: 1, color: $r('sys.color.comp_divider') })
-                .accessibilityGroup(true)
-                .accessibilityText(this.recentFolded ? $r('app.string.cyl_search_showMore') : $r('app.string.cyl_search_showLess'))
-                .id('CYLSearchDiscoverFold')
-                .onClick(() => {
-                  this.recentFolded = !this.recentFolded;
-                })
+    // The backdrop is a sibling behind the content: a `.background` builder draws once and its waves would not move.
+    Stack() {
+      CYLDemoBackdrop()
+      Column() {
+        // Playback of the animated item: loop switch, speed slider (0.25 to 3) with its value, and Play again.
+        Row({ space: 8 }) {
+          Toggle({ type: ToggleType.Switch, isOn: this.animationLoops })
+            .constraintSize({ minWidth: 44, minHeight: 44 })
+            .accessibilityText(this.text('discover_animationLoops'))
+            .id('CYLSearchDiscoverAnimationLoops')
+            .onChange((isOn: boolean) => {
+              this.animationLoops = isOn;
+              if (this.animatedItem !== undefined) {
+                this.animatedItem.animationLoops = isOn;
               }
-            }
-            .width('100%')
-            .padding({ left: 16, right: 16, top: 4, bottom: 24 })
-            .onAreaChange((_: Area, area: Area) => {
-              this.listWidth = Number(area.width) - 32;
             })
-          }
-          this.header(this.text('discover_title'), 2)
-          CYLTagListView({ tagList: this.topicList }).width('100%').height(this.gridHeight).id('CYLSearchDiscoverTopics')
-        }
-      }
-      .layoutWeight(1)
-      .align(Alignment.Top)
-      .margin({ top: 10 })
-
-      // The hint and the hold-to-ask mic button on a light curved area.
-      Stack({ alignContent: Alignment.Bottom }) {
-        // Path commands are in px and are not scaled to the component: the curve is built from the measured width, so it
-        // spans the whole page instead of a 360 px shape at the left edge.
-        Path()
-          .commands(this.curveCommands())
-          .fill($r('sys.color.background_secondary'))
-          .width('100%')
-          .height(110 + CYL_PLUS_OVERHANG)
-          .accessibilityLevel('no')
-          .onAreaChange((_: Area, area: Area) => {
-            this.curveWidth = this.getUIContext().vp2px(Number(area.width));
-          })
-          // No outline: Path draws a black 1 px stroke unless told otherwise.
-          .stroke(Color.Transparent)
-          .strokeWidth(0)
-        Column({ space: 20 }) {
-          Text(this.hint + ' ✨')
-            .fontSize(20)
+          Slider({ value: this.animationSpeed, min: 0.25, max: 3, step: 0.25, style: SliderStyle.OutSet })
+            .layoutWeight(1)
+            .height(44)
+            .accessibilityText(this.text('discover_animationSpeed'))
+            // The current speed, read after the label (ArkUI's Slider has no accessibilityValue).
+            .accessibilityDescription(`${this.animationSpeed.toFixed(2)}x`)
+            .id('CYLSearchDiscoverAnimationSpeed')
+            .onChange((value: number) => {
+              this.animationSpeed = value;
+              if (this.animatedItem !== undefined) {
+                this.animatedItem.animationSpeed = value;
+              }
+            })
+          Text(`${this.animationSpeed.toFixed(2)}x`)
+            .fontSize(14)
             .fontColor($r('sys.color.font_secondary'))
-            .textAlign(TextAlign.Center)
-            .accessibilityText(this.hint)
-          Row() {
-            SymbolGlyph($r('sys.symbol.mic_fill')).fontSize(22).fontColor([Color.Red])
-          }
-          .width(68)
-          .height(52)
-          .justifyContent(FlexAlign.Center)
-          .borderRadius(26)
-          .backgroundColor($r('sys.color.background_primary'))
-          .shadow({ radius: 8, color: 'rgba(0,0,0,0.08)', offsetY: 2 })
-          .accessibilityGroup(true)
-          .accessibilityText(this.text('discover_ask'))
-          .accessibilityDescription(this.text('discover_askAccessibilityHint'))
-          .id('CYLSearchDiscoverMicButton')
-          .gesture(LongPressGesture({ duration: 200 })
-            .onAction(() => {
-              this.hint = this.text('discover_listening');
-            })
-            .onActionEnd(() => {
-              this.hint = this.text('discover_askHint');
-            })
-            .onActionCancel(() => {
-              this.hint = this.text('discover_askHint');
-            }))
+            .accessibilityLevel('no')
+          Button(this.text('discover_animationPlay'), { type: ButtonType.Capsule })
+            .fontSize(14)
+            .constraintSize({ minWidth: 44, minHeight: 44 })
+            .accessibilityText(this.text('discover_animationPlay'))
+            .id('CYLSearchDiscoverAnimationPlay')
+            .onClick(() => this.animatedItem?.restartAnimation())
         }
-        // Above the raised plus button (CYL_PLUS_OVERHANG), inside the grey area so no white band shows under it.
-        .padding({ bottom: 16 + CYL_PLUS_OVERHANG })
+        .width('100%')
+        .padding({ left: 14, right: 14, top: 4 })
+
+        Scroll() {
+          Column({ space: 4 }) {
+            if (this.recent.length > 0) {
+              this.header(this.text('discover_recent'), 1)
+              Flex({ wrap: FlexWrap.Wrap, space: { main: LengthMetrics.vp(TAG_SPACING), cross: LengthMetrics.vp(TAG_SPACING) } }) {
+                ForEach(this.visibleRecent(), (title: string) => {
+                  this.recentTag(title)
+                }, (title: string) => title)
+                if (this.showsChevron()) {
+                  Row() {
+                    SymbolGlyph($r('sys.symbol.chevron_down'))
+                      .fontSize(16)
+                      .fontColor([$r('sys.color.font_primary')])
+                      .rotate({ angle: this.recentFolded ? 0 : 180 })
+                  }
+                  .width(CHEVRON_WIDTH)
+                  .height(TAG_HEIGHT)
+                  .justifyContent(FlexAlign.Center)
+                  .backgroundColor($r('sys.color.background_primary'))
+                  .border({ width: 1, color: $r('sys.color.comp_divider') })
+                  .accessibilityGroup(true)
+                  .accessibilityText(this.recentFolded ? $r('app.string.cyl_search_showMore') : $r('app.string.cyl_search_showLess'))
+                  .id('CYLSearchDiscoverFold')
+                  .onClick(() => {
+                    this.recentFolded = !this.recentFolded;
+                  })
+                }
+              }
+              .width('100%')
+              .padding({ left: 16, right: 16, top: 4, bottom: 24 })
+              .onAreaChange((_: Area, area: Area) => {
+                this.listWidth = Number(area.width) - 32;
+              })
+            }
+            this.header(this.text('discover_title'), 2)
+            CYLTagListView({ tagList: this.topicList }).width('100%').height(this.gridHeight).id('CYLSearchDiscoverTopics')
+          }
+        }
+        .layoutWeight(1)
+        .align(Alignment.Top)
+        .margin({ top: 10 })
+
+        // The hint and the hold-to-ask mic button on a light curved area.
+        Stack({ alignContent: Alignment.Bottom }) {
+          // Path commands are in px and are not scaled to the component: the curve is built from the measured width, so it
+          // spans the whole page instead of a 360 px shape at the left edge.
+          Path()
+            .commands(this.curveCommands())
+            .fill($r('sys.color.background_secondary'))
+            .width('100%')
+            .height(110 + CYL_PLUS_OVERHANG)
+            .accessibilityLevel('no')
+            .onAreaChange((_: Area, area: Area) => {
+              this.curveWidth = this.getUIContext().vp2px(Number(area.width));
+            })
+            // No outline: Path draws a black 1 px stroke unless told otherwise.
+            .stroke(Color.Transparent)
+            .strokeWidth(0)
+          Column({ space: 20 }) {
+            Text(this.hint + ' ✨')
+              .fontSize(20)
+              .fontColor($r('sys.color.font_secondary'))
+              .textAlign(TextAlign.Center)
+              .accessibilityText(this.hint)
+            Row() {
+              SymbolGlyph($r('sys.symbol.mic_fill')).fontSize(22).fontColor([Color.Red])
+            }
+            .width(68)
+            .height(52)
+            .justifyContent(FlexAlign.Center)
+            .borderRadius(26)
+            .backgroundColor($r('sys.color.background_primary'))
+            .shadow({ radius: 8, color: 'rgba(0,0,0,0.08)', offsetY: 2 })
+            .accessibilityGroup(true)
+            .accessibilityText(this.text('discover_ask'))
+            .accessibilityDescription(this.text('discover_askAccessibilityHint'))
+            .id('CYLSearchDiscoverMicButton')
+            .gesture(LongPressGesture({ duration: 200 })
+              .onAction(() => {
+                this.hint = this.text('discover_listening');
+              })
+              .onActionEnd(() => {
+                this.hint = this.text('discover_askHint');
+              })
+              .onActionCancel(() => {
+                this.hint = this.text('discover_askHint');
+              }))
+          }
+          // Above the raised plus button (CYL_PLUS_OVERHANG), inside the grey area so no white band shows under it.
+          .padding({ bottom: 16 + CYL_PLUS_OVERHANG })
+        }
+        .width('100%')
+
+        // The mic button stays above the raised plus button: the space under it continues the curved area's color, so
+        // no white strip shows between the curve and the tab bar (seen on the emulator, 2026-11-17).
+        Row()
+          .width('100%')
+          .height(CYL_PLUS_OVERHANG)
+          .backgroundColor($r('sys.color.background_secondary'))
+          .accessibilityLevel('no')
       }
       .width('100%')
-
-      // The mic button stays above the raised plus button: the space under it continues the curved area's color, so
-      // no white strip shows between the curve and the tab bar (seen on the emulator, 2026-11-17).
-      Row()
-        .width('100%')
-        .height(CYL_PLUS_OVERHANG)
-        .backgroundColor($r('sys.color.background_secondary'))
-        .accessibilityLevel('no')
+      .height('100%')
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('sys.color.background_primary'))
   }
 }
 
@@ -590,19 +601,24 @@ export struct DiscoverEntryView {
   }
 
   build() {
-    Column() {
-      CYLSearchNavigationTitleBar({ searchBarView: this.searchBar, stack: this.stack })
-      Column({ space: 16 }) {
-        Text(cylAppText(this.context, 'tab_discover')).fontSize(20).fontWeight(FontWeight.Bold)
-          .fontColor($r('sys.color.font_primary'))
+    // The backdrop is a sibling behind the content: a `.background` builder draws once and its waves would not move.
+    Stack() {
+      CYLDemoBackdrop()
+      Column() {
+        CYLSearchNavigationTitleBar({ searchBarView: this.searchBar, stack: this.stack })
+        Column({ space: 16 }) {
+          Text(cylAppText(this.context, 'tab_discover')).fontSize(20).fontWeight(FontWeight.Bold)
+            .fontColor($r('sys.color.font_primary'))
+        }
+        .layoutWeight(1)
+        .width('100%')
+        .justifyContent(FlexAlign.Center)
       }
-      .layoutWeight(1)
       .width('100%')
-      .justifyContent(FlexAlign.Center)
+      .height('100%')
     }
     .width('100%')
     .height('100%')
-    .backgroundColor($r('sys.color.background_primary'))
   }
 }
 

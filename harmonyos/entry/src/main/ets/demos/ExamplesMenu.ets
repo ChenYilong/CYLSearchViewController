@@ -1,3 +1,5 @@
+import { cylDemoUsesLiquidGlass, cylSetDemoFlatStyle } from '../common/DemoAppearance';
+import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
 import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
 import { cylFirstLevelBar } from './FirstLevel';
@@ -152,29 +154,49 @@ export struct ExamplesMenuView {
     return key.startsWith('contactTags_') ? cylAppText(this.context, key) : cylDemoText(this.context, key);
   }
 
+  // The one switch of the example's look (iOS `CYLDemoStyleButton`): the tab bar and every tag list; the choice is kept.
+  @Builder
+  styleButton() {
+    Button(cylAppText(this.context, 'discover_styleLabel').replace('%s',
+      cylAppText(this.context, cylDemoUsesLiquidGlass() ? 'discover_styleGlass' : 'discover_styleFlat')),
+      { type: ButtonType.Normal })
+      .backgroundColor(Color.Transparent)
+      .fontColor($r('sys.color.font_primary'))
+      .fontSize(17)
+      .width('100%')
+      .constraintSize({ minHeight: 44 })
+      .id('CYLDemoStyleButton')
+      .onClick(() => cylSetDemoFlatStyle(this.context, cylDemoUsesLiquidGlass()))
+  }
+
   build() {
-    Column() {
-      if (this.searchBar !== undefined) {
-        CYLSearchNavigationTitleBar({ searchBarView: this.searchBar, stack: this.stack })
+    // The backdrop is a sibling behind the content: a `.background` builder draws once and its waves would not move.
+    Stack() {
+      CYLDemoBackdrop()
+      Column() {
+        if (this.searchBar !== undefined) {
+          CYLSearchNavigationTitleBar({ searchBarView: this.searchBar, stack: this.stack })
+        }
+        this.svgaHeader()
+        this.styleButton()
+        Scroll() {
+          CYLDemoTagMenuView({
+            sections: this.menuSections(),
+            tagId: 'CYLDemoExamplesTags',
+            onSelect: (section: number, item: number) => {
+              this.stack.pushPath({ name: this.routes[item] });
+            }
+          })
+        }
+        .margin({ bottom: CYL_PLUS_OVERHANG })
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
       }
-      this.svgaHeader()
-      Scroll() {
-        CYLDemoTagMenuView({
-          sections: this.menuSections(),
-          tagId: 'CYLDemoExamplesTags',
-          onSelect: (section: number, item: number) => {
-            this.stack.pushPath({ name: this.routes[item] });
-          }
-        })
-      }
-      .margin({ bottom: CYL_PLUS_OVERHANG })
-      .layoutWeight(1)
-      .scrollBar(BarState.Off)
+      .width('100%')
+      .height('100%')
     }
     .width('100%')
     .height('100%')
-    // A gradient page (docs/instructions/example-demos.md rule 7); the tag list draws no background, so the glass tags sit on it.
-    .linearGradient({ angle: 135, colors: [['#7FB7FF', 0.0], ['#FF9EC7', 0.5], ['#FFC27A', 1.0]] })
   }
 }
 
@@ -247,37 +269,41 @@ export struct PlaceholderGalleryPage {
 
   build() {
     NavDestination() {
-      Column() {
-        CYLDemoNavBar({
-          title: cylDemoText(this.context, 'demo.styles'),
-          showsBack: true,
-          barColor: Color.Transparent,
-          onBack: () => this.stack.pop()
-        })
-        Scroll() {
-          Column() {
-            ForEach(Array.from<number, number>({ length: this.chunks }, (_: number, i: number) => i), (chunk: number) => {
-              CYLDemoTagMenuView({
-                sections: this.chunkSections(chunk),
-                tagId: chunk === 0 ? 'CYLDemoPlaceholderTags' : 'CYLDemoPlaceholderTags' + chunk,
-                onSelect: (section: number, item: number) => {
-                  const first: number = cylGalleryRange(chunk, this.sections.length)[0];
-                  const param: CYLPlaceholderDetailParam = { title: this.textOf(first + section, item), section: first + section, row: item };
-                  this.stack.pushPath({ name: CYLDemoRoute.placeholderDetail, param: param });
-                }
-              })
-            }, (chunk: number) => 'chunk' + chunk)
+      // The backdrop is a sibling behind the content: a `.background` builder draws once and its waves would not move.
+      Stack() {
+        CYLDemoBackdrop()
+        Column() {
+          CYLDemoNavBar({
+            title: cylDemoText(this.context, 'demo.styles'),
+            showsBack: true,
+            barColor: Color.Transparent,
+            onBack: () => this.stack.pop()
+          })
+          Scroll() {
+            Column() {
+              ForEach(Array.from<number, number>({ length: this.chunks }, (_: number, i: number) => i), (chunk: number) => {
+                CYLDemoTagMenuView({
+                  sections: this.chunkSections(chunk),
+                  tagId: chunk === 0 ? 'CYLDemoPlaceholderTags' : 'CYLDemoPlaceholderTags' + chunk,
+                  onSelect: (section: number, item: number) => {
+                    const first: number = cylGalleryRange(chunk, this.sections.length)[0];
+                    const param: CYLPlaceholderDetailParam = { title: this.textOf(first + section, item), section: first + section, row: item };
+                    this.stack.pushPath({ name: CYLDemoRoute.placeholderDetail, param: param });
+                  }
+                })
+              }, (chunk: number) => 'chunk' + chunk)
+            }
           }
+          .onReachEnd(() => {
+            this.chunks = cylGalleryNextChunkCount(this.chunks, this.sections.length);
+          })
+          .margin({ bottom: CYL_PLUS_OVERHANG })
+          .layoutWeight(1)
+          .scrollBar(BarState.Off)
         }
-        .onReachEnd(() => {
-          this.chunks = cylGalleryNextChunkCount(this.chunks, this.sections.length);
-        })
-        .margin({ bottom: CYL_PLUS_OVERHANG })
-        .layoutWeight(1)
-        .scrollBar(BarState.Off)
       }
-      // A gradient page (docs/instructions/example-demos.md rule 7); the tag list draws no background, so the glass sits on it.
-      .linearGradient({ angle: 135, colors: [['#7FB7FF', 0.0], ['#FF9EC7', 0.5], ['#FFC27A', 1.0]] })
+      .width('100%')
+      .height('100%')
     }
     .hideTitleBar(true)
   }

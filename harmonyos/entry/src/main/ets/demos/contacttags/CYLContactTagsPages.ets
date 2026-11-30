@@ -1,8 +1,9 @@
+import { cylDemoTagStyle, cylDemoUsesLiquidGlass } from '../../common/DemoAppearance';
 import { common } from '@kit.AbilityKit';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldControl,
   CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuItemType, CYLMenuSelectionMode, CYLMenuStyle,
-  CYLColor, CYLTagBackgroundStyle, CYLTagListState, CYLTagListView
+  CYLColor, CYLTagListState, CYLTagListView
 } from '@cyl/classifymenu';
 import { CYLPlaceholderStyle, CYLPlaceholderView, CYLPlaceholderViewModel } from 'cylplaceholder';
 import { CYLSearchBarComponent, CYLSearchBarSearchButtonStyle, CYLSearchBarView } from 'cylsearch';
@@ -36,7 +37,8 @@ export const CYL_CONTACT_TAGS_RESET_KEY: string = 'CYLContactTagsResetCache';
  */
 export function cylContactTagStyle(): CYLMenuStyle {
   const style = new CYLMenuStyle();
-  style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+  style.backgroundStyle = cylDemoTagStyle();
+  style.sectionBackgroundStyle = cylDemoTagStyle();
   [CYLControlState.NORMAL, CYLControlState.SELECTED, CYLControlState.DISABLED].forEach((state: number) => {
     const appearance = style.appearance(state);
     appearance.font = CYLFont.systemFont(16);
@@ -44,7 +46,8 @@ export function cylContactTagStyle(): CYLMenuStyle {
     appearance.borderWidth = 0;
     appearance.contentInsets = new CYLEdgeInsets(5, 14, 5, 14);
   });
-  style.normalAppearance.backgroundColor = CYLColor.CLEAR;
+  // On glass the tag has no fill of its own; flat tags are gray.
+  style.normalAppearance.backgroundColor = cylDemoUsesLiquidGlass() ? CYLColor.CLEAR : CYL_GRAY6;
   style.normalAppearance.textColor = '#000000';
   // The glass keeps 75% of this alpha (CYLLiquidGlass.GLASS_TINT_ALPHA): 0x33 (20%) leaves a 15% green tint the green title reads on.
   style.selectedAppearance.backgroundColor = '#3307C160';

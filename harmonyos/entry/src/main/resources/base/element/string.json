@@ -315,6 +315,9 @@
     {
       "name": "microphone_reason",
       "value": "Turns your spoken query into text in the Voice sample."
-    }
+    },
+    { "name": "discover_styleLabel", "value": "Style: %s" },
+    { "name": "discover_styleGlass", "value": "Liquid Glass" },
+    { "name": "discover_styleFlat", "value": "Flat" }
   ]
 }

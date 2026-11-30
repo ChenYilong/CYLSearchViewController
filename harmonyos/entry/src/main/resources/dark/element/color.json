@@ -2,6 +2,10 @@
   "color": [
     { "name": "start_window_background", "value": "#FDC36A" },
     { "name": "system_indigo", "value": "#5E5CE6" },
-    { "name": "system_pink", "value": "#FF375F" }
+    { "name": "system_pink", "value": "#FF375F" },
+    { "name": "cyl_demo_gradient_start", "value": "#00033F" },
+    { "name": "cyl_demo_gradient_end", "value": "#005B6B" },
+    { "name": "cyl_demo_wave_1", "value": "#1A00FFBC" },
+    { "name": "cyl_demo_wave_2", "value": "#1200FFBC" }
   ]
 }

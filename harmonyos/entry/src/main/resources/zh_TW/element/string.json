@@ -315,6 +315,9 @@
     {
       "name": "microphone_reason",
       "value": "在語音範例中把你說出的搜尋詞轉成文字。"
-    }
+    },
+    { "name": "discover_styleLabel", "value": "樣式：%s" },
+    { "name": "discover_styleGlass", "value": "液態玻璃" },
+    { "name": "discover_styleFlat", "value": "扁平" }
   ]
 }

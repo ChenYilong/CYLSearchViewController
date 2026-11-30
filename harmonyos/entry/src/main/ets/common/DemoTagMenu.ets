@@ -1,6 +1,7 @@
+import { cylDemoTagStyleName } from './DemoAppearance';
 import {
   CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldControl, CYLMenuFoldControlContent,
-  CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLTagBackgroundStyle, CYLTagListState,
+  CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLTagListState,
   CYLTagListView, CYLTagLongPressActions, CYLTagTitleMaxLines
 } from '@cyl/classifymenu';
 import { CYLSearchTagListStyle } from 'cylsearch';
@@ -77,14 +78,11 @@ export struct CYLDemoTagMenuView {
   aboutToAppear(): void {
     this.source.sections = this.sections;
     const style = new CYLMenuStyle();
-    // The glass look (translucent tint, no border) is chosen by the shared style's one parameter.
-    const previous: CYLTagBackgroundStyle = CYLSearchTagListStyle.tagBackgroundStyle;
-    CYLSearchTagListStyle.tagBackgroundStyle = CYLTagBackgroundStyle.liquidGlass;
+    // The look (glass: translucent tint, no border) is the shared style's one parameter, set by the example's switch.
     CYLSearchTagListStyle.applyDefaults(style);
-    CYLSearchTagListStyle.tagBackgroundStyle = previous;
     style.titleMaxLines = CYLTagTitleMaxLines.unlimited;
     this.list.style = style;
-    CYLSearchTagListStyle.applyBackgroundStyle('liquidGlass', this.list);
+    CYLSearchTagListStyle.applyBackgroundStyle(cylDemoTagStyleName(), this.list);
     // The fold control is the last tag, the chevron icon only; set explicitly.
     this.list.foldControl = new CYLMenuFoldControl(CYLMenuFoldControlPosition.tail, CYLMenuFoldControlContent.icon);
     this.list.defaultVisibleRows = 3;

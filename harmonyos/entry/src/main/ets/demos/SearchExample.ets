@@ -1,3 +1,4 @@
+import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
 import {
   CYLSearchBarComponent,
@@ -148,70 +149,75 @@ export struct SearchExampleView {
 
   build() {
     Stack() {
-      Column() {
-        if (this.firstLevelBar !== undefined) {
-          CYLSearchNavigationTitleBar({ searchBarView: this.firstLevelBar, stack: this.stack })
-        } else {
-          // Pushed from the Examples tab the back button takes the left slot, so the overlay button sits beside the
-          // reproduction toggle on the right (without it the overlay demo would have no way in).
-          CYLDemoNavBar({
-            title: cylDemoText(this.context, 'search.title'),
-            showsBack: this.showsBack,
-            leftTitle: cylDemoText(this.context, 'action.overlay'),
-            rightTitle: cylDemoText(this.context, this.hidesSearchBarWhenScrolling ? 'repro.on' : 'repro.off'),
-            rightId: 'CYLIssueReproductionToggle',
-            hasRightView: this.showsBack,
-            rightView: () => {
-              this.navButtons()
-            },
-            onBack: () => this.onBack(),
-            onLeft: () => this.overlaySearchView.showSearchIn(this.context),
-            onRight: () => {
-              this.hidesSearchBarWhenScrolling = !this.hidesSearchBarWhenScrolling;
-            }
-          })
-        }
-        if (this.firstLevelBar === undefined && !this.hidesSearchBarWhenScrolling) {
-          this.bar()
-        }
+      // The backdrop is a sibling behind the content: a `.background` builder draws once and its waves would not move.
+      Stack() {
+        CYLDemoBackdrop()
         Column() {
-          CYLSearchRefreshComponent({ scroller: this.scroller }) {
-            List({ scroller: this.scroller }) {
-              if (this.firstLevelBar === undefined && this.hidesSearchBarWhenScrolling) {
-                ListItem() {
-                  this.bar()
-                }
+          if (this.firstLevelBar !== undefined) {
+            CYLSearchNavigationTitleBar({ searchBarView: this.firstLevelBar, stack: this.stack })
+          } else {
+            // Pushed from the Examples tab the back button takes the left slot, so the overlay button sits beside the
+            // reproduction toggle on the right (without it the overlay demo would have no way in).
+            CYLDemoNavBar({
+              title: cylDemoText(this.context, 'search.title'),
+              showsBack: this.showsBack,
+              leftTitle: cylDemoText(this.context, 'action.overlay'),
+              rightTitle: cylDemoText(this.context, this.hidesSearchBarWhenScrolling ? 'repro.on' : 'repro.off'),
+              rightId: 'CYLIssueReproductionToggle',
+              hasRightView: this.showsBack,
+              rightView: () => {
+                this.navButtons()
+              },
+              onBack: () => this.onBack(),
+              onLeft: () => this.overlaySearchView.showSearchIn(this.context),
+              onRight: () => {
+                this.hidesSearchBarWhenScrolling = !this.hidesSearchBarWhenScrolling;
               }
-              if (this.results.length === 0) {
-                ListItem() {
-                  CYLDemoPlaceholderStack()
-                    .height(360)
-                    .id('CYLSearchEmptyState')
-                }
-              }
-              ForEach(this.results, (result: string) => {
-                ListItem() {
-                  Text(result)
-                    .fontSize(17)
-                    .fontColor($r('sys.color.font_primary'))
-                    .width('100%')
-                    .constraintSize({ minHeight: 44 })
-                    .padding({ left: 16, right: 16, top: 8, bottom: 8 })
-                }
-              }, (result: string) => result)
-            }
-            .contentEndOffset(CYL_PLUS_OVERHANG)
-            .width('100%')
-            .height('100%')
-            .divider({ strokeWidth: 0.5, color: $r('sys.color.comp_divider'), startMargin: 16 })
-            .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
+            })
           }
+          if (this.firstLevelBar === undefined && !this.hidesSearchBarWhenScrolling) {
+            this.bar()
+          }
+          Column() {
+            CYLSearchRefreshComponent({ scroller: this.scroller }) {
+              List({ scroller: this.scroller }) {
+                if (this.firstLevelBar === undefined && this.hidesSearchBarWhenScrolling) {
+                  ListItem() {
+                    this.bar()
+                  }
+                }
+                if (this.results.length === 0) {
+                  ListItem() {
+                    CYLDemoPlaceholderStack()
+                      .height(360)
+                      .id('CYLSearchEmptyState')
+                  }
+                }
+                ForEach(this.results, (result: string) => {
+                  ListItem() {
+                    Text(result)
+                      .fontSize(17)
+                      .fontColor($r('sys.color.font_primary'))
+                      .width('100%')
+                      .constraintSize({ minHeight: 44 })
+                      .padding({ left: 16, right: 16, top: 8, bottom: 8 })
+                  }
+                }, (result: string) => result)
+              }
+              .contentEndOffset(CYL_PLUS_OVERHANG)
+              .width('100%')
+              .height('100%')
+              .divider({ strokeWidth: 0.5, color: $r('sys.color.comp_divider'), startMargin: 16 })
+              .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
+            }
+          }
+          .layoutWeight(1)
         }
-        .layoutWeight(1)
+        .width('100%')
+        .height('100%')
       }
       .width('100%')
       .height('100%')
-      .backgroundColor($r('sys.color.background_primary'))
 
       CYLSearchComponent({ searchView: this.overlaySearchView })
     }

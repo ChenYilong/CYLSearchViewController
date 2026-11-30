@@ -1,3 +1,4 @@
+import { CYL_DEMO_STILL_WAVES_KEY, cylLoadDemoLook } from '../common/DemoAppearance';
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
@@ -14,6 +15,8 @@ export default class EntryAbility extends UIAbility {
     cylRegisterExampleAnimationEngines(this.context);
     // The tab icon source chosen last time (the Examples page's "Tab icons: …" button), before any page is built.
     AppStorage.setOrCreate<number>(CYL_TAB_ICON_SOURCE_KEY, cylStoredTabIconSource(this.context));
+    // The example's look chosen last time (Liquid Glass first), before any page is built.
+    cylLoadDemoLook(this.context);
     this.storeLaunchParameters(want);
     this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
@@ -34,7 +37,7 @@ export default class EntryAbility extends UIAbility {
     // The contact tags example (iOS launch arguments): `--pi CYLContactTags 1`, `CYLContactTagsEditor`,
     // `CYLContactTagsEmpty`, `CYLContactTagsResetCache` (1 = YES) and `CYLContactTagsServerLatency` (seconds).
     ['CYLContactTags', 'CYLContactTagsEditor', 'CYLContactTagsEmpty', 'CYLContactTagsResetCache',
-      'CYLContactTagsServerLatency'].forEach((key: string) => {
+      'CYLContactTagsServerLatency', CYL_DEMO_STILL_WAVES_KEY].forEach((key: string) => {
       const value = want.parameters?.[key];
       if (value !== undefined && value !== null && !Number.isNaN(Number(value))) {
         AppStorage.setOrCreate<number>(key, Number(value));

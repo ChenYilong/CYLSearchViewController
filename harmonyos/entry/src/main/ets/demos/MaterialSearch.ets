@@ -1,3 +1,4 @@
+import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
@@ -93,24 +94,28 @@ export struct MaterialMenuView {
           onBack: () => this.onBack()
         })
       }
-      Scroll() {
-        CYLDemoTagMenuView({
-          sections: this.tagSections(),
-          tagId: 'CYLDemoMaterialTags',
-          onSelect: (section: number, item: number) => {
-            const param: CYLMaterialSampleParam = { sample: item, tags: this.tags, focusesSearchFieldOnShow: !this.tags && AppStorage.get<number>('CYLDebugNoFocus') !== 1 };
-            this.stack.pushPath({ name: CYLDemoRoute.materialSample, param: param });
-          }
-        })
+      // The backdrop is a sibling behind the content: a `.background` builder draws once and its waves would not move.
+      Stack() {
+        CYLDemoBackdrop()
+        Scroll() {
+          CYLDemoTagMenuView({
+            sections: this.tagSections(),
+            tagId: 'CYLDemoMaterialTags',
+            onSelect: (section: number, item: number) => {
+              const param: CYLMaterialSampleParam = { sample: item, tags: this.tags, focusesSearchFieldOnShow: !this.tags && AppStorage.get<number>('CYLDebugNoFocus') !== 1 };
+              this.stack.pushPath({ name: CYLDemoRoute.materialSample, param: param });
+            }
+          })
+        }
+        .margin({ bottom: CYL_PLUS_OVERHANG })
+        .layoutWeight(1)
+        .scrollBar(BarState.Off)
       }
-      .margin({ bottom: CYL_PLUS_OVERHANG })
-      .layoutWeight(1)
-      .scrollBar(BarState.Off)
-    }
-    .width('100%')
-    .height('100%')
-      // A gradient page (docs/instructions/example-demos.md rule 7); the tag list draws no background, so the glass sits on it.
-      .linearGradient({ angle: 135, colors: [['#7FB7FF', 0.0], ['#FF9EC7', 0.5], ['#FFC27A', 1.0]] })
+      .width('100%')
+      .height('100%')
+      }
+      .width('100%')
+      .height('100%')
   }
 }
 
