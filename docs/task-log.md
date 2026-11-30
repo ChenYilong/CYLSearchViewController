@@ -557,7 +557,7 @@ begins and becomes `DONE` when it ends.
   ClassifyMenu callbacks); the mini program keyboard placeholder and the tab switch retest on the user's phone; Maven
   coordinates of CYLTableViewPlaceHolder's Android modules (its owner decides).
 
-## TODO (2026-11-21): test every platform except iOS
+## DONE (2026-11-21): test every platform except iOS
 
 - **Branch**: `feat/harmonyos-parity`, at `77f6503`. Windows 11 session; Android API 37 emulator (emulator-5554), HarmonyOS
   Mate 70 Pro emulator (127.0.0.1:5557).
@@ -585,7 +585,7 @@ begins and becomes `DONE` when it ends.
   `react-native-safe-area-context` pass 260 characters even from `C:\cylbuild\repo` (the README's known limit). So
   the run used `react-native bundle` into the mirror's assets, not committed. iOS was not tested (not part of the task).
 
-## TODO (2026-11-22): pin CYLTabBarController ace1af0e and CollectionViewClassifyMenu 1f8c1001 on every platform
+## DONE (2026-11-22): pin CYLTabBarController ace1af0e and CollectionViewClassifyMenu 1f8c1001 on every platform
 
 - **Branch**: `feat/harmonyos-parity`. Context: CYLTabBarController PR #822 (`CYLAnimatedItemView.style` renamed
   `itemStyle` on iOS and Android) is merged as `ace1af0e` and contains the Android More-tab fix `c1abdffe`;
@@ -610,7 +610,7 @@ begins and becomes `DONE` when it ends.
   `e51743e0` (a refactor, 1 minute after `ace1af0e`) is not pinned: ClassifyMenu pins `ace1af0e`, and both repositories
   pin the same commit.
 
-## TODO (2026-11-22): pin CYLTableViewPlaceHolder a169386 on every platform; drop the POM mapping
+## DONE (2026-11-22): pin CYLTableViewPlaceHolder a169386 on every platform; drop the POM mapping
 
 - **Branch**: `feat/harmonyos-parity`. Context: CYLTableViewPlaceHolder `94c7bbd` publishes its Android modules' Maven
   coordinates from their own build files (`licenses.md`), so the `pom.withXml` mapping in `cylsearch/build.gradle.kts`
@@ -626,7 +626,7 @@ begins and becomes `DONE` when it ends.
   61 of 61; Flutter 18 of 18, the example builds and launches; React Native jest 4 of 4, the example builds and launches.
 
 
-## TODO (2026-11-22): pin CollectionViewClassifyMenu 881476a and CYLTableViewPlaceHolder c473fdc on every platform
+## DONE (2026-11-22): pin CollectionViewClassifyMenu 881476a and CYLTableViewPlaceHolder c473fdc on every platform
 
 - **Branch**: `feat/harmonyos-parity`. Context: newer sub-repository commits (the pin rule in `gradle.properties`: the
   newest commit on any branch). CollectionViewClassifyMenu `881476a1` (`feat/harmony`; the newer `ci-screenshots` head
@@ -705,7 +705,7 @@ begins and becomes `DONE` when it ends.
   green (unit tests included); later commits change only `docs/` and `README.md`. Merged into `feat/harmonyos-parity`.
 
 
-## TODO (2026-11-22): fix the iOS CI failure on feat/harmonyos-parity
+## DONE (2026-11-22): fix the iOS CI failure on feat/harmonyos-parity
 
 - **Branch**: `feat/harmonyos-parity` (PR #11). Context: the iOS workflow fails since the QMUI search port
   (`1ffabb0`, "CYLSearchBar and CYLSearchBarAppearance in Swift"); runs 44913488301 to 44921717079 (head `6014474`). The
@@ -750,7 +750,7 @@ begins and becomes `DONE` when it ends.
   screenshots (−3).
 
 
-## TODO (2026-11-22): pin CYLTabBarController 618ac11a, ClassifyMenu 9dc1f761, CYLTableViewPlaceHolder 6117fcf
+## DONE (2026-11-22): pin CYLTabBarController 618ac11a, ClassifyMenu 9dc1f761, CYLTableViewPlaceHolder 6117fcf
 
 - **Branch**: `feat/harmonyos-parity` (PR #11). Context: CollectionViewClassifyMenu `9dc1f761` (`feat/harmony`, newest code
   commit; `ci-screenshots` is an orphan branch of CI images) moves its CYLTabBarController pins to `618ac11a`
@@ -801,7 +801,7 @@ begins and becomes `DONE` when it ends.
   HAP; both install, and hypium runs 41 of 41 on the Mate 70 Pro emulator with them.
 
 
-## TODO (2026-11-22): the x86_64 emulator test plan in CYLTabBarController's cylanimateditem
+## DONE (2026-11-22): the x86_64 emulator test plan in CYLTabBarController's cylanimateditem
 
 - **Branch**: `feat/harmonyos-parity` here; the work is in CYLTabBarController (`feat/cross-platform-components`, session
   chen-yilong-b6). Context: the user's second prompt puts the x86_64 test plan into CYLTabBarController's HarmonyOS
@@ -875,7 +875,7 @@ begins and becomes `DONE` when it ends.
 - **TODO**: rename the test helpers to lowerCamelCase after the merge phases (they edit the same test files); the
   CYLTabBarController renames belong to that repository's session and pull request.
 - **Status (code)**: rename DONE (2026-11-22), commit `fe82e0c` ("refactor: ♻️ lowerCamelCase test helpers (S100)"): the 14 global test helpers (`CYLRunLoop` -> `runLoop`, `CYLTestWindow` -> `testWindow`, `CYLMakeSearchRun` / `CYLActivateSearch` / `CYLTearDownSearchRun` -> `makeSearchRun` / `activateSearch` / `tearDownSearchRun`, `CYLViewsCoveredByView` -> `viewsCoveredByView`, and the rest) are lowerCamelCase with every call site updated; no public API or `@objc` selector touched; Sources/ and CYLSearchExample/ have no other S115/S116/S117 case of ours. Full suites: iOS 27.2 (CF8CABFE), 26.5 (36C5761F) and 17.5 (AC24E128), 185 tests each, 0 failures, clean derived data each.
-## TODO (2026-11-22): pin CYLTabBarController 882ece17, ClassifyMenu 405bf498, CYLTableViewPlaceHolder f4cf978; adopt the x86_64 plan
+## DONE (2026-11-22): pin CYLTabBarController 882ece17, ClassifyMenu 405bf498, CYLTableViewPlaceHolder f4cf978; adopt the x86_64 plan
 
 - **Branch**: `feat/harmonyos-parity` (PR #11). Context: CYLTabBarController `882ece17` ships the x86_64 emulator test plan
   in `cylanimateditem` (`62715829`: PAG and Rive `canPlay` false without `arm64-v8a`, still image, `isSupportedOnDevice`,
@@ -1232,7 +1232,7 @@ begins and becomes `DONE` when it ends.
      tail of a slow presentation as a jitter (a header bar: the I2 / I5 correction is off there); it now waits for
      `didPresent`.
 
-## TODO (2026-11-23): label the 338 old screenshots that fail the CI label check on PR #11
+## DONE (2026-11-23): label the 338 old screenshots that fail the CI label check on PR #11
 
 - **Prompt (verbatim)**: "PR #11 的 label check： 报 338 个旧截图问题 为截图增加label"
   (English: the label check on PR #11 reports 338 old-screenshot problems; add labels to the screenshots.)

@@ -136,3 +136,62 @@ Merging does not publish. A release also needs, each with the owner's decision b
   other rubrics; its 84 / 100 and 52 / 100 are that session's own estimates (see the correction there).
 - On their own, the Mac rows can raise the score by at most the Mac points of open rows. Rows B4-B6 and V4 (23 points)
   belong to other sessions, and B2 also waits for an upstream pin. This session alone cannot reach 100.
+
+## Windows evidence, second round (2026-11-30)
+
+For step 14. No score in the table above was changed by the Windows session.
+
+| Rows | Evidence |
+|:---|:---|
+| B4-B6 | The pins stay. ClassifyMenu `d2250cde` has a green `iOS` run (46328449073) and bundles `e7bb672e`, but it does not meet target condition 1: Android `badgeText` still used its own `CYLBadgeDrawable` (removed later, in `a083bb56`), and by the message of the later fix `2bae64e3` the iOS classify menu showed no badge. `630058d7`, which has both, had its `iOS` run 46335609147 queued |
+| D1 (outside iOS) | `git ls-tree -r --name-only origin/master -- android harmonyos CrossPlatform` prints nothing, which supports the section of `CHANGELOG.md` for the other platforms. The pending repin renames `tagBadgeValue` to `badgeValue` and `badgeColor` to badge attributes on Android: not a change against `master`, but one for anyone pinned to this branch |
+| K3 (Android) | The React Native Android release APK built and ran at `1879ef8` (task log, the launch screen entry) |
+| Resources | The six iOS search icon files are in the Android, HarmonyOS and mini program cores (`3170a05`); the ports do not draw them by default yet |
+
+## Task log entries still headed TODO (row D3)
+
+Excerpts of what each entry of [task-log.md](task-log.md) records: its last status line and the lines it marks `TODO`.
+**They were not verified again**, and later entries may have closed or replaced some of them; an entry without a
+marked line may still have open work in its text. Nine entries whose status already said done with nothing left open
+were headed `DONE` on 2026-11-30.
+
+| # | Entry | State written in the entry | Open items it marks |
+|--:|:---|:---|:---|
+| 1 | (2026-11-21): fix every open TODO in docs/ | Status (2026-11-21, end of session): score 85/100, a pass. Done: | None marked `TODO` in the entry |
+| 2 | (2026-11-22): the open items of the QMUI search port (iOS versions, launch view refresh, other platforms) | Status (2026-11-22): DONE, 90/100. iOS: 123 → 185 tests green on 17.5, 26.5 and 27.2 (fixes `f94d2c4`, `15a5876`; iOS 15 / 16 cannot run on this host). Launch view … | None marked `TODO` in the entry |
+| 3 | (2026-11-22): merge the QMUI search components with ours (one implementation each) | Status (2026-11-22): phases 0–5b DONE (`faf68da` … `4f8e22f`, logs in `docs/qmui-search-controller.md`): iOS merge 88/100 (185 tests green on 17.5 / 26.5 / 27.2), … | None marked `TODO` in the entry |
+| 4 | (2026-11-22): Rive and PAG tests that need arm64: plan 1 (x86_64 builds in cylanimateditem), else plan 2 (macOS) | Status: rule written (`AGENTS.md`, `instructions.md`, `cyl-harmonyos-setup`, `cyl-verify`); plan 1 sent to the CYLTabBarController session (2026-11-22). Score 60/100. | None marked `TODO` in the entry |
+| 5 | (2026-11-22): tags as the default suggestion style, folded, with the trailing fold tag | Status (2026-11-22, DONE except the TODOs): score 94/100 (after the review: iOS blur fixed, header fixed, three iOS sims, React Native jest). Defaults changed on iOS, … | None marked `TODO` in the entry |
+| 6 | (2026-11-22): move the CYLTableViewPlaceHolder pin past its Swift rename | Status: TODO (after the merge refactor phases). | None marked `TODO` in the entry |
+| 7 | (2026-11-23): animation players from CYLTabBarController's CYLAnimatedItemView, not the example | Status: DONE for HarmonyOS (6d3f2a8, 2026-11-23); see "HarmonyOS example plays through CYLTabBarController's engine views (PR #824), own players deleted". Not scored 100 … | None marked `TODO` in the entry |
+| 8 | (2026-11-23): one shared Rive engine: cylanimateditemrive from CYLTabBarController | Status: DONE (2026-11-23), score 100/100 for the HarmonyOS part (the other platforms are surveyed only, as asked). | None marked `TODO` in the entry |
+| 9 | (2026-11-23): switch to the shared animation engines of CYLTabBarController PR #824 | No status line | TODO, mini program: it has no engine component of its own (`cyl-lottie` / `cyl-svga` come …; TODO, iOS: assigned to the Mac session. Not verified here: Android emulator run and … |
+| 10 | (2026-11-23): iOS check of the animated-item changes (board rows 38 to 42), tasks A to E | Status: PARTLY DONE (2026-11-24), score 85 of 100. | TODO (15 points): move every pin to the newest PR #824 commit (the React Native example … |
+| 11 | (2026-11-24): move the Discover page's layout into the core components, so Flutter and React Native need almost no … | No status line | None marked `TODO` in the entry |
+| 12 | (2026-11-24): the "Discover" section header and its refresh button move into the core (icon first, the default) | No status line | None marked `TODO` in the entry |
+| 13 | (2026-11-24, chen-yilong-a4, Windows): hand-over to the macOS sessions: points missing from 100 and open TODOs | Status: DONE (2026-11-24), 100/100: listed and pushed. The items above stay open. | None marked `TODO` in the entry |
+| 14 | (2026-11-24, `feat/harmonyos-parity`, chenyilong-3e): all-platform interface score, advisor review, Sonnet implements, … | No status line | TODO rows by class (HarmonyOS / mini program): CYLSearchController 42/42, CYLSearchBar … |
+| 15 | (2026-11-24, `feat/harmonyos-parity`, chenyilong-3e): tasks claimed from other sessions' messages | No status line | None marked `TODO` in the entry |
+| 16 | (2026-11-25, `feat/harmonyos-parity`, chenyilong-3e): Liquid Glass tags and the search bar lose their color, border and … | Status: TODO. | TODO: RN and Flutter iOS Discover bars, light and dark (2026-11-25): owner directive via …; TODO: pin ClassifyMenu `05ba8abb` (2026-11-25): the iOS owner session pushed `35bb62a` …; TODO: unified repin ClassifyMenu `0de4546b` + tab bar `09bde3ca` (2026-11-25): the iOS … (+12 more in the entry) |
+| 17 | (2026-11-26): one search bar component for the navigation bar's field (Discover look in the core) | No status line | None marked `TODO` in the entry |
+| 18 | (2026-11-26): no system search bar on any platform; the navigation field preset on every platform | Status: rules written; platform work below in this entry as it lands. | TODO: not verified on device: HarmonyOS build (entry@emulator, ohosTest) and emulator … |
+| 19 | (2026-11-26): CYLSearchBarView focuses its field whenever it appears (viewDidAppear-like), through … | Status: spec sent to the Dealloc session; iOS side in progress. | None marked `TODO` in the entry |
+| 20 | (2026-11-26): first-level search bar as the whole bar in the navigation bar, back button in and out (Android core, … | No status line | None marked `TODO` in the entry |
+| 21 | (2026-11-27, `feat/harmonyos-parity`, Mac iOS session): one pin pair on every platform, and the RN iOS build of `goBack` | Status: waiting for the ClassifyMenu SHA. | None marked `TODO` in the entry |
+| 22 | (2026-11-27, `feat/harmonyos-parity`, Windows session): first-level bar not full width on Android; parity scores to 100 | Status: started 2026-11-27. | None marked `TODO` in the entry |
+| 23 | (2026-11-29, `feat/harmonyos-parity`, Windows session): the open parity items, then the Flutter and React Native rows | Status: PARTLY (2026-11-29). The 60 bar is met; 100 is not: the Flutter table is at 78 and React Native at 73. | TODO: the open rows (core first), then the reverse tables once a table reaches 100; the … |
+| 24 | (2026-11-29, `feat/harmonyos-parity`, Windows session): the open `CYLSearchBarView` and `CYLSearchBarAppearance` rows | Status: DONE (2026-11-29). | TODO lines of the previous reply. |
+| 25 | (2026-11-29, `feat/harmonyos-parity`, Windows session): the remaining Flutter and React Native rows | Status: PARTLY (2026-11-29). Acceptance 60 is met; 100 is not: 7 rows are open in each table. | None marked `TODO` in the entry |
+| 26 | (2026-11-29): repin CYLTabBarController `e7bb672`; badges only through CYLBadge | Status: started. | TODO, CYLBadge gaps (published API kept, no workaround): `badgeSize` has no effect; of …; TODO, sub-repository: CYLTableViewPlaceHolder `6ae1c6e` still draws its own …; TODO: Android, HarmonyOS, mini program, Flutter, React Native (Windows session); pin … (+3 more in the entry) |
+| 27 | (2026-11-30): the Windows rows of the merge assessment, second round | Status: started. | None marked `TODO` in the entry |
+| 28 | (2026-11-30): one launch screen with the 2016 image on every platform, never blank | Status (2026-11-30): score 80: acceptance 60 met, 100 not (iOS is neither built nor seen). | TODO: build and see the three iOS launch screens (macOS session, asked 2026-11-30). |
+| 29 | (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment | Status (2026-11-30): score 35, neither acceptance level met. Stopped: the system was critically low on memory and stopped the React Native build command; builds and … | TODO: build React Native Android and HarmonyOS; screenshots of the four launch screens; … |
+| 30 | (2026-11-30): a `resources` tag for resource files, and one pass over every core | Status (2026-11-30): acceptance 60 met, score 65. Done: `docs/instructions/resources.md` and skill `cyl-resources`, listed in `AGENTS.md` and `instructions.md` (198 … | TODO: the search bar icons (waiting for the iOS image files, which the macOS session adds … |
+| 31 | (2026-11-30): the same search bar icon files on every platform | Status: waiting for the iOS image files. | None marked `TODO` in the entry |
+| 32 | (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI | Status update (2026-11-30, Windows session): Android and HarmonyOS compile (at `cf485ea` and again after the repin), as do the React Native and Flutter Android hosts. … | TODO: rerun `pod lib lint` at this pin (the run after the repin stopped on a network … |
+| 33 | (2026-11-23): the open items of "Remaining TODO" in docs/qmui-search-controller.md, score to 100 | Status: #6 passed CI (6/6 jobs, run 43112176663) and was merged into `feat/search-bar-view` (merge commit `51a0e39`). #5 is merged too (`gh pr view` 2026-11-29: #6 … | None marked `TODO` in the entry |
+| 34 | (2026-11-29): merge PR #11 first, then bring PR #18 up to date | Status (checked 2026-11-29): #11 is mergeable with `master` (clean); its iOS run on `4998019` was still pending. A trial merge of this branch onto … | None marked `TODO` in the entry |
+| 35 | (2026-11-29): merge PR #11 (go-ahead given) | Status: started. | None marked `TODO` in the entry |
+| 36 | (2026-11-29): retest the read-scope hooks | Status: done; the hooks were not changed (SHA-1 prefixes `a03785dc` `file_scope.py`, `be036463` `instructions_hook.py`). | None marked `TODO` in the entry |
+| 37 | (2026-11-30): follow the advisor's fix steps until the merge score is 100 | Status: in progress. Baseline 41 / 100 (`ef0bfa5`); the document lists each open row and its owner. | None marked `TODO` in the entry |
+| 38 | (2026-11-30): tint the placeholder in dark mode, a dark mode tag, and the merge score's missing points | Status: started. | None marked `TODO` in the entry |
