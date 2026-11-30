@@ -3919,3 +3919,16 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Not worked on here beyond listing this entry for row D3: the entry "the Windows rows of the merge assessment, fifth
   round" has the same prompt, and its session had uncommitted changes in the main checkout.
 
+## TODO (2026-11-30): the merge score from session github-7c: keep row D3 true
+
+- Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 69 / 100.
+  The open Windows rows are B4-B6, which the entry "the Windows rows of the merge assessment, fifth round" claims; its
+  session had uncommitted example changes in the main checkout. This session stays out of that work and needs no build.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
+- Requirements: row D3 holds only while every entry headed `TODO` is listed with its open items. Add the missing ones,
+  correct what became stale in the rows and notes this session wrote or closed, and change no score.
+- Acceptance 100: a comparison of the headings with the list finds no entry headed `TODO` without a row; the stale
+  rows say which commits closed their items; pushed. 60: every entry headed `TODO` has a row.
+- Status: started.
+
