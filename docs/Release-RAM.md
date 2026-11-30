@@ -33,8 +33,8 @@ Scripts (all PowerShell 7, `pwsh`; run them from the repository root):
 
 ### Run it
 
-1. Check that nobody uses an emulator: ask the other sessions, look at `C:/w/heavy.lock` (the shared lock, it names the
-   holder) and at `adb devices`.
+1. Check that nobody uses an emulator: ask the other sessions, look at `C:/w/heavy.lock` (the shared lock, a folder
+   whose `owner` file names the holder) and at `adb devices`.
 2. Dry run (changes nothing, lists what would happen):
 
    ```powershell
@@ -68,12 +68,17 @@ The emulator step does not give up when the emulator is busy or hung. It stops i
 1. the polite stop: `adb -s emulator-<port> emu kill` (HarmonyOS: close the emulator window),
 2. after 20 s, `taskkill /T /F` on the emulator process tree (also when the emulator is suspended and does not answer adb),
 3. it removes the stale lock files of the AVD (`*.lock` in `%USERPROFILE%\.android\avd\<AVD>.avd`), because a killed
-   emulator leaves them and the next start is refused ("already running").
+   emulator leaves them and the next start is refused ("already running"). It keeps them while another instance of the
+   same AVD runs.
 
 Without `-Force` the script refuses to stop an emulator that looks busy and says why: a held `C:/w/heavy.lock`, an
-instrumentation or `uiautomator` process, a running Gradle `connected*AndroidTest`, an `hdc` shell running `aa test`, or an
-emulator that does not answer adb. With `-Force` it stops it anyway. Only the emulator named by `-Avd`/`-Port`/`-HvdName`
-is touched; an emulator listed in `-Keep` is never stopped.
+instrumentation or `uiautomator` process, a running Gradle `connected*AndroidTest`, an `hdc` shell running `aa test`, or
+an Android emulator that does not answer adb (a frozen HarmonyOS emulator is not detected). With `-Force` it stops it
+anyway.
+
+Only the emulator on `-Port` (Android) or named `-HvdName` (HarmonyOS) is touched; an emulator listed in `-Keep` is never
+stopped. Android emulators are told apart by their console port only: several sessions can run the same AVD side by
+side, and a second instance is started with `-read-only -no-snapshot`.
 
 ### Limits
 
@@ -106,6 +111,47 @@ Run on this machine with the Android AVD `CYL_Second_API_37`, headless:
 | Real run on the owner's order (`-Apply -RestartShell`, emulators `-Force -Headless`) | `explorer.exe` was restarted, Android `emulator-5558` started, the HarmonyOS emulator `Mate 70 Pro` stopped (`Emulator.exe -stop`) and started again (about 9 s to start, boots in about a minute, `hdc list targets` shows `127.0.0.1:5555`); `emulator-5556` untouched |
 | HarmonyOS start | the first version failed: `Emulator.exe` needs `-hvd "<name>" -path <instances folder> -imageRoot <image folder>` (`Emulator.exe -h`); fixed, override the folders with `CYL_HVD_PATH` and `CYL_HVD_IMAGE_ROOT` |
 | Closing Obsidian, Android Studio, Chrome, Edge for real | not exercised: none of them was running at the time |
+
+### Test record (2026-12-01, Windows)
+
+Two bugs found before any emulator was stopped, both fixed:
+
+- The script matched Android processes by AVD name **or** port. With several instances of one AVD, `-Apply -Force` would
+  have killed the other sessions' emulators too, also those listed in `-Keep`, and removed their lock files. The
+  2026-11-26 rows "`-Keep`" and "untouched" do not hold for emulators that share the AVD.
+- `C:/w/heavy.lock` is now a folder: the script raised an error and printed no holder.
+
+A third was found by the tests below and fixed: a frozen emulator was stopped without `-Force`.
+
+Android: `CYL_Second_API_37`, headless, test emulator on 5558 and a second instance on 5560 standing for another
+session. In every case on 5558 the 5560 `qemu` process stayed the same.
+
+| Case | Result |
+|:---|:---|
+| Not running: start while 5560 runs the same AVD | pass, booted |
+| Build lock held, without `-Force` | refused, holder printed, emulator kept |
+| Build lock held, with `-Force` | restarted and booted (33 s) |
+| `uiautomator events` running, without / with `-Force` | refused / restarted and booted (32 s) |
+| `qemu` suspended, without `-Force` | failed at first (it was stopped); after the fix refused as "does not answer adb" |
+| `qemu` suspended, with `-Force` | `taskkill /T /F` after 20 s, restarted, booted (66 s) |
+| `-Keep emulator-5558` with `-Force` | refused |
+| `-Port 5560 -StopOnly -Force` | stopped 5560 |
+| Real `emulator-5556` of another session, lock held by a third (closed on the owner's decision) | refused without `-Force`, stopped with it |
+
+HarmonyOS: `Mate 70 Pro`.
+
+| Case | Result |
+|:---|:---|
+| Not running: start | pass, `hdc` reported the boot completed |
+| Build lock held, without `-Force` | refused, process kept |
+| Build lock held, with `-Force` | stopped, started again (new process) |
+| `Emulator.exe` suspended, with `-Force` | killed after 20 s, started again, boot completed |
+
+Rest of the run (`-Apply -SkipEmulators -RestartShell`): Obsidian, Android Studio, Chrome and Edge were not running and
+no File Explorer window was open, so only `explorer.exe` was restarted. Closing those four apps is still not exercised.
+
+Not explained: after one test round the headless `emulator-5558`, running when the round ended, was gone a few minutes
+later. It was started again.
 
 ## macOS
 

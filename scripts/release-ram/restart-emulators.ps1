@@ -13,8 +13,8 @@
   Without -Force the script refuses to stop an emulator that looks busy and prints who holds it. With -Force it stops it
   anyway: that is the point of the script, use it when you know nobody debugs on that emulator any more.
 
-  Only the emulator named by -Avd / -Port (Android) or -HvdName (HarmonyOS) is touched. Every other emulator keeps running;
-  list the ones that must survive with -Keep (Android serials such as emulator-5556) as a second guard.
+  Only the emulator on -Port (Android) or named -HvdName (HarmonyOS) is touched. Android instances are told apart by
+  their console port only, because several can share one AVD. Every other emulator keeps running; list the ones that must survive with -Keep (Android serials such as emulator-5556) as a second guard.
 
 .PARAMETER Platform
   android, harmonyos or both. Default android.
@@ -84,14 +84,50 @@ function Get-CommandLines([string]$namePattern) {
 
 # ---------------------------------------------------------------- Android
 
+# Several instances of one AVD can run side by side (-read-only), each on its own port, often from different sessions.
+# So an instance is told apart by its console port only, never by the AVD name.
+function Get-AllAndroidEmulators {
+    @(Get-CommandLines '^(qemu-system|emulator)' | Where-Object { $_.CommandLine -match '(^|\s)(-avd\s|@)' })
+}
+
+function Get-InstancePort($process, $all) {
+    if ($process.CommandLine -match '(^|\s)-ports?\s+(\d+)') { return [int]$Matches[2] }
+    # Started without -port: the emulator took a free port. Read it from what the process (or its qemu child) listens on.
+    $ids = @($process.ProcessId) + @($all | Where-Object { $_.ParentProcessId -eq $process.ProcessId } | ForEach-Object { $_.ProcessId })
+    $ports = @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue |
+        Where-Object { $ids -contains $_.OwningProcess -and $_.LocalPort -ge 5554 -and $_.LocalPort -le 5682 -and $_.LocalPort % 2 -eq 0 } |
+        ForEach-Object { $_.LocalPort } | Sort-Object)
+    if ($ports.Count -gt 0) { return [int]$ports[0] }
+    return $null
+}
+
+function Get-TargetEmulators {
+    $all = Get-AllAndroidEmulators
+    @($all | Where-Object { (Get-InstancePort $_ $all) -eq $Port })
+}
+
+# Other running instances of the same AVD: they share its folder and its lock files.
+function Get-SiblingEmulators {
+    $all = Get-AllAndroidEmulators
+    @($all | Where-Object { $_.CommandLine -match "(-avd\s+|@)$([regex]::Escape($Avd))(\s|$)" -and (Get-InstancePort $_ $all) -ne $Port })
+}
+
+function Get-LockHolder {
+    # The shared lock is a directory with an "owner" file; a plain file is accepted too.
+    $path = if (Test-Path $LockFile -PathType Container) { Join-Path $LockFile 'owner' } else { $LockFile }
+    return "$(Get-Content $path -Raw -ErrorAction SilentlyContinue)".Trim()
+}
+
 function Get-AndroidBusyReasons($adb) {
     $reasons = @()
-    if (Test-Path $LockFile) { $reasons += "lock file $LockFile is held: $((Get-Content $LockFile -Raw -ErrorAction SilentlyContinue).Trim())" }
+    if (Test-Path $LockFile) { $reasons += "lock $LockFile is held: $(Get-LockHolder)" }
     $state = (Invoke-Limited $adb @('-s', $serial, 'get-state') 5)
     if ($state.TimedOut) { $reasons += "$serial does not answer adb (hung)" }
     elseif ($state.Output -match 'device') {
-        $ps = (Invoke-Limited $adb @('-s', $serial, 'shell', 'ps', '-A') 8).Output
-        if ($ps -match 'instrument|uiautomator') { $reasons += "an instrumentation or uiautomator process runs on $serial" }
+        $ps = Invoke-Limited $adb @('-s', $serial, 'shell', 'ps', '-A') 8
+        # A frozen emulator is still listed as "device" by the adb server; only the shell call shows that it hangs.
+        if ($ps.TimedOut) { $reasons += "$serial does not answer adb (hung)" }
+        elseif ($ps.Output -match 'instrument|uiautomator') { $reasons += "an instrumentation or uiautomator process runs on $serial" }
     }
     $gradle = @(Get-CommandLines '^java') | Where-Object { $_.CommandLine -match 'GradleWrapperMain|GradleDaemon' -and $_.CommandLine -match 'connected|AndroidTest' }
     if ($gradle) { $reasons += 'a Gradle connected*AndroidTest build runs' }
@@ -100,7 +136,7 @@ function Get-AndroidBusyReasons($adb) {
 
 function Stop-AndroidEmulator($adb) {
     if ($Keep -contains $serial) { Write-Error "$serial is in -Keep; refusing to stop it"; return $false }
-    $procs = @(Get-CommandLines '^(qemu-system|emulator)' | Where-Object { $_.CommandLine -match "-avd\s+$([regex]::Escape($Avd))(\s|$)" -or $_.CommandLine -match "-port\s+$Port(\s|$)" })
+    $procs = @(Get-TargetEmulators)
     $registered = $false
     if ($adb) {
         $devices = (Invoke-Limited $adb @('devices') 8).Output
@@ -126,12 +162,12 @@ function Stop-AndroidEmulator($adb) {
     }
     $deadline = (Get-Date).AddSeconds($StopSeconds)
     while ((Get-Date) -lt $deadline) {
-        $alive = @(Get-CommandLines '^(qemu-system|emulator)' | Where-Object { $_.CommandLine -match "-avd\s+$([regex]::Escape($Avd))(\s|$)" -or $_.CommandLine -match "-port\s+$Port(\s|$)" })
+        $alive = @(Get-TargetEmulators)
         if ($alive.Count -eq 0) { break }
         Start-Sleep -Milliseconds 500
     }
     # 2. force
-    $alive = @(Get-CommandLines '^(qemu-system|emulator)' | Where-Object { $_.CommandLine -match "-avd\s+$([regex]::Escape($Avd))(\s|$)" -or $_.CommandLine -match "-port\s+$Port(\s|$)" })
+    $alive = @(Get-TargetEmulators)
     foreach ($p in $alive) {
         Write-Step "[kill] $($p.Name) pid $($p.ProcessId) did not stop in $StopSeconds s"
         & taskkill.exe /PID $p.ProcessId /T /F 2>&1 | Out-Null
@@ -140,7 +176,10 @@ function Stop-AndroidEmulator($adb) {
     # 3. stale state: the AVD lock files (a killed emulator leaves them and the next start says "already running")
     $avdHome = if ($env:ANDROID_AVD_HOME) { $env:ANDROID_AVD_HOME } else { "$env:USERPROFILE\.android\avd" }
     $dir = Join-Path $avdHome "$Avd.avd"
-    if (Test-Path $dir) {
+    $siblings = @(Get-SiblingEmulators)
+    if ($siblings.Count -gt 0) {
+        Write-Step "[keep] AVD lock files: $($siblings.Count) process(es) of other instances of $Avd are running"
+    } elseif (Test-Path $dir) {
         foreach ($f in @(Get-ChildItem -Path $dir -Filter '*.lock' -Force -ErrorAction SilentlyContinue)) {
             Remove-Item $f.FullName -Recurse -Force -ErrorAction SilentlyContinue
             Write-Step "[clean] removed $($f.Name)"
@@ -150,8 +189,8 @@ function Stop-AndroidEmulator($adb) {
         # Drop an offline entry of this serial only; other devices are left alone.
         [void](Invoke-Limited $adb @('disconnect', $serial) 5)
     }
-    $left = @(Get-CommandLines '^(qemu-system|emulator)' | Where-Object { $_.CommandLine -match "-avd\s+$([regex]::Escape($Avd))(\s|$)" -or $_.CommandLine -match "-port\s+$Port(\s|$)" })
-    if ($left.Count -gt 0) { Write-Error "$Avd is still running after the forced stop"; return $false }
+    $left = @(Get-TargetEmulators)
+    if ($left.Count -gt 0) { Write-Error "$serial is still running after the forced stop"; return $false }
     Write-Step "[ok] $serial stopped"
     return $true
 }
@@ -161,6 +200,8 @@ function Start-AndroidEmulator($adb) {
     if (-not $emulator) { Write-Error 'emulator.exe not found (set ANDROID_SDK_ROOT)'; return $false }
     $arguments = @('-avd', $Avd, '-port', "$Port", '-no-snapshot-save', '-no-metrics', '-no-audio')
     if ($Headless) { $arguments += '-no-window' }
+    # A second instance of a running AVD is only accepted with -read-only.
+    if (@(Get-SiblingEmulators).Count -gt 0) { $arguments += @('-read-only', '-no-snapshot') }
     if ($DryRun) { Write-Step "[dry-run] would start: $emulator $($arguments -join ' ')"; return $true }
     Write-Step "[start] $Avd on port $Port"
     [void](Start-Process -FilePath $emulator -ArgumentList $arguments -WindowStyle Hidden -PassThru)
@@ -184,7 +225,7 @@ function Stop-HarmonyEmulator {
     $procs = @(Get-HarmonyProcesses)
     if ($procs.Count -eq 0) { Write-Step "[skip] HarmonyOS emulator '$HvdName' is not running"; return $true }
     $reasons = @()
-    if (Test-Path $LockFile) { $reasons += "lock file $LockFile is held: $((Get-Content $LockFile -Raw -ErrorAction SilentlyContinue).Trim())" }
+    if (Test-Path $LockFile) { $reasons += "lock $LockFile is held: $(Get-LockHolder)" }
     $hdcBusy = @(Get-CommandLines '^hdc') | Where-Object { $_.CommandLine -match 'shell' -and $_.CommandLine -match 'aa test|hilog|uitest' }
     if ($hdcBusy) { $reasons += 'an hdc shell runs aa test / hilog / uitest' }
     foreach ($r in $reasons) { Write-Step "[busy] $r" }

@@ -5,6 +5,22 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-01): Release RAM on Windows, run the manual and test a forced restart
+
+- Owner order (English summary, handle the task in English): find or create the Release RAM document in `docs/`; when
+  its section for this machine has content, run that section. Windows: close Obsidian, Android Studio, Chrome and Edge,
+  restart File Explorer and close its windows, close the inactive emulators (no session debugs on them), restart the
+  emulators this task needs. Test above all that an emulator in use can still be forced to restart.
+- Document: [Release-RAM.md](Release-RAM.md) (exists, Windows section written 2026-11-26).
+- Found before any `-Apply` emulator run: `restart-emulators.ps1` matched Android processes by AVD name or port, so
+  instances of one AVD on other ports (other sessions') would be killed, `-Keep` did not protect them, and their lock
+  files would be removed. It also failed to read `C:/w/heavy.lock`, which is a directory with an `owner` file.
+- Status (2026-12-01): DONE for Windows. Windows section run (apps not running; `explorer.exe` restarted;
+  `emulator-5556` closed on the owner's decision; Android `emulator-5558` and HarmonyOS `Mate 70 Pro` restarted);
+  three script bugs fixed; results in the test record of the document. Not verified: closing the four apps for real;
+  why one headless `emulator-5558` disappeared. The macOS section is for a macOS session. The repin task below is
+  paused for this.
+
 ## TODO (2026-12-01): hot tag badge on Android, trailing and vertically centered, like iOS
 
 - Context: owner request after the freeze at `8e554273`. Screenshot named by the owner:
