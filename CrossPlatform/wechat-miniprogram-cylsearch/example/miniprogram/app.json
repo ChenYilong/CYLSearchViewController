@@ -1,5 +1,6 @@
 {
   "pages": [
+    "pages/launch/index",
     "pages/search/index",
     "pages/examples/index",
     "pages/plus/index",

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Window background before the first frame: the 2016 launch picture, centered on its orange. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/cyl_launch_background" />
+    <item
+        android:width="360dp"
+        android:height="640dp"
+        android:drawable="@drawable/cyl_launch_image"
+        android:gravity="center" />
+</layer-list>

@@ -1,6 +1,5 @@
 package com.cyl.search.example
 
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
@@ -40,7 +39,7 @@ class MainActivity : AppCompatActivity() {
         this.controller = controller
         setContentView(controller.view)
         // A cold start only: a recreated activity (theme, rotation) shows no launch screen.
-        if (savedInstanceState == null) showLaunchBanner()
+        if (savedInstanceState == null) showLaunchPicture()
         // Back pops the pages pushed on the selected tab first (`cyl_pushViewController`). A second-level search page runs the
         // reverse transition (CYLInteractiveBack: back button out, bar width back to full), driven by predictive back's progress.
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -72,19 +71,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     /**
-     * The launch screen after the system splash, as on iOS (`CYLLaunchScreen.storyboard`): white in light and dark, the
-     * same banner image aspect fit in the safe area, shown for [LAUNCH_BANNER_MILLIS].
+     * The launch screen after the system splash, as on iOS (`CYLLaunchScreen.storyboard`): the 2016 launch picture,
+     * centered and cropped to fill the screen, shown for [LAUNCH_PICTURE_MILLIS].
      */
-    private fun showLaunchBanner() {
-        val banner = ImageView(this)
-        banner.setBackgroundColor(Color.WHITE)
-        banner.setImageResource(R.drawable.cyl_launch_banner)
-        banner.scaleType = ImageView.ScaleType.FIT_CENTER
-        banner.fitsSystemWindows = true
-        banner.isClickable = true
-        banner.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        addContentView(banner, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        banner.postDelayed({ (banner.parent as? ViewGroup)?.removeView(banner) }, LAUNCH_BANNER_MILLIS)
+    private fun showLaunchPicture() {
+        val picture = ImageView(this)
+        picture.setBackgroundColor(getColor(R.color.cyl_launch_background))
+        picture.setImageResource(R.drawable.cyl_launch_image)
+        picture.scaleType = ImageView.ScaleType.CENTER_CROP
+        picture.isClickable = true
+        picture.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        addContentView(picture, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        picture.postDelayed({ (picture.parent as? ViewGroup)?.removeView(picture) }, LAUNCH_PICTURE_MILLIS)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -114,6 +112,6 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_TAB = "CYLDemoTab"
 
         private const val STATE_TAB = "CYLSelectedTab"
-        private const val LAUNCH_BANNER_MILLIS = 1000L
+        private const val LAUNCH_PICTURE_MILLIS = 1000L
     }
 }

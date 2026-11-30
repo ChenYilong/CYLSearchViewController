@@ -1,6 +1,6 @@
 {
   "color": [
-    { "name": "start_window_background", "value": "#FFFFFF" },
+    { "name": "start_window_background", "value": "#FDC36A" },
     { "name": "system_indigo", "value": "#5E5CE6" },
     { "name": "system_pink", "value": "#FF375F" }
   ]

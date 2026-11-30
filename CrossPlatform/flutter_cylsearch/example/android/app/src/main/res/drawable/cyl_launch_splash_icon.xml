@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ system splash icon: the middle of the 2016 launch picture (the circle the system shows), not stretched. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="162dp"
+        android:height="288dp"
+        android:drawable="@drawable/cyl_launch_image"
+        android:gravity="center" />
+</layer-list>
