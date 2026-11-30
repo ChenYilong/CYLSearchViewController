@@ -2521,14 +2521,16 @@ public final class CYLSearchBarItem: NSObject {
     @objc public var badgeColor: UIColor? { didSet { itemChanged() } }
 
     /**
-     * Has no effect: CYLBadge sizes the badge from its text (a dot is 8 x 8 pt); it has no smallest-size setting.
+     * The smallest size of a text badge: width and height are floors, and the width stays at least the height. `.zero`
+     * (the default) leaves CYLBadge's size from the text. A dot ignores it.
      */
     @objc public var badgeSize: CGSize = .zero { didSet { itemChanged() } }
 
     /**
-     * Space around the badge text. CYLBadge takes only a horizontal margin: `left + right` is used, `top` and `bottom` have no effect.
+     * The space around a text badge's text, per edge; unequal sides move the text. A dot ignores it. The default is 4 on
+     * every edge, the size CYLBadge's horizontal margin of 8 drew before.
      */
-    @objc public var badgeContentInsets = UIEdgeInsets(top: 0, left: 4, bottom: 0, right: 4) { didSet { itemChanged() } }
+    @objc public var badgeContentInsets = UIEdgeInsets(top: 4, left: 4, bottom: 4, right: 4) { didSet { itemChanged() } }
 
     /**
      * Moves the badge from the icon's top trailing corner.
@@ -2769,6 +2771,23 @@ final class CYLSearchBarItemButton: CYLTagButton {
     private let dividerLayer = CALayer()
 
     /**
+     * CYLBadge's own wording option, `itemView.badgeAnchorView.cylBadgeAccessibilityDescription`, in place of its
+     * built-in description while the badge shows (an empty string: the badge is silent). CYLAnimatedItemView builds the
+     * value from the built-in wording and does not read that option.
+     */
+    override var accessibilityValue: String? {
+        get {
+            guard badgeValue != nil, let custom = badgeAnchorView.cylBadgeAccessibilityDescription else {
+                return super.accessibilityValue
+            }
+            return custom.isEmpty ? nil : custom
+        }
+        set {
+            super.accessibilityValue = newValue
+        }
+    }
+
+    /**
      * The view for an item; the item's `itemView` is the one the bar shows.
      */
     init(item: CYLSearchBarItem) {
@@ -2817,7 +2836,9 @@ final class CYLSearchBarItemButton: CYLTagButton {
 
     /**
      * The item's badge through CYLBadge only: `badgeValue` and `badgeAttributes` of the tag (a CYLAnimatedItemView), and
-     * the text margin on its badge anchor. CYLBadge draws, sizes and places the badge.
+     * the size, inset and text attribute options on its badge anchor, which CYLBadge reads at each show (setting
+     * `badgeAttributes` shows the badge again, so a change of an option alone takes effect). CYLBadge draws, sizes and
+     * places the badge.
      */
     private func applyBadge(for item: CYLSearchBarItem) {
         guard item.style != .divider, let value = item.badgeValue else {
@@ -2832,7 +2853,9 @@ final class CYLSearchBarItemButton: CYLTagButton {
         attributes[CYLBadgeAttributeKey.font] = text?[.font]
         attributes[CYLBadgeAttributeKey.centerOffset] = NSValue(cgPoint: CGPoint(
             x: item.badgePositionAdjustment.horizontal, y: item.badgePositionAdjustment.vertical + Self.badgeDrop))
-        badgeAnchorView.cyl_badgeMargin = item.badgeContentInsets.left + item.badgeContentInsets.right
+        badgeAnchorView.cylBadgeMinimumSize = item.badgeSize
+        badgeAnchorView.cylBadgeContentInsets = item.badgeContentInsets
+        badgeAnchorView.cylBadgeTextAttributes = text
         badgeAttributes = attributes
         badgeValue = value
     }

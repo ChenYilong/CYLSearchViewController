@@ -5,6 +5,7 @@
 //  Translated from Objective-C (docs/swift-migration.md).
 //
 
+import CYLBadge
 import CYLSearchViewController
 import UIKit
 
@@ -39,6 +40,18 @@ public final class CYLSearchBarDemoViewController: UIViewController, CYLSearchBa
         messages.imageSize = CGSize(width: 22, height: 22)
         messages.badgeValue = "3"
         searchBarView.addItem(messages)
+        // A badge with its own smallest size, insets, text attributes and VoiceOver wording, all passed to CYLBadge.
+        let updates = CYLSearchBarItem.iconItem(image: UIImage(systemName: "tray"), title: exampleText("demo.searchBar.updates")) { item in
+            item.badgeValue = nil
+        }
+        updates.imageSize = CGSize(width: 22, height: 22)
+        updates.badgeColor = .systemIndigo
+        updates.badgeSize = CGSize(width: 30, height: 20)
+        updates.badgeContentInsets = UIEdgeInsets(top: 4, left: 7, bottom: 4, right: 7)
+        updates.setBadgeTextAttributes([.kern: 1.5], for: .normal)
+        updates.itemView.badgeAnchorView.cylBadgeAccessibilityDescription = exampleText("demo.searchBar.updates.voice")
+        updates.badgeValue = "12"
+        searchBarView.addItem(updates)
         searchBarView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(searchBarView)
 

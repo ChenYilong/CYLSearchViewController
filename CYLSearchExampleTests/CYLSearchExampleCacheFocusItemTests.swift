@@ -512,4 +512,79 @@ final class CYLSearchExampleCacheFocusItemTests: CYLSearchExampleTestCase {
         let wrappedText = CYLSearchBarItem.item(dictionary: ["style": "text", "title": "Search"])
         XCTAssertEqual(wrappedText.style, CYLSearchBarItemStyle.text)
     }
+
+    @MainActor
+    func testSearchBarItemBadgeSettingsTakeEffect() throws {
+        let window = testWindow(CGRect(x: 0, y: 0, width: 402, height: 874))
+        let host = UIViewController()
+        window.rootViewController = host
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 100, width: 402, height: 56))
+        host.view.addSubview(bar)
+        let item = bar.addItem(style: .icon, title: "Camera", image: UIImage(systemName: "camera"), index: 0, handler: nil)
+        func badgeSize() throws -> CGSize {
+            bar.layoutIfNeeded()
+            item.itemView.layoutIfNeeded()
+            runLoop(0.05)
+            return try XCTUnwrap(item.itemView.badgeAnchorView.cyl_badge).frame.size
+        }
+        item.badgeValue = "128"
+        let standard = try badgeSize()
+        // The default insets draw what the former horizontal margin of 8 drew.
+        let reference = UIView(frame: CGRect(x: 0, y: 300, width: 24, height: 24))
+        host.view.addSubview(reference)
+        reference.cyl_badgeMargin = 8
+        reference.cyl_showBadgeValue("128", animationType: .none)
+        let former = try XCTUnwrap(reference.cyl_badge).frame.size
+        XCTAssertEqual(standard.width, former.width, accuracy: 0.5, "default badge width")
+        XCTAssertEqual(standard.height, former.height, accuracy: 0.5, "default badge height")
+
+        // Smallest size: set while the badge shows, taken back, and set before the badge.
+        item.badgeSize = CGSize(width: 48, height: 24)
+        var size = try badgeSize()
+        XCTAssertGreaterThanOrEqual(size.width, 47.5)
+        XCTAssertGreaterThanOrEqual(size.height, 23.5)
+        item.badgeSize = .zero
+        size = try badgeSize()
+        XCTAssertEqual(size.width, standard.width, accuracy: 0.5)
+        XCTAssertEqual(size.height, standard.height, accuracy: 0.5)
+        item.badgeValue = nil
+        item.badgeSize = CGSize(width: 44, height: 22)
+        item.badgeValue = "128"
+        XCTAssertGreaterThanOrEqual(try badgeSize().width, 43.5)
+        item.badgeSize = .zero
+
+        // All four insets: 6 more on one edge adds 6 to that direction.
+        func insets(_ top: CGFloat, _ left: CGFloat, _ bottom: CGFloat, _ right: CGFloat) throws -> CGSize {
+            item.badgeContentInsets = UIEdgeInsets(top: top, left: left, bottom: bottom, right: right)
+            return try badgeSize()
+        }
+        XCTAssertEqual(try insets(4, 10, 4, 4).width, standard.width + 6, accuracy: 1.5, "left")
+        XCTAssertEqual(try insets(4, 4, 4, 10).width, standard.width + 6, accuracy: 1.5, "right")
+        XCTAssertEqual(try insets(10, 4, 4, 4).height, standard.height + 6, accuracy: 1.5, "top")
+        XCTAssertEqual(try insets(4, 4, 10, 4).height, standard.height + 6, accuracy: 1.5, "bottom")
+        XCTAssertEqual(try insets(4, 4, 4, 4).height, standard.height, accuracy: 0.5)
+
+        // Text attributes beyond the font and the color: kerning widens the text.
+        item.setBadgeTextAttributes([.kern: 5], for: .normal)
+        XCTAssertGreaterThan(try badgeSize().width, standard.width + 5, "kern")
+        item.setBadgeTextAttributes(nil, for: .normal)
+        XCTAssertEqual(try badgeSize().width, standard.width, accuracy: 0.5)
+
+        // VoiceOver: CYLBadge's description once, the app's own wording through CYLBadge's option, or silence.
+        let builtIn = try XCTUnwrap(item.itemView.accessibilityValue)
+        XCTAssertTrue(builtIn.hasPrefix("128"), builtIn)
+        XCTAssertEqual(builtIn.components(separatedBy: "128").count, 2, "the badge is described once: \(builtIn)")
+        let anchor = item.itemView.badgeAnchorView
+        anchor.cylBadgeAccessibilityDescription = "photos waiting"
+        XCTAssertEqual(item.itemView.accessibilityValue, "photos waiting")
+        anchor.cylBadgeAccessibilityDescription = ""
+        XCTAssertNil(item.itemView.accessibilityValue)
+        anchor.cylBadgeAccessibilityDescription = nil
+        XCTAssertEqual(item.itemView.accessibilityValue, builtIn)
+        anchor.cylBadgeAccessibilityDescription = "photos waiting"
+        item.badgeValue = nil
+        XCTAssertNotEqual(item.itemView.accessibilityValue, "photos waiting", "no badge, no badge description")
+    }
 }

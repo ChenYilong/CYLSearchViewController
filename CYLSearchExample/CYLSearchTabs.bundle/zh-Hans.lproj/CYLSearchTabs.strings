@@ -18,6 +18,8 @@
 
 /* Search bar demo: the badged item. */
 "demo.searchBar.messages" = "消息";
+"demo.searchBar.updates" = "更新";
+"demo.searchBar.updates.voice" = "12 条更新待查看";
 "demo.style" = "样式：%@";
 "demo.style.liquid" = "液态玻璃";
 "demo.style.flat" = "扁平";

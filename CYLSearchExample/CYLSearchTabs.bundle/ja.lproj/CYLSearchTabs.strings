@@ -18,6 +18,8 @@
 
 /* Search bar demo: the badged item. */
 "demo.searchBar.messages" = "メッセージ";
+"demo.searchBar.updates" = "更新";
+"demo.searchBar.updates.voice" = "未読の更新が12件あります";
 "demo.style" = "スタイル: %@";
 "demo.style.liquid" = "Liquid Glass";
 "demo.style.flat" = "フラット";
