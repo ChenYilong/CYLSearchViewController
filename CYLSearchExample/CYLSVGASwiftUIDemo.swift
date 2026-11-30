@@ -8,7 +8,7 @@ import CYLTabBarController
 /// `UIViewControllerRepresentable`; the pages come from the same page registry as the UIKit tab bar.
 struct CYLSVGATabBarRepresentable: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        (try? CYLTabBarController(configurationFile: "CYLTabBarConfiguration_svga_swiftui.json")) ?? UIViewController()
+        (try? CYLSearchExampleAppDelegate.tabBarController(jsonFile: "CYLTabBarConfiguration_svga_swiftui")) ?? UIViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}

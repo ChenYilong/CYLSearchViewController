@@ -98,7 +98,7 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
                 // Raised above the bar, as in CYLTabBarConfiguration.json (AGENTS.md, "Raised plus button").
                 cylPlusButtonSize: NSValue(cgSize: CGSize(width: 64, height: 84)),
                 cylPlusButtonCenterYMultiplier: 0.3,
-            ],
+            ].merging(flatPlusPosition) { _, flat in flat },
         ])
     }
 
@@ -110,14 +110,25 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
     }
 
     /**
+     * The flat tab bar ignores the plus button's center multiplier and would draw it over its title: lift it there.
+     */
+    private static var flatPlusPosition: [String: Any] {
+        CYLDemoAppearance.usesLiquidGlass ? [:] : [cylPlusButtonCenterYOffset: -16]
+    }
+
+    /**
      * A tab bar from a JSON configuration file of the bundle, in the example's tab bar style (the files name none).
      */
-    private static func tabBarController(jsonFile name: String) throws -> CYLTabBarController {
+    static func tabBarController(jsonFile name: String) throws -> CYLTabBarController {
         guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
               var configuration = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any] else {
             return try CYLTabBarController(configurationFile: name + ".json")
         }
         configuration[cylTabBarControllerStyleType] = tabBarStyle
+        if var plus = configuration[cylTabBarControllerPlusButton] as? [String: Any] {
+            plus.merge(flatPlusPosition) { _, flat in flat }
+            configuration[cylTabBarControllerPlusButton] = plus
+        }
         return CYLTabBarController(configuration: configuration)
     }
 
