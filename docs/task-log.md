@@ -2995,7 +2995,32 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Windows entries `DONE` with evidence or their open items listed), B4-B6 when the target commit exists. The score in
   the assessment is the Mac session's (step 14): this entry hands it the evidence.
 - Acceptance 100: every one of these rows has its proof recorded. Acceptance 60: V4, K3 Android, D1 outside iOS and D3.
-- Status: started.
+- Status (2026-11-30): score 70: acceptance 60 met (D3 as a list, for the Mac session to judge), 100 not (B4-B6).
+  - V4, on Windows 11, code of `cd6d18c` (`65aa40d` plus the test fix; the commits between change documents only):
+    - Android: `./gradlew testDebugUnitTest --continue` in `android/merged` at `65aa40d`: app 15 / 15; `:cylsearch`
+      165 with 10 failures, all `CYLSearchViewQMUIPortTest`, "Illegal connection pointer". The same code passed in one
+      rerun and failed in another. Cause: the process-wide history signal still called views left by earlier test
+      classes, whose database belongs to an earlier Robolectric environment. Fixed in the test class (`cd6d18c`, no
+      assertion or product code changed); then `:cylsearch:testDebugUnitTest --rerun` 165 / 165 four runs in a row.
+    - The same command also runs the pinned CYLTabBarController module `:cyltabbar` (not this repository's code): 159
+      tests, 2 failed (`CYLConfigurationThemesTest`, `CYLTabBarControllerTest`: configuration files not read in the
+      exported checkout; cause not investigated further), 1 skipped. So the whole command does not exit 0.
+    - HarmonyOS: `entry@ohosTest` (`buildMode=emulatorTest`), `aa test`, Mate 70 Pro emulator, API 21, x86_64, without
+      Rive and PAG: 57 / 57. The build mirror matched the repository except `ICON-SOURCES`, lock files and scripts.
+    - Mini program: `npm test` 186 / 186.
+  - K3 Android: the React Native release APK of the launch screen task (`1879ef8`). D1 outside iOS: `master` has no file
+    under `android/`, `harmonyos/` or `CrossPlatform/`, as `CHANGELOG.md` says.
+  - D3: 9 entries headed `DONE`; the other open ones are listed in the merge assessment (`e4d4b6f`), as excerpts that
+    were not verified again.
+  - Resources: the macOS session's six search icon files are in the three cores (`3170a05`); resource check and mini
+    program tests pass. The ports still draw their own magnifier and camera.
+  - B4-B6 not done: the green ClassifyMenu run (`d2250cde`) is on a commit that does not meet the target; `630058d7`
+    had its `iOS` run 46335609147 queued at the last check.
+  - Rules: `docs/instructions/git.md` was read again only after four commits made after a context summary (`1879ef8`,
+    `2ba48f4`, `fc621e4`, `0b66b6a`); their messages pass the checks.
+- TODO: repin and remove the own badge drawing on Android, HarmonyOS and the mini program (B4-B6) once ClassifyMenu
+  has a commit that meets the target with a green `iOS` run.
+- TODO: use the iOS magnifier and camera files as the ports' default icons, with screenshots.
 
 ## TODO (2026-11-30): one launch screen with the 2016 image on every platform, never blank
 

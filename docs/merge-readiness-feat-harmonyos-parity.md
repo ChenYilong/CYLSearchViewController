@@ -148,6 +148,7 @@ For step 14. No score in the table above was changed by the Windows session.
 | D1 (outside iOS) | `git ls-tree -r --name-only origin/master -- android harmonyos CrossPlatform` prints nothing, which supports the section of `CHANGELOG.md` for the other platforms. The pending repin renames `tagBadgeValue` to `badgeValue` and `badgeColor` to badge attributes on Android: not a change against `master`, but one for anyone pinned to this branch |
 | K3 (Android) | The React Native Android release APK built and ran at `1879ef8` (task log, the launch screen entry) |
 | Resources | The six iOS search icon files are in the Android, HarmonyOS and mini program cores (`3170a05`); the ports do not draw them by default yet |
+| V4 | At the code of `cd6d18c`: Android app 15 / 15 and `:cylsearch` 165 / 165 (four runs in a row after a test isolation fix; before it the same code failed 10 `CYLSearchViewQMUIPortTest` tests in some runs), HarmonyOS `ohosTest` 57 / 57 (API 21 x86_64 emulator, without Rive and PAG), mini program 186 / 186. The pinned dependency module `:cyltabbar` has 2 failing tests of 159. Details: task log, "the Windows rows of the merge assessment, second round" |
 
 ## Task log entries still headed TODO (row D3)
 
