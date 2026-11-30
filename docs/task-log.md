@@ -30,6 +30,20 @@ begins and becomes `DONE` when it ends.
   this repository's Android side to the Windows session; iOS repin, checks and the comparison to the macOS session.
   Noted, not part of this request: the mini program draws its "HOT" picture before the title.
 - Status (2026-12-01): started.
+- Update (2026-12-01), no new CYLBadge API needed (replaces the "Requirement" line above): CYLBadge on Android places the
+  badge from the anchor view's trailing top corner, so the tag button can place its invisible anchor to put the badge
+  trailing and vertically centered. From reading the code at `e4647950`, not built. If it fails, the CYLBadge style the
+  owner asked for is added. Asked of the ClassifyMenu session: Android only, opt-in, default unchanged; not started
+  (its owner's choice between PR 32 and a new pull request). The HarmonyOS hot tag was not compared with iOS.
+- Update (2026-12-01), repin: Windows/CYLTabBarController relayed its user's request to move to CYLTabBarController
+  `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2` (a relayed request, not this session's owner's own words). Its six
+  workflow runs passed (seen on GitHub). ClassifyMenu `f862e7407a046cbb7619bdcc004f35ddab450f48` (`feat/harmony`,
+  PR 32, not merged) pins it and was seen 54 commits ahead of and 0 behind the pinned `5d40c0c7`; its iOS run
+  46532745187 had not finished. Decided by the advisor, the owner can overrule: move both pins together, the rule
+  CYLSearch already follows for these two pins (merge row P1). iOS manifests and lock files: macOS session; Android,
+  HarmonyOS and mini program manifests: Windows session. The range also draws clearer Liquid Glass by default
+  (`1e1b0963`), so tags look different; compare light and dark. Baseline before the move: iOS run 46485907255 on
+  `e5c828d5` passed.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
