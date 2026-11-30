@@ -175,6 +175,9 @@ export class CYLSearchTagListStyle {
       // A template image with one static color, not its original colors (core CYLIconContrast on dark glass).
       appearance.iconColor = $r('sys.color.font_primary');
     });
+    // The list itself draws nothing (Android and iOS `applyDefaults`): unset, ClassifyMenu draws the system background,
+    // which hid the page behind the glass.
+    style.backgroundColor = '#00000000';
     style.backgroundStyle = CYLSearchTagListStyle.tagBackgroundStyle;
     // The glass board of a section goes with glass tags (core 0de4546b; iOS).
     style.sectionBackgroundStyle = CYLSearchTagListStyle.tagBackgroundStyle;
