@@ -31,6 +31,13 @@ public final class CYLSearchBarDemoViewController: UIViewController, CYLSearchBa
         camera.setImage(UIImage(systemName: "camera"), for: .normal)
         camera.accessibilityLabel = demoText("demo.searchBar.camera")
         searchBarView.trailingAccessoryViews = [camera]
+        // A bar item with a badge, drawn by CYLBadge: the tap clears it, as reading the messages would.
+        let messages = CYLSearchBarItem.iconItem(image: UIImage(systemName: "bell"), title: exampleText("demo.searchBar.messages")) { item in
+            item.badgeValue = nil
+        }
+        messages.imageSize = CGSize(width: 22, height: 22)
+        messages.badgeValue = "3"
+        searchBarView.addItem(messages)
         searchBarView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(searchBarView)
 
@@ -55,6 +62,14 @@ public final class CYLSearchBarDemoViewController: UIViewController, CYLSearchBa
 
     private func demoText(_ key: String) -> String {
         CYLSearchResources.localizedString(forKey: key)
+    }
+
+    /**
+     * A text of the example's own strings (CYLSearchTabs.bundle).
+     */
+    private func exampleText(_ key: String) -> String {
+        let bundle = Bundle.main.url(forResource: "CYLSearchTabs", withExtension: "bundle").flatMap(Bundle.init(url:))
+        return bundle?.localizedString(forKey: key, value: key, table: "CYLSearchTabs") ?? key
     }
 
     private func show(text: String) {

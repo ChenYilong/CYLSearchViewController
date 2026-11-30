@@ -593,9 +593,8 @@ final class CYLAskBackgroundView: UIView {
 
 /**
  * The entry of the "Discover" tab: a one-row page that opens the Discover page, so the Discover page is always a
- * second-level page and its navigation bar always has a back button on the left (owner's rule for every example). The
- * first time this page appears it opens the Discover page at once, so the tab shows the search page; the back button
- * returns here.
+ * second-level page and its navigation bar always has a back button on the left (owner's rule for every example). A tap
+ * on the search bar opens the Discover page; the back button and the swipe back return here.
  */
 final class CYLSearchDiscoverEntryViewController: UITableViewController {
     private let searchBar = CYLSearchBarView()

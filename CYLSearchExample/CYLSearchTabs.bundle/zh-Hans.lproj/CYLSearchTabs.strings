@@ -15,3 +15,6 @@
 "svga.swiftui" = "SwiftUI 宿主（SVGA TabBar）";
 "svga.swiftui.title" = "SwiftUI 宿主";
 "svga.swiftui.close" = "关闭";
+
+/* Search bar demo: the badged item. */
+"demo.searchBar.messages" = "消息";

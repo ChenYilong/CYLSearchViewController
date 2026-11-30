@@ -15,3 +15,6 @@
 "svga.swiftui" = "SwiftUI ホスト（SVGA タブバー）";
 "svga.swiftui.title" = "SwiftUI ホスト";
 "svga.swiftui.close" = "閉じる";
+
+/* Search bar demo: the badged item. */
+"demo.searchBar.messages" = "メッセージ";
