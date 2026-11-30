@@ -119,14 +119,9 @@ Details of the `core` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
 
 - Focusing the search field (cursor shown, keyboard up) without typing changes nothing below the search bar: the area under it (the cached queries and their header, the suggestions, the empty placeholder) looks exactly as it does while the field is not focused. That area is updated only when the person changes the text (typing, deleting, pasting, the clear button, a selected suggestion) or when its data changes (a submitted query, the cache cleared). Rule list: `docs/core-todo.md`, "Core behavior rules".
 
-## Image resources: folder bundles (added 2026-11-19)
+## Image resources: folder bundles (moved 2026-11-30)
 
-- New image files of a core live in a folder bundle, never in an asset catalog (user's prompt, verbatim:
-  "请确保新增的图片资源文件在core代码仓库中均以文件夹形式管理，以iOS为例，图片资源文件均存放在.bundle的文件夹形式中"). On iOS: PNG files
-  (@1x, @2x, @3x) in a `<Name>.bundle` folder under the core's resources, copied by the podspec and by `Package.swift`
-  (`.copy`), and read through the core's resource lookup (as CYLTabBarController's `CYLAnimatedItem.bundle` and
-  CollectionViewClassifyMenu's `CYLClassifyMenuImages.bundle`). Other platforms keep images in a resource folder of the
-  same kind. This repository's core has no image files today (its icons are SF Symbols).
+Moved to the `resources` tag: [resources.md](resources.md), "Image resources: folder bundles".
 
 ## Search core
 

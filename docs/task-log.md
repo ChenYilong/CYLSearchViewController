@@ -3004,7 +3004,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   core holds byte-identical copies of the iOS bundle's images, shown by a check; the search bar icons too, from iOS
   image files (needs the icon task below).
 - Acceptance 60: tag and skill written; the 41 PNGs identical in the Android, HarmonyOS and mini program cores.
-- Status: started.
+- Status (2026-11-30): acceptance 60 met, score 65. Done: `docs/instructions/resources.md` and skill `cyl-resources`,
+  listed in `AGENTS.md` and `instructions.md` (198 lines each) and `skills.md`; the folder bundle rule moved there from
+  `core.md`. The 41 PNGs of the iOS bundle are byte-identical in the Android, HarmonyOS and mini program cores (the
+  tag file's check prints nothing); the mini program core got them with their notices, and `imageNamed` returns them
+  by iOS name (new test red first, then `npm test` 186/186; not drawn on a screen).
+  TODO: the search bar icons (waiting for the iOS image files, which the macOS session adds only after its user
+  approves); HarmonyOS `imageNamed` does not return the 41 images it ships.
 
 ## TODO (2026-11-30): the same search bar icon files on every platform
 

@@ -37,19 +37,18 @@ The content is grouped by tag. Every category below has a short summary; its ful
 | `cyl-api-parity` | Comparing two platforms' APIs: the parity table (source API, description, target counterpart, `TODO` by default), its score, and the loop to 100 |
 | `cyl-example-taglist` | A demo or example needs a table-view-like grouped list: show it as ClassifyMenu's tag list (sections, adaptive width, wrapping titles, 3-row fold whose control is the tail tag, icon only, long-press subtitle bubble) |
 | `cyl-search-field` | Any search or text field in the core or an example, on any platform: `CYLSearchBarView` with the navigation field preset, never a system search bar |
+| `cyl-resources` | Adding, changing, copying or comparing a core's images, icons or other resource files: iOS first, identical copies in every core, provenance, the check |
 | `cyl-fix-in-core` | Fixing any issue or bug: in the core (code published to a package registry) first; example-layer fixes only after asking, with the reason documented; the content below the search bar and its scrolling belong to the core |
 | `cyl-naming` | Adding or renaming any type, function, member, constant or component: when `CYL` / `cyl_` is required, and the SonarCloud naming rules |
 | `cyl-commit` | Writing any commit message: `git cz` style, English only, the author line, the checks before committing |
 | `cyl-accessibility-i18n` | Screen readers and localization in any code; writing UI tests that find controls by their labels |
 | `cyl-harmonyos-setup` | Preparing DevEco Studio and the HarmonyOS emulator: SDK paths, virtualization, Huawei ID, region `CN` in `country.region.xml` |
-| `swift-api-design-guidelines`, `swift-language`, `swift-concurrency`, `swift-testing`, `swift-architecture` | Writing or translating Swift (third-party, pinned in `.agents/skills.json`) |
-| `uikit`, `uikit-layouting` | UIKit views, controllers and layout in Swift (third-party) |
+| `swift-api-design-guidelines`, `swift-language`, `swift-concurrency`, `swift-testing`, `swift-architecture`, `uikit`, `uikit-layouting` | Writing or translating Swift, and UIKit views, controllers and layout (third-party, pinned in `.agents/skills.json`) |
 
 ## How these files are organized (tag: `meta`)
 
 - Instruction files stay within 200 lines; one always-visible heading per category with its tag; full text in
-  `docs/instructions/<tag>.md`, read when the task touches the tag. New rules: full text in the tag file, one line here.
-- Details: [docs/instructions/meta.md](docs/instructions/meta.md).
+  `docs/instructions/<tag>.md`, read when the task touches the tag. New rules: full text in the tag file, one line here. Details: [docs/instructions/meta.md](docs/instructions/meta.md).
 
 ## Task workflow (scenario: every task) (tag: `workflow`)
 
@@ -78,11 +77,15 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - The search core is `CYLSearchBar` (iOS `Sources/CYLSearchBar`; the same classes on every platform). The core is all
   code published to a registry; fix every bug there first, the example layer last and only after asking.
 - The core creates and owns the content page below the search bar and its scrolling (no example lookup of it).
-- Focus alone changes nothing below the search bar. Examples adapt to the Swift core. New core images live in folder
-  bundles. Skill: `cyl-fix-in-core`.
+- Focus alone changes nothing below the search bar. Examples adapt to the Swift core. Skill: `cyl-fix-in-core`.
 - One search field everywhere: `CYLSearchBarView` with the navigation field preset on every platform; no system search
   bar in the core or an example (`docs/instructions/core.md`, "One search field"). Skill: `cyl-search-field`.
-- Details: [docs/instructions/core.md](docs/instructions/core.md) (Fix issues in the core first; The core owns the content below the search bar and its scrolling; Project rules; Swift core: examples adapt to the core; Core behavior: focus alone changes nothing below the search bar; Image resources: folder bundles; Search core).
+- Details: [docs/instructions/core.md](docs/instructions/core.md) (Fix issues in the core first; The core owns the content below the search bar and its scrolling; Project rules; Swift core: examples adapt to the core; Core behavior: focus alone changes nothing below the search bar; Search core).
+
+## Resource files (tag: `resources`)
+
+- The same resource images on every platform: the iOS core bundle first, byte-identical copies in every other core; no own drawing, Material icon or system symbol in their place; never export SF Symbols.
+- New core images live in folder bundles. Check and details: [docs/instructions/resources.md](docs/instructions/resources.md). Skill: `cyl-resources`.
 
 ## Sub-repositories and CYLTabBarController (tag: `dependencies`)
 
@@ -102,16 +105,14 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Animated components (tag: `animation`)
 
-- Bugs of the animated components: record, screenshot, then fix in CYLTabBarController (never in the example).
-- Animation example pages offer Play all, a speed slider and a loop switch.
+- Bugs of the animated components: record, screenshot, then fix in CYLTabBarController (never in the example). Animation example pages offer Play all, a speed slider and a loop switch.
 - Details: [docs/instructions/animation.md](docs/instructions/animation.md) (Bugs of the animated components: record, screenshot, fix in CYLTabBarController; Animation examples: playback controls).
 
 ## Testing and verification (tag: `testing`)
 
 - Build, test and launch before claiming a fix; CI is `.github/workflows/ios.yml`; scripts pass `shellcheck`, workflows
   `actionlint`. Test scrolling and drags with real pointer input.
-- A hung or unbooted emulator is restarted from the command line without asking (tell the other sessions first).
-  Skill: `cyl-verify`.
+- A hung or unbooted emulator is restarted from the command line without asking (tell the other sessions first). Skill: `cyl-verify`.
 - After a simulator or emulator test or screenshot run, terminate the app and stop the simulator process at once (only the
   device you started); boot it again when needed. Skill: `cyl-simulator-run`.
 - Details: [docs/instructions/testing.md](docs/instructions/testing.md) (Verification; Emulators and simulators: restart when hung).
