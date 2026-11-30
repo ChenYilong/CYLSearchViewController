@@ -137,6 +137,11 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   Open: their library code does not have the iOS color change yet, so their static template icons still default to the
   accent color (reported by the library's Windows session: no port commit exists). Its pull request
   (CYLTableViewPlaceHolder 31) was not merged on that day.
+- iOS, 2026-12-01 (replaces, for iOS only, the two CYLTabBarController and CollectionViewClassifyMenu pins above):
+  CYLTabBarController `e46479509771b006e291576fafeb70288a8ba521` and CollectionViewClassifyMenu
+  `5d40c0c7740d127c406ef94366faaa54f893dba0` in the root, Flutter and React Native iOS `Podfile`s, the Flutter example
+  `pubspec.yaml` and `cyl.tabbar.ios.commit`. Android, HarmonyOS and the mini program have not moved yet
+  ([merge assessment](../merge-readiness-feat-harmonyos-parity.md), row P1).
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 

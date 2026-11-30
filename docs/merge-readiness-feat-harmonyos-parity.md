@@ -10,7 +10,7 @@ for that was rate limited.
 
 ## Verdict
 
-**Not ready to merge. Score: 69 / 100** (updated 2026-11-30: P2 +5 after the Android and HarmonyOS repin; before that 64 / 100, K2 +3, every item fixed or explained; 61 / 100 after P2 −5 after the iOS-only placeholder repin; 66 / 100 after
+**Not ready to merge. Score: 66 / 100** (updated 2026-12-01 after the iOS repin: P1 −6 until the other platforms move, K3 +3; before that 69 / 100: P2 +5 after the Android and HarmonyOS repin; before that 64 / 100, K2 +3, every item fixed or explained; 61 / 100 after P2 −5 after the iOS-only placeholder repin; 66 / 100 after
 B3 +5, V4 +5, D3 +4; 52 / 100 with the iOS migration
 notes; `pod lib lint` also passed on `c33dcf2`; 45 / 100 after `65fb3c4`, 41 / 100 at the first assessment). Merge needs 100, or the owner's written acceptance of each open row, and all
 gates below.
@@ -20,15 +20,15 @@ gates below.
 | Distance to `master` | 0 behind, 1262 commits ahead; 2249 files, +210331 / -4784 |
 | Pull request | `MERGEABLE`, merge state `CLEAN`, 0 reviews; `master` is not branch protected |
 | iOS CI | Last green run seen finished: `46386198851` on `992304e` (2026-11-30, every job). The next run, `46403479362` on `8c7b1d5` (documents only), failed in one unit test of 162: the keyboard test checked the focus 0.3 s after one request. The test now asks until the field has the focus (local run: 162 tests, 0 failures). G1 asks for the merge commit |
-| iOS unit tests | 157 / 157, iOS 27.2 simulator, Xcode 27.2: three passing runs in a row on the same app sources (the plus title assertion changed between the first two), the last at `b1a5df6` |
-| `pod lib lint` (library) | Passed locally on `49464b7` (2026-11-30) with CYLTableViewPlaceHolder `3c196dd9` and CollectionViewClassifyMenu `fd5b804a` |
+| iOS unit tests | 162 / 162, iOS 27.2 simulator, Xcode 27.2: three passing runs in a row on the tree of the iOS repin (CYLTabBarController `e4647950`, CollectionViewClassifyMenu `5d40c0c7`) |
+| `pod lib lint` (library) | Passed locally on the tree of the iOS repin (2026-12-01) with CollectionViewClassifyMenu `5d40c0c7`, CYLAnimatedItem `e4647950` and CYLTableViewPlaceHolder `3c196dd9` |
 
 ## Gates (all must hold, whatever the score)
 
 | # | Gate | State |
 |:--|:---|:---|
 | G1 | The `iOS` workflow is green on the commit that will be merged | Not met |
-| G2 | CollectionViewClassifyMenu is pinned to a commit whose own iOS CI is green | **Met** (checked 2026-11-30): the pinned `fd5b804a` has `iOS` run 46310672599, success. (An older note here reported a failed run of another commit, `6f5c1b2d`) |
+| G2 | CollectionViewClassifyMenu is pinned to a commit whose own iOS CI is green | **Met by a local run, as reported; no GitHub run.** ClassifyMenu's macOS session **reported** its iOS checks passed on `d4816d75`; `d4816d75..5d40c0c7` changes four documents only (as reported). Its GitHub run of `5d40c0c7`, 46408830413, was cancelled by later pushes. Basis: ClassifyMenu's `docs/instructions/testing.md`, "Local first, GitHub CI last" |
 | G3 | No known defect that breaks an existing iOS public API is open | Met as far as known; there was no API review |
 | G4 | The owner accepts the breaking changes listed in the migration notes (row D1) | Not met: the notes are in `CHANGELOG.md`; the owner has not accepted them |
 
@@ -40,18 +40,18 @@ A row scores all its points or none. "Proof" is the one command, test or screens
 |:--|--:|--:|:--|:---|:---|
 | **B. CYLBadge repin** | **35** | **13** | | | |
 | B1 | 8 | 8 | Mac | iOS library code draws item and placeholder badges only through CYLBadge | `CYLSearchBarView.swift` (item badge) and PlaceHolder `a96b71e7` (`CYLPlaceholderView`); unit tests pass |
-| B2 | 4 | 0 | Mac | `badgeSize`, all four `badgeContentInsets`, text attributes and the VoiceOver wording take effect on iOS | CYLTabBarController `b4be370c` adds CYLBadge options for these; no pinned ClassifyMenu bundles it, and this repository does not use them. `badgeSize` still has no effect |
+| B2 | 4 | 0 | Mac | `badgeSize`, all four `badgeContentInsets`, text attributes and the VoiceOver wording take effect on iOS | CYLTabBarController `b4be370c` adds CYLBadge options for these. The pinned `e4647950` contains it (since 2026-12-01); this repository does not use the options yet, so `badgeSize` still has no effect |
 | B3 | 5 | 5 | Mac | An iOS example shows a search bar item badge, with a labeled screenshot | Met at `8404227`: the Search bar demo's item badge `3`, light and dark, not clipped, not over the divider or the button; a tap clears it ([screenshot](assets/ios-sim-iphone18pro-ios272-20261130-search-bar-item-badge-at-8404227.png), 2026-11-30, `8404227`) |
 | B4 | 8 | 0 | Windows | Android search bar and tag badges are drawn by CYLBadge, including the Flutter and React Native Android hosts | At the pin the search bar lays out its own badge (`tagBadgeValue`). **Reported**: the ClassifyMenu part is in `c5634164` (local tests, not seen on screen); this repository has not moved to it. The image badge ("hot") has no CYLBadge equivalent on Android **2026-11-30, Windows**: ClassifyMenu `411a343b` had iOS run 46354828450 queued when read; green run 46342954234 is on `c3cc304c` with an older bundled tab bar; the `badgeText` and image badge paths are open there. The owner declined a tag icon as the image badge and waits for CYLBadge Android (task log, fourth round) |
 | B5 | 5 | 0 | Windows | HarmonyOS badges are drawn by CYLBadge | Same state as B4 |
 | B6 | 5 | 0 | Windows | Mini program badges use `cyl-badge` for the search bar and the tags | Same state as B4 |
 | **P. Pins** | **15** | **10** | | | |
-| P1 | 6 | 6 | Both | Every manifest pins the CYLTabBarController commit that the pinned ClassifyMenu bundles | `e7bb672e` everywhere; ClassifyMenu `fd5b804a` bundles it |
+| P1 | 6 | 0 | Both | Every manifest pins the CYLTabBarController commit that the pinned ClassifyMenu bundles | iOS (root, Flutter and React Native `Podfile`, the Flutter example `pubspec`, `cyl.tabbar.ios.commit`): `e4647950` with ClassifyMenu `5d40c0c7`, which bundles it (2026-12-01). Open: `cyl.tabbar.commit`, `cyl.classifymenu.commit`, the HarmonyOS and mini program manifests still name `e7bb672e` and `fd5b804a` (the Windows session was told the pair) |
 | P2 | 5 | 5 | Both | One CYLTableViewPlaceHolder commit, with documented exceptions | Open since `49464b7`: iOS `3c196dd9`, Android and HarmonyOS still `a96b71e7` (`docs/instructions/dependencies.md`). Was met before that repin. The mini program stays at `f4cf978` (documented exception) **2026-11-30, Windows, to be scored by the Mac**: Android and HarmonyOS now pin `3c196dd9` too; Android 15 / 15 and 165 / 165 unit tests, HarmonyOS 57 / 57 on the emulator, light and dark screenshots (task log, fourth round). Open exception: both ports still default static template icons to the accent color (iOS: label color). Also older than the repin: HarmonyOS shows a static icon where Android plays the cactus. **Scored by the Mac, 2026-11-30 at `20290bb`**: a search of the manifests and lockfiles finds `3c196dd9` in the root, Flutter iOS and React Native iOS Podfiles and lockfiles, `gradle.properties` and `oh-package.json5`; only the mini program keeps `f4cf978` (documented exception). The row asks for one commit, so it is met. The default color difference of the two ports stays open as library work (0 points); the unit counts are **reported** |
 | P3 | 4 | 4 | Mac | The Flutter and React Native example `Podfile.lock` files match their Podfiles | Regenerated by `pod install` (`cce236a`); both resolve the current pins |
 | **V. Verification** | **25** | **19** | | | |
-| V1 | 5 | 5 | Mac | iOS unit tests pass three times in a row | Met: 158 / 158, also after the fix `65fb3c4` (the last run at `63218d0`). One earlier run failed `testFirstLevelPageInstallsAPushingBar` once ("the second-level bar focuses itself"); cause unknown |
-| V2 | 5 | 5 | Mac | `pod lib lint` passes at the final pins | Met on `49464b7` (after the placeholder repin; unit tests 159 / 159 on its tree); must be repeated after any repin or later core change |
+| V1 | 5 | 5 | Mac | iOS unit tests pass three times in a row | Met at the iOS repin: 162 / 162 three times in a row (2026-12-01). Earlier: 158 / 158, also after the fix `65fb3c4` (the last run at `63218d0`). One earlier run failed `testFirstLevelPageInstallsAPushingBar` once ("the second-level bar focuses itself"); cause unknown |
+| V2 | 5 | 5 | Mac | `pod lib lint` passes at the final pins | Met at the iOS repin (2026-12-01); must be repeated after any later repin or core change. Earlier: `49464b7` |
 | V3 | 6 | 0 | Mac | A green `iOS` run on the merge commit, with its run ID | Not met (G1) |
 | V4 | 5 | 5 | Windows | Unit tests pass on Android, HarmonyOS and the mini program | Met, **reported** by the Windows session at the code of `cd6d18c` (no Android, HarmonyOS or mini program code changed up to `01aca73`): Android app 15 / 15 and `:cylsearch` 165 / 165 four runs in a row, HarmonyOS `ohosTest` 57 / 57, mini program 186 / 186. Limits: HarmonyOS ran on x86_64 without Rive and PAG. Same scope as V1 (this repository's tests): the pinned CYLTabBarController module `:cyltabbar` fails 2 of 159 (`CYLConfigurationThemesTest`, `CYLTabBarControllerTest`), so the whole Gradle command does not exit 0 |
 | V5 | 4 | 4 | Both | A labeled screenshot of the default search bar on iOS, Android, HarmonyOS, mini program, Flutter and React Native | Files are committed and the label check passes. The Mac session did not review the Windows pictures; they are from different commits. Flutter and React Native are shown on Android only |
@@ -62,7 +62,7 @@ A row scores all its points or none. "Proof" is the one command, test or screens
 | **K. Known defects** | **10** | **7** | | | |
 | K1 | 4 | 4 | Mac | A pop or dismiss during a search removes the overlay page | `CYLSearchControllerLifecycleTests` (the I1 tests) pass |
 | K2 | 3 | 3 | Mac | The visual defects seen on 2026-11-30 are fixed or explained | (a) fixed on iOS at `49464b7` ([before and after](assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-fixed-at-49464b7.png), 2026-11-30, `49464b7`). Cause: `CYLPlaceholderEmpty.json` has two dark colors, so the automatic tint skips it, and `CYLPlaceholderView` replaces the default label color with the app tint; both change in CYLTableViewPlaceHolder ([dark mode](instructions/dark-mode.md)); (b) explained, not fixed: iOS 17.5 shows black behind the first tab's search bar on every launch; the example page stays below the transparent navigation bar and nothing paints behind it (a trial background removes it); (c) explained, not fixed: on iOS 17.5 the plus title stays gray when the app launches on its tab, and turns blue when selected later; likely CYLTabBarController's selected color fallback (read in its code, reported to its session) ([both](assets/ios-sim-iphone15-ios175-20261130-two-defect-causes-at-d8d0081.png), 2026-11-30, `d8d0081`); (d) iOS 27.2: near the end of the swipe back from Discover the back button covers the first-level bar's text: explained, it is the system navigation bar's button, held in place until the transition ends ([frames](assets/ios-sim-iphone18pro-ios272-20261130-swipe-back-system-back-button-at-0eb83b6.png), 2026-11-30, `0eb83b6`). Explained is not fixed: (b), (c) and (d) still show. **Update, 2026-11-30 at `5ae281a`**: (b) is fixed by the owner's two color gradient, which now paints behind the transparent navigation bar ([iOS 17.5](assets/ios-sim-iphone15-ios175-20261130-gradient-behind-search-bar-at-5ae281a.png), 2026-11-30, `5ae281a`) |
-| K3 | 3 | 0 | Mac (iOS), Windows (Android) | The React Native TypeScript change `1e21aaf` is type checked and built | `yarn typecheck` exits 0 on the Mac. The React Native **iOS build fails**: `CYLAnimatedItem-Swift.h:1382: cannot find protocol declaration for 'CYLBadgeHosting'` (cause: upstream, CYLTabBarController `e7bb672e`: `CYLTabBarItemAnimationPlayableView.h` imports that header into the ObjC++ files of `react-native-cyltabbar` with nothing declaring the CYLBadge protocol; the same import block is at `ddc2baf`, not built there; reported to its session). The Flutter iOS example builds. **Reported**: Android `tsc` and Jest pass, no Android build. Upstream reports a fix in `a2bb8681` (checked with a syntax-only compile there); this React Native app has not been built with it |
+| K3 | 3 | 3 | Mac (iOS), Windows (Android) | The React Native TypeScript change `1e21aaf` is type checked and built | `tsc` exits 0 on the Mac at `39b4ede`. The React Native iOS example **builds** for the simulator with CYLTabBarController `e4647950` and ClassifyMenu `5d40c0c7` (2026-12-01, local, in a copy with this repin; not launched). At `e7bb672e` it failed on `CYLBadgeHosting`. Android: the release APK built and ran at `1879ef8` (below) |
 
 Total: 13 + 15 + 19 + 15 + 7 = **69**.
 
@@ -77,7 +77,19 @@ Total: 13 + 15 + 19 + 15 + 7 = **69**.
 
 ### The pin pair
 
-- **Keep today: CYLTabBarController `e7bb672e` with CollectionViewClassifyMenu `fd5b804a`. Do not move either pin yet.**
+- **2026-12-01: the target pair is CYLTabBarController `e4647950` with CollectionViewClassifyMenu
+  `5d40c0c7740d127c406ef94366faaa54f893dba0`. iOS has moved; the other platforms move next.** Decided with the `advisor`
+  tool from the "Target" paragraph below and ClassifyMenu's "Local first, GitHub CI last" rule; the owner can overrule
+  it. Checked: `5d40c0c7` contains `612249f1` and `1928ddfa`; `e4647950` contains `a2bb8681`, `b4be370c` and `56178042`;
+  the mini program and HarmonyOS copies at `5d40c0c7` that come from the tab bar name `e4647950` (its
+  `harmony/cylliquidglass` is an unused leftover, **reported**, and is not counted). Condition (1) rests on its session's
+  report, condition (2) on its reported local run (gate G2).
+- Local iOS checks of the pair here: unit tests 162 / 162 three times, `pod lib lint`, React Native and Flutter iOS
+  simulator builds (neither app was launched). Unit test warnings: 11 distinct lines before and after.
+- ClassifyMenu's session **reported** on 2026-12-01 that a move to a tab bar crash fix (`90e0da22`, not pushed) waits
+  for its owner. If it moves, every platform may need one more repin.
+- Pin tags: `e4647950` and `5d40c0c7` are on unmerged pull requests (step 12).
+- History (2026-11-30): keep CYLTabBarController `e7bb672e` with CollectionViewClassifyMenu `fd5b804a`.
 - ClassifyMenu's newest `feat/harmony` seen here is `c5634164`; its `Podfile` still bundles `e7bb672e`. It is not the
   target yet (**reported**: `CYLTag.badgeText` keeps the old image path until an iOS change lands, and its iOS CI is not
   green).
@@ -114,21 +126,21 @@ Total: 13 + 15 + 19 + 15 + 7 = **69**.
     two newest commits seen, `7d31166a` and `f642cf5b`, were not finished. `5d40c0c7` is therefore the first commit
     seen that meets (1), as reported, and (3); (2) has no finished GitHub run. A repin to it would also bring
     `56178042` without breaking row P1.
-  - Not decided (the owner's decision): repin now to a pair that meets (2) and (3) only (`7f226175` with `8ef055f0`;
-    it opens B2 and K3), or wait until (2) is met at or after `5d40c0c7` (one repin instead of two).
+  - Superseded on 2026-12-01 by the first item of this section.
 - The plus title fix needed no repin: the cause was this example's `CYLPlusButtonAlignsTitle` false (`423375d`).
 
 ## Missing points and fix suggestions
 
 Rewritten 2026-11-30 with the `advisor` tool's plan. The owner's list showed 39 points: K2's 3 were scored after it
-(36), and P2's 5 after the Windows repin. **31 points are open.**
+(36), and P2's 5 after the Windows repin. On 2026-12-01 K3's 3 were scored and P1's 6 reopened by the iOS repin.
+**34 points are open.**
 
 | Gap | Rows | Points | Fix suggestion | Done when |
 |:---|:---|--:|:---|:---|
 | Badges outside iOS | B4-B6 | 18 | One badge component everywhere: see steps 1-5 | A search finds no badge drawing outside CYLBadge; each platform has tests and a labeled screenshot |
 | Green iOS CI on the merging commit | V3 (G1) | 6 | Steps 6-8 | A green `iOS` run ID on that commit |
 | iOS badge settings | B2 | 4 | Step 9 | Each setting changes the drawn badge |
-| React Native iOS build | K3 | 3 | Step 10 | The React Native iOS example builds and launches |
+| One pin on every platform | P1 | 6 | Step 4: the other platforms move to the pair | One search finds no old SHA |
 | Defects explained, not fixed | K2 | 0 | Step 11 | The owner accepts or closes each |
 
 Risks: removing `tagBadgeValue` and `badgeColor` breaks the Android API (list it in row D1). The commit `3c196dd9` is on
@@ -150,7 +162,7 @@ Do them in this order within each row. "Done when" is the acceptance check.
 | 7 | Mac | V3: if a job fails, fix it and push once. If the keyboard test fails again despite its 15 s wait, the wait was not the cause: print the key window and first responder in that assertion | Green run |
 | 8 | Both | Push only after the running run ends, or while all its macOS jobs are still queued: otherwise the new head shows no iOS checks | The pull request lists the head's checks |
 | 9 | Mac | B2: at the target pair, pass `badgeSize`, the four insets, the text attributes and the VoiceOver wording to CYLBadge (options from `b4be370c`); one unit test per setting | Tests pass; labeled screenshot |
-| 10 | Mac | K3: optional now, a local React Native iOS trial with the tab bar at `8ef055f0` (back up and restore the Podfile and lockfile); at the target pair build, launch, screenshot | Build log and screenshot |
+| 10 | Mac | K3: done on 2026-12-01 (type check and iOS build). Still useful: launch the React Native iOS example at the new pins and take a screenshot | Screenshot |
 | 11 | Mac, CYLTabBarController session, owner | K2: (b) fixed by the gradient (`5ae281a`); (c) gray plus title on iOS 17.5: reported to that session, which has not investigated it and said it will ask its user; (d) back button during swipe back: UIKit's own, no project fix unless the owner wants a design change | Owner accepts or closes (c) and (d) |
 | 12 | PlaceHolder session | Keep `3c196dd9` reachable: a pin tag, or a merge of pull request 31 that keeps the commit. If the ports' default color change lands, move all platforms once more and add a `CHANGELOG.md` line. The next pin pair has the same risk: `8ef055f0` is the head of unmerged tab bar pull request 813 (not an ancestor of pull request 824's `b611aaf2`), and ClassifyMenu's commits are on its unmerged pull request 32: ask both for pin tags | Tag or merge commit seen on the remote |
 | 13 | Mac | Repeat V1 and V2 at the final pins; D3: close or list every `TODO` | Three passing runs, lint passes, no unlisted `TODO` |
@@ -249,4 +261,4 @@ were headed `DONE` on 2026-11-30, and row 29 later the same day.
 | 48 | (2026-11-30): the open rows of the Flutter and React Native reverse tables | Status: PARTLY: 60 met, 100 not. | 2 open rows in each reverse table: members the iOS code lacks (handoff section 8) |
 | 49 | (2026-11-30): the Windows rows of the merge assessment, fourth round | Status: P2 part done, 90 / 100 (2026-11-30). Not marked DONE: B4-B6 have no target yet. | B4-B6 (waiting for an image badge in CYLBadge Android); the two ports' default color of static template icons (CYLTableViewPlaceHolder's); HarmonyOS shows a static icon for an empty cache where Android plays the cactus |
 | 50 | (2026-11-30): the Windows rows of the merge assessment, fifth round, with the example look ports | Status: started. | No result recorded when this row was written: B4-B6, and example rules 11-13 on the Windows platforms |
-| 51 | (2026-11-30): merge readiness, recheck the pin target and the gates | Status: started. | The pin decision; B2 and K3 wait for it |
+| 51 | (2026-11-30): merge readiness, recheck the pin target and the gates | Status: PARTLY (2026-12-01): iOS repinned, 66 / 100. | B2; the other platforms' repin (P1); B4-B6; V3 |

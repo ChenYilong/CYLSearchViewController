@@ -3966,7 +3966,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `8ef055f0` (contains `a2bb8681` and `b4be370c`). The pinned `fd5b804a` has a green iOS run too (46310672599).
 - Also: the unit test `testSearchKeyAndOutsideTouchHidesTheKeyboard` failed in the CI run of `8c7b1d5` (46403479362);
   its first focus now waits as its second one does. Local run on the iOS 27.2 simulator: 162 tests, 0 failures.
-- Status: started.
+- Result (2026-12-01): iOS moved to CYLTabBarController `e4647950` with CollectionViewClassifyMenu `5d40c0c7`. Local:
+  unit tests 162 / 162 three times, `pod lib lint`, React Native and Flutter iOS simulator builds (not launched), React
+  Native `tsc`. Merge score 66 / 100: K3 +3, P1 −6 until the other platforms move.
+- Open: B2 (set the new CYLBadge options), the other platforms' repin, B4-B6, V3.
+- Status: PARTLY.
 
 ## TODO (2026-11-30): sync the tab bar fix to the Windows platforms
 
