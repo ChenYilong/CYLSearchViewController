@@ -2982,6 +2982,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): fix the CI errors and watch CI for an hour
+
+- Context: `feat/harmonyos-parity` (PR #11). At the start, `Screenshot labels` failed twice on `cfe1ae8`
+  (runs 46344023867 and 46344032049); its `iOS` run 46344031932 was pending.
+- Prompts (verbatim): "修复ci错误" and "watch ci for 1hour and keep fix it"
+- Prompt (English): "Fix the CI errors." and "Watch CI for one hour and keep fixing it."
+- Requirements: fix what fails; watch from about 16:05 to 17:05 NZDT. The macOS session asked for `[skip ci]` pushes
+  until its `iOS` run ends.
+- Acceptance 100: every failure seen in the hour is fixed and CI shows it green on the newest commit. Acceptance 60:
+  every failure is fixed, or handed to its owner with the log, and fixes are shown by the command CI runs.
+- Status: started.
+
 ## TODO (2026-11-30): the Windows rows of the merge assessment, third round
 
 - Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 52 / 100.
