@@ -3674,4 +3674,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   is not in the repository. Written: the "Discover demo" section there, a line in the example-demos tag of `AGENTS.md`
   and `instructions.md`, and the `cyl-search-field` skill. Checked on the simulator: tap, push, swipe back, back button.
 - Screenshot (iOS Simulator, iOS 27.2): `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-entry-push-and-back-at-9bb8543.png` (2026-11-30, `9bb8543`).
-- TODO (owner): remove the extra "Discover" row or keep it; compare the two observed animation details with the video.
+- TODO (owner): remove the extra "Discover" row or keep it (kept: correct the entry class comment, which says the first
+  appearance opens Discover at once; it does not); compare the two animation defects with the video.
+- TODO (defects, not fixed): near the end of the swipe back the back button covers the first-level bar's text; during
+  the push the bar's width does not change in place.

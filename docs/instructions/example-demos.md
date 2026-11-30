@@ -1,4 +1,4 @@
-# Example demos: grouped lists as tag lists (tag: `example-demos`)
+# Example demos (tag: `example-demos`)
 
 Details of the `example-demos` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](../../instructions.md).
 
@@ -65,16 +65,18 @@ Details of the `example-demos` tag of [AGENTS.md](../../AGENTS.md) and [instruct
      safe area, camera and default search button, no back button.
   2. Tapping that search bar is the way into the second-level Discover page. It does not edit on the first level
      (`pushesOnTap`; `onFirstLevelTap` pushes). In the iOS code the search button also opens the page (not tapped in this check).
-  3. It is a navigation push: the back button comes in on the left, the bar is narrower to make room, and the core does
-     the layout (the example never sets widths or animates the back button).
+  3. It is a navigation push: the back button comes in on the left and the bar adjusts its width smoothly to make room;
+     the core does it (the example never sets widths or animates the back button).
   4. The swipe-back gesture and the back button both return to the first-level page, with the full-width bar and no back
      button.
 - The iOS example also has a one-row "Discover" cell under the first-level bar
   (`CYLSearchDiscoverEntryViewController`, from `cd0fa09`, 2026-11-24, older than rule 10). It is not part of this demo.
   Removing it waits for the owner.
-- Checked on iOS 27.2 at `9bb8543`: steps 1 to 4 work (tap, push, swipe back, back button). Evidence:
+- Checked on iOS 27.2 at `9bb8543`: steps 1, 2 and 4 verified (tap, push, swipe back, back button). Step 3: the back
+  button and the narrower bar are seen, but no in-place width animation. Evidence:
   `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-entry-push-and-back-at-9bb8543.png` (2026-11-30, `9bb8543`).
-- Observed in the same recording, not compared with the owner's video: during the push the narrower bar slides in with the
-  new page, with no visible in-place shrink; near the end of the swipe back, the back button is drawn over the text of
-  the first-level bar for a few frames. Other platforms not checked here. Skills: `cyl-search-field`.
+- Screenshots of the Discover page: launch with `-CYLDemoTab 4`, then tap the search field (not the row).
+- Defects seen in the same recording, not compared with the owner's video: during the push the narrower bar slides in with the
+  new page, with no visible in-place shrink; near the end of the swipe back (sheet panel 7), the back button covers the
+  text of the first-level bar for a few frames, against `search-bar-placement` (no overlap in any state). Other platforms not checked here. Skills: `cyl-search-field`.
 

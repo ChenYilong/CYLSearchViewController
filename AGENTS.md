@@ -101,11 +101,11 @@ The content is grouped by tag. Every category below has a short summary; its ful
   `cyl-sub-repositories`.
 - Details: [docs/instructions/dependencies.md](docs/instructions/dependencies.md) (CYLTabBarController; Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder)).
 
-## Example demos: grouped lists as tag lists (tag: `example-demos`)
+## Example demos (tag: `example-demos`)
 
 - A grouped, table-view-like list in a demo or example is shown as CollectionViewClassifyMenu's tag list: tag = main title and icon, sections with a titled header, adaptive width, wrapping titles, fold after 3 rows, the fold control is the tail control (the last tag, chevron icon only, no text), tap = cell tap, long press = subtitle bubble, Liquid Glass background over a gradient page (list background clear, rule 7). Missing capability: add it to the core first. Skill: `cyl-example-taglist`.
 - Discover demo entry: tap the first-level search bar; it is a push (back button in, bar narrower, the core's layout), and swipe back or the back button returns.
-- Details: [docs/instructions/example-demos.md](docs/instructions/example-demos.md) (Grouped demo lists use the tag list).
+- Details: [docs/instructions/example-demos.md](docs/instructions/example-demos.md) (Grouped demo lists use the tag list; Discover demo).
 
 ## Animated components (tag: `animation`)
 
