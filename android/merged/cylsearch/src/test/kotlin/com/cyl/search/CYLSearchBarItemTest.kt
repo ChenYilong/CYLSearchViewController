@@ -194,6 +194,13 @@ class CYLSearchBarItemTest {
         val badge = view.badgeAnchorView.cylBadge!!
         assertTrue("top ${badge.top}", badge.top >= 0)
         assertTrue("right ${badge.right} of ${view.width}", badge.right <= view.width)
+        // A new value makes CYLBadge place the badge again; the next layout pass keeps it inside too.
+        item.badgeValue = "99"
+        view.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+        view.layout(0, 0, view.measuredWidth, height)
+        val updated = view.badgeAnchorView.cylBadge!!
+        assertTrue("top ${updated.top}", updated.top >= 0)
+        assertTrue("right ${updated.right} of ${view.width}", updated.right <= view.width)
     }
 
     @Test
