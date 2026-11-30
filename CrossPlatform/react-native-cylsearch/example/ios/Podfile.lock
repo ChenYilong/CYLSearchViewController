@@ -1951,8 +1951,8 @@ DEPENDENCIES:
   - CYLTabBarController (from `../vendor/CYLTabBarController`)
   - CYLTabBarController/Rive (from `../vendor/CYLTabBarController`)
   - CYLTabBarController/SVGA (from `../vendor/CYLTabBarController`)
-  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `a96b71e744bf0ee6f41f7e4f85c7a186012c90be`)
-  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `a96b71e744bf0ee6f41f7e4f85c7a186012c90be`)
+  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `3c196dd919bcb71f74bf4b75ff02a731873b283a`)
+  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `3c196dd919bcb71f74bf4b75ff02a731873b283a`)
   - CYLUtils (from `../vendor/CYLTabBarController`)
   - DoubleConversion (from `build/rndeps-facades/DoubleConversion`)
   - fast_float (from `build/rndeps-facades/fast_float`)
@@ -2073,7 +2073,7 @@ EXTERNAL SOURCES:
   CYLTabBarController:
     :path: "../vendor/CYLTabBarController"
   CYLTableViewPlaceHolder:
-    :commit: a96b71e744bf0ee6f41f7e4f85c7a186012c90be
+    :commit: 3c196dd919bcb71f74bf4b75ff02a731873b283a
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
     :path: "../vendor/CYLTabBarController"
@@ -2259,7 +2259,7 @@ CHECKOUT OPTIONS:
     :commit: eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
   CYLTableViewPlaceHolder:
-    :commit: a96b71e744bf0ee6f41f7e4f85c7a186012c90be
+    :commit: 3c196dd919bcb71f74bf4b75ff02a731873b283a
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
 
 SPEC CHECKSUMS:
@@ -2366,6 +2366,6 @@ SPEC CHECKSUMS:
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
   Yoga: 58b502c52b14ad3c4468805d461fc37d275c2a42
 
-PODFILE CHECKSUM: 46786501eddf088b0752cc72ce2b35853e3dee7c
+PODFILE CHECKSUM: 48e151c05c8713032b73319b7351867486bdf8a1
 
 COCOAPODS: 1.17.0

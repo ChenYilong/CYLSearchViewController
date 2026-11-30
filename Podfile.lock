@@ -79,8 +79,8 @@ DEPENDENCIES:
   - CYLTabBarController/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
   - CYLTabBarController/CYLFlatDesignTabBar (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
   - CYLTabBarController/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
-  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `a96b71e744bf0ee6f41f7e4f85c7a186012c90be`)
-  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `a96b71e744bf0ee6f41f7e4f85c7a186012c90be`)
+  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `3c196dd919bcb71f74bf4b75ff02a731873b283a`)
+  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `3c196dd919bcb71f74bf4b75ff02a731873b283a`)
   - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `e7bb672ede94742794ad52b208f812d6befbbb7f`)
 
 SPEC REPOS:
@@ -109,7 +109,7 @@ EXTERNAL SOURCES:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
-    :commit: a96b71e744bf0ee6f41f7e4f85c7a186012c90be
+    :commit: 3c196dd919bcb71f74bf4b75ff02a731873b283a
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
@@ -132,7 +132,7 @@ CHECKOUT OPTIONS:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
-    :commit: a96b71e744bf0ee6f41f7e4f85c7a186012c90be
+    :commit: 3c196dd919bcb71f74bf4b75ff02a731873b283a
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
     :commit: e7bb672ede94742794ad52b208f812d6befbbb7f
@@ -152,6 +152,6 @@ SPEC CHECKSUMS:
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
 
-PODFILE CHECKSUM: 218b2fd430aad437183b04c8f05ae2ad75fb853b
+PODFILE CHECKSUM: 0cb430810f47740711e332bb2f224f96c7fa2e39
 
 COCOAPODS: 1.17.0
