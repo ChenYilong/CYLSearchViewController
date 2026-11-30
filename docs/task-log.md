@@ -3660,3 +3660,16 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - TODO: repin iOS after the color change is in CYLTableViewPlaceHolder; its owner also decides the fixed gray of the
   line icons (`CYLScenarioLineIconColor`).
 
+## TODO (2026-11-30): write how the Discover demo is entered into the example-demos tag
+
+- Context: `feat/harmonyos-parity`. The last panel of `build/icons/cmp-light.png` is the first-level Discover tab.
+- Requirements: find the owner's commit record of how the second-level Discover page is entered (with its recording),
+  and write the demo into the example-demos tag of the agent files; create the tag when missing.
+- Prompt (verbatim): "/private/tmp/xpr/csvc-badge/build/icons/cmp-light.png 关于本截图最后一张，discover 二级页面的进入方式请翻看之前的commit记录，我之前记录过一次如何进入discover页面还附赠过一个视频，描述如何进入，应该是点击一级页面顶部搜索框，搜索框自动调整宽度显示返回按钮，本质还是push支持手势返回。请找到commit记录，并将该演示写进agent文档的example演示tag ，如果没有就新建。"
+- Prompt (English): "About the last panel of this screenshot: see the earlier commit records for how the second-level Discover page is
+  entered. I recorded it once, with a video: tap the search bar at the top of the first-level page; the bar adjusts its
+  width and shows the back button; it is a push and supports the swipe-back gesture. Find the commit record and write
+  this demo into the example demo tag of the agent documents; create the tag when there is none."
+- Status: started. Record found: `c2682ab` (2026-11-26), rule 10 of `docs/instructions/example-demos.md`. The video is
+  not in the repository.
+
