@@ -2982,6 +2982,42 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): the same search bar icon files on every platform
+
+- Context: `feat/harmonyos-parity` (PR #11). Report: the React Native Android screenshot
+  `docs/assets/react-native-android-api37-20261130-default-search-bar-at-0c3221c.png`; its Discover camera differs from
+  iOS. Cause: iOS maps the item name `camera` to the SF Symbol `camera.viewfinder`; the Android core draws a filled
+  Material camera, HarmonyOS a plain system camera, the Android example its own outline camera.
+- Prompt (verbatim): "全平台资源图保持一致 复制iOS端icon到croasplatform平台，放进core核心代码资源包文件中，修复截图中资源图不一致的问题。 C:\Users\Chen Yilong\OneDrive - AUT University\Documents\GitHub\CYLSearchViewController\docs\assets\react-native-android-api37-20261130-default-search-bar-at-0c3221c.png"
+- Prompt (English): "Keep the image resources the same on every platform: copy the iOS icons to the cross-platform
+  ones, put them into the resource files of the core code, and fix the resource images that differ in the screenshot."
+- Second prompt (verbatim, answer to a question): "先让iOS增加资源，使用图片而非 sf symbols ，然后再复制资源给其他平台，以此达到多端统一资源文件目的"
+- Second prompt (English): "First have iOS add the resources, using image files instead of SF Symbols, then copy the
+  resources to the other platforms, so that every platform uses the same resource files."
+- Order and owners:
+  1. macOS session: image files in the iOS core's folder bundle (`docs/instructions/core.md`, "Image resources: folder
+     bundles": @1x/@2x/@3x PNG, podspec and `Package.swift` `.copy`), read by the core in place of SF Symbols, at least
+     for the item names `search` and `camera` (viewfinder camera) and the default search button; recommended for all
+     four item names (`camera`, `mic`, `search`, `back`). Update the "no image files" sentence of that rule.
+  2. Windows session: after that push, copy the same files into the Android, HarmonyOS and mini program cores (Flutter
+     and React Native Android use the Android core), map the names to them, compile, and take labeled screenshots.
+- Constraint: the files must not be exported or rasterized SF Symbols (Apple licenses them for Apple platforms only).
+  They need artwork that may ship on every platform. Proposal: this repository's own drawing below (24 x 24 grid,
+  filled paths, nonzero rule; not seen on a screen yet).
+  - Magnifier: `M3.1 10.5A7.4 7.4 0 1 1 17.9 10.5A7.4 7.4 0 1 1 3.1 10.5ZM4.9 10.5A5.6 5.6 0 1 0 16.1 10.5A5.6 5.6 0 1 0 4.9 10.5ZM14.464 15.736L15.736 14.464L21.636 20.364A0.9 0.9 0 0 1 20.364 21.636Z`
+  - Viewfinder camera: `M2.1 8V5A2.9 2.9 0 0 1 5 2.1H8A0.9 0.9 0 0 1 8 3.9H5A1.1 1.1 0 0 0 3.9 5V8A0.9 0.9 0 0 1 2.1 8ZM16 2.1H19A2.9 2.9 0 0 1 21.9 5V8A0.9 0.9 0 0 1 20.1 8V5A1.1 1.1 0 0 0 19 3.9H16A0.9 0.9 0 0 1 16 2.1ZM21.9 16V19A2.9 2.9 0 0 1 19 21.9H16A0.9 0.9 0 0 1 16 20.1H19A1.1 1.1 0 0 0 20.1 19V16A0.9 0.9 0 0 1 21.9 16ZM8 21.9H5A2.9 2.9 0 0 1 2.1 19V16A0.9 0.9 0 0 1 3.9 16V19A1.1 1.1 0 0 0 5 20.1H8A0.9 0.9 0 0 1 8 21.9ZM7.3 8.2H8.9L9.7 7Q9.9 6.7 10.3 6.7H13.7Q14.1 6.7 14.3 7L15.1 8.2H16.7A1.4 1.4 0 0 1 18.1 9.6V15.2A1.4 1.4 0 0 1 16.7 16.6H7.3A1.4 1.4 0 0 1 5.9 15.2V9.6A1.4 1.4 0 0 1 7.3 8.2ZM9 12.4A3 3 0 1 0 15 12.4A3 3 0 1 0 9 12.4ZM10.1 12.4A1.9 1.9 0 1 1 13.9 12.4A1.9 1.9 0 1 1 10.1 12.4ZM15.5 10A0.6 0.6 0 1 0 16.7 10A0.6 0.6 0 1 0 15.5 10Z`
+- Order slip: the Windows core and example edits were written before this entry was pushed (the first write of the
+  entry failed). Nothing of them was committed; the example edits and the core edits are set aside as local patches and
+  are redone with the iOS files. The mini program part passed `npm test` 184/184 before it was set aside; Android and
+  HarmonyOS were not compiled.
+- Also open: the examples that bring their own camera (Android, HarmonyOS, mini program) need the owner's permission to
+  change. The owner granted this task the outside paths (HarmonyOS build mirror, build lock and copy folder, Android SDK
+  and emulators, DevEco Studio, Flutter, WeChat DevTools).
+- Acceptance 100: iOS, Android, HarmonyOS, the mini program, Flutter and React Native Android draw these icons from the
+  same files in their cores; examples bring no own artwork for them; builds pass; a labeled screenshot per platform.
+- Acceptance 60: the iOS and Android cores use the same files, with a React Native Android screenshot.
+- Status: waiting for the iOS image files.
+
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
 - Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report
