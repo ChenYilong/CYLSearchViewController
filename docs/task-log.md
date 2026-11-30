@@ -2982,6 +2982,20 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): the Windows rows of the merge assessment, third round
+
+- Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 52 / 100.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
+- Owner's answers (this round only): CollectionViewClassifyMenu may be read (files, GitHub commits and CI); repin and
+  remove the own badge drawing only if a commit meets the conditions; build and test paths outside the project granted
+  as in the second round.
+- Rows: B4-B6 when the target commit exists; D3: state the open items of the entries the second round's list shows
+  with "None marked".
+- Acceptance 100: B4-B6 proofs recorded and every listed entry names its open items or is closed with evidence.
+  Acceptance 60: the D3 list is complete and the state of the target commit is recorded with run IDs.
+- Status: started.
+
 ## TODO (2026-11-30): the Windows rows of the merge assessment, second round
 
 - Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 45 / 100.
