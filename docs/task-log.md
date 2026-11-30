@@ -3823,3 +3823,31 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Seen, not changed: with SVGA tab icons the unselected icons look faint, in the Liquid Glass and in the `default` style.
 - TODO: the Windows platforms' ports (rules 11-13); Flutter and React Native iOS; the light and dark color mapping waits
   for the owner's opinion.
+
+## TODO (2026-11-30): moving wave gradient; the owner's light and dark backgrounds
+
+- Context: `feat/harmonyos-parity`, pull request 11, after `4434bc9` (Liquid Glass first and the two color gradient).
+- Requirements: update the example tag's documents; the gradient background moves with a wave effect; light mode has a
+  pale background and dark mode a deep one, clearly different, and the example changes it automatically when the system
+  switches between light and dark. The owner's reference is `build/look/chk-all.png`, a local contact sheet of the flat
+  style in light and dark made from the previous task's code.
+- Prompts (verbatim), in the order sent:
+
+> 更新example tag ，文档，并 让渐变背景动起来，实现波动效果
+> 更新example tag 文档，将目前的配色作为暗黑模式的背景色，白天模式使用本项目icon图片中两个占比最大的色块，在example切换白天黑夜模式时自动更换背景颜色。
+> 更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。/private/tmp/xpr/csvc-badge/build/look/chk-all.png
+> 更换你白天模式背景色以下面截图的颜色为准：更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。/private/tmp/xpr/csvc-badge/build/look/chk-all.png
+
+- Prompts (English):
+  1. "Update the example tag and documents, and make the gradient background move, with a wave effect."
+  2. "Update the example tag documents: use the current colors as the dark mode background; light mode uses the two
+     largest color areas of this project's icon image; the background changes automatically when the example switches
+     between light and dark." (The light mode part is superseded by prompt 4.)
+  3. "Update the example tag: the dark and light backgrounds must stay different, otherwise the look of our components
+     over them cannot be tested in both modes. Light mode needs a pale base, dark mode a deep base. That is the
+     principle; the wanted result is shown in this picture."
+  4. "Change your light mode background to the colors of the screenshot below, which decides: (prompt 3 again, with the
+     same picture)."
+- Reading: the latest prompt decides, so the light colors are the ones in the reference picture (not the icon's). Its
+  pixels match the code of `5ae281a` in both modes, so the color values do not change.
+- Status: started.
