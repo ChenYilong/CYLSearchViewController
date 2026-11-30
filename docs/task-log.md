@@ -2982,7 +2982,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
-## TODO (2026-11-30): header facts of old screenshots, inferred from their documents
+## DONE (2026-11-30): header facts of old screenshots, inferred from their documents
 
 - Context: `feat/harmonyos-parity` (PR #11). 2026-11-23 labeled old screenshots with "device, OS and SDK: not
   recorded" (`aa40cef`); 9 images that documents show (older than the branch) have no header and footer.
@@ -2999,7 +2999,20 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance 100: the 9 images have header and footer and a label line with date and commit; every old image with a
   ground has the value and its source; `sh scripts/check-screenshot-labels.sh BASE HEAD` says ok.
 - Acceptance 60: the 9 images done, and the old images with a ground on the line that shows them or in the file name.
-- Status: started.
+- Status: DONE (2026-11-30), score 95. 123 images restitched, original pixels: the 9 without a header, and 114 of the
+  202 old ones that have a ground (iOS 44, HarmonyOS 40, Android 25, mini program 5). The other 88 are unchanged.
+  - Rules tightened after reading sample source lines: in a table row only the cell that names the image counts (a
+    row's "after" facts had reached its "before" image); lines of test results are not about a screenshot; an image
+    from a user report takes nothing.
+  - The 9: platform iOS from the picture, purpose from the caption; the 4 of `docs/search-bar-view.md` take
+    "iPhone 17 Pro simulator" from the text above them; OS, SDK/IDE, and the device of the other 5 stay "not
+    recorded". Their lines now end with the commit that last changed the file and its date. The "iOS 26.1, Xcode 27.2"
+    of the test result in the section before is not used.
+  - Verified: each of the 123 has one header and the original width plus the 32 px margin; 4 viewed;
+    `sh scripts/check-screenshot-labels.sh BASE HEAD` says ok (it does not look at the 9, which `master` has too, so
+    their label lines were checked separately: 9 of 9).
+  - Left: the values are inferences from documents, only a sample of source lines was read; the new files are 45 MB.
+
 
 ## TODO (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment
 
