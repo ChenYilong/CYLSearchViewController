@@ -3967,3 +3967,44 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Also: the unit test `testSearchKeyAndOutsideTouchHidesTheKeyboard` failed in the CI run of `8c7b1d5` (46403479362);
   its first focus now waits as its second one does. Local run on the iOS 27.2 simulator: 162 tests, 0 failures.
 - Status: started.
+
+## TODO (2026-11-30): sync the tab bar fix to the Windows platforms
+
+- Context: `feat/harmonyos-parity` (PR #11). At CYLTabBarController `e7bb672e` the HarmonyOS tab icons render
+  black-filled. The fix is `56178042` (HarmonyOS only: `CYLTabBarController.ets`, `CYLAnimatedItemView.ets`). This
+  supersedes the same day's round 5 answer to keep the pin until a target version.
+- Requirements: pin a commit that has the fix on the Windows-owned platforms, re-sync the copies with the sync scripts
+  (no hand patches), build and test, check the HarmonyOS tab bar in light and dark.
+- Prompt (verbatim): "同步标签栏修复"
+- Prompt (English): "Sync the tab bar fix."
+- Acceptance: 60 = HarmonyOS builds with the fix, its tests pass and the tab icons render their tint on the emulator.
+  100 = also every Windows platform on one commit that CollectionViewClassifyMenu pins too, built and tested, iOS moved
+  by the macOS session, CI green.
+- Pins: Android, HarmonyOS, Flutter and React Native at `e46479509771b006e291576fafeb70288a8ba521` (open PR 824 head,
+  with `56178042`). The mini program stays at `e7bb672e` (reason in `docs/instructions/dependencies.md`). iOS keys,
+  Podfiles and lockfiles are unchanged. `fetch-cyltabbar.sh` now reads the iOS key on macOS only; before, it also
+  overrode the shared key on Windows.
+- Verified (Windows): HarmonyOS 57 / 57 on the Mate 70 Pro emulator, tab icons tinted in light and dark; Android app
+  19 / 19, `:cylsearch` 165 / 165, `assembleDebug`; Flutter example tests 13 / 13 and debug APK; React Native Jest
+  48 / 48, `tsc`, x86_64 debug APK from a short copy (`C:\w\csrn`, 260 character limit); mini program 189 / 189.
+- Build notes: after the commit change, Flutter and React Native first failed to compile `cyltabbar` with unresolved
+  references; with `-P kotlin.incremental=false` (React Native: `-Pkotlin.incremental=false`) both build, so a stale
+  Kotlin incremental cache is the likely cause. A `CYL_TABBAR_DIR` environment variable makes Gradle and the mini
+  program sync read that folder's working tree instead of the pin.
+- Not checked: the tab bar on screen on Android, Flutter and React Native at the new commit; CI.
+- Held: the macOS session reports that pushing this pin now fails merge row P1 (6 points), because no
+  CollectionViewClassifyMenu commit bundles `e4647950` (`7f226175` and `b886d532` bundle `8ef055f0`, which lacks
+  `56178042`). It asked ClassifyMenu to bundle a commit that has the fix. Whether to push now is the owner's decision.
+- Owner's answers (2026-11-30): hold the pin push until CollectionViewClassifyMenu bundles a commit with the fix;
+  fix the HarmonyOS dark flat bar now and retest it.
+- The pin commit is not on this branch: it is kept locally as `refs/parked/tabbar-fix-pin` (`8da5616`), so the pins on
+  the branch are still `e7bb672e`, and the pin notes above describe that commit. The macOS session then reported that
+  ClassifyMenu `5d40c0c7` bundles `e4647950` (its GitHub iOS run was cancelled, so not yet green) and that all
+  manifests move together after its owner decides the timing. A later pin may differ and has to be built again.
+- Dark flat tab bar, fixed in the example (`EntryAbility`: `cyl_updateColorMode` in `onCreate` and
+  `onConfigurationUpdate`). Why the example and not the core: CYLTabBarController requires the host ability to report
+  the color mode (its `CYLColorModeStorageKey` comment), and the example never did. Retest at the branch's pin
+  `e7bb672e` (2026-12-01, Mate 70 Pro emulator): 57 / 57; the bar followed a live switch to dark and back, a cold start
+  in dark, and a style switch in dark. No stitched screenshot yet.
+- Score: 60 / 100.
+- Status: pins built and tested, push waiting for CollectionViewClassifyMenu and the macOS session's timing.

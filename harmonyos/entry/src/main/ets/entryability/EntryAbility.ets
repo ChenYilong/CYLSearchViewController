@@ -1,10 +1,11 @@
 import { CYL_DEMO_STILL_WAVES_KEY, cylLoadDemoLook } from '../common/DemoAppearance';
-import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
+import { AbilityConstant, Configuration, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
 import { CYL_TAB_ICON_SOURCE_KEY, cylStoredTabIconSource } from '../common/DemoCommon';
 import { cylRegisterExampleAnimationEngines } from '../animation/CYLExampleAnimationViews';
 import { CYLMenuGestureState } from '@cyl/classifymenu';
+import { cyl_updateColorMode } from 'cyltabbar';
 
 const DOMAIN = 0x0000;
 
@@ -19,7 +20,13 @@ export default class EntryAbility extends UIAbility {
     cylLoadDemoLook(this.context);
     this.storeLaunchParameters(want);
     this.context.getApplicationContext().setColorMode(ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
+    // CYLTabBarController draws its bar for the color mode the app reports to it: here and on every change.
+    cyl_updateColorMode(this.context.config.colorMode);
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onCreate');
+  }
+
+  onConfigurationUpdate(newConfig: Configuration): void {
+    cyl_updateColorMode(newConfig.colorMode);
   }
 
   onNewWant(want: Want, launchParam: AbilityConstant.LaunchParam): void {
