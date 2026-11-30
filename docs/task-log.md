@@ -3509,3 +3509,26 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - TODO: `mic`, `back` and the other bar icons are still SF Symbols (no artwork). The PNG icons do not follow symbol
     configurations or the text size. `pod lib lint` not yet run on this commit. The other cores must copy the files
     (Windows session); until then the resource check of `docs/instructions/resources.md` reports them.
+
+## TODO (2026-11-30): tint the placeholder in dark mode, a dark mode tag, and the merge score's missing points
+
+- Context: `feat/harmonyos-parity`; the cactus placeholder of the `CYLSearchView` overlay is nearly invisible in dark
+  mode (merge assessment K2).
+- Requirements: the placeholder is a `CYLAnimatedItemView`, which has a default automatic tint; the core must use it;
+  find why the tint did not apply and fix it for dark mode. Create or update a dark mode instruction tag and carry it
+  out in this task. Continue closing the missing points of the merge score to prepare the merge into `master`.
+- Prompt (verbatim): "这个仙人掌使用的组件为cylanimateditemview 而起已经有默认的tint逻辑检查为何没有正确tint
+找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+更新或者新建暗黑模式tag
+这个占位图 overlay 使用的组件为cylanimateditemview 本core核心代码应使用已经有默认auto的tint逻辑并需要检查为何没有正确tint 以适配暗黑模式。
+继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "This cactus uses the component CYLAnimatedItemView, which already has default tint logic; check why
+  it is not tinted correctly. Find this project's instruction files (possibly the root agent, Claude and instructions
+  files; first decide where the content belongs; when an agent or Claude file would pass 200 lines, put it into a fitting
+  file in docs/instructions) and the skill files (add files when missing, make sure the write succeeds), write in
+  English, and carry this out once in this task: update or create a dark mode tag. The placeholder overlay uses
+  CYLAnimatedItemView; this core must use its existing default automatic tint logic, and check why it did not tint, to
+  adapt to dark mode. Continue to complete the missing points of this pull request's master merge score to prepare the
+  merge into master."
+- Status: started.
+
