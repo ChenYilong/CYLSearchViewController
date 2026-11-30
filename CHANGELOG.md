@@ -18,11 +18,56 @@ needed.
 
 ### iOS
 
-Not complete: row D1 of [the merge assessment](docs/merge-readiness-feat-harmonyos-parity.md), owned by the macOS
-session. The comparison with `master` is not done. Known behavior changes so far:
+Compared with the five public headers of `master` (`Sources/CYLSearchViewController/*.h`). Method: every class,
+protocol and enum, and every property and Objective-C selector in them, looked up in the Objective-C interface header
+that this branch's core builds. Not compared: parameter and return types of methods, Swift names that Swift callers
+see. Runtime behavior was compared, by reading the code, only for the two classes kept by name. The replacements
+below are the nearest interfaces; no old caller was ported to them to prove that they are equivalent.
 
-- The default magnifier and the item names `search` and `camera` are now image files of the core's bundle
+**The language and the dependencies changed.** The core is Swift (`Sources/CYLSearchBar`), `master` is Objective-C.
+Import the module (`@import CYLSearchViewController;`). The pod now depends on `CollectionViewClassifyMenu`,
+`CYLAnimatedItem`, `CYLBadge`, `CYLTableViewPlaceHolder/Core` and `CYLDeallocBlockExecutor`. The deployment target
+stays iOS 15.0. No resource file and no English string key of `master` is removed.
+
+**Unchanged by name:** `CYLSearchBarView` and `CYLSearchBarViewDelegate` (every `master` member is there), and the
+members of `CYLSearchResources`.
+
+**Changed: `CYLSearchController`** is still a view controller of that name with a different interface. These `master`
+members are gone:
+
+| On `master` | Nearest now |
+|:---|:---|
+| `-initWithSearchDataSource:` | `-initWithContentsViewController:` (also `…resultsViewController:`, `…resultsTableViewStyle:`) |
+| `delegate`, `-searchControllerDidCancel:` | `searchResultsDelegate` with `willDismissSearchController:` / `didDismissSearchController:`. The delegate is now also the results table's data source and delegate, and must implement `searchController:updateResultsForSearchString:` |
+| `resultsViewController` | `searchResultsController`, `tableView` |
+| `presented` | `isActive` |
+| `-showInViewController:` | Create it with the contents view controller, then `-setActive:animated:` |
+| `-hide:` | `-setActive:animated:`; no completion block |
+
+**Removed:**
+
+| On `master` | Nearest now |
+|:---|:---|
+| `CYLSearchResultsViewController` (all members) | `CYLSearchTableViewController`, or `CYLSearchController` with a results table |
+| `CYLSearchResultsDataSource` (`resultsForQuery:`, `configureCell:withResult:`, `didSelectResult:`) | `CYLSearchControllerDelegate` (the table view methods and `updateResultsForSearchString:`), or `CYLSearchViewDataSource` |
+| `CYLSearchPlaceholderView`, `CYLSearchPlaceholderKind`, `CYLSearchPlaceholderStyle`, `CYLSearchPlaceholderMessage` | CYLTableViewPlaceHolder: `CYLPlaceholderStackView` with a `CYLPlaceholderScenario`; `-showEmptyViewWithScenario:` or `-showEmptyViewWithText:detailText:buttonTitle:buttonAction:` on the controller. No one-to-one map of the old styles and messages is given |
+
+**Behavior changes of kept API** (from reading `master`'s `CYLSearchBarView.m` and `CYLSearchResources.m` beside the
+Swift code; `CYLSearchResources` looks resources and strings up the same way):
+
+- `CYLSearchBarView` starts with the navigation field look (`applyNavigationFieldStyle` runs at creation). On a new bar:
+  `searchIcon` is nil (`master`: a leading magnifier), the style is bordered (`master`: no border), the corner radius is
+  18 (`master`: half the height), the shadow opacity is 0.06 (`master`: 0), the fill is white in light and black in
+  dark (`master`: `tertiarySystemFillColor`), and the font is the 16 point system font scaled for Dynamic Type
+  (`master`: the body text style). A search button shows inside the field.
+- The default side `contentInsets` are 16 points instead of 12.
+- The keyboard's search key on an empty or blank field no longer calls `searchBarViewSearchButtonClicked:`
+  (`master` always called it).
+- The default magnifier and the item names `search` and `camera` are image files of the core's bundle
   (`CYLSearchMagnifier`, `CYLSearchCameraViewfinder`, the project's own drawings) instead of SF Symbols. As PNG
   templates they take the tint, but they do not follow symbol configurations or scale with the text size.
-- `CYLSearchView` with a `scrimColor`: results, suggestions and placeholders now fill the view; before, the page was
+
+**Changes against earlier commits of this branch** (not against `master`, which has no `CYLSearchView`):
+
+- `CYLSearchView` with a `scrimColor`: results, suggestions and placeholders fill the view; before, the page was
   only as tall as them and the dimmed host showed below. The scrim shows only when there is nothing to show.

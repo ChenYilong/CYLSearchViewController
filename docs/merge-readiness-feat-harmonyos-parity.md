@@ -10,7 +10,8 @@ for that was rate limited.
 
 ## Verdict
 
-**Not ready to merge. Score: 45 / 100** (updated 2026-11-30 after `65fb3c4`; 41 / 100 at the first assessment). Merge needs 100, or the owner's written acceptance of each open row, and all
+**Not ready to merge. Score: 52 / 100** (updated 2026-11-30 with the iOS migration notes; `pod lib lint` also passed
+on `c33dcf2`; 45 / 100 after `65fb3c4`, 41 / 100 at the first assessment). Merge needs 100, or the owner's written acceptance of each open row, and all
 gates below.
 
 | State at the assessment | Value |
@@ -28,7 +29,7 @@ gates below.
 | G1 | The `iOS` workflow is green on the commit that will be merged | Not met |
 | G2 | CollectionViewClassifyMenu is pinned to a commit whose own iOS CI is green | Not met (**reported**: last finished run `6f5c1b2d` failed in the library build/analyze and example screenshot jobs; the CI state of the pinned `fd5b804a` was not checked) |
 | G3 | No known defect that breaks an existing iOS public API is open | Met as far as known; there was no API review |
-| G4 | The owner accepts the breaking changes listed in the migration notes (row D1) | Not met: the notes do not exist |
+| G4 | The owner accepts the breaking changes listed in the migration notes (row D1) | Not met: the notes are in `CHANGELOG.md`; the owner has not accepted them |
 
 ## Acceptance criteria and score
 
@@ -53,16 +54,16 @@ A row scores all its points or none. "Proof" is the one command, test or screens
 | V3 | 6 | 0 | Mac | A green `iOS` run on the merge commit, with its run ID | Not met (G1) |
 | V4 | 5 | 0 | Windows | Unit tests pass on Android, HarmonyOS and the mini program | **Reported**: mini program 183 / 183. No Android or HarmonyOS unit test run of this repository is recorded |
 | V5 | 4 | 4 | Both | A labeled screenshot of the default search bar on iOS, Android, HarmonyOS, mini program, Flutter and React Native | Files are committed and the label check passes. The Mac session did not review the Windows pictures; they are from different commits. Flutter and React Native are shown on Android only |
-| **D. API and documents** | **15** | **4** | | | |
-| D1 | 7 | 0 | Mac (iOS), Windows (others) | Migration notes list every public API that is removed, renamed or changes behavior against `master` | None exist, and there is no `CHANGELOG.md`. Include the new default field look and the deprecated `badgeLabel` / `placeholderBadgeValue` of PlaceHolder |
+| **D. API and documents** | **15** | **11** | | | |
+| D1 | 7 | 7 | Mac (iOS), Windows (others) | Migration notes list every public API that is removed, renamed or changes behavior against `master` | `CHANGELOG.md`. iOS: every `master` class, protocol, enum, property and selector looked up in the built Objective-C interface; behavior compared by reading the code for the two classes kept by name. Limits: method parameter and return types and Swift-side names were not compared, and no old caller was ported. Other platforms are new against `master` (Windows section) |
 | D2 | 4 | 4 | Mac | The known stale statements are corrected | The `alignsTitle: false` advice and the 84 / 52 attribution are marked (`478b932`). This covers the known ones only |
 | D3 | 4 | 0 | Both | Every task log entry of this branch is `DONE` with evidence, or its open items are listed here | Several entries are still `TODO` |
 | **K. Known defects** | **10** | **4** | | | |
 | K1 | 4 | 4 | Mac | A pop or dismiss during a search removes the overlay page | `CYLSearchControllerLifecycleTests` (the I1 tests) pass |
-| K2 | 3 | 0 | Mac | The visual defects seen on 2026-11-30 are fixed or explained | (a) dark mode: the `CYLSearchView` empty placeholder image is nearly invisible; (b) iOS 17.5 light mode: one first capture shows black behind the first tab's search bar; (c) iOS 17.5: a plus page selected by launch argument does not tint its title (a tap does). Causes not investigated |
+| K2 | 3 | 0 | Mac | The visual defects seen on 2026-11-30 are fixed or explained | (a) explained, not fixed: the empty placeholder `CYLPlaceholderEmpty.json` (CYLTableViewPlaceHolder) has two dark colors, so the automatic tint skips it ([dark mode](instructions/dark-mode.md)); (b) iOS 17.5 light mode: one first capture shows black behind the first tab's search bar; (c) iOS 17.5: a plus page selected by launch argument does not tint its title (a tap does). (b) and (c) not investigated |
 | K3 | 3 | 0 | Mac (iOS), Windows (Android) | The React Native TypeScript change `1e21aaf` is type checked and built | `yarn typecheck` exits 0 on the Mac. The React Native **iOS build fails**: `CYLAnimatedItem-Swift.h:1382: cannot find protocol declaration for 'CYLBadgeHosting'` (cause not investigated). The Flutter iOS example builds. **Reported**: Android `tsc` and Jest pass, no Android build |
 
-Total: 8 + 15 + 14 + 4 + 4 = **45**.
+Total: 8 + 15 + 14 + 11 + 4 = **52**.
 
 ## CYLBadge repin: what is adapted and what is not
 
