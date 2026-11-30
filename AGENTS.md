@@ -67,7 +67,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - **Before any git operation, read [docs/instructions/git.md](docs/instructions/git.md) in full** (every line; again
   when it changed); then run it. Read-only commands (`status`, `log`, `diff`) excepted.
 - Every branch with commits has an open pull request (base: the previously active PR's branch, else `master`); more
-  than two open PRs: ask first. On a branch other than `master` / `main`, commit and push without asking.
+  than two open PRs: ask first. On a branch other than `master` / `main`, commit and push without asking. Never put a CI skip marker in a commit.
 - Messages: `git cz` style `<type>(<scope>): <emoji> <subject>`, 3 to 64 characters, English only, the author line
   `By  @ChenYilong <luohanchenyilong@163.com>`; check with `scripts/check-commit-message.sh`; `touch
   .git/hooks/NO_AUTO_SYNC` first. Track unfinished items as `TODO` in `docs/`. Skill: `cyl-commit`.

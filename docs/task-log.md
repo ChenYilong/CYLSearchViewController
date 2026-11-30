@@ -3678,3 +3678,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   appearance opens Discover at once; it does not); compare the two animation defects with the video.
 - TODO (defects, not fixed): near the end of the swipe back the back button covers the first-level bar's text; during
   the push the bar's width does not change in place.
+
+## TODO (2026-11-30): restore the pull request's CI checks and keep closing the merge score's missing points
+
+- Context: `feat/harmonyos-parity`, pull request 11; merge score 52 / 100.
+- Requirements: find why the pull request shows no CI check and restore the checks; keep completing the missing points
+  of `docs/merge-readiness-feat-harmonyos-parity.md` to prepare the merge into `master`.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备
+检查本pr为什么没有ci检查 恢复ci检查 我需要ci检查"
+- Prompt (English): "Keep completing the missing points of this pull request's merge score, to prepare the merge into
+  master. Check why this pull request has no CI checks and restore them; I need CI checks."
+- CI cause (checked with `gh pr view 11`: mergeable, clean, not a draft, an empty check list): the head commit message
+  carried a skip marker. No rule asked for it; the sessions used it for documents-only commits. Fix: the commit message
+  checker rejects every such marker, the rule is in `docs/instructions/git.md`, and this commit is pushed without one.
+- Status: started.
+

@@ -41,4 +41,13 @@ if [ -n "$chinese" ]; then
     status=1
 fi
 
+# GitHub Actions skips every push and pull_request workflow when the head commit message carries one of these markers
+# anywhere, so the pull request shows no checks (2026-11-30). No commit may carry one, documents-only commits included.
+markers="$(printf '%s\n' "$message" | grep -Ein '\[(skip ci|ci skip|no ci|skip actions|actions skip)\]|^skip-checks: *true' || true)"
+if [ -n "$markers" ]; then
+    echo "commit message: it carries a marker that makes GitHub skip CI; remove it (docs/instructions/git.md)" >&2
+    printf '%s\n' "$markers" >&2
+    status=1
+fi
+
 exit "$status"

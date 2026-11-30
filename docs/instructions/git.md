@@ -203,3 +203,20 @@ remote. Name the base branch in the reply.
 - Applied again 2026-11-26 (task "no system search bar on any platform"): this file was read in full (all 201 lines, including
   the Commit readiness, Commitizen, branch and pull request sections) before the first git operation of the task; the
   rule, its classification (tag `git`, skill `cyl-commit`) and the 2026-11-22 prompt are unchanged.
+
+## Never skip CI (added 2026-11-30)
+
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备
+检查本pr为什么没有ci检查 恢复ci检查 我需要ci检查"
+- Prompt (English): "Keep completing the missing points of this pull request's merge score, to prepare the merge into
+  master. Check why this pull request has no CI checks and restore them; I need CI checks."
+- Cause found: the pull request's head commit message carried a skip marker. GitHub then runs no `push` or
+  `pull_request` workflow for that head, so the pull request lists no checks, although earlier commits had runs.
+- Rules:
+  1. No commit message carries a marker that skips CI: `skip ci`, `ci skip`, `no ci`, `skip actions` or `actions skip`
+     in square brackets, or a `skip-checks: true` trailer; not in the subject, not in the body, not even to describe it.
+     Documents-only commits included. `scripts/check-commit-message.sh` rejects them.
+  2. To keep a running iOS run from being queued behind more pushes, batch commits and push less often. A new push
+     never cancels a running run (`.github/workflows/ios.yml`, concurrency); it only replaces the pending one.
+  3. A pull request that changes only documents already skips the macOS build steps by itself (job `Changes`).
+

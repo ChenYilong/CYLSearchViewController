@@ -91,7 +91,7 @@ Total: 8 + 15 + 14 + 11 + 4 = **52**.
 |:---|:---|--:|:---|:---|
 | Badges outside iOS | B4-B6 | 18 | ClassifyMenu finishes CYLBadge drawing and adds the Android image badge in CYLBadge; this repository then repins and removes its own badge code | Removing `tagBadgeValue` / `badgeColor` breaks the Android API: list it in D1 |
 | iOS badge settings and demo | B2, B3 | 9 | After the repin, pass `badgeSize`, the insets, the text attributes and the wording to CYLBadge; add one badged item to a demo | B2 depends on an upstream pin that is not available yet |
-| CI | V3 (G1) | 6 | Batch commits, mark documents-only commits `[skip ci]`, then stop pushing until the run ends; or add `paths-ignore` for `docs/**` to the `iOS` workflow | The concurrency group keeps one pending run: each new push cancels it |
+| CI | V3 (G1) | 6 | Batch commits and push less often until the run ends. Never skip CI in a commit message: the pull request then shows no checks ([git](instructions/git.md)) | The concurrency group keeps one pending run: each new push replaces it |
 | Tests on other platforms | V4 | 5 | Run the Android and HarmonyOS unit tests and record command, count and commit | Windows session |
 | React Native iOS build | K3 | 3 | Make the pods that expose `CYLBadgeHosting` visible to `CYLAnimatedItem-Swift.h` (compare with the root example, which builds) | May need a change in CYLTabBarController |
 | Migration notes, task log | D1, D3 | 11 | Compare the public headers and exports with `master` per platform; close or list each `TODO` entry | A large diff: use the API alignment tables as the index |

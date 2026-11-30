@@ -74,3 +74,9 @@ By  @ChenYilong <luohanchenyilong@163.com>
   - At the end of every exchange (one question and its answer), when the current branch is not `master` / `main`,
     commit and push without asking: the work is always on a branch, never pushed to `master` / `main`, so pushing is
     safe and carries no risk to worry about.
+
+## Never skip CI (added 2026-11-30)
+
+No commit message carries a CI skip marker, documents-only commits included: GitHub would run no check for that head
+and the pull request would show none. `scripts/check-commit-message.sh` rejects them. Push less often instead.
+
