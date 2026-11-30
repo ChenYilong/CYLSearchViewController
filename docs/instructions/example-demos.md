@@ -50,3 +50,31 @@ Details of the `example-demos` tag of [AGENTS.md](../../AGENTS.md) and [instruct
      - Since 2026-11-30 every tab shows the core's default look: the example sets no look values on its tab bars, and a tab root's navigation bar holds only the search bar (docs/task-log.md, "one default look for CYLSearchBarView"). Before that, each tab had its own style. The tab bar controller still owns the tabs, each tab root its bar.
      - Tapping the field plays one push: the back button fades/slides in on the left, the bar's width shrinks smoothly to fit (the core adjusts it, the page never sets widths), the keyboard comes up, and the second-level search page (recent / popular tag lists, launch content) is pushed. The system back gesture (swipe back) and the back button return to the first-level page, running the transition in reverse (back button out, bar width back to full). The page-depth rule of `focusesOnAppear` still applies (auto-focus only on a second-level or deeper page, never on a first-level page).
      - This is the core's DEFAULT behaviour of the navigation-embedded bar (API name `CYLSearchBarView.embedInNavigation...` per platform; Android/HarmonyOS/mini program/Flutter/RN follow iOS naming set by the Mac session). An example calls the core, it never animates the back button or width itself.
+
+## Discover demo: how the second-level page is entered (added 2026-11-30)
+
+- Prompt (verbatim): "/private/tmp/xpr/csvc-badge/build/icons/cmp-light.png 关于本截图最后一张，discover 二级页面的进入方式请翻看之前的commit记录，我之前记录过一次如何进入discover页面还附赠过一个视频，描述如何进入，应该是点击一级页面顶部搜索框，搜索框自动调整宽度显示返回按钮，本质还是push支持手势返回。请找到commit记录，并将该演示写进agent文档的example演示tag ，如果没有就新建。"
+- Prompt (English): "About the last panel of this screenshot: see the earlier commit records for how the second-level Discover page is
+  entered. I recorded it once, with a video: tap the search bar at the top of the first-level page; the bar adjusts its
+  width and shows the back button; it is a push and supports the swipe-back gesture. Find the commit record and write
+  this demo into the example demo tag of the agent documents; create the tag when there is none."
+- Source record: commit `c2682ab` (2026-11-26), the owner's prompt and rule 10 above. The recording (a shopping app) is
+  not in this repository; rule 10 and this section are its written description.
+- The demo, in order (every platform's example):
+  1. The Discover tab's first-level page shows the whole `CYLSearchBarView` in the navigation bar: full width within the
+     safe area, camera and default search button, no back button.
+  2. Tapping that search bar is the way into the second-level Discover page. It does not edit on the first level
+     (`pushesOnTap`; `onFirstLevelTap` pushes). In the iOS code the search button also opens the page (not tapped in this check).
+  3. It is a navigation push: the back button comes in on the left, the bar is narrower to make room, and the core does
+     the layout (the example never sets widths or animates the back button).
+  4. The swipe-back gesture and the back button both return to the first-level page, with the full-width bar and no back
+     button.
+- The iOS example also has a one-row "Discover" cell under the first-level bar
+  (`CYLSearchDiscoverEntryViewController`, from `cd0fa09`, 2026-11-24, older than rule 10). It is not part of this demo.
+  Removing it waits for the owner.
+- Checked on iOS 27.2 at `9bb8543`: steps 1 to 4 work (tap, push, swipe back, back button). Evidence:
+  `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-entry-push-and-back-at-9bb8543.png` (2026-11-30, `9bb8543`).
+- Observed in the same recording, not compared with the owner's video: during the push the narrower bar slides in with the
+  new page, with no visible in-place shrink; near the end of the swipe back, the back button is drawn over the text of
+  the first-level bar for a few frames. Other platforms not checked here. Skills: `cyl-search-field`.
+

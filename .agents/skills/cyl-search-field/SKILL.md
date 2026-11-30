@@ -29,3 +29,8 @@ Full rule: `docs/instructions/core.md`, "One search field, no system search bar"
 - Only one of the overlay (scrim) and the search candidate area (results, suggestions, placeholder) shows at a time. A
   candidate area fills the page. Full rule: `docs/instructions/core.md`, "One search surface".
 
+## Discover demo entry (added 2026-11-30)
+
+Tap the first-level `CYLSearchBarView` to push the second-level page; swipe back or the back button returns. A list row is
+not the way in. Steps and evidence: `docs/instructions/example-demos.md`, "Discover demo".
+

@@ -3670,6 +3670,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   entered. I recorded it once, with a video: tap the search bar at the top of the first-level page; the bar adjusts its
   width and shows the back button; it is a push and supports the swipe-back gesture. Find the commit record and write
   this demo into the example demo tag of the agent documents; create the tag when there is none."
-- Status: started. Record found: `c2682ab` (2026-11-26), rule 10 of `docs/instructions/example-demos.md`. The video is
-  not in the repository.
-
+- Status: DONE (documents). Record: `c2682ab` (2026-11-26), rule 10 of `docs/instructions/example-demos.md`; the video
+  is not in the repository. Written: the "Discover demo" section there, a line in the example-demos tag of `AGENTS.md`
+  and `instructions.md`, and the `cyl-search-field` skill. Checked on the simulator: tap, push, swipe back, back button.
+- Screenshot (iOS Simulator, iOS 27.2): `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-entry-push-and-back-at-9bb8543.png` (2026-11-30, `9bb8543`).
+- TODO (owner): remove the extra "Discover" row or keep it; compare the two observed animation details with the video.
