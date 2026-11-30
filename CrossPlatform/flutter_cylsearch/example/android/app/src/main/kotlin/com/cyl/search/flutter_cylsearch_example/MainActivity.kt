@@ -3,6 +3,7 @@ package com.cyl.search.flutter_cylsearch_example
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.widget.ImageView
 import io.flutter.embedding.android.FlutterFragmentActivity
 
@@ -19,7 +20,7 @@ class MainActivity : FlutterFragmentActivity() {
 
     /**
      * The launch screen after the system splash, as on iOS (`CYLLaunchScreen.storyboard`): the 2016 launch picture,
-     * centered and cropped to fill the screen, shown for [LAUNCH_PICTURE_MILLIS].
+     * centered and cropped to fill the screen, shown for [LAUNCH_PICTURE_MILLIS] once drawn.
      */
     private fun showLaunchPicture() {
         val picture = ImageView(this)
@@ -29,7 +30,19 @@ class MainActivity : FlutterFragmentActivity() {
         picture.isClickable = true
         picture.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         addContentView(picture, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        picture.postDelayed({ (picture.parent as? ViewGroup)?.removeView(picture) }, LAUNCH_PICTURE_MILLIS)
+        // The time starts at the first real draw: until then the system splash still covers the picture.
+        picture.viewTreeObserver.addOnDrawListener(object : ViewTreeObserver.OnDrawListener {
+            private var drawn = false
+
+            override fun onDraw() {
+                if (drawn) return
+                drawn = true
+                picture.post {
+                    picture.viewTreeObserver.removeOnDrawListener(this)
+                    picture.postDelayed({ (picture.parent as? ViewGroup)?.removeView(picture) }, LAUNCH_PICTURE_MILLIS)
+                }
+            }
+        })
     }
 
     private companion object {
