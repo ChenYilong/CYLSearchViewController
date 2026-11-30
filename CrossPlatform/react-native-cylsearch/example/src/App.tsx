@@ -5,6 +5,8 @@ import { CYLSearchBarView, CYLSearchView, CYLTagListView, type CYLSearchBarHandl
 import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'react-native-cyltabbar';
 import discoverData from './search-discover.json';
 import { ContactTagsDemo } from './ContactTagsDemo';
+import { CYLDemoBackdrop } from './CYLDemoBackdrop';
+import { cylDemoTabBarStyle, cylDemoTagListStyle, cylSetDemoFlatStyle, useCYLDemoFlatStyle } from './demoAppearance';
 import { SearchBarStylesDemo } from './SearchBarStylesDemo';
 import { SearchControllerDemo } from './SearchControllerDemo';
 
@@ -81,8 +83,8 @@ const TABS: Tab[] = [
  */
 function usePalette() {
   const dark = useColorScheme() === 'dark';
-  // A gradient page (docs/instructions/example-demos.md rule 7): the tag lists draw no background, so the glass tags sit on it.
-  const page = { backgroundColor: dark ? '#1B1F5E' : '#7FB7FF', backgroundImage: dark ? 'linear-gradient(135deg, #1B1F5E, #5B2A86, #0F6E7A)' : 'linear-gradient(135deg, #7FB7FF, #FF9EC7, #FFC27A)' };
+  // The pages are clear over the app's backdrop (CYLDemoBackdrop, docs/instructions/example-demos.md rules 7, 13, 14).
+  const page = { backgroundColor: 'transparent' };
   return { page, background: dark ? '#000000' : '#FFFFFF', text: dark ? '#FFFFFF' : '#000000', secondary: dark ? '#AAAAAA' : '#666666' };
 }
 
@@ -93,7 +95,9 @@ export default function App() {
       {/* Dark status bar icons on the light pages (light ones in dark mode): the app draws edge to edge, so the status
           bar is transparent over the page; the theme alone left white icons on white (Android). */}
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} />
-      <Screens />
+      <CYLDemoBackdrop>
+        <Screens />
+      </CYLDemoBackdrop>
     </SafeAreaProvider>
   );
 }
@@ -155,6 +159,7 @@ function plusButton(text: Record<string, string>): CYLTabBarPlusButton {
 function Screens() {
   const palette = usePalette();
   const text = discoverStrings();
+  const flat = useCYLDemoFlatStyle();
   // `-initialTab discover` (an iOS launch argument, read through Settings) opens a tab directly, for screenshots.
   const [tab, setTab] = useState<string>(() => (Platform.OS === 'ios' && typeof Settings.get('initialTab') === 'string' ? Settings.get('initialTab') : 'list'));
   // `-initialDemo controller|styles` (an iOS launch argument) opens a QMUI replica directly, for screenshots.
@@ -221,7 +226,13 @@ function Screens() {
             <Text style={[styles.title, styles.block, { color: palette.text }]}>{text[`tab.${current.key}`] ?? current.title}</Text>
             {/* The demos as ClassifyMenu's tag list (docs/instructions/example-demos.md): glass board and tags over the gradient
                 page, wrapping titles, a 3-row fold whose control is the last tag (icon only), a long press shows the description. */}
-            <CYLTagListView backgroundStyle="liquidGlass"
+            {/* The one style switch (iOS CYLDemoStyleButton): the tab bar and every tag list; the choice is kept. */}
+            {current.key === TAB_KEYS[0] ? (
+              <Pressable accessibilityRole="button" testID="CYLDemoStyleButton" style={styles.styleButton} onPress={() => cylSetDemoFlatStyle(!flat)}>
+                <Text style={[styles.body, { color: palette.text }]}>{(text['discover.styleLabel'] ?? '%@').replace('%@', text[flat ? 'discover.styleFlat' : 'discover.styleGlass'] ?? '')}</Text>
+              </Pressable>
+            ) : null}
+            <CYLTagListView backgroundStyle={cylDemoTagListStyle(flat)}
               tags={current.demos.map((demo) => text[DEMO_LABEL_KEYS[demo.label] ?? ''] ?? demo.label)}
               tagIds={current.demos.map((demo) => demo.label)}
               tagSubtitles={current.demos.map(() => text[`tab.${current.key}.description`] ?? current.description)}
@@ -232,7 +243,7 @@ function Screens() {
               foldedRowCount={3}
               onTagSelect={(event) => setOpen(current.demos[event.nativeEvent.index] ?? null)}
             />
-            <CYLTagListView backgroundStyle="liquidGlass"
+            <CYLTagListView backgroundStyle={cylDemoTagListStyle(flat)}
               tags={[iconSource === 'rive' ? text['demo.tabIconsRive'] ?? '' : text['demo.tabIconsSvga'] ?? '']}
               sectionTitle={text['demo.tabIcons'] ?? 'Tab icons'}
               titleMaxLines={0}
@@ -248,7 +259,9 @@ function Screens() {
       </View>
       {/* CYLTabBarController's tab bar (react-native-cyltabbar): four tabs and a raised plus button for the search bar. */}
       <CYLTabBar
-        key={iconSource}
+        // The native bar reads its style when it is created.
+        key={`${iconSource}-${cylDemoTabBarStyle(flat)}`}
+        styleType={cylDemoTabBarStyle(flat)}
         style={styles.tabBar}
         items={iconSource === 'svga' ? svgaTabItems(text) : tabItems(text)}
         plusButton={{ ...plusButton(text), titleColor: palette.text }}
@@ -437,12 +450,13 @@ function FirstLevelBar({ tabKey, onOpen }: { tabKey: string; onOpen: () => void 
 /** The entry of the Discover tab: a one-row page that opens the Discover page (iOS `CYLSearchDiscoverEntryViewController`). */
 function DiscoverEntry() {
   const palette = usePalette();
+  const flat = useCYLDemoFlatStyle();
   const title = discoverStrings()['discover.title'] ?? '';
   return (
     <ScrollView contentContainerStyle={styles.pageList}>
       <Text style={[styles.title, styles.block, { color: palette.text }]}>{title}</Text>
       {/* The entry cell as a tag of the glass tag list (docs/instructions/example-demos.md): titled section, tail control icon only. */}
-      <CYLTagListView backgroundStyle="liquidGlass"
+      <CYLTagListView backgroundStyle={cylDemoTagListStyle(flat)}
         tags={[title]}
         tagSubtitles={[title]}
         sectionTitle={title}
@@ -458,6 +472,7 @@ function DiscoverEntry() {
 
 function DiscoverDemo({ tabKey, onBack }: { tabKey: string; onBack: () => void }) {
   const palette = usePalette();
+  const flat = useCYLDemoFlatStyle();
   const barRef = useRef<CYLSearchBarHandle>(null);
   // The hardware back key leaves like the bar's back arrow: the arrow slides out, then onBackButtonTap (onBack).
   useEffect(() => {
@@ -512,7 +527,7 @@ function DiscoverDemo({ tabKey, onBack }: { tabKey: string; onBack: () => void }
       />
       {/* The native tag list brings its own section header (title and trash) and lines up with the bar: no custom header. */}
       {recent.length > 0 ? (
-        <CYLTagListView backgroundStyle="liquidGlass"
+        <CYLTagListView backgroundStyle={cylDemoTagListStyle(flat)}
           tags={recent}
           sectionTitle={text['discover.recent']}
           showsClearButton
@@ -524,7 +539,7 @@ function DiscoverDemo({ tabKey, onBack }: { tabKey: string; onBack: () => void }
         />
       ) : null}
       {/* The topics: CollectionViewClassifyMenu's tag list as a two-column grid, the hot icon after a hot topic. */}
-      <CYLTagListView backgroundStyle="liquidGlass"
+      <CYLTagListView backgroundStyle={cylDemoTagListStyle(flat)}
         tags={topics.map((topic) => topic.title)}
         columns={2}
         foldedRowCount={0}
@@ -564,6 +579,7 @@ const styles = StyleSheet.create({
   button: { alignSelf: 'flex-start', backgroundColor: '#44608E', borderRadius: 20, paddingHorizontal: 18, paddingVertical: 10 },
   buttonText: { color: 'white', fontSize: 15, fontWeight: '600' },
   bar: { height: 52 },
+  styleButton: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 16 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 },
   section: { fontSize: 17, fontWeight: '600' },
   action: { fontSize: 15, color: '#007AFF' },
