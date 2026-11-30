@@ -3587,3 +3587,19 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   pin difference to Android and HarmonyOS in `docs/instructions/dependencies.md`, unit tests, `pod lib lint`, light
   and dark overlay screenshots, a new `build/plus/preview.png`.
 
+## TODO (2026-11-30): the Discover camera icon, the iOS launch screens, and the placeholder's default colors
+
+- Context: `feat/harmonyos-parity`.
+- Requirements: (1) the iOS Discover example uses the core's viewfinder camera file (the owner permits this example
+  change); (2) build and see the three iOS launch screens of `3df4baa`; (3) find why the icon is drawn in light mode
+  with the tint seen in dark mode; (4) the cactus reuses CYLAnimatedItemView's default dark mode tint logic, with no
+  special customization.
+- Prompt (verbatim): "改 Discover 相机”、“验证启动页
+检查第三截图为什么白天模式icon也被渲染为暗黑模式对应的tint？/private/tmp/xpr/csvc-badge/build/icons/dm-before-dark.png
+仙人掌用什么颜色？ 用应用主色，还是中性色。如果要中性色，需要由占位图库来改。 复用cylanimateditemview 默认暗黑tint 逻辑，无须特殊定制"
+- Prompt (English): "Change the Discover camera; verify the launch screens. Check why, in the third screenshot, the icon
+  in light mode is also rendered with the tint that belongs to dark mode. Which color for the cactus, the app tint or a
+  neutral one? A neutral one needs a change in the placeholder library. Reuse CYLAnimatedItemView's default dark mode
+  tint logic; no special customization is needed."
+- Status: started.
+
