@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_cylsearch/flutter_cylsearch.dart';
 import 'tab_search_bar.dart';
+import 'demo_appearance.dart';
 
 /// One discover topic of search-discover.json.
 class CYLDiscoverTopic {
@@ -130,18 +131,8 @@ class _CYLSearchDiscoverEntryPageState extends State<CYLSearchDiscoverEntryPage>
   @override
   Widget build(BuildContext context) {
     final title = _data?.text('discover.title') ?? '';
-    return DecoratedBox(
-      // A gradient page (docs/instructions/example-demos.md rule 7): the list draws no background, the glass board and tag sit on it.
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: Theme.of(context).brightness == Brightness.dark
-              ? const <Color>[Color(0xFF1B1F5E), Color(0xFF5B2A86), Color(0xFF0F6E7A)]
-              : const <Color>[Color(0xFF7FB7FF), Color(0xFFFF9EC7), Color(0xFFFFC27A)],
-        ),
-      ),
-      child: Scaffold(
+    // The app's backdrop shows through the clear scaffold and the tag list.
+    return Scaffold(
         backgroundColor: Colors.transparent,
         // The whole Discover bar of the tab in the navigation bar; a tap pushes the second-level page.
         appBar: cylFirstLevelAppBar(context, tab: 3),
@@ -150,7 +141,7 @@ class _CYLSearchDiscoverEntryPageState extends State<CYLSearchDiscoverEntryPage>
           child: CYLTagListView(
             tags: <String>[title],
             sectionTitle: title,
-            backgroundStyle: 'liquidGlass',
+            backgroundStyle: cylDemoTagListStyle,
             foldedRowCount: 3,
             titleMaxLines: cylTagTitleUnlimited,
             tagSubtitles: <String>[title],
@@ -158,9 +149,7 @@ class _CYLSearchDiscoverEntryPageState extends State<CYLSearchDiscoverEntryPage>
             foldControlContent: CYLTagFoldControlContent.icon,
             onTagSelected: (index, tagTitle) => _open(),
           ),
-        ),
-      ),
-    );
+        ));
   }
 }
 
@@ -184,8 +173,6 @@ class _CYLSearchDiscoverPageState extends State<CYLSearchDiscoverPage> {
   int _page = 0;
   String? _barText;
   bool _loops = false;
-  // The tag lists' background: Liquid Glass (default) or flat; the toggle under the loop control switches both lists.
-  bool _glass = true;
   double _speed = 1.0;
   final CYLSearchBarWidgetController _barController = CYLSearchBarWidgetController();
 
@@ -229,7 +216,10 @@ class _CYLSearchDiscoverPageState extends State<CYLSearchDiscoverPage> {
     _show(data.text('discover.searching', query));
   }
 
-  String get _styleName => _glass ? 'liquidGlass' : 'flat';
+  // The toggle under the loop control is the example's one style switch (demo_appearance.dart).
+  bool get _glass => !cylDemoFlatStyle.value;
+
+  String get _styleName => cylDemoTagListStyle;
 
   @override
   Widget build(BuildContext context) {
@@ -357,7 +347,7 @@ class _CYLSearchDiscoverPageState extends State<CYLSearchDiscoverPage> {
                           label: styleText,
                           child: Tooltip(
                             message: styleText,
-                            child: Switch(value: _glass, onChanged: (value) => setState(() => _glass = value)),
+                            child: Switch(value: _glass, onChanged: (value) => setState(() => cylSetDemoFlatStyle(!value))),
                           ),
                         ),
                         const SizedBox(width: 12),

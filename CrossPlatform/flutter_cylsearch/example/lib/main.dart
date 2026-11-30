@@ -6,6 +6,7 @@ import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
 import 'package:flutter_cylsearch/flutter_cylsearch.dart';
 
 import 'contact_tags_page.dart';
+import 'demo_appearance.dart';
 import 'discover_page.dart';
 import 'example_texts.dart';
 import 'qmui_search_bar_styles_page.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   };
   final configuration = jsonDecode(await rootBundle.loadString(file)) as Map<String, Object?>;
   cylLocalizeTabTitles(configuration);
+  await cylLoadDemoLook();
   runApp(CYLSearchExampleApp(tabBarConfiguration: configuration));
 }
 
@@ -154,22 +156,12 @@ class CYLSearchExampleApp extends StatelessWidget {
         theme: _clearTheme(ThemeData(colorSchemeSeed: const Color(0xFF007AFF), useMaterial3: true), Brightness.light),
         // Follows the system appearance, so the native views (which take the Flutter brightness) show dark mode too.
         darkTheme: _clearTheme(ThemeData(colorSchemeSeed: const Color(0xFF007AFF), useMaterial3: true, brightness: Brightness.dark), Brightness.dark),
-        // The gradient page of every example page (docs/instructions/example-demos.md rule 7), on every platform: the scaffolds and app bars are clear.
-        // The status bar icons follow the theme on the pale or the dark gradient (Android icons, iOS text), also where a page has no app bar.
+        // The backdrop of every example page (docs/instructions/example-demos.md rules 7, 13 and 14), on every platform: the
+        // scaffolds and app bars are clear. The status bar icons follow the theme on the pale or the dark gradient
+        // (Android icons, iOS text), also where a page has no app bar.
         builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
           value: cylStatusBarStyle(Theme.of(context).brightness),
-          child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: Theme.of(context).brightness == Brightness.dark
-                  ? const <Color>[Color(0xFF1B1F5E), Color(0xFF5B2A86), Color(0xFF0F6E7A)]
-                  : const <Color>[Color(0xFF7FB7FF), Color(0xFFFF9EC7), Color(0xFFFFC27A)],
-            ),
-          ),
-          child: child,
-        ),
+          child: CYLDemoBackdrop(child: child!),
         ),
         home: CYLSearchTabs(tabBarConfiguration: tabBarConfiguration),
       );
@@ -234,14 +226,23 @@ class _CYLSearchTabsState extends State<CYLSearchTabs> {
     }
   }
 
+  // The one style switch rebuilds the tab bar and the page.
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+        valueListenable: cylDemoFlatStyle,
+        builder: (context, flat, _) => _buildTabs(context),
+      );
+
+  Widget _buildTabs(BuildContext context) => Scaffold(
         body: _plusPageSelected
             ? const CYLSearchBarDemoPage()
             : _selectedIndex < cylDemoTabs.length
                 ? CYLSearchDemoPage(key: ValueKey<int>(_selectedIndex), tab: cylDemoTabs[_selectedIndex], tabIndex: _selectedIndex)
                 : const CYLSearchDiscoverEntryPage(),
         bottomNavigationBar: CYLTabBar(
+          // The native bar reads its style when it is created.
+          key: ValueKey<String>(cylDemoTabBarStyle),
+          styleType: cylDemoTabBarStyle,
           configuration: widget.tabBarConfiguration,
           selectedIndex: _plusPageSelected ? null : _selectedIndex,
           tapAnimation: 'scale',
@@ -317,19 +318,9 @@ class CYLSearchDemoPage extends StatelessWidget {
     ));
   }
 
+  // The app's backdrop shows through: the tag list draws no background, so the glass tags sit on it.
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-        // A gradient page (docs/instructions/example-demos.md rule 7): the tag list draws no background, so the glass tags sit on the gradient.
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: Theme.of(context).brightness == Brightness.dark
-                ? const <Color>[Color(0xFF1B1F5E), Color(0xFF5B2A86), Color(0xFF0F6E7A)]
-                : const <Color>[Color(0xFF7FB7FF), Color(0xFFFF9EC7), Color(0xFFFFC27A)],
-          ),
-        ),
-        child: Scaffold(
+  Widget build(BuildContext context) => Scaffold(
         backgroundColor: Colors.transparent,
         // The whole search bar of this tab, in its own style, in the navigation bar; a tap pushes the second-level search page.
         appBar: cylFirstLevelAppBar(context, tab: tabIndex),
@@ -344,12 +335,13 @@ class CYLSearchDemoPage extends StatelessWidget {
                 child: Text(cylExampleText(tab.description), style: Theme.of(context).textTheme.bodyLarge),
               ),
               const SizedBox(height: 16),
+              if (tabIndex == 0) const CYLDemoStyleButton(),
               CYLTagListView(
                 tags: <String>[for (final demo in tab.demos) cylExampleText(demo.label)],
                 // docs/instructions/example-demos.md: a titled section, a fold after 3 rows, the tail control (the last tag) shows the chevron icon only.
                 sectionTitle: cylExampleText(tab.title),
-                // The tag list of an example is Liquid Glass (docs/instructions/example-demos.md, rule 6).
-                backgroundStyle: 'liquidGlass',
+                // Liquid Glass unless the style button chose flat (docs/instructions/example-demos.md, rules 6, 11 and 12).
+                backgroundStyle: cylDemoTagListStyle,
                 foldedRowCount: 3,
                 // Adaptive width, titles may wrap; a long press shows the cell's subtitle in a callout; a tap opens the demo as the cell did.
                 titleMaxLines: cylTagTitleUnlimited,
@@ -360,8 +352,31 @@ class CYLSearchDemoPage extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        ),
+        ));
+}
+
+/// The one switch of the example's look (iOS CYLDemoStyleButton): the tab bar and every tag list; the choice is kept.
+class CYLDemoStyleButton extends StatelessWidget {
+  /// Creates the button.
+  const CYLDemoStyleButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<CYLSearchDiscoverData>(
+        future: CYLSearchDiscoverData.load(),
+        builder: (context, snapshot) {
+          final data = snapshot.data;
+          if (data == null) return const SizedBox(height: 48);
+          return TextButton(
+            key: const ValueKey<String>('CYLDemoStyleButton'),
+            style: TextButton.styleFrom(
+              foregroundColor: cylAppBarForeground(Theme.of(context).brightness),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              minimumSize: const Size(48, 48),
+            ),
+            onPressed: () => cylSetDemoFlatStyle(!cylDemoFlatStyle.value),
+            child: Text(data.text('discover.styleLabel', data.text(cylDemoFlatStyle.value ? 'discover.styleFlat' : 'discover.styleGlass'))),
+          );
+        },
       );
 }
 

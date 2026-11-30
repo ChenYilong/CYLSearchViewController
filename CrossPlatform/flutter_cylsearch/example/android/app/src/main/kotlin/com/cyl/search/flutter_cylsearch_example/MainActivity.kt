@@ -6,11 +6,29 @@ import android.view.ViewGroup
 import android.view.ViewTreeObserver
 import android.widget.ImageView
 import io.flutter.embedding.android.FlutterFragmentActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
 /**
  * A FlutterFragmentActivity: CYLTabBarController's Flutter tab bar needs a FragmentActivity on Android.
  */
 class MainActivity : FlutterFragmentActivity() {
+
+    /** Keeps the example's style switch (lib/demo_appearance.dart). */
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "cyl_demo/appearance").setMethodCallHandler { call, result ->
+            val preferences = getSharedPreferences("CYLDemoAppearance", MODE_PRIVATE)
+            when (call.method) {
+                "get" -> result.success(preferences.getBoolean(call.arguments as String, false))
+                "set" -> {
+                    preferences.edit().putBoolean(call.argument<String>("key"), call.argument<Boolean>("value") == true).apply()
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
