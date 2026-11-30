@@ -2982,6 +2982,27 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): one launch screen with the 2016 image on every platform, never blank
+
+- Context: `feat/harmonyos-parity` (PR #11). `1262f67` shows the `CYLTabBar` banner outside iOS, after a plain white
+  Android system splash. Replaces the picture of the entry "the same launch screen as iOS".
+- Prompt (verbatim): "启动图保持统一，不能是空白页，模仿cyltabbarcontroller项目中iOS某一个example中使用2016年那张图片局中显示"
+- Prompt (English): "Keep the launch screens the same, none may be a blank page; imitate the one iOS example of the
+  CYLTabBarController project that uses the picture from 2016, shown centered."
+- Owner's answers: read CYLTabBarController (this task only, no change there) and copy the picture here; builds and
+  emulators allowed again, one at a time, with the build lock; the picture is the 2016 portrait original filling the
+  screen (centered, cropped to fill); this session changes the iOS launch screens too.
+- Source: CYLTabBarController `6ab81f98` (2016-01-26), `Example/Images.xcassets/LaunchImage.launchimage/
+  iPhone6-Plus-portrait@3x.png`, 1242 x 2208 (its widest portrait file; the project is the owner's, MIT).
+- Requirements: byte-identical copies; iOS (this app, Flutter iOS, React Native iOS), Android, Flutter Android, React
+  Native Android and HarmonyOS aspect fill, centered, on the whole screen; no blank launch page (the Android system
+  splash cannot show a full-screen picture: it shows the picture's middle as its icon on the picture's orange); the
+  mini program has no project setting for WeChat's loading page, so its example gets a launch page of its own.
+- Acceptance 100: every platform changed, built where this machine can, a labeled screenshot of each launch screen;
+  iOS sent to the macOS session to build. Acceptance 60: every platform changed and the Android, Flutter Android,
+  React Native Android and HarmonyOS builds seen on screen with the picture.
+- Status: started.
+
 ## DONE (2026-11-30): header facts of old screenshots, inferred from their documents
 
 - Context: `feat/harmonyos-parity` (PR #11). 2026-11-23 labeled old screenshots with "device, OS and SDK: not
