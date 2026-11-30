@@ -3691,5 +3691,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - CI cause (checked with `gh pr view 11`: mergeable, clean, not a draft, an empty check list): the head commit message
   carried a skip marker. No rule asked for it; the sessions used it for documents-only commits. Fix: the commit message
   checker rejects every such marker, the rule is in `docs/instructions/git.md`, and this commit is pushed without one.
-- Status: started.
+- Status: in progress. CI checks restored at `01aca73`; the superseded run `46344031932` (`cfe1ae8`, no macOS job
+  started) was cancelled so that the head's run `46346308901` could start. Score 52 → 66 / 100: B3 (badge demo,
+  `8404227`, unit tests 159/159), V4 (Windows evidence judged, reported), D3 (every TODO entry listed).
+- Screenshot (iOS Simulator, iOS 27.2): `docs/assets/ios-sim-iphone18pro-ios272-20261130-search-bar-item-badge-at-8404227.png` (2026-11-30, `8404227`).
+- TODO (34 points): B4-B6 (18), V3 (6), B2 (4), K2 (3), K3 (3). TODO (owner): G4; the placeholder's default color;
+  whether a "hot" picture drawn as a tag icon is accepted instead of an image badge; the extra "Discover" row.
 
