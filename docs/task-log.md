@@ -3011,16 +3011,17 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     `autolinking.json` holds the original paths and passes 260 characters), HarmonyOS HAP; mini program `npm test`
     186 / 186. This closes the Android part of K3.
   - Seen on screen:
-  - [android-emulator-api37](assets/android-emulator-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, native example, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
-  - [flutter-android-api37](assets/flutter-android-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, Flutter example, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
-  - [react-native-android-api37](assets/react-native-android-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, React Native example, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - [android-emulator-api37](assets/android-emulator-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, native example, compileSdk 35, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - [flutter-android-api37](assets/flutter-android-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, Flutter 3.50.0, compileSdk 36, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - [react-native-android-api37](assets/react-native-android-api37-20261130-launch-2016-at-1879ef8.png): Android API 37 emulator, React Native 0.88.0, compileSdk 37, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
   - [harmonyos-mate70pro-api21](assets/harmonyos-mate70pro-api21-20261130-launch-2016-at-1879ef8.png): HarmonyOS API 21 emulator Mate 70 Pro, DevEco Studio 6.0.1, Windows 11, commit 1879ef8, 2026-11-30 NZDT.
-  - [wechat-miniprogram-devtools](assets/wechat-miniprogram-devtools-20261130-launch-2016-at-1879ef8.png): WeChat DevTools simulator (its 1 s raised in a local copy for the picture), Windows 11, commit 1879ef8, 2026-11-30 NZDT.
+  - [wechat-miniprogram-devtools](assets/wechat-miniprogram-devtools-20261130-launch-2016-at-1879ef8.png): WeChat DevTools 2.02.2609250, base library 3.6.6 (the 1 s raised in the working tree file for the picture, then restored), Windows 11, commit 1879ef8, 2026-11-30 NZDT.
   - Differences that stay: Android 12+ shows its system splash first (the picture's middle in a circle on its
     orange), Android below 12 the picture centered on orange; the picture stays 1 s on Android and in the mini
     program, while iOS and HarmonyOS end it at the first frame; WeChat's own loading page cannot be set.
   - Not checked: dark mode on screen, Android below 12, real devices. The mini program launch page ignores launch
-    parameters and always opens the search tab. `CYLTabBar.imageset` of the app is no longer used and was left.
+    parameters and always opens the search tab. `CYLTabBar.imageset` of the app is no longer used and was left. HarmonyOS unit tests (row V4) were not run.
+  - The five sheets name SDK or IDE versions and the library pins.
 - TODO: build and see the three iOS launch screens (macOS session, asked 2026-11-30).
 
 
