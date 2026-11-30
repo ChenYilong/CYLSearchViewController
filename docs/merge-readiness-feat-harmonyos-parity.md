@@ -19,7 +19,7 @@ gates below.
 |:---|:---|
 | Distance to `master` | 0 behind, 1262 commits ahead; 2249 files, +210331 / -4784 |
 | Pull request | `MERGEABLE`, merge state `CLEAN`, 0 reviews; `master` is not branch protected |
-| iOS CI | Last green run seen finished: `46358833777` on `c3be64a` (2026-11-30, every job, including the unit test that failed in `46353158487`). The run of `20290bb`, `46363448669`, was running when this was written. G1 asks for the merge commit |
+| iOS CI | Last green run seen finished: `46383627499` on `c3c3e08f` (2026-11-30, every job; the first run with the moving background). The run of `992304e`, `46386198851`, was running when this was written. G1 asks for the merge commit |
 | iOS unit tests | 157 / 157, iOS 27.2 simulator, Xcode 27.2: three passing runs in a row on the same app sources (the plus title assertion changed between the first two), the last at `b1a5df6` |
 | `pod lib lint` (library) | Passed locally on `49464b7` (2026-11-30) with CYLTableViewPlaceHolder `3c196dd9` and CollectionViewClassifyMenu `fd5b804a` |
 
@@ -28,7 +28,7 @@ gates below.
 | # | Gate | State |
 |:--|:---|:---|
 | G1 | The `iOS` workflow is green on the commit that will be merged | Not met |
-| G2 | CollectionViewClassifyMenu is pinned to a commit whose own iOS CI is green | Not met (**reported**: last finished run `6f5c1b2d` failed in the library build/analyze and example screenshot jobs; the CI state of the pinned `fd5b804a` was not checked) |
+| G2 | CollectionViewClassifyMenu is pinned to a commit whose own iOS CI is green | **Met** (checked 2026-11-30): the pinned `fd5b804a` has `iOS` run 46310672599, success. (An older note here reported a failed run of another commit, `6f5c1b2d`) |
 | G3 | No known defect that breaks an existing iOS public API is open | Met as far as known; there was no API review |
 | G4 | The owner accepts the breaking changes listed in the migration notes (row D1) | Not met: the notes are in `CHANGELOG.md`; the owner has not accepted them |
 
@@ -93,6 +93,29 @@ Total: 13 + 15 + 19 + 15 + 7 = **69**.
 - Checked again 2026-11-30, later: run 46342954234 on `c3cc304c` passed, but that commit bundles `a5cba35c`. The branch
   head `34b6cd45` pins the tab bar at `8ef055f0`; its CI was not checked, and its macOS session reported condition (1)
   open. Not the target yet.
+- **Checked 2026-11-30, late: no commit meets all three yet; the newest candidate waits for its iOS run.**
+  - ClassifyMenu `7f226175`: `iOS` run 46379212617, success; it bundles `8ef055f0` (checked: contains `a2bb8681` and
+    `b4be370c`), so (2) and (3) hold there. Condition (1) does not: its macOS session **reported** that HarmonyOS still
+    draws `badgeText` and the dot itself until `612249f1`, and that Android needs `1928ddfa` or later (before it, a
+    badge on an icon is cut off). It found no own tag badge drawing on iOS and the mini program at `7f226175`, or on any
+    of the four at `3864d929` (read from code; the mini program badge not seen running).
+  - The head `b886d532` contains `612249f1` and bundles `8ef055f0`; its `iOS` run 46395335526 had not finished. The runs
+    of four earlier commits were cancelled by later pushes. Its session said it will not push before this run ends,
+    unless its user asks.
+  - B4's image badge: the Windows session **reported** no image badge API in CYLBadge Android at `8ef055f0`. How
+    ClassifyMenu's newer code replaces the old image badge there was not checked.
+  - The Windows session **reported** that the HarmonyOS tab icon tint fix `56178042` is not in `8ef055f0` (checked here:
+    the two have diverged) and that its user asked to "sync the tab bar fix". It prepared `e4647950` (head of tab bar
+    pull request 824; checked: contains `a2bb8681` and `56178042`) locally and holds it unpushed: ClassifyMenu does not
+    bundle it, so pushing it would break row P1. ClassifyMenu's session said a move to it is its user's decision.
+  - Later the same day: ClassifyMenu moved to `e4647950` in `5d40c0c7` (checked: it contains `612249f1`, and its
+    `Podfile` pins `e4647950`). Its macOS session **reported** that its owner approved the move and that the iOS checks
+    passed on the Mac. The GitHub `iOS` run of `5d40c0c7`, 46408830413, was cancelled by later pushes; the runs of the
+    two newest commits seen, `7d31166a` and `f642cf5b`, were not finished. `5d40c0c7` is therefore the first commit
+    seen that meets (1), as reported, and (3); (2) has no finished GitHub run. A repin to it would also bring
+    `56178042` without breaking row P1.
+  - Not decided (the owner's decision): repin now to a pair that meets (2) and (3) only (`7f226175` with `8ef055f0`;
+    it opens B2 and K3), or wait until (2) is met at or after `5d40c0c7` (one repin instead of two).
 - The plus title fix needed no repin: the cause was this example's `CYLPlusButtonAlignsTitle` false (`423375d`).
 
 ## Missing points and fix suggestions
@@ -129,7 +152,7 @@ Do them in this order within each row. "Done when" is the acceptance check.
 | 9 | Mac | B2: at the target pair, pass `badgeSize`, the four insets, the text attributes and the VoiceOver wording to CYLBadge (options from `b4be370c`); one unit test per setting | Tests pass; labeled screenshot |
 | 10 | Mac | K3: optional now, a local React Native iOS trial with the tab bar at `8ef055f0` (back up and restore the Podfile and lockfile); at the target pair build, launch, screenshot | Build log and screenshot |
 | 11 | Mac, CYLTabBarController session, owner | K2: (b) fixed by the gradient (`5ae281a`); (c) gray plus title on iOS 17.5: reported to that session, which has not investigated it and said it will ask its user; (d) back button during swipe back: UIKit's own, no project fix unless the owner wants a design change | Owner accepts or closes (c) and (d) |
-| 12 | PlaceHolder session | Keep `3c196dd9` reachable: a pin tag, or a merge of pull request 31 that keeps the commit. If the ports' default color change lands, move all platforms once more and add a `CHANGELOG.md` line | Tag or merge commit seen on the remote |
+| 12 | PlaceHolder session | Keep `3c196dd9` reachable: a pin tag, or a merge of pull request 31 that keeps the commit. If the ports' default color change lands, move all platforms once more and add a `CHANGELOG.md` line. The next pin pair has the same risk: `8ef055f0` is the head of unmerged tab bar pull request 813 (not an ancestor of pull request 824's `b611aaf2`), and ClassifyMenu's commits are on its unmerged pull request 32: ask both for pin tags | Tag or merge commit seen on the remote |
 | 13 | Mac | Repeat V1 and V2 at the final pins; D3: close or list every `TODO` | Three passing runs, lint passes, no unlisted `TODO` |
 | 14 | Mac | Freeze the branch, wait for CI, update this score, ask for a review | G1 met; score 100 |
 | 15 | Owner | Accept the breaking changes (G4) and merge | Merge commit on `master` |
@@ -226,3 +249,4 @@ were headed `DONE` on 2026-11-30, and row 29 later the same day.
 | 48 | (2026-11-30): the open rows of the Flutter and React Native reverse tables | Status: PARTLY: 60 met, 100 not. | 2 open rows in each reverse table: members the iOS code lacks (handoff section 8) |
 | 49 | (2026-11-30): the Windows rows of the merge assessment, fourth round | Status: P2 part done, 90 / 100 (2026-11-30). Not marked DONE: B4-B6 have no target yet. | B4-B6 (waiting for an image badge in CYLBadge Android); the two ports' default color of static template icons (CYLTableViewPlaceHolder's); HarmonyOS shows a static icon for an empty cache where Android plays the cactus |
 | 50 | (2026-11-30): the Windows rows of the merge assessment, fifth round, with the example look ports | Status: started. | No result recorded when this row was written: B4-B6, and example rules 11-13 on the Windows platforms |
+| 51 | (2026-11-30): merge readiness, recheck the pin target and the gates | Status: started. | The pin decision; B2 and K3 wait for it |

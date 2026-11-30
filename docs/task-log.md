@@ -3942,3 +3942,14 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   CYLBadge. A name search of `cylbadge` Android at `8ef055f0` found no image badge call, which row B4 waits for; this
   is not proof that none exists. Its iOS CI (condition 2) was not checked, and nothing was built.
 
+
+## TODO (2026-11-30): merge readiness, recheck the pin target and the gates
+
+- Context: `feat/harmonyos-parity`, pull request 11, merge score 69 / 100 at `992304e`.
+- Requirements: keep closing the missing points of the merge score, to prepare the merge into master.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Keep completing the missing points of this pull request's merge score, to prepare the merge into
+  master."
+- Found so far: CollectionViewClassifyMenu `7f226175` has a green iOS run (46379212617) and bundles CYLTabBarController
+  `8ef055f0` (contains `a2bb8681` and `b4be370c`). The pinned `fd5b804a` has a green iOS run too (46310672599).
+- Status: started.
