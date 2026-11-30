@@ -29,6 +29,7 @@
     <string name="cyl_demo_searchBar_text">テキスト：%s</string>
     <string name="cyl_demo_searchBar_searched">検索しました：%s</string>
     <string name="cyl_demo_searchBar_camera">カメラ</string>
+    <string name="cyl_demo_searchBar_messages">メッセージ</string>
     <string name="cyl_search_back">戻る</string>
     <string name="cyl_search_voice">音声検索</string>
     <string name="cyl_search_submit">検索</string>

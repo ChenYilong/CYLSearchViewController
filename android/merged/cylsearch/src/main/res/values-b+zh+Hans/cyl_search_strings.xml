@@ -29,6 +29,7 @@
     <string name="cyl_demo_searchBar_text">文字：%s</string>
     <string name="cyl_demo_searchBar_searched">已搜索：%s</string>
     <string name="cyl_demo_searchBar_camera">相机</string>
+    <string name="cyl_demo_searchBar_messages">消息</string>
     <string name="cyl_search_back">返回</string>
     <string name="cyl_search_voice">语音搜索</string>
     <string name="cyl_search_submit">搜索</string>

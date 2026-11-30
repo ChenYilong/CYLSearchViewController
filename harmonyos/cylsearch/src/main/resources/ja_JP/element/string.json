@@ -141,6 +141,10 @@
       "value": "カメラ"
     },
     {
+      "name": "cyl_demo_searchBar_messages",
+      "value": "メッセージ"
+    },
+    {
       "name": "cyl_demo_searchBar_placeholder",
       "value": "配信者・ルームID・曲名"
     },

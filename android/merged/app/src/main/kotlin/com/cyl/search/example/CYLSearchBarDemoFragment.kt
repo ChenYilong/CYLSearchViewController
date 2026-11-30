@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
+import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
 
@@ -33,6 +34,10 @@ class CYLSearchBarDemoFragment : CYLExamplePage(), CYLSearchBarViewDelegate {
                 contentDescription = context.cylDemoText("demo.searchBar.camera")
             })
         }
+        // A bar item with a badge, drawn by CYLBadge: the tap clears it, as reading the messages would.
+        val messages = CYLSearchBarItem.textItem(context.cylDemoText("demo.searchBar.messages")) { it.badgeValue = null }
+        messages.badgeValue = "3"
+        bar.addItem(messages)
         statusLabel = TextView(context).apply {
             textSize = 17f
             setTextColor(Color.GRAY)

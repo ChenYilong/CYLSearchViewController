@@ -29,6 +29,7 @@
     <string name="cyl_demo_searchBar_text">Text: %s</string>
     <string name="cyl_demo_searchBar_searched">Searched: %s</string>
     <string name="cyl_demo_searchBar_camera">Camera</string>
+    <string name="cyl_demo_searchBar_messages">Messages</string>
     <string name="cyl_search_back">Back</string>
     <string name="cyl_search_voice">Voice search</string>
     <string name="cyl_search_submit">Search</string>

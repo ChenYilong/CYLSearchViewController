@@ -141,6 +141,10 @@
       "value": "相機"
     },
     {
+      "name": "cyl_demo_searchBar_messages",
+      "value": "訊息"
+    },
+    {
       "name": "cyl_demo_searchBar_placeholder",
       "value": "主播暱稱/直播間ID/神曲名"
     },

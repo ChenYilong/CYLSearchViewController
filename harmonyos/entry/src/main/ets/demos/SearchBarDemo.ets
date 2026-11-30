@@ -1,6 +1,6 @@
 import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
-import { CYLSearchBarComponent, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
+import { CYLSearchBarComponent, CYLSearchBarItem, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
 import { cylFirstLevelBar } from './FirstLevel';
 import { CYLDemoNavBar, cylDemoText, CYLDemoRoute, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
 import { CYLDemoTagMenuView, CYLDemoTagRow, CYLDemoTagSection } from '../common/DemoTagMenu';
@@ -33,6 +33,11 @@ export struct SearchBarDemoView {
     this.bar.showsCancelButton = true;
     this.bar.cancelButtonTitle = cylDemoText(this.context, 'search.cancel');
     this.bar.applyNavigationFieldStyle();
+    // A bar item with a badge, drawn by CYLBadge: the tap clears it, as reading the messages would.
+    const messages = CYLSearchBarItem.textItem(cylDemoText(this.context, 'demo.searchBar.messages'),
+      () => messages.badgeValue = undefined);
+    messages.badgeValue = '3';
+    this.bar.addItem(messages);
     this.showText('');
     this.bar.delegate = {
       searchBarViewTextDidChange: (_: CYLSearchBarView, text: string) => this.showText(text),
