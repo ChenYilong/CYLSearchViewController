@@ -49,7 +49,7 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
   @ReactProp(name = "preset")
   override fun setPreset(view: CylsearchBarView, value: String?) { view.presetName = value }
 
-  @ReactProp(name = "fieldShadowOpacity")
+  @ReactProp(name = "fieldShadowOpacity", defaultDouble = 0.06)
   override fun setFieldShadowOpacity(view: CylsearchBarView, value: Double) {
     view.fieldShadowProp = value.toFloat()
     view.applyPlainLook()

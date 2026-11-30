@@ -2965,6 +2965,19 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   the merge into master." Status: TODO, started. The assessment with that rubric ("advisor assessment of readiness to
   merge" in this file) was not found on any remote branch (read at 154c449); asked the macOS session for it. Merging
   into master is not part of this task.
+  - The macOS session then said it is writing the assessment (planned: docs/merge-readiness-feat-harmonyos-parity.md,
+    not pushed yet) and takes the iOS gaps; Android, HarmonyOS, the mini program and Flutter / React Native Android are
+    this session's. It asked not to move pins until the document names the CollectionViewClassifyMenu / CYLTabBarController
+    pair (both branches moved).
+  - Flutter screenshot (Flutter 3.50.0 on Android emulator API 37 `CYL_Second_API_37` 1080x2400, Windows 11 Pro 10.0.22631, 2026-11-30 12:51 NZDT, commit 0c3221c, pins e7bb672e / fd5b804a / a96b71e7): ![Flutter Android default search bar on the five tabs](assets/flutter-android-api37-20261130-default-search-bar-at-0c3221c.png)
+  - React Native: `tsc` passes and tests 46/46 with `1e21aaf`. Fixed here: the Android prop `fieldShadowOpacity` now
+    declares the same default (`defaultDouble = 0.06`); without it a removed prop would arrive as 0 (read from the
+    annotation, not reproduced). The release APK does not build from the repository path (native file names over 260
+    characters); built x86_64 from a copy under `C:\w`.
+  - React Native screenshot (React Native 0.88.0 on Android emulator API 37 `CYL_Second_API_37`, Windows 11 Pro 10.0.22631, 2026-11-30 13:03 NZDT, commit 0c3221c plus the shadow fix, pins e7bb672e / fd5b804a / a96b71e7): ![React Native Android default search bar on the five tabs](assets/react-native-android-api37-20261130-default-search-bar-at-0c3221c.png)
+  - TODO, seen in those React Native screens: the center tab's title stays black while the other unselected titles are
+    gray. `example/src/App.tsx` passes `titleColor: palette.text` to the plus button. It is an example-layer change, so
+    the owner is asked first (docs/instructions/core.md).
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
