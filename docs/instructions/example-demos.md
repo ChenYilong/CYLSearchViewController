@@ -80,3 +80,6 @@ Details of the `example-demos` tag of [AGENTS.md](../../AGENTS.md) and [instruct
   new page, with no visible in-place shrink; near the end of the swipe back (sheet panel 7), the back button covers the
   text of the first-level bar for a few frames, against `search-bar-placement` (no overlap in any state). Other platforms not checked here. Skills: `cyl-search-field`.
 
+Update (2026-11-30): the back button over the first-level bar's text during the swipe back is the system navigation
+bar's own button: UIKit holds it in place and dissolves it when the transition ends (`docs/assets/ios-sim-iphone18pro-ios272-20261130-swipe-back-system-back-button-at-0eb83b6.png`, 2026-11-30, `0eb83b6`). No
+project code draws or animates it.

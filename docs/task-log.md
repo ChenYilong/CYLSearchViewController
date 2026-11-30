@@ -3743,4 +3743,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   0.3 s wait is the likely cause; not proven. The test now asks for focus until it has it (15 s at most) and asserts it.
   Full local run after the change with a 5 s limit: 159/159. The run was cancelled and replaced by a push.
 - TODO (owner): allow the one-line example fix for (b) (an example-only change).
-- TODO: (d); a green iOS run (V3).
+- (d) explained: in a video of one slow swipe on iOS 27.2, UIKit keeps the navigation bar's own back button in place
+  while the first-level page, whose search bar spans the full width, slides in below it; the button dissolves when the
+  transition finishes and the settled page shows no overlap. No code in `Sources/CYLSearchBar` or the Discover example
+  creates or animates that button (searched for back button items and transition animations). K2 scores 3 / 3:
+  merge score 64 / 100.
+- Screenshot (iOS Simulator, iOS 27.2, 2026-11-30, `0eb83b6`): `docs/assets/ios-sim-iphone18pro-ios272-20261130-swipe-back-system-back-button-at-0eb83b6.png` (2026-11-30, `0eb83b6`).
+- TODO: a green iOS run (V3).

@@ -10,7 +10,7 @@ for that was rate limited.
 
 ## Verdict
 
-**Not ready to merge. Score: 61 / 100** (updated 2026-11-30: P2 −5 after the iOS-only placeholder repin; 66 / 100 after
+**Not ready to merge. Score: 64 / 100** (updated 2026-11-30: K2 +3, every item fixed or explained; 61 / 100 after P2 −5 after the iOS-only placeholder repin; 66 / 100 after
 B3 +5, V4 +5, D3 +4; 52 / 100 with the iOS migration
 notes; `pod lib lint` also passed on `c33dcf2`; 45 / 100 after `65fb3c4`, 41 / 100 at the first assessment). Merge needs 100, or the owner's written acceptance of each open row, and all
 gates below.
@@ -59,12 +59,12 @@ A row scores all its points or none. "Proof" is the one command, test or screens
 | D1 | 7 | 7 | Mac (iOS), Windows (others) | Migration notes list every public API that is removed, renamed or changes behavior against `master` | `CHANGELOG.md`. iOS: every `master` class, protocol, enum, property and selector looked up in the built Objective-C interface; behavior compared by reading the code for the two classes kept by name. Limits: method parameter and return types, and Swift spellings except those of `CYLSearchResources` (two changed, listed), were not compared, and no old caller was ported. Other platforms are new against `master` (Windows section) |
 | D2 | 4 | 4 | Mac | The known stale statements are corrected | The `alignsTitle: false` advice and the 84 / 52 attribution are marked (`478b932`). This covers the known ones only |
 | D3 | 4 | 4 | Both | Every task log entry of this branch is `DONE` with evidence, or its open items are listed here | Met on 2026-11-30: every entry headed `TODO` is listed below with its open items (headings compared by script). Check again at the freeze (step 13): new entries keep arriving |
-| **K. Known defects** | **10** | **4** | | | |
+| **K. Known defects** | **10** | **7** | | | |
 | K1 | 4 | 4 | Mac | A pop or dismiss during a search removes the overlay page | `CYLSearchControllerLifecycleTests` (the I1 tests) pass |
-| K2 | 3 | 0 | Mac | The visual defects seen on 2026-11-30 are fixed or explained | (a) fixed on iOS at `49464b7` ([before and after](assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-fixed-at-49464b7.png), 2026-11-30, `49464b7`). Cause: `CYLPlaceholderEmpty.json` has two dark colors, so the automatic tint skips it, and `CYLPlaceholderView` replaces the default label color with the app tint; both change in CYLTableViewPlaceHolder ([dark mode](instructions/dark-mode.md)); (b) explained, not fixed: iOS 17.5 shows black behind the first tab's search bar on every launch; the example page stays below the transparent navigation bar and nothing paints behind it (a trial background removes it); (c) explained, not fixed: on iOS 17.5 the plus title stays gray when the app launches on its tab, and turns blue when selected later; likely CYLTabBarController's selected color fallback (read in its code, reported to its session) ([both](assets/ios-sim-iphone15-ios175-20261130-two-defect-causes-at-d8d0081.png), 2026-11-30, `d8d0081`); (d) iOS 27.2: near the end of the swipe back from Discover the back button covers the first-level bar's text ([example demos](instructions/example-demos.md)). (d) not investigated |
+| K2 | 3 | 3 | Mac | The visual defects seen on 2026-11-30 are fixed or explained | (a) fixed on iOS at `49464b7` ([before and after](assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-fixed-at-49464b7.png), 2026-11-30, `49464b7`). Cause: `CYLPlaceholderEmpty.json` has two dark colors, so the automatic tint skips it, and `CYLPlaceholderView` replaces the default label color with the app tint; both change in CYLTableViewPlaceHolder ([dark mode](instructions/dark-mode.md)); (b) explained, not fixed: iOS 17.5 shows black behind the first tab's search bar on every launch; the example page stays below the transparent navigation bar and nothing paints behind it (a trial background removes it); (c) explained, not fixed: on iOS 17.5 the plus title stays gray when the app launches on its tab, and turns blue when selected later; likely CYLTabBarController's selected color fallback (read in its code, reported to its session) ([both](assets/ios-sim-iphone15-ios175-20261130-two-defect-causes-at-d8d0081.png), 2026-11-30, `d8d0081`); (d) iOS 27.2: near the end of the swipe back from Discover the back button covers the first-level bar's text: explained, it is the system navigation bar's button, held in place until the transition ends ([frames](assets/ios-sim-iphone18pro-ios272-20261130-swipe-back-system-back-button-at-0eb83b6.png), 2026-11-30, `0eb83b6`). Explained is not fixed: (b), (c) and (d) still show |
 | K3 | 3 | 0 | Mac (iOS), Windows (Android) | The React Native TypeScript change `1e21aaf` is type checked and built | `yarn typecheck` exits 0 on the Mac. The React Native **iOS build fails**: `CYLAnimatedItem-Swift.h:1382: cannot find protocol declaration for 'CYLBadgeHosting'` (cause: upstream, CYLTabBarController `e7bb672e`: `CYLTabBarItemAnimationPlayableView.h` imports that header into the ObjC++ files of `react-native-cyltabbar` with nothing declaring the CYLBadge protocol; the same import block is at `ddc2baf`, not built there; reported to its session). The Flutter iOS example builds. **Reported**: Android `tsc` and Jest pass, no Android build. Upstream reports a fix in `a2bb8681` (checked with a syntax-only compile there); this React Native app has not been built with it |
 
-Total: 13 + 10 + 19 + 15 + 4 = **61**.
+Total: 13 + 10 + 19 + 15 + 7 = **64**.
 
 ## CYLBadge repin: what is adapted and what is not
 
@@ -88,6 +88,8 @@ Total: 13 + 10 + 19 + 15 + 4 = **61**.
 - Checked 2026-11-30: ClassifyMenu `c3cc304c` bundles `a5cba35c`, which contains `b4be370c` but is two commits behind
   `a2bb8681`; its `iOS` run 46342954234 was queued (the three runs before it were cancelled). Not the target yet. Later (**reported** by
   its macOS session): a repin to `8ef055f0` (contains `a2bb8681`) is in local testing, not pushed.
+- B4, 2026-11-30 (**reported** by the Windows session as its user's decision): a picture drawn as a tag icon is not
+  accepted for the Android image badge; B4 waits for CYLBadge Android's image badge.
 - Checked again 2026-11-30, later: run 46342954234 on `c3cc304c` passed, but that commit bundles `a5cba35c`. The branch
   head `34b6cd45` pins the tab bar at `8ef055f0`; its CI was not checked, and its macOS session reported condition (1)
   open. Not the target yet.
@@ -102,7 +104,6 @@ Total: 13 + 10 + 19 + 15 + 4 = **61**.
 | CI | V3 (G1) | 6 | Batch commits and push less often until the run ends. Never skip CI in a commit message: the pull request then shows no checks ([git](instructions/git.md)) | The concurrency group keeps one pending run: each new push replaces it |
 | React Native iOS build | K3 | 3 | With the target pair (tab bar at or after `a2bb8681`), build the React Native iOS example | Waits for the target pin pair |
 | Placeholder pin on Android and HarmonyOS | P2 | 5 | Windows: pin the same CYLTableViewPlaceHolder commit as iOS once that library has its Android and HarmonyOS color change, then build, test and screenshot | That change is not in it yet (reported by its macOS session: "Windows port parity" left) |
-| Defects | K2 | 3 | (a), the cactus, is fixed on iOS. Reproduce the other defects of row K2 on an own simulator and fix or explain each | The row scores only when every item is closed |
 
 ## Steps
 
@@ -112,7 +113,7 @@ Do them in this order. "Done when" is the acceptance check.
 |--:|:--|:---|:---|
 | 1 | Mac | Get one finished `iOS` run of a current head and fix what it reports; repeat it as the last step (step 14) | Run ID and conclusion recorded |
 | 2 | Mac | K2(a): the dark placeholder. Done 2026-11-30 (`49464b7`, repin to `3c196dd9`) | Labeled dark screenshot |
-| 3 | Mac | K2(b), (c): reproduce on iOS 17.5; fix, or record the cause | Screenshot or test per item |
+| 3 | Mac | K2(b), (c): done 2026-11-30, causes recorded (row K2) | Screenshot or test per item |
 | 4 | Mac | D1 (iOS): write the iOS migration notes in `CHANGELOG.md` | Every removed, renamed or changed iOS public symbol is listed |
 | 5 | Windows | D1 (other platforms): add their sections | Same check per platform |
 | 6 | Mac | K3 and P3: install the React Native and Flutter example dependencies, type check, build, commit the lockfiles | `tsc` exits 0; both iOS builds succeed; the lockfiles show the current pins |
@@ -212,4 +213,4 @@ were headed `DONE` on 2026-11-30, and row 29 later the same day.
 | 42 | (2026-11-30): the Discover camera icon, the iOS launch screens, and the placeholder's default colors | Status: DONE on iOS (`49464b7`). | The React Native launch screen not seen (K3); the fixed gray of the line icons (that library's owner) |
 | 43 | (2026-11-30): write how the Discover demo is entered into the example-demos tag | Status: DONE (documents). | Owner: remove or keep the extra "Discover" row; two animation defects (K2(d) and no in-place width change) not fixed |
 | 44 | (2026-11-30): restore the pull request's CI checks and keep closing the merge score's missing points | Status: in progress. | A green `iOS` run (V3); B2, B4-B6, K2, K3; the owner's acceptance for G4 |
-| 45 | (2026-11-30): close the merge score's remaining defect row (K2) | Status: in progress. | (d); a green iOS run (V3); the owner's OK for the (b) example fix |
+| 45 | (2026-11-30): close the merge score's remaining defect row (K2) | Status: in progress. | A green iOS run (V3); the owner's OK for the (b) example fix; the (c) fix upstream |
