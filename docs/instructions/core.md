@@ -173,3 +173,17 @@ Moved to the `resources` tag: [resources.md](resources.md), "Image resources: fo
   the left, so the visible gaps beside a divider are equal. A plain icon or text item (no background, no outline) HUGS its content;
   its touch area is widened to 36 pt across by hit testing, never by empty room around the glyph; an item with a shape of its own
   (background or outline, such as the icon search capsule) keeps its size. Every platform follows the same rule.
+
+## One search surface (added 2026-11-30)
+
+- Prompt (verbatim): "overlay与搜索备选列表，应保持只能显示一个的原则。将该原则写进instructions相关文件。"
+- Prompt (English): "Keep to the principle that only one of the overlay and the search candidate list shows. Write the
+  principle into the instruction files."
+- At any time a search screen shows only one of these: the dimming overlay (`scrimColor`, `dimmingColor`) or the search
+  candidate area (the results list, suggestions, cached queries, or an empty or no-results placeholder).
+- When the candidate area has something to show, it fills the page with an opaque background: no host page, host list or
+  overlay shows beside or under it. The overlay shows only while there is nothing to show.
+- A placeholder never shows together with a list that has rows.
+- Every platform. iOS: `CYLSearchView.layoutSubviews`, test `testScrimAndCandidateAreaNeverShowTogether`.
+  `CYLSearchController` shows its dimming view only without a launch view and results.
+

@@ -80,6 +80,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - Focus alone changes nothing below the search bar. Examples adapt to the Swift core. Skill: `cyl-fix-in-core`.
 - One search field everywhere: `CYLSearchBarView` with the navigation field preset on every platform; no system search
   bar in the core or an example (`docs/instructions/core.md`, "One search field"). Skill: `cyl-search-field`.
+- Only one of the overlay (scrim) and the candidate area (results, suggestions, placeholder) shows ("One search surface").
 - Details: [docs/instructions/core.md](docs/instructions/core.md) (Fix issues in the core first; The core owns the content below the search bar and its scrolling; Project rules; Swift core: examples adapt to the core; Core behavior: focus alone changes nothing below the search bar; Search core).
 
 ## Resource files (tag: `resources`)

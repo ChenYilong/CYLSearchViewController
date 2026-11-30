@@ -601,6 +601,32 @@ final class CYLSearchMergePhase3Tests: CYLSearchExampleTestCase {
         tearDownSearchRun(run)
     }
 
+    // The scrim and the candidate area never show together: a page with something to show fills the view.
+    func testScrimAndCandidateAreaNeverShowTogether() throws {
+        let scrim = UIColor.black.withAlphaComponent(0.4)
+        let source = CYLSearchWordDataSource() // the view holds its data source weakly
+        let states: [(String, Bool, (CYLSearchView) -> Void)] = [
+            ("nothing to show", true, { _ in }),
+            ("suggestions", false, { $0.suggestions = ["Kotlin"]; $0.showsSuggestionsForEmptyQuery = true }),
+            ("empty cache placeholder", false, {
+                $0.suggestionCacheName = "CYLOneSurface\(UUID().uuidString)"
+                $0.suggestionCachePolicy = .userDefaults
+                $0.showsEmptySuggestionsPlaceholder = true
+            }),
+            ("results", false, { $0.resultsDataSource = source })
+        ]
+        for (name, onlyScrim, configure) in states {
+            let open = openSearchView { $0.scrimColor = scrim; configure($0) }
+            if name == "results" { open.view.setQuery("a", submit: false) }
+            open.view.setNeedsLayout()
+            open.view.layoutIfNeeded()
+            let overlay = try XCTUnwrap(viewOfClass(open.view, CYLSearchDimmingView.self))
+            XCTAssertEqual(!overlay.isHidden, onlyScrim, name)
+            if !onlyScrim { XCTAssertEqual(overlay.frame.height, 0, accuracy: 0.5, "\(name): the page fills the view") }
+            open.window.isHidden = true
+        }
+    }
+
     // MARK: - 4. The history signal in CYLSearchView
 
     func testSearchViewRefreshesWhileOpenWhenAnotherViewChangesTheHistory() throws {

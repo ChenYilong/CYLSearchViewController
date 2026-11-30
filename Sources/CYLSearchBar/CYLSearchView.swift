@@ -400,8 +400,9 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
     }
 
     /**
-     * The color behind the page while it is open (lapism `setScrimColor`). Nil (none) by default; the page itself
-     * uses `backgroundColor`, `systemBackgroundColor` by default.
+     * The color that dims the host below the search bar while the page has nothing to show (lapism `setScrimColor`).
+     * Nil (none) by default. Results, suggestions and placeholders fill the view instead, with `backgroundColor`
+     * (`systemBackgroundColor` by default): the scrim and the candidate area never show together.
      */
     @objc public var scrimColor: UIColor? { didSet { applyStyle() } }
 
@@ -736,25 +737,12 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         let dividerHeight = 1 / max(1, traitCollection.displayScale)
         let top = safe.top + barHeight + dividerHeight
         let bottom = bounds.height
-        // With a scrim, the page is only as tall as its content and the host shows through below it; without one,
-        // the page fills the view.
-        var pageHeight = bottom
-        if scrimColor != nil, contentView == nil {
-            suggestionsTableView.layoutIfNeeded()
-            let tags = suggestionStyle == .tags
-            let emptyHeight = emptyResultsVisible ? (emptyResultsView?.systemLayoutSizeFitting(
-                CGSize(width: width - safe.left - safe.right, height: UIView.layoutFittingCompressedSize.height),
-                withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height ?? 0) : 0
-            let headerHeight = cacheHeaderHeight
-            let emptySuggestionsHeight = emptySuggestionsVisible ? (emptySuggestionsView?.systemLayoutSizeFitting(
-                CGSize(width: width - safe.left - safe.right, height: UIView.layoutFittingCompressedSize.height),
-                withHorizontalFittingPriority: .required, verticalFittingPriority: .fittingSizeLevel).height ?? 0) : 0
-            resultsTableView.layoutIfNeeded()
-            let listHeight = emptyResultsVisible ? emptyHeight : resultsVisible ? resultsTableView.contentSize.height
-                : emptySuggestionsVisible ? emptySuggestionsHeight : !suggestionsVisible ? 0
-                : headerHeight + (tags ? suggestionsTagView.heightThatFitsWidth(width - safe.left - safe.right) : suggestionsTableView.contentSize.height)
-            pageHeight = min(bottom, top + listHeight)
-        }
+        // One search surface at a time: the scrim or the candidate area. A page with something to show (results,
+        // suggestions or a placeholder) fills the view, so no host list shows under it; with a scrim, a page with nothing
+        // to show is only the search bar, and the dimmed host shows below it.
+        let pageHasContent = resultsVisible || suggestionsVisible || emptyResultsVisible || emptySuggestionsVisible
+        let showsOnlyScrim = scrimColor != nil && contentView == nil && !pageHasContent
+        let pageHeight = showsOnlyScrim ? min(bottom, top) : bottom
         pageView.frame = CGRect(x: 0, y: 0, width: width, height: pageHeight)
         // The scrim lies only below the page, so nothing sits behind the search bar.
         scrimView.frame = CGRect(x: 0, y: pageHeight, width: width, height: max(0, bottom - pageHeight))
