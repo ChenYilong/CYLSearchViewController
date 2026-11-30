@@ -3001,6 +3001,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     `TODO` lines, as the entry records it (not checked against today's code). New evidence for two: the 57 / 57
     HarmonyOS run of `cd6d18c` includes the 10 `CYLSearchUI` tests (23 + 12 + 12 + 10).
   - No build, emulator or DevTools run in this round.
+  - Image badge at `630058d7`: none drawn through CYLBadge (merge assessment, "B4-B6, third round").
+  - Rules: `behavioral.md` and `git.md` were read again for this round only after `1b8690e` and `f9b0697`; both
+    messages pass the checks.
 - TODO: B4-B6, as in the second round.
 
 ## TODO (2026-11-30): the Windows rows of the merge assessment, second round
@@ -3123,8 +3126,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Left: the values are inferences from documents, not read from devices; the first push added about 45 MB of images.
 
 
-## TODO (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment
+## DONE (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment
 
+- Closed 2026-11-30: the builds and launch sheets are at `1879ef8`, the HarmonyOS unit tests at `cd6d18c`, the D3 list at
+  `f9b0697`.
 - Replaced the same day: the picture and the build state are in "one launch screen with the 2016 image".
 - Context: `feat/harmonyos-parity` (PR #11); `docs/merge-readiness-feat-harmonyos-parity.md` (41 / 100 at `6c153fb`).
 - Requirements: (1) every platform's launch screen matches the iOS one; (2) keep closing the missing points of the

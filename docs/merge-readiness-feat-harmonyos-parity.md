@@ -145,6 +145,7 @@ For step 14. No score in the table above was changed by the Windows session.
 | Rows | Evidence |
 |:---|:---|
 | B4-B6 | The pins stay. ClassifyMenu `d2250cde` has a green `iOS` run (46328449073) and bundles `e7bb672e`, but it does not meet target condition 1: Android `badgeText` still used its own `CYLBadgeDrawable` (removed later, in `a083bb56`), and by the message of the later fix `2bae64e3` the iOS classify menu showed no badge. `630058d7`, which has both, had its `iOS` run 46335609147 queued |
+| B4-B6, third round | `630058d7` is still the head of `feat/harmony`; its `iOS` run 46335609147 was still queued. Read at that commit: `CYLTag.kt` and `CYLTagButton.kt` draw value and dot badges through CYLBadge (`cylBadge`) and no longer use `CYLBadgeDrawable`; they have no image badge through CYLBadge: a picture such as "hot" can only be a tag icon kept in its colors (`CYLOriginalImageDrawable`). Whether that meets "the Android image badge" of step 8 is for the macOS and ClassifyMenu sessions. The repin is step 10 (both sessions, one batch; the macOS session owns the Podfiles) |
 | D1 (outside iOS) | `git ls-tree -r --name-only origin/master -- android harmonyos CrossPlatform` prints nothing, which supports the section of `CHANGELOG.md` for the other platforms. The pending repin renames `tagBadgeValue` to `badgeValue` and `badgeColor` to badge attributes on Android: not a change against `master`, but one for anyone pinned to this branch |
 | K3 (Android) | The React Native Android release APK built and ran at `1879ef8` (task log, the launch screen entry) |
 | Resources | The six iOS search icon files are in the Android, HarmonyOS and mini program cores (`3170a05`); the ports do not draw them by default yet |
@@ -153,11 +154,11 @@ For step 14. No score in the table above was changed by the Windows session.
 ## Task log entries still headed TODO (row D3)
 
 What each entry of [task-log.md](task-log.md) still leaves open. Column 3 is the entry's last status line (an
-excerpt). Column 4 was written on 2026-11-30 from the whole entry, or from all of its `TODO` lines (rows 30 and 31
-and the short excerpts in rows 28 and 29 as before). It states **what the entry records, not the state of the code
-today**: only rows 5, 8, 23 and 30 to 31 cite something run or changed in the second Windows round. Entries added after
-this list (the third Windows round, the macOS camera and launch screen task) are in progress. Nine entries whose
-status already said done with nothing left open were headed `DONE` on 2026-11-30.
+excerpt; rows 29 to 31 were rewritten). Column 4 was written on 2026-11-30 from the whole entry or from all of its
+`TODO` lines. It states **what the entry records, not the state of the code today**, except where it cites a later
+commit or run (rows 5, 8, 23, 26 and 28 to 31). Entries added after this list (the third Windows round, the macOS
+camera and launch screen task) are in progress. Nine entries whose status already said done with nothing left open
+were headed `DONE` on 2026-11-30, and row 29 later the same day.
 
 | # | Entry | State written in the entry | Open items it marks |
 |--:|:---|:---|:---|
@@ -186,10 +187,10 @@ status already said done with nothing left open were headed `DONE` on 2026-11-30
 | 23 | (2026-11-29, `feat/harmonyos-parity`, Windows session): the open parity items, then the Flutter and React Native rows | Status: PARTLY (2026-11-29). The 60 bar is met; 100 is not: the Flutter table is at 78 and React Native at 73. | Open parity rows, then the reverse tables; the macOS list; READMEs. The failing `CYLSearchViewQMUIPortTest` it names was fixed in the test class (`cd6d18c`) |
 | 24 | (2026-11-29, `feat/harmonyos-parity`, Windows session): the open `CYLSearchBarView` and `CYLSearchBarAppearance` rows | Status: DONE (2026-11-29). | Status `DONE`; the entry says nothing was run on a device or emulator |
 | 25 | (2026-11-29, `feat/harmonyos-parity`, Windows session): the remaining Flutter and React Native rows | Status: PARTLY (2026-11-29). Acceptance 60 is met; 100 is not: 7 rows are open in each table. | Scored 60 bar only: 7 rows open in each of the Flutter and React Native tables |
-| 26 | (2026-11-29): repin CYLTabBarController `e7bb672`; badges only through CYLBadge | Status: started. | TODO, CYLBadge gaps (published API kept, no workaround): `badgeSize` has no effect; of …; TODO, sub-repository: CYLTableViewPlaceHolder `6ae1c6e` still draws its own …; TODO: Android, HarmonyOS, mini program, Flutter, React Native (Windows session); pin … (+3 more in the entry) |
+| 26 | (2026-11-29): repin CYLTabBarController `e7bb672`; badges only through CYLBadge | Status: started. | CYLBadge gaps (`badgeSize` has no effect, of the insets only left plus right, of the text attributes only font and color; VoiceOver wording changed); the badge work and pin notes of the ports (B4-B6); the mini program screenshot script did not launch DevTools; the check of React Native `fieldShadowOpacity` is not recorded; an owner question on the plus button title color in the React Native example. Its placeholder badge item is covered by pin `a96b71e7` (row B1); its screenshot items were not matched one by one with later pictures |
 | 27 | (2026-11-30): the Windows rows of the merge assessment, second round | Status: started. | B4-B6; the ports' default magnifier and camera |
-| 28 | (2026-11-30): one launch screen with the 2016 image on every platform, never blank | Status (2026-11-30): score 80: acceptance 60 met, 100 not (iOS is neither built nor seen). | TODO: build and see the three iOS launch screens (macOS session, asked 2026-11-30). |
-| 29 | (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment | Status (2026-11-30): score 35, neither acceptance level met. Stopped: the system was critically low on memory and stopped the React Native build command; builds and … | TODO: build React Native Android and HarmonyOS; screenshots of the four launch screens; … |
+| 28 | (2026-11-30): one launch screen with the 2016 image on every platform, never blank | Status (2026-11-30): score 80: acceptance 60 met, 100 not (iOS is neither built nor seen). | The three iOS launch screens: in progress on macOS (its entry "the Discover camera icon, the iOS launch screens, ...", `f209be5`) |
+| 29 | (2026-11-30): the same launch screen as iOS, and the Windows rows of the merge assessment | Headed `DONE` on 2026-11-30: replaced by row 28; the work it names was done later | None: React Native Android and HarmonyOS builds and the launch sheets (`1879ef8`), HarmonyOS unit tests (`cd6d18c`), the D3 list (`f9b0697`) |
 | 30 | (2026-11-30): a `resources` tag for resource files, and one pass over every core | Acceptance 60 met, score 65; the magnifier and camera files are in the three cores (`3170a05`) | TODO: make them the default icons of the ports; HarmonyOS `imageNamed` does not return the images it ships |
 | 31 | (2026-11-30): the same search bar icon files on every platform | Files copied (`3170a05`); the ports still draw their own | TODO: make the files the default icons, with screenshots |
 | 32 | (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI | Status update (2026-11-30, Windows session): Android and HarmonyOS compile (at `cf485ea` and again after the repin), as do the React Native and Flutter Android hosts. … | Marked `TODO`: rerun `pod lib lint` at that pin (a later entry records a passing lint at `fd5b804a`) |
