@@ -2978,6 +2978,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - TODO, seen in those React Native screens: the center tab's title stays black while the other unselected titles are
     gray. `example/src/App.tsx` passes `titleColor: palette.text` to the plus button. It is an example-layer change, so
     the owner is asked first (docs/instructions/core.md).
+  - Mini program screenshot (WeChat DevTools simulator iPhone 12/13 (Pro) 390x844, base library 3.6.6, Windows 11 Pro 10.0.22631, 2026-11-30 13:06 NZDT, commit f57acf2, pins e7bb672e / fd5b804a / f4cf978): ![mini program default search bar on the five tabs](assets/miniprogram-devtools-iphone12-20261130-default-search-bar-at-f57acf2.png)
+    Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
+    `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
