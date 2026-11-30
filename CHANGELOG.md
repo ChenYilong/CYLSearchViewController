@@ -29,6 +29,10 @@ Import the module (`@import CYLSearchViewController;`). The pod now depends on `
 `CYLAnimatedItem`, `CYLBadge`, `CYLTableViewPlaceHolder/Core` and `CYLDeallocBlockExecutor`. The deployment target
 stays iOS 15.0. No resource file and no English string key of `master` is removed.
 
+**Default placeholder icon color:** with CYLTableViewPlaceHolder `3c196dd9` (the commit the examples pin), a template
+placeholder icon without an explicit color uses the label color (black in light, white in dark), not the view's tint
+color. A selected icon keeps the tint color, and an explicit icon color still wins.
+
 **Unchanged by name:** `CYLSearchBarView` and `CYLSearchBarViewDelegate` (every `master` member is there). The
 Objective-C selectors of `CYLSearchResources` are unchanged too, but two of its **Swift** spellings changed:
 

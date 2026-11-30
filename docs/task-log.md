@@ -3637,6 +3637,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   and dark overlay screenshots, a new `build/plus/preview.png`.
 - Update (2026-11-30): two changes are needed there, a one-color file and no app tint as the placeholder view's default
   color (the next entry). Its `fa4664a8` has the file only; the second waits for its owner.
+- Status: DONE on iOS (`49464b7`). Both changes are in `3c196dd9`. Open: Android and HarmonyOS keep `a96b71e7`.
+- Result (2026-11-30): iOS repinned to CYLTableViewPlaceHolder `3c196dd9` at `49464b7`. Unit tests 159/159 and
+  `pod lib lint` passed locally. Android and HarmonyOS not repinned. That library's pull request was not merged and its
+  CI had not finished when checked.
+- Screenshot (iOS Simulator, iOS 27.2): `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-fixed-at-49464b7.png` (2026-11-30, `49464b7`).
 
 ## TODO (2026-11-30): the Discover camera icon, the iOS launch screens, and the placeholder's default colors
 
@@ -3652,7 +3657,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   in light mode is also rendered with the tint that belongs to dark mode. Which color for the cactus, the app tint or a
   neutral one? A neutral one needs a change in the placeholder library. Reuse CYLAnimatedItemView's default dark mode
   tint logic; no special customization is needed."
-- Status: items 1 to 3 done; item 4 waits for CYLTableViewPlaceHolder.
+- Status: DONE on iOS (`49464b7`): items 1 to 4. Item 4 came with the repin to `3c196dd9` (the overlay entry above).
+  The numbered notes below describe the state before that repin.
   1. Both Discover cameras use the core's `CYLSearchCameraViewfinder` as a template; the animated file on the Discover
      page is unchanged. Unit tests 159/159 and 6/6.
   2. Root example and Flutter example: the launch picture shows in light and dark. React Native example: its storyboard
@@ -3668,7 +3674,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-core-camera-at-cfe1ae8.png` (2026-11-30, source `cfe1ae8`);
   `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-cfe1ae8.png` (2026-11-30; "today" panels: source `cfe1ae8`; trial panels: source
   `f209be5` plus local Pods edits).
-- TODO: repin iOS after the color change is in CYLTableViewPlaceHolder; its owner also decides the fixed gray of the
+- TODO (the iOS repin is done): CYLTableViewPlaceHolder's owner decides the fixed gray of the
   line icons (`CYLScenarioLineIconColor`).
 
 ## TODO (2026-11-30): write how the Discover demo is entered into the example-demos tag
@@ -3690,11 +3696,6 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - TODO (defects, not fixed): near the end of the swipe back the back button covers the first-level bar's text; during
   the push the bar's width does not change in place.
 
-- Result (2026-11-30): iOS repinned to CYLTableViewPlaceHolder `3c196dd9` at `49464b7`. Unit tests 159/159 and
-  `pod lib lint` passed locally. Android and HarmonyOS not repinned. That library's pull request was not merged and its
-  CI had not finished when checked.
-- Screenshot (iOS Simulator, iOS 27.2): `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-fixed-at-49464b7.png` (2026-11-30, `49464b7`).
-
 ## TODO (2026-11-30): restore the pull request's CI checks and keep closing the merge score's missing points
 
 - Context: `feat/harmonyos-parity`, pull request 11; merge score 52 / 100.
@@ -3713,4 +3714,5 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Screenshot (iOS Simulator, iOS 27.2): `docs/assets/ios-sim-iphone18pro-ios272-20261130-search-bar-item-badge-at-8404227.png` (2026-11-30, `8404227`).
 - TODO (34 points): B4-B6 (18), V3 (6), B2 (4), K2 (3), K3 (3). TODO (owner): G4; the placeholder's default color;
   whether a "hot" picture drawn as a tag icon is accepted instead of an image badge; the extra "Discover" row.
-
+- Update (2026-11-30): the owner's question on the placeholder's default color is closed (label color, `49464b7`).
+  Pin consistency (P2, 5 points) is open until Android and HarmonyOS pin the same commit as iOS: score 61 / 100.
