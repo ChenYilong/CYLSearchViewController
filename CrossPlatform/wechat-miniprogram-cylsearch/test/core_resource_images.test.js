@@ -19,8 +19,9 @@ test('every image of the iOS core bundle has a byte-identical copy in the core',
 });
 
 test('imageNamed finds each of them by its iOS name', () => {
-  for (const file of iosImages) {
-    const name = file.replace(/(@2x)?\.png$/, '');
+  // iOS names an image without its scale; the core answers with the @2x file, else the file without a suffix.
+  for (const name of new Set(iosImages.map((file) => file.replace(/(@[23]x)?\.png$/, '')))) {
+    const file = iosImages.includes(`${name}@2x.png`) ? `${name}@2x.png` : `${name}.png`;
     assert.equal(CYLSearchResources.imageNamed(name), `${CYLSearchResources.imageRoot}/${file}`, name);
   }
   assert.equal(CYLSearchResources.imageNamed('CYLSearchNothing'), undefined);

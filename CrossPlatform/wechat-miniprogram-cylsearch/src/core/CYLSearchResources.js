@@ -210,7 +210,7 @@ CYLSearchResources.bundleImageNames = [
   'ImageUnavailable', 'Inbox', 'LocationOff', 'Locked', 'MusicOff', 'NetworkLocked', 'NoInternet', 'NoResults',
   'PersonOff', 'PhoneDisabled', 'PhotoLibrary', 'PublicOff', 'ReportProblem', 'SearchOff', 'SignalWifiOff',
   'SyncDisabled', 'SyncProblem', 'UnknownDevice', 'UploadOff', 'VideoOff', 'VisibilityOff', 'Warning',
-  'WifiOff', 'WrongLocation',
+  'WifiOff', 'WrongLocation', 'Magnifier', 'CameraViewfinder',
 ].map((name) => `CYLSearch${name}`);
 
 /**

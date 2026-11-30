@@ -24,13 +24,15 @@ when a task adds, changes or compares an image, an icon or another file of a cor
    | Core | Folder | File name |
    |:---|:---|:---|
    | Android (Flutter and React Native Android use it) | `android/merged/cylsearch/src/main/res/drawable-xhdpi` | `cyl_search_<snake_case>.png` |
-   | HarmonyOS | `harmonyos/cylsearch/src/main/resources/base/media` | `cyl_search_<snake_case>.png` |
+   | HarmonyOS | `harmonyos/cylsearch/src/main/resources/base/media` (more scales: below) | `cyl_search_<snake_case>.png` |
    | WeChat mini program | `CrossPlatform/wechat-miniprogram-cylsearch/src/images` | the iOS file name |
 
    `<snake_case>` is the iOS name without `CYLSearch` (`CYLSearchWifiOff@2x.png` becomes `cyl_search_wifi_off.png`). An
    `@2x` file goes to Android's `drawable-xhdpi`; when iOS adds `@1x` and `@3x` files, they go to `drawable-mdpi` and
    `drawable-xxhdpi`. `CYLSearchEmpty.png` has no scale suffix in the iOS bundle; its Android copy stays in
-   `drawable-xhdpi`, where it is today.
+   `drawable-xhdpi`, where it is today. An image with three scales goes on HarmonyOS to `mdpi/media`,
+   `xldpi/media` and `xxldpi/media` under the same name, with the `@2x` file also in `base/media` as the fallback
+   (added 2026-11-30).
 2. Order: a new or changed image lands in the iOS core first (macOS session), then the same files are copied to the
    other cores (Windows session). A port does not draw its own version, and does not use a Material icon or a system
    symbol where iOS ships an image.
@@ -44,9 +46,9 @@ when a task adds, changes or compares an image, an icon or another file of a cor
 6. Check before committing. From the repository root, no output means every core has every iOS image:
 
    ```sh
-   for d in android/merged/cylsearch/src/main/res/drawable-xhdpi harmonyos/cylsearch/src/main/resources/base/media \
+   for d in "android/merged/cylsearch/src/main/res/drawable-*" "harmonyos/cylsearch/src/main/resources/*/media" \
      CrossPlatform/wechat-miniprogram-cylsearch/src/images; do
-     hashes=$(git hash-object --no-filters "$d"/*.png)
+     hashes=$(git hash-object --no-filters $d/*.png)
      for f in Resources/CYLSearchViewController.bundle/*.png; do
        printf '%s\n' "$hashes" | grep -qx "$(git hash-object --no-filters "$f")" || echo "$d lacks $f"
      done
@@ -73,9 +75,9 @@ when a task adds, changes or compares an image, an icon or another file of a cor
 |:---|:---|:---|:---|:---|
 | The 41 images of the iOS bundle | source | identical | identical | identical (added 2026-11-30) |
 | Found by name (`imageNamed`) | yes | yes | TODO: system symbols only | yes (added 2026-11-30) |
-| Magnifier and viewfinder camera | `CYLSearchMagnifier`, `CYLSearchCameraViewfinder` (added 2026-11-30) | TODO: copy | TODO: copy | TODO: copy |
+| Magnifier and viewfinder camera | `CYLSearchMagnifier`, `CYLSearchCameraViewfinder` (added 2026-11-30) | files copied (2026-11-30); TODO: default icons | files copied; TODO: default icons | files copied; TODO: default icons |
 | Mic, back and the other bar icons | SF Symbols (TODO: no artwork yet) | own or Material drawings | system symbols | own SVG drawings |
 
-TODO: until the other cores copy the six new files, rule 6 and the mini program's resource image test report them as
-missing. TODO: the remaining search bar icons stay different until the iOS bundle has image files for them (rules 2 and 3; task log, "the
+TODO: the other cores hold the six new files but still draw their own magnifier and camera; use the files, then
+compare screenshots. TODO: the remaining search bar icons stay different until the iOS bundle has image files for them (rules 2 and 3; task log, "the
 same search bar icon files on every platform"). HarmonyOS `imageNamed` does not return the bundle images it ships.
