@@ -45,6 +45,6 @@ Added 2026-11-30.
 - 2026-11-30, why light mode was tinted too: `CYLPlaceholderView` passes `tintColor` (the app tint) to
   `CYLAnimatedItemView` as the subclass color, which outranks the built-in `UIColor.label`. The "tinted with the app
   tint" result above was this customization, not the default. A trial with the one-color file and without that default
-  gave black in light and white in dark (`docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-f209be5.png`). Needed in CYLTableViewPlaceHolder: both changes. Its
+  gave black in light and white in dark (`docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-cfe1ae8.png`). Needed in CYLTableViewPlaceHolder: both changes. Its
   `fa4664a8` has the file only; the color change waits for its owner. The pin here has not moved.
 

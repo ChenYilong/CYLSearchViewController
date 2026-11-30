@@ -90,7 +90,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Dark mode (tag: `dark-mode`)
 
-- Check every core screen and its art in light and dark. One-color art relies on `CYLAnimatedItemView`'s automatic tint; art it treats as multi-color is fixed in the file by its owner, never overridden in the core. Details: [docs/instructions/dark-mode.md](docs/instructions/dark-mode.md). Skill: `cyl-dark-mode`.
+- Check every core screen and its art in light and dark. One-color art relies on `CYLAnimatedItemView`'s automatic tint; art it treats as multi-color is fixed in the file by its owner, never overridden in the core. The default color is the component's own `UIColor.label`; add no app tint default. Details: [docs/instructions/dark-mode.md](docs/instructions/dark-mode.md). Skill: `cyl-dark-mode`.
 
 ## Sub-repositories and CYLTabBarController (tag: `dependencies`)
 

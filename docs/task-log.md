@@ -3612,6 +3612,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - TODO: after its commit: repin iOS (root, Flutter and React Native `Podfile` and `Podfile.lock`), note the temporary
   pin difference to Android and HarmonyOS in `docs/instructions/dependencies.md`, unit tests, `pod lib lint`, light
   and dark overlay screenshots, a new `build/plus/preview.png`.
+- Update (2026-11-30): two changes are needed there, a one-color file and no app tint as the placeholder view's default
+  color (the next entry). Its `fa4664a8` has the file only; the second waits for its owner.
 
 ## TODO (2026-11-30): the Discover camera icon, the iOS launch screens, and the placeholder's default colors
 
@@ -3640,8 +3642,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
      one-color file only.
 - Screenshots (iOS Simulator, iPhone 18 Pro (CYLSearch iOS TODOs), iOS 27.2, Xcode 27.2 (27B52), source `f209be5`,
   2026-11-30): `docs/assets/ios-sim-iphone18pro-ios272-20261130-launch-screens-at-f209be5.png`;
-  `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-core-camera-at-f209be5.png` (with this commit's Discover change);
-  `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-f209be5.png` (the two "today" panels: iOS 26.5, source `8641bd1`; local trial edits).
+  `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-core-camera-at-cfe1ae8.png` (source `cfe1ae8`);
+  `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-cfe1ae8.png` ("today" panels: source `cfe1ae8`; trial panels: source
+  `f209be5` plus local Pods edits).
 - TODO: repin iOS after the color change is in CYLTableViewPlaceHolder; its owner also decides the fixed gray of the
   line icons (`CYLScenarioLineIconColor`).
 

@@ -13,3 +13,5 @@ Full rules: [docs/instructions/dark-mode.md](../../../docs/instructions/dark-mod
    layer means `automatic` keeps the file's colors.
 4. Prove it with a local, uncommitted change to the file, then have the file's owner fix it and move the pin.
 5. The core's own icon images are templates; core colors are dynamic.
+6. The default color is the component's own (`UIColor.label`: black in light, white in dark). A subclass or the core
+   adds no default color of its own, such as the app tint.
