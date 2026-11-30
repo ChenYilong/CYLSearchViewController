@@ -29,7 +29,8 @@ when a task adds, changes or compares an image, an icon or another file of a cor
 
    `<snake_case>` is the iOS name without `CYLSearch` (`CYLSearchWifiOff@2x.png` becomes `cyl_search_wifi_off.png`). An
    `@2x` file goes to Android's `drawable-xhdpi`; when iOS adds `@1x` and `@3x` files, they go to `drawable-mdpi` and
-   `drawable-xxhdpi`.
+   `drawable-xxhdpi`. `CYLSearchEmpty.png` has no scale suffix in the iOS bundle; its Android copy stays in
+   `drawable-xhdpi`, where it is today.
 2. Order: a new or changed image lands in the iOS core first (macOS session), then the same files are copied to the
    other cores (Windows session). A port does not draw its own version, and does not use a Material icon or a system
    symbol where iOS ships an image.
