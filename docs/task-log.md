@@ -3000,6 +3000,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance 100: B4-B6 done, or their blocker checked and recorded with commits and run IDs; rules 11-13 work on all
   five platforms, with unit tests passing and a labeled screenshot of both looks on each. Acceptance 60: the blocker
   recorded, and rules 11-13 built and seen on Android, HarmonyOS and the mini program.
+- Added in the same round: [example-demos](instructions/example-demos.md) rule 14 (two waves), announced by the macOS
+  session after the work began; the owner chose to port it in this round too, on all five platforms.
+- B4-B6 checked 2026-11-30, no target pin pair yet, so no pin was moved:
+  - CollectionViewClassifyMenu `feat/harmony`: at `78af48b8` the Localization (46382949288) and Mini Program
+    (46382949166) runs passed and the iOS run 46382949243 was later cancelled; at the newer head `805e5021` the iOS run
+    46388541225 was pending. The last green iOS run found was 46364266400 on `f8bf9cc0`.
+  - `f8bf9cc0` and `78af48b8` bundle the tab bar `8ef055f0`, 24 commits after `a2bb8681`. At `78af48b8`, a search for
+    the own-badge drawing names in the `CYLTag` and `CYLTagButton` sources (Swift, Kotlin, ArkTS, mini program) found
+    none.
+  - B4: at CYLTabBarController `e4647950` the Android `CYLBadge` sources read have no image badge path.
+    CollectionViewClassifyMenu `612249f1` removed its badge image API (a breaking change), which conflicts with step 1
+    of the merge assessment (an image badge in `CYLBadge` on Android). The owner has to decide.
 - Status: started.
 
 ## TODO (2026-11-30): the Windows rows of the merge assessment, fourth round
