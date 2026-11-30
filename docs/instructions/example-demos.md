@@ -27,7 +27,8 @@ Details of the `example-demos` tag of [AGENTS.md](../../AGENTS.md) and [instruct
 - Added 2026-11-25, prompt (verbatim): "将本example中的taglist改为液态玻璃样式。并找到example相关instructions文件，全英文写入样式要求。"
   Prompt (English): "Change the tag list in this example to the Liquid Glass style, and write the style requirement, in English, into the example
   instructions file."
-  6. Every tag list in an example uses the Liquid Glass background (`backgroundStyle` `liquidGlass` on Flutter and React Native,
+  6. Every tag list in an example prefers the Liquid Glass background; the flat style appears only through the look switch
+     of "Liquid Glass first" below (until 2026-11-30 this rule said "uses"). Liquid Glass here means `backgroundStyle` `liquidGlass` on Flutter and React Native,
      `CYLTagBackgroundStyleLiquidGlass` / `tagBackgroundStyle` on iOS, Android and HarmonyOS, the glass tag style of the mini program).
      Set it through the core's one parameter, never with custom fills or borders in the example. Where a device draws no glass
      (below Android 12) the core falls back to flat tags; that is expected. The default content inset (14) comes from the core.
@@ -83,3 +84,31 @@ Details of the `example-demos` tag of [AGENTS.md](../../AGENTS.md) and [instruct
 Update (2026-11-30): the back button over the first-level bar's text during the swipe back is the system navigation
 bar's own button: UIKit holds it in place and dissolves it when the transition ends (`docs/assets/ios-sim-iphone18pro-ios272-20261130-swipe-back-system-back-button-at-0eb83b6.png`, 2026-11-30, `0eb83b6`). No
 project code draws or animates it.
+
+## Liquid Glass first, a flat switch and a two color gradient (added 2026-11-30)
+
+- Prompt (verbatim): "更新或新增example tag : taglist优先使用液态玻璃样式。cyltabbar优先使用液态样式。允许example点击开关切换扁平与液态，优先展示液态。cyltabbar 对应的视图背景色使用渐变色，渐变色 颜色取 iterm2里的配置，也就是macos正在运行的进程的item2所使用的配置文件中的自定义颜色，主要为两个颜色。请macos获取windows系统转发任务给macos session完成背景色颜色获取。"
+- Prompt (English): "Update or add the example tag: tag lists prefer the Liquid Glass style. CYLTabBarController prefers the Liquid
+  style. The example may offer a switch, tapped to change between flat and liquid, and shows liquid first. The views behind
+  CYLTabBarController use a gradient background; take the gradient's colors from iTerm2's settings, that is the custom
+  colors of the profile used by the iTerm2 process running on macOS, mainly two colors. Windows forwards this task to the
+  macOS session, which gets the background colors."
+- Rules (every platform's example):
+  11. Liquid Glass first: with the switch never touched, the CYLTabBarController tab bar and every example tag list use the
+      Liquid Glass style. Where a system draws no glass, the core's fallback is expected.
+  12. One switch in the example changes the tab bar and the tag lists together between liquid and flat, and the choice is
+      kept. Both styles come from the cores' own style parameters, never from custom drawing in the example. On iOS: the
+      "Style" button on the Examples page, user default `CYLDemoFlatStyle` (also a launch argument), the tab bar styles
+      `liquidGlass` and `flatDesign`, and `CYLSearchTagListStyle` for tag lists. `-CYLDemoTabBarStyle default` still
+      overrides the tab bar.
+  13. The views behind the tab bar have a gradient made of two colors: `#00033F` and `#00FFBC`, read on 2026-11-30 from
+      the owner's active iTerm2 profile (its background and its text color). Other platforms use these values and do not
+      read any settings. For readable text iOS does not paint the two colors edge to edge. Dark mode: `#00033F` to 35% of
+      `#00FFBC` over `#00033F`. Light mode: 35% of `#00FFBC` over white to 28% of `#00033F` over white. This light and
+      dark mapping is the Mac session's choice, not the owner's wording.
+- Status: iOS done (`docs/task-log.md`, 2026-11-30). Android, HarmonyOS, the mini program, Flutter and React Native
+  Android: the Windows session's work, not checked here. Flutter and React Native iOS: not done.
+- Known limit on iOS: in the flat style the raised plus button covers part of its tab's title. Setting
+  `CYLPlusButtonCenterYMultiplier` (0.3, 0.15, 0.05) or `CYLPlusButtonCenterYOffset` (-14, -26, -40) changed nothing on
+  screen (iOS 27.2, 2026-11-30). A fix belongs in CYLTabBarController (rule 5), not in the example.
+  Skills: `cyl-example-taglist`, `cyl-tabbar-integration`.

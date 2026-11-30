@@ -3802,4 +3802,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   macOS session gets the colors for the task the Windows session forwards."
 - Colors: `#00033F` and `#00FFBC`, the custom background and text colors of the owner's active iTerm2 profile
   (read on 2026-11-30; only its color values were taken).
-- Status: started. Committed locally only while a macOS job of the iOS run 46358833777 is running.
+- Status (2026-11-30): iOS done, code in `5ae281a`; fix steps in
+  [the merge assessment](merge-readiness-feat-harmonyos-parity.md) (31 points open, score 69 after P2). It was committed
+  locally while the iOS run 46358833777 ran; that run then passed every job.
+- Result: the example shows Liquid Glass first; the "Style" button on the Examples page (user default
+  `CYLDemoFlatStyle`) makes the tab bar and the tag lists flat. Unit tests: 161, no failure, iOS 27.2 simulator (two
+  runs; two tests are new). The iOS 17.5 black area behind the first tab's search bar is gone.
+- Screenshots (2026-11-30, `5ae281a`, iOS 27.2 simulator iPhone 18 Pro, Xcode 27.2):
+  `assets/ios-sim-iphone18pro-ios272-20261130-liquid-glass-first-at-5ae281a.png` (2026-11-30, `5ae281a`) and
+  `assets/ios-sim-iphone18pro-ios272-20261130-flat-switch-at-5ae281a.png` (2026-11-30, `5ae281a`). iOS 17.5 simulator
+  iPhone 15: `assets/ios-sim-iphone15-ios175-20261130-gradient-behind-search-bar-at-5ae281a.png` (2026-11-30,
+  `5ae281a`). The pushed Discover page was opened by tapping its search bar; the switch itself was not tapped on screen
+  (the flat pictures use the launch argument `-CYLDemoFlatStyle YES`).
+- TODO: the Windows platforms' ports (rules 11-13); Flutter and React Native iOS; in the flat style the raised plus
+  button covers part of its tab's title (position settings had no effect; a CYLTabBarController fix); the light and dark
+  color mapping waits for the owner's opinion.

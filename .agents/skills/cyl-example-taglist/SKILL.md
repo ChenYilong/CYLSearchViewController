@@ -20,3 +20,6 @@ Full rule: [docs/instructions/example-demos.md](../../../docs/instructions/examp
 7. Put a gradient behind the glass tag list (page background gradient, list background clear; example-demos.md rule 7).
 8. Build and screenshot the page before reporting (`cyl-verify`).
 9. `sh scripts/check-example-taglist.sh` fails when a demo menu is a plain cell list or a tag list lacks the glass style or the explicit tail icon.
+10. Liquid Glass is the preferred style, not the only one: one example switch makes the tag lists and the tab bar flat,
+    and the untouched switch shows liquid (example-demos.md, rules 11 and 12). Step 6 describes the liquid side.
+11. The gradient uses the two colors `#00033F` and `#00FFBC` (rule 13).

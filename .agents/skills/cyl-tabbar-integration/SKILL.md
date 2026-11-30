@@ -172,3 +172,10 @@ three. Correction (user, 2026-11-12): the original wording, "prefer the horizont
 ## Swift core: examples adapt to the core (added 2026-11-13)
 
 When an Objective-C to Swift change of the core breaks an example's build, fix the example: example code has the lowest weight of all code here. Change any example code as needed; never keep a core API, overload, shim or deprecated alias only because an example uses it, and never lower the Swift core's quality (naming, types, optionality, access control) to fit an example. Compatibility matters only for callers outside the examples (published API users). The Swift coding standard (docs/swift-coding-standard.md) decides. Rule and context: [docs/swift-migration.md](../../../docs/swift-migration.md).
+
+## Liquid Glass first and the gradient behind the tab bar (added 2026-11-30)
+
+The example's tab bar prefers the Liquid Glass style (`liquidGlass`); the example's look switch changes it, with the tag
+lists, to flat (`flatDesign`). Apply the style to every way the tab bar is built: JSON configuration files name no style,
+so add `cylTabBarControllerStyleType` to the parsed configuration. The views behind the tab bar use the two color
+gradient `#00033F` / `#00FFBC`. Full rule: [example-demos.md](../../../docs/instructions/example-demos.md), rules 11-13.
