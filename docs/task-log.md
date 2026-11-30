@@ -3716,3 +3716,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   whether a "hot" picture drawn as a tag icon is accepted instead of an image badge; the extra "Discover" row.
 - Update (2026-11-30): the owner's question on the placeholder's default color is closed (label color, `49464b7`).
   Pin consistency (P2, 5 points) is open until Android and HarmonyOS pin the same commit as iOS: score 61 / 100.
+
+## TODO (2026-11-30): close the merge score's remaining defect row (K2)
+
+- Context: `feat/harmonyos-parity`, pull request 11; merge score 61 / 100. Rows owned by the Mac session and not waiting
+  for others: K2 only (3 points); V3 waits for the running iOS run.
+- Requirements: keep completing the missing points to prepare the merge into `master`. K2 open items: (b) iOS 17.5 black
+  behind the first tab's search bar, (c) iOS 17.5 plus title not tinted when selected by launch argument, (d) the back
+  button over the first-level text near the end of the swipe back from Discover.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Keep completing the missing points of this pull request's merge score, to prepare the merge into
+  master."
+- Status: started. Committed locally only until the iOS run 46353158487 ends (a push would hide the new head's checks).
