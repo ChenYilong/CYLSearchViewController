@@ -60,6 +60,7 @@ import com.cyl.classifymenu.CYLOffset
 import com.cyl.classifymenu.CYLSize
 import com.cyl.classifymenu.CYLTagButton
 import com.cyl.tabbar.CYLBadgeAttributeKey
+import com.cyl.tabbar.cylBadge
 import com.cyl.tabbar.cylBadgeFont
 import kotlin.math.hypot
 import kotlin.math.max
@@ -3954,6 +3955,18 @@ internal class CYLSearchBarItemButton(context: Context, item: CYLSearchBarItem) 
         }
         // The whole item is dimmed while disabled; the animated icon is not dimmed a second time.
         animationView?.alpha = 1f
+        keepBadgeInside(width, height)
+    }
+
+    /**
+     * The tag clips what leaves it, and the field can cap the item's height below what the badge needs: CYLBadge's badge
+     * is moved back inside the item.
+     */
+    private fun keepBadgeInside(width: Int, height: Int) {
+        if (badgeValue == null) return
+        val badge = badgeAnchorView.cylBadge ?: return
+        if (badge.top < 0) badge.offsetTopAndBottom(-badge.top)
+        if (badge.right > width) badge.offsetLeftAndRight(width - badge.right)
     }
 
     /** The item's badge settings as CYLBadge's attributes; what is not set keeps CYLBadge's appearance. */

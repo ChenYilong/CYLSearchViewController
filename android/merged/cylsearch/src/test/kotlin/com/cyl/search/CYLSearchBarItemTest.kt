@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.FrameLayout
 import com.cyl.classifymenu.CYLControlState
 import com.cyl.classifymenu.CYLTagButton
+import com.cyl.tabbar.cylBadge
 import com.cyl.tabbar.cylBadgeBackgroundColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -180,6 +181,19 @@ class CYLSearchBarItemTest {
         assertEquals("", wrapped.badgeValue)
         assertEquals(CYLSearchBarItemStyle.Divider, CYLSearchBarItem.fromMap(activity, mapOf("style" to "divider")).style)
         assertEquals(CYLSearchBarItemStyle.Text, CYLSearchBarItem.fromMap(activity, mapOf("style" to "text", "title" to "Search")).style)
+    }
+
+    @Test
+    fun aBadgeStaysInsideAnItemTheFieldCapsInHeight() {
+        val item = CYLSearchBarItem.textItem("Messages", null)
+        item.badgeValue = "3"
+        val view = item.itemView(activity)
+        val height = (36 * activity.resources.displayMetrics.density).toInt()
+        view.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+        view.layout(0, 0, view.measuredWidth, height)
+        val badge = view.badgeAnchorView.cylBadge!!
+        assertTrue("top ${badge.top}", badge.top >= 0)
+        assertTrue("right ${badge.right} of ${view.width}", badge.right <= view.width)
     }
 
     @Test
