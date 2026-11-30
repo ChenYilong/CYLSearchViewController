@@ -73,7 +73,9 @@ when a task adds, changes or compares an image, an icon or another file of a cor
 |:---|:---|:---|:---|:---|
 | The 41 images of the iOS bundle | source | identical | identical | identical (added 2026-11-30) |
 | Found by name (`imageNamed`) | yes | yes | TODO: system symbols only | yes (added 2026-11-30) |
-| Search bar icons (magnifier, camera, mic, back) | SF Symbols | own or Material drawings, filled camera | system symbols | own SVG drawings |
+| Magnifier and viewfinder camera | `CYLSearchMagnifier`, `CYLSearchCameraViewfinder` (added 2026-11-30) | TODO: copy | TODO: copy | TODO: copy |
+| Mic, back and the other bar icons | SF Symbols (TODO: no artwork yet) | own or Material drawings | system symbols | own SVG drawings |
 
-TODO: the search bar icons stay different until the iOS bundle has image files for them (rules 2 and 3; task log, "the
+TODO: until the other cores copy the six new files, rule 6 and the mini program's resource image test report them as
+missing. TODO: the remaining search bar icons stay different until the iOS bundle has image files for them (rules 2 and 3; task log, "the
 same search bar icon files on every platform"). HarmonyOS `imageNamed` does not return the bundle images it ships.

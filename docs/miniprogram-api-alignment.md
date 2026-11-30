@@ -293,7 +293,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | **enum `CYLSearchBarNavigationIcon`** | The icon of the navigation button before the field (lapism `NavigationIconCompat`). | `CYLSearchBarNavigationIcon` |
 | `CYLSearchBarNavigationIcon.none` | No navigation button. | `CYLSearchBarNavigationIcon.none` |
 | `CYLSearchBarNavigationIcon.arrow` | A back arrow (`chevron.backward`). | `CYLSearchBarNavigationIcon.arrow` |
-| `CYLSearchBarNavigationIcon.search` | A magnifier (`magnifyingglass`). | `CYLSearchBarNavigationIcon.search` |
+| `CYLSearchBarNavigationIcon.search` | A magnifier (the core image `CYLSearchMagnifier`). | `CYLSearchBarNavigationIcon.search` |
 | **enum `CYLSearchBarIconPosition`** | Where the search button sits while the bar is iconified. | `CYLSearchBarIconPosition` |
 | `CYLSearchBarIconPosition.trailing` | At the trailing end, like an Android `SearchView` in a toolbar. | `CYLSearchBarIconPosition.trailing` |
 | `CYLSearchBarIconPosition.center` | In the middle, like a floating action button that opens a search card. | `CYLSearchBarIconPosition.center` |
@@ -365,7 +365,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchBarView.showsSearchButton` | Whether the bar shows its default search button, after the field and the items: YES by default (an editing bar and a bar in `CYLSearchBarModeMultiple` never show it). A tap calls `searchButtonHandler`, else submits the text (`submit()`),… | `CYLSearchBarView.showsSearchButton` |
 | `CYLSearchBarView.searchButtonStyle` | Whether the default search button shows an icon in a filled capsule (`.icon`, the default) or a title (`.text`). | `CYLSearchBarView.searchButtonStyle` |
 | `CYLSearchBarView.searchButtonTitle` | The title of the default search button (also its accessibility label in the icon style); nil is the localized "Search". | `CYLSearchBarView.searchButtonTitle` |
-| `CYLSearchBarView.searchButtonImage` | The icon of the default search button in the `.icon` style; nil is the core's built-in magnifier (SF Symbol `magnifyingglass`). | `CYLSearchBarView.searchButtonImage` |
+| `CYLSearchBarView.searchButtonImage` | The icon of the default search button in the `.icon` style; nil is the core's built-in magnifier (the core image `CYLSearchMagnifier`). | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | Called instead of the default action when the default search button is tapped. | `CYLSearchBarView.searchButtonHandler` |
 | `CYLSearchBarView.searchButtonItem` | The default search button as an item, for its tint, its badge or its accessibility identifier. It is not in `items`. Replaced (with the tint and identifier kept) when the style, title or icon changes. | `CYLSearchBarView.searchButtonItem` |
 | `CYLSearchBarView.itemViews` | The views of `items` (`CYLTagButton`s), in the same order. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws each item of `items` with `<cyl-tag-button>` |
@@ -427,7 +427,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchBarView.searchIndicatorColor` | `CYLSearchBarModeMultiple`: the color of the indicator under the selected search and of `newSearchButton`; the tint color when nil. | `CYLSearchBarView.searchIndicatorColor` |
 | `CYLSearchBarView.unselectedSearchAlpha` | `CYLSearchBarModeMultiple`: the opacity of the searches that are not selected, 0 to 1. 0.5 by default. | `CYLSearchBarView.unselectedSearchAlpha` |
 | `CYLSearchBarView.searchFieldWidth` | `CYLSearchBarModeMultiple`: the width of the field of a new search, in points (at least 44). 160 by default. | `CYLSearchBarView.searchFieldWidth` |
-| `CYLSearchBarView.newSearchImage` | `CYLSearchBarModeMultiple`: the icon of `newSearchButton`. `magnifyingglass` by default. | `CYLSearchBarView.newSearchImage` |
+| `CYLSearchBarView.newSearchImage` | `CYLSearchBarModeMultiple`: the icon of `newSearchButton`. The core image `CYLSearchMagnifier` by default. | `CYLSearchBarView.newSearchImage` |
 | `CYLSearchBarView.removeSearchImage` | `CYLSearchBarModeMultiple`: the icon of the remove button on the selected search. `xmark.circle.fill` by default. | `CYLSearchBarView.removeSearchImage` |
 | `CYLSearchBarView.beginNewSearch()` | `CYLSearchBarModeMultiple`: starts a new search and shows the keyboard (MultiSearchView `search`). Does nothing while a search is being typed, or in `CYLSearchBarModeSingle`. | `CYLSearchBarView.beginNewSearch` |
 | `CYLSearchBarView.completeSearch()` | `CYLSearchBarModeMultiple`: completes the search being typed (`completeSearch`). It becomes the selected search, or is dropped when shorter than `minimumTextLength`. | `CYLSearchBarView.completeSearch` |
@@ -666,12 +666,12 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchView.isRefreshing(in:)` | YES while a scroll view set up with `+setRefreshHandler:forScrollView:` refreshes. | `CYLSearchView.isRefreshing` |
 | `CYLSearchView.dividerColor` | The color of `dividerView` (lapism `setDividerColor`). `separatorColor` by default; clear hides it. | `CYLSearchView.dividerColor` |
 | `CYLSearchView.contentView` | A view of yours shown under the divider, behind the suggestions (lapism `addView`): a results list, a history, anything. Nil by default. | `CYLSearchView.contentView` |
-| `CYLSearchView.scrimColor` | The color behind the page while it is open (lapism `setScrimColor`). Nil (none) by default; the page itself uses `backgroundColor`, `systemBackgroundColor` by default. | `CYLSearchView.scrimColor` |
+| `CYLSearchView.scrimColor` | The color that dims the host below the search bar while the page has nothing to show (lapism `setScrimColor`). Nil (none) by default. Results, suggestions and placeholders fill the view instead, with `backgroundColor` (`systemBackgroundC… | `CYLSearchView.scrimColor` |
 | `CYLSearchView.suggestions` | The suggestions to filter as the text changes (MaterialSearchView `setSuggestions`). | `CYLSearchView.suggestions` |
 | `CYLSearchView.suggestionFilter` | Decides whether a suggestion matches the query. Nil uses a case- and diacritic-insensitive "contains" test. An empty query matches nothing unless `showsSuggestionsForEmptyQuery` is YES. | `CYLSearchView.suggestionFilter` |
 | `CYLSearchView.showsSuggestionsForEmptyQuery` | Lists every suggestion while the query is empty. NO by default. | `CYLSearchView.showsSuggestionsForEmptyQuery` |
 | `CYLSearchView.filteredSuggestions` | The suggestions that match the current query, in their original order. | `CYLSearchView.filteredSuggestions` |
-| `CYLSearchView.suggestionImage` | The icon before each suggestion (MaterialSearchView `setSuggestionIcon`). `magnifyingglass` by default; nil shows none. | `CYLSearchView.suggestionImage` |
+| `CYLSearchView.suggestionImage` | The icon before each suggestion (MaterialSearchView `setSuggestionIcon`). The core image `CYLSearchMagnifier` by default; nil shows none. | `CYLSearchView.suggestionImage` |
 | `CYLSearchView.suggestionImageTintColor` | The tint of `suggestionImage`. `secondaryLabelColor` by default. | `CYLSearchView.suggestionImageTintColor` |
 | `CYLSearchView.suggestionBackgroundColor` | The background of the suggestion rows (`setSuggestionBackground`). Nil keeps the page background. | `CYLSearchView.suggestionBackgroundColor` |
 | `CYLSearchView.suggestionTextColor` | The color of the suggestion text. `labelColor` by default. | `CYLSearchView.suggestionTextColor` |

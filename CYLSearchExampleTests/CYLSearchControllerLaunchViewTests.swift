@@ -601,6 +601,21 @@ final class CYLSearchMergePhase3Tests: CYLSearchExampleTestCase {
         tearDownSearchRun(run)
     }
 
+    // The magnifier and the viewfinder camera are the core's image files (every platform ships the same), drawn as
+    // templates; the item names `search` and `camera` use them.
+    @MainActor
+    func testSearchIconsAreTheCoreImageFiles() throws {
+        for (name, file) in [("search", "CYLSearchMagnifier"), ("camera", "CYLSearchCameraViewfinder")] {
+            let item = CYLSearchBarItem.item(dictionary: ["style": "icon", "image": name])
+            let image = try XCTUnwrap(item.image, name)
+            XCTAssertFalse(image.isSymbolImage, "\(name) is not an SF Symbol")
+            XCTAssertEqual(image.renderingMode, .alwaysTemplate, name)
+            XCTAssertEqual(image.size, CGSize(width: 24, height: 24), name)
+            XCTAssertEqual(image.pngData(), CYLSearchResources.image(named: file)?.pngData(), name)
+        }
+        XCTAssertEqual(CYLSearchView(frame: .zero).suggestionImage?.isSymbolImage, false, "the suggestion magnifier")
+    }
+
     // The scrim and the candidate area never show together: a page with something to show fills the view.
     func testScrimAndCandidateAreaNeverShowTogether() throws {
         let scrim = UIColor.black.withAlphaComponent(0.4)

@@ -430,10 +430,10 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
     @objc public private(set) var filteredSuggestions: [String] = []
 
     /**
-     * The icon before each suggestion (MaterialSearchView `setSuggestionIcon`). `magnifyingglass` by default; nil
-     * shows none.
+     * The icon before each suggestion (MaterialSearchView `setSuggestionIcon`). The core image `CYLSearchMagnifier` by
+     * default; nil shows none.
      */
-    @objc public var suggestionImage: UIImage? = UIImage(systemName: "magnifyingglass") { didSet { suggestionsTableView.reloadData() } }
+    @objc public var suggestionImage: UIImage? = CYLSearchResources.magnifierIcon { didSet { suggestionsTableView.reloadData() } }
 
     /**
      * The tint of `suggestionImage`. `secondaryLabelColor` by default.

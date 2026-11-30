@@ -85,7 +85,7 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | **enum `CYLSearchBarNavigationIcon`** | lapism `NavigationIconCompat` | CYLSearchBarNavigationIcon | DONE |
 | `CYLSearchBarNavigationIcon.none` | — | `CYLSearchBarNavigationIcon.None` | DONE |
 | `CYLSearchBarNavigationIcon.arrow` | `chevron.backward` | `CYLSearchBarNavigationIcon.Arrow` | DONE |
-| `CYLSearchBarNavigationIcon.search` | `magnifyingglass` | `CYLSearchBarNavigationIcon.Search` | DONE |
+| `CYLSearchBarNavigationIcon.search` | — | `CYLSearchBarNavigationIcon.Search` | DONE |
 | **enum `CYLSearchBarIconPosition`** | — | CYLSearchBarIconPosition | DONE |
 | `CYLSearchBarIconPosition.trailing` | — | `CYLSearchBarIconPosition.Trailing` | DONE |
 | `CYLSearchBarIconPosition.center` | — | `CYLSearchBarIconPosition.Center` | DONE |
@@ -157,7 +157,7 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.showsSearchButton` | — | `CYLSearchBarView.showsSearchButton` | DONE |
 | `CYLSearchBarView.searchButtonStyle` | `.icon`, the default; `.text` | `CYLSearchBarView.searchButtonStyle` | DONE |
 | `CYLSearchBarView.searchButtonTitle` | — | `CYLSearchBarView.searchButtonTitle` | DONE |
-| `CYLSearchBarView.searchButtonImage` | SF Symbol `magnifyingglass` | `CYLSearchBarView.searchButtonImage` | DONE |
+| `CYLSearchBarView.searchButtonImage` | — | `CYLSearchBarView.searchButtonImage` | DONE |
 | `CYLSearchBarView.searchButtonHandler` | — | `CYLSearchBarView.searchButtonHandler` | DONE |
 | `CYLSearchBarView.searchButtonItem` | — | `CYLSearchBarView.searchButtonItem` | DONE |
 | `CYLSearchBarView.itemViews` | `CYLTagButton`s | `CYLSearchBarView.itemViews` | DONE |
@@ -458,7 +458,7 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchView.isRefreshing(in:)` | — | `CYLSearchView.isRefreshing` | DONE |
 | `CYLSearchView.dividerColor` | lapism `setDividerColor` | `CYLSearchView.dividerColor` | DONE |
 | `CYLSearchView.contentView` | lapism `addView` | `CYLSearchView.contentView` | DONE |
-| `CYLSearchView.scrimColor` | lapism `setScrimColor` | `CYLSearchView.scrimColor` | DONE |
+| `CYLSearchView.scrimColor` | lapism `setScrimColor`; `systemBackgroundColor` by default | `CYLSearchView.scrimColor` | DONE |
 | `CYLSearchView.suggestions` | MaterialSearchView `setSuggestions` | `CYLSearchView.suggestions` | DONE |
 | `CYLSearchView.suggestionFilter` | — | `CYLSearchView.suggestionFilter` | DONE |
 | `CYLSearchView.showsSuggestionsForEmptyQuery` | — | `CYLSearchView.showsSuggestionsForEmptyQuery` | DONE |

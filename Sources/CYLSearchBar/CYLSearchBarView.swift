@@ -41,7 +41,7 @@ public enum CYLSearchBarNavigationIcon: Int {
      */
     case arrow
     /**
-     * A magnifier (`magnifyingglass`).
+     * A magnifier (the core image `CYLSearchMagnifier`).
      */
     case search
 }
@@ -454,7 +454,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         placeholderColor = style.placeholderColor
         if let text = style.placeholder { placeholder = text }
         tintColor = style.tintColor
-        searchIcon = style.searchIconImage ?? UIImage(systemName: "magnifyingglass")
+        searchIcon = style.searchIconImage ?? CYLSearchResources.magnifierIcon
         fieldBackgroundColor = style.textFieldBackgroundColor
         fieldBackgroundImage = field.backgroundImage
         fieldBorderColor = style.textFieldBorderColor
@@ -498,7 +498,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * The magnifier before the text; nil shows none, as in a new bar (the navigation field look). It stays hidden while the
      * default search button shows (`showsSearchButton`), so a bar has one search affordance.
      */
-    @objc public var searchIcon: UIImage? = UIImage(systemName: "magnifyingglass") {
+    @objc public var searchIcon: UIImage? = CYLSearchResources.magnifierIcon {
         didSet { searchIconView.image = searchIcon; updateButtonImages() }
     }
 
@@ -649,8 +649,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     /**
-     * The icon of the default search button in the `.icon` style; nil is the core's built-in magnifier (SF Symbol
-     * `magnifyingglass`).
+     * The icon of the default search button in the `.icon` style; nil is the core's built-in magnifier (the core image
+     * `CYLSearchMagnifier`).
      */
     @objc public var searchButtonImage: UIImage? {
         didSet { rebuildSearchButton() }
@@ -674,7 +674,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         case .text:
             item = CYLSearchBarItem(style: .text, title: title, image: nil)
         case .icon:
-            item = CYLSearchBarItem(style: .icon, title: title, image: searchButtonImage ?? UIImage(systemName: "magnifyingglass"))
+            item = CYLSearchBarItem(style: .icon, title: title, image: searchButtonImage ?? CYLSearchResources.magnifierIcon)
             // A filled capsule with the icon in the inverse color, at the end of the field (black with a white magnifier in light
             // mode, white with a black one in dark mode): one CYLAnimatedItemView, the icon and its background and corner together.
             item.backgroundColor = .label
@@ -1389,10 +1389,10 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     /**
-     * `CYLSearchBarModeMultiple`: the icon of `newSearchButton`. `magnifyingglass` by default.
+     * `CYLSearchBarModeMultiple`: the icon of `newSearchButton`. The core image `CYLSearchMagnifier` by default.
      */
     @objc public var newSearchImage: UIImage! {
-        get { customNewSearchImage ?? UIImage(systemName: "magnifyingglass") }
+        get { customNewSearchImage ?? CYLSearchResources.magnifierIcon }
         set { customNewSearchImage = newValue; multiSearchView.applyStyle() }
     }
 
@@ -1666,7 +1666,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         fieldCornerRadius = -1
         fieldShadowOpacity = 0
         centersPlaceholder = false
-        searchIcon = UIImage(systemName: "magnifyingglass")
+        searchIcon = CYLSearchResources.magnifierIcon
         font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 16))
         applyStyle()
     }
@@ -1838,7 +1838,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             navigation = UIImage(systemName: "chevron.backward")
         }
         if navigation == nil && navigationIcon == .search {
-            navigation = UIImage(systemName: "magnifyingglass")
+            navigation = CYLSearchResources.magnifierIcon
         }
         var configuration = navigationButton.configuration ?? .plain()
         configuration.image = navigation
@@ -1854,7 +1854,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         submitButton.setImage(submitImage, for: .normal)
         clearButton.setImage(clearImage, for: .normal)
         // The iconified button is the whole bar, so it keeps a magnifier when the field has none.
-        iconButton.setImage(searchIcon ?? UIImage(systemName: "magnifyingglass"), for: .normal)
+        iconButton.setImage(searchIcon ?? CYLSearchResources.magnifierIcon, for: .normal)
         setNeedsLayout()
     }
 
@@ -2666,7 +2666,12 @@ public final class CYLSearchBarItem: NSObject {
         guard let name, !name.isEmpty else {
             return nil
         }
-        let symbols = ["camera": "camera.viewfinder", "mic": "mic", "search": "magnifyingglass", "back": "chevron.backward"]
+        switch name {
+        case "camera": return CYLSearchResources.cameraViewfinderIcon
+        case "search": return CYLSearchResources.magnifierIcon
+        default: break
+        }
+        let symbols = ["mic": "mic", "back": "chevron.backward"]
         if let symbol = symbols[name] {
             return UIImage(systemName: symbol)
         }
@@ -3087,7 +3092,7 @@ private final class CYLSearchBarMultiSearchView: UIView, UITextFieldDelegate {
         let accent = accentColor
         indicatorView.backgroundColor = accent
         var configuration = searchButton.configuration ?? .plain()
-        configuration.image = searchBarView?.newSearchImage ?? UIImage(systemName: "magnifyingglass")
+        configuration.image = searchBarView?.newSearchImage ?? CYLSearchResources.magnifierIcon
         searchButton.configuration = configuration
         searchButton.tintColor = accent
         for (index, item) in items.enumerated() {

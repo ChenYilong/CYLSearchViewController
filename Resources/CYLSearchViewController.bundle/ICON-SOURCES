@@ -42,3 +42,11 @@ CYLSearchBatteryAlert device/battery_alert
 CYLSearchUnknownDevice hardware/device_unknown
 CYLSearchPhoneDisabled communication/phone_disabled
 CYLSearchWrongLocation maps/wrong_location
+
+Search bar icons: this project's own drawings, not material-design-icons and not SF Symbols (MIT, see LICENSE).
+Sources: scripts/search-icons/<name>.svg; rendered by scripts/render-search-icons.swift at 24, 48 and 72 px
+(<name>.png, <name>@2x.png, <name>@3x.png).
+
+CYLSearchMagnifier
+CYLSearchCameraViewfinder
+

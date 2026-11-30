@@ -62,6 +62,17 @@ public final class CYLSearchResources: NSObject {
         return image
     }
 
+    // The core's own search bar icons: image files, the same on every platform (docs/instructions/resources.md). A
+    // template, so they take the tint as the SF Symbols did. The SF Symbol shows only when the bundle is missing.
+    static var magnifierIcon: UIImage? {
+        image(named: "CYLSearchMagnifier")?.withRenderingMode(.alwaysTemplate) ?? UIImage(systemName: "magnifyingglass")
+    }
+
+    static var cameraViewfinderIcon: UIImage? {
+        image(named: "CYLSearchCameraViewfinder")?.withRenderingMode(.alwaysTemplate)
+            ?? UIImage(systemName: "camera.viewfinder")
+    }
+
     /**
      * The text of `key` in the language the app shows (the preferred languages), English when the key has no
      * translation, or the key itself (logged) when it is missing everywhere.

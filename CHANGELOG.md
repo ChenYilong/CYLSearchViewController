@@ -21,5 +21,8 @@ needed.
 Not complete: row D1 of [the merge assessment](docs/merge-readiness-feat-harmonyos-parity.md), owned by the macOS
 session. The comparison with `master` is not done. Known behavior changes so far:
 
+- The default magnifier and the item names `search` and `camera` are now image files of the core's bundle
+  (`CYLSearchMagnifier`, `CYLSearchCameraViewfinder`, the project's own drawings) instead of SF Symbols. As PNG
+  templates they take the tint, but they do not follow symbol configurations or scale with the text size.
 - `CYLSearchView` with a `scrimColor`: results, suggestions and placeholders now fill the view; before, the page was
   only as tall as them and the dimmed host showed below. The scrim shows only when there is nothing to show.
