@@ -2994,7 +2994,14 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   with "None marked".
 - Acceptance 100: B4-B6 proofs recorded and every listed entry names its open items or is closed with evidence.
   Acceptance 60: the D3 list is complete and the state of the target commit is recorded with run IDs.
-- Status: started.
+- Status (2026-11-30): score 65: acceptance 60 met, 100 not (B4-B6).
+  - ClassifyMenu: `630058d7` is still the head of `feat/harmony`, its `iOS` run 46335609147 still queued; no newer
+    commit, so no repin and no code change.
+  - D3: in the merge assessment every listed entry now says what it leaves open, written from the entry or from its
+    `TODO` lines, as the entry records it (not checked against today's code). New evidence for two: the 57 / 57
+    HarmonyOS run of `cd6d18c` includes the 10 `CYLSearchUI` tests (23 + 12 + 12 + 10).
+  - No build, emulator or DevTools run in this round.
+- TODO: B4-B6, as in the second round.
 
 ## TODO (2026-11-30): the Windows rows of the merge assessment, second round
 
