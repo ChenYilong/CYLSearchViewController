@@ -17,6 +17,13 @@ import CollectionViewClassifyMenu
 import CYLSearchViewController
 
 /**
+ * The core's viewfinder camera file (the same picture on every platform), as a template so that it takes the tint.
+ */
+@MainActor private var cylDiscoverCameraImage: UIImage? {
+    CYLSearchResources.image(named: "CYLSearchCameraViewfinder")?.withRenderingMode(.alwaysTemplate)
+}
+
+/**
  * The recent searches, one section.
  */
 final class CYLRecentSearchSource: NSObject, CYLMenuDataSource {
@@ -255,12 +262,12 @@ final class CYLSearchDiscoverViewController: UIViewController {
         searchField.accessibilityIdentifier = "CYLSearchDiscoverField"
 
         // The field stays; the camera, a divider and the 搜索 button are items appended to the bar.
-        let camera = CYLSearchBarItem.iconItem(image: UIImage(systemName: "camera.viewfinder"), title: cylDiscoverText("discover.imageSearch")) { [weak self] _ in
+        let camera = CYLSearchBarItem.iconItem(image: cylDiscoverCameraImage, title: cylDiscoverText("discover.imageSearch")) { [weak self] _ in
             self?.searchByImage()
         }
         camera.imageSize = CGSize(width: 22, height: 22)
         // The animation demo: the camera button's static image is replaced by its animated version (a search-camera Lottie,
-        // the same file on every platform); the static symbol stays as the fallback. The bar keeps its original layout.
+        // the same file on every platform); the static core image stays as the fallback. The bar keeps its original layout.
         camera.animationURL = CYLSearchDiscoverLocalization.resourceBundle?.url(forResource: "search_camera", withExtension: "json")
         camera.animationLoops = false
         camera.animationSpeed = 1
@@ -609,7 +616,7 @@ final class CYLSearchDiscoverEntryViewController: UITableViewController {
         // search button); a tap on the field pushes the Discover page, whose bar brings the back button in (example-demos.md, rule 10).
         searchBar.applyNavigationFieldStyle()
         searchBar.placeholder = cylDiscoverText("discover.search")
-        searchBar.addItem(CYLSearchBarItem.iconItem(image: UIImage(systemName: "camera.viewfinder"), title: cylDiscoverText("discover.imageSearch"), handler: nil))
+        searchBar.addItem(CYLSearchBarItem.iconItem(image: cylDiscoverCameraImage, title: cylDiscoverText("discover.imageSearch"), handler: nil))
         searchBar.pushesOnTap = true
         searchBar.onFirstLevelTap = { [weak self] _ in self?.openDiscover(animated: true) }
         searchBar.searchButtonHandler = { [weak self] _ in self?.openDiscover(animated: true) }

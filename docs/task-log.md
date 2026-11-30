@@ -3627,5 +3627,21 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   in light mode is also rendered with the tint that belongs to dark mode. Which color for the cactus, the app tint or a
   neutral one? A neutral one needs a change in the placeholder library. Reuse CYLAnimatedItemView's default dark mode
   tint logic; no special customization is needed."
-- Status: started.
+- Status: items 1 to 3 done; item 4 waits for CYLTableViewPlaceHolder.
+  1. Both Discover cameras use the core's `CYLSearchCameraViewfinder` as a template; the animated file on the Discover
+     page is unchanged. Unit tests 159/159 and 6/6.
+  2. Root example and Flutter example: the launch picture shows in light and dark. React Native example: its storyboard
+     compiles with `ibtool`; not seen on screen, the app does not build with the pinned tab bar (merge score K3). All
+     three storyboards compile. A build with `CODE_SIGNING_ALLOWED=NO` shows a black launch screen (system log:
+     resource validation, security error -67056); check launch screens with a locally signed build.
+  3. `CYLPlaceholderView` hands the app tint to `CYLAnimatedItemView` as the subclass color, so both modes were tinted.
+     The screenshot sent earlier as the expected result (app tint in both modes) was not the default behavior.
+  4. Trial of the default behavior: black in light, white in dark. `fa4664a8` in CYLTableViewPlaceHolder has the
+     one-color file only.
+- Screenshots (iOS Simulator, iPhone 18 Pro (CYLSearch iOS TODOs), iOS 27.2, Xcode 27.2 (27B52), source `f209be5`,
+  2026-11-30): `docs/assets/ios-sim-iphone18pro-ios272-20261130-launch-screens-at-f209be5.png`;
+  `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-core-camera-at-f209be5.png` (with this commit's Discover change);
+  `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-f209be5.png` (the two "today" panels: iOS 26.5, source `8641bd1`; local trial edits).
+- TODO: repin iOS after the color change is in CYLTableViewPlaceHolder; its owner also decides the fixed gray of the
+  line icons (`CYLScenarioLineIconColor`).
 
