@@ -4019,3 +4019,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   in dark, and a style switch in dark. No stitched screenshot yet.
 - Score: 60 / 100.
 - Status: pins built and tested, push waiting for CollectionViewClassifyMenu and the macOS session's timing.
+
+## DONE (2026-12-01; TODO 2026-12-01): mini program AppID and Windows sessions in the example tag
+
+- Context: `feat/harmonyos-parity`, pull request 11. The `example-demos` tag is the example tag of the agent files.
+- Requirements: write into the example tag (create one only if missing), in English, where the WeChat mini program AppID
+  is stored locally, that it is the AppID to use, and that macOS sessions forward mini program work to Windows sessions.
+- Prompt (verbatim): "写进agent example相关tag， 没有就新增， 微信小程序appid 本地存储路径在 这里， macos请转发给windows session完成小程序开发， > C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json APPID 用这个里面的，全英文"
+- Prompt (English): "Write this into the example-related tag of the agent documents; create the tag when there is none. The local file that stores the WeChat mini program AppID is here; macOS, please forward mini program development to the Windows session to complete: `C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json`. Use the AppID in this file. All in English."
+- Acceptance: 100: rules 15 and 16 in `docs/instructions/example-demos.md`, one line under `example-demos` in both
+  `AGENTS.md` and `instructions.md`, each file at most 200 lines, no AppID value in any tracked file. 60: the rules
+  are in the tag file.
+- Status: 100 / 100. Documents only: the AppID file was not opened, and no mini program build or run was part of this.

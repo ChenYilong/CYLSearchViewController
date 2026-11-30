@@ -145,3 +145,22 @@ project code draws or animates it.
       - With the system's reduce motion setting on, the waves stand still. Keep them still in unit tests.
       - A backdrop behind a navigation bar, under the page's own gradient, has no waves: two sets would not line up.
 - Status: iOS done (`91f90d7`). Other platforms: not done here. Skills: `cyl-example-taglist`, `cyl-tabbar-integration`.
+
+## WeChat mini program: Windows sessions build it, with a locally stored AppID (added 2026-12-01)
+
+- Prompt (verbatim): "写进agent example相关tag， 没有就新增， 微信小程序appid 本地存储路径在 这里， macos请转发给windows session完成小程序开发， > C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json APPID 用这个里面的，全英文"
+- Prompt (English): "Write this into the example-related tag of the agent documents; create the tag when there is none. The local file that stores the WeChat mini program AppID is here; macOS, please forward mini program development to the Windows session to complete: `C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json`. Use the AppID in this file. All in English."
+- Rules:
+  15. Windows sessions complete mini program development. A macOS session that has mini program work (code, DevTools
+      builds and runs, automation, screenshots) forwards it to a Windows session (`ListAgents` to find it,
+      `SendMessage` to send the task).
+  16. The AppID is stored on the Windows host, in
+      `C:\w\cvcm-b\CrossPlatform\wechat-miniprogram\project.private.config.json`. Use the AppID in that file.
+      - It goes only into the git-ignored `project.private.config.json` of the mini program project being run
+        (here `CrossPlatform/wechat-miniprogram-cylsearch/project.private.config.json`). The committed
+        `project.config.json` is not changed for it.
+      - This repository is public: never print, log, commit or send the AppID, including in documents, screenshots,
+        replies and messages to other sessions. A forwarded task names the path, never the value.
+- File scope: that file is outside this project. With this prompt (2026-12-01) the owner named it as the AppID source,
+  for reading its AppID only. It covers no other file in that folder or worktree (see `file-scope`).
+- Build, run, automation and screenshots use `wechatide-skill` (see `miniprogram`).
