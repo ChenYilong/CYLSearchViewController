@@ -201,6 +201,25 @@ For step 14. No score in the table above was changed by the Windows session.
 | Resources | The six iOS search icon files are in the Android, HarmonyOS and mini program cores (`3170a05`); the ports do not draw them by default yet |
 | V4 | At the code of `cd6d18c`: Android app 15 / 15 and `:cylsearch` 165 / 165 (four runs in a row after a test isolation fix; before it the same code failed 10 `CYLSearchViewQMUIPortTest` tests in some runs), HarmonyOS `ohosTest` 57 / 57 (API 21 x86_64 emulator, without Rive and PAG), mini program 186 / 186. The pinned dependency module `:cyltabbar` has 2 failing tests of 159. Details: task log, "the Windows rows of the merge assessment, second round" |
 
+## Windows evidence, sixth round (2026-12-01)
+
+For the Mac to score. The Windows session changed no score in the tables above. It moved Android, HarmonyOS, the mini
+program and the Flutter and React Native Android hosts to CYLTabBarController `e4647950` with CollectionViewClassifyMenu
+`5d40c0c7` (`f6490bb`).
+
+| Rows | Evidence |
+|:---|:---|
+| P1 | The Windows manifests (`android/merged/gradle.properties`, `harmonyos/oh-package.json5`, the mini program `package.json`, the React Native example's `scripts/fetch-cyltabbar.sh`) name the pair |
+| B4-B6, drawing | The search bar item badge goes to CYLBadge on Android (`badgeValue`, `badgeAttributes`), HarmonyOS (`CYLTagButton.badge`) and the mini program (`cyl-tag-button`, which uses `cyl-badge`). A search of the Android, HarmonyOS, Flutter, React Native and mini program sources and example pages finds no `tagBadgeValue`, own badge label, `CYLBadgeDrawable`, `cyl-tag-cloud` or own badge view. `CYLSearchBarItem.badgeColor` stays: it is the item's setting and only its value goes to CYLBadge. API removals and behavior changes: `CHANGELOG.md` |
+| B4, "hot" | **Gap:** CYLBadge has no image badge on Android. By the owner's answer of this round, a tag image with a label is a CYLBadge text badge for now ("Hot" in the English example) on Android, Flutter Android and React Native Android; the picture is not shown. Whether this meets B4 is the Mac's decision. [screenshot](assets/android-emu-api37-20261201-hot-text-badge-native-flutter-rn.png) (Android emulator, Android 17 (API 37), 1080x2400, Android SDK compileSdk 35, Flutter 3.50.0, React Native 0.88.0, host Windows 11, native build `0c5b6fc`, Flutter and React Native builds `f6490bb`, 2026-12-01 NZDT) |
+| B4, search bar | The first run at the pair cut off the top of the badge (the field caps the item at 36 dp); fixed in the core with a unit test (`0c5b6fc`). [screenshot](assets/android-emu-api37-20261201-item-badge-cylbadge-at-0c5b6fc.png) (Android emulator, Android 17 (API 37), 1080x2400, Android SDK compileSdk 35, host Windows 11, `0c5b6fc`, 2026-12-01 NZDT) |
+| B5 | CYLBadge draws the badge and a tap clears it. **Open defect:** on an item with text only, the badge covers the first character. The Windows CYLTabBarController session **reported** that it reproduced this for a title with a badge value, that its cause is not confirmed, and that it recorded it as open in its own merge document (`c663c31c`, not read here); no fix date. [screenshot](assets/harmonyos-mate70pro-api21-20261201-item-badge-cylbadge-at-bd02d07.png) (HarmonyOS emulator Mate 70 Pro, 6.0.0.112 (API 21), DevEco Studio 6.0.1, host Windows 11, `bd02d07`, 2026-12-01 NZDT) |
+| B6 | Unit tests only. **No screenshot:** WeChat DevTools needs a real AppID, and the session has no permission yet to read the host file that holds it |
+| B4-B6, demo | The Android, HarmonyOS and mini program Search bar demos have a text item "Messages" with the badge 3 (`bd02d07`). It is a text item because the cores have no bell image. The Flutter and React Native demos have no badged search bar item |
+| Layout | CYLBadge at this pair keeps room for the badge: an item with a badge can be wider and taller; on HarmonyOS an item without a badge grew from 20 x 36 to 32 x 40 |
+| V4 | Android app 19 / 19 and `:cylsearch` 166 / 166 at `0c5b6fc`; HarmonyOS `ohosTest` 57 / 57 on the emulator (x86_64, without Rive and PAG) with the content of `bd02d07`; mini program `npm test` 189 / 189 |
+| K3 (Android) and the hosts | At the content of `f6490bb`: `flutter test` 70 passed and the debug APK built; React Native `jest` 48 / 48, `tsc` exit 0 and the x86_64 debug APK built from a short path copy. Both ran on the emulator. They were not rebuilt after `0c5b6fc` |
+
 ## Task log entries still headed TODO (row D3)
 
 What each entry of [task-log.md](task-log.md) still leaves open. Column 3 is the entry's last status line (an
@@ -263,3 +282,4 @@ were headed `DONE` on 2026-11-30, and row 29 later the same day.
 | 50 | (2026-11-30): the Windows rows of the merge assessment, fifth round, with the example look ports | Status: started. | No result recorded when this row was written: B4-B6, and example rules 11-13 on the Windows platforms |
 | 51 | (2026-11-30): merge readiness, recheck the pin target and the gates | Status: PARTLY (2026-12-01): iOS repinned, B2 done, 70 / 100. | The other platforms' repin (P1); B4-B6; V3 |
 | 52 | (2026-11-30): sync the tab bar fix to the Windows platforms | Status: pins built and tested locally, not pushed; 60 / 100. | The Windows manifests' move to the pair (row P1); the tab bar on screen on Android, Flutter and React Native; CI |
+| 53 | (2026-12-01): the Windows rows of the merge assessment, sixth round, move to the new pin pair | Status (2026-12-01): PARTLY, 85 / 100. | The mini program screenshot; the HarmonyOS text item badge position (upstream); the Android image badge; a green iOS run |

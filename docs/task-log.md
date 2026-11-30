@@ -4051,4 +4051,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 60 = every Windows manifest at the pair, builds and unit tests pass on Android, HarmonyOS and the mini
   program, pushed. 100 = also B4-B6 met with a clean search, Flutter and React Native Android built, labeled
   screenshots per platform, CI green.
-- Status: started.
+- Status (2026-12-01): PARTLY, 85 / 100 (acceptance 60 met once pushed; 100 not). Pins and badge drawing `f6490bb`,
+  demo item `bd02d07`, Android badge clipping fix `0c5b6fc`. Results and screenshots: the merge assessment, "Windows
+  evidence, sixth round". It also holds the result of the "sync the tab bar fix" entry's pin move.
+- TODO (7 points): the mini program badge screenshot (needs the owner's permission to read the AppID host file).
+- TODO (5 points): HarmonyOS, the badge of a text only item covers its first character (CYLTabBarController).
+- TODO (3 points): a green iOS run on the branch head (macOS session).
+- Gap for the Mac to judge: no Android image badge; "hot" is a text badge.
