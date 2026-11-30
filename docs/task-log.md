@@ -2982,6 +2982,21 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): the Windows rows of the merge assessment, fourth round
+
+- Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 61 / 100.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
+- Owner's answers (this round only): CollectionViewClassifyMenu and CYLTableViewPlaceHolder may be read (files, GitHub
+  commits and CI), not changed; the build, emulator and DevTools paths outside the project are granted as before. For
+  row B4: keep waiting for an image badge in CYLBadge Android (a picture drawn as a tag icon is not accepted). For row
+  P2: repin Android and HarmonyOS now to the iOS commit `3c196dd9`, although the two ports' default icon color is not
+  changed there yet; record the color difference as open.
+- Rows: P2 (repin, tests, screenshots); B4-B6 when the target exists.
+- Acceptance 100: Android and HarmonyOS pin `3c196dd9`, their unit tests pass at it, light and dark screenshots show
+  the empty placeholder on both, documents updated. Acceptance 60: both pins moved and both unit test sets pass.
+- Status: started.
+
 ## TODO (2026-11-30): fix the CI errors and watch CI for an hour
 
 - Context: `feat/harmonyos-parity` (PR #11). At the start, `Screenshot labels` failed twice on `cfe1ae8`
