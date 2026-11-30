@@ -3952,4 +3952,6 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   master."
 - Found so far: CollectionViewClassifyMenu `7f226175` has a green iOS run (46379212617) and bundles CYLTabBarController
   `8ef055f0` (contains `a2bb8681` and `b4be370c`). The pinned `fd5b804a` has a green iOS run too (46310672599).
+- Also: the unit test `testSearchKeyAndOutsideTouchHidesTheKeyboard` failed in the CI run of `8c7b1d5` (46403479362);
+  its first focus now waits as its second one does. Local run on the iOS 27.2 simulator: 162 tests, 0 failures.
 - Status: started.

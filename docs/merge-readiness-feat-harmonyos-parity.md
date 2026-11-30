@@ -19,7 +19,7 @@ gates below.
 |:---|:---|
 | Distance to `master` | 0 behind, 1262 commits ahead; 2249 files, +210331 / -4784 |
 | Pull request | `MERGEABLE`, merge state `CLEAN`, 0 reviews; `master` is not branch protected |
-| iOS CI | Last green run seen finished: `46383627499` on `c3c3e08f` (2026-11-30, every job; the first run with the moving background). The run of `992304e`, `46386198851`, was running when this was written. G1 asks for the merge commit |
+| iOS CI | Last green run seen finished: `46386198851` on `992304e` (2026-11-30, every job). The next run, `46403479362` on `8c7b1d5` (documents only), failed in one unit test of 162: the keyboard test checked the focus 0.3 s after one request. The test now asks until the field has the focus (local run: 162 tests, 0 failures). G1 asks for the merge commit |
 | iOS unit tests | 157 / 157, iOS 27.2 simulator, Xcode 27.2: three passing runs in a row on the same app sources (the plus title assertion changed between the first two), the last at `b1a5df6` |
 | `pod lib lint` (library) | Passed locally on `49464b7` (2026-11-30) with CYLTableViewPlaceHolder `3c196dd9` and CollectionViewClassifyMenu `fd5b804a` |
 
