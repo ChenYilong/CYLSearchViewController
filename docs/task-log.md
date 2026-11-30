@@ -3004,7 +3004,30 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   dark, as close as each system allows (every difference written down), with a labeled screenshot per platform; V4, D1,
   K3 and D3 met for the Windows side; B4-B6 closed or listed with their blocker.
 - Acceptance 60: the four launch screens changed and built; V4 and D1 met.
-- Status: started.
+- Owner's answers: the outside paths are granted for this task (HarmonyOS build mirror, build lock and copy folder,
+  Android SDK, emulators and Gradle cache, DevEco Studio with its SDK schema, HarmonyOS emulator, Flutter, WeChat
+  DevTools, their output and the session's screenshots); on Android, after the system splash, a full-screen second
+  launch page.
+- Status (2026-11-30): score 35, neither acceptance level met. Stopped: the system was critically low on memory and
+  stopped the React Native build command; builds and emulators are not restarted without the owner.
+  - Written: all four launch screens use a byte-identical copy of the iOS `CYLTabBar.png` (`cyl_launch_banner.png`).
+    Android, Flutter Android and React Native Android: a white system splash without an icon (so the banner appears
+    once), then the banner aspect fit in the safe area on white for 1 s, on a cold start only. HarmonyOS: a
+    `startWindow` profile, the banner `Contain` on white in light and dark. Known differences from iOS: the 1 s page
+    (iOS shows its launch screen only until the first frame); Android below 12 shows white before the banner.
+  - Built: the Android example (`:app:assembleDebug`) and the Flutter Android example (debug APK). Not built: React
+    Native Android (stopped while copying to the short build folder) and HarmonyOS. No launch screen was seen on a
+    screen; no screenshots.
+  - V4: Android core unit tests 165 / 165 (`:cylsearch:testDebugUnitTest`, the task ran) and mini program `npm test`
+    186 / 186, on `108a816` plus these changes. Not run: HarmonyOS unit tests.
+  - K3, Android part: `tsc --noEmit` exit 0 and jest 46 / 46 on the same tree; the Android build is the open part.
+  - D1, outside iOS: `CHANGELOG.md` (`master` has no code for these platforms).
+  - B4-B6: blocked. CollectionViewClassifyMenu `5362b3ea` (reported by its Windows session) draws the Android badges
+    through CYLBadge, HarmonyOS and the mini program not yet; the assessment says not to move the pins before the
+    target commit.
+  - D3: not done.
+- TODO: build React Native Android and HarmonyOS; screenshots of the four launch screens; HarmonyOS unit tests; D3.
+
 
 ## TODO (2026-11-30): a `resources` tag for resource files, and one pass over every core
 
