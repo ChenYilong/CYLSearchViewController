@@ -2982,6 +2982,21 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
+## TODO (2026-11-30): the Windows rows of the merge assessment, second round
+
+- Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 45 / 100.
+- Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
+- Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
+- Owner's answers (this task only): build and test paths outside the project granted (HarmonyOS mirror, `C:\w\`,
+  Android SDK, emulators and Gradle cache, DevEco Studio and its emulator, Flutter, WeChat DevTools, their output);
+  CollectionViewClassifyMenu may be read (files, GitHub commits and CI); repin and remove this repository's own badge
+  drawing only if it meets the assessment's conditions.
+- Rows: V4 (Android, HarmonyOS and mini program unit tests at one commit), K3 Android part, D1 outside iOS, D3 (the
+  Windows entries `DONE` with evidence or their open items listed), B4-B6 when the target commit exists. The score in
+  the assessment is the Mac session's (step 14): this entry hands it the evidence.
+- Acceptance 100: every one of these rows has its proof recorded. Acceptance 60: V4, K3 Android, D1 outside iOS and D3.
+- Status: started.
+
 ## TODO (2026-11-30): one launch screen with the 2016 image on every platform, never blank
 
 - Context: `feat/harmonyos-parity` (PR #11). `1262f67` shows the `CYLTabBar` banner outside iOS, after a plain white
