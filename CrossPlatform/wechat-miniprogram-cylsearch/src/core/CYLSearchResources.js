@@ -138,9 +138,13 @@ class CYLSearchResources {
 
   /**
    * The path of a bundled image ("camera", "mic", "search", "back", "clear", "submit", "trash", "refresh"), or undefined
-   * (iOS `+imageNamed:`), relative to a component folder of this package.
+   * (iOS `+imageNamed:`), relative to a component folder of this package. An image of the iOS core bundle
+   * ("CYLSearchWifiOff") is found by its iOS name too.
    */
   static imageNamed(name) {
+    // The one image of the bundle without a scale suffix.
+    if (name === 'CYLSearchEmpty') return `${CYLSearchResources.imageRoot}/${name}.png`;
+    if (CYLSearchResources.bundleImageNames.indexOf(name) >= 0) return `${CYLSearchResources.imageRoot}/${name}@2x.png`;
     return CYLSearchResources.imageNames.indexOf(name) >= 0 ? `${CYLSearchResources.imageRoot}/${name}.svg` : undefined;
   }
 
@@ -196,6 +200,18 @@ CYLSearchResources.imageRoot = '../images';
  * The names `imageNamed` knows.
  */
 CYLSearchResources.imageNames = ['camera', 'mic', 'search', 'back', 'clear', 'submit', 'trash', 'refresh'];
+
+/**
+ * The names of the @2x images copied from the iOS core bundle (src/images/<name>@2x.png).
+ */
+CYLSearchResources.bundleImageNames = [
+  'BatteryAlert', 'Blocked', 'BluetoothDisabled', 'BrokenImage', 'CloudOff', 'DownloadOff', 'EmptyCart',
+  'Error', 'ErrorOutline', 'EventBusy', 'Favorite', 'FolderOff', 'FolderOpen', 'GroupOff', 'Help', 'Hourglass',
+  'ImageUnavailable', 'Inbox', 'LocationOff', 'Locked', 'MusicOff', 'NetworkLocked', 'NoInternet', 'NoResults',
+  'PersonOff', 'PhoneDisabled', 'PhotoLibrary', 'PublicOff', 'ReportProblem', 'SearchOff', 'SignalWifiOff',
+  'SyncDisabled', 'SyncProblem', 'UnknownDevice', 'UploadOff', 'VideoOff', 'VisibilityOff', 'Warning',
+  'WifiOff', 'WrongLocation',
+].map((name) => `CYLSearch${name}`);
 
 /**
  * Fills the formats of the core's strings: %@, %d, %ld, %lu, %s and the positional %1$d / %1$lu.
