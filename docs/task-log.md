@@ -3773,3 +3773,33 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   merge score 64 / 100.
 - Screenshot (iOS Simulator, iOS 27.2, 2026-11-30, `0eb83b6`): `docs/assets/ios-sim-iphone18pro-ios272-20261130-swipe-back-system-back-button-at-0eb83b6.png` (2026-11-30, `0eb83b6`).
 - TODO: a green iOS run (V3).
+
+## TODO (2026-11-30): fix steps for the missing points, and Liquid Glass first examples with a two color gradient
+
+- Context: `feat/harmonyos-parity`, pull request 11; merge score 64 / 100 (36 points open; the list in the prompt is
+  the earlier one of 39).
+- Requirements: (1) the advisor's detailed fix steps for the missing points, in the merge TODO of this pull request;
+  (2) example rules in the agent files and skills, and carried out once in this task.
+- Prompt (verbatim): "请advisor给出下面的missingpoint的修复建议给出详细步骤，更新到本pr 准备merge到master的todo中还差 39 分
+
+	•	TODO (18 points): 安卓、鸿蒙、小程序改用统一角标组件，等 Windows 和上游。
+	•	TODO (6 points): 要合并的那个提交上 iOS CI 通过。
+	•	TODO (5 points): 安卓和鸿蒙升级占位图库版本。
+	•	TODO (4 points): iOS 角标设置生效。还没有符合条件的上游版本。
+	•	TODO (6 points): 剩下的显示问题（3 分）和 React Native iOS 构建（3 分）。
+找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+更新或新增example tag : taglist优先使用液态玻璃样式。cyltabbar优先使用液态样式。允许example点击开关切换扁平与液态，优先展示液态。cyltabbar 对应的视图背景色使用渐变色，渐变色 颜色取 iterm2里的配置，也就是macos正在运行的进程的item2所使用的配置文件中的自定义颜色，主要为两个颜色。请macos获取windows系统转发任务给macos session完成背景色颜色获取。"
+- Prompt (English): "Have the advisor give detailed fix steps for the missing points below and put them into this pull
+  request's TODO for the merge into master (39 points: 18 unified badge component on Android, HarmonyOS and the mini
+  program, waiting for Windows and upstream; 6 a green iOS run on the merging commit; 5 the placeholder repin on Android
+  and HarmonyOS; 4 the iOS badge settings; 6 the remaining display defects and the React Native iOS build). Find the
+  instruction files and skills, decide where the following belongs (move text to docs/instructions when a file would
+  pass 200 lines; add files when missing), write in English, and carry it out once in this task: update or add the
+  example tag: tag lists prefer Liquid Glass; CYLTabBar prefers the Liquid Glass style; the example can switch between
+  flat and Liquid Glass and shows Liquid Glass first; the views of the CYLTabBar pages use a gradient background whose
+  colors come from the custom colors, mainly two, of the iTerm2 profile used by the iTerm2 process running on macOS. The
+  macOS session gets the colors for the task the Windows session forwards."
+- Colors: `#00033F` and `#00FFBC`, the custom background and text colors of the owner's active iTerm2 profile
+  (read on 2026-11-30; only its color values were taken).
+- Status: started. Committed locally only while a macOS job of the iOS run 46358833777 is running.
