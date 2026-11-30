@@ -3654,8 +3654,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
      one-color file only.
 - Screenshots (iOS Simulator, iPhone 18 Pro (CYLSearch iOS TODOs), iOS 27.2, Xcode 27.2 (27B52), source `f209be5`,
   2026-11-30): `docs/assets/ios-sim-iphone18pro-ios272-20261130-launch-screens-at-f209be5.png`;
-  `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-core-camera-at-cfe1ae8.png` (source `cfe1ae8`);
-  `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-cfe1ae8.png` ("today" panels: source `cfe1ae8`; trial panels: source
+  `docs/assets/ios-sim-iphone18pro-ios272-20261130-discover-core-camera-at-cfe1ae8.png` (2026-11-30, source `cfe1ae8`);
+  `docs/assets/ios-sim-iphone18pro-ios272-20261130-dark-placeholder-default-color-trial-at-cfe1ae8.png` (2026-11-30; "today" panels: source `cfe1ae8`; trial panels: source
   `f209be5` plus local Pods edits).
 - TODO: repin iOS after the color change is in CYLTableViewPlaceHolder; its owner also decides the fixed gray of the
   line icons (`CYLScenarioLineIconColor`).
