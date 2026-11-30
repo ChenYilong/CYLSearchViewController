@@ -51,6 +51,10 @@ class CYLSearchViewQMUIPortTest {
 
     @Before
     fun cleanCache() {
+        // Observers left by earlier test classes belong to views of an earlier Robolectric environment, whose database
+        // connections are gone: the history signal is process-wide, so drop them before it posts.
+        val observers = CYLSearchHistorySignal::class.java.getDeclaredField("observers").apply { isAccessible = true }
+        (observers.get(CYLSearchHistorySignal) as MutableList<*>).clear()
         CYLSearchSuggestionStore.cacheWithPolicy(activity, CYLSearchSuggestionCachePolicy.Database, "CYLSearchView")?.removeAllQueries()
         CYLSearchSuggestionStore.cacheWithPolicy(activity, CYLSearchSuggestionCachePolicy.Database, "QMUIPortTest")?.removeAllQueries()
     }
