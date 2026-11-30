@@ -3409,3 +3409,17 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt (English): "Sonnet: raise the score following the advisor's recommendations and fix steps, up to 100."
 - Status: in progress. Baseline 41 / 100 (`ef0bfa5`); the document lists each open row and its owner.
 
+## TODO (2026-11-30): the overlay and the search candidate list never show together
+
+- Context: `feat/harmonyos-parity`. In a screenshot of the example's "Overlay" page (`CYLSearchView` with a scrim,
+  first row, third picture) the empty placeholder shows while a list with content shows under it.
+- Requirements: find why both appear, fix it, keep the principle that only one of the overlay and the search candidate
+  list shows, and write that principle into the instruction files.
+- Prompt (verbatim): "排查第一行第三个图，为什么无数据异常占位图与含有内容的搜索备选列表同时出现。排查该问题并修复，
+排查第一行第三个图，为什么无数据异常占位图与含有内容的搜索备选列表同时出现。排查该问题并修复，/private/tmp/xpr/csvc-badge/build/plus/preview.png overlay与搜索备选列表，应保持只能显示一个的原则。将该原则写进instructions相关文件。"
+- Prompt (English): "Find out why, in the third picture of the first row, the no-data placeholder and a search candidate
+  list with content appear together; fix it (the request is repeated twice). The overlay and the search candidate list
+  must keep to the principle that only one of them shows. Write the principle into the instruction files."
+- Status: started. Cause from the code: with `scrimColor` set, `CYLSearchView` makes its page only as tall as its
+  content, so the host page and its list show through the scrim under the placeholder.
+
