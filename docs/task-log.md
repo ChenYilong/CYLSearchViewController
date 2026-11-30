@@ -3883,3 +3883,22 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   navigation bar's still gradient meets the page's.
 - TODO: rules 11 to 14 on the other platforms (Windows: its platforms; Flutter and React Native iOS: not done); Reduce
   Motion on a device; the faint step on iOS 17.5.
+
+## TODO (2026-11-30): the open rows of the Flutter and React Native reverse tables
+
+- Context: `feat/harmonyos-parity` (PR #11). Both forward tables are at 100. The reverse tables (the package's public
+  API against the iOS core) are at 75: 102 `TODO` rows (Flutter) and 95 (React Native). Other sessions are working in
+  the main checkout, so this task uses its own worktree. The CYLBadge repin of the earlier entry has since been done by
+  other sessions (see the pins in `docs/instructions/dependencies.md`) and is not part of this task.
+- Requirements: core first. Fix the generator before filling rows: a `TODO: ...` text counts as open, and every hand
+  reference must name a declaration of the iOS core or of a pinned sub-repository (CollectionViewClassifyMenu,
+  CYLTableViewPlaceHolder, checked in `android/merged/.cyl-deps`). A package member that iOS has gets its counterpart
+  (in the forward table when its row is the incomplete one). Wrapper plumbing gets an `N/A` reason for its group. A
+  package member the iOS code lacks stays `TODO` and goes to the Mac handoff: a Windows session writes no Swift.
+- Prompt (verbatim): "继续按核心层优先补齐剩下的接口"
+- Prompt (English): "Continue filling the remaining interfaces, core first."
+- Acceptance 100: no `TODO` row in either reverse table, each counterpart checked against the iOS sources and each
+  `N/A` reason true; the forward tables stay at 100; every generator's `--check` and the table tests (with new tests
+  for the two generator fixes) pass; pushed; the API alignment check passes in CI. 60: at most 20 open rows in each
+  table, each open row explained, with the same checks.
+- Status: TODO.
