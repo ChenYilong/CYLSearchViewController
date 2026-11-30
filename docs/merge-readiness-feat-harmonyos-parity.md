@@ -85,7 +85,8 @@ Total: 13 + 15 + 19 + 15 + 4 = **66**.
   `feat/harmony-animated-item-engines`; it contains `b4be370c` for B2 and the React Native iOS fix for K3). The tab bar
   pin is then exactly the commit that ClassifyMenu bundles.
 - Checked 2026-11-30: ClassifyMenu `c3cc304c` bundles `a5cba35c`, which contains `b4be370c` but is two commits behind
-  `a2bb8681`; its `iOS` run 46342954234 was queued (the three runs before it were cancelled). Not the target yet.
+  `a2bb8681`; its `iOS` run 46342954234 was queued (the three runs before it were cancelled). Not the target yet. Later (**reported** by
+  its macOS session): a repin to `8ef055f0` (contains `a2bb8681`) is in local testing, not pushed.
 - The plus title fix needed no repin: the cause was this example's `CYLPlusButtonAlignsTitle` false (`423375d`).
 
 ## Missing points and fix suggestions
@@ -110,12 +111,12 @@ Do them in this order. "Done when" is the acceptance check.
 | 4 | Mac | D1 (iOS): write the iOS migration notes in `CHANGELOG.md` | Every removed, renamed or changed iOS public symbol is listed |
 | 5 | Windows | D1 (other platforms): add their sections | Same check per platform |
 | 6 | Mac | K3 and P3: install the React Native and Flutter example dependencies, type check, build, commit the lockfiles | `tsc` exits 0; both iOS builds succeed; the lockfiles show the current pins |
-| 7 | Windows | V4: run the Android, HarmonyOS and mini program unit tests | Counts and commit in the task log |
+| 7 | Windows | V4: run the Android, HarmonyOS and mini program unit tests. Done 2026-11-30 (row V4) | Counts and commit in the task log |
 | 8 | ClassifyMenu sessions | Finish CYLBadge drawing (including the iOS `CYLTag.badgeText` path and the Android image badge) and get green CI | A commit SHA with a green run ID; satisfies target conditions (1) and (2) |
 | 9 | ClassifyMenu and CYLTabBarController sessions | Bundle a tab bar commit that contains `b4be370c` | The bundled SHA is recorded (target condition 3) |
 | 10 | Both | Repin every platform to that pair in one batch; Mac owns the Podfiles | One search finds no old SHA in manifests or lockfiles (G2, P1) |
 | 11 | Windows | Remove this repository's own badge drawing on Android, HarmonyOS and the mini program | B4-B6 proofs, with screenshots |
-| 12 | Mac | B2 and B3: wire the iOS badge settings, add a badge demo, add tests | Tests pass; labeled screenshot shows an unclipped badge |
+| 12 | Mac | B2: wire the iOS badge settings, add tests (B3, the badge demo, is done: `8404227`) | Tests pass; the settings take effect on screen |
 | 13 | Mac | Repeat V1 and V2 at the final pins; D3: close or list every `TODO` | Three passing runs, lint passes, no unlisted `TODO` |
 | 14 | Mac | Freeze the branch, wait for CI, update this score, ask for a review | G1 met; score 100 |
 | 15 | Owner | Accept the breaking changes (G4) and merge | Merge commit on `master` |
