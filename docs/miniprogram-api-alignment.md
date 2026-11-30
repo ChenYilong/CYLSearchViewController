@@ -496,7 +496,7 @@ Rows: 462; implemented or N/A 462, TODO 0; score 100/100.
 | `CYLSearchBarItem.badgeValue` | The badge text; nil hides the badge, an empty string draws a dot. | `CYLSearchBarItem.badgeValue` |
 | `CYLSearchBarItem.badgeColor` | The badge background; nil is system red. | `CYLSearchBarItem.badgeColor` |
 | `CYLSearchBarItem.badgeSize` | The smallest size of a text badge: width and height are floors, and the width stays at least the height. `.zero` (the default) leaves CYLBadge's size from the text. A dot ignores it. | `CYLSearchBarItem.badgeSize` |
-| `CYLSearchBarItem.badgeContentInsets` | The space around a text badge's text, per edge; unequal sides move the text. A dot ignores it. | `CYLSearchBarItem.badgeContentInsets` |
+| `CYLSearchBarItem.badgeContentInsets` | The space around a text badge's text, per edge; unequal sides move the text. A dot ignores it. The default is 4 on every edge, the size CYLBadge's horizontal margin of 8 drew before. | `CYLSearchBarItem.badgeContentInsets` |
 | `CYLSearchBarItem.badgePositionAdjustment` | Moves the badge from the icon's top trailing corner. | `CYLSearchBarItem.badgePositionAdjustment` |
 | `CYLSearchBarItem.handler` | Called on each tap, after `-searchBarView:didSelectItem:`. | `CYLSearchBarItem.handler` |
 | `CYLSearchBarItem.searchBarView` | The bar the item was appended to; nil before `-addItem:` and after `-removeItem:`. | `CYLSearchBarItem.searchBarView` |

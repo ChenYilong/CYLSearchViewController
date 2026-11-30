@@ -3971,6 +3971,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Native `tsc`. Merge score 66 / 100: K3 +3, P1 −6 until the other platforms move.
 - Later on 2026-12-01: React Native iOS launched at `75f39a67` (K3). B2 done in `ff878571`: unit tests 163 / 163 three
   times, `pod lib lint`, screenshot. Score 70 / 100.
+- Not verified: the React Native and Flutter iOS examples were not rebuilt at `ff878571` (a core change after their
+  builds at `75f39a67`). Parity item for the Windows ports: the iOS default `badgeContentInsets` is now 4 on every edge.
 - Open: the other platforms' repin, B4-B6, V3.
 - Decided by the advisor: move iOS to ClassifyMenu `5d40c0c7` with CYLTabBarController `e4647950` now. Basis: the "Target"
   paragraph of the merge assessment and CollectionViewClassifyMenu's `docs/instructions/testing.md`, "Local first, GitHub
