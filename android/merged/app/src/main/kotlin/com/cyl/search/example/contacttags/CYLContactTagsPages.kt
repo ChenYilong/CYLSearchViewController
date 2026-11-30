@@ -1,5 +1,7 @@
 package com.cyl.search.example.contacttags
 
+import com.cyl.search.CYLSearchTagListStyle
+import com.cyl.search.example.CYLDemoAppearance
 import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
@@ -77,6 +79,10 @@ object CYLContactTagsStyle {
         style.backgroundColor = Color.WHITE
         style.imageSize = CYLSize(14f, 14f)
         style.imageTitleSpacing = 6f
+        // The example's look: on glass the gray fill goes (it would hide the glass); the selected green tint stays.
+        style.backgroundStyle = CYLSearchTagListStyle.backgroundStyleNamed(CYLDemoAppearance.tagListStyle)
+        style.sectionBackgroundStyle = style.backgroundStyle
+        if (CYLDemoAppearance.usesLiquidGlass) style.normalAppearance.backgroundColor = Color.TRANSPARENT
         return style
     }
 }

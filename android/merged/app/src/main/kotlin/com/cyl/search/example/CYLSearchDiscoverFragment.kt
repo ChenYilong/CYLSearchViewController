@@ -170,8 +170,6 @@ class CYLSearchDiscoverFragment : Fragment(), CYLMenuDelegate, CYLSearchBarViewD
     // The playback state of the animation item (the Switch and the SeekBar under the bar write it).
     private var animationLoops = false
     private var animationSpeed = 1f
-    // The tag lists' background style, switched by the toggle under the playback row: Liquid Glass (default, owner rule 6) or flat.
-    private var glassStyle = true
 
     private inner class RecentSource : CYLMenuDataSource {
         var searches: MutableList<String> = mutableListOf()
@@ -304,26 +302,20 @@ class CYLSearchDiscoverFragment : Fragment(), CYLMenuDelegate, CYLSearchBarViewD
             addView(speedLabel)
             addView(playAgain)
         }
-        // Background style of both tag lists: Liquid Glass or flat, the current style as text (CYLSearchTagListStyle.applyBackgroundStyle).
+        // The example's one look switch (CYLDemoAppearance), the same as the button on the Examples page: Liquid Glass or flat.
         val styleText = TextView(context).apply { setTextColor(secondary) }
-        fun showStyle() {
-            styleText.text = getString(
-                R.string.cyl_discover_styleLabel,
-                getString(if (glassStyle) R.string.cyl_discover_styleGlass else R.string.cyl_discover_styleFlat),
-            )
-        }
-        showStyle()
+        styleText.text = getString(
+            R.string.cyl_discover_styleLabel,
+            getString(if (CYLDemoAppearance.usesLiquidGlass) R.string.cyl_discover_styleGlass else R.string.cyl_discover_styleFlat),
+        )
         val styleSwitch = Switch(context).apply {
-            isChecked = glassStyle
+            isChecked = CYLDemoAppearance.usesLiquidGlass
             minimumHeight = dp(48f)
             minimumWidth = dp(48f)
             contentDescription = getString(R.string.cyl_discover_styleLabel, getString(R.string.cyl_discover_styleGlass))
             setOnCheckedChangeListener { _, checked ->
-                glassStyle = checked
-                showStyle()
-                val name = if (checked) "liquidGlass" else "flat"
-                CYLSearchTagListStyle.applyBackgroundStyle(name, recentList)
-                CYLSearchTagListStyle.applyBackgroundStyle(name, discoverList)
+                CYLDemoAppearance.setFlat(context, !checked)
+                activity?.recreate()
             }
         }
         val styleRow = LinearLayout(context).apply {
@@ -388,7 +380,7 @@ class CYLSearchDiscoverFragment : Fragment(), CYLMenuDelegate, CYLSearchBarViewD
     private fun recentStyle(): CYLMenuStyle = CYLMenuStyle().apply {
         CYLSearchTagListStyle.applyDefaults(this, requireContext())
         backgroundColor = Color.TRANSPARENT
-        CYLSearchTagListStyle.applyBackgroundStyle(if (glassStyle) "liquidGlass" else "flat", this)
+        CYLSearchTagListStyle.applyBackgroundStyle(CYLDemoAppearance.tagListStyle, this)
     }
 
     private fun discoverStyle(): CYLMenuStyle = CYLMenuStyle.gridStyleWithNumberOfItemsPerRow(2).apply {
@@ -396,7 +388,7 @@ class CYLSearchDiscoverFragment : Fragment(), CYLMenuDelegate, CYLSearchBarViewD
         backgroundColor = Color.TRANSPARENT
         // The refresh action is the built-in icon (docs/animated-icon-component.md, A), never the three dots. After the style.
         CYLSearchTagListHeader.applyRefreshIcon(requireContext(), this)
-        CYLSearchTagListStyle.applyBackgroundStyle(if (glassStyle) "liquidGlass" else "flat", this)
+        CYLSearchTagListStyle.applyBackgroundStyle(CYLDemoAppearance.tagListStyle, this)
     }
 
     // Data

@@ -31,13 +31,13 @@ private class CYLStripesView(context: Context) : View(context) {
 }
 
 /**
- * The gradient plate behind an example page (example-demos.md rule 7): a plain view that draws the gradient and sits BEHIND
+ * The gradient plate behind an example page (example-demos.md rule 7): a view that draws the gradient and its waves and sits BEHIND
  * the page's content as its sibling, never as an ancestor of a tag list. A tag list's `backdropSource` is this plate, so the
  * Liquid Glass of its tags, fold control and section boards can blur and refract it (the core forwards the one property to
  * every glass host; with null, or an ancestor, the glass draws tint + rim only; below Android 12 the flat fallback shows).
  */
 internal fun cylBackdropPlate(context: Context): View =
-    (if (cylDebugStripes) CYLStripesView(context) else View(context).apply { background = cylGradientPageBackground(context) }).apply {
+    (if (cylDebugStripes) CYLStripesView(context) else CYLGradientWavesView(context)).apply {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 

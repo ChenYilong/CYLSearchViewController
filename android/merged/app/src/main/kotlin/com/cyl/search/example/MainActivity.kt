@@ -25,12 +25,15 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         // `--ez CYLDebugStripes true`: hard-edged stripes instead of the gradient plate (debug only, off by default).
         cylDebugStripes = intent.getBooleanExtra("CYLDebugStripes", false)
+        // The kept look, before any page is built: the core's own tag lists read it.
+        CYLDemoAppearance.load(this)
         registerPages(CYLTabBarPageRegistry.sharedRegistry)
         // `--es CYLDemoTabIconSource 2` (or the int extra): the same tabs with SVGA icons from
         // CYLTabBarConfiguration_svga.json (`CYLTabBarSVGAFilePath`), as the iOS example's `-CYLDemoTabIconSource 2`.
         val svga = (intent.getStringExtra(EXTRA_TAB_ICON_SOURCE)?.toIntOrNull() ?: intent.getIntExtra(EXTRA_TAB_ICON_SOURCE, 0)) == 2
         val file = if (svga) "CYLTabBarConfiguration_svga.json" else "CYLTabBarConfiguration.json"
         val controller = CYLTabBarController.tabBarControllerWithConfigurationFile(this, file)
+        controller.tabBarStyleType = CYLDemoAppearance.tabBarStyle
         // `adb shell am start -n com.cyl.search.example/.MainActivity --ei CYLDemoTab 2` selects that tab, for screenshots.
         // A theme change recreates the activity: the selected tab is kept through the saved state.
         val tab = intent.getIntExtra(EXTRA_TAB, savedInstanceState?.getInt(STATE_TAB, -1) ?: -1)

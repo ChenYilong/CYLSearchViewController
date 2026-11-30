@@ -68,7 +68,7 @@ internal fun Context.cylMenuList(
         val base = CYLMenuStyle().apply {
             CYLSearchTagListStyle.applyDefaults(this, context)
             titleMaxLines = CYLTagTitleMaxLines.UNLIMITED
-            CYLSearchTagListStyle.applyBackgroundStyle("liquidGlass", this)
+            CYLSearchTagListStyle.applyBackgroundStyle(CYLDemoAppearance.tagListStyle, this)
         }
         style = base
         selectionMode = CYLMenuSelectionMode.CYLMenuSelectionModeNone
@@ -100,6 +100,7 @@ class CYLSearchDemoMenuFragment : CYLExamplePage() {
     override fun createContent(context: Context): View {
         val page = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
         page.addView(context.cylSVGADemoHeader(), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        page.addView(styleButton(context), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         page.addView(context.cylMenuList(listOf(
             Triple(context.cylDemoText("demo.reproduction"), null) { push(CYLSearchExampleFragment()) },
             Triple(context.cylDemoText("demo.styles"), null) { push(CYLSearchPlaceholderGalleryFragment()) },
@@ -114,6 +115,27 @@ class CYLSearchDemoMenuFragment : CYLExamplePage() {
             Triple(context.cylDemoText("demo.shortList"), null) { push(CYLSearchShortListFragment()) },
         )), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return page
+    }
+
+    /**
+     * The one switch of the example's look (iOS `CYLDemoStyleButton`): the tab bar and every tag list, Liquid Glass or
+     * flat. The choice is kept; the activity is rebuilt with it.
+     */
+    private fun styleButton(context: Context): View {
+        val name = context.getString(if (CYLDemoAppearance.usesLiquidGlass) R.string.cyl_discover_styleGlass else R.string.cyl_discover_styleFlat)
+        return android.widget.Button(context, null, android.R.attr.borderlessButtonStyle).apply {
+            tag = "CYLDemoStyleButton"
+            text = context.getString(R.string.cyl_discover_styleLabel, name)
+            isAllCaps = false
+            gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            val density = context.resources.displayMetrics.density
+            minimumHeight = (48 * density).toInt()
+            setPadding((16 * density).toInt(), 0, (16 * density).toInt(), 0)
+            setOnClickListener {
+                CYLDemoAppearance.setFlat(context, CYLDemoAppearance.usesLiquidGlass)
+                activity?.recreate()
+            }
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: android.os.Bundle?) {

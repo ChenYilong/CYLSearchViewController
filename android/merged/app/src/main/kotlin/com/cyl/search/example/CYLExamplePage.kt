@@ -141,15 +141,10 @@ abstract class CYLExamplePage : Fragment() {
 
 /**
  * The gradient behind every example page (example-demos.md rule 7): the list on top draws no background, so the gradient shows
- * through and the Liquid Glass tags have something to blur and refract. Light: blue to pink to orange; dark: indigo to purple to teal.
+ * through and the Liquid Glass tags have something to blur and refract. The two colors are `CYLDemoAppearance.gradientColors`.
  */
 internal fun cylGradientPageBackground(context: Context): android.graphics.drawable.Drawable {
     val night = (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
         android.content.res.Configuration.UI_MODE_NIGHT_YES
-    val colors = if (night) {
-        intArrayOf(0xFF1B1F5E.toInt(), 0xFF5B2A86.toInt(), 0xFF0F6E7A.toInt())
-    } else {
-        intArrayOf(0xFF7FB7FF.toInt(), 0xFFFF9EC7.toInt(), 0xFFFFC27A.toInt())
-    }
-    return android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, colors)
+    return android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, CYLDemoAppearance.gradientColors(night))
 }
