@@ -766,24 +766,67 @@ extension CYLSearchExampleSearchBarTests {
         }
     }
 
-    /// The gradient's two colors keep the navy end exact in dark mode.
+    /// Light mode has a pale base and dark mode a deep one (example-demos rules 13 and 14); the same view follows a live
+    /// switch, gradient and waves.
     @MainActor
-    func testExampleGradientUsesTheTwoColors() throws {
-        let view = CYLDemoGradientView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
-        view.overrideUserInterfaceStyle = .dark
-        let window = testWindow(CGRect(x: 0, y: 0, width: 10, height: 10))
-        window.overrideUserInterfaceStyle = .dark
+    func testExampleGradientIsPaleInLightAndDeepInDarkAndFollowsALiveSwitch() throws {
+        let window = testWindow(CGRect(x: 0, y: 0, width: 100, height: 200))
+        window.overrideUserInterfaceStyle = .light
         window.isHidden = false
+        defer { window.isHidden = true }
+        let view = CYLDemoGradientView(frame: window.bounds)
         window.addSubview(view)
+        func hex(_ color: CGColor) -> String {
+            var (red, green, blue, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            UIColor(cgColor: color).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            return String(format: "#%02X%02X%02X", Int(red * 255 + 0.5), Int(green * 255 + 0.5), Int(blue * 255 + 0.5))
+        }
+        func luminance(_ color: CGColor) -> CGFloat {
+            var (red, green, blue, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+            UIColor(cgColor: color).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+            let linear = [red, green, blue].map { $0 <= 0.04045 ? $0 / 12.92 : pow(($0 + 0.055) / 1.055, 2.4) }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        func stops() throws -> [CGColor] {
+            try XCTUnwrap((view.layer as? CAGradientLayer)?.colors as? [CGColor])
+        }
         runLoop(0.1)
-        let colors = try XCTUnwrap((view.layer as? CAGradientLayer)?.colors as? [CGColor])
-        XCTAssertEqual(colors.count, 2)
-        var (red, green, blue, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-        UIColor(cgColor: colors[0]).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
-        XCTAssertEqual(red * 255, 0, accuracy: 0.5)
-        XCTAssertEqual(green * 255, 3, accuracy: 0.5)
-        XCTAssertEqual(blue * 255, 63, accuracy: 0.5)
-        window.isHidden = true
+        XCTAssertEqual(try stops().map(hex), ["#A6FFE8", "#B8B8C9"])
+        XCTAssertTrue(try stops().allSatisfy { luminance($0) > 0.45 }, "light mode: a pale base")
+        let lightFills = view.waveLayers.compactMap { $0.fillColor.map(hex) }
+        window.overrideUserInterfaceStyle = .dark
+        runLoop(0.1)
+        XCTAssertEqual(try stops().map(hex), ["#00033F", "#005B6B"])
+        XCTAssertTrue(try stops().allSatisfy { luminance($0) < 0.12 }, "dark mode: a deep base")
+        XCTAssertNotEqual(view.waveLayers.compactMap { $0.fillColor.map(hex) }, lightFills, "the waves follow too")
+    }
+
+    /// The waves move on a page's gradient only: not behind a navigation bar, not with Reduce Motion, not off screen.
+    @MainActor
+    func testExampleGradientWavesMoveUnlessMotionIsReduced() {
+        let (allowed, reduces) = (CYLDemoGradientView.allowsMotion, CYLDemoGradientView.reducesMotion)
+        CYLDemoGradientView.allowsMotion = true
+        CYLDemoGradientView.reducesMotion = { false }
+        let window = testWindow(CGRect(x: 0, y: 0, width: 100, height: 200))
+        window.isHidden = false
+        defer {
+            (CYLDemoGradientView.allowsMotion, CYLDemoGradientView.reducesMotion) = (allowed, reduces)
+            window.isHidden = true
+        }
+        let view = CYLDemoGradientView(frame: window.bounds)
+        func moving() -> Int {
+            view.waveLayers.filter { $0.animation(forKey: CYLDemoGradientView.waveAnimationKey) != nil }.count
+        }
+        view.layoutIfNeeded()
+        XCTAssertEqual(moving(), 0, "off screen")
+        window.addSubview(view)
+        view.layoutIfNeeded()
+        XCTAssertEqual(view.waveLayers.count, 2)
+        XCTAssertEqual(moving(), 2)
+        CYLDemoGradientView.reducesMotion = { true }
+        NotificationCenter.default.post(name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
+        XCTAssertEqual(moving(), 0, "Reduce Motion: still waves")
+        XCTAssertTrue(CYLDemoGradientView(frame: window.bounds, waves: false).waveLayers.isEmpty)
     }
 
     /// The search bar core's default tag style is the iOS example's recent-searches look (capsule tags, light border,

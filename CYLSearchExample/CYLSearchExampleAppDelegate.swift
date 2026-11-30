@@ -165,7 +165,7 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
      * The gradient behind the navigation bar too: before iOS 26 the bar is transparent over nothing on a page that starts below it.
      */
     private static func withGradient(_ navigation: UINavigationController) -> UINavigationController {
-        navigation.cylInstallDemoGradient()
+        navigation.cylInstallDemoGradient(waves: false)
         return navigation
     }
 

@@ -147,16 +147,108 @@ final class CYLDemoGradientView: UIView {
     }
 
     private static let white = (red: CGFloat(1), green: CGFloat(1), blue: CGFloat(1))
-    /// Light: both colors mixed into white. Dark: the navy as it is, to a quarter-lit mint on it.
+    /// Light, a pale base (#A6FFE8 to #B8B8C9): both colors mixed into white. Dark, a deep base (#00033F to #005B6B):
+    /// the navy as it is, to 35% mint over it. The owner confirmed both on 2026-11-30.
     private static let lightColors = [mix(mint, 0.35, white), mix(navy, 0.28, white)]
     private static let darkColors = [mix(navy, 1, white), mix(mint, 0.35, navy)]
 
-    override init(frame: CGRect) {
+    /// Whether waves may move at all: not under unit tests (their timing must not depend on a running animation).
+    static var allowsMotion = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil
+    /// The system's Reduce Motion setting (a test replaces it).
+    static var reducesMotion: () -> Bool = { UIAccessibility.isReduceMotionEnabled }
+    static let waveAnimationKey = "CYLDemoWave"
+
+    /// One wave: a sine whose length is the view's width, so that moving it by one length repeats without a jump.
+    private struct Wave {
+        let baseline: CGFloat  // share of the view's height
+        let amplitude: CGFloat
+        let period: CFTimeInterval
+        let movesLeft: Bool
+        let lightFill: UIColor
+        let darkFill: UIColor
+    }
+
+    private static let waves = [
+        Wave(baseline: 0.60, amplitude: 22, period: 9, movesLeft: true,
+             lightFill: UIColor(white: 1, alpha: 0.35), darkFill: mix(mint, 1, white).withAlphaComponent(0.10)),
+        Wave(baseline: 0.72, amplitude: 28, period: 14, movesLeft: false,
+             lightFill: mix(mint, 1, white).withAlphaComponent(0.16), darkFill: mix(mint, 1, white).withAlphaComponent(0.07)),
+    ]
+
+    /// The wave layers, empty for a still gradient.
+    private(set) var waveLayers: [CAShapeLayer] = []
+    private var wavePathSize = CGSize.zero
+
+    /// - Parameter waves: false for the still gradient behind a navigation controller, whose waves would not line up with
+    ///   the page's own above it.
+    init(frame: CGRect, waves: Bool = true) {
         super.init(frame: frame)
         guard let gradient = layer as? CAGradientLayer else { return }
         gradient.startPoint = CGPoint(x: 0, y: 0)
         gradient.endPoint = CGPoint(x: 1, y: 1)
+        clipsToBounds = true
+        isUserInteractionEnabled = false
+        if waves {
+            waveLayers = Self.waves.map { _ in CAShapeLayer() }
+            waveLayers.forEach { gradient.addSublayer($0) }
+            let center = NotificationCenter.default
+            center.addObserver(self, selector: #selector(updateMotion),
+                               name: UIAccessibility.reduceMotionStatusDidChangeNotification, object: nil)
+            center.addObserver(self, selector: #selector(updateMotion),
+                               name: UIApplication.willEnterForegroundNotification, object: nil)
+        }
         updateColors()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard bounds.size != wavePathSize, bounds.width > 0 else { return }
+        wavePathSize = bounds.size
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for (wave, shape) in zip(Self.waves, waveLayers) {
+            shape.frame = CGRect(x: 0, y: 0, width: bounds.width * 2, height: bounds.height)
+            shape.path = Self.path(of: wave, in: bounds.size)
+            shape.removeAnimation(forKey: Self.waveAnimationKey)  // its length is the old width
+        }
+        CATransaction.commit()
+        updateMotion()
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        updateMotion()
+    }
+
+    private static func path(of wave: Wave, in size: CGSize) -> CGPath {
+        let path = UIBezierPath()
+        let baseline = size.height * wave.baseline
+        path.move(to: CGPoint(x: 0, y: size.height))
+        for x in stride(from: CGFloat(0), through: size.width * 2, by: 4) {
+            path.addLine(to: CGPoint(x: x, y: baseline + wave.amplitude * sin(x / size.width * 2 * .pi)))
+        }
+        path.addLine(to: CGPoint(x: size.width * 2, y: size.height))
+        path.close()
+        return path.cgPath
+    }
+
+    /// Core Animation moves the waves (no timer); with Reduce Motion on they stand still.
+    @objc func updateMotion() {
+        let moves = Self.allowsMotion && !Self.reducesMotion() && window != nil && wavePathSize.width > 0
+        for (wave, shape) in zip(Self.waves, waveLayers) {
+            guard moves else {
+                shape.removeAnimation(forKey: Self.waveAnimationKey)
+                continue
+            }
+            guard shape.animation(forKey: Self.waveAnimationKey) == nil else { continue }
+            let move = CABasicAnimation(keyPath: "transform.translation.x")
+            move.fromValue = wave.movesLeft ? 0 : -wavePathSize.width
+            move.toValue = wave.movesLeft ? -wavePathSize.width : 0
+            move.duration = wave.period
+            move.repeatCount = .infinity
+            move.isRemovedOnCompletion = false
+            shape.add(move, forKey: Self.waveAnimationKey)
+        }
     }
 
     override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
@@ -172,8 +264,12 @@ final class CYLDemoGradientView: UIView {
 
     private func updateColors() {
         guard let gradient = layer as? CAGradientLayer else { return }
-        let colors = traitCollection.userInterfaceStyle == .dark ? Self.darkColors : Self.lightColors
-        gradient.colors = colors.map { $0.cgColor }
+        let isDark = traitCollection.userInterfaceStyle == .dark
+        gradient.colors = (isDark ? Self.darkColors : Self.lightColors).map { $0.cgColor }
+        // CGColors do not follow the trait collection: set the waves' fills here too.
+        for (wave, shape) in zip(Self.waves, waveLayers) {
+            shape.fillColor = (isDark ? wave.darkFill : wave.lightFill).cgColor
+        }
     }
 }
 
@@ -214,8 +310,8 @@ extension UIViewController {
      * Puts the demo gradient behind everything on the page (docs/instructions/example-demos.md, rule 7): the page is a
      * gradient and the glass tag lists on it have a backdrop to blur and refract.
      */
-    func cylInstallDemoGradient() {
-        let gradient = CYLDemoGradientView(frame: view.bounds)
+    func cylInstallDemoGradient(waves: Bool = true) {
+        let gradient = CYLDemoGradientView(frame: view.bounds, waves: waves)
         gradient.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.insertSubview(gradient, at: 0)
     }
