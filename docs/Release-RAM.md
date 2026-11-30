@@ -150,8 +150,9 @@ HarmonyOS: `Mate 70 Pro`.
 Rest of the run (`-Apply -SkipEmulators -RestartShell`): Obsidian, Android Studio, Chrome and Edge were not running and
 no File Explorer window was open, so only `explorer.exe` was restarted. Closing those four apps is still not exercised.
 
-Not explained: after one test round the headless `emulator-5558`, running when the round ended, was gone a few minutes
-later. It was started again.
+Not explained: twice the headless `emulator-5558` was gone a short time after it had been seen running (the second time
+within a minute, after another session had taken the build lock). The first time it was started again, the second time
+not, because that session held the lock.
 
 ## macOS
 
