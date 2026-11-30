@@ -3450,3 +3450,14 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Screenshot (iOS simulator iPhone 18 Pro, iOS 27.2, macOS 27, Xcode 27.2, commit 65fb3c4, 2026-11-30 NZDT): ![scrim or candidates, never both](assets/ios-sim-iphone18pro-ios272-20261130-overlay-one-surface-at-65fb3c4.png)
   - Open: the other platforms (Windows session) were not checked against the principle. The dark mode placeholder image
     is still nearly invisible (merge assessment K2).
+
+## TODO (2026-11-30): image files for the search bar icons in the iOS core (macOS part)
+
+- Context: `feat/harmonyos-parity`; the iOS part of "the same search bar icon files on every platform" (owner of this
+  part: macOS session).
+- Requirements: the iOS core ships image files and reads them in place of SF Symbols, so that every platform can copy
+  the same files; never export an SF Symbol; examples change only with the owner's permission.
+- Prompt (verbatim): "做 iOS 图标资源"
+- Prompt (English): "Do the iOS icon resources."
+- Status: started.
+
