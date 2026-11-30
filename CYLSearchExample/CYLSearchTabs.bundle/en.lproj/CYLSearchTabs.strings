@@ -18,3 +18,7 @@
 
 /* Search bar demo: the badged item. */
 "demo.searchBar.messages" = "Messages";
+"demo.style" = "Style: %@";
+"demo.style.liquid" = "Liquid Glass";
+"demo.style.flat" = "Flat";
+"demo.style.hint" = "Switches the tab bar and the tag lists between Liquid Glass and flat";

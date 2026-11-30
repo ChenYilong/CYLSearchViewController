@@ -38,6 +38,8 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
      */
     @objc public static func rootViewController() -> UIViewController {
         registerPages(CYLTabBarPageRegistry.shared)
+        // The core's own tag lists (suggestions as tags) follow the example's look too.
+        CYLSearchTagListStyle.tagBackgroundStyle = CYLDemoAppearance.usesLiquidGlass ? .liquidGlass : .flat
         do {
             let tabBarController = try tabBarControllerForIconSource()
             // `-CYLDemoTab 1` on launch selects that tab, for screenshots.
@@ -60,10 +62,10 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
     private static func tabBarControllerForIconSource() throws -> CYLTabBarController {
         let source = UserDefaults.standard.integer(forKey: "CYLDemoTabIconSource")
         if source == 2 {
-            return try CYLTabBarController(configurationFile: "CYLTabBarConfiguration_svga.json")
+            return try tabBarController(jsonFile: "CYLTabBarConfiguration_svga")
         }
         if source != 1 {
-            return try CYLTabBarController(configurationFile: "CYLTabBarConfiguration.json")
+            return try tabBarController(jsonFile: "CYLTabBarConfiguration")
         }
         // The initialization keys: the same tabs as CYLTabBarConfiguration.json, written in code, each with its SVGA file.
         // Search and Discover have a second file for dark mode (`CYLTabBarSVGADarkURL`), as the Rive demo's dark file.
@@ -83,11 +85,9 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
             }
             return attributes
         }
-        // `-CYLDemoTabBarStyle flatDesign` (or "liquidGlass", "default"): the same icons in another tab bar style.
-        let style = UserDefaults.standard.string(forKey: "CYLDemoTabBarStyle") ?? "default"
         return CYLTabBarController(configuration: [
             cylTabBarControllerContext: "CYLSearchExample",
-            cylTabBarControllerStyleType: style,
+            cylTabBarControllerStyleType: tabBarStyle,
             cylTabBarControllerTabBarItemsAttributes: tabs,
             cylTabBarControllerTitlePositionAdjustment: NSValue(uiOffset: UIOffset(horizontal: 0, vertical: -2)),
             cylTabBarControllerPlusButton: [
@@ -100,6 +100,25 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
                 cylPlusButtonCenterYMultiplier: 0.3,
             ],
         ])
+    }
+
+    /**
+     * The look's tab bar style; `-CYLDemoTabBarStyle default` (or "system") still overrides it.
+     */
+    private static var tabBarStyle: String {
+        UserDefaults.standard.string(forKey: "CYLDemoTabBarStyle") ?? CYLDemoAppearance.tabBarStyle
+    }
+
+    /**
+     * A tab bar from a JSON configuration file of the bundle, in the example's tab bar style (the files name none).
+     */
+    private static func tabBarController(jsonFile name: String) throws -> CYLTabBarController {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "json"),
+              var configuration = try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any] else {
+            return try CYLTabBarController(configurationFile: name + ".json")
+        }
+        configuration[cylTabBarControllerStyleType] = tabBarStyle
+        return CYLTabBarController(configuration: configuration)
     }
 
     /**
@@ -128,12 +147,20 @@ public final class CYLSearchExampleAppDelegate: UIResponder, UIApplicationDelega
     }
 
     private static func navigationController(root: UIViewController) -> UINavigationController {
-        UINavigationController(rootViewController: root)
+        withGradient(UINavigationController(rootViewController: root))
+    }
+
+    /**
+     * The gradient behind the navigation bar too: before iOS 26 the bar is transparent over nothing on a page that starts below it.
+     */
+    private static func withGradient(_ navigation: UINavigationController) -> UINavigationController {
+        navigation.cylInstallDemoGradient()
+        return navigation
     }
 
     private static func navigationController(root: UIViewController, placeholder: String) -> UINavigationController {
         let navigation = UINavigationController(rootViewController: root)
         root.cylInstallFirstLevelSearchBar(placeholder: placeholder)
-        return navigation
+        return withGradient(navigation)
     }
 }

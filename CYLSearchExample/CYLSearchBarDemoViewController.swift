@@ -23,6 +23,7 @@ public final class CYLSearchBarDemoViewController: UIViewController, CYLSearchBa
         // navigationItem.title: as the plus page, title would rename the plus button's tab item.
         navigationItem.title = demoText("demo.searchBar")
         view.backgroundColor = .systemBackground
+        cylInstallDemoGradient()
 
         searchBarView.placeholder = demoText("demo.searchBar.placeholder")
         searchBarView.showsCancelButton = true

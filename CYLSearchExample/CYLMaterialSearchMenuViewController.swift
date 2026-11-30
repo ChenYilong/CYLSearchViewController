@@ -22,6 +22,7 @@ final class CYLMaterialSearchMenuViewController: UITableViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        cylInstallDemoGradientBehindTable()
         navigationItem.title = "MaterialSearchView"
     }
 

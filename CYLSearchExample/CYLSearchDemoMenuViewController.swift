@@ -29,6 +29,7 @@ private final class CYLSVGADemoHeaderView: UIView {
 
     private let animationButton: CYLTagButton
     private let sourceButton = UIButton(type: .system)
+    private let styleButton = UIButton(type: .system)
 
     override init(frame: CGRect) {
         let url = Bundle.main.url(forResource: "tab_activity", withExtension: "svga")
@@ -45,6 +46,15 @@ private final class CYLSVGADemoHeaderView: UIView {
         sourceButton.addTarget(self, action: #selector(switchSource), for: .touchUpInside)
         sourceButton.setTitle(String(format: cylExampleText("svga.source"), Self.sourceName()), for: .normal)
         addSubview(sourceButton)
+
+        styleButton.titleLabel?.numberOfLines = 0
+        styleButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        styleButton.accessibilityIdentifier = "CYLDemoStyleButton"
+        styleButton.accessibilityHint = cylExampleText("demo.style.hint")
+        styleButton.addTarget(self, action: #selector(switchStyle), for: .touchUpInside)
+        let styleName = cylExampleText(CYLDemoAppearance.usesLiquidGlass ? "demo.style.liquid" : "demo.style.flat")
+        styleButton.setTitle(String(format: cylExampleText("demo.style"), styleName), for: .normal)
+        addSubview(styleButton)
     }
 
     required init?(coder: NSCoder) {
@@ -66,6 +76,13 @@ private final class CYLSVGADemoHeaderView: UIView {
         animationButton.frame = CGRect(x: inset, y: 12, width: width - inset * 2, height: 64)
         sourceButton.frame = CGRect(x: inset, y: 84, width: width - inset * 2, height: 44)
         sourceButton.contentHorizontalAlignment = .leading
+        styleButton.frame = CGRect(x: inset, y: 128, width: width - inset * 2, height: 44)
+        styleButton.contentHorizontalAlignment = .leading
+    }
+
+    @objc private func switchStyle() {
+        UserDefaults.standard.set(CYLDemoAppearance.usesLiquidGlass, forKey: CYLDemoAppearance.flatStyleKey)
+        rebuildRoot()
     }
 
     private static func sourceName() -> String {
@@ -77,6 +94,10 @@ private final class CYLSVGADemoHeaderView: UIView {
     @objc private func switchSource() {
         let source = (UserDefaults.standard.integer(forKey: "CYLDemoTabIconSource") + 1) % 3
         UserDefaults.standard.set(source, forKey: "CYLDemoTabIconSource")
+        rebuildRoot()
+    }
+
+    private func rebuildRoot() {
         // The examples tab stays selected in the new tab bar.
         UserDefaults.standard.set("1", forKey: "CYLDemoTab")
         window?.rootViewController = CYLSearchExampleAppDelegate.rootViewController()
@@ -114,12 +135,21 @@ final class CYLDemoGradientView: UIView {
         CAGradientLayer.self
     }
 
-    private static let lightColors = [UIColor(red: 0.55, green: 0.85, blue: 0.95, alpha: 1),
-                                      UIColor(red: 0.98, green: 0.62, blue: 0.78, alpha: 1),
-                                      UIColor(red: 1.0, green: 0.85, blue: 0.55, alpha: 1)]
-    private static let darkColors = [UIColor(red: 0.10, green: 0.18, blue: 0.45, alpha: 1),
-                                     UIColor(red: 0.42, green: 0.12, blue: 0.45, alpha: 1),
-                                     UIColor(red: 0.05, green: 0.35, blue: 0.40, alpha: 1)]
+    /// The two colors of the gradient, #00033F and #00FFBC (docs/instructions/example-demos.md, "Liquid Glass first").
+    private static let navy = (red: CGFloat(0x00) / 255, green: CGFloat(0x03) / 255, blue: CGFloat(0x3F) / 255)
+    private static let mint = (red: CGFloat(0x00) / 255, green: CGFloat(0xFF) / 255, blue: CGFloat(0xBC) / 255)
+
+    /// `share` of `color` over a base gray level (0 black, 1 white), so that text stays readable in both modes.
+    private static func mix(_ color: (red: CGFloat, green: CGFloat, blue: CGFloat), _ share: CGFloat,
+                            _ base: (red: CGFloat, green: CGFloat, blue: CGFloat)) -> UIColor {
+        UIColor(red: color.red * share + base.red * (1 - share), green: color.green * share + base.green * (1 - share),
+                blue: color.blue * share + base.blue * (1 - share), alpha: 1)
+    }
+
+    private static let white = (red: CGFloat(1), green: CGFloat(1), blue: CGFloat(1))
+    /// Light: both colors mixed into white. Dark: the navy as it is, to a quarter-lit mint on it.
+    private static let lightColors = [mix(mint, 0.35, white), mix(navy, 0.28, white)]
+    private static let darkColors = [mix(navy, 1, white), mix(mint, 0.35, navy)]
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -144,6 +174,37 @@ final class CYLDemoGradientView: UIView {
         guard let gradient = layer as? CAGradientLayer else { return }
         let colors = traitCollection.userInterfaceStyle == .dark ? Self.darkColors : Self.lightColors
         gradient.colors = colors.map { $0.cgColor }
+    }
+}
+
+/**
+ * The example's look (docs/instructions/example-demos.md, "Liquid Glass first"): Liquid Glass unless the switch on the
+ * Examples page (or the `-CYLDemoFlatStyle YES` launch argument) chose the flat style.
+ */
+enum CYLDemoAppearance {
+
+    /// The user default behind the switch; unset means Liquid Glass.
+    static let flatStyleKey = "CYLDemoFlatStyle"
+
+    static var usesLiquidGlass: Bool { !UserDefaults.standard.bool(forKey: flatStyleKey) }
+
+    /// CYLTabBarController's style name for the tab bar.
+    static var tabBarStyle: String { usesLiquidGlass ? "liquidGlass" : "flatDesign" }
+
+    /// The name `CYLSearchTagListStyle.applyBackgroundStyle(named:)` takes.
+    static var tagListStyle: String { usesLiquidGlass ? "liquidGlass" : "flat" }
+
+    /// The fill of an example's own tag style: clear over glass, a visible card color when flat.
+    static var tagFill: UIColor { usesLiquidGlass ? .clear : .tertiarySystemFill }
+}
+
+extension UITableViewController {
+
+    /**
+     * Puts the demo gradient behind the table (the tab pages' background).
+     */
+    func cylInstallDemoGradientBehindTable() {
+        tableView.backgroundView = CYLDemoGradientView(frame: tableView.bounds)
     }
 }
 
@@ -196,7 +257,7 @@ class CYLDemoTagListViewController: UIViewController, CYLMenuDataSource, CYLMenu
         // Rule 7: a gradient page, a clear list background, Liquid Glass board and tags that sample it.
         cylInstallDemoGradient()
         CYLSearchTagListStyle.applyDefaultStyle(to: tagList)
-        CYLSearchTagListStyle.applyBackgroundStyle(named: "liquidGlass", to: tagList)
+        CYLSearchTagListStyle.applyBackgroundStyle(named: CYLDemoAppearance.tagListStyle, to: tagList)
         let style = tagList.style.copy() as! CYLMenuStyle
         style.titleMaxLines = Self.titleLines
         tagList.style = style
@@ -333,7 +394,8 @@ public final class CYLSearchDemoMenuViewController: UITableViewController {
         super.viewDidLoad()
         // The navigation title only: `title` would also rename the tab this menu sits in.
         navigationItem.title = cylDemoText("demo.title")
-        tableView.tableHeaderView = CYLSVGADemoHeaderView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 136))
+        tableView.tableHeaderView = CYLSVGADemoHeaderView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 180))
+        cylInstallDemoGradientBehindTable()
     }
 
     public override func viewDidAppear(_ animated: Bool) {
@@ -378,6 +440,7 @@ public final class CYLSearchDemoMenuViewController: UITableViewController {
         cell.textLabel?.numberOfLines = 0
         cell.accessibilityIdentifier = "CYLDemoRow\(indexPath.row)"
         cell.accessoryType = .disclosureIndicator
+        cell.backgroundColor = .clear  // the gradient page shows through
         return cell
     }
 

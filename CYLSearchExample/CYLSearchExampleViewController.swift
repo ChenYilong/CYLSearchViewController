@@ -117,6 +117,7 @@ public final class CYLSearchExampleViewController: UITableViewController, CYLSea
         }
         definesPresentationContext = true
         tableView.tableFooterView = UIView()
+        cylInstallDemoGradientBehindTable()
         // The navigation bar holds only the search bar: the overlay demo's button heads the list.
         tableView.tableHeaderView = overlayButton()
         overlaySearchView.resultsDataSource = searchDataSource
@@ -221,6 +222,7 @@ public final class CYLSearchExampleViewController: UITableViewController, CYLSea
         let cell = tableView.dequeueReusableCell(withIdentifier: Self.cellIdentifier)
             ?? UITableViewCell(style: .default, reuseIdentifier: Self.cellIdentifier)
         searchDataSource.searchView(overlaySearchView, configureResultCell: cell, withResult: searchResults[indexPath.row])
+        cell.backgroundColor = .clear  // the gradient page shows through
         return cell
     }
 

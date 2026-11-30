@@ -18,3 +18,7 @@
 
 /* Search bar demo: the badged item. */
 "demo.searchBar.messages" = "メッセージ";
+"demo.style" = "スタイル: %@";
+"demo.style.liquid" = "Liquid Glass";
+"demo.style.flat" = "フラット";
+"demo.style.hint" = "タブバーとタグ一覧を Liquid Glass とフラットで切り替えます";

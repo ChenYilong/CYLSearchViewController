@@ -738,10 +738,62 @@ extension CYLSearchExampleSearchBarTests {
         XCTAssertNotNil(list.style.moreButtonImage)
     }
 
+    /// "Liquid Glass first" (docs/instructions/example-demos.md): with the switch never touched, the tab bar of both icon
+    /// sources and the example's tag styles are Liquid Glass; after the switch both are flat.
+    @MainActor
+    func testExampleLookIsLiquidGlassFirstAndTheSwitchMakesItFlat() throws {
+        let defaults = UserDefaults.standard
+        let coreStyle = CYLSearchTagListStyle.tagBackgroundStyle
+        let keys = [CYLDemoAppearance.flatStyleKey, "CYLDemoTabIconSource"]
+        keys.forEach { defaults.removeObject(forKey: $0) }
+        defer {
+            keys.forEach { defaults.removeObject(forKey: $0) }
+            CYLSearchTagListStyle.tagBackgroundStyle = coreStyle
+        }
+        for source in [0, 1] {
+            defaults.set(source, forKey: "CYLDemoTabIconSource")
+            for flat in [false, true] {
+                defaults.set(flat, forKey: CYLDemoAppearance.flatStyleKey)
+                if !flat { defaults.removeObject(forKey: CYLDemoAppearance.flatStyleKey) }
+                let root = try XCTUnwrap(CYLSearchExampleAppDelegate.rootViewController() as? CYLTabBarController)
+                XCTAssertEqual(root.tabBarStyleType, flat ? .flatDesign : .liquidGlass, "icon source \(source), flat \(flat)")
+                XCTAssertEqual(CYLSearchDiscoverViewController.recentStyle().backgroundStyle, flat ? .flat : .liquidGlass)
+                XCTAssertEqual(CYLSearchDiscoverViewController.discoverStyle().backgroundStyle, flat ? .flat : .liquidGlass)
+                XCTAssertEqual(CYLSearchTagListStyle.tagBackgroundStyle, flat ? .flat : .liquidGlass, "the core's tag lists")
+                let first = try XCTUnwrap(root.viewControllers?.first as? UINavigationController)
+                XCTAssertTrue(first.view.subviews.first is CYLDemoGradientView, "the gradient behind the navigation bar")
+            }
+        }
+    }
+
+    /// The gradient's two colors keep the navy end exact in dark mode.
+    @MainActor
+    func testExampleGradientUsesTheTwoColors() throws {
+        let view = CYLDemoGradientView(frame: CGRect(x: 0, y: 0, width: 10, height: 10))
+        view.overrideUserInterfaceStyle = .dark
+        let window = testWindow(CGRect(x: 0, y: 0, width: 10, height: 10))
+        window.overrideUserInterfaceStyle = .dark
+        window.isHidden = false
+        window.addSubview(view)
+        runLoop(0.1)
+        let colors = try XCTUnwrap((view.layer as? CAGradientLayer)?.colors as? [CGColor])
+        XCTAssertEqual(colors.count, 2)
+        var (red, green, blue, alpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        UIColor(cgColor: colors[0]).getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        XCTAssertEqual(red * 255, 0, accuracy: 0.5)
+        XCTAssertEqual(green * 255, 3, accuracy: 0.5)
+        XCTAssertEqual(blue * 255, 63, accuracy: 0.5)
+        window.isHidden = true
+    }
+
     /// The search bar core's default tag style is the iOS example's recent-searches look (capsule tags, light border,
     /// bold header, 16 pt inset); the corner radius and any other value can be customized.
     @MainActor
     func testDefaultTagStyleMatchesTheExampleRecentSearchesAndCanBeCustomized() {
+        // The example app (started by other tests) sets the core's tag background: start from the core's own default.
+        let appStyle = CYLSearchTagListStyle.tagBackgroundStyle
+        CYLSearchTagListStyle.tagBackgroundStyle = .flat
+        defer { CYLSearchTagListStyle.tagBackgroundStyle = appStyle }
         let core = CYLMenuStyle()
         CYLSearchTagListStyle.applyDefaults(to: core)
         let example = CYLSearchDiscoverViewController.recentStyle()

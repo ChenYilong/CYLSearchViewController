@@ -18,3 +18,7 @@
 
 /* Search bar demo: the badged item. */
 "demo.searchBar.messages" = "訊息";
+"demo.style" = "樣式：%@";
+"demo.style.liquid" = "液態玻璃";
+"demo.style.flat" = "扁平";
+"demo.style.hint" = "在液態玻璃與扁平之間切換標籤列和標籤列表";

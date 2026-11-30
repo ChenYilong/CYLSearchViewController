@@ -197,12 +197,12 @@ final class CYLContactTagEditorViewController: UIViewController {
             appearance.font = font
             appearance.borderWidth = 0
         }
-        style.normalAppearance.backgroundColor = .clear
+        style.normalAppearance.backgroundColor = CYLDemoAppearance.tagFill
         style.normalAppearance.textColor = .label
         style.selectedAppearance.backgroundColor = green.withAlphaComponent(0.3)
         style.selectedAppearance.textColor = .label  // green text on green glass has poor contrast in dark mode
-        style.backgroundStyle = .liquidGlass  // the one parameter that makes every tag Liquid Glass (flat below iOS 26)
-        style.sectionBackgroundStyle = .liquidGlass  // the glass board under the tags
+        style.backgroundStyle = CYLDemoAppearance.usesLiquidGlass ? .liquidGlass : .flat  // the one parameter (flat below iOS 26 too)
+        style.sectionBackgroundStyle = CYLDemoAppearance.usesLiquidGlass ? .liquidGlass : .flat  // the board under the tags
         style.itemHeight = 36
         style.interitemSpacing = 12
         style.lineSpacing = 12
