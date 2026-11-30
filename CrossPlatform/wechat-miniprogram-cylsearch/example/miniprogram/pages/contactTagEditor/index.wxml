@@ -14,12 +14,12 @@
   <view slot="content" class="body {{managing ? 'body-managing' : ''}}">
     <block wx:if="{{query}}">
       <view class="header"><text class="header-title" role="heading">{{texts.results}}</text></view>
-      <cyl-tag-cloud id="results" tags="{{resultTags}}" listStyle="{{style}}" selectionMode="multiple" bind:tagtap="onTagTap" />
+      <cyl-tag-list id="results" tags="{{resultTags}}" listStyle="{{style}}" selectionMode="multiple" bind:tagtap="onTagTap" />
       <view wx:if="{{canCreate}}" class="create" role="button" id="CYLContactTagsCreate" bindtap="onCreateTap">＋ {{texts.newTag}}: {{createTitle}}</view>
     </block>
     <block wx:else>
       <!-- Recent: CollectionViewClassifyMenu's built-in clear button in the header. -->
-      <cyl-tag-cloud wx:if="{{recentTags.length}}" id="recent" tags="{{recentTags}}" listStyle="{{style}}" selectionMode="multiple"
+      <cyl-tag-list wx:if="{{recentTags.length}}" id="recent" tags="{{recentTags}}" listStyle="{{style}}" selectionMode="multiple"
         showsSectionHeaders="{{true}}" sectionTitle="{{texts.recent}}" showsClearButton="{{true}}"
         bind:tagtap="onTagTap" bind:clearbuttontap="onClearRecent" />
       <view class="header">
@@ -28,7 +28,7 @@
       </view>
       <!-- My Tags: folded to three rows, the chevron as its last tag; the cloud's editing mode while managing (pencil and cross,
            dragging, renaming by id). -->
-      <cyl-tag-cloud id="mine" tags="{{mineTags}}" listStyle="{{style}}" selectionMode="multiple" editing="{{managing}}"
+      <cyl-tag-list id="mine" tags="{{mineTags}}" listStyle="{{style}}" selectionMode="multiple" editing="{{managing}}"
         defaultVisibleRows="{{3}}" foldControlContent="icon"
         supportsRenamingItems="{{true}}" showsAddItemViewWhileEditing="{{false}}" allowsReordering="{{true}}"
         bind:tagtap="onTagTap" bind:tagdelete="onTagDelete" bind:tagmove="onTagMove" bind:tagrename="onTagRename"

@@ -1,11 +1,11 @@
 // "Edit Remarks" (iOS CYLContactRemarkViewController): a remark name and the contact's tags (a display-only
-// cyl-tag-cloud); "Tags" opens "Edit Tags". Without tags, CYLTableViewPlaceHolder's placeholder takes the list's place
+// cyl-tag-list); "Tags" opens "Edit Tags". Without tags, CYLTableViewPlaceHolder's placeholder takes the list's place
 // and opens the editor too. Launch options (query): editor=1 opens the editor, empty=1 starts without tags, reset=1
 // forgets the saved edits, latency=<seconds> is the server's delay (iOS -CYLContactTags* launch arguments).
 const { cylContactTagsText: t, cylContactTagsSharedStore, bundledData, cylContactTagStyle } = require('../../utils/cyl_contact_tags');
 
-// cyl-tag-cloud's full style with the demo's look.
-const STYLE = cylContactTagStyle(require('cyl-tag-list-miniprogram').tagCloud.defaultStyle());
+// cyl-tag-list's full flat tag style with the demo's look.
+const STYLE = cylContactTagStyle(require('cyl-tag-list-miniprogram').tagModel.defaultStyle());
 
 Page({
   data: { texts: { editRemarks: '', remarkName: '', tags: '', hintEdit: '', done: '', remarkNoTags: '' }, style: STYLE, tags: [], doneEnabled: false, placeholderComponents: [] },

@@ -244,7 +244,7 @@ class CYLContactTagServer {
 }
 
 /**
- * The demo's tag look (iOS CYLContactTagEditorViewController.tagStyle()) over cyl-tag-cloud's full `base` style
+ * The demo's tag look (iOS CYLContactTagEditorViewController.tagStyle()) over cyl-tag-list's full flat tag `base` style
  * (model.defaultStyle()): Liquid Glass tags (the one parameter `backgroundStyle: 'liquidGlass'`; the glass is the background, so a
  * tag has no fill and no border of its own), green selected tags (a green tint of the glass, the glass keeps 75% of its alpha),
  * 16 pt, 36 pt tall, 12 pt apart.

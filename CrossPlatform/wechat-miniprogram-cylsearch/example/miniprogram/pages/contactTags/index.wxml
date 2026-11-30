@@ -8,7 +8,7 @@
     <text>{{texts.tags}}</text><text class="chevron">›</text>
   </view>
   <view wx:if="{{tags.length}}" id="CYLContactRemarkTags" bindtap="editTags">
-    <cyl-tag-cloud tags="{{tags}}" listStyle="{{style}}" selectionMode="none" />
+    <cyl-tag-list tags="{{tags}}" listStyle="{{style}}" selectionMode="none" />
   </view>
   <!-- Without tags: CYLTableViewPlaceHolder's placeholder, a button that opens the editor. -->
   <view wx:else class="empty" role="button" aria-label="{{texts.remarkNoTags}}, {{texts.hintEdit}}" id="CYLContactRemarkEmptyTags" bindtap="editTags">

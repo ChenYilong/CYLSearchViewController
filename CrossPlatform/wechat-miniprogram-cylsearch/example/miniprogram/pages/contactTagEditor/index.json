@@ -1,7 +1,7 @@
 {
   "disableScroll": true,
   "usingComponents": {
-    "cyl-tag-cloud": "cyl-tag-list-miniprogram/cyl-tag-cloud/cyl-tag-cloud",
+    "cyl-tag-list": "cyl-tag-list-miniprogram/cyl-tag-list/cyl-tag-list",
     "cyl-placeholder": "cyl-placeholder-miniprogram/cyl-placeholder/index",
     "cyl-placeholder-hud": "cyl-placeholder-miniprogram/cyl-placeholder-hud/index"
   }

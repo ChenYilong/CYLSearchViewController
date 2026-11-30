@@ -105,8 +105,8 @@ test('the grid style is the iOS discoverStyle() over the base style of the cloud
 
 // The synced tag cloud (example/miniprogram/miniprogram_npm, git-ignored, made by `npm run sync-example`): when it is there,
 // a hot topic renders as an equal cell of two per row with its icon and reads "title, label".
-const cloudModel = path.join(__dirname, '../example/miniprogram/miniprogram_npm/cyl-tag-list-miniprogram/cyl-tag-cloud/model.js');
-test('the synced tag cloud renders the grid cell of a hot topic', { skip: !fs.existsSync(cloudModel) }, () => {
+const cloudModel = path.join(__dirname, '../example/miniprogram/miniprogram_npm/cyl-tag-list-miniprogram/cyl-tag-list/tag-model.js');
+test('the synced tag list renders the grid cell of a hot topic', { skip: !fs.existsSync(cloudModel) }, () => {
   const model = require(cloudModel);
   const listStyle = cylDiscoverCloudStyle(model.defaultStyle(), { iconSize: 30 });
   const [plain, hot] = cylDiscoverCloudTags([{ title: 'A' }, { title: 'B', icon: 'hot' }], '/hot.png', 'Hot')

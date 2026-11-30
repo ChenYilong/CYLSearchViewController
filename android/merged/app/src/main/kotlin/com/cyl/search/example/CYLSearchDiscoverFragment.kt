@@ -6,7 +6,6 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.util.TypedValue
@@ -27,7 +26,6 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.fragment.app.Fragment
-import com.cyl.classifymenu.CYLBadgeDrawable
 import com.cyl.classifymenu.CYLIndexPath
 import com.cyl.classifymenu.CYLMenuDataSource
 import com.cyl.classifymenu.CYLMenuDelegate
@@ -105,20 +103,6 @@ class CYLSearchDiscoverData(val discoverCount: Int, val recentSearches: List<Str
         } catch (error: Exception) {
             CYLSearchDiscoverData(6, emptyList(), emptyList())
         }
-
-        /**
-         * The hot icon of the app's language (3x image), labelled for TalkBack by the caller.
-         */
-        fun hotIcon(context: Context): Drawable? = try {
-            context.assets.open("CYLSearchDiscover.bundle/${languageFolder()}/discover-hot@3x.png").use { stream ->
-                // A 3x image: 480 dpi, so it shows at its point size. CYLBadgeDrawable is drawn in its own colors (not
-                // tinted like a tag icon) and gives TalkBack its label.
-                val bitmap = android.graphics.BitmapFactory.decodeStream(stream).apply { density = 480 }
-                CYLBadgeDrawable(context.resources, bitmap, context.getString(R.string.cyl_discover_hot))
-            }
-        } catch (error: Exception) {
-            null
-        }
     }
 }
 
@@ -190,8 +174,9 @@ class CYLSearchDiscoverFragment : Fragment(), CYLMenuDelegate, CYLSearchBarViewD
         override fun menuNumberOfItemsInSection(section: Int) = topics.size
         override fun menuTitleForSection(section: Int) = getString(R.string.cyl_discover_title)
         override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = topics[indexPath.item].title
-        override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): Drawable? =
-            if (topics[indexPath.item].icon == "hot") CYLSearchDiscoverData.hotIcon(requireContext()) else null
+        // CYLBadge draws no picture on Android yet: the hot topic wears a text badge until it does.
+        override fun menuBadgeValueForItemAtIndexPath(indexPath: CYLIndexPath): String? =
+            if (topics[indexPath.item].icon == "hot") getString(R.string.cyl_discover_hot) else null
         override fun menuAccessibilityHintForItemAtIndexPath(indexPath: CYLIndexPath) = getString(R.string.cyl_discover_tapToSearch)
         override fun menuShowsMoreButtonInSection(section: Int) = true
         override fun menuAccessibilityLabelForMoreButtonInSection(section: Int) = CYLSearchTagListHeader.refreshLabel(requireContext())

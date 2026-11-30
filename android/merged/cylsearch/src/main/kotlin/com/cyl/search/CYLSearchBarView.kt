@@ -59,6 +59,8 @@ import com.cyl.classifymenu.CYLMenuStyle
 import com.cyl.classifymenu.CYLOffset
 import com.cyl.classifymenu.CYLSize
 import com.cyl.classifymenu.CYLTagButton
+import com.cyl.tabbar.CYLBadgeAttributeKey
+import com.cyl.tabbar.cylBadgeFont
 import kotlin.math.hypot
 import kotlin.math.max
 
@@ -3499,7 +3501,7 @@ class CYLSearchBarItem @JvmOverloads constructor(
     /**
      * Padding around the badge text, in dp (start, top, end, bottom).
      */
-    var badgeContentInsets: FloatArray = floatArrayOf(4f, 0f, 4f, 0f)
+    var badgeContentInsets: FloatArray = DEFAULT_BADGE_CONTENT_INSETS.copyOf()
         set(value) { field = value; itemChanged() }
 
     /**
@@ -3608,6 +3610,9 @@ class CYLSearchBarItem @JvmOverloads constructor(
          * `cornerRadius` that follows the item: 10 dp with a background, square without one.
          */
         const val AUTOMATIC_CORNER_RADIUS: Float = -1f
+
+        /** The default of `badgeContentInsets`: with it, CYLBadge's own padding stays. */
+        internal val DEFAULT_BADGE_CONTENT_INSETS = floatArrayOf(4f, 0f, 4f, 0f)
 
         /**
          * `cornerRadius` of a capsule (half the height), the same constant as `CYLAnimatedItemCornerRadiusCapsule`.
@@ -3879,17 +3884,19 @@ internal class CYLSearchBarItemButton(context: Context, item: CYLSearchBarItem) 
         animationURL = if (isDivider) null else item.animationURL?.toString()
         animationLoops = item.animationLoops
         animationSpeed = item.animationSpeed
-        // The tag's own badge: its `badgeValue` is CYLBadge's, which CYLTagButton does not lay out yet (docs/task-log.md).
-        tagBadgeValue = if (isDivider) null else item.badgeValue
-        badgeColor = item.badgeColor
         isEnabled = item.isEnabled
         isSelected = item.isSelected
         alpha = if (item.isEnabled) 1f else DISABLED_ALPHA
         (item.animatedImage as? Animatable)?.start()
-        val attributes = item.badgeTextAttributes(item.currentState) ?: item.badgeTextAttributes(CYLSearchBarItemState.Normal)
-        badgeLabel.setTextColor(attributes?.color ?: Color.WHITE)
-        badgeLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, attributes?.sizeSp ?: BADGE_SIZE)
-        badgeLabel.typeface = attributes?.typeface ?: Typeface.DEFAULT_BOLD
+        // CYLBadge draws the badge and CYLTagButton places it; the style goes first, so the badge appears with it.
+        val badgeText = if (isDivider) null else item.badgeValue
+        val badgeFont = item.badgeTextAttributes(item.currentState) ?: item.badgeTextAttributes(CYLSearchBarItemState.Normal)
+        badgeAttributes = if (badgeText == null) null else cylBadgeStyle(badgeFont)
+        badgeValue = badgeText
+        // CYLBadge's attributes carry a font size only: a typeface goes to the badge itself.
+        badgeFont?.typeface?.takeIf { badgeText != null }?.let {
+            badgeAnchorView.cylBadgeFont = com.cyl.tabbar.CYLFont(badgeFont.sizeSp ?: BADGE_SIZE, it)
+        }
         divider.visibility = if (isDivider) VISIBLE else GONE
         // The secondary label color, resolved at every reload so a live light/dark switch recolors it.
         divider.setBackgroundColor(CYLSearchBarView.secondaryLabelColor(context))
@@ -3947,32 +3954,26 @@ internal class CYLSearchBarItemButton(context: Context, item: CYLSearchBarItem) 
         }
         // The whole item is dimmed while disabled; the animated icon is not dimmed a second time.
         animationView?.alpha = 1f
-        layOutItemBadge(width, height)
     }
 
-    /**
-     * The item's badge metrics on the tag's badge: its smallest size, text padding and position adjustment, from the
-     * corner the tag placed it at.
-     */
-    private fun layOutItemBadge(width: Int, height: Int) {
-        val value = item.badgeValue ?: return
-        if (item.style == CYLSearchBarItemStyle.Divider || badgeLabel.visibility != VISIBLE) return
-        val isDot = value.isEmpty()
-        val side = dp(if (isDot) 8f else if (item.badgeSize > 0) item.badgeSize else 16f)
-        val insets = if (isDot) floatArrayOf(0f, 0f, 0f, 0f) else item.badgeContentInsets
-        badgeLabel.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
-        val textWidth = if (isDot) 0 else badgeLabel.measuredWidth
-        val textHeight = if (isDot) 0 else badgeLabel.measuredHeight
-        val badgeWidth = max(side, textWidth + dp(insets.getOrElse(0) { 0f } + insets.getOrElse(2) { 0f }))
-        val badgeHeight = max(side, textHeight + dp(insets.getOrElse(1) { 0f } + insets.getOrElse(3) { 0f }))
-        // Kept inside the tag, which clips its content.
-        val x = (badgeFrame.x * density).toInt().coerceIn(0, max(0, width - badgeWidth))
-        val y = (badgeFrame.y * density).toInt().coerceIn(0, max(0, height - badgeHeight))
-        badgeLabel.measure(MeasureSpec.makeMeasureSpec(badgeWidth, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(badgeHeight, MeasureSpec.EXACTLY))
-        badgeLabel.layout(x, y, x + badgeWidth, y + badgeHeight)
-        (badgeLabel.background as? GradientDrawable)?.cornerRadius = badgeHeight / 2f
-        badgeLabel.translationX = item.badgePositionAdjustment.getOrElse(0) { 0f } * density
-        badgeLabel.translationY = item.badgePositionAdjustment.getOrElse(1) { 0f } * density
+    /** The item's badge settings as CYLBadge's attributes; what is not set keeps CYLBadge's appearance. */
+    private fun cylBadgeStyle(text: CYLSearchBarItemTextAttributes?): Map<String, Any?> {
+        val style = mutableMapOf<String, Any?>()
+        item.badgeColor?.let { style[CYLBadgeAttributeKey.COLOR] = it }
+        text?.color?.let { style[CYLBadgeAttributeKey.TEXT_COLOR] = it }
+        text?.sizeSp?.let { style[CYLBadgeAttributeKey.FONT] = it }
+        if (item.badgeSize > 0f) style[CYLBadgeAttributeKey.MINIMUM_SIZE] = listOf(item.badgeSize, item.badgeSize)
+        // The item keeps (start, top, end, bottom); CYLBadge takes (top, left, bottom, right).
+        val insets = item.badgeContentInsets
+        if (insets.size == 4 && !insets.contentEquals(CYLSearchBarItem.DEFAULT_BADGE_CONTENT_INSETS)) {
+            style[CYLBadgeAttributeKey.CONTENT_INSETS] = listOf(insets[1], insets[0], insets[3], insets[2])
+        }
+        val move = item.badgePositionAdjustment
+        if (move.size == 2 && (move[0] != 0f || move[1] != 0f)) {
+            val base = com.cyl.tabbar.CYLBadgeAppearance.globalAppearance.centerOffset
+            style[CYLBadgeAttributeKey.CENTER_OFFSET] = listOf(base.horizontal + move[0], base.vertical + move[1])
+        }
+        return style
     }
 
     private companion object {

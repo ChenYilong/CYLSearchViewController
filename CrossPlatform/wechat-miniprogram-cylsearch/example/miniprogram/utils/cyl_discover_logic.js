@@ -26,7 +26,7 @@ function cylSearchedRecent(recent, text) {
 }
 
 /**
- * The topics of a page as the tags of CollectionViewClassifyMenu's tag cloud (`<cyl-tag-cloud tags="...">`, CYLTag
+ * The topics of a page as the tags of CollectionViewClassifyMenu's tag cloud (`<cyl-tag-list tags="...">`, CYLTag
  * objects as its `makeTag` builds them): the title, and for a hot topic the localized hot icon with its label, which
  * the cloud reads after the title ("Title, Hot"). The grid itself is the cloud's, not the page's.
  */
@@ -51,7 +51,7 @@ function cylHotIconSize(language) {
 
 /**
  * The iOS example's `discoverStyle()` (`CYLMenuStyle.gridStyle(itemsPerRow: 2)` with its changes) over the cloud's full
- * `base` style (`require('cyl-tag-list-miniprogram').tagCloud.defaultStyle()`): two equal cells per row, plain 17 pt
+ * `base` style (`require('cyl-tag-list-miniprogram').tagModel.defaultStyle()`): two equal cells per row, plain 17 pt
  * medium titles (no fill, no border), 36 high, 24 apart in a row and 16 between rows, section insets {4, 16, 16, 16}.
  * `options.dark` picks the white title color; `options.iconSize` is the hot icon's box (`cylHotIconSize`).
  */

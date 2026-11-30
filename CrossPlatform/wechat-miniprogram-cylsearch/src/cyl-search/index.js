@@ -23,7 +23,7 @@ const text = (key) => CYLSearchResources.localizedString(undefined, key);
  * (with `showsContent`: your own view in place of the suggestions, iOS `contentView`). The content page is the one
  * scroller below the bar and scrolls by itself; it holds its scrolling only while a tag list inside has a drag
  * (`reorderingchange`) or a smear (`smearingchange`) active, which that list sends as bubbling, composed events
- * through the slot (CollectionViewClassifyMenu's `cyl-tag-cloud`). Put your content in the slot: do not wrap it in a
+ * through the slot (CollectionViewClassifyMenu's `cyl-tag-list`). Put your content in the slot: do not wrap it in a
  * `<scroll-view>` of your own, and do not switch scrolling yourself.
  */
 Component({

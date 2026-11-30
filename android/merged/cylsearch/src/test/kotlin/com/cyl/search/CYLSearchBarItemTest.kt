@@ -8,6 +8,7 @@ import android.view.View
 import android.widget.FrameLayout
 import com.cyl.classifymenu.CYLControlState
 import com.cyl.classifymenu.CYLTagButton
+import com.cyl.tabbar.cylBadgeBackgroundColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -114,8 +115,9 @@ class CYLSearchBarItemTest {
         assertSame(camera.image, cameraView.image)
         camera.badgeValue = "5"
         camera.badgeColor = Color.YELLOW
-        assertEquals("5", cameraView.tagBadgeValue)
-        assertEquals(Color.YELLOW, cameraView.badgeColor)
+        assertEquals("5", cameraView.badgeValue)
+        assertEquals(Color.YELLOW, cameraView.badgeAttributes?.get("color"))
+        assertEquals(Color.YELLOW, cameraView.badgeAnchorView.cylBadgeBackgroundColor)
         camera.badgeValue = null
         camera.badgeColor = null
         val animationURL = Uri.parse("file:///nonexistent/CYLSearchBarItemIcon.json")
@@ -142,10 +144,12 @@ class CYLSearchBarItemTest {
 
         // Badge, text attributes and tint.
         camera.badgeValue = "3"
-        assertEquals(View.VISIBLE, cameraView.badgeLabel.visibility)
-        assertEquals("3", cameraView.badgeLabel.text.toString())
+        // CYLBadge draws it, and a color that was taken back goes back to CYLBadge's own.
+        assertTrue(cameraView.isShowingBadge)
+        assertEquals("3", cameraView.badgeValue)
+        assertTrue(cameraView.badgeAnchorView.cylBadgeBackgroundColor != Color.YELLOW)
         camera.badgeValue = null
-        assertEquals(View.GONE, cameraView.badgeLabel.visibility)
+        assertFalse(cameraView.isShowingBadge)
         search.setTitleTextAttributes(CYLSearchBarItemTextAttributes(color = Color.BLUE), CYLSearchBarItemState.Normal)
         assertEquals(Color.BLUE, search.titleTextAttributes(CYLSearchBarItemState.Normal)?.color)
         assertEquals(Color.BLUE, searchView.titleLabel.currentTextColor)

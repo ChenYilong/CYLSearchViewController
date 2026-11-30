@@ -5,6 +5,7 @@ import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize, CYLTagButton,
   CYLTagButtonHost
 } from '@cyl/classifymenu';
+import { CYLBadgeAppearance } from 'cylbadge';
 import { CYLSearchResources } from './CYLSearchResources';
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.
@@ -67,6 +68,9 @@ interface CYLSearchNavigationFieldPreset {
 function cylSearchNavigationFieldPreset(): CYLSearchNavigationFieldPreset {
   return { cornerRadius: 18, shadowOpacity: 0.06, fontSize: 16, showsSearchIcon: false, bordered: true };
 }
+
+/** The default of `badgeContentInsets`: with it, CYLBadge's own padding stays. */
+const CYLSearchBarItemBadgeContentInsets: number = 4;
 
 /**
  * What the `CYLTagButton` of a search bar item shows (iOS `CYLSearchBarItemButton.reload()`).
@@ -829,7 +833,7 @@ export class CYLSearchBarItem {
   /**
    * Horizontal padding around the badge text, in vp.
    */
-  @Trace badgeContentInsets: number = 4;
+  @Trace badgeContentInsets: number = CYLSearchBarItemBadgeContentInsets;
   /**
    * Moves the badge from the icon's top end corner, in vp.
    */
@@ -881,6 +885,21 @@ export class CYLSearchBarItem {
     }
   }
 
+  /** The item's badge sizes as CYLBadge's attributes; what is not set keeps CYLBadge's appearance. */
+  private itemBadgeStyle(fontSize: number | undefined): Record<string, Object> {
+    const style: Record<string, Object> = {};
+    if (fontSize !== undefined) {
+      style['font'] = fontSize;
+    }
+    if (this.badgeSize > 0) {
+      style['minimumSize'] = [this.badgeSize, this.badgeSize];
+    }
+    if (this.badgeContentInsets !== CYLSearchBarItemBadgeContentInsets) {
+      style['contentInsets'] = [0, this.badgeContentInsets, 0, this.badgeContentInsets];
+    }
+    return style;
+  }
+
   /**
    * Styles `itemView` from the item for its current state (iOS `CYLSearchBarItemButton.reload()`): no border, the
    * item's background (transparent by default), its tint (`barTint` when it has none) for the title and the icon, its
@@ -903,15 +922,28 @@ export class CYLSearchBarItem {
     button.animationSpeed = this.animationSpeed;
     button.isSelected = this.isSelected;
     const badge = this.badgeTextAttributes(this.currentState) ?? this.badgeTextAttributes(CYLSearchBarItemState.normal);
-    button.badgeColor = this.badgeColor;
-    button.badgeTextColor = badge?.color;
-    button.badgeFont = badge?.size !== undefined || badge?.weight !== undefined ?
-      new CYLFont(badge?.size ?? 11, badge?.weight ?? FontWeight.Medium) : undefined;
-    button.badgeMinimumSize = this.badgeSize > 0 ? new CYLSize(this.badgeSize, this.badgeSize) : CYLSize.ZERO;
-    button.badgeContentInsets = new CYLEdgeInsets(0, this.badgeContentInsets, 0, this.badgeContentInsets);
-    button.badgePositionAdjustment = new CYLOffset(cylLength(this.badgePositionAdjustment.x),
-      cylLength(this.badgePositionAdjustment.y));
+    // CYLBadge draws the badge and the tag button places it.
     button.badgeValue = content.badgeValue;
+    button.badgeAttributes = content.badgeValue === undefined ? undefined : this.itemBadgeStyle(badge?.size);
+    // CYLBadge's attributes take hex colors and no weight: those are set on the badge the button made.
+    const model = button.badge;
+    if (model !== undefined) {
+      if (this.badgeColor !== undefined) {
+        model.backgroundColor = this.badgeColor;
+      }
+      if (badge?.color !== undefined) {
+        model.textColor = badge.color;
+      }
+      if (badge?.weight !== undefined) {
+        model.textAttributes = { fontWeight: badge.weight };
+      }
+      const dx = cylLength(this.badgePositionAdjustment.x);
+      const dy = cylLength(this.badgePositionAdjustment.y);
+      if (dx !== 0 || dy !== 0) {
+        const base = model.centerOffset ?? CYLBadgeAppearance.globalAppearance.centerOffset;
+        model.centerOffset = { horizontal: base.horizontal + dx, vertical: base.vertical + dy };
+      }
+    }
     button.accessibilityLabel = this.itemAccessibilityLabel ?? this.title;
     return button;
   }

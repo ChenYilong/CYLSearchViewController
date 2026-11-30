@@ -319,6 +319,12 @@ export default function cylSearchCoreTest() {
       expect(icon.style.normalAppearance.borderWidth).assertEqual(0);
       // A plain icon item hugs its glyph (20 vp, no empty room; its 36 vp touch width is a hit area), 36 vp high.
       expect(camera.hugsContent).assertTrue();
+      // CYLBadge draws the badge; the tag button keeps room for it, so it is not clipped.
+      expect(icon.badge !== undefined).assertTrue();
+      expect(icon.intrinsicSize().width > 20).assertTrue();
+      expect(icon.intrinsicSize().height >= 36).assertTrue();
+      camera.badgeValue = undefined;
+      expect(camera.reloadItemView(undefined).badge === undefined).assertTrue();
       expect(icon.intrinsicSize().width).assertEqual(20);
       expect(icon.intrinsicSize().height).assertEqual(36);
       // An item with a shape of its own keeps its size: at least 36 vp wide.

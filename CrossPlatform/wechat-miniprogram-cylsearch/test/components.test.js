@@ -219,7 +219,7 @@ test('cyl-search-bar draws each item with cyl-tag-button: title, image, badge, a
   assert.equal(divider.badgeValue, null);
   assert.equal(text.title, 'Search');
   assert.equal(text.badgeValue, '3');
-  assert.equal(text.badgeColor, '#0000FF');
+  assert.deepEqual(text.badgeAttributes, { color: '#0000FF' }, 'cyl-badge draws it');
   assert.equal(text.tagStyle.normal.contentInsets.left, 0, 'a plain text item hugs its title: no inset');
   assert.equal(text.tagStyle.normal.font.weight, 'semibold');
   // A tap plays the animated icon, then selects the item.

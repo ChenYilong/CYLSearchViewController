@@ -42,7 +42,7 @@
         <cyl-search-refresh-button bind:tap="refreshDiscover" />
       </view>
       <!-- The grid is CollectionViewClassifyMenu's tag cloud (two equal cells per row, the iOS example's discoverStyle()). -->
-      <cyl-tag-cloud tags="{{topicTags}}" listStyle="{{topicStyle}}" selectionMode="none" bind:tagtap="onTopicTap" />
+      <cyl-tag-list tags="{{topicTags}}" listStyle="{{topicStyle}}" selectionMode="none" bind:tagtap="onTopicTap" />
     </view>
   </scroll-view>
 

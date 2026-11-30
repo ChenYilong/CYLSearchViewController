@@ -655,7 +655,7 @@ class CYLSearchBarItem {
       animationLoops: this.animationLoops === true,
       animationSpeed: Number(this.animationSpeed) > 0 ? Number(this.animationSpeed) : 1,
       badgeValue: divider || this.badgeValue === undefined ? null : this.badgeValue,
-      badgeColor: this.badgeColor || '',
+      badgeAttributes: this.badgeColor ? { color: this.badgeColor } : null,
       accessibilityLabel: this.itemAccessibilityLabel || this.title || '',
       selected: this.isSelected,
       tagStyle: {

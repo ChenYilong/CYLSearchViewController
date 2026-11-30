@@ -986,16 +986,12 @@ internal class CYLFlutterTagListView(context: Context, arguments: Map<String, An
     override fun menuShowsClearButtonForSection(section: Int) = showsClearButton && !showsRefreshButton
     override fun menuShowsMoreButtonInSection(section: Int) = showsRefreshButton
     override fun menuAccessibilityLabelForMoreButtonInSection(section: Int) = CYLSearchTagListHeader.refreshLabel(appContext)
-    override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): android.graphics.drawable.Drawable? {
-        val image = loadedImages[tagImages.getOrNull(indexPath.item).orEmpty()] ?: return null
-        val label = tagImageLabels.getOrNull(indexPath.item).orEmpty()
-        // CYLBadgeDrawable is drawn in its own colors and gives TalkBack its label (the hot icon says "Hot").
-        return if (label.isNotEmpty() && image is android.graphics.drawable.BitmapDrawable) {
-            com.cyl.classifymenu.CYLBadgeDrawable(appContext.resources, image.bitmap, label)
-        } else {
-            image
-        }
-    }
+    // A tag image with a label is the image badge (the "hot" picture). CYLBadge draws no picture on Android yet, so
+    // the label is the text of a CYLBadge badge; a picture without a label stays the tag's image.
+    override fun menuImageForItemAtIndexPath(indexPath: CYLIndexPath): android.graphics.drawable.Drawable? =
+        if (menuBadgeValueForItemAtIndexPath(indexPath) != null) null else loadedImages[tagImages.getOrNull(indexPath.item).orEmpty()]
+    override fun menuBadgeValueForItemAtIndexPath(indexPath: CYLIndexPath): String? =
+        tagImageLabels.getOrNull(indexPath.item)?.takeIf { it.isNotEmpty() && !tagImages.getOrNull(indexPath.item).isNullOrEmpty() }
     override fun supportsRenamingItems() = supportsRenaming
     override fun menuRenameItemAtIndexPath(indexPath: CYLIndexPath, title: String) = Unit
     override fun supportsMovingItems() = true

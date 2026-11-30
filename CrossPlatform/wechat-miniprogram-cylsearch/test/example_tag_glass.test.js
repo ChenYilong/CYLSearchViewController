@@ -43,7 +43,7 @@ test('the contact tags carry backgroundStyle liquidGlass, no own fill or border,
 test('the Discover recent tags stay opaque white, flat, and are no tag list', () => {
   const wxml = read('discoverSearch', 'index.wxml');
   assert.match(wxml, /class="tag measure-tag"|wx:for="\{\{visibleRecent\}\}"/);
-  assert.doesNotMatch(wxml.split('<cyl-tag-cloud')[0], /<cyl-tag-cloud/);
+  assert.doesNotMatch(wxml.split('<cyl-tag-list')[0], /<cyl-tag-list/);
   const wxss = read('discoverSearch', 'index.wxss');
   assert.match(wxss, /^\.tag \{[^}]*background: #fff;/m);
   const script = read('discoverSearch', 'index.js');

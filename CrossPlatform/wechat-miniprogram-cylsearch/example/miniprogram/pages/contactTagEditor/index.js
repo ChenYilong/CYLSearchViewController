@@ -1,5 +1,5 @@
 // "Edit Tags" (iOS CYLContactTagEditorViewController): chooses, creates, renames and deletes a contact's tags, searched
-// with this library's cyl-search-bar; the tags are CollectionViewClassifyMenu's cyl-tag-cloud (one per section).
+// with this library's cyl-search-bar; the tags are CollectionViewClassifyMenu's cyl-tag-list (one flat list per section).
 // - "Recent" (the cloud's built-in clear button) and "My Tags" (with "Manage").
 // - "Manage" switches "My Tags" into the cloud's editing mode: the pencil and the cross on each tag, dragging; the pencil
 //   or a title tap renames in the editing bar (cyl-search-bar editingBar, pinned to the keyboard), which adds otherwise.
@@ -10,8 +10,8 @@
 // Launch options (query): latency=<seconds>.
 const { cylContactTagsText: t, cylContactTagsSharedStore, CYLContactTagServer, MINE, RECENT, cylContactTagStyle } = require('../../utils/cyl_contact_tags');
 
-// cyl-tag-cloud's full style with the demo's look.
-const STYLE = cylContactTagStyle(require('cyl-tag-list-miniprogram').tagCloud.defaultStyle());
+// cyl-tag-list's full flat tag style with the demo's look.
+const STYLE = cylContactTagStyle(require('cyl-tag-list-miniprogram').tagModel.defaultStyle());
 
 function tagsOf(store, ids) {
   return ids.map((id) => ({ identifier: id, title: store.title(id) || id, isEnabled: true, isDeletable: false }));

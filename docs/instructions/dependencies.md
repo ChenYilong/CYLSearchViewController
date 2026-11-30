@@ -140,8 +140,12 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
 - iOS, 2026-12-01 (replaces, for iOS only, the two CYLTabBarController and CollectionViewClassifyMenu pins above):
   CYLTabBarController `e46479509771b006e291576fafeb70288a8ba521` and CollectionViewClassifyMenu
   `5d40c0c7740d127c406ef94366faaa54f893dba0` in the root, Flutter and React Native iOS `Podfile`s, the Flutter example
-  `pubspec.yaml` and `cyl.tabbar.ios.commit`. Android, HarmonyOS and the mini program have not moved yet
-  ([merge assessment](../merge-readiness-feat-harmonyos-parity.md), row P1).
+  `pubspec.yaml` and `cyl.tabbar.ios.commit`.
+- Android, HarmonyOS, the mini program and the Flutter and React Native Android hosts, 2026-12-01 (the owner's
+  decision): the same two commits as iOS, so the first two bullets above are history. At this pair every badge is
+  CYLBadge's; ClassifyMenu removed `CYLBadgeDrawable`, the tag button's own badge settings and the mini program's
+  `cyl-tag-cloud` (`cyl-tag-list` takes its flat tags). CYLBadge has no picture badge on Android: the "hot" tag shows
+  a text badge there until it has one.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 

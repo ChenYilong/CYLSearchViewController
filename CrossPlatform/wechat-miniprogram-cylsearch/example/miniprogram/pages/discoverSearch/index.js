@@ -19,7 +19,7 @@ const ANIMATION_ITEM_INDEX = 1;
 const ANIMATION_URL = '/assets/tab/svga/tab_activity.svga.bin';
 const CAMERA_IMAGE = '/assets/discover/camera.viewfinder.svg';
 // The tag cloud's full base style (CollectionViewClassifyMenu's model.defaultStyle()); the grid look is cylDiscoverCloudStyle.
-const CLOUD_BASE_STYLE = require('cyl-tag-list-miniprogram').tagCloud.defaultStyle();
+const CLOUD_BASE_STYLE = require('cyl-tag-list-miniprogram').tagModel.defaultStyle();
 
 Page({
   data: {

@@ -16,6 +16,24 @@ needed.
 | Flutter | `CrossPlatform/flutter_cylsearch` |
 | React Native | `CrossPlatform/react-native-cylsearch` |
 
+#### Changes through the pinned libraries (2026-12-01, against earlier commits of this branch only)
+
+CYLTabBarController `e4647950` and CollectionViewClassifyMenu `5d40c0c7` draw every badge with CYLBadge. `master` has
+none of these platforms, so only builds made from earlier commits of this branch are affected:
+
+- Android: a search bar item's view (`CYLTagButton`) has no `tagBadgeValue`, `badgeLabel` or own badge colors; read
+  `badgeValue`, `badgeAttributes` (CYLBadge's keys) and `badgeAnchorView`. ClassifyMenu's `CYLBadgeDrawable` is gone.
+- HarmonyOS: the item view has no `badgeColor`, `badgeTextColor`, `badgeFont`, `badgeMinimumSize`,
+  `badgeContentInsets` or `badgePositionAdjustment`; it has `badgeValue`, `badgeAttributes` and the `badge` object.
+- Mini program: `cyl-tag-button` takes `badgeAttributes` instead of `badgeColor`, and `cyl-tag-cloud` is removed
+  (use `cyl-tag-list`; ClassifyMenu's `cyl-tag-list-miniprogram` README, "Migration from cyl-tag-cloud").
+- Android, Flutter and React Native Android: a tag image that has a label (the "hot" picture) shows as a CYLBadge text
+  badge with the label as its text, because CYLBadge draws no picture there yet. iOS is unchanged.
+
+The properties of `CYLSearchBarItem` (`badgeValue`, `badgeColor`, `badgeSize`, the insets and the position
+adjustment) keep their names on every platform. A search bar item with a badge can now be wider and taller by the room
+the badge needs (HarmonyOS: a 20 x 36 icon item becomes 32 x 40), so that it is not clipped.
+
 ### iOS
 
 Compared with the five public headers of `master` (`Sources/CYLSearchViewController/*.h`). Method: every class,
