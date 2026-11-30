@@ -5,6 +5,32 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-01): hot tag badge on Android, trailing and vertically centered, like iOS
+
+- Context: owner request after the freeze at `8e554273`. Screenshot named by the owner:
+  [Android, Flutter, React Native "Hot" badge](assets/android-emu-api37-20261201-hot-text-badge-native-flutter-rn.png), where
+  CYLBadge sits on the tag's top corner.
+- Prompt (verbatim): "badge 采用 cylbadge 右侧，水平方向中心线对齐，上下间距对齐的badge样式，如果实现不了。给cylbadge增加样式。实现该效果，对比iOS端效果。与iOS版保持一致/private/tmp/xpr/csvc-badge/docs/assets/android-emu-api37-20261201-hot-text-badge-native-flutter-rn.png"
+- Prompt (English): "Make the badge a CYLBadge style at the right side, centered on the horizontal center line, with equal
+  space above and below. If that cannot be done, add a style to CYLBadge. Produce that effect, compare it with iOS, and
+  keep it the same as the iOS version."
+- iOS reference (iOS Simulator, iPhone 18 Pro, iOS 27.2, tree of `ff878571`, measured from the screen pixels,
+  2026-12-01): the hot picture is 30 x 18 pt, 14 pt from the tag's right edge (the same as the title's left inset),
+  9 pt above and 9 pt below in a 36 pt tag; a badged and a plain tag are equally tall; the title truncates before it.
+  From `discover-hot@3x.png`: corner radius about 3 pt, white regular text with a cap height of 6.7 pt (about 10 pt
+  font), background RGB 240, 61, 61. The picture says "HOT"; the Android string says "Hot".
+- Requirement: CYLBadge placement "trailing, vertically centered" (leading edge after the anchor's trailing edge plus
+  the gap, centers aligned, `centerOffset` added on top, mirrored right to left); ClassifyMenu's tag button reserves
+  gap + badge width after the title and no room above; this repository's Android example asks for it on the hot topic.
+- Found at the pins: no placement option in CYLBadge iOS or Android, or in this repository's HarmonyOS and mini
+  program code. Android offers only `centerOffset` from the anchor's top corner, which is the app's own setting, so the
+  tag must not overwrite it. Newer heads (tab bar `985e7523`, ClassifyMenu `bb484d1b`): no such option found in the
+  badge commits and diffs searched.
+- Owners: CYLBadge (CYLTabBarController) and the tag button (CollectionViewClassifyMenu) belong to their sessions;
+  this repository's Android side to the Windows session; iOS repin, checks and the comparison to the macOS session.
+  Noted, not part of this request: the mini program draws its "HOT" picture before the title.
+- Status (2026-12-01): started.
+
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
 - Context: the user runs several Claude sessions on this repository at once,

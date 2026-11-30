@@ -137,6 +137,8 @@ B2's 4 were scored later that day.
 After the Windows sixth round P1, B4 and B5 were scored.
 B6 was scored after its screenshot.
 **6 points are open.**
+Owner request, not scored: the Android hot badge placed as on iOS (D3 row 54); it changes both library pins, so V1, V2
+and V3 repeat after it.
 
 | Gap | Rows | Points | Fix suggestion | Done when |
 |:---|:---|--:|:---|:---|
@@ -166,7 +168,7 @@ Do them in this order within each row. "Done when" is the acceptance check.
 | 11 | Mac, CYLTabBarController session, owner | K2: (b) fixed by the gradient (`5ae281a`); (c) gray plus title on iOS 17.5: reported to that session, which has not investigated it and said it will ask its user; (d) back button during swipe back: UIKit's own, no project fix unless the owner wants a design change | Owner accepts or closes (c) and (d) |
 | 12 | PlaceHolder session | Keep `3c196dd9` reachable: a pin tag, or a merge of pull request 31 that keeps the commit. If the ports' default color change lands, move all platforms once more and add a `CHANGELOG.md` line. The next pin pair has the same risk: `8ef055f0` is the head of unmerged tab bar pull request 813 (not an ancestor of pull request 824's `b611aaf2`), and ClassifyMenu's commits are on its unmerged pull request 32: ask both for pin tags | Tag or merge commit seen on the remote |
 | 13 | Mac | Done on 2026-12-01: V1 and V2 at `ff878571` (no iOS source, test, example, Podfile, workflow or script change up to the freeze); the example build and analyze job passed locally at `9677cc6` (0 warnings in `Sources/`); D3 rows match the headings | Three passing runs, lint passes, no unlisted `TODO` |
-| 14 | Mac | Freeze: the commit that scores B6 is the last one. Its `iOS` run must be green; the run ID goes in the reply and is read from the pull request's checks, not written in another commit (that commit would need a run of its own). If a hosted runner does not pick up a job, rerun the failed jobs without a push. Then ask for a review | G1 met; V3 +6, 100 / 100 |
+| 14 | Mac | Freeze (lifted on 2026-12-01 for the owner's hot badge request, D3 row 54; it moves to that task's last commit): the last commit. Its `iOS` run must be green; the run ID goes in the reply and is read from the pull request's checks, not written in another commit (that commit would need a run of its own). If a hosted runner does not pick up a job, rerun the failed jobs without a push. Then ask for a review | G1 met; V3 +6, 100 / 100 |
 | 15 | Owner | Accept the breaking changes (G4) and merge | Merge commit on `master` |
 
 ## Not part of the merge score: release
@@ -282,3 +284,4 @@ were headed `DONE` on 2026-11-30, and row 29 later the same day.
 | 51 | (2026-11-30): merge readiness, recheck the pin target and the gates | Status: PARTLY (2026-12-01): every platform repinned, B6 met, 94 / 100. | V3 |
 | 52 | (2026-11-30): sync the tab bar fix to the Windows platforms | Status: pins built and tested locally, not pushed; 60 / 100. | The Windows manifests' move to the pair (row P1); the tab bar on screen on Android, Flutter and React Native; CI |
 | 53 | (2026-12-01): the Windows rows of the merge assessment, sixth round, move to the new pin pair | Status (2026-12-01): PARTLY, 92 / 100. | The HarmonyOS text item badge position (upstream; row B5); a green iOS run (V3); follow-up outside the score: the Android image badge |
+| 54 | (2026-12-01): hot tag badge on Android, trailing and vertically centered, like iOS | Status (2026-12-01): started. | CYLBadge placement; ClassifyMenu tag button; Android example; repin; comparison; V3 |
