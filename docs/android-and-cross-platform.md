@@ -349,6 +349,8 @@ Score: 5/5 = 100.
     - Verified: iOS Release and Android release builds succeed; on the iPhone 17 simulator (iOS 26.3.1, Release,
       22:51) the floating glass tab bar shows four tabs and the plus button with its title, Discover selected.
       The plus button is not raised above the bar on iOS 26 (fixed 2026-11-16 with `alignsTitle: false`, see "Open TODOs").
+      Note (2026-11-30): in the iOS example that switch made the title gray and is removed; see
+      `CYLTabBarController-Integration.md`, "Superseded (2026-11-30)". The React Native result above is the 2026-11-16 one.
 
       ![React Native iOS: Discover with CYLTabBarController's tab bar; iPhone 17, iOS 26.3.1, Release, 2026-11-14 22:51](assets/rn-ios-discover-cyltabbar-iphone17-ios26.3.1.png) (commit 94b6621, 2026-11-14)
 

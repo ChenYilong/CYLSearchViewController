@@ -277,7 +277,10 @@ final class CYLSearchExampleSearchBarTests: CYLSearchExampleTestCase {
         XCTAssertTrue(imageSize.equalTo(CGSize(width: 52, height: 52)), "the CYLPlusButton image: \(NSCoder.string(for: imageSize))")
         // With the alignment off the button draws its title itself, in its initial gray. Aligned, Liquid Glass moves the title
         // into the tab item below; in the other styles the button's title takes the tab titles' color.
-        if !(plusButton.currentTitle ?? "").isEmpty {
+        if (plusButton.currentTitle ?? "").isEmpty {
+            let titles = (tabBarController.tabBar.items ?? []).map { $0.title ?? "" }
+            XCTAssertTrue(titles.contains("Search bar"), "the plus title is drawn by its tab item: \(titles)")
+        } else {
             XCTAssertNotEqual(plusButton.titleColor(for: .normal), UIColor.gray, "the plus title follows the tab titles")
         }
         window.isHidden = true

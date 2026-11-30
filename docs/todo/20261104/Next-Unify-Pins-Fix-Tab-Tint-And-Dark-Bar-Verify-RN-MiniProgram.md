@@ -227,6 +227,10 @@ assessment, corrections, and the bugs and TODOs missing above. State: pins and c
 
 ## 11. Second advisor assessment, including iOS (use this one for the release decision)
 
+> **Correction (2026-11-30, Mac iOS session):** the retained record of that session has no advisor call that returned
+> these numbers. Treat 84 / 100 and 52 / 100 in this section as the session's own estimates, not as advisor output.
+> For merging into `master`, use `docs/merge-readiness-feat-harmonyos-parity.md`.
+
 These are judgments of a stronger review model, not measurements. Section 2 scores 86 (features) and 76 (release) from the non-iOS work
 log. This assessment saw the iOS work, CI and the dependency chain, and scores **84 / 100 progress** (iOS about 90, Android about 85,
 HarmonyOS about 85, mini program, Flutter and React Native about 80 each) and **52 / 100 release readiness**. The release gap is mainly

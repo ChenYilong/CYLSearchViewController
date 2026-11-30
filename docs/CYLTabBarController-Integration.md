@@ -209,6 +209,10 @@ plus page; the Examples tab at the largest accessibility text size.
     ![iOS plus button before and after, a5158b8, 2026-11-21](assets/ios-iphone18pro-20261121-plus-button-raised.png)
     (iOS 27.2 simulator, iPhone 18 Pro, Xcode 27.2 27B52, macOS 27, CYLSearchViewController `a5158b8`, CYLTabBarController
     `41660d24`, 2026-11-21 23:29 +13:00.)
+  - **Superseded (2026-11-30), iOS:** `CYLPlusButtonAlignsTitle` false is removed from the three configurations and the
+    app delegate: it left the title in the button's initial gray. With CYLTabBarController `e7bb672e` and the default
+    alignment the button stays raised and the title follows the tab titles (iOS 17.5, 26.5, 27.2; `423375d`). Do not set
+    the switch to false in the iOS example.
   - Left (minor, CYLTabBarController): the button draws its own title in the core's default gray, not in the tab titles'
     color. `CYLTabBarItemTitleColor` takes a hex color only, which would not follow dark mode, so the example keeps
     the default. A dynamic title color for a non-aligned plus title is a CYLTabBarController option to ask for.
