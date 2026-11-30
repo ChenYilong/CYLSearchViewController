@@ -222,3 +222,4 @@ were headed `DONE` on 2026-11-30, and row 29 later the same day.
 | 44 | (2026-11-30): restore the pull request's CI checks and keep closing the merge score's missing points | Status: in progress. | A green `iOS` run (V3); B2, B4-B6, K2, K3; the owner's acceptance for G4 |
 | 45 | (2026-11-30): close the merge score's remaining defect row (K2) | Status: in progress. | A green iOS run (V3); the owner's OK for the (b) example fix; the (c) fix upstream |
 | 46 | (2026-11-30): fix steps for the missing points, and Liquid Glass first examples with a two color gradient | Status (2026-11-30): iOS done and the steps written (this document). | The Windows platforms' ports of rules 11-13; Flutter and React Native iOS |
+| 47 | (2026-11-30): moving wave gradient; the owner's light and dark backgrounds | Status (2026-11-30): iOS done. | Rules 11-14 on the other platforms; Reduce Motion on a device; a faint shade step on iOS 17.5 in dark mode |

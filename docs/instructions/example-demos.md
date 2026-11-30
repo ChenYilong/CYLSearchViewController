@@ -101,14 +101,47 @@ project code draws or animates it.
       "Style" button on the Examples page, user default `CYLDemoFlatStyle` (also a launch argument), the tab bar styles
       `liquidGlass` and `flatDesign`, and `CYLSearchTagListStyle` for tag lists. `-CYLDemoTabBarStyle default` still
       overrides the tab bar.
-  13. The views behind the tab bar have a gradient made of two colors: `#00033F` and `#00FFBC`, read on 2026-11-30 from
-      the owner's active iTerm2 profile (its background and its text color). Other platforms use these values and do not
-      read any settings. For readable text iOS does not paint the two colors edge to edge. Dark mode: `#00033F` to 35% of
-      `#00FFBC` over `#00033F`. Light mode: 35% of `#00FFBC` over white to 28% of `#00033F` over white. This light and
-      dark mapping is the Mac session's choice, not the owner's wording.
+  13. The views behind the tab bar have a two color gradient, diagonal from the top left (0,0) to the bottom right (1,1),
+      with a pale base in light mode and a deep base in dark mode. Copy these stops; do not compute or read colors:
+      - Light: `#A6FFE8` to `#B8B8C9`.
+      - Dark: `#00033F` to `#005B6B`.
+      The two modes must stay clearly different, or the components cannot be tested over both backgrounds, and the
+      example changes the background by itself when the system switches between light and dark, without a restart.
+      Origin: `#00033F` and `#00FFBC`, read on 2026-11-30 from the owner's active iTerm2 profile (its background and
+      text color); light mixes 35% of `#00FFBC` and 28% of `#00033F` into white, dark ends at 35% of `#00FFBC` over
+      `#00033F`. The owner confirmed these backgrounds on 2026-11-30 with a screenshot of them (second prompt set below).
 - Status: iOS done (`docs/task-log.md`, 2026-11-30). Android, HarmonyOS, the mini program, Flutter and React Native
   Android: the Windows session's work, not checked here. Flutter and React Native iOS: not done.
 - Flat style, raised plus button (iOS): the flat tab bar does not follow `CYLPlusButtonCenterYMultiplier` (0.3 and -0.5
   drew the same, iOS 27.2, 2026-11-30), so the button covered its tab's title. The example sets
   `CYLPlusButtonCenterYOffset` to -16 in the flat style (`af88fc1`); the title is readable and the button stays raised.
   Skills: `cyl-example-taglist`, `cyl-tabbar-integration`.
+
+## The gradient moves in waves (added 2026-11-30)
+
+- Prompts (verbatim), in the order sent:
+
+> 更新example tag ，文档，并 让渐变背景动起来，实现波动效果
+> 更新example tag 文档，将目前的配色作为暗黑模式的背景色，白天模式使用本项目icon图片中两个占比最大的色块，在example切换白天黑夜模式时自动更换背景颜色。
+> 更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。/private/tmp/xpr/csvc-badge/build/look/chk-all.png
+> 更换你白天模式背景色以下面截图的颜色为准：更新example tag： 需要暗黑模式与白天模式的背景保持区别，否则无法测试白天模式与暗黑模式的背景色与我们组件叠加后的效果。 白天要浅色低，暗黑要深色底。这个是原则，最终想实现的效果参考本图：。/private/tmp/xpr/csvc-badge/build/look/chk-all.png
+
+- Prompts (English): (1) "Update the example tag and documents; make the gradient background move, with a wave effect."
+  (2) "Document the current colors as the dark mode background; light mode uses the two largest color areas of this
+  project's icon; the background changes automatically when the example switches between light and dark." (3) "The dark
+  and light backgrounds must stay different, or our components cannot be tested over both. Pale base in light mode, deep
+  base in dark mode: that is the principle; the wanted result is this picture." (4) "Change your light mode background to
+  the colors of the screenshot below, which decides" (with prompt 3 and its picture again).
+- Reading: prompt 4 is the latest and replaces the icon colors of prompt 2. The picture is a local contact sheet of the
+  stops in rule 13; it is not committed.
+- Rule (every platform's example):
+  14. The gradient moves: two filled sine waves over it, each one view width long, moving by exactly one length so the
+      motion repeats without a jump, in opposite directions.
+      - Wave 1: baseline at 60% of the height, amplitude 22, period 9 s, moves left. Fill: light white at 35%, dark
+        `#00FFBC` at 10%.
+      - Wave 2: baseline at 72%, amplitude 28, period 14 s, moves right. Fill: light `#00FFBC` at 16%, dark `#00FFBC` at
+        7%.
+      - Use the platform's animation system (iOS: Core Animation, no timer). The fills change with light and dark too.
+      - With the system's reduce motion setting on, the waves stand still. Keep them still in unit tests.
+      - A backdrop behind a navigation bar, under the page's own gradient, has no waves: two sets would not line up.
+- Status: iOS done (`91f90d7`). Other platforms: not done here. Skills: `cyl-example-taglist`, `cyl-tabbar-integration`.

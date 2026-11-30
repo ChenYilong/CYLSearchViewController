@@ -23,3 +23,5 @@ Full rule: [docs/instructions/example-demos.md](../../../docs/instructions/examp
 10. Liquid Glass is the preferred style, not the only one: one example switch makes the tag lists and the tab bar flat,
     and the untouched switch shows liquid (example-demos.md, rules 11 and 12). Step 6 describes the liquid side.
 11. The gradient uses the two colors `#00033F` and `#00FFBC` (rule 13).
+12. The gradient moves in two waves and is pale in light mode, deep in dark mode, switching live (example-demos.md rules
+    13 and 14: copy the stops and wave values; still with reduce motion).

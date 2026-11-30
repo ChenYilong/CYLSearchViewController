@@ -179,3 +179,5 @@ The example's tab bar prefers the Liquid Glass style (`liquidGlass`); the exampl
 lists, to flat (`flatDesign`). Apply the style to every way the tab bar is built: JSON configuration files name no style,
 so add `cylTabBarControllerStyleType` to the parsed configuration. The views behind the tab bar use the two color
 gradient `#00033F` / `#00FFBC`. Full rule: [example-demos.md](../../../docs/instructions/example-demos.md), rules 11-13.
+Since 2026-11-30 that gradient moves in waves; copy the color stops and wave values from rules 13 and 14, and check a live
+light or dark switch and the reduce motion setting.

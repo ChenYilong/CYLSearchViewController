@@ -3821,8 +3821,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   passed as launch arguments and not applied). The SwiftUI host's tab bar takes the style too. Unit tests: 161, no
   failure.
 - Seen, not changed: with SVGA tab icons the unselected icons look faint, in the Liquid Glass and in the `default` style.
-- TODO: the Windows platforms' ports (rules 11-13); Flutter and React Native iOS; the light and dark color mapping waits
-  for the owner's opinion.
+- TODO: the Windows platforms' ports (rules 11-13); Flutter and React Native iOS. (The light and dark colors were
+  confirmed by the owner later on 2026-11-30: see "moving wave gradient" below.)
 
 ## TODO (2026-11-30): moving wave gradient; the owner's light and dark backgrounds
 
@@ -3850,4 +3850,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
      same picture)."
 - Reading: the latest prompt decides, so the light colors are the ones in the reference picture (not the icon's). Its
   pixels match the code of `5ae281a` in both modes, so the color values do not change.
-- Status: started.
+- Status (2026-11-30): iOS done, code in `91f90d7`; rules 13 (exact stops, owner confirmed) and 14 (waves).
+- Result: two Core Animation waves move on each page's gradient and stand still with Reduce Motion. Unit tests: 162, no
+  failure, iOS 27.2 simulator. On the simulator: between frames about 2 s apart, 11% of the sampled pixels of the lower
+  half changed and none of the upper half (also after a return from the background and after a tab change). With the app
+  running, `simctl ui appearance` switched the background both ways in the same process. The app process showed 0.2% CPU
+  while the waves moved (one `ps` reading). Reduce Motion is covered by a unit test only, not switched on a device.
+- Screenshots (2026-11-30, `91f90d7`, Xcode 27.2):
+  `assets/ios-sim-iphone18pro-ios272-20261130-moving-waves-light-dark-at-91f90d7.png` (2026-11-30, `91f90d7`, iOS 27.2
+  simulator iPhone 18 Pro) and, on the second platform,
+  `assets/ios-sim-iphone15-ios175-20261130-moving-waves-light-dark-at-91f90d7.png` (iOS 17.5 simulator iPhone 15, 2026-11-30 NZDT,
+  Xcode 27.2, `91f90d7`).
+- Seen, not changed: in dark mode on iOS 17.5 a faint shade step shows under the first tab's search bar, where the
+  navigation bar's still gradient meets the page's.
+- TODO: rules 11 to 14 on the other platforms (Windows: its platforms; Flutter and React Native iOS: not done); Reduce
+  Motion on a device; the faint step on iOS 17.5.
