@@ -20,8 +20,8 @@ needed.
 
 Compared with the five public headers of `master` (`Sources/CYLSearchViewController/*.h`). Method: every class,
 protocol and enum, and every property and Objective-C selector in them, looked up in the Objective-C interface header
-that this branch's core builds. Not compared: parameter and return types of methods, Swift names that Swift callers
-see. Runtime behavior was compared, by reading the code, only for the two classes kept by name. The replacements
+that this branch's core builds. Not compared: parameter and return types of methods, and Swift spellings except those of
+`CYLSearchResources`. Runtime behavior was compared, by reading the code, only for the two classes kept by name. The replacements
 below are the nearest interfaces; no old caller was ported to them to prove that they are equivalent.
 
 **The language and the dependencies changed.** The core is Swift (`Sources/CYLSearchBar`), `master` is Objective-C.
@@ -29,8 +29,13 @@ Import the module (`@import CYLSearchViewController;`). The pod now depends on `
 `CYLAnimatedItem`, `CYLBadge`, `CYLTableViewPlaceHolder/Core` and `CYLDeallocBlockExecutor`. The deployment target
 stays iOS 15.0. No resource file and no English string key of `master` is removed.
 
-**Unchanged by name:** `CYLSearchBarView` and `CYLSearchBarViewDelegate` (every `master` member is there), and the
-members of `CYLSearchResources`.
+**Unchanged by name:** `CYLSearchBarView` and `CYLSearchBarViewDelegate` (every `master` member is there). The
+Objective-C selectors of `CYLSearchResources` are unchanged too, but two of its **Swift** spellings changed:
+
+| `master`, from Swift (type-checked against its header) | Now |
+|:---|:---|
+| `CYLSearchResources.resourceBundle()` | `CYLSearchResources.resourceBundle` (a property) |
+| `CYLSearchResources.imageNamed("…")` | `CYLSearchResources.image(named: "…")` |
 
 **Changed: `CYLSearchController`** is still a view controller of that name with a different interface. These `master`
 members are gone:
