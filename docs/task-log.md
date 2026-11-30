@@ -2995,7 +2995,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Rows: P2 (repin, tests, screenshots); B4-B6 when the target exists.
 - Acceptance 100: Android and HarmonyOS pin `3c196dd9`, their unit tests pass at it, light and dark screenshots show
   the empty placeholder on both, documents updated. Acceptance 60: both pins moved and both unit test sets pass.
-- Status: started.
+- Status: P2 part done, 90 / 100 (2026-11-30). Not marked DONE: B4-B6 have no target yet.
+  - Pins: Android and HarmonyOS now name CYLTableViewPlaceHolder `3c196dd9`, the iOS commit.
+  - Android: unit tests at that pin, app 15 / 15 and `:cylsearch` 165 / 165, no failure or skip.
+  - HarmonyOS: both HAPs build; on the Mate 70 Pro emulator, `Tests run: 57, Failure: 0, Error: 0, Pass: 57`. The HAP's `CYLPlaceholderEmpty.json` has the same SHA-256 as the synced library's. The dependency sync used `CYL_PLACEHOLDER_DIR` = `android/merged/.cyl-deps/CYLTableViewPlaceHolder` (at `3c196dd9`), because the script's own fetch of that repository stalled.
+  - [android-placeholder-pin](assets/android-emulator-api37-20261130-placeholder-pin-3c196dd9.png): Android emulator, Android 17 (API 37), Gradle 9.4.1, compileSdk 35, Windows 11, commit d8d0081 plus the pin, CYLTableViewPlaceHolder 3c196dd9, light and dark, 2026-11-30 NZDT. The cactus animation is dark in light mode and white in dark mode.
+  - [harmonyos-placeholder-pin](assets/harmonyos-emulator-20261130-placeholder-pin-3c196dd9.png): HarmonyOS emulator Mate 70 Pro, HarmonyOS 6.0.0.112, DevEco Studio 6.0.1, Windows 11, commit 0eb83b6 plus the pin, CYLTableViewPlaceHolder 3c196dd9, light and dark, 2026-11-30 NZDT.
+- TODO (open): the default color of static template icons. iOS `3c196dd9` uses the label color; Android `CYLPlaceholderView.kt:450` is `defaultIconColor = ACCENT` and HarmonyOS `CYLPlaceholderView.ets:173` is `defaultIconColor = CYLPlaceholderAccentColor` (`#007AFF`). Code only: neither screenshot shows it. The change belongs to CYLTableViewPlaceHolder.
+- TODO (open): for an empty cache HarmonyOS draws the library's static, untinted `Empty` icon (sampled `#8EA1B0`) where Android plays the cactus animation. `CYLPlaceholderScenario.ets` gives `NoContent` as `iconComponent('empty', ...)` at both pins, so this is older than the repin. The new one-color `CYLPlaceholderEmpty.json` was therefore not seen drawn on HarmonyOS.
+- TODO (open): B4-B6. CollectionViewClassifyMenu `411a343b` (branch feat/harmony) bundles a tab bar with the needed CYLBadge change, but its iOS run 46354828450 was queued when read; the green run 46342954234 is on `c3cc304c`, which bundles an older one; its `badgeText` path waits for the macOS change and has no image badge. The owner chose on 2026-11-30 to wait for an image badge in CYLBadge Android.
 
 ## TODO (2026-11-30): fix the CI errors and watch CI for an hour
 
