@@ -18,5 +18,8 @@ needed.
 
 ### iOS
 
-Not written yet: row D1 of [the merge assessment](docs/merge-readiness-feat-harmonyos-parity.md), owned by the macOS
-session.
+Not complete: row D1 of [the merge assessment](docs/merge-readiness-feat-harmonyos-parity.md), owned by the macOS
+session. The comparison with `master` is not done. Known behavior changes so far:
+
+- `CYLSearchView` with a `scrimColor`: results, suggestions and placeholders now fill the view; before, the page was
+  only as tall as them and the dimmed host showed below. The scrim shows only when there is nothing to show.

@@ -3409,7 +3409,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt (English): "Sonnet: raise the score following the advisor's recommendations and fix steps, up to 100."
 - Status: in progress. Baseline 41 / 100 (`ef0bfa5`); the document lists each open row and its owner.
 
-## TODO (2026-11-30): the overlay and the search candidate list never show together
+## DONE (2026-11-30): the overlay and the search candidate list never show together
 
 - Context: `feat/harmonyos-parity`. In a screenshot of the example's "Overlay" page (`CYLSearchView` with a scrim,
   first row, third picture) the empty placeholder shows while a list with content shows under it.
@@ -3420,6 +3420,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt (English): "Find out why, in the third picture of the first row, the no-data placeholder and a search candidate
   list with content appear together; fix it (the request is repeated twice). The overlay and the search candidate list
   must keep to the principle that only one of them shows. Write the principle into the instruction files."
-- Status: started. Cause from the code: with `scrimColor` set, `CYLSearchView` makes its page only as tall as its
-  content, so the host page and its list show through the scrim under the placeholder.
-
+- Status: done on iOS (`65fb3c4`). Cause: the example's "Overlay" is a `CYLSearchView` with `scrimColor`. With a scrim the
+  core made its page only as tall as its content; with an empty query the content is the empty placeholder, so the host
+  page and its list showed through the dimmed rest of the screen. Fix in the core: a page with results, suggestions or
+  a placeholder fills the view; the scrim shows only when there is nothing to show. The principle is in `AGENTS.md`,
+  `instructions.md` (tag `core`), `docs/instructions/core.md` and the skill `cyl-search-field`.
+  `testScrimAndCandidateAreaNeverShowTogether` covers four states; unit tests 158 / 158 on iOS 27.2.
+  - Screenshot (iOS simulator iPhone 18 Pro, iOS 27.2, macOS 27, Xcode 27.2, commit 65fb3c4, 2026-11-30 NZDT): ![scrim or candidates, never both](assets/ios-sim-iphone18pro-ios272-20261130-overlay-one-surface-at-65fb3c4.png)
+  - Open: the other platforms (Windows session) were not checked against the principle. The dark mode placeholder image
+    is still nearly invisible (merge assessment K2).
