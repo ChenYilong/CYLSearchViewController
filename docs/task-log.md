@@ -3544,3 +3544,19 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - TODO (48 points): CYLBadge outside iOS (B4 to B6) and other platforms' tests (V4), Windows session; iOS badge
     settings and demo (B2, B3; B2 waits for a ClassifyMenu that bundles `b4be370c`); a green iOS CI run (V3); the dark
     placeholder fix, iOS 17.5 defects (K2); the React Native iOS build (K3); close the open task log entries (D3).
+
+## TODO (2026-11-30): fix the overlay placeholder that is invisible in dark mode, following the agent documents
+
+- Context: `feat/harmonyos-parity`; `build/plus/preview.png`, dark overlay: only the cactus's ground shadow shows. Cause
+  found in the entry "tint the placeholder in dark mode".
+- Requirements: fix it as the agent documents say: in the sub-repository that owns the file, then pin it here; no tint
+  override in this core.
+- Prompt (verbatim): "/private/tmp/xpr/csvc-badge/build/plus/preview.png 修复overlay 暗黑模式不可见 参照agent文档"
+- Prompt (English): "Fix the overlay that is invisible in dark mode in this preview image; follow the agent documents."
+- Status: waiting for CYLTableViewPlaceHolder. The file-scope rule asks before another repository is read or changed;
+  asked on 2026-11-30, the owner chose to give the fix to the CYLTableViewPlaceHolder session. The specification was
+  sent to it. The same blob (`0c4ca05f`) is in its iOS, Android, HarmonyOS and mini program packages.
+- TODO: after its commit: repin iOS (root, Flutter and React Native `Podfile` and `Podfile.lock`), note the temporary
+  pin difference to Android and HarmonyOS in `docs/instructions/dependencies.md`, unit tests, `pod lib lint`, light
+  and dark overlay screenshots, a new `build/plus/preview.png`.
+
