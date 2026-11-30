@@ -3507,7 +3507,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - Not seen in the app: the core's viewfinder camera. The iOS Discover example sets its own
     `UIImage(systemName: "camera.viewfinder")`; changing an example needs the owner's permission.
   - TODO: `mic`, `back` and the other bar icons are still SF Symbols (no artwork). The PNG icons do not follow symbol
-    configurations or the text size. `pod lib lint` not yet run on this commit. The other cores must copy the files
+    configurations or the text size. `pod lib lint` passed afterwards on `c33dcf2`. The other cores must copy the files
     (Windows session); until then the resource check of `docs/instructions/resources.md` reports them.
 
 ## TODO (2026-11-30): tint the placeholder in dark mode, a dark mode tag, and the merge score's missing points
@@ -3530,5 +3530,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   CYLAnimatedItemView; this core must use its existing default automatic tint logic, and check why it did not tint, to
   adapt to dark mode. Continue to complete the missing points of this pull request's master merge score to prepare the
   merge into master."
-- Status: started.
-
+- Status: in progress.
+  - Cause found, not fixed: `CYLAnimatedItemView`'s automatic tint is on (the core turns nothing off) but declines the
+    file. `CYLPlaceholderEmpty.json` (CYLTableViewPlaceHolder `a96b71e7`) has five fills (0, 0, 0) and one (58, 58, 58);
+    automatic tints one-color files only (within +-2/255). With that one fill made (0, 0, 0) locally (restored after),
+    the cactus took the app tint (blue) in light and dark: it would no longer be black in light mode.
+  - Screenshot (iOS simulator iPhone 17 Pro, iOS 26.5, macOS 27, Xcode 27.2, commit 8641bd1, 2026-11-30 NZDT): ![dark placeholder trial](assets/ios-sim-iphone17pro-ios265-20261130-dark-placeholder-one-color-trial-at-8641bd1.png)
+  - Sent to the CYLTableViewPlaceHolder session; the fix belongs in that file. TODO: pin the fixed commit, screenshot again.
+  - Dark mode tag added: `docs/instructions/dark-mode.md`, skill `cyl-dark-mode`.
+  - `pod lib lint` passed on `c33dcf2` (the icon and one-search-surface changes).

@@ -38,6 +38,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 | `cyl-example-taglist` | A demo or example needs a table-view-like grouped list: show it as ClassifyMenu's tag list (sections, adaptive width, wrapping titles, 3-row fold whose control is the tail tag, icon only, long-press subtitle bubble) |
 | `cyl-search-field` | Any search or text field in the core or an example, on any platform: `CYLSearchBarView` with the navigation field preset, never a system search bar |
 | `cyl-resources` | Adding, changing, copying or comparing a core's images, icons or other resource files: iOS first, identical copies in every core, provenance, the check |
+| `cyl-dark-mode` | Anything drawn in light and dark: placeholder art, icons, colors; art that is invisible or not tinted in dark mode |
 | `cyl-fix-in-core` | Fixing any issue or bug: in the core (code published to a package registry) first; example-layer fixes only after asking, with the reason documented; the content below the search bar and its scrolling belong to the core |
 | `cyl-naming` | Adding or renaming any type, function, member, constant or component: when `CYL` / `cyl_` is required, and the SonarCloud naming rules |
 | `cyl-commit` | Writing any commit message: `git cz` style, English only, the author line, the checks before committing |
@@ -85,8 +86,11 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Resource files (tag: `resources`)
 
-- The same resource images on every platform: the iOS core bundle first, byte-identical copies in every other core; no own drawing, Material icon or system symbol in their place; never export SF Symbols.
-- New core images live in folder bundles. Check and details: [docs/instructions/resources.md](docs/instructions/resources.md). Skill: `cyl-resources`.
+- The same resource images on every platform: the iOS core bundle first, byte-identical copies in every other core; no own drawing, Material icon or system symbol in their place; never export SF Symbols. New core images live in folder bundles. Check and details: [docs/instructions/resources.md](docs/instructions/resources.md). Skill: `cyl-resources`.
+
+## Dark mode (tag: `dark-mode`)
+
+- Check every core screen and its art in light and dark. One-color art relies on `CYLAnimatedItemView`'s automatic tint; art it treats as multi-color is fixed in the file by its owner, never overridden in the core. Details: [docs/instructions/dark-mode.md](docs/instructions/dark-mode.md). Skill: `cyl-dark-mode`.
 
 ## Sub-repositories and CYLTabBarController (tag: `dependencies`)
 
@@ -106,8 +110,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Animated components (tag: `animation`)
 
-- Bugs of the animated components: record, screenshot, then fix in CYLTabBarController (never in the example). Animation example pages offer Play all, a speed slider and a loop switch.
-- Details: [docs/instructions/animation.md](docs/instructions/animation.md) (Bugs of the animated components: record, screenshot, fix in CYLTabBarController; Animation examples: playback controls).
+- Bugs of the animated components: record, screenshot, then fix in CYLTabBarController (never in the example). Animation example pages offer Play all, a speed slider and a loop switch. Details: [docs/instructions/animation.md](docs/instructions/animation.md) (Bugs of the animated components: record, screenshot, fix in CYLTabBarController; Animation examples: playback controls).
 
 ## Testing and verification (tag: `testing`)
 
@@ -149,8 +152,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## WeChat mini program (tag: `miniprogram`)
 
-- The example is a 1:1 copy of the iOS example (texts, data and images imported from the iOS bundles); the core
-  components take what the example needs. Use `wechatide-skill` for every build, run, automation and screenshot.
+- The example is a 1:1 copy of the iOS example (texts, data and images imported from the iOS bundles); the core components take what the example needs. Use `wechatide-skill` for every build, run, automation and screenshot.
 - Details: [docs/instructions/miniprogram.md](docs/instructions/miniprogram.md) (Mini program example: a 1:1 copy of the iOS example).
 
 ## Accessibility and localization (tag: `accessibility-i18n`)
@@ -161,8 +163,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Licenses in published packages (tag: `licenses`)
 
-- Every published package ships the MIT `LICENSE` (Copyright (c) 2015 ChenYilong) inside its resource bundle;
-  check with `bash scripts/check-licenses.sh`. Skill: `cyl-license`.
+- Every published package ships the MIT `LICENSE` (Copyright (c) 2015 ChenYilong) inside its resource bundle; check with `bash scripts/check-licenses.sh`. Skill: `cyl-license`.
 - Details: [docs/instructions/licenses.md](docs/instructions/licenses.md) (Licenses in published packages).
 
 ## Code style: naming, Swift, API comments (tag: `code-style`)
@@ -188,8 +189,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Reply greeting (tag: `reply-greeting`)
 
-- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the folder name of the Git project being worked in, not the folder the agent was launched in.
-- Example: launched in `chenyilong`, then `cd` into the Git project `CYLTabBarController`: start with `Hi, macOS/CYLTabBarController:`. Details: [reply-greeting](docs/instructions/reply-greeting.md).
+- Start every reply with `Hi, <OS>/<folder>:`, then answer. `<OS>` is the session's operating system; `<folder>` is the folder name of the Git project being worked in, not the folder the agent was launched in. Example: launched in `chenyilong`, then `cd` into the Git project `CYLTabBarController`: start with `Hi, macOS/CYLTabBarController:`. Details: [reply-greeting](docs/instructions/reply-greeting.md).
 
 ## File read scope (tag: `file-scope`)
 
