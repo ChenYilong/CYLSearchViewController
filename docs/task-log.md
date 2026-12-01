@@ -17,7 +17,15 @@ begins and becomes `DONE` when it ends.
   repository; push after the tests pass, no force). A change in a sub-repository is not covered: ask the owner first.
 - Acceptance: 100 = all three requirements met with evidence; 60 = two of them met and the third explained with its
   cause.
-- Status (2026-12-01): started.
+- Status (2026-12-01): PARTLY, 80 / 100.
+  - (3) met: both apps launched, default search bar seen in light and dark.
+  - (2) mostly met: Android, HarmonyOS and mini program tags show no pixel difference from the old pins; HarmonyOS dark
+    seen. Mini program dark was seen only with dark forced in code; Flutter and React Native tags were not compared.
+  - (5) not met, cause verified by a diagnostic build: `CYLBadgeView.anchorWidth` is not `@Prop`. It also happens with the
+    old pins. The fix belongs in CYLTabBarController, which this task may only read.
+  - Found: with `a707c1ff` the mini program's plus button title sits lower than the other titles (a regression the
+    repin brought in; diagnostic fix: `display: block` on the title in `.cyl-plus-title-box`).
+  - Evidence: [merge assessment](merge-readiness-feat-harmonyos-parity.md), "Windows evidence, eighth round".
 
 ## DONE (2026-12-01): move the non-iOS pins to tab bar a707c1ff and ClassifyMenu f862e740 (Windows)
 

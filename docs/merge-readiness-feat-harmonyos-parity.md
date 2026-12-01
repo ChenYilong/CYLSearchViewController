@@ -244,6 +244,35 @@ Pins: tab bar `a707c1ff`, ClassifyMenu `f862e740` (the iOS pair), commit `01c1aa
   that commit does not touch; this repository's `badgePositionAdjustment` is not set by the demo. The cause is not
   verified; nothing was changed in the vendored copies.
 
+## Windows evidence, eighth round (2026-12-01)
+
+Same pair as the seventh round. Old means the pair before it (tab bar `e4647950`, ClassifyMenu `5d40c0c7`; Android and
+HarmonyOS built from an export of `f43b7662`, the mini program with the old libraries synced into the same example).
+New means the builds of the `01c1aace` code. No score is changed here.
+
+| Check | Result |
+|:---|:---|
+| V5 | Flutter and React Native Android apps launched on the emulator; the default search bar seen in light and dark |
+| Tags, Android | Examples tab and search bar page, light and dark: 0 differing pixels below the status bar, with a limit of 0 |
+| Tags, HarmonyOS | Examples tab light and dark, search bar page dark: 0 pixels differ by more than 8 per channel (JPEG captures, waves still). Control: old light against old dark, 98.41 % |
+| Tags, mini program | Examples tab, light: 0 differing pixels (limit 8) in the tag card and in the search field. Elsewhere the moving waves and the plus title below. Two captures of the same build differ more (3.57 %) than old and new (0.74 %) |
+| Not compared | Flutter and React Native tags against the old pins; iOS |
+| Mini program dark | **No system theme switch was found in the CLI.** Seen with dark forced in code: every `prefers-color-scheme` query always on and every `theme === 'dark'` test true, in the example and the synced libraries, restored afterwards (file hashes and `git status`). Search field, tags, tab bar and search bar page turned dark. Forcing the CSS alone gave a half light page |
+| B5, HarmonyOS | **Still open; cause found.** `CYLBadgeView.anchorWidth` (tab bar's `cylbadge`) is a plain member, so the badge keeps the width it was created with (the room inside the title while the title width was still 0) when ClassifyMenu's `CYLTagButton` passes the measured width later. With `@Prop` on that line in the build mirror only, the badge moved from `[662,318][727,384]` to `[780,318][846,384]`, the title's top trailing corner. The old pair puts it at the same wrong place, so the repin did not cause it |
+| **New: mini program plus title** | With `a707c1ff` the title under the plus button sits lower than the other tab titles (about 8 px in the 324 px wide capture); with the old pin it was level. The seventh round missed it. The pinned `cyl-tab-bar` wraps the title in a new `.cyl-plus-title-box`. With `.cyl-plus-title-box > .cyl-title { display: block; }` added to the ignored copy, the title strip showed 0 differing pixels against the old capture |
+
+Both fixes belong in CYLTabBarController; the branches read on 2026-12-01 (`feat/harmony-animated-item-engines` at
+`4b33e64d`) still have both lines. This session may only read that repository. A fix there needs a new tab bar commit,
+which ClassifyMenu must bundle before this repository can move its pins. Nothing was changed in a sub-repository or
+committed in a vendored copy.
+
+- [Flutter and React Native search bar](assets/windows-20261201-flutter-rn-searchbar-repin-at-01c1aace.png): Android emulator (Android 17, API 37, Android SDK compileSdk 35), host Windows 11, new = `01c1aace` code, 2026-12-01 NZDT.
+- [Android old and new pins](assets/windows-20261201-android-old-vs-new-pins-01c1aace.png): Android emulator (Android 17, API 37, Android SDK compileSdk 35), host Windows 11, new = `01c1aace` code, 2026-12-01 NZDT, old = `f43b7662`.
+- [HarmonyOS old and new pins](assets/windows-20261201-harmonyos-old-vs-new-pins-01c1aace.png): HarmonyOS emulator Mate 70 Pro (API 21, DevEco Studio 6.0.1), host Windows 11, new = `01c1aace` code, 2026-12-01 NZDT, old = `f43b7662`.
+- [HarmonyOS badge diagnostic](assets/windows-20261201-harmonyos-badge-probe-01c1aace.png): HarmonyOS emulator Mate 70 Pro (API 21, DevEco Studio 6.0.1), host Windows 11, new = `01c1aace` code, 2026-12-01 NZDT.
+- [Mini program plus title](assets/windows-20261201-miniprogram-plus-title-01c1aace.png): WeChat DevTools 2.02.2609250 simulator (iPhone 12/13 (Pro), iOS 10.0.1 as simulated, base library 3.6.6), host Windows 11, new = `01c1aace` code, 2026-12-01 NZDT, old = `f43b7662`.
+- [Mini program, dark forced in code](assets/windows-20261201-miniprogram-forced-dark-01c1aace.png): WeChat DevTools 2.02.2609250 simulator (iPhone 12/13 (Pro), iOS 10.0.1 as simulated, base library 3.6.6), host Windows 11, new = `01c1aace` code, 2026-12-01 NZDT.
+
 ## Task log entries still headed TODO (row D3)
 
 What each entry of [task-log.md](task-log.md) still leaves open. Column 3 is the entry's last status line (an
@@ -308,4 +337,4 @@ were headed `DONE` on 2026-11-30, and row 29 later the same day.
 | 52 | (2026-11-30): sync the tab bar fix to the Windows platforms | Status: pins built and tested locally, not pushed; 60 / 100. | The Windows manifests' move to the pair (row P1); the tab bar on screen on Android, Flutter and React Native; CI |
 | 53 | (2026-12-01): the Windows rows of the merge assessment, sixth round, move to the new pin pair | Status (2026-12-01): PARTLY, 92 / 100. | The HarmonyOS text item badge position (upstream; row B5); a green iOS run (V3); follow-up outside the score: the Android image badge |
 | 54 | (2026-12-01): hot tag badge on Android, trailing and vertically centered, like iOS | Status (2026-12-01): started. | CYLBadge placement; ClassifyMenu tag button; Android example; repin; comparison; V3 |
-| 55 | (2026-12-01): bring the Windows repin from 90 to 100 | Status (2026-12-01): started. | HarmonyOS text item badge position (row B5); Flutter and React Native Android launches and V5 pictures at the new pins; tag pixel comparison and dark mode |
+| 55 | (2026-12-01): bring the Windows repin from 90 to 100 | Status (2026-12-01): PARTLY, 80 / 100. | HarmonyOS text item badge position (row B5, cause found, upstream); mini program plus title (upstream); mini program dark under a real theme switch; Flutter and React Native tags not compared with the old pins |

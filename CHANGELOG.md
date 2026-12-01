@@ -19,8 +19,11 @@ needed.
 #### Changes through the pinned libraries (2026-12-01, against earlier commits of this branch only)
 
 2026-12-01: the pins moved to CYLTabBarController `a707c1ff` with CollectionViewClassifyMenu `f862e740` (iOS first,
-then the other platforms and the React Native iOS example). Liquid Glass tags can look different: the pinned tab
-bar draws clearer glass with brighter edges by default. The badge changes below came with the pair before it.
+then the other platforms and the React Native iOS example). The pinned tab bar's changes describe clearer Liquid
+Glass with brighter edges by default; the tags of the Android, HarmonyOS and mini program examples showed no pixel
+difference from the pair before (Windows, 2026-12-01; HarmonyOS above a limit of 8 per channel; iOS not compared).
+In the mini program the title under the plus button sits lower than the other tab titles with this pin (open, see
+[the evidence](docs/merge-readiness-feat-harmonyos-parity.md)). The badge changes below came with the pair before it.
 
 CYLTabBarController `e4647950` and CollectionViewClassifyMenu `5d40c0c7` draw every badge with CYLBadge. `master` has
 none of these platforms, so only builds made from earlier commits of this branch are affected:
