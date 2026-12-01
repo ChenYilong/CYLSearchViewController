@@ -150,7 +150,9 @@ begins and becomes `DONE` when it ends.
   with `resolver.useWatchman = false` in a temporary, uncommitted config (`BUNDLE_CONFIG`). P1 met again, score 94.
 - Prompt (verbatim): "fix to 100"
 - Prompt (English): same. The 6 open points are V3: a green `iOS` run for the pushed commit.
-- TODO: V3; the hot badge itself (waits for the ClassifyMenu session; V1 to V3 repeat when it lands); iOS item badge
+- Update (2026-12-01): iOS run `46579307686` on `e1bded89` passed every job on its first attempt. V3 scored; the merge
+  score is 100 / 100. Gates G1 (run of the merged commit), G2 and G4 stay open. This commit changes documents only.
+- TODO: the hot badge itself (waits for the ClassifyMenu session; V1 to V3 repeat when it lands); iOS item badge
   screenshot at the new pin.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
