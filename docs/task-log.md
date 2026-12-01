@@ -180,6 +180,20 @@ begins and becomes `DONE` when it ends.
   task to it, and `feat/harmony` had native Android commits today, so work there could collide. It waits for the owner
   and says it will tell them, with the spec. No session owns the badge placement now; the Windows one was told so.
 
+- Update (2026-12-01, replaces the "no session owns" line above): ClassifyMenu `feat/harmony` `80bdbca2` records the
+  owner's assignment there ("Android 角标由 Mac 做": the Mac does the Android badge), with an opt-in specification and
+  its done criteria. The commit is a task log only; no badge code is pushed. The macOS ClassifyMenu session was asked
+  to bundle tab bar `30d2b6f0` in the same push as the badge.
+- Update (2026-12-01): `Windows/CYLTabBarController` pushed tab bar `30d2b6f0` (PR 824 head, confirmed on GitHub). It
+  holds `70916f9d` (mini program plus title) and `d6e06b78` (HarmonyOS `CYLBadgeView.anchorWidth` as `@Prop`; the
+  session **reports** `ohosTest` 84 / 84 and that the new test fails without `@Prop`). Its GitHub runs were queued or in
+  progress when checked. Not pinned here: a tab bar pin alone would differ from the commit the pinned ClassifyMenu
+  bundles (row P1). One repin follows the badge commit.
+- To check at that repin: `a707c1ff...30d2b6f0` is 41 commits ahead, 0 behind, 129 files, more than the two fixes.
+  1. CHANGELOG "Changes through the pinned libraries" lines for the whole range.
+  2. iOS: the theme API added in `CYLTabBarController.h` and the glass commits (`49a07c20`, `0897fcc2`).
+  3. Windows: the 64 dp Android tab bar default (`659b33da`) against the never-covers and full-screen rules.
+
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
 - Context: the user runs several Claude sessions on this repository at once,
