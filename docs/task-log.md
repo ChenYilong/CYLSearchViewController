@@ -60,6 +60,18 @@ begins and becomes `DONE` when it ends.
   HarmonyOS and mini program manifests: Windows session. The range also draws clearer Liquid Glass by default
   (`1e1b0963`), so tags look different; compare light and dark. Baseline before the move: iOS run 46485907255 on
   `e5c828d5` passed.
+- Result (2026-12-01), iOS repin at `cbb8093e`: root and Flutter iOS Podfiles and locks, Flutter example pubspec and
+  lock. Local at that tree: unit tests 163 / 163 three times (iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2),
+  `pod lib lint` passed, example build and analyze passed with no warning from `Sources/`. Merge score 94 to 84: P1 and
+  P3 reopened ([merge readiness](merge-readiness-feat-harmonyos-parity.md); its section subtotals for B, P and K were
+  stale and now equal their rows).
+  - iOS Simulator iPhone 18 Pro, iOS 27.2, Xcode 27.2, `cbb8093e` (before: tree of `ff878571`), 2026-12-01 13:03 NZDT: [Discover before and after, light and dark](assets/ios-sim-iphone18pro-ios272-20261201-discover-repin-a707c1ff-at-cbb8093e.png).
+  Seen: the "HOT" picture stays in place; the glass tags have brighter edges. Only the Discover page was compared.
+- CI on `42802378` (documents only, old pins): run 46533760475 failed in one unit test of 163,
+  `testFirstLevelPageInstallsAPushingBar`, which failed once before (the pushed bar had not focused) and passed in the
+  three local runs. Cause not confirmed.
+- TODO: Windows manifests; React Native iOS Podfile and lock, then both app builds (P3); the hot badge itself (waits
+  for the ClassifyMenu session); item badge screenshot at the new pin.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
