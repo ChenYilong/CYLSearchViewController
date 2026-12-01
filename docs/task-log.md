@@ -5,6 +5,20 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-01): move the non-iOS pins to tab bar a707c1ff and ClassifyMenu f862e740 (Windows)
+
+- Prompt (verbatim): "下一步：有空时在 windows/CYLSearchBarView 会话里回复它，能否继续升级版本。升"
+- Prompt (English): "Next step: when free, answer the windows/CYLSearchBarView session whether it may continue the version
+  update. Upgrade." This resumes the paired repin paused for the Release RAM task; the owner had approved it with
+  "move now, push after the tests pass".
+- Scope: Android, HarmonyOS, the mini program and the Flutter and React Native Android hosts. iOS manifests belong to
+  the macOS session.
+- Pair: CYLTabBarController `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`, CollectionViewClassifyMenu
+  `f862e7407a046cbb7619bdcc004f35ddab450f48` (the iOS pair). ClassifyMenu `feat/harmony` was 13 commits further
+  (`c084578e`); by the file list they change documents, images, the Android example and scripts, no library module, so
+  the approved pair stays.
+- Status (2026-12-01): started.
+
 ## DONE (2026-12-01): Release RAM on Windows, run the manual and test a forced restart
 
 - Owner order (English summary, handle the task in English): find or create the Release RAM document in `docs/`; when

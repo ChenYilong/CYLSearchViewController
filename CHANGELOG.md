@@ -18,9 +18,9 @@ needed.
 
 #### Changes through the pinned libraries (2026-12-01, against earlier commits of this branch only)
 
-2026-12-01, iOS and the Flutter iOS example only: the pins moved to CYLTabBarController `a707c1ff` with
-CollectionViewClassifyMenu `f862e740`. Liquid Glass tags look different: the pinned tab bar draws clearer glass with
-brighter edges by default. The other platforms still pin the pair named below.
+2026-12-01: the pins moved to CYLTabBarController `a707c1ff` with CollectionViewClassifyMenu `f862e740` (iOS first,
+then the other platforms; the React Native iOS example follows). Liquid Glass tags can look different: the pinned tab
+bar draws clearer glass with brighter edges by default. The badge changes below came with the pair before it.
 
 CYLTabBarController `e4647950` and CollectionViewClassifyMenu `5d40c0c7` draw every badge with CYLBadge. `master` has
 none of these platforms, so only builds made from earlier commits of this branch are affected:
