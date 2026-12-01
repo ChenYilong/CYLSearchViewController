@@ -235,6 +235,7 @@ begins and becomes `DONE` when it ends.
   `pubspec.yaml`, `pubspec.lock`; React Native's fetch script reads `gradle.properties`). Asked that session to keep the
   pinned commits fetchable or to send the old to new map before the force push; told `windows/CYLSearchBarView`. Tab bar
   repins are held until the rewrite is done or dropped.
+- CI (2026-12-02): iOS run 46630779276 on `d789de48` succeeded.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
