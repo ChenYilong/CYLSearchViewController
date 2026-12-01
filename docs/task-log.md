@@ -228,6 +228,13 @@ begins and becomes `DONE` when it ends.
   job was not acquired by Runner of type hosted even after multiple attempts", with no step results. Unit tests, Example
   build and analyze, and Example screenshots passed. `51203c8a..73e0d612` changes only documents, and run 46598722048 on
   `51203c8a` passed. The next push starts a new full run; its result is not known here.
+- Update (2026-12-02): `Mac-CYLTabBarController` reports a planned history rewrite of CYLTabBarController (its issue
+  826), not done; its owner confirms once more after a dry run. Pins by SHA here: `master` has `d36c7080` (`Podfile`,
+  `Podfile.lock`); this branch has `a707c1ff` (`Podfile`, `Podfile.lock`, `android/merged/gradle.properties`,
+  `harmonyos/oh-package.json5`, the mini program `package.json`, and the Flutter example's `Podfile`, `Podfile.lock`,
+  `pubspec.yaml`, `pubspec.lock`; React Native's fetch script reads `gradle.properties`). Asked that session to keep the
+  pinned commits fetchable or to send the old to new map before the force push; told `windows/CYLSearchBarView`. Tab bar
+  repins are held until the rewrite is done or dropped.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
