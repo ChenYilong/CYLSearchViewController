@@ -17,8 +17,10 @@ begins and becomes `DONE` when it ends.
   files would be removed. It also failed to read `C:/w/heavy.lock`, which is a directory with an `owner` file.
 - Status (2026-12-01): DONE for Windows. Windows section run (apps not running; `explorer.exe` restarted;
   `emulator-5556` closed on the owner's decision; Android `emulator-5558` and HarmonyOS `Mate 70 Pro` restarted);
-  three script bugs fixed; results in the test record of the document. Not verified: closing the four apps for real;
-  why the headless `emulator-5558` disappeared twice (it was not running at the end). The macOS section is for a macOS session. The repin task below is
+  four script problems fixed (the last: the emulator did not stay up); results in the test record of the document. Not
+  verified: closing the four apps for real;
+  the cause of the two disappearances (with the new flags it stayed up 10 min and 4 min). The macOS section is for a
+  macOS session. The repin task below is
   paused for this.
 
 ## TODO (2026-12-01): hot tag badge on Android, trailing and vertically centered, like iOS

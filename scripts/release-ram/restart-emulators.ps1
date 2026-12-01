@@ -198,10 +198,10 @@ function Stop-AndroidEmulator($adb) {
 function Start-AndroidEmulator($adb) {
     $emulator = Find-AndroidTool 'emulator\emulator.exe' 'emulator'
     if (-not $emulator) { Write-Error 'emulator.exe not found (set ANDROID_SDK_ROOT)'; return $false }
-    $arguments = @('-avd', $Avd, '-port', "$Port", '-no-snapshot-save', '-no-metrics', '-no-audio')
+    # -read-only: other sessions can run the same AVD beside this one, in either order. -gpu swiftshader_indirect: the
+    # default GPU was reported to crash on this machine. Changes made on the emulator are lost when it stops.
+    $arguments = @('-avd', $Avd, '-port', "$Port", '-read-only', '-no-snapshot', '-gpu', 'swiftshader_indirect', '-no-metrics', '-no-audio')
     if ($Headless) { $arguments += '-no-window' }
-    # A second instance of a running AVD is only accepted with -read-only.
-    if (@(Get-SiblingEmulators).Count -gt 0) { $arguments += @('-read-only', '-no-snapshot') }
     if ($DryRun) { Write-Step "[dry-run] would start: $emulator $($arguments -join ' ')"; return $true }
     Write-Step "[start] $Avd on port $Port"
     [void](Start-Process -FilePath $emulator -ArgumentList $arguments -WindowStyle Hidden -PassThru)

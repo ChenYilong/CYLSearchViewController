@@ -78,7 +78,7 @@ anyway.
 
 Only the emulator on `-Port` (Android) or named `-HvdName` (HarmonyOS) is touched; an emulator listed in `-Keep` is never
 stopped. Android emulators are told apart by their console port only: several sessions can run the same AVD side by
-side, and a second instance is started with `-read-only -no-snapshot`.
+side.
 
 ### Limits
 
@@ -150,9 +150,18 @@ HarmonyOS: `Mate 70 Pro`.
 Rest of the run (`-Apply -SkipEmulators -RestartShell`): Obsidian, Android Studio, Chrome and Edge were not running and
 no File Explorer window was open, so only `explorer.exe` was restarted. Closing those four apps is still not exercised.
 
-Not explained: twice the headless `emulator-5558` was gone a short time after it had been seen running (the second time
-within a minute, after another session had taken the build lock). The first time it was started again, the second time
-not, because that session held the lock.
+Stays up: at first the script started `emulator-5558` without `-gpu`, and without `-read-only` when no other instance ran.
+It booted, but twice it was gone a short time later (no exit code was recorded; the second time within a minute, after
+another session had taken the build lock). The script now always starts with `-read-only -no-snapshot
+-gpu swiftshader_indirect`. With these flags, headless:
+
+| Case | Result |
+|:---|:---|
+| Restart through the script, then watch | still running after 10 min |
+| `qemu` suspended, restart with `-Force`, then watch | new instance still running after 4 min (13:01 NZDT) |
+
+The cause of the two disappearances is not proven. Not retested with these flags: another instance of the AVD
+starting beside it, and a windowed start.
 
 ## macOS
 
