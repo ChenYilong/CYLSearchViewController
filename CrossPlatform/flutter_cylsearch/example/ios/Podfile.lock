@@ -83,19 +83,19 @@ PODS:
 
 DEPENDENCIES:
   - CollectionViewClassifyMenu (from `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, commit `f862e7407a046cbb7619bdcc004f35ddab450f48`)
-  - CYLAnimatedItem/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
-  - CYLAnimatedItem/LottieSwift (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
-  - CYLAnimatedItem/Rive (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
-  - CYLAnimatedItem/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
-  - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
+  - CYLAnimatedItem/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
+  - CYLAnimatedItem/LottieSwift (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
+  - CYLAnimatedItem/Rive (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
+  - CYLAnimatedItem/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
+  - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, commit `eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e`)
   - CYLSearchViewController (from `../../../..`)
-  - CYLTabBarController/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
-  - CYLTabBarController/Rive (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
-  - CYLTabBarController/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
+  - CYLTabBarController/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
+  - CYLTabBarController/Rive (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
+  - CYLTabBarController/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `3c196dd919bcb71f74bf4b75ff02a731873b283a`)
   - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `3c196dd919bcb71f74bf4b75ff02a731873b283a`)
-  - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2`)
+  - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - Flutter (from `Flutter`)
   - flutter_cylsearch (from `.symlinks/plugins/flutter_cylsearch/ios`)
   - flutter_cyltabbar (from `.symlinks/plugins/flutter_cyltabbar/ios`)
@@ -116,10 +116,10 @@ EXTERNAL SOURCES:
     :commit: f862e7407a046cbb7619bdcc004f35ddab450f48
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLAnimatedItem:
-    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+    :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLBadge:
-    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+    :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
     :commit: eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e
@@ -127,13 +127,13 @@ EXTERNAL SOURCES:
   CYLSearchViewController:
     :path: "../../../.."
   CYLTabBarController:
-    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+    :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
     :commit: 3c196dd919bcb71f74bf4b75ff02a731873b283a
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
-    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+    :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   Flutter:
     :path: Flutter
@@ -149,22 +149,22 @@ CHECKOUT OPTIONS:
     :commit: f862e7407a046cbb7619bdcc004f35ddab450f48
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLAnimatedItem:
-    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+    :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLBadge:
-    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+    :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
     :commit: eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
   CYLTabBarController:
-    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+    :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
     :commit: 3c196dd919bcb71f74bf4b75ff02a731873b283a
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
-    :commit: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+    :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
 
 SPEC CHECKSUMS:
@@ -186,6 +186,6 @@ SPEC CHECKSUMS:
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
 
-PODFILE CHECKSUM: abf8d6b1db534d54d8edc9683bdcb0b3496f8f55
+PODFILE CHECKSUM: 9ca0d0a98c9974e7b8e6c3bab31c5041e1f7f150
 
 COCOAPODS: 1.17.0

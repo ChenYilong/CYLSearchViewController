@@ -28,6 +28,11 @@ Simulator iPhone 18 Pro, iOS 27.2, Xcode 27.2, `cbb8093e`, 2026-12-01 13:03 NZDT
 In the mini program the title under the plus button sits lower than the other tab titles with this pin (open, see
 [the evidence](docs/merge-readiness-feat-harmonyos-parity.md)). The badge changes below came with the pair before it.
 
+2026-12-02: the CYLTabBarController history was rewritten, so the pin moved from `a707c1ff` to the head of its
+`feat/harmony-animated-item-engines`, `09e923ae` (iOS, Flutter, Android, HarmonyOS and the mini program manifests).
+ClassifyMenu `f862e740` still bundles `a707c1ff`. This head holds more changes than the 2026-12-01 pin (the Android tab bar
+default of 64 dp, a theme API in `CYLTabBarController.h`, glass changes); their lines are not written yet.
+
 CYLTabBarController `e4647950` and CollectionViewClassifyMenu `5d40c0c7` draw every badge with CYLBadge. `master` has
 none of these platforms, so only builds made from earlier commits of this branch are affected:
 

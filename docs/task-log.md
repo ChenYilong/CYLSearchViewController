@@ -246,6 +246,25 @@ begins and becomes `DONE` when it ends.
 - Update (2026-12-02): `Windows/CYLTabBarController` replied that the Android CYLBadge corner radius and regular weight
   change is not started and waits for its owner's decision; it has nothing pending to push, and would coordinate with the
   history rewrite first.
+- Update (2026-12-02), repin after the tab bar history rewrite: the push is done (reported); no temporary tags; the
+  old `a707c1ff` and `d36c7080` are unreachable. Owner prompt (verbatim): "repin cyltabbarcontroller 对应分支feat/harmony-animated-item-engines最新commit修复本pr的ci错误".
+  English: "Repin CYLTabBarController to the latest commit of its branch feat/harmony-animated-item-engines and fix this
+  pull request's CI errors." Head at the time: `09e923ae40b684ad41b21622d07c9f3ace01a705` (the peer had reported `ba088642`
+  earlier). All manifests changed (Podfile, Podfile.lock, Flutter example Podfile / Podfile.lock / pubspec, harmonyos,
+  mini program, android gradle.properties). Checked here: a fresh plain clone checks out `09e923ae` and fails on
+  `a707c1ff`; `pod install` works for the Podfile and the Flutter iOS example; `scripts/ci-build-example.sh build` succeeded.
+  ClassifyMenu `f862e740` still bundles `a707c1ff`: its re-bundle is open, so P1 holds only for this repository's
+  manifests. Not done yet: the CHANGELOG lines for the tab bar range after `a707c1ff` (41 commits to `30d2b6f0`, then up to
+  `09e923ae`), the iOS check of the theme API and glass changes, the Windows check of the 64 dp Android tab bar
+  default, the React Native iOS example, and the hot badge steps.
+- Update (2026-12-02), checks at the repin: iOS unit tests 163 / 163, 0 failures (`scripts/unit-tests.sh`, one run).
+  Owner prompt (verbatim): "重点测试iOS的example swift package manager集成方式是否编译通过。" English: "Focus on testing
+  whether the iOS example's Swift Package Manager integration compiles." This repository's iOS example has no Swift
+  Package Manager integration (no `Package.swift`; blocked, see `docs/android-and-cross-platform.md`), so what was
+  built is the package it would depend on: CYLTabBarController `09e923ae` with its `Package.swift`, products
+  `CYLTabBarController`, `CYLAnimatedItem`, `CYLBadge` and `CYLUtilsKit`, `xcodebuild build` for the generic iOS
+  Simulator (Xcode 27.2): all four BUILD SUCCEEDED. Not done: a CYLSearchViewController `Package.swift` and an example that
+  uses it.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 

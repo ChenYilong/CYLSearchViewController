@@ -153,6 +153,10 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   bar draws clearer Liquid Glass with brighter edges by default. The React Native iOS `Podfile` follows
   `cyl.tabbar.ios.commit` and is the macOS session's; it moved to the same pair later that day.
 
+- 2026-12-02: after the CYLTabBarController history rewrite every manifest of this repository names
+  `09e923ae40b684ad41b21622d07c9f3ace01a705`, the head of its `feat/harmony-animated-item-engines`; the old pins can no longer
+  be fetched. CollectionViewClassifyMenu `f862e740` still bundles `a707c1ff` until it re-bundles.
+
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 
 - A sibling project in the same local folder used by this library is a sub-repository. The requirements set for
