@@ -18,7 +18,7 @@ begins and becomes `DONE` when it ends.
 - Status (2026-12-01): DONE for Windows. Windows section run (apps not running; `explorer.exe` restarted;
   `emulator-5556` closed on the owner's decision; Android `emulator-5558` and HarmonyOS `Mate 70 Pro` restarted);
   three script bugs fixed; results in the test record of the document. Not verified: closing the four apps for real;
-  why one headless `emulator-5558` disappeared. The macOS section is for a macOS session. The repin task below is
+  why the headless `emulator-5558` disappeared twice (it was not running at the end). The macOS section is for a macOS session. The repin task below is
   paused for this.
 
 ## TODO (2026-12-01): hot tag badge on Android, trailing and vertically centered, like iOS
