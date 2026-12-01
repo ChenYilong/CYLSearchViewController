@@ -29,6 +29,23 @@ begins and becomes `DONE` when it ends.
   - Owner decisions (2026-12-01, answers to two questions, option labels verbatim): "转给标签栏会话 (Recommended)" (hand
     the two upstream fixes to the Windows CYLTabBarController session; sent the same day, no reply yet) and "接受现有证据
     (Recommended)" (keep the mini program dark picture taken with dark forced in code, labeled so, 3 points open).
+  - Retest at tab bar `09e923ae` (2026-12-02, Windows, request of the macOS session after its repin `e81181fc`; the
+    macOS session had built none of these). Both upstream fixes are in that commit (read there: `@Prop anchorWidth` in
+    `CYLBadge.ets`, `display: block` in `.cyl-plus-title-box > .cyl-title`). The copy that reaches each build is the new
+    pin: Android builds the tab bar from `cyl.tabbar.commit`; the HarmonyOS vendor `cylbadge` and the mini program
+    `cyl-tab-bar` come from the tab bar pin (checked in the built sources). Builds passed: Android native, Flutter and
+    React Native (Android), HarmonyOS emulator HAP; the mini program synced. Seen on the emulators and DevTools:
+    - HarmonyOS: the badge of the text-only item "Messages" sits at the title's top trailing corner and the first
+      character is visible, so the (5) defect is closed on screen. [Picture](assets/windows-20261202-harmonyos-badge-at-09e923ae.png): HarmonyOS emulator Mate 70 Pro, 6.0.0.112 (API 21), DevEco Studio 6.0.1, host Windows 11, `e81181fc` code with tab bar `09e923ae` and ClassifyMenu `f862e740`, 2026-12-02 about 11:33 NZDT.
+    - Mini program: the plus title is within about 1 px of the other tab titles. [Picture](assets/windows-20261202-miniprogram-plus-title-at-09e923ae.png): WeChat DevTools 2.02.2609250 simulator (iPhone 12/13 (Pro), base library 3.6.6), host Windows 11, `e81181fc` code with tab bar `09e923ae` and ClassifyMenu `f862e740`, 2026-12-02 11:35 NZDT.
+    - Android native: launch, no clipping or overlap with the 64 dp default. [Picture](assets/windows-20261202-android-at-09e923ae.png): Android emulator CYL_Second_API_37 (Android 17, API 37), Gradle debug build, host Windows 11, `e81181fc` code with tab bar `09e923ae` and ClassifyMenu `f862e740`, 2026-12-02 11:31 NZDT.
+    - Flutter and React Native (Android): launch. [Picture](assets/windows-20261202-flutter-rn-at-09e923ae.png): Android emulator CYL_Second_API_37 (Android 17, API 37), Flutter and React Native debug builds, host Windows 11, `e81181fc` code with tab bar `09e923ae` and ClassifyMenu `f862e740`, 2026-12-02 11:41 and 11:56 NZDT.
+    - Not compared pixel by pixel with the old pins (the tab bar default changed on purpose); the light Examples tab of
+      Android was not captured (a tap missed).
+    - Not done: HarmonyOS dark, mini program dark under a real theme switch, the unit tests of every platform.
+    - Not resolved: ClassifyMenu `f862e740` still bundles `a707c1ff`, so the pins no longer name one tab bar commit
+      (merge assessment row P1); the macOS session's repin went ahead of ClassifyMenu. The score of this entry and the
+      merge assessment are left to their owners.
 
 ## DONE (2026-12-01): move the non-iOS pins to tab bar a707c1ff and ClassifyMenu f862e740 (Windows)
 
