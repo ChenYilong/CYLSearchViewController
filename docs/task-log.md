@@ -219,6 +219,11 @@ begins and becomes `DONE` when it ends.
 - Update (2026-12-01): the ClassifyMenu session replied that the Flutter / React Native configuration key is outside
   its assignment (native Android only), not started, and needs its owner. It adds that the iOS core has no inline
   placement, so a cross-platform key also needs a decision for iOS.
+- Checked (2026-12-01, source read): on iOS the Flutter and React Native Discover examples pass the same
+  `discover-hot.png` through `tagImages` to `menuImageForItem`, as the native example does. So a configuration key for
+  the inline badge needs to act on Android only; iOS needs no inline placement. Asked of the owner: one instruction for
+  the ClassifyMenu session (the key, and bundling the tab bar commit with the badge style once it exists). It replaces
+  the earlier suggestion to bundle `30d2b6f0`.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
