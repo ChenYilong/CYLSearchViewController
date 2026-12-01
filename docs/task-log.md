@@ -243,6 +243,9 @@ begins and becomes `DONE` when it ends.
   the installed copy, not tried): a `:commit` pin is a plain `git clone`, then `git checkout`; that does not fetch pull
   request refs, so `master`'s `d36c7080` would need a tag or branch too. The map was passed to `windows/CYLSearchBarView`;
   the Windows tab bar and macOS ClassifyMenu sessions were told. No repin before the real push is confirmed.
+- Update (2026-12-02): `Windows/CYLTabBarController` replied that the Android CYLBadge corner radius and regular weight
+  change is not started and waits for its owner's decision; it has nothing pending to push, and would coordinate with the
+  history rewrite first.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
