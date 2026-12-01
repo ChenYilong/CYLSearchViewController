@@ -5,6 +5,20 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-01): bring the Windows repin from 90 to 100
+
+- Context: the "move the non-iOS pins" entry below ended at 90 / 100 with three open points.
+- Requirements: (5) HarmonyOS, the badge of a text-only search bar item must not cover its title; (3) launch the
+  Flutter and React Native Android apps at the new pins and take their V5 pictures; (2) compare the tags between the old
+  and the new pins by pixels and see dark mode on HarmonyOS and the mini program.
+- Prompt (verbatim): "fix to 100"
+- Prompt (English): the same.
+- Authorizations: those of the repin task (ClassifyMenu and CYLTabBarController read only; the build tools outside the
+  repository; push after the tests pass, no force). A change in a sub-repository is not covered: ask the owner first.
+- Acceptance: 100 = all three requirements met with evidence; 60 = two of them met and the third explained with its
+  cause.
+- Status (2026-12-01): started.
+
 ## DONE (2026-12-01): move the non-iOS pins to tab bar a707c1ff and ClassifyMenu f862e740 (Windows)
 
 - Prompt (verbatim): "下一步：有空时在 windows/CYLSearchBarView 会话里回复它，能否继续升级版本。升"
