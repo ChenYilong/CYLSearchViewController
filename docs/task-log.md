@@ -23,6 +23,17 @@ begins and becomes `DONE` when it ends.
   macOS session. The repin task below is
   paused for this.
 
+## DONE (2026-12-01): replace every `home_select_cover` icon with this app's icon (nothing to replace here)
+
+- Prompt (verbatim): "遍历项目中所有名字叫home_select_cover的资源进行如下操作：同时移除 本资源库中旧有的“淘”字样的icon 名为 home_select_cover 复制本app 的icon创建同名home_select_cover 资源覆盖它。"
+- Prompt (English): "Go through every resource named home_select_cover in the project: remove this repository's old home_select_cover
+  icon with the character for Tao on it, copy this app's icon and create a resource of the same name that replaces it."
+- Result: no file or asset folder with that name in this project (the work tree and the main checkout, ignored folders
+  included; no such file name in the git history), so nothing was changed. The name appears only as text in a
+  git-ignored, fetched copy of CYLTabBarController's mini program example under
+  `CrossPlatform/wechat-miniprogram-cylsearch/example/vendor/`. This project's own mini program does not refer to it.
+  Not searched: the CYLTabBarController repository itself (outside this project).
+
 ## TODO (2026-12-01): hot tag badge on Android, trailing and vertically centered, like iOS
 
 - Context: owner request after the freeze at `8e554273`. Screenshot named by the owner:
@@ -72,7 +83,9 @@ begins and becomes `DONE` when it ends.
 - CI on `42802378` (documents only, old pins): run 46533760475 failed in one unit test of 163,
   `testFirstLevelPageInstallsAPushingBar`, which failed once before (the pushed bar had not focused) and passed in the
   three local runs. Cause not confirmed.
-- TODO: Windows manifests; React Native iOS Podfile and lock, then both app builds (P3); the hot badge itself (waits
+- Update (2026-12-01): `flutter build ios --simulator --debug` at `732a8dcc` built and left the lock files unchanged;
+  P3 is met again (the React Native pair of files is untouched), score 88.
+- TODO: Windows manifests; React Native iOS Podfile, lock and app build at the new pair; the hot badge itself (waits
   for the ClassifyMenu session); item badge screenshot at the new pin.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
