@@ -176,6 +176,9 @@ begins and becomes `DONE` when it ends.
   queued, so its mini program fix is not pushed. The badge request now goes to the online macOS ClassifyMenu session
   (this session had chosen the Windows one, which is offline; no owner assignment is recorded); the Windows one was
   asked not to start. No pin moves until the upstream commits exist.
+- Update (2026-12-01): the macOS ClassifyMenu session replied that it has not started: its owner has not assigned the
+  task to it, and `feat/harmony` had native Android commits today, so work there could collide. It waits for the owner
+  and says it will tell them, with the spec. No session owns the badge placement now; the Windows one was told so.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
