@@ -203,6 +203,19 @@ begins and becomes `DONE` when it ends.
   screen, not set there. So the Android comparison puts a CYLBadge next to an iOS picture. Screenshot named to that
   session: [Discover, right column](assets/ios-sim-iphone18pro-ios272-20261201-discover-repin-a707c1ff-at-cbb8093e.png).
 - CI (2026-12-01): iOS run 46598722048 on `51203c8a` succeeded.
+- Update (2026-12-01): ClassifyMenu pushed the Android inline badge: `2257521b`, head `b2cbdc27` (PR 32, open). The
+  head still bundles tab bar `a707c1ff` (Podfile and `android/merged/gradle.properties` read on GitHub). Opt-in:
+  `CYLMenuStyle.badgePlacement = CYLTagBadgePlacement.CYLTagBadgePlacementInline`; for 30 x 18, badge attributes
+  `minimumSize` 30 x 18 and zero `contentInsets`. Its checks (emulator, API 35) are **reported**; right to left is unit
+  tested only; its iOS run was not finished when checked. Gaps reported: (1) no regular text weight (`font` is a bold
+  size); (2) no 3 dp corner key; (3) no configuration key, so Flutter and React Native cannot opt in. iOS CYLBadge has
+  `cyl_badgeCornerRadius` but no attribute key for it; its `font` key takes a `UIFont` or a bold size.
+- Decision (macOS session, 2026-12-01): the owner's prompt "如果实现不了。给cylbadge增加样式" covers asking for the
+  missing CYLBadge style; text weight and corner radius were requested from `Windows/CYLTabBarController` (after
+  `30d2b6f0`). The ClassifyMenu session was asked about the configuration key. No repin to `b2cbdc27` yet: it would not
+  match iOS, and a second repin and V1 to V3 rerun would follow. The owner can overrule.
+- For the repin: Android sets the opt-in in `CYLSearchDiscoverFragment.kt`; the English text is "HOT" as on iOS (the
+  Android string says "Hot").
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
