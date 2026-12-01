@@ -26,6 +26,9 @@ begins and becomes `DONE` when it ends.
   - Found: with `a707c1ff` the mini program's plus button title sits lower than the other titles (a regression the
     repin brought in; diagnostic fix: `display: block` on the title in `.cyl-plus-title-box`).
   - Evidence: [merge assessment](merge-readiness-feat-harmonyos-parity.md), "Windows evidence, eighth round".
+  - Owner decisions (2026-12-01, answers to two questions, option labels verbatim): "转给标签栏会话 (Recommended)" (hand
+    the two upstream fixes to the Windows CYLTabBarController session; sent the same day, no reply yet) and "接受现有证据
+    (Recommended)" (keep the mini program dark picture taken with dark forced in code, labeled so, 3 points open).
 
 ## DONE (2026-12-01): move the non-iOS pins to tab bar a707c1ff and ClassifyMenu f862e740 (Windows)
 
