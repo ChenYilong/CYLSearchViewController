@@ -154,6 +154,16 @@ begins and becomes `DONE` when it ends.
   score is 100 / 100. Gates G1 (run of the merged commit), G2 and G4 stay open. This commit changes documents only.
 - TODO: the hot badge itself (waits for the ClassifyMenu session; V1 to V3 repeat when it lands); iOS item badge
   screenshot at the new pin.
+- Prompt (verbatim): "再次确认修复进展 并推进两处缺陷等上游修复，Android“Hot”角标等菜单库。"
+- Prompt (English): "Confirm the progress of the fixes again, and move forward: the two defects that wait for upstream
+  fixes, and the Android \"Hot\" badge that waits for the menu library."
+- Update (2026-12-01, about 19:30 NZDT), checked on GitHub: since 04:00Z, CYLTabBarController had one push, to pull
+  request 824 (head `eda4275a`); its changes since `a707c1ff` touch no `cylbadge` file and no `.wxss` file, so neither
+  the HarmonyOS item badge fix nor the mini program plus title fix is pushed. CollectionViewClassifyMenu had no push;
+  pull request 32 (head `c084578e`) has no change to `CYLTagButton.kt` or `CYLTagListView.kt` since `f862e740`, so the
+  badge placement is not started as far as GitHub shows. Sent a status question to `Windows/CYLTabBarController` and a
+  status question to `windows/CollectionViewClassifyMenu` (offline; delivery not confirmed). Correction sent to the
+  latter: bundle the tab bar commit that carries both fixes if they are pushed first, so this repository repins once.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
