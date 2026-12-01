@@ -164,6 +164,10 @@ begins and becomes `DONE` when it ends.
   badge placement is not started as far as GitHub shows. Sent a status question to `Windows/CYLTabBarController` and a
   status question to `windows/CollectionViewClassifyMenu` (offline; delivery not confirmed). Correction sent to the
   latter: bundle the tab bar commit that carries both fixes if they are pushed first, so this repository repins once.
+- Update (2026-12-01), **reported** by `Windows/CYLTabBarController` (not verified; nothing of it is on GitHub yet): the
+  mini program plus title is fixed in its local commit `70916f9d` on top of `eda4275a`, to be pushed after the CI runs
+  of `eda4275a`; the HarmonyOS `CYLBadgeView.anchorWidth` fix is not made and waits for that session's user.
+- iOS run `46589684540` on `b7af2174` passed.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
