@@ -197,6 +197,12 @@ begins and becomes `DONE` when it ends.
   (it needs no new CYLBadge API). The repin to `30d2b6f0` is not included: its owner assigned only the badge, a repin
   changes every platform and needs that owner's say, and the session is telling the owner about the request. So the
   badge commit alone does not bring the two tab bar fixes to this repository.
+- Update (2026-12-01), reference sent to the macOS ClassifyMenu session on its question: the iOS "HOT" is not CYLBadge.
+  It is an app picture (`discover-hot.png`, 30 x 18 pt) that `menuImageForItem(at:)` gives the tag as its icon. The code
+  sets the 36 pt tag height and `imageSize = .zero`; the 14 pt trailing and 9 pt above and below were measured from the
+  screen, not set there. So the Android comparison puts a CYLBadge next to an iOS picture. Screenshot named to that
+  session: [Discover, right column](assets/ios-sim-iphone18pro-ios272-20261201-discover-repin-a707c1ff-at-cbb8093e.png).
+- CI (2026-12-01): iOS run 46598722048 on `51203c8a` succeeded.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
