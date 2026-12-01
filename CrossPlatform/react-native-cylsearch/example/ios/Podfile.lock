@@ -1940,7 +1940,7 @@ PODS:
 
 DEPENDENCIES:
   - boost (from `build/rndeps-facades/boost`)
-  - CollectionViewClassifyMenu (from `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, commit `5d40c0c7740d127c406ef94366faaa54f893dba0`)
+  - CollectionViewClassifyMenu (from `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, commit `f862e7407a046cbb7619bdcc004f35ddab450f48`)
   - CYLAnimatedItem (from `../vendor/CYLTabBarController`)
   - CYLAnimatedItem/LottieSwift (from `../vendor/CYLTabBarController`)
   - CYLBadge (from `../vendor/CYLTabBarController`)
@@ -2055,7 +2055,7 @@ EXTERNAL SOURCES:
   boost:
     :path: build/rndeps-facades/boost
   CollectionViewClassifyMenu:
-    :commit: 5d40c0c7740d127c406ef94366faaa54f893dba0
+    :commit: f862e7407a046cbb7619bdcc004f35ddab450f48
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLAnimatedItem:
     :path: "../vendor/CYLTabBarController"
@@ -2253,7 +2253,7 @@ EXTERNAL SOURCES:
 
 CHECKOUT OPTIONS:
   CollectionViewClassifyMenu:
-    :commit: 5d40c0c7740d127c406ef94366faaa54f893dba0
+    :commit: f862e7407a046cbb7619bdcc004f35ddab450f48
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLDeallocBlockExecutor:
     :commit: eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e
@@ -2366,6 +2366,6 @@ SPEC CHECKSUMS:
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
   Yoga: 58b502c52b14ad3c4468805d461fc37d275c2a42
 
-PODFILE CHECKSUM: 818563f6a67d29efc42ffc0d1221a1d192a98dc6
+PODFILE CHECKSUM: 41f6fea38e1c155831a20f403d1460cb1902b6c3
 
 COCOAPODS: 1.17.0

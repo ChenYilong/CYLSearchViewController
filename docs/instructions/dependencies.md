@@ -151,7 +151,7 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   `a707c1ff6a1de085c3288a83ee9be5234c5bcdc2` and CollectionViewClassifyMenu `f862e7407a046cbb7619bdcc004f35ddab450f48`
   (iOS first, then Android, HarmonyOS, the mini program and the Flutter and React Native Android hosts). The pinned tab
   bar draws clearer Liquid Glass with brighter edges by default. The React Native iOS `Podfile` follows
-  `cyl.tabbar.ios.commit` and is the macOS session's.
+  `cyl.tabbar.ios.commit` and is the macOS session's; it moved to the same pair later that day.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 

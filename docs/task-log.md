@@ -136,8 +136,14 @@ begins and becomes `DONE` when it ends.
   three local runs. Cause not confirmed.
 - Update (2026-12-01): `flutter build ios --simulator --debug` at `732a8dcc` built and left the lock files unchanged;
   P3 is met again (the React Native pair of files is untouched), score 88.
-- TODO: Windows manifests; React Native iOS Podfile, lock and app build at the new pair; the hot badge itself (waits
-  for the ClassifyMenu session); item badge screenshot at the new pin.
+- Update (2026-12-01): the Windows manifests moved in `01c1aace`. React Native iOS: Podfile and lock moved to the new
+  pair; `pod install` changed only the ClassifyMenu lines and the Podfile checksum; the Release simulator build
+  succeeded (Xcode 27.2). The first build hung more than 11 minutes in Metro's Watchman `watch-project`; the second ran
+  with `resolver.useWatchman = false` in a temporary, uncommitted config (`BUNDLE_CONFIG`). P1 met again, score 94.
+- Prompt (verbatim): "fix to 100"
+- Prompt (English): same. The 6 open points are V3: a green `iOS` run for the pushed commit.
+- TODO: V3; the hot badge itself (waits for the ClassifyMenu session; V1 to V3 repeat when it lands); iOS item badge
+  screenshot at the new pin.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
