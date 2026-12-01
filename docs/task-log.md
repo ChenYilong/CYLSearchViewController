@@ -224,6 +224,10 @@ begins and becomes `DONE` when it ends.
   the inline badge needs to act on Android only; iOS needs no inline placement. Asked of the owner: one instruction for
   the ClassifyMenu session (the key, and bundling the tab bar commit with the badge style once it exists). It replaces
   the earlier suggestion to bundle `30d2b6f0`.
+- CI (2026-12-01): iOS run 46613171626 on `73e0d612` failed. Job `pod lib lint` was cancelled with GitHub's message "The
+  job was not acquired by Runner of type hosted even after multiple attempts", with no step results. Unit tests, Example
+  build and analyze, and Example screenshots passed. `51203c8a..73e0d612` changes only documents, and run 46598722048 on
+  `51203c8a` passed. The next push starts a new full run; its result is not known here.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
