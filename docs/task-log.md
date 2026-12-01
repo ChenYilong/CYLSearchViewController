@@ -193,6 +193,10 @@ begins and becomes `DONE` when it ends.
   1. CHANGELOG "Changes through the pinned libraries" lines for the whole range.
   2. iOS: the theme API added in `CYLTabBarController.h` and the glass commits (`49a07c20`, `0897fcc2`).
   3. Windows: the 64 dp Android tab bar default (`659b33da`) against the never-covers and full-screen rules.
+- Update (2026-12-01): the macOS ClassifyMenu session replied that the badge is in progress on tab bar `a707c1ff`
+  (it needs no new CYLBadge API). The repin to `30d2b6f0` is not included: its owner assigned only the badge, a repin
+  changes every platform and needs that owner's say, and the session is telling the owner about the request. So the
+  badge commit alone does not bring the two tab bar fixes to this repository.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
