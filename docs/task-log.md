@@ -216,6 +216,9 @@ begins and becomes `DONE` when it ends.
   match iOS, and a second repin and V1 to V3 rerun would follow. The owner can overrule.
 - For the repin: Android sets the opt-in in `CYLSearchDiscoverFragment.kt`; the English text is "HOT" as on iOS (the
   Android string says "Hot").
+- Update (2026-12-01): the ClassifyMenu session replied that the Flutter / React Native configuration key is outside
+  its assignment (native Android only), not started, and needs its owner. It adds that the iOS core has no inline
+  placement, so a cross-platform key also needs a decision for iOS.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
