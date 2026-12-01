@@ -21,7 +21,10 @@ needed.
 2026-12-01: the pins moved to CYLTabBarController `a707c1ff` with CollectionViewClassifyMenu `f862e740` (iOS first,
 then the other platforms and the React Native iOS example). The pinned tab bar's changes describe clearer Liquid
 Glass with brighter edges by default; the tags of the Android, HarmonyOS and mini program examples showed no pixel
-difference from the pair before (Windows, 2026-12-01; HarmonyOS above a limit of 8 per channel; iOS not compared).
+difference from the pair before (Windows, 2026-12-01; HarmonyOS above a limit of 8 per channel). On iOS the glass tags do look different: their edges are brighter on the
+Discover page, the one page compared
+([before and after](docs/assets/ios-sim-iphone18pro-ios272-20261201-discover-repin-a707c1ff-at-cbb8093e.png): iOS
+Simulator iPhone 18 Pro, iOS 27.2, Xcode 27.2, `cbb8093e`, 2026-12-01 13:03 NZDT).
 In the mini program the title under the plus button sits lower than the other tab titles with this pin (open, see
 [the evidence](docs/merge-readiness-feat-harmonyos-parity.md)). The badge changes below came with the pair before it.
 
