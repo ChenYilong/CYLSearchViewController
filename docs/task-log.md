@@ -5,7 +5,7 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
-## TODO (2026-12-01): move the non-iOS pins to tab bar a707c1ff and ClassifyMenu f862e740 (Windows)
+## DONE (2026-12-01): move the non-iOS pins to tab bar a707c1ff and ClassifyMenu f862e740 (Windows)
 
 - Prompt (verbatim): "下一步：有空时在 windows/CYLSearchBarView 会话里回复它，能否继续升级版本。升"
 - Prompt (English): "Next step: when free, answer the windows/CYLSearchBarView session whether it may continue the version
@@ -17,7 +17,15 @@ begins and becomes `DONE` when it ends.
   `f862e7407a046cbb7619bdcc004f35ddab450f48` (the iOS pair). ClassifyMenu `feat/harmony` was 13 commits further
   (`c084578e`); by the file list they change documents, images, the Android example and scripts, no library module, so
   the approved pair stays.
-- Status (2026-12-01): started.
+- Status (2026-12-01): DONE (90 / 100).
+- Result (2026-12-01): the pins moved in `01c1aace`; builds and tests passed on Android, Flutter, React Native
+  (Android), HarmonyOS and the mini program (numbers and screenshots: [merge assessment](merge-readiness-feat-harmonyos-parity.md),
+  "Windows evidence, seventh round"). The entry was committed with the work, not before it.
+- TODO (5 points): HarmonyOS, the search bar item badge still covers the first character of a text-only item
+  (ClassifyMenu's tag button places it; cause not verified).
+- TODO (3 points): Flutter and React Native on Android were built, not launched; their V5 pictures are from the old pair.
+- TODO (2 points): tags were not compared pixel by pixel with the old pins; dark mode seen on Android only.
+- Score (2026-12-01): 90 / 100.
 
 ## DONE (2026-12-01): Release RAM on Windows, run the manual and test a forced restart
 

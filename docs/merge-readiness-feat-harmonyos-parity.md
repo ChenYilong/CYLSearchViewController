@@ -222,6 +222,29 @@ program and the Flutter and React Native Android hosts to CYLTabBarController `e
 | V4 | Android app 19 / 19 and `:cylsearch` 166 / 166 at `0c5b6fc`; HarmonyOS `ohosTest` 57 / 57 on the emulator (x86_64, without Rive and PAG) with the content of `bd02d07`; mini program `npm test` 189 / 189 |
 | K3 (Android) and the hosts | At the content of `f6490bb`: `flutter test` 70 passed and the debug APK built; React Native `jest` 48 / 48, `tsc` exit 0 and the x86_64 debug APK built from a short path copy. Both ran on the emulator. They were not rebuilt after `0c5b6fc` |
 
+## Windows evidence, seventh round (2026-12-01)
+
+Pins: tab bar `a707c1ff`, ClassifyMenu `f862e740` (the iOS pair), commit `01c1aace`. No score is changed here.
+
+| Check | Result (local runs, host Windows 11) |
+|:---|:---|
+| P1 manifests | `android/merged/gradle.properties`, `harmonyos/oh-package.json5` and the mini program `package.json` name the pair; the React Native `scripts/fetch-cyltabbar.sh` reads it and checked out `a707c1ff` |
+| Android | `:app` 19 / 19 and `:cylsearch` 166 / 166 unit tests, `:app:assembleDebug`; the checkouts were at `a707c1ff6` and `f862e7407` |
+| Flutter | plugin 70 / 70, example 13 / 13, `flutter build apk --debug`; pub resolved `flutter_cyltabbar` at `a707c1ff` and the included `android/merged` used the same pair (no mixed versions). The APK was not launched |
+| React Native | `tsc` ok, jest 48 / 48, Android `:app:assembleDebug` (x86_64) from a short-path copy with the same pair. The APK was not launched |
+| HarmonyOS | clean build in the ASCII mirror after refreshing its manifest and `vendor`; `ohosTest` 57 / 57 on the emulator (x86_64, without Rive and PAG) |
+| Mini program | `sync-example` from the pins, `npm test` 189 / 189; two pages seen in DevTools |
+| B4-B6 | Search bar demo, text item with the badge 3: at the top trailing corner on Android (light, dark) and the mini program (light). **HarmonyOS: still over the first character** |
+| V5 | Default search bar seen on HarmonyOS only (Discover tab); Flutter and React Native pictures not taken again |
+| Tags | Android Liquid Glass tags readable in light and dark; HarmonyOS glass and flat, mini program Discover, light only. No pixel comparison with the old pins |
+
+- [Item badge](assets/windows-20261201-item-badge-repin-a707c1ff-at-01c1aace.png): Android emulator (Android 17, API 37, Android SDK compileSdk 35), HarmonyOS emulator Mate 70 Pro (API 21, DevEco Studio 6.0.1), WeChat DevTools 2.02.2609250 simulator (iPhone 12/13 (Pro), iOS 10.0.1 as simulated, base library 3.6.6), host Windows 11, `01c1aace`, 2026-12-01 NZDT.
+- [Tags and default search bar](assets/windows-20261201-tags-searchbar-repin-a707c1ff-at-01c1aace.png): Android emulator (Android 17, API 37, Android SDK compileSdk 35), HarmonyOS emulator Mate 70 Pro (API 21, DevEco Studio 6.0.1), WeChat DevTools 2.02.2609250 simulator (iPhone 12/13 (Pro), iOS 10.0.1 as simulated, base library 3.6.6), host Windows 11, `01c1aace`, 2026-12-01 NZDT.
+- HarmonyOS badge: the pin now holds tab bar `c262d60a`, which changes `CYLAnimatedItemView`'s title badge and
+  `CYLBadgeView`'s own size. The search bar item is placed by ClassifyMenu's `CYLTagButton.ets` (`layOutBadge`), which
+  that commit does not touch; this repository's `badgePositionAdjustment` is not set by the demo. The cause is not
+  verified; nothing was changed in the vendored copies.
+
 ## Task log entries still headed TODO (row D3)
 
 What each entry of [task-log.md](task-log.md) still leaves open. Column 3 is the entry's last status line (an
