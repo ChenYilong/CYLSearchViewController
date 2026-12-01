@@ -236,6 +236,13 @@ begins and becomes `DONE` when it ends.
   pinned commits fetchable or to send the old to new map before the force push; told `windows/CYLSearchBarView`. Tab bar
   repins are held until the rewrite is done or dropped.
 - CI (2026-12-02): iOS run 46630779276 on `d789de48` succeeded.
+- Update (2026-12-02), tab bar dry run (**reported**, nothing rewritten): `d36c7080` to `9337abf1`, and the old commit
+  stays fetchable through closed pull request refs; `a707c1ff` to `919d9d27`, and the old commit is not fetchable after a
+  hard cut; `30d2b6f0` to `e1bf070c`. Its owner decides on temporary tags. Without one, this branch, ClassifyMenu
+  `f862e740` / `b2cbdc27`, and CI (G1) cannot fetch `a707c1ff`. Read in `cocoapods-downloader`'s `git.rb` on GitHub (not
+  the installed copy, not tried): a `:commit` pin is a plain `git clone`, then `git checkout`; that does not fetch pull
+  request refs, so `master`'s `d36c7080` would need a tag or branch too. The map was passed to `windows/CYLSearchBarView`;
+  the Windows tab bar and macOS ClassifyMenu sessions were told. No repin before the real push is confirmed.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
