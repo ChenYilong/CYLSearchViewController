@@ -168,6 +168,14 @@ begins and becomes `DONE` when it ends.
   mini program plus title is fixed in its local commit `70916f9d` on top of `eda4275a`, to be pushed after the CI runs
   of `eda4275a`; the HarmonyOS `CYLBadgeView.anchorWidth` fix is not made and waits for that session's user.
 - iOS run `46589684540` on `b7af2174` passed.
+- Prompt (verbatim): "fix 两处缺陷和“Hot”角标等上游推送。"
+- Prompt (English): "Fix the two defects and the \"Hot\" badge that wait for upstream pushes."
+- Update (2026-12-01): this session does not edit or push the sibling repositories (outside this task's file scope; the
+  owner's earlier answer sends a sibling library change to that library's session; `Windows/CYLTabBarController` holds
+  an unpushed fix on the same branch). On GitHub, the iOS and plus child theme runs of tab bar `eda4275a` are still
+  queued, so its mini program fix is not pushed. The badge request now goes to the online macOS ClassifyMenu session
+  (this session had chosen the Windows one, which is offline; no owner assignment is recorded); the Windows one was
+  asked not to start. No pin moves until the upstream commits exist.
 
 ## DONE (2026-11-12): log every task in docs/ before starting it
 
