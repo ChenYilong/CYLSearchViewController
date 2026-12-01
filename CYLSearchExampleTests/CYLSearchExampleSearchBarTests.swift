@@ -1254,6 +1254,11 @@ extension CYLSearchExampleSearchBarTests {
         let second = try XCTUnwrap(navigation.topViewController as? CYLSearchSecondLevelViewController)
         let secondBar = try XCTUnwrap(second.navigationItem.titleView as? CYLSearchBarView)
         XCTAssertTrue(secondBar.isOnSecondLevelOrDeeperPage)
+        // The bar focuses after the push transition, which can end late on a busy runner: wait for it, never ask for it.
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while !secondBar.textField.isFirstResponder && Date() < deadline {
+            runLoop(0.1)
+        }
         XCTAssertTrue(secondBar.textField.isFirstResponder, "the second-level bar focuses itself")
         XCTAssertFalse(secondBar.pushesOnTap)
         navigation.popViewController(animated: false)

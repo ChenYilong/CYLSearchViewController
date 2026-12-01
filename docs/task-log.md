@@ -23,6 +23,21 @@ begins and becomes `DONE` when it ends.
   macOS session. The repin task below is
   paused for this.
 
+## DONE (2026-12-01): fix the CI errors of pull request 11
+
+- Prompt (verbatim): "修复ci错误"
+- Prompt (English): "Fix the CI errors."
+- Logged together with the fix, not before it.
+- Run 46543021030 on `061a66f8`: only `Example screenshots` did not pass. GitHub's annotation: "The job was not
+  acquired by Runner of type hosted even after multiple attempts" (no step ran). Not a code error; the failed job was
+  queued again with "re-run failed jobs".
+- Run 46533760475 on `42802378`: `CYLSearchExampleSearchBarTests.swift:1257`, "the second-level bar focuses itself".
+  The test checked the focus after a fixed 0.8 s, and the bar focuses only after the push transition ends. The same
+  assertion failed once before. Fix: the test waits up to 5 s for the focus and still never asks for it. No library
+  change. Reproduced locally by cutting the first wait to 0.05 s: the old test failed with the same message, the new one
+  passed. Then the whole suite passed three times in a row, 163 / 163 (iPhone 18 Pro simulator, iOS 27.2,
+  Xcode 27.2).
+
 ## DONE (2026-12-01): replace every `home_select_cover` icon with this app's icon (nothing to replace here)
 
 - Prompt (verbatim): "遍历项目中所有名字叫home_select_cover的资源进行如下操作：同时移除 本资源库中旧有的“淘”字样的icon 名为 home_select_cover 复制本app 的icon创建同名home_select_cover 资源覆盖它。"
