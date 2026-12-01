@@ -81,8 +81,8 @@ packages:
     dependency: "direct main"
     description:
       path: "CrossPlatform/flutter_cyltabbar"
-      ref: e46479509771b006e291576fafeb70288a8ba521
-      resolved-ref: e46479509771b006e291576fafeb70288a8ba521
+      ref: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
+      resolved-ref: a707c1ff6a1de085c3288a83ee9be5234c5bcdc2
       url: "https://github.com/ChenYilong/CYLTabBarController.git"
     source: git
     version: "0.0.1"
