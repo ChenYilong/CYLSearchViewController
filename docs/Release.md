@@ -36,3 +36,7 @@ Question: merge and tag now, or rewrite the screenshot history first? Answer: "R
 ### TODO
 
 - Everything above (0 of 4 done). Known defects: trunk and SwiftPM by version are blocked by the dependencies; the tab bar mirror decision (URL and revision) is open.
+
+### CI check (2026-12-02)
+
+- Test of the documents-only fix (docs/instructions/ci-cd.md, fifth request): this note was pushed as a documents-only commit on top of `9d36e7ba`, whose full run was still queued. Expected: the `Changes` job prints `Run the CI jobs: false` and all other jobs are skipped within a minute. Result: see the run of this commit (filled in below).
