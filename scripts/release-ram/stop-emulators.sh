@@ -12,6 +12,11 @@
 # killed. HarmonyOS: the emulator process whose command line matches CYL_HARMONY_EMULATOR_PATTERN (extended regular
 # expression, default ' -hvd |Huawei/Sdk.*[Ee]mulator'), polite SIGTERM first and SIGKILL after 20 s. iOS simulator and
 # CoreSimulator processes are never matched. Only the processes of the named emulators are touched.
+#
+# Lock reset: after the emulators are stopped, the stale lock files of every Android virtual device that has no running emulator
+# are removed (`*.lock` files and folders in <avd home>/<name>.avd, for example `hardware-qemu.ini.lock` and `multiinstance.lock`),
+# because a killed emulator leaves them and the next start then refuses to run. The avd home is $ANDROID_AVD_HOME, else
+# ~/.android/avd. A device whose emulator runs (also one kept with --keep) keeps its locks.
 set -u
 
 APPLY=0
@@ -22,7 +27,7 @@ while [ "$#" -gt 0 ]; do
     --apply) APPLY=1 ;;
     --force) FORCE=1 ;;
     --keep) shift; KEEP="$KEEP $1" ;;
-    -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -76,4 +81,18 @@ if [ -n "$pids" ]; then
 else
   say "no HarmonyOS emulator is running"
 fi
+
+# Lock reset (see the header).
+avd_home=${ANDROID_AVD_HOME:-$HOME/.android/avd}
+for dir in "$avd_home"/*.avd; do
+  [ -d "$dir" ] || continue
+  name=$(basename "$dir" .avd)
+  if ps -axo command= | grep -E "(qemu-system|emulator)[^ ]* .*-avd $name( |$)|(qemu-system|emulator)[^ ]* -avd $name( |$)" | grep -v grep >/dev/null 2>&1; then
+    say "keep locks: $name (its emulator is running)"; continue
+  fi
+  for lock in "$dir"/*.lock; do
+    [ -e "$lock" ] || continue
+    if [ "$APPLY" -eq 0 ]; then say "would remove lock: $lock"; else say "remove lock: $lock"; rm -rf "$lock"; fi
+  done
+done
 exit "$status"

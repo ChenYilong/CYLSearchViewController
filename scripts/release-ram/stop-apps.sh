@@ -10,8 +10,12 @@
 #   CleanMyMac, WeChat devtools, DevEco Studio (HarmonyOS IDE), Obsidian, Xcode, Android Studio, Google Chrome, TextExpander,
 #   Bionic, MiniMax Code. Replace the list with RELEASE_RAM_APPS (one app name per line, as in /Applications/<name>.app);
 #   with that variable set only the named apps are closed and the command line tools below are left alone.
+# Keyword apps: every running app whose bundle path contains baidu, OneDrive, Copilot or JetBrains (case-insensitive; the path
+#   of the .app, not its command line, so VS Code with a Copilot extension is not matched). Replace the pattern with
+#   RELEASE_RAM_KEYWORDS (an extended regular expression, for example 'baidu|onedrive'); with RELEASE_RAM_APPS set the
+#   keywords are off unless RELEASE_RAM_KEYWORDS is set as well.
 # Command line tools: Metro's watchman (`watchman shutdown-server`), Gradle daemons (`gradle --stop`, then the leftover
-#   GradleDaemon / KotlinCompileDaemon JVMs), opencode.
+#   GradleDaemon / KotlinCompileDaemon JVMs), opencode, llama-server.
 #
 # Never closes iTerm2 (use scripts/release-ram/finder-and-display.sh --hide-iterm) and never touches simulators or emulators
 # (scripts/release-ram/restart-simulators.sh, stop-emulators.sh). An app with unsaved work can show a "save changes" dialog
@@ -24,7 +28,7 @@ while [ "$#" -gt 0 ]; do
   case "$1" in
     --apply) APPLY=1 ;;
     --grace) shift; GRACE=$1 ;;
-    -h|--help) sed -n '2,17p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -44,11 +48,24 @@ MiniMax Code"}
 
 say() { printf '%s\n' "$*"; }
 
+# Running apps whose .app path matches the keyword pattern: prints one app name per line (the folder name without .app).
+keyword_apps() {
+  pattern=${RELEASE_RAM_KEYWORDS:-}
+  [ -n "$pattern" ] || [ -n "${RELEASE_RAM_APPS:-}" ] || pattern='baidu|onedrive|copilot|jetbrains'
+  [ -n "$pattern" ] || return 0
+  # The outermost .app of each command line (a helper app inside another app is not listed on its own).
+  ps -axo command= | awk '{ i = index($0, ".app/Contents/"); if (substr($0, 1, 1) == "/" && i > 0) print substr($0, 1, i + 3) }' |
+    sort -u | grep -i -E "$pattern" | sed 's#.*/\(.*\)\.app$#\1#'
+}
+
 # pids of an app: its main executable and its helpers all live under <name>.app/Contents; the command line must start with
 # that path, so a shell that only mentions the app does not count.
 app_pids() {
-  pgrep -f "^[^ ]*/$1.app/Contents/" 2>/dev/null
+  pgrep -f "^/.*/$1.app/Contents/" 2>/dev/null
 }
+
+KEYWORD_APPS=$(keyword_apps)
+[ -z "$KEYWORD_APPS" ] || APPS=$(printf '%s\n%s\n' "$APPS" "$KEYWORD_APPS" | awk '!seen[$0]++')
 
 running=""
 OLD_IFS=$IFS
@@ -113,6 +130,10 @@ if pgrep -f 'GradleDaemon|KotlinCompileDaemon' >/dev/null 2>&1; then
 fi
 if pgrep -x opencode >/dev/null 2>&1; then
   if [ "$APPLY" -eq 1 ]; then say "stop: opencode"; pkill -x opencode 2>/dev/null; else say "would stop: opencode"; fi
+fi
+
+if pgrep -x llama-server >/dev/null 2>&1; then
+  if [ "$APPLY" -eq 1 ]; then say "stop: llama-server"; pkill -x llama-server 2>/dev/null; else say "would stop: llama-server"; fi
 fi
 
 [ -n "$running" ] || say "none of the listed apps is running"

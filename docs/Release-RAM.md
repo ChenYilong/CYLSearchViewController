@@ -27,6 +27,10 @@ English translation of the owner's order. The steps for the whole task:
    emulator and Chrome; restart Finder and close every Finder window; close the inactive simulators (inactive = no session
    debugs on it), restart the iOS simulators and keep at most two; put every display in mirror mode; reduce transparency;
    hide every iTerm2 window and keep iTerm2 running in the background.
+6. The newer wording of the same order (2026-12-02) adds to the generic task (steps 1 and 2): close the apps whose name
+   contains the keyword baidu, close OneDrive, close the apps whose name contains Copilot, close the apps whose name contains
+   JetBrains, reset the emulator locks, and close llama-server. The macOS scripts do all of it (see the macOS section). The
+   Windows script does not have these additions yet; the Windows session adds them (not done on 2026-12-02).
 
 ## Windows
 
@@ -179,8 +183,8 @@ Scripts (POSIX `sh`; run them from the repository root; every script is a dry ru
 | Script | What it does |
 |:---|:---|
 | [release-ram.sh](../release-ram.sh) | Entry point: runs the four scripts below in order. |
-| [scripts/release-ram/stop-apps.sh](../scripts/release-ram/stop-apps.sh) | Quits CleanMyMac, the WeChat devtools, DevEco Studio, Obsidian, Xcode, Android Studio, Chrome, TextExpander, Bionic and MiniMax Code (a polite quit first, a kill after `--grace` seconds, 8 by default); stops watchman, the Gradle and Kotlin daemons and opencode. |
-| [scripts/release-ram/stop-emulators.sh](../scripts/release-ram/stop-emulators.sh) | Stops the Android emulators (`adb emu kill`, then the process after 20 s) and the HarmonyOS emulator that you do not `--keep`. |
+| [scripts/release-ram/stop-apps.sh](../scripts/release-ram/stop-apps.sh) | Quits CleanMyMac, the WeChat devtools, DevEco Studio, Obsidian, Xcode, Android Studio, Chrome, TextExpander, Bionic and MiniMax Code, and every running app whose `.app` path contains baidu, OneDrive, Copilot or JetBrains (a polite quit first, a kill after `--grace` seconds, 8 by default); stops watchman, the Gradle and Kotlin daemons, opencode and llama-server. |
+| [scripts/release-ram/stop-emulators.sh](../scripts/release-ram/stop-emulators.sh) | Stops the Android emulators (`adb emu kill`, then the process after 20 s) and the HarmonyOS emulator that you do not `--keep`, then removes the stale `*.lock` files of every Android virtual device whose emulator is not running (the emulator lock reset). |
 | [scripts/release-ram/restart-simulators.sh](../scripts/release-ram/restart-simulators.sh) | Restarts the iOS simulators you name, even a busy or hung one, and shuts down the inactive ones. |
 | [scripts/release-ram/finder-and-display.sh](../scripts/release-ram/finder-and-display.sh) | Finder (close all windows, restart), mirror all displays, dim them, Reduce transparency, hide the iTerm2 windows. |
 
@@ -239,6 +243,12 @@ A test run that names the simulator only by its name, before any app runs in it,
 - Apple events (`quit`, Finder, iTerm2) need the Automation permission for your terminal; the first run can show a prompt.
 - The scripts do not message other sessions. The HarmonyOS emulator is found by `CYL_HARMONY_EMULATOR_PATTERN` (default
   `' -hvd |Huawei/Sdk.*[Ee]mulator'`), which no HarmonyOS emulator has been checked against on macOS.
+- Keyword apps: the match is on the path of the `.app` folder, not on its command line (VS Code with a Copilot extension is not
+  matched). Change the pattern with `RELEASE_RAM_KEYWORDS='baidu|onedrive'`; check it first with a dry run, because a keyword
+  such as `jetbrains` also matches every IDE installed under a `JetBrains` folder. `llama-server` and `opencode` are stopped
+  by process name (`pkill -x`); a copy of them under another name is not found.
+- The lock reset removes `*.lock` files and folders in `$ANDROID_AVD_HOME` (default `~/.android/avd`) only for a device that
+  has no emulator process; it cannot tell a lock of a crashed process on another machine (a shared home) from a live one.
 - Quitting an app asks it to close first; an app with unsaved work can show a "save changes" dialog and is killed after the
   grace time: unsaved work is lost.
 
@@ -260,6 +270,10 @@ Another session's simulator was booted all the time and stayed untouched in ever
 | Hung: `launchd_sim` suspended (`SIGSTOP`), `--force --timeout 8` | polite shutdown timed out after 8 s, `launchd_sim` and the app killed, booted again with a new `launchd_sim` |
 | `--shutdown-inactive` | dry run only: it would have shut down another session's simulator that nothing marks as in use |
 | `stop-apps.sh` on Calculator (`RELEASE_RAM_APPS`) | pass: quit politely in about 1 s |
+| Keyword match: `RELEASE_RAM_KEYWORDS=calculator` with `RELEASE_RAM_APPS=NoSuchApp`, Calculator open | pass: found by its `.app` path, quit, gone |
+| Keyword dry run with `chrome\|obsidian`, and the default keywords | pass: listed once each (duplicates of the app list removed); the default keywords matched nothing on this Mac |
+| `llama-server` block with a renamed copy of `sleep` | pass: stopped (the block, not the whole script, because a full run would also quit Obsidian and Chrome) |
+| Lock reset with a fake `ANDROID_AVD_HOME` (two devices, one with `multiinstance.lock` and `hardware-qemu.ini.lock`) | pass: dry run lists, `--apply` removes only those two; the other device untouched; no running emulator to protect (`adb` is absent here), so the protection of a running device is not tested |
 | `finder-and-display.sh`, `stop-emulators.sh`, `release-ram.sh` | dry runs only; the Swift mirror snippet type-checks |
 | Real runs of Finder restart, mirroring, dimming, Reduce transparency, hiding iTerm2, closing the real apps, stopping an Android or HarmonyOS emulator | not exercised |
 
