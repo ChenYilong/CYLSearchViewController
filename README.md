@@ -203,23 +203,13 @@ repository.
 
 ## Swift Package Manager (iOS core, added 2026-12-02)
 
-The iOS core (`CYLSearchBar`) has a `Package.swift` at the root, product `CYLSearchViewController`. **Resolution does not
-work yet** (checked here on 2026-12-02: `swift package resolve` stops with "cyldeallocblockexecutor is required using two
-different revision-based requirements (eab21d10 and 4276a6da, before the rewrite of its history on 2026-12-02; the same commits are now d8d1470a and 1131f555)"). One dependency needs a change in its own repository:
+The iOS core (`CYLSearchBar`) has a `Package.swift` at the root, product `CYLSearchViewController`. **A cold resolve does not work
+yet** (2026-12-02): CYLTabBarController names CYLDeallocBlockExecutor at one revision, this core needs a newer one, and SwiftPM
+allows one revision of a package. Status, the scoring rubric, the acceptance criteria and the plan:
+[docs/Swift-Package-Manager.md](docs/Swift-Package-Manager.md).
 
-1. CYLTabBarController's `Package.swift` requires CYLDeallocBlockExecutor at `4276a6da`, the core (its focus-on-appear
-   event) needs `eab21d10`, three commits newer; SwiftPM allows one revision of a package. With that one dependency
-   aligned by a local override, a package that depends on this core builds for the iOS Simulator (checked 2026-12-02).
-
-CollectionViewClassifyMenu (`f92e79e1`, its `feat/harmony`, which pins CYLTabBarController `09e923ae`) and CYLTableViewPlaceHolder
-(`b485f23c`, branch `feat/spm-core`, pull request 43, not merged; the earlier `db7098f2` was removed by a history rewrite on 2026-12-02; the CocoaPods Podfile still pins its master commit) are
-pinned by commit. All three packages name the main CYLTabBarController repository; a thin source mirror of it exists
-(`CYLTabBarController-Swift`, announced by its session) but ClassifyMenu and CYLTableViewPlaceHolder do not use it yet, and
-one package URL has to be used everywhere.
-
-Once they are fixed, an app adds the same revisions (every dependency is pinned by `revision:`, as the Podfile pins by
-`:commit`; SwiftPM allows a package with revision dependencies to be required only by `branch:` or `revision:`, not by a
-version):
+Once resolution works, an app adds the same revisions (every dependency is pinned by `revision:`, as the Podfile pins by `:commit`;
+a package with revision dependencies can be required only by `branch:` or `revision:`, not by a version):
 
 ```swift
 dependencies: [
@@ -234,10 +224,9 @@ targets: [
 ]
 ```
 
-In Xcode: File > Add Package Dependencies, the same URLs, "Branch" or "Exact Commit". Limits: the package has no SVGA
-engine and does not mix with CocoaPods copies of the same libraries in one app (duplicate classes); the Swift views
-of CYLAnimatedItem are the module `CYLAnimatedItemViews`. The CocoaPods podspec stays the main distribution; the example
-app uses it. Details and status: `docs/task-log.md`, the hot tag badge entry.
+In Xcode: File > Add Package Dependencies, the same URLs, "Branch" or "Exact Commit". Limits: the package has no SVGA engine and
+does not mix with CocoaPods copies of the same libraries in one app (duplicate classes). The CocoaPods podspec stays the main
+distribution; the example app uses it.
 
 ### SPM-only app (`Examples/CYLTabBarSPM`)
 
