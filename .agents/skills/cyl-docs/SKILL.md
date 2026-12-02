@@ -71,6 +71,9 @@ agent must know it; a new category: a new tag in both files and a new tag file; 
 
 ## Screenshots in docs and README
 
+- Storage moved on 2026-12-02: attachments live in the image repository (tag `assets`,
+  [docs/instructions/assets.md](../../../docs/instructions/assets.md)), loaded from `../ChenYilong/CYLSearchViewController/docs/assets/` first,
+  then after `git pull` there, then from the network. Where this skill says `docs/assets/`, read that location.
 - Screenshots of local builds and of CI/CD go into the related `docs/` document (images in `docs/assets/`, create
   a document when none fits), as clear originals with platform, environment (host OS, simulator or emulator, SDK
   version), repository version or commit link, and date and time.

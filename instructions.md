@@ -12,10 +12,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - **You must read this file in full, every line, before any task:**
   [docs/instructions/behavioral.md](docs/instructions/behavioral.md). Its rules (think before coding, simplicity first,
   surgical changes, goal-driven execution) apply to every task, together with the rest of this file.
-- **Before you run any simulator or emulator, you must read the simulator run rules**
-  ([docs/instructions/testing.md](docs/instructions/testing.md), "Simulator and emulator runs", or the skill `cyl-simulator-run`),
-  or this text: after a simulator test or screenshot run ends, immediately terminate the app and stop the simulator process;
-  start them again when you need them. Never leave the app running or the simulator booted after the run or the task.
+- **Before you run any simulator or emulator, read the simulator run rules** ([docs/instructions/testing.md](docs/instructions/testing.md), "Simulator and emulator runs", or the skill `cyl-simulator-run`): after a test or screenshot run, terminate the app and stop the simulator process at once; never leave the app running or the simulator booted.
 
 ## Skills (tag: `skills`)
 
@@ -118,17 +115,21 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - Build, test and launch before claiming a fix; CI is `.github/workflows/ios.yml`; scripts pass `shellcheck`, workflows
   `actionlint`. Test scrolling and drags with real pointer input.
 - A hung or unbooted emulator is restarted from the command line without asking (tell the other sessions first). Skill: `cyl-verify`.
-- After a simulator or emulator test or screenshot run, terminate the app and stop the simulator process at once (only the
-  device you started); boot it again when needed. Skill: `cyl-simulator-run`.
+- After a simulator or emulator run, terminate the app and stop only the device you started; boot it again when needed. Skill: `cyl-simulator-run`.
 - Details: [docs/instructions/testing.md](docs/instructions/testing.md) (Verification; Emulators and simulators: restart when hung).
 
 ## Documentation, screenshots and parity tables (tag: `docs`)
 
-- Every screenshot goes through the stitching tool with a header and a footer, lives in `docs/assets`, is shown by a
+- Every screenshot goes through the stitching tool with a header and a footer, is stored in the image repository (tag `assets`), is shown by a
   document whose line names platform, device, OS, SDK/IDE, host, commits and date; `sh scripts/check-screenshot-labels.sh`.
 - Parity tables: source API, description, target counterpart (`TODO` by default); score until 100. Projects we
   translate: their open PRs and an open-issues table. Skills: `cyl-docs`, `cyl-api-parity`.
 - Details: [docs/instructions/docs.md](docs/instructions/docs.md) (API parity tables; Screenshots of builds and CI/CD; Open pull requests and issues of projects we translate).
+
+## Attachments and images (tag: `assets`)
+
+- Attachments (screenshots, images) live in the image repository https://github.com/ChenYilong/ChenYilong, folder `CYLSearchViewController/docs/assets/` (browse: https://github.com/ChenYilong/ChenYilong/tree/master/CYLSearchViewController/docs/assets), never in this repository.
+- To read, download or load an attachment, use in this order: the local path `../ChenYilong/CYLSearchViewController/docs/assets/` (the clone sits beside this project); if the file is missing, `git pull` in `../ChenYilong` and look again; only then the network resource https://github.com/ChenYilong/ChenYilong/blob/master/CYLSearchViewController/docs/assets/<name>. Details: [docs/instructions/assets.md](docs/instructions/assets.md).
 
 ## macOS-only: iOS, Xcode, CocoaPods (tag: `macos`)
 
@@ -184,8 +185,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)
 
-- When a prompt mentions a related document without naming it, find it in memory and the conversation context first: prefer the file mentioned most often and most recently.
-- If it is still unclear which document is meant, create a new document instead of searching for one.
+- When a prompt mentions a related document without naming it, find it in memory and the conversation context first (prefer the file mentioned most often and most recently); if still unclear, create a new document instead of searching for one.
 - Never scan the contents of every file under `docs/`, and never read a document under `docs/` in full unless the owner explicitly names that document and asks for a full read, or authorizes it. Details: [docs-lookup](docs/instructions/docs-lookup.md).
 
 ## Reply greeting (tag: `reply-greeting`)
@@ -196,5 +196,5 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 - By default, read only files inside the Git project named in the reply greeting (`Hi, <OS>/<folder>:`, tag `reply-greeting`).
 - Never read, search or scan files outside that project without the owner's authorization: ask first, naming the path and the reason.
-- This covers every way of reading, including searches, scripts and subagents, and also applies when another rule points outside the project.
+- This covers every way of reading, including searches, scripts and subagents, and also applies when another rule points outside the project, except the image-repository path of tag `assets` (the owner authorized it on 2026-12-02).
 - Enforced by the vault `PreToolUse` hook `file_scope.py`, partly: see the full rule for what it does not catch. Details: [file-scope](docs/instructions/file-scope.md).

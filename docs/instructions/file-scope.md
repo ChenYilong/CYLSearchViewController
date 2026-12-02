@@ -20,6 +20,11 @@ Added 2026-11-29 by the owner. Applies to every task in this repository.
 4. When another rule, document or skill points to a path outside the boundary (for example a sibling repository), ask
    first all the same.
 
+## Exception: the image repository (added 2026-12-02)
+
+The owner authorized reading `../ChenYilong/CYLSearchViewController/docs/assets/` and running `git pull` in `../ChenYilong`
+(tag `assets`, [assets.md](assets.md)). Nothing else outside the project is covered by it.
+
 ## Asking for authorization
 
 1. Before the read, tell the owner the exact path and why it is needed, then wait for the answer.
