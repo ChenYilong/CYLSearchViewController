@@ -82,19 +82,19 @@ PODS:
     - Protobuf (= 3.27.2)
 
 DEPENDENCIES:
-  - CollectionViewClassifyMenu (from `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, commit `747505230a167bdfca41f4c6a4c78cdd9f553cd4`)
+  - CollectionViewClassifyMenu (from `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, commit `f92e79e1f2917b294e83c6a8ffc38eebb52a487f`)
   - CYLAnimatedItem/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLAnimatedItem/LottieSwift (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLAnimatedItem/Rive (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLAnimatedItem/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
-  - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, commit `eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e`)
+  - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, commit `d8d1470a39b78c24d7ecfd068d1457730ecfa833`)
   - CYLSearchViewController (from `../../../..`)
   - CYLTabBarController/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLTabBarController/Rive (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLTabBarController/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
-  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `3c196dd919bcb71f74bf4b75ff02a731873b283a`)
-  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `3c196dd919bcb71f74bf4b75ff02a731873b283a`)
+  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `97b6093b59ca12749696f5cdc84a003628ecf4e0`)
+  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `97b6093b59ca12749696f5cdc84a003628ecf4e0`)
   - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - Flutter (from `Flutter`)
   - flutter_cylsearch (from `.symlinks/plugins/flutter_cylsearch/ios`)
@@ -113,7 +113,7 @@ SPEC REPOS:
 
 EXTERNAL SOURCES:
   CollectionViewClassifyMenu:
-    :commit: 747505230a167bdfca41f4c6a4c78cdd9f553cd4
+    :commit: f92e79e1f2917b294e83c6a8ffc38eebb52a487f
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLAnimatedItem:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
@@ -122,7 +122,7 @@ EXTERNAL SOURCES:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
-    :commit: eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e
+    :commit: d8d1470a39b78c24d7ecfd068d1457730ecfa833
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
   CYLSearchViewController:
     :path: "../../../.."
@@ -130,7 +130,7 @@ EXTERNAL SOURCES:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
-    :commit: 3c196dd919bcb71f74bf4b75ff02a731873b283a
+    :commit: 97b6093b59ca12749696f5cdc84a003628ecf4e0
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
@@ -146,7 +146,7 @@ EXTERNAL SOURCES:
 
 CHECKOUT OPTIONS:
   CollectionViewClassifyMenu:
-    :commit: 747505230a167bdfca41f4c6a4c78cdd9f553cd4
+    :commit: f92e79e1f2917b294e83c6a8ffc38eebb52a487f
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLAnimatedItem:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
@@ -155,13 +155,13 @@ CHECKOUT OPTIONS:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
-    :commit: eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e
+    :commit: d8d1470a39b78c24d7ecfd068d1457730ecfa833
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
   CYLTabBarController:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
-    :commit: 3c196dd919bcb71f74bf4b75ff02a731873b283a
+    :commit: 97b6093b59ca12749696f5cdc84a003628ecf4e0
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
@@ -186,6 +186,6 @@ SPEC CHECKSUMS:
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
 
-PODFILE CHECKSUM: d6543de0ac0f76bc4a0d01ff741913cdb8e60756
+PODFILE CHECKSUM: f7bef3389fd83217c4c9530e2b93f70827ae3ae1
 
 COCOAPODS: 1.17.0

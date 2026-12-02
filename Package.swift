@@ -17,12 +17,12 @@ let package = Package(
         .library(name: "CYLSearchViewController", targets: ["CYLSearchViewController"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "747505230a167bdfca41f4c6a4c78cdd9f553cd4"),
+        .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "f92e79e1f2917b294e83c6a8ffc38eebb52a487f"),
         .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "09e923ae40b684ad41b21622d07c9f3ace01a705"),
-        // Its Package.swift is on the branch feat/spm-core (pull request 43, not merged); the CocoaPods Podfile pins 3c196dd9 on
+        // Its Package.swift is on the branch feat/spm-core (pull request 43, not merged); the CocoaPods Podfile pins 97b6093b on
         // its master. Move this revision to its master once the pull request is merged.
-        .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", revision: "db7098f2fba5d4ab8bf39a2c3c8ac20d47d84dd5"),
-        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git", revision: "eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e"),
+        .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", revision: "b485f23c06809f18920a2a1015b753c78fc61ea7"),
+        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git", revision: "d8d1470a39b78c24d7ecfd068d1457730ecfa833"),
     ],
     targets: [
         .target(

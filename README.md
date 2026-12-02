@@ -205,14 +205,14 @@ repository.
 
 The iOS core (`CYLSearchBar`) has a `Package.swift` at the root, product `CYLSearchViewController`. **Resolution does not
 work yet** (checked here on 2026-12-02: `swift package resolve` stops with "cyldeallocblockexecutor is required using two
-different revision-based requirements (eab21d10 and 4276a6da)"). One dependency needs a change in its own repository:
+different revision-based requirements (eab21d10 and 4276a6da, before the rewrite of its history on 2026-12-02; the same commits are now d8d1470a and 1131f555)"). One dependency needs a change in its own repository:
 
 1. CYLTabBarController's `Package.swift` requires CYLDeallocBlockExecutor at `4276a6da`, the core (its focus-on-appear
    event) needs `eab21d10`, three commits newer; SwiftPM allows one revision of a package. With that one dependency
    aligned by a local override, a package that depends on this core builds for the iOS Simulator (checked 2026-12-02).
 
-CollectionViewClassifyMenu (`74750523`, its `feat/harmony`, which pins CYLTabBarController `09e923ae`) and CYLTableViewPlaceHolder
-(`db7098f2`, branch `feat/spm-core`, pull request 43, not merged; the CocoaPods Podfile still pins its master commit) are
+CollectionViewClassifyMenu (`f92e79e1`, its `feat/harmony`, which pins CYLTabBarController `09e923ae`) and CYLTableViewPlaceHolder
+(`b485f23c`, branch `feat/spm-core`, pull request 43, not merged; the earlier `db7098f2` was removed by a history rewrite on 2026-12-02; the CocoaPods Podfile still pins its master commit) are
 pinned by commit. All three packages name the main CYLTabBarController repository; a thin source mirror of it exists
 (`CYLTabBarController-Swift`, announced by its session) but ClassifyMenu and CYLTableViewPlaceHolder do not use it yet, and
 one package URL has to be used everywhere.
@@ -244,7 +244,7 @@ app uses it. Details and status: `docs/task-log.md`, the hot tag badge entry.
 A small app that takes CYLTabBarController through Swift Package Manager only, no CocoaPods: products
 `CYLTabBarController` and `CYLBadge` at the package revision `09e923ae` (`Package.resolved` is committed), a 3-tab
 CYLTabBarController and one CYLBadge. It builds and launches
-([screenshot](docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-only-tabbar-at-e81181fc.png): iOS Simulator iPhone 18
+([screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-only-tabbar-at-e81181fc.png): iOS Simulator iPhone 18
 Pro, iOS 27.2, Xcode 27.2, tree of `e81181fc` plus the app, 2026-12-02 12:10 NZDT). Open
 `Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj`; `ruby generate.rb` in that folder rebuilds the project. The main
 example (`CYLSearchExample`) stays on CocoaPods: its pods bring `CYLAnimatedItem`, `CYLBadge`, Lottie and
