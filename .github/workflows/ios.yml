@@ -23,46 +23,59 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  # Decides whether the macOS jobs need to build. A pull request that only changes docs (docs/, *.md, assets/)
-  # skips their steps; the jobs still run and report success, so required checks pass. Pushes and manual runs
-  # always build.
+  # A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: every other job is skipped
+  # (a skipped job counts as passing for required checks). The decision is scripts/ci-docs-only.sh on the commits of this push (the
+  # `before` commit to the head), not on the whole pull request. It is `code=true`, so CI runs, when there is no known before
+  # commit (first push, force push, manual run), or when no completed run of this workflow for the before commit succeeded, so a
+  # documents commit on top of a red or cancelled commit never turns the branch green. Never use a skip marker in a commit message:
+  # this job is the only way to skip. Rule: docs/instructions/ci-cd.md, "Documents-only pushes".
   changes:
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      code: ${{ steps.decide.outputs.code }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - id: diff
+      - id: decide
         name: Code changed?
         env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
-          if [[ "$EVENT" != "pull_request" ]]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
+          CODE=true
+          if [ -n "$BEFORE" ] && [ "$(bash scripts/ci-docs-only.sh "$BEFORE" "$HEAD_SHA")" = "docs_only=true" ]; then
+            OK="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?head_sha=$BEFORE&status=completed" \
+              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')"
+            if [ "${OK:-0}" -gt 0 ]; then CODE=false; fi
           fi
-          CODE=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|assets/)|\.md$' || true)
-          echo "Code files changed:"
-          echo "${CODE:-(none)}"
-          if [[ -n "$CODE" ]]; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+          echo "code=$CODE" >> "$GITHUB_OUTPUT"
+          echo "Run the CI jobs: $CODE (before: ${BEFORE:-none}, head: $HEAD_SHA)"
 
   # The CI and release scripts. Separate from `changes`, whose failure would skip the macOS jobs.
   shellcheck:
     name: shellcheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
+      # The documents-only decision itself, on a throwaway repository (docs/instructions/ci-cd.md).
+      - run: bash scripts/test-ci-docs-only.sh
 
   # AGENTS.md, "Comments on public API": three-line /*! ... */ blocks in the public headers.
   comments:
     name: Public API comments
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -75,6 +88,7 @@ jobs:
   lint:
     name: pod lib lint
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -103,6 +117,7 @@ jobs:
   example:
     name: Example build and analyze
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
@@ -181,6 +196,7 @@ jobs:
   unit-tests:
     name: Unit tests
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -206,6 +222,7 @@ jobs:
   screenshots:
     name: Example screenshots
     needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     # Pushes the screenshots to the ci-screenshots branch (artifact storage is not reachable from every reader).

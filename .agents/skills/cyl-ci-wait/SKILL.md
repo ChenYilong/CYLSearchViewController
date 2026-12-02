@@ -20,3 +20,10 @@ Order of preference: local, then a session on the right OS, GitHub last. Never a
 After starting the local checks, start one background watcher (Monitor with an `until` loop, one check per 60 s, at most 60 min) that
 prints only job state changes of the newest head. On a failed job: read the log, reproduce locally, fix in the core, push in one batch,
 restart the watch on the new head. Stop after one hour or when all jobs are green; report per job. Details: `ci-cd.md`, "Watch for one hour".
+
+## Documents-only pushes
+
+A push that changes only documents (Markdown, `docs/`, `LICENSE`) is skipped by the `changes` job of `ios.yml` (`scripts/ci-docs-only.sh`): the jobs show
+`skipped` and the run is green, so there is nothing to watch; check the `changes` log line `Run the CI jobs: false` and go on. The job runs
+the jobs anyway when the before commit is unknown or its `ios.yml` run did not succeed. Never write a CI skip marker in a commit message.
+Details: `ci-cd.md`, "Documents-only pushes".

@@ -224,3 +224,9 @@ tab bar with SVGA icons. Cropped, original pixels.
 
 - **Prompt (Chinese)**: not given; the prompt arrived in English.
 - **Plan / decisions** (appended as the work goes): see the list below.
+  1. Gate `ios.yml` with a first job `changes` and `needs`/`if` on every other job; script `scripts/ci-docs-only.sh` (copied from the reference) and test
+     `scripts/test-ci-docs-only.sh`, run by the `shellcheck` job.
+  2. The old `changes` job decided per pull request and only skipped steps; replaced. The step-level `if: needs.changes.outputs.code == 'true'` lines
+     stay (redundant, harmless).
+  3. `api-alignment.yml` and `screenshot-labels.yml` stay as they are (they check the documents themselves).
+  4. `master` is not protected (`protected: false`), so no required check can be left without a result today.

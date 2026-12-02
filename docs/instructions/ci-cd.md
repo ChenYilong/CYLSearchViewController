@@ -57,3 +57,30 @@ or the hour is over:
    10 minutes is reported, not retried in a loop.
 4. After one hour, or when everything is green, stop the watcher and report per job: `local`, `GitHub`, the fixes made, and what is
    still open. A failure that needs the owner (secrets, runner settings, permissions) is reported, never worked around.
+
+## Documents-only pushes (added 2026-12-02, third request)
+
+A push that changes only documents does not run the jobs of `.github/workflows/ios.yml`; they show `skipped` (a skipped job counts as passing).
+
+- **Documents** are any Markdown file (README, AGENTS.md, CLAUDE.md, instructions.md, every SKILL.md, CHANGELOG.md), everything under `docs/`
+  (images included) and `LICENSE`. Workflows, scripts, sources, resources, build files and lock files are code.
+- **How the job decides**: the first job `changes` (ubuntu, `contents: read`, `actions: read`, checkout with `fetch-depth: 0`) runs
+  `scripts/ci-docs-only.sh <before> <head>` with `github.event.before` and `github.event.pull_request.head.sha || github.sha`. The decision is per
+  push (the `before` commit to the head), never per pull request, and never `paths-ignore` (a pull request is compared with its base as a whole).
+  Every other job of `ios.yml` has `needs: changes` and `if: needs.changes.outputs.code == 'true'`.
+- **Safety**: `code=true` (the jobs run) when the before commit is empty, all zeros, unknown to the clone or equal to the head (first push, force push,
+  manual run, nothing changed), and also when no completed run of `ios.yml` for the before commit has conclusion `success`: a documents commit on top
+  of a red, cancelled or never-run commit never turns the branch green. Because `ios.yml` runs often wait for a macOS runner or get cancelled, many
+  documents pushes will still run in full; that is intended.
+- **No skip markers**: never write `[skip ci]` or a similar marker in a commit message; the `changes` job is the only way to skip.
+- **Kept running on documents pushes**: `api-alignment.yml` and `screenshot-labels.yml` are cheap ubuntu checks of the documents themselves (the
+  generated tables under `docs/`, the labels of linked screenshots); skipping them would leave a hand-edited table or an unlabeled screenshot
+  unchecked, so they stay as they were. A required check named after them always has a result.
+- **Test**: `bash scripts/test-ci-docs-only.sh` (throwaway repository with real commits: documents only is true; workflow, script, source, lock file or
+  a mix is false; empty, all-zero, unknown and equal before commits are false). The `shellcheck` job runs it. Run it after any change to the script.
+- **Waiting for CI after a documents-only push**: there is nothing to watch; the checks show `skipped` and the run is green. Look at the `changes`
+  job's log line `Run the CI jobs: false (before: ..., head: ...)` to confirm the decision, then go on. After a push that changes code or the
+  workflow, the rules above (local equivalent checks, one-hour watch) apply as before.
+- **Required checks**: `master` is not a protected branch (checked 2026-12-02 through the GitHub MCP, `protected: false`; rulesets cannot be read with
+  that token). If the owner adds required checks, name them after the job names `Changes`, `shellcheck`, `Public API comments`, `pod lib lint`,
+  `Example build and analyze`, `Unit tests`, `Example screenshots`: they are skipped, which GitHub counts as passing, on a documents-only push.
