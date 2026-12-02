@@ -124,6 +124,14 @@ Known risks to check, not yet checked:
 - **`ci-spm.sh`** has `--placeholder-local` (and `generate.rb` `CYL_PLACEHOLDER_LOCAL`) for a PlaceHolder revision that is not pushed yet; `CYL_TABBAR_LOCAL` is for a folder named `CYLTabBarController-Swift`.
 - **Still open**: PlaceHolder must push the mirror pin (its session has the same edit locally; I sent the `swiftLanguageModes: [.v5]` line), then this repository repins PlaceHolder and runs `ci-spm.sh` with no local override (row 1a); ClassifyMenu's 261 MB repository; `swift package resolve` without any cache was not timed.
 
+## Result 4: the graph on three thin mirrors (2026-12-03, macOS 27.3, Xcode 27.2, own simulator, HTTP/1.1)
+
+- Package.swift: ClassifyMenu mirror `CollectionViewClassifyMenu-Swift` (tag 1.0.0, commit fb76ff73, by `revision:`), tab bar mirror 65c6160c, PlaceHolder mirror `CYLTableViewPlaceHolder-Swift` 618e968f, Dealloc main URL `from: "1.4.0"`. One tab bar package, no local override.
+- `sh scripts/ci-spm.sh --core local` on a cold cache: build ok, `CYLSPM-SELFCHECK OK images=43 missingImages=[] strings=258 missingStrings=[]`, **9 min 02 s** (16 min 40 s with the main ClassifyMenu; 36 min 41 s with the main PlaceHolder too).
+- `repositories/` (`du -sk`): ClassifyMenu mirror 5 MB (was 261 MB), Dealloc 40 MB, tab bar mirror 2.6 MB, PlaceHolder mirror 1 MB; cache 49 MB (was 306 MB).
+- Version requirements: SwiftPM refuses `from: "1.0.0"` on the ClassifyMenu mirror ("is required using a stable-version but depends on an unstable-version package cyltabbarcontroller-swift"), because its tag 1.0.0 names the tab bar by revision. So this package keeps `revision:` for ClassifyMenu and PlaceHolder until they publish tags whose manifests use `from:` (waits for the tab bar tag 1.100.1, commit d5c62923, which names `CYLDeallocBlockExecutor-Swift`). Then in one round: tab bar `from: "1.100.1"`, ClassifyMenu mirror and PlaceHolder mirror `from:`, Dealloc `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"`, never both Dealloc URLs.
+- Podspec (owner order 2026-12-03: no commit references, always the newest published dependency): no dependency names a version any more (`CYLDeallocBlockExecutor` lost its `~> 1.4`); comments say that Podfiles name `:git` and `:tag` until the pods are on the trunk.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is
