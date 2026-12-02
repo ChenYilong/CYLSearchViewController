@@ -68,7 +68,7 @@ Sibling projects in the same local folder that this library uses. Rules: `AGENTS
     styles; hidden for a match and an empty query; the scenario parameter). 20/20 pass on iPhone 17.
   - Screenshot (original): the Tag style tab's Default sample, "zzz" typed.
 
-    ![Empty search results placeholder](assets/ios-empty-search-results-placeholder.png) (commit 84bf902, 2026-11-13)
+    ![Empty search results placeholder](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-empty-search-results-placeholder.png) (commit 84bf902, 2026-11-13)
 
     | Field | Value |
     |:---|:---|
@@ -92,9 +92,9 @@ Sibling projects in the same local folder that this library uses. Rules: `AGENTS
   - Tests: 10/10 `cylsearch` (new empty-results test); the API table now has 302 rows, score 100.
   - Screenshots (originals), top to bottom: List style tab and Tag style tab, "zzz" typed.
 
-    ![Android empty results, list style](assets/android-empty-search-results-list.png) (commit bce148b, 2026-11-13)
+    ![Android empty results, list style](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-empty-search-results-list.png) (commit bce148b, 2026-11-13)
 
-    ![Android empty results, tag style](assets/android-empty-search-results-tags.png) (commit bce148b, 2026-11-13)
+    ![Android empty results, tag style](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-empty-search-results-tags.png) (commit bce148b, 2026-11-13)
 
     | Field | Value |
     |:---|:---|
@@ -153,7 +153,7 @@ Sibling projects in the same local folder that this library uses. Rules: `AGENTS
   our `b376c278` is 18 commits ahead. HarmonyOS keeps one `cylanimateditem`: `cylplaceholder` takes `file:../cylanimateditem`,
   which our vendor layout already provides. The iOS `Lottie` subspec still exists. Checked on Windows: mini program
   `npm test` 52 of 52 and the placeholder catalog and a placeholder page in DevTools with 0 console lines
-  ([assets/miniprogram-devtools-20261119-placeholder-at-8dc39c3.png](assets/miniprogram-devtools-20261119-placeholder-at-8dc39c3.png), WeChat DevTools base library 3.6.6, Windows 11, CYLTableViewPlaceHolder 8dc39c3, 2026-11-19 10:02 +13:00,
+  ([assets/miniprogram-devtools-20261119-placeholder-at-8dc39c3.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-devtools-20261119-placeholder-at-8dc39c3.png), WeChat DevTools base library 3.6.6, Windows 11, CYLTableViewPlaceHolder 8dc39c3, 2026-11-19 10:02 +13:00,
   2026-11-19 10:02 +13:00); HarmonyOS ohosTest 29 of 29; Android build + unit tests; React Native and Flutter Android
   build. Found: `android/merged`'s pinned checkout hung for 28 minutes in `git checkout` (one checkout; on
   Windows the `git` launcher starts `git.exe` as its child), most likely while the partial clone downloaded its blobs with
@@ -163,7 +163,7 @@ Sibling projects in the same local folder that this library uses. Rules: `AGENTS
   `Podfile.lock` files at `8dc39c3`, subspecs Core, Lottie, LottieSwift); clean builds of the three apps; each shows the
   empty-results placeholder with its icon on the iPhone 18 Pro simulator (iOS 27.2, Xcode 27.2): native the no-results
   icon, Flutter the magnifier, React Native the looping Lottie magnifier
-  ([assets/ios-iphone18pro-20261119-placeholder-icons-at-8dc39c3.png](assets/ios-iphone18pro-20261119-placeholder-icons-at-8dc39c3.png)). (commit 638cd47, 2026-11-19)
+  ([assets/ios-iphone18pro-20261119-placeholder-icons-at-8dc39c3.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-placeholder-icons-at-8dc39c3.png)). (commit 638cd47, 2026-11-19)
   Seen, not changed: native and React Native center the placeholder in the whole list, so the open keyboard covers
   its subtitle (Flutter places it above the keyboard).
   Commit: `de35153` (its message wrongly repeats "Rive tab icons on Android

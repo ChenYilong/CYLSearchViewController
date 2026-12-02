@@ -57,5 +57,6 @@ This is the only exception to [file-scope](file-scope.md); other paths outside t
 |:---|:---|
 | Upload the images to the image repository | Done: commit `ab7ec46` on its `master`, 800 files (740 at the branch head, 60 that exist only in this branch's history); sampled raw URLs return 200 (4 of 800 checked) |
 | Agent files (`AGENTS.md`, `instructions.md`, this file) | Done in the commit that adds this file |
-| Rewrite document links to the raw URLs, the screenshot label checker, the docs navigation, the skills, the memory files | Not done |
+| Rewrite document links to the raw URLs (502 links in 20 files), the screenshot label checker (checks the raw-URL lines) | Done 2026-12-02 |
+| Docs navigation, the skills that mention `docs/assets`, the memory files | Not done |
 | Remove the images from this branch's history (force push of `feat/harmonyos-parity` only; `master` stays as it is) | Not done: needs the freeze of the other sessions, a backup and a check that no content outside `docs/assets` changes |

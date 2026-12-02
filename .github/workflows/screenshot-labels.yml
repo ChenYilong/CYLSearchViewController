@@ -1,12 +1,13 @@
-# Fails a pull request or push that adds a screenshot under docs/assets without its header, footer and label
+# Fails a pull request or push that adds an image under docs/assets (images live in the image repository, tag assets) or links a
+# screenshot of the image repository without its label
 # (AGENTS.md, "Screenshots of builds and CI/CD"; scripts/check-screenshot-labels.sh).
 name: Screenshot labels
 
 on:
   pull_request:
-    paths: [ 'docs/assets/**' ]
+    paths: [ 'docs/assets/**', '**/*.md' ]
   push:
-    paths: [ 'docs/assets/**' ]
+    paths: [ 'docs/assets/**', '**/*.md' ]
 
 permissions:
   contents: read

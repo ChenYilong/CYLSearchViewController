@@ -17,7 +17,7 @@ packages). A test checks each rule.
   off; the person then taps the field (cursor and keyboard) without typing. The area below the bar must stay as it was
   before the tap; the core must not refresh it on focus, only on text changes (rule 1 above).
 
-  ![Report: focus without typing](assets/focus-without-typing-report.png) (commit 3a45eac, 2026-11-13)
+  ![Report: focus without typing](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/focus-without-typing-report.png) (commit 3a45eac, 2026-11-13)
 
 - Requirements:
   1. Record the bug as a TODO with the screenshot (this entry).
@@ -94,11 +94,11 @@ packages). A test checks each rule.
     opens with the keyboard down and the empty placeholder; after two searches, "Recent searches" lists them newest
     first with the trash button; the trash button clears them and the placeholder comes back.
 
-    ![Android: focus off, empty cache](assets/android-cache-empty-focus-off.png) (commit 59d01d3, 2026-11-13)
+    ![Android: focus off, empty cache](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-cache-empty-focus-off.png) (commit 59d01d3, 2026-11-13)
 
-    ![Android: recent searches](assets/android-cache-recent-searches.png) (commit 59d01d3, 2026-11-13)
+    ![Android: recent searches](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-cache-recent-searches.png) (commit 59d01d3, 2026-11-13)
 
-    ![Android: cleared](assets/android-cache-cleared.png) (commit 59d01d3, 2026-11-13)
+    ![Android: cleared](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-cache-cleared.png) (commit 59d01d3, 2026-11-13)
 
   - Animated placeholder, iOS (2026-11-13): CYLTableViewPlaceHolder is pinned at `9d49d16` (`feat/android-refresh-port`,
     the newest code commit; the only newer commit, `92a8a00`, is the automatic `ci-screenshots` branch). There every
@@ -113,9 +113,9 @@ packages). A test checks each rule.
     empty cache, and shows the animated cactus (`CYLPlaceholderNoDrafts.json`) with "Nothing here yet"; three frames
     0.6 s apart differ (below: the page, then the three frames side by side). iOS tests 25/25.
 
-    ![iOS: animated empty-cache placeholder](assets/ios-empty-cache-animated-placeholder.png) (commit 3a74cb3, 2026-11-13)
+    ![iOS: animated empty-cache placeholder](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-empty-cache-animated-placeholder.png) (commit 3a74cb3, 2026-11-13)
 
-    ![iOS: three frames of the animation](assets/ios-empty-cache-animation-frames.png) (commit 3a74cb3, 2026-11-13)
+    ![iOS: three frames of the animation](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-empty-cache-animation-frames.png) (commit 3a74cb3, 2026-11-13)
 
   - Pin update (2026-11-14): CYLTableViewPlaceHolder is pinned at `bdd78c7` everywhere (main `Podfile`, the Flutter
     and React Native example Podfiles, `android/merged/gradle.properties`): the newest commit on any branch, a merge of
@@ -162,7 +162,7 @@ packages). A test checks each rule.
   36/36, placeholder-lottie 3/3, cylsearch 16/16. Verified on the Android 15 emulator: the Tag style search with an
   empty cache shows the animated cactus; three frames 0.6 s apart differ in the face.
 
-  ![Android: animated empty-cache placeholder](assets/android-empty-cache-lottie-placeholder.png) (commit f117574, 2026-11-15)
+  ![Android: animated empty-cache placeholder](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-empty-cache-lottie-placeholder.png) (commit f117574, 2026-11-15)
 
   HarmonyOS: done, see its entry
   ([harmonyos-api-alignment.md](harmonyos-api-alignment.md)).
@@ -195,7 +195,7 @@ packages). A test checks each rule.
 - **Branch**: `feat/harmonyos-parity`.
 - **Bug**: with the keyboard up, the search core centres the empty-results placeholder in the whole list area, so the
   keyboard covers its subtitle ("Try different keywords"). Seen on React Native Android
-  ([assets/android-medium-phone-api37-20261119-rn-placeholder-keyboard.png](assets/android-medium-phone-api37-20261119-rn-placeholder-keyboard.png), Android API 37 Medium Phone emulator, React Native 0.88.0, Windows 11, CYLTableViewPlaceHolder 8dc39c3, 2026-11-19 10:14 +13:00)
+  ([assets/android-medium-phone-api37-20261119-rn-placeholder-keyboard.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261119-rn-placeholder-keyboard.png), Android API 37 Medium Phone emulator, React Native 0.88.0, Windows 11, CYLTableViewPlaceHolder 8dc39c3, 2026-11-19 10:14 +13:00)
   and on the iOS native app and React Native iOS by the macOS session (iPhone 18 Pro, iOS 27.2); Flutter keeps it above
   the keyboard.
 - **Owner**: the search core (`CYLSearchView` lays the placeholder out in the list area; CYLTableViewPlaceHolder only
@@ -207,25 +207,25 @@ packages). A test checks each rule.
 - **Prompt** (verbatim, relayed): "继续完成TODO 完成评分不到100的任务，一直到满分为止" (English: continue the TODOs; keep
   working on tasks below 100 until they reach 100). Found while checking the CYLTableViewPlaceHolder 8dc39c3 pin.
 - **Status**: Android fixed (2026-11-19): `CYLSearchView.kt` pads both placeholders by the keyboard inset, as its two lists
-  already were, so `CYLPlaceholderStackView` (a `FrameLayout` centring its content) centres within the visible part ([assets/android-medium-phone-api37-20261119-placeholder-above-keyboard.png](assets/android-medium-phone-api37-20261119-placeholder-above-keyboard.png), Android API 37 Medium Phone emulator, React Native 0.88.0, Windows 11, 2026-11-19 10:19 +13:00; unit tests pass).
+  already were, so `CYLPlaceholderStackView` (a `FrameLayout` centring its content) centres within the visible part ([assets/android-medium-phone-api37-20261119-placeholder-above-keyboard.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261119-placeholder-above-keyboard.png), Android API 37 Medium Phone emulator, React Native 0.88.0, Windows 11, 2026-11-19 10:19 +13:00; unit tests pass).
   React Native Android uses this core. iOS fixed (2026-11-19, macOS session): `CYLSearchView.swift` frames both
   placeholders (`emptyResultsView`, `emptySuggestionsView`) above the keyboard's part of the page, the same part its two
   lists already took as their bottom inset, so they centre in the visible part; without a keyboard nothing changes. Test
   `testEmptyResultsPlaceholderStaysAboveTheKeyboard` (failed before: the placeholder ended at 874 pt, the keyboard
   starts at 538 pt; 29 tests pass after). Checked on the iPhone 18 Pro simulator in React Native iOS and the native
   app's search page ("Overlay")
-  ([assets/ios-iphone18pro-20261119-placeholder-above-keyboard.png](assets/ios-iphone18pro-20261119-placeholder-above-keyboard.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLTableViewPlaceHolder 8dc39c3, 2026-11-19).
+  ([assets/ios-iphone18pro-20261119-placeholder-above-keyboard.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-placeholder-above-keyboard.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLTableViewPlaceHolder 8dc39c3, 2026-11-19).
   Not this core: the native Search tab (the Issue #1317 page) is a plain `UISearchController` whose table shows
   CYLTableViewPlaceHolder's own placeholder (`cyl_reloadData`), which CYLTableViewPlaceHolder centres in the whole
   table; it still sits under the keyboard there (a CYLTableViewPlaceHolder TODO). Rechecked with CYLTableViewPlaceHolder
   `f7e0c4d` (its keyboard fix, 2026-11-19): still on the keyboard on that tab
-  ([assets/ios-iphone18pro-20261119-search-tab-placeholder-keyboard-f7e0c4d.png](assets/ios-iphone18pro-20261119-search-tab-placeholder-keyboard-f7e0c4d.png)); (commit 49d1f38, 2026-11-19)
+  ([assets/ios-iphone18pro-20261119-search-tab-placeholder-keyboard-f7e0c4d.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-search-tab-placeholder-keyboard-f7e0c4d.png)); (commit 49d1f38, 2026-11-19)
   reported back to that session (the delegate's `makePlaceHolderView` path). Fixed in CYLTableViewPlaceHolder `d19120f` (keyboard
   tracking from launch; the legacy frame loses the top inset under a raised keyboard), pinned on every platform: the
   placeholder is centred above the keyboard
-  ([assets/ios-iphone18pro-20261119-search-tab-placeholder-keyboard-d19120f.png](assets/ios-iphone18pro-20261119-search-tab-placeholder-keyboard-d19120f.png), before f7e0c4d and after d19120f). Left: HarmonyOS and the mini program (commit 5a72ac9, 2026-11-19)
+  ([assets/ios-iphone18pro-20261119-search-tab-placeholder-keyboard-d19120f.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-search-tab-placeholder-keyboard-d19120f.png), before f7e0c4d and after d19120f). Left: HarmonyOS and the mini program (commit 5a72ac9, 2026-11-19)
   checks. Score: 70/100 (iOS, Android, React Native on both, Flutter already right).
-  HarmonyOS passes without a code change (2026-11-19): the system keyboard avoidance lifts the page, so the placeholder stays whole above the keyboard ([assets/harmonyos-mate70pro-20261119-placeholder-above-keyboard.png](assets/harmonyos-mate70pro-20261119-placeholder-above-keyboard.png), HarmonyOS 6 Mate 70 Pro emulator, DevEco Studio 6, Windows 11, 2026-11-19 +13:00, at d7651e0).
+  HarmonyOS passes without a code change (2026-11-19): the system keyboard avoidance lifts the page, so the placeholder stays whole above the keyboard ([assets/harmonyos-mate70pro-20261119-placeholder-above-keyboard.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-mate70pro-20261119-placeholder-above-keyboard.png), HarmonyOS 6 Mate 70 Pro emulator, DevEco Studio 6, Windows 11, 2026-11-19 +13:00, at d7651e0).
   Mini program: WeChat DevTools draws no keyboard, so it cannot be checked there; the `<input>` keeps WeChat's default `adjust-position` (the page is pushed up as on HarmonyOS). It needs a real phone (WeChat preview). Score: 90/100; TODO: the mini program on a phone (2026-11-21: still open; it
   needs the user's phone, since neither the DevTools simulator nor automation draws the keyboard).
 
@@ -270,17 +270,17 @@ packages). A test checks each rule.
   container's bottom; the bar rides on the keyboard through the IME inset when the window is not resized) and
   `keyboardOverlapHandler` (how far the keyboard covers the container, for the host's own content). Test
   `CYLSearchBarEditingBarTest`; used by the Android contact tags example's Manage mode
-  ([assets/android-medium-phone-api37-20261119-contact-tags.png](assets/android-medium-phone-api37-20261119-contact-tags.png), Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 2fee101).
+  ([assets/android-medium-phone-api37-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261119-contact-tags.png), Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 2fee101).
   HarmonyOS (2026-11-19): `CYLSearchBarView.editingBar(placeholder, actionTitle)`, `isEditingBar`, `editingSubmitHandler`,
   `enterKeyTapped()` (the enter key and the action button submit) and `pinToKeyboard(uiContext)`
   (`KeyboardAvoidMode.RESIZE`: a bar at the bottom of the page rides on the keyboard); ArkUI's TextInput has no
   capitalization setting. Used by the HarmonyOS contact tags example
-  ([assets/harmonyos-mate70pro-20261119-contact-tags.png](assets/harmonyos-mate70pro-20261119-contact-tags.png), HarmonyOS 6 Mate 70 Pro emulator, DevEco Studio 6, Windows 11, 2026-11-19 +13:00, after 0391f5f).
+  ([assets/harmonyos-mate70pro-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-mate70pro-20261119-contact-tags.png), HarmonyOS 6 Mate 70 Pro emulator, DevEco Studio 6, Windows 11, 2026-11-19 +13:00, after 0391f5f).
   Mini program (2026-11-19): `CYLSearchBarView.editingBar(placeholder, actionTitle)`, `isEditingBar`, `editingSubmitHandler`,
   `submitEditing()` (Cancel and the confirm key submit the trimmed text); the cyl-search-bar component's `editingBar` (event
   `editingsubmit` {text}) and `pinsToKeyboard` (fixed at the page's bottom, lifted by `wx.onKeyboardHeightChange`, the field
   does not push the page) properties. Test `editing bar submits the trimmed text…` (test/cyl_search_bar_view.test.js); used by
-  the mini program contact tags example ([assets/wechat-devtools-20261119-contact-tags.png](assets/wechat-devtools-20261119-contact-tags.png), WeChat DevTools simulator, base library 3.6.6, Windows 11, 2026-11-19 +13:00, after 34b8cd3).
+  the mini program contact tags example ([assets/wechat-devtools-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/wechat-devtools-20261119-contact-tags.png), WeChat DevTools simulator, base library 3.6.6, Windows 11, 2026-11-19 +13:00, after 34b8cd3).
   Flutter and React Native: DONE (2026-11-19): Flutter `CYLSearchView(editingBar: true)` (`8989d69`), React Native
   `<CylsearchBarView editingBar>` (`274ba00`), both on the native cores above; used by their contact tags examples.
 
@@ -303,7 +303,7 @@ packages). A test checks each rule.
   user does them (a touch tap on the pencil, type, the bar's Done, the next pencil; miniprogram-automator): each pencil
   puts the title in the bar with the input focused (`bindfocus` fired) and Done renames by id (Family to Family A, then
   Friends to Friends B)
-  ([assets/miniprogram-devtools-20261119-two-renames-focus.png](assets/miniprogram-devtools-20261119-two-renames-focus.png), WeChat DevTools 2.02.2609250, Windows 11, 2026-11-19 +13:00, after a0fdc9e).
+  ([assets/miniprogram-devtools-20261119-two-renames-focus.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-devtools-20261119-two-renames-focus.png), WeChat DevTools 2.02.2609250, Windows 11, 2026-11-19 +13:00, after a0fdc9e).
 - **Left**: the user's check on the phone (WeChat preview).
 
 ## iOS position on "the core owns the content below the search bar and its scrolling" (2026-11-20)

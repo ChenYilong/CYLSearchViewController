@@ -75,7 +75,7 @@ Details of the `docs` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
   6. the purpose: what the image proves, in a few words ("Rive tags at rest (no play)").
   Example, from the user's image: "iOS 27.2, iPhone 17 Pro sim, Xcode 27.2, CYLTabBarController dcbfdec6 (ef1d0313),
   feat/harmony, 2026-11-18. Rive tags at rest (no play)".
-  The image: [docs/assets/screenshot-style-example-ios27.2-rive-tags-20261118.png](../assets/screenshot-style-example-ios27.2-rive-tags-20261118.png).
+  The image: [docs/assets/screenshot-style-example-ios27.2-rive-tags-20261118.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/screenshot-style-example-ios27.2-rive-tags-20261118.png).
 - **Captions**: every panel has a short caption in its own band right above it, bold red: the state or the step and
   its timing ("launch, no play"), with a measured result when there is one ("11 s later, 0 changed pixels").
 - **Footer**: a band of its own below every screenshot, bold dark gray: the result or verdict (pass / fail, bug

@@ -71,7 +71,7 @@ test target finds that header through `$(CONFIGURATION_TEMP_DIR)/CYLSearchExampl
 
 The all-Swift core in the example app, key details stacked top to bottom (the same image as `README.md`).
 
-![Key details of the iOS example](assets/readme-ios-key-details.png) (commit 1416a3e, 2026-11-12)
+![Key details of the iOS example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/readme-ios-key-details.png) (commit 1416a3e, 2026-11-12)
 
 | Field | Value |
 |:---|:---|
@@ -168,7 +168,7 @@ When an Objective-C to Swift change of the core breaks an example's build, fix t
   (white) and the clear button. Then the legacy app (`AppDelegate`, `main.m`, `Class/`, `Base.lproj`, `Info.plist`: 1,653
   Objective-C lines in no target) and `CYLSearchViewControllerTests/` (47) were removed; `CYLSearchViewController/` keeps
   the app's `Images.xcassets`, `CYLLaunchScreen.storyboard` and the GIF. 37 of 37 tests pass.
-  ![The original demo rebuilt on CYLSearchView, 726a2da, 2026-11-21](assets/ios-iphone18pro-20261121-original-demo-vs-gif.png)
+  ![The original demo rebuilt on CYLSearchView, 726a2da, 2026-11-21](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261121-original-demo-vs-gif.png)
   (iOS 27.2 simulator, iPhone 18 Pro, Xcode 27.2 27B52, macOS 27, CYLSearchViewController `726a2da`, 2026-11-21 23:50 +13:00.)
 - **Step 4 done (2026-11-21, macOS session)**: the 37 tests are Swift, one `XCTestCase` per area on a shared base class
   (`CYLSearchExampleTestCase`, the suggestion cache reset of the old `setUp`): search view and placeholders (10), search bar,

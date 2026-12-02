@@ -149,15 +149,15 @@ Top to bottom: the Search tab in English and in Simplified Chinese (the list
 starts below the search bar); the Examples tab in Simplified Chinese; the
 plus page; the Examples tab at the largest accessibility text size.
 
-<img src="assets/tab-bar-search-english.png" width="300" alt="Search tab in English"> iOS, device, OS and SDK not recorded (commit ef40e3a, 2026-11-12)
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tab-bar-search-english.png" width="300" alt="Search tab in English"> iOS, device, OS and SDK not recorded (commit ef40e3a, 2026-11-12)
 
-<img src="assets/tab-bar-search-chinese.png" width="300" alt="Search tab in Simplified Chinese"> iOS, device, OS and SDK not recorded (commit ef40e3a, 2026-11-12)
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tab-bar-search-chinese.png" width="300" alt="Search tab in Simplified Chinese"> iOS, device, OS and SDK not recorded (commit ef40e3a, 2026-11-12)
 
-<img src="assets/tab-bar-examples-chinese.png" width="300" alt="Examples tab in Simplified Chinese"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tab-bar-examples-chinese.png" width="300" alt="Examples tab in Simplified Chinese"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
 
-<img src="assets/tab-bar-plus-page-english.png" width="300" alt="The plus page, the search bar demo"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tab-bar-plus-page-english.png" width="300" alt="The plus page, the search bar demo"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
 
-<img src="assets/tab-bar-large-text.png" width="300" alt="Examples tab at the largest text size"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
+<img src="https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tab-bar-large-text.png" width="300" alt="Examples tab at the largest text size"> iOS, device, OS and SDK not recorded (commit 8b4af67, 2026-11-12)
 
 ## Maintenance
 
@@ -206,7 +206,7 @@ plus page; the Examples tab at the largest accessibility text size.
     title sits on the tab titles' line; its page shows the Liquid Glass lens under it. Test
     `testPlusButtonIsRaisedAboveTheTabBar` (the button's top above the bar's top, centred, the 52 pt image); 37 of 37
     tests pass.
-    ![iOS plus button before and after, a5158b8, 2026-11-21](assets/ios-iphone18pro-20261121-plus-button-raised.png)
+    ![iOS plus button before and after, a5158b8, 2026-11-21](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261121-plus-button-raised.png)
     (iOS 27.2 simulator, iPhone 18 Pro, Xcode 27.2 27B52, macOS 27, CYLSearchViewController `a5158b8`, CYLTabBarController
     `41660d24`, 2026-11-21 23:29 +13:00.)
   - **Superseded (2026-11-30), iOS:** `CYLPlusButtonAlignsTitle` false is removed from the three configurations and the
@@ -253,9 +253,9 @@ Rive scenes in CYLTabBarController's demos (Example-Rive, Example-SwiftUI-Rive, 
 | SwiftUI host (Example-SwiftUI-Rive) | DONE: Examples row 5 / `-CYLDemoTab 1 -CYLDemoRow 4`: `CYLSVGASwiftUIDemo.swift`, a SwiftUI screen hosting a `CYLTabBarController` from `CYLTabBarConfiguration_svga_swiftui.json` through `UIViewControllerRepresentable` |
 | Android (`example-rive`, `CYLRiveTabBarItemAnimator`) | DONE: `android/merged` pins CYLTabBarController `5682b9e` (`CYLSVGATabBarItemAnimator`) + SVGAPlayer-Android 2.6.1 (JitPack); `--es CYLDemoTabIconSource 2` loads `CYLTabBarConfiguration_svga.json` |
 | Flutter (`example_rive`) | DONE on iOS: `--dart-define=CYL_DEMO_TAB_ICON_SOURCE=2` loads `assets/cyl_tabbar_configuration_svga.json`; `flutter_cyltabbar` already passes the SVGA keys (no CYLTabBarController change was needed, the earlier "waits" note was wrong). Android side wired (SVGAPlayer, assets) but not built yet |
-| React Native (`example-rive`, `<CYLAnimationView>`) | DONE on Android (2026-11-19): `src/App.tsx` adds `svgaTab()` (`CYLTabBarSVGAFilePath` / `CYLTabBarSVGASize`: tab_list, tab_chat, tab_search, tab_profile) and a "Tab icons: Rive / SVGA" button on the sample pages (iOS: also `-CYLDemoTabIconSource 2`); Android adds SVGAPlayer-Android 2.6.1 (JitPack, group-limited), the iOS example's `CYLSearchExample/SVGA` as an assets folder, and `tools:replace="android:allowBackup"` (SVGAPlayer's manifest sets it true) ([assets/android-medium-phone-api37-20261119-rn-svga-tab-icons.png](assets/android-medium-phone-api37-20261119-rn-svga-tab-icons.png), Android API 37 Medium Phone emulator, React Native 0.88.0, Windows 11, CYLTabBarController b376c278, 2026-11-19 +13:00). DONE on iOS (2026-11-19, macOS session): the Podfile adds `CYLTabBarController/SVGA` (CYLAnimatedItem/SVGA) and `SVGAPlayerLite` 1.0.8 with module maps, as the Flutter example; the "Copy Rive tab icons" build phase also copies `CYLSearchExample/SVGA/*.svga` into the app; launched with `-CYLDemoTabIconSource 2` on the iPhone 18 Pro simulator (iOS 27.2, Xcode 27.2), the four icons draw and Tag style plays tab_chat once on tap ([assets/ios-iphone18pro-20261119-rn-svga-tab-icons.png](assets/ios-iphone18pro-20261119-rn-svga-tab-icons.png)) |
+| React Native (`example-rive`, `<CYLAnimationView>`) | DONE on Android (2026-11-19): `src/App.tsx` adds `svgaTab()` (`CYLTabBarSVGAFilePath` / `CYLTabBarSVGASize`: tab_list, tab_chat, tab_search, tab_profile) and a "Tab icons: Rive / SVGA" button on the sample pages (iOS: also `-CYLDemoTabIconSource 2`); Android adds SVGAPlayer-Android 2.6.1 (JitPack, group-limited), the iOS example's `CYLSearchExample/SVGA` as an assets folder, and `tools:replace="android:allowBackup"` (SVGAPlayer's manifest sets it true) ([assets/android-medium-phone-api37-20261119-rn-svga-tab-icons.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261119-rn-svga-tab-icons.png), Android API 37 Medium Phone emulator, React Native 0.88.0, Windows 11, CYLTabBarController b376c278, 2026-11-19 +13:00). DONE on iOS (2026-11-19, macOS session): the Podfile adds `CYLTabBarController/SVGA` (CYLAnimatedItem/SVGA) and `SVGAPlayerLite` 1.0.8 with module maps, as the Flutter example; the "Copy Rive tab icons" build phase also copies `CYLSearchExample/SVGA/*.svga` into the app; launched with `-CYLDemoTabIconSource 2` on the iPhone 18 Pro simulator (iOS 27.2, Xcode 27.2), the four icons draw and Tag style plays tab_chat once on tap ([assets/ios-iphone18pro-20261119-rn-svga-tab-icons.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-rn-svga-tab-icons.png)) |
 | WeChat mini program (`cyl-rive`) | DONE (tab icons): `cylTabBarControllerCommit` `c72323f`; `scripts/sync-example.js` installs `cyl-svga-miniprogram`; `generic:cyl-svga-view="cyl-svga"`; Search, Examples and Discover play `tab_search`, `tab_list`, `tab_activity` (`*.svga.bin`, 30 x 30); test `svga-tab-icons.test.js` decodes each icon; shown in WeChat DevTools (`fb15432`). TODO for 1:1 with iOS: SVGA is the default here while iOS keeps SF Symbols by default and switches with "Tab icons: …"; no in-page SVGA above the Examples list yet |
-| HarmonyOS (`harmonyos/entry`) | DONE (2026-11-19): checked on the emulator at CYLTabBarController `b376c278` / CollectionViewClassifyMenu `697e9307`, both modes (`CYLDemoTabIconSource` 1 keys, 2 configuration file) show the SVGA tab icons ([assets/harmonyos-mate70pro-api21-20261119-svga-tab-icons.png](assets/harmonyos-mate70pro-api21-20261119-svga-tab-icons.png), HarmonyOS API 21 Mate 70 Pro emulator, DevEco Studio 6.0.1.251, Windows 11, 2026-11-19 +13:00). Earlier (code done 2026-11-16; built, not run): the pinned cyltabbar `ea5b989` reads CYLTabBarSVGA* and exports `CYLSVGAView`. Copied 1:1 from iOS: the six `.svga` files and `NOTICE.md` in `rawfile/svga`; `CYLTabBarConfiguration_svga.json` (rawfile paths `svga/<name>.svga`); the initialization keys in code (`pages/Index.ets`, same files, `svgaSize` 28, dark files for Search and Discover); the "Tab icons: …" switch on the Examples page (0 symbols, 1 keys, 2 file; kept in preferences, launch parameter `--pi CYLDemoTabIconSource <n>`; the tab bar changes at once, Examples stays selected); `CYLSVGADemoHeader`, the 64 vp `tab_activity.svga` above the list, drawn by CollectionViewClassifyMenu's `CYLTagButton` (`animationURL`, as iOS `CYLSVGADemoTagButton`; [animated-icon-component.md](animated-icon-component.md)), played once when shown and again on each tap; the 10 `svga.*` strings in en, ja, zh-Hans, zh-Hant (`check-ios-parity.mjs`: 397 of 397). N/A on HarmonyOS: the SwiftUI host (Examples row 5 on iOS), there is no SwiftUI |
+| HarmonyOS (`harmonyos/entry`) | DONE (2026-11-19): checked on the emulator at CYLTabBarController `b376c278` / CollectionViewClassifyMenu `697e9307`, both modes (`CYLDemoTabIconSource` 1 keys, 2 configuration file) show the SVGA tab icons ([assets/harmonyos-mate70pro-api21-20261119-svga-tab-icons.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-mate70pro-api21-20261119-svga-tab-icons.png), HarmonyOS API 21 Mate 70 Pro emulator, DevEco Studio 6.0.1.251, Windows 11, 2026-11-19 +13:00). Earlier (code done 2026-11-16; built, not run): the pinned cyltabbar `ea5b989` reads CYLTabBarSVGA* and exports `CYLSVGAView`. Copied 1:1 from iOS: the six `.svga` files and `NOTICE.md` in `rawfile/svga`; `CYLTabBarConfiguration_svga.json` (rawfile paths `svga/<name>.svga`); the initialization keys in code (`pages/Index.ets`, same files, `svgaSize` 28, dark files for Search and Discover); the "Tab icons: …" switch on the Examples page (0 symbols, 1 keys, 2 file; kept in preferences, launch parameter `--pi CYLDemoTabIconSource <n>`; the tab bar changes at once, Examples stays selected); `CYLSVGADemoHeader`, the 64 vp `tab_activity.svga` above the list, drawn by CollectionViewClassifyMenu's `CYLTagButton` (`animationURL`, as iOS `CYLSVGADemoTagButton`; [animated-icon-component.md](animated-icon-component.md)), played once when shown and again on each tap; the 10 `svga.*` strings in en, ja, zh-Hans, zh-Hant (`check-ios-parity.mjs`: 397 of 397). N/A on HarmonyOS: the SwiftUI host (Examples row 5 on iOS), there is no SwiftUI |
 
 Score: 100/100: 13/13 on Android and HarmonyOS, and the React Native iOS half (2026-11-19).
 
@@ -264,54 +264,54 @@ configuration file. CYL 17Pro simulator, iOS 26.3, Debug, CYLTabBarController `5
 base c0e7a8c, 2026-11-16 09:50. SVGA files: CYLTabBarController's `Example-SwiftUI-Rive/AnimatedApp/SVGAAssets`
 (Apache 2.0, `CYLSearchExample/SVGA/NOTICE.md`); 0 (default) keeps the SF Symbols.
 
-![SVGA tab icons, initialization keys](assets/ios-svga-tab-icons-keys-ios26.3.png) (commit 84fe8cb, 2026-11-16)
-![SVGA tab icons, configuration file](assets/ios-svga-tab-icons-configuration-ios26.3.png) (commit 84fe8cb, 2026-11-16)
+![SVGA tab icons, initialization keys](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-tab-icons-keys-ios26.3.png) (commit 84fe8cb, 2026-11-16)
+![SVGA tab icons, configuration file](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-tab-icons-configuration-ios26.3.png) (commit 84fe8cb, 2026-11-16)
 
 Other styles, top to bottom: FlatDesign (CYL 17Pro, iOS 26.3, `-CYLDemoTabIconSource 1 -CYLDemoTabBarStyle flatDesign`);
 classic, initialization keys; classic, configuration file (iPhone 15 Pro, iOS 17.5). Debug, base 84fe8cb, 2026-11-16
 09:53–09:57, full screens.
 
-![SVGA tab icons, FlatDesign, iOS 26.3](assets/ios-svga-tab-icons-flatdesign-ios26.3.png) (commit a4ccf9f, 2026-11-16)
-![SVGA tab icons, classic, keys, iOS 17.5](assets/ios-svga-tab-icons-classic-keys-ios17.5.png) (commit a4ccf9f, 2026-11-16)
-![SVGA tab icons, classic, configuration file, iOS 17.5](assets/ios-svga-tab-icons-classic-configuration-ios17.5.png) (commit a4ccf9f, 2026-11-16)
+![SVGA tab icons, FlatDesign, iOS 26.3](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-tab-icons-flatdesign-ios26.3.png) (commit a4ccf9f, 2026-11-16)
+![SVGA tab icons, classic, keys, iOS 17.5](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-tab-icons-classic-keys-ios17.5.png) (commit a4ccf9f, 2026-11-16)
+![SVGA tab icons, classic, configuration file, iOS 17.5](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-tab-icons-classic-configuration-ios17.5.png) (commit a4ccf9f, 2026-11-16)
 
 Dark mode and the plus page, top to bottom: dark, initialization keys; dark, configuration file (Search shows its dark
 file `tab_activity`, Discover `tab_profile`); the plus button's page selected, after switching back to light (Search
 and Discover still show the dark files). CYL 17Pro, iOS 26.3, Debug, base a4ccf9f, 2026-11-16 10:03.
 
-![SVGA dark mode, keys](assets/ios-svga-dark-keys-ios26.3.png) (commit 6f684be, 2026-11-16)
-![SVGA dark mode, configuration file](assets/ios-svga-dark-configuration-ios26.3.png) (commit 6f684be, 2026-11-16)
-![Plus button page with SVGA tab icons](assets/ios-svga-plus-page-ios26.3.png) (commit 6f684be, 2026-11-16)
+![SVGA dark mode, keys](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-dark-keys-ios26.3.png) (commit 6f684be, 2026-11-16)
+![SVGA dark mode, configuration file](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-dark-configuration-ios26.3.png) (commit 6f684be, 2026-11-16)
+![Plus button page with SVGA tab icons](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-plus-page-ios26.3.png) (commit 6f684be, 2026-11-16)
 
 Examples tab, the SVGA demo above the list; top to bottom: after the first, second and third tap on the source button
 (SVGA keys, SVGA configuration file, SF Symbols). CYL 17Pro, iOS 26.3, Debug, base e93d8e3, 2026-11-16 10:55. The button
 was tapped by coordinates: `axe` lists every element twice, so its accessibility identifier matched two elements.
 
-![Source switch, tap 1](assets/ios-svga-menu-switch-1-ios26.3.png) (commit b08c020, 2026-11-16)
-![Source switch, tap 2](assets/ios-svga-menu-switch-2-ios26.3.png) (commit b08c020, 2026-11-16)
-![Source switch, tap 3](assets/ios-svga-menu-switch-3-ios26.3.png) (commit b08c020, 2026-11-16)
+![Source switch, tap 1](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-menu-switch-1-ios26.3.png) (commit b08c020, 2026-11-16)
+![Source switch, tap 2](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-menu-switch-2-ios26.3.png) (commit b08c020, 2026-11-16)
+![Source switch, tap 3](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-menu-switch-3-ios26.3.png) (commit b08c020, 2026-11-16)
 
 Android, top to bottom: SVGA icons (`--es CYLDemoTabIconSource 2`); the default icons. Emulator emulator-5554, debug
 APK, base b08c020, 2026-11-16 12:28. Build and `:cylsearch:testDebugUnitTest` pass with the new pin.
 
-![Android, SVGA tab icons](assets/android-svga-tab-icons-configuration.png) (commit 7158911, 2026-11-16)
-![Android, default tab icons](assets/android-tab-icons-default.png) (commit 7158911, 2026-11-16)
+![Android, SVGA tab icons](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-svga-tab-icons-configuration.png) (commit 7158911, 2026-11-16)
+![Android, default tab icons](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-tab-icons-default.png) (commit 7158911, 2026-11-16)
 
 SwiftUI host: SwiftUI title bar and Close button above the hosted SVGA tab bar. CYL 17Pro, iOS 26.3, Debug, base 329e50f,
 2026-11-16 12:38.
 
-![SwiftUI host with the SVGA tab bar](assets/ios-svga-swiftui-host-ios26.3.png) (commit 69c180c, 2026-11-16)
+![SwiftUI host with the SVGA tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-svga-swiftui-host-ios26.3.png) (commit 69c180c, 2026-11-16)
 
 WeChat mini program: Search selected; Search, Examples and Discover show their SVGA icons, Tag style its symbol. WeChat
 DevTools 2.02.2609250 (base library 3.6.6), Windows 11 Pro 10.0.22631, CYLTabBarController `c72323f`, commit `fb15432`,
 2026-11-16 12:24 NZDT (UTC+13:00), original 324×701. A still image: the animation on switching tabs is not checked.
 
-![Mini program, SVGA tab icons in WeChat DevTools](assets/miniprogram-svga-tab-icons-devtools.png) (commit fb15432, 2026-11-16)
+![Mini program, SVGA tab icons in WeChat DevTools](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-svga-tab-icons-devtools.png) (commit fb15432, 2026-11-16)
 
 Flutter example on iOS with SVGA tab icons (CYL 17Pro, iOS 26.3, debug, base 7856311, 2026-11-16 14:14). The new
 CYLTabBarController pin needed the plugin's platform views to be `@MainActor` (the core's views are main-actor isolated).
 
-![Flutter iOS, SVGA tab icons](assets/flutter-ios-svga-tab-icons-ios26.3.png) (commit de27d60, 2026-11-16)
+![Flutter iOS, SVGA tab icons](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-ios-svga-tab-icons-ios26.3.png) (commit de27d60, 2026-11-16)
 
 ## DONE (2026-11-18; TODO 2026-11-17): fix the React Native Android tab icons
 
@@ -380,13 +380,13 @@ CYLTabBarController pin needed the plugin's platform views to be `@MainActor` (t
 | # | Example | Status |
 | :--- | :--- | :--- |
 | 1 | Flutter, iOS | DONE 2026-11-19 on the iPhone 18 Pro simulator (iOS 27.2, Xcode 27.2): built at CYLTabBarController `b376c278`; the tab bar draws CHAT, BELL, SEARCH, USER from icons.riv, and tapping Tag style plays BELL once (screenshot below). Code: `assets/cyl_tabbar_configuration_rive.json` (CHAT, BELL, SEARCH, USER at 28 pt), the default icon source (`CYL_DEMO_TAB_ICON_SOURCE` 3; 2 SVGA, 0 PNG); Podfile subspec `Rive`; Runner build phase "Fetch Rive tab icons" downloads icons.riv from the commit pinned in pubspec.yaml into the bundle (cached in ios/build) |
-| 2 | Flutter, Android | DONE 2026-11-18 on the Android emulator (Medium Phone API 37, Android SDK 36, Flutter 3.50.0, Windows 11): CHAT, BELL, SEARCH, USER from icons.riv, tinted by the title colors, select and reselect without errors ([assets/android-medium-phone-api37-20261118-flutter-rive-at-6a9ede85.png](assets/android-medium-phone-api37-20261118-flutter-rive-at-6a9ede85.png), CYLTabBarController 6a9ede85, 2026-11-18 02:59 +13:00); rebuilt and run again at every later pin up to b376c278. Earlier (BUILT 2026-11-16 on Windows: `flutter build apk --debug --target-platform android-x64`, Flutter 3.x stable / Dart 3.14, JDK 21; app-debug.apk contains assets/icons.riv (10104 bytes, fetched by `fetchCylRiveIcons` from the pinned commit) and lib/*/librive-android.so). The build found and fixed three faults in the fetch task and one manifest merge fault (SVGAPlayer-Android label, `tools:replace`): `31330de0`, `a40cb3e`. Not run on a device |
+| 2 | Flutter, Android | DONE 2026-11-18 on the Android emulator (Medium Phone API 37, Android SDK 36, Flutter 3.50.0, Windows 11): CHAT, BELL, SEARCH, USER from icons.riv, tinted by the title colors, select and reselect without errors ([assets/android-medium-phone-api37-20261118-flutter-rive-at-6a9ede85.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261118-flutter-rive-at-6a9ede85.png), CYLTabBarController 6a9ede85, 2026-11-18 02:59 +13:00); rebuilt and run again at every later pin up to b376c278. Earlier (BUILT 2026-11-16 on Windows: `flutter build apk --debug --target-platform android-x64`, Flutter 3.x stable / Dart 3.14, JDK 21; app-debug.apk contains assets/icons.riv (10104 bytes, fetched by `fetchCylRiveIcons` from the pinned commit) and lib/*/librive-android.so). The build found and fixed three faults in the fetch task and one manifest merge fault (SVGAPlayer-Android label, `tools:replace`): `31330de0`, `a40cb3e`. Not run on a device |
 | 3 | React Native, iOS | DONE 2026-11-19 on the iPhone 18 Pro simulator (iOS 27.2, Xcode 27.2, debug build with Metro): same icons, BELL plays once on tap (screenshot below). Code: `src/App.tsx` tab items with `CYLTabBarRiveFilePath` icons.riv, `CYLTabBarAnimationOptions` (artboard, `<ARTBOARD>_Interactivity`, input active), 28 pt; Podfile `CYLTabBarController/Rive`; build phase "Copy Rive tab icons" copies it from vendor/CYLTabBarController (scripts/fetch-cyltabbar.sh) |
-| 4 | React Native, Android | DONE 2026-11-18 on the Android emulator (Medium Phone API 37, Android SDK 36, React Native 0.88.0, Windows 11): the same icons, tinted, select and reselect without errors ([assets/android-medium-phone-api37-20261118-rn-rive-at-6a9ede85.png](assets/android-medium-phone-api37-20261118-rn-rive-at-6a9ede85.png), CYLTabBarController 6a9ede85, 2026-11-18 02:58 +13:00; Rive panel at b376c278 in [assets/android-medium-phone-api37-20261119-rn-svga-tab-icons.png](assets/android-medium-phone-api37-20261119-rn-svga-tab-icons.png), 2026-11-19). Earlier (configuration checked 2026-11-16 on Windows: `yarn install`, `tsc --noEmit` passes with the Rive tab items; Gradle resolves rive-android and compiles the Kotlin and Java sources; the APK stops at the native link of `libappmodules` (40 undefined libc++ symbols from React Native codegen), which fails the same way without rive-android, so it is not caused by this change: an environment issue of React Native 0.88 + NDK 27.1 on this Windows machine, to check on a Mac or Linux build) |
+| 4 | React Native, Android | DONE 2026-11-18 on the Android emulator (Medium Phone API 37, Android SDK 36, React Native 0.88.0, Windows 11): the same icons, tinted, select and reselect without errors ([assets/android-medium-phone-api37-20261118-rn-rive-at-6a9ede85.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261118-rn-rive-at-6a9ede85.png), CYLTabBarController 6a9ede85, 2026-11-18 02:58 +13:00; Rive panel at b376c278 in [assets/android-medium-phone-api37-20261119-rn-svga-tab-icons.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261119-rn-svga-tab-icons.png), 2026-11-19). Earlier (configuration checked 2026-11-16 on Windows: `yarn install`, `tsc --noEmit` passes with the Rive tab items; Gradle resolves rive-android and compiles the Kotlin and Java sources; the APK stops at the native link of `libappmodules` (40 undefined libc++ symbols from React Native codegen), which fails the same way without rive-android, so it is not caused by this change: an environment issue of React Native 0.88 + NDK 27.1 on this Windows machine, to check on a Mac or Linux build) |
 
 Score: 100/100 (4 of 4 rows DONE with a screenshot, 2026-11-19).
 
-![iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLSearchViewController 37c96d3, CYLTabBarController b376c278, feat/harmonyos-parity, 2026-11-19. Purpose: Rive tab icons in the Flutter and React Native iOS examples](assets/ios-iphone18pro-20261119-flutter-rn-rive-tab-icons.png)
+![iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLSearchViewController 37c96d3, CYLTabBarController b376c278, feat/harmonyos-parity, 2026-11-19. Purpose: Rive tab icons in the Flutter and React Native iOS examples](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-flutter-rn-rive-tab-icons.png)
 
 iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLSearchViewController 37c96d3, CYLTabBarController
 b376c278, feat/harmonyos-parity, 2026-11-19. Purpose: Rive tab icons in the Flutter and React Native iOS examples.
@@ -444,7 +444,7 @@ Flutter 2503, 919, 833, 355, then 0.
   the 47 demo tags are in `CYLContactTags.bundle` (en, ja, zh-Hans, zh-Hant; Japanese added here); VoiceOver labels as
   the source ("Search tags", the Manage and delete hints). `-CYLContactTagsEditor YES` opens the editor for screenshots.
   Test `testContactTagsDemoSearchesCreatesAndKeepsItsStrings`; 30 tests pass
-  ([assets/ios-iphone18pro-20261119-contact-tags-demo.png](assets/ios-iphone18pro-20261119-contact-tags-demo.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CollectionViewClassifyMenu 697e9307, 2026-11-19).
+  ([assets/ios-iphone18pro-20261119-contact-tags-demo.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-contact-tags-demo.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CollectionViewClassifyMenu 697e9307, 2026-11-19).
   The new bundle is outside `harmonyos/scripts/check-ios-parity.mjs` (it compares `CYLSearchTabs` and
   `CYLSearchDiscover`), so the other platforms' checks stay green; their copies of this screen are the Win session's
   (platform rule). Score: 100/100 for iOS.
@@ -466,7 +466,7 @@ Flutter 2503, 919, 833, 355, then 0.
   Found and fixed on the way: the search bar stretched with few tags and collapsed with many (the tag list's
   intrinsic height outranked it; now the list gives way). `-CYLContactTagsEmpty YES` starts without tags. Test
   `testContactTagsDemoShowsCYLPlaceholderViewWhenEmpty`; 31 tests pass
-  ([assets/ios-iphone18pro-20261119-contact-tags-placeholder.png](assets/ios-iphone18pro-20261119-contact-tags-placeholder.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLTableViewPlaceHolder 8dc39c3, 2026-11-19). Score: 100/100.
+  ([assets/ios-iphone18pro-20261119-contact-tags-placeholder.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-contact-tags-placeholder.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLTableViewPlaceHolder 8dc39c3, 2026-11-19). Score: 100/100.
 
 ### DONE (2026-11-19; TODO 2026-11-19): editing in the contact tags example (CollectionViewClassifyMenu editing API)
 
@@ -498,7 +498,7 @@ Flutter 2503, 919, 833, 355, then 0.
   (`-CYLContactTagsResetCache YES` forgets it). Test `testContactTagsManageEditsInPlaceSavesAndOpensContacts` (a drag
   survives reopening, a new tag too); 32 tests pass. Pinned with CYLTabBarController `5996fa96` and CYLTableViewPlaceHolder
   `f7e0c4d` on every platform (pin rule)
-  ([assets/ios-iphone18pro-20261119-contact-tags-editing.png](assets/ios-iphone18pro-20261119-contact-tags-editing.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), 2026-11-19).
+  ([assets/ios-iphone18pro-20261119-contact-tags-editing.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-contact-tags-editing.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), 2026-11-19).
   The Android, HarmonyOS and mini program versions of the library API are TODO rows in CollectionViewClassifyMenu's
   `docs/android-api.md`, for its Windows session. Score: 100/100 for iOS.
 
@@ -536,7 +536,7 @@ Flutter 2503, 919, 833, 355, then 0.
   `testContactTagsUploadSyncAndLoadTheServerCopy` (upload, sync, a server change seen on reopening and saved to A);
   33 tests pass; Flutter and React Native iOS build. Pins on every platform: CollectionViewClassifyMenu `3fc2c23b`,
   CYLTableViewPlaceHolder `d19120f`, CYLTabBarController `5996fa96`
-  ([assets/ios-iphone18pro-20261119-contact-tags-sync.png](assets/ios-iphone18pro-20261119-contact-tags-sync.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), real 5 s latency, 2026-11-19).
+  ([assets/ios-iphone18pro-20261119-contact-tags-sync.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-contact-tags-sync.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), real 5 s latency, 2026-11-19).
   Score: 100/100 for iOS.
 
 ### DONE (2026-11-19; TODO 2026-11-19): renaming tags by id in the contact tags example (edit icon, editing bar)
@@ -559,7 +559,7 @@ Flutter 2503, 919, 833, 355, then 0.
   up contacts by id. Tests `testContactTagsRenameKeepsTheTagIDAndItsContacts`, `testEditingBarSubmitsAndRidesOnTheKeyboard`;
   35 tests pass; Flutter and React Native iOS build. Pins on every platform: CollectionViewClassifyMenu `3af1b7cd`,
   CYLTableViewPlaceHolder `e984868`, CYLTabBarController `5744917d`
-  ([assets/ios-iphone18pro-20261119-contact-tags-rename.png](assets/ios-iphone18pro-20261119-contact-tags-rename.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), 2026-11-19).
+  ([assets/ios-iphone18pro-20261119-contact-tags-rename.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-contact-tags-rename.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), 2026-11-19).
   In "Manage", a tap on a tag's title renames it; a tap on the rest of the tag (its padding) still opens its contacts.
   Follow-ups (verbatim): "recent右上角的删除图标应直接调用CollectView组件原有的自定义接口，这个属于已经封装好的，删除图标样式icon在其内部资源包已经内置，如果没有内置，增加该资源，且暴露接口直接在右上角添加删除按钮以及自定义点击事件回调，且新增限制，该图标顶部与底部应与左侧元素顶部 底部对齐。更新CollectView组件增加该限制，完成CollectView组件core代码后repin commit继续完成example";
   "底部的addtag功能也同样复用编辑tag的searchbar样式，特性一致跟随键盘顶部"; "请确保新增的图片资源文件在core代码仓库中均以文件夹形式管理，以iOS为例，图片资源文件均存放在.bundle的文件夹形式中".
@@ -570,9 +570,9 @@ Flutter 2503, 919, 833, 355, then 0.
   verbatim: "tag 的编辑状态下 CYlAnimated StackView右侧间距过大，item 间距过小，直接调整自定义间距实现，完成合适间距默认值，在本example中无须修改自定义间距就可实现合理间距效果。修改CYlAnimated StackView 代码后 repin无须修改example，测试效果。效果不佳继续修改。修改CYlAnimated StackView 代码后 repin无须修改example，测试效果";
   then, after "space is not good enough continue fix", icons sized to their glyphs (`3af1b7cd`): left padding 14 pt,
   title to edit icon about 12.7 pt, between the icons about 12.7 pt, cross to the edge about 14.7 pt:
-  [assets/ios-iphone18pro-20261119-contact-tags-editing-icons-spacing.png](assets/ios-iphone18pro-20261119-contact-tags-editing-icons-spacing.png)); (commit 662f263, 2026-11-19)
+  [assets/ios-iphone18pro-20261119-contact-tags-editing-icons-spacing.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-contact-tags-editing-icons-spacing.png)); (commit 662f263, 2026-11-19)
   the add field is the same editing bar as renaming, riding on the keyboard
-  ([assets/ios-iphone18pro-20261119-contact-tags-clear-add-bar.png](assets/ios-iphone18pro-20261119-contact-tags-clear-add-bar.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), 2026-11-19).
+  ([assets/ios-iphone18pro-20261119-contact-tags-clear-add-bar.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261119-contact-tags-clear-add-bar.png), iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), 2026-11-19).
   Score: 100/100 for iOS.
 ## DONE (2026-11-19; TODO 2026-11-19): the contact tags example on the other platforms
 
@@ -617,12 +617,12 @@ Flutter 2503, 919, 833, 355, then 0.
   `CYLContactTags`, `CYLContactTagsEditor`, `CYLContactTagsEmpty`, `CYLContactTagsResetCache`, `CYLContactTagsServerLatency`.
   Built on CollectionViewClassifyMenu 1a3a31dc (renaming, ids, the clear button, the tag width fix) with the core's
   editing bar. Tests `CYLContactTagStoreTest` (3) and `CYLSearchBarEditingBarTest` (1) pass
-  ([assets/android-medium-phone-api37-20261119-contact-tags.png](assets/android-medium-phone-api37-20261119-contact-tags.png) and
-  [assets/android-medium-phone-api37-20261119-contact-tags-remark-empty.png](assets/android-medium-phone-api37-20261119-contact-tags-remark-empty.png), Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 2fee101).
+  ([assets/android-medium-phone-api37-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261119-contact-tags.png) and
+  [assets/android-medium-phone-api37-20261119-contact-tags-remark-empty.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261119-contact-tags-remark-empty.png), Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 2fee101).
   Differences from iOS: Edit Tags is a pushed page (Android has no sheet with a navigation stack), Back is Cancel; the
   load policy launch option is not ported yet. The HUD clipped its status at CYLTableViewPlaceHolder e9848682; fixed by
   its 45adf68, pinned at b18b617 on Android, HarmonyOS and the mini program; the placeholders set `reportsContentSize` as
-  on iOS, since that is no longer the default ([assets/android-medium-phone-api37-20261119-contact-tags-hud.png](assets/android-medium-phone-api37-20261119-contact-tags-hud.png), Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 918a7fa).
+  on iOS, since that is no longer the default ([assets/android-medium-phone-api37-20261119-contact-tags-hud.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261119-contact-tags-hud.png), Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 918a7fa).
   HarmonyOS DONE (2026-11-19): `harmonyos/entry/.../demos/contacttags/` (`CYLContactTagStore.ets`, `CYLContactTagServer.ets`,
   `CYLContactTagsPages.ets`); strings and `contact-tags.json` imported by `scripts/import-ios-resources.py`
   (`contactTags_*`, rawfile `contacttags/<qualifier>.json`), `CYLContactTags` in `check-ios-parity.mjs` (549/549); Examples row 5,
@@ -630,9 +630,9 @@ Flutter 2503, 919, 833, 355, then 0.
   `CYLContactTagsEmpty`, `CYLContactTagsResetCache`, `CYLContactTagsServerLatency`. Caches A and B are preference files with id
   items. The HarmonyOS list did not route a pencil or title tap to renaming at 357478ba (reported); CollectionViewClassifyMenu
   fixed it in 7e683567, pinned at c966c527 with CYLTabBarController 9a4ad95e, and the demo's workaround is gone: the pencil
-  and the title open the editing bar ([assets/harmonyos-mate70pro-20261119-contact-tags-rename-tap.png](assets/harmonyos-mate70pro-20261119-contact-tags-rename-tap.png), HarmonyOS 6 Mate 70 Pro emulator, Windows 11, 2026-11-19 +13:00, after e6cf550). Device tests 29/29
-  ([assets/harmonyos-mate70pro-20261119-contact-tags.png](assets/harmonyos-mate70pro-20261119-contact-tags.png) and
-  [assets/harmonyos-mate70pro-20261119-contact-tags-remark-empty.png](assets/harmonyos-mate70pro-20261119-contact-tags-remark-empty.png), HarmonyOS 6 Mate 70 Pro emulator, DevEco Studio 6, Windows 11, 2026-11-19 +13:00, after 0391f5f).
+  and the title open the editing bar ([assets/harmonyos-mate70pro-20261119-contact-tags-rename-tap.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-mate70pro-20261119-contact-tags-rename-tap.png), HarmonyOS 6 Mate 70 Pro emulator, Windows 11, 2026-11-19 +13:00, after e6cf550). Device tests 29/29
+  ([assets/harmonyos-mate70pro-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-mate70pro-20261119-contact-tags.png) and
+  [assets/harmonyos-mate70pro-20261119-contact-tags-remark-empty.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-mate70pro-20261119-contact-tags-remark-empty.png), HarmonyOS 6 Mate 70 Pro emulator, DevEco Studio 6, Windows 11, 2026-11-19 +13:00, after 0391f5f).
   Mini program DONE (2026-11-19): `example/miniprogram/pages/contactTags`, `contactTagEditor`, `contactList` and
   `utils/cyl_contact_tags.js` (store, simulated server, style over cyl-tag-cloud's `defaultStyle()`); texts and
   `contact-tags.json` imported into `utils/cyl_demo_resources.js` by `scripts/import-ios-resources.js`; one cyl-tag-cloud per
@@ -640,9 +640,9 @@ Flutter 2503, 919, 833, 355, then 0.
   `identifier`, the editing bar is `setRenameRequestHandler` + `finishRenaming` / `submitNewItem`; caches A and B are storage keys;
   launch options as query (`reset`, `empty`, `editor`, `latency`). My Tags folds to three rows with the chevron as its last
   tag since CollectionViewClassifyMenu 96feb35d (cyl-tag-cloud `defaultVisibleRows`, asked of winCollectionViewClassifyMenu)
-  ([assets/wechat-devtools-20261119-contact-tags-folding.png](assets/wechat-devtools-20261119-contact-tags-folding.png), WeChat DevTools simulator, Windows 11, 2026-11-19 +13:00, after 0f022e7). Test `test/example_contact_tags.test.js` (4); 57/57
-  ([assets/wechat-devtools-20261119-contact-tags.png](assets/wechat-devtools-20261119-contact-tags.png) and
-  [assets/wechat-devtools-20261119-contact-tags-remark-empty.png](assets/wechat-devtools-20261119-contact-tags-remark-empty.png), WeChat DevTools simulator, base library 3.6.6, Windows 11, 2026-11-19 +13:00, after 34b8cd3).
+  ([assets/wechat-devtools-20261119-contact-tags-folding.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/wechat-devtools-20261119-contact-tags-folding.png), WeChat DevTools simulator, Windows 11, 2026-11-19 +13:00, after 0f022e7). Test `test/example_contact_tags.test.js` (4); 57/57
+  ([assets/wechat-devtools-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/wechat-devtools-20261119-contact-tags.png) and
+  [assets/wechat-devtools-20261119-contact-tags-remark-empty.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/wechat-devtools-20261119-contact-tags-remark-empty.png), WeChat DevTools simulator, base library 3.6.6, Windows 11, 2026-11-19 +13:00, after 34b8cd3).
   React Native DONE on Android (2026-11-19): bridge 274ba00 (spec: `CylsearchTagListView` ids, selection, header and clear
   button, editing with `onTagDelete` / `onTagMove` / `onRenameRequest`, no add control while editing; `CylsearchBarView`
   `editingBar` + `actionTitle` / `onEditingSubmit`, the field clears after a submit and takes the keyboard when given a text; new
@@ -650,9 +650,9 @@ Flutter 2503, 919, 833, 355, then 0.
   `contact-tags.json` (generated from the English bundle; the React Native example is English), opened from the Tag style tab
   ("Contact tags", "Contact tags without tags"); caches A and B in memory (no storage package in the example); the HUD drawn by
   the example; "+ New Tag" opens Manage (no cross-platform prompt). Jest 4/4
-  ([assets/react-native-android-api37-20261119-contact-tags.png](assets/react-native-android-api37-20261119-contact-tags.png) and [assets/react-native-android-api37-20261119-contact-tags-remark-empty.png](assets/react-native-android-api37-20261119-contact-tags-remark-empty.png), React Native 0.88.0, Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 274ba00).
+  ([assets/react-native-android-api37-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/react-native-android-api37-20261119-contact-tags.png) and [assets/react-native-android-api37-20261119-contact-tags-remark-empty.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/react-native-android-api37-20261119-contact-tags-remark-empty.png), React Native 0.88.0, Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 274ba00).
   The tags use the bridge's default look (no style prop yet). React Native iOS DONE by the macOS session: f88d6fd
-  ([assets/react-native-ios27.2-iphone18pro-20261119-contact-tags.png](assets/react-native-ios27.2-iphone18pro-20261119-contact-tags.png)). (commit f88d6fd, 2026-11-19)
+  ([assets/react-native-ios27.2-iphone18pro-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/react-native-ios27.2-iphone18pro-20261119-contact-tags.png)). (commit f88d6fd, 2026-11-19)
   Flutter DONE on Android (2026-11-19): plugin and example 8989d69 (Dart: `CYLTagListView` ids, selection, header and clear
   button, editing with `onTagDeleted` / `onTagMoved` / `onRenameRequested`; `CYLSearchBarView` `editingBar` + `actionTitle` /
   `onEditingSubmitted`; new `CYLPlaceholderView`), Android platform views ported from the React Native bridge, iOS platform
@@ -660,7 +660,7 @@ Flutter 2503, 919, 833, 355, then 0.
   English bundle), opened from the Tag style tab. flutter test 16/16, flutter analyze infos only. Bug found and fixed on the
   device: the My Tags title and Manage were one accessibility node, so a tap or TalkBack focus on Manage could miss (now
   separate semantics containers).
-  [assets/flutter-android-api37-20261119-contact-tags.png](assets/flutter-android-api37-20261119-contact-tags.png) (Flutter 3.50.0, Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 8989d69).
+  [assets/flutter-android-api37-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-android-api37-20261119-contact-tags.png) (Flutter 3.50.0, Android API 37 Medium Phone emulator, Windows 11, 2026-11-19 +13:00, after 8989d69).
   Flutter iOS DONE by the macOS session (2026-11-19, 3c75b17; see "Flutter iOS run" below).
   Score: 100/100. DONE.
 - **Plan for React Native and Flutter (2026-11-19)**: both packages are thin bridges over the native views (React Native
@@ -691,7 +691,7 @@ Flutter 2503, 919, 833, 355, then 0.
     27.2, Release build, `-initialTab tags`): download and upload with the HUD, Recent's clear button, My Tags folded,
     Manage with the edit icon and cross, a title tap renames in the editing bar above the keyboard ("Family" to "Home
     Folks", same id, still selected), no match shows the placeholder under "+ New Tag", both empty states
-    ([assets/react-native-ios27.2-iphone18pro-20261119-contact-tags.png](assets/react-native-ios27.2-iphone18pro-20261119-contact-tags.png)). (commit f88d6fd, 2026-11-19)
+    ([assets/react-native-ios27.2-iphone18pro-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/react-native-ios27.2-iphone18pro-20261119-contact-tags.png)). (commit f88d6fd, 2026-11-19)
     Found: a simulated tap on a React Native iOS tab (axe, by label or point) highlights it without switching the page,
     at CYLTabBarController `9a4ad95e` and also at `5744917d` (not a regression of its Swift tab bar); reported to the
     CYLTabBarController sessions. React Native is done on both platforms; Flutter remains.
@@ -716,7 +716,7 @@ Flutter 2503, 919, 833, 355, then 0.
     `menu(_:didChangeEditing:)` (3c75b17). No Dart / iOS name or argument mismatch. As on React Native, a simulated tap
     on a CYLTabBarController tab (axe, by label or point, also with a 0.15 s hold) highlights it without switching the
     page, so the build starts on the Tag style tab.
-    [assets/flutter-ios27.2-iphone18pro-20261119-contact-tags.png](assets/flutter-ios27.2-iphone18pro-20261119-contact-tags.png) (Flutter 3.47.9, iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLSearchViewController 3c75b17, ClassifyMenu 272f569a, CYLTableViewPlaceHolder b18b617, CYLTabBarController 9a4ad95e, 2026-11-19 17:30 +13:00).
+    [assets/flutter-ios27.2-iphone18pro-20261119-contact-tags.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-ios27.2-iphone18pro-20261119-contact-tags.png) (Flutter 3.47.9, iOS 27.2, iPhone 18 Pro simulator, macOS 27.3, Xcode 27.2 (27B52), CYLSearchViewController 3c75b17, ClassifyMenu 272f569a, CYLTableViewPlaceHolder b18b617, CYLTabBarController 9a4ad95e, 2026-11-19 17:30 +13:00).
 
 ## DONE (2026-11-19; TODO 2026-11-19): the delete button does nothing in the contact tags example's editing mode
 
@@ -735,11 +735,11 @@ Flutter 2503, 919, 833, 355, then 0.
   by the code, `deleteItem` allows every item of an editable section while editing and calls the example's
   `menuRemoveItem` -> `store.deleteTag`. Existing tests: the mini program's `example_contact_tags.test.js` deletes by id;
   Android `CYLContactTagStoreTest`.
-  [assets/contact-tags-delete-android-miniprogram-20261119.png](assets/contact-tags-delete-android-miniprogram-20261119.png) (Android API 37 emulator and WeChat DevTools 2.02.2609250, Windows 11, 2026-11-19 +13:00, after 3c7c83c).
+  [assets/contact-tags-delete-android-miniprogram-20261119.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/contact-tags-delete-android-miniprogram-20261119.png) (Android API 37 emulator and WeChat DevTools 2.02.2609250, Windows 11, 2026-11-19 +13:00, after 3c7c83c).
   Still unknown: the build where it did nothing; left: a real tap in the mini program (a phone) and HarmonyOS.
 - **HarmonyOS (2026-11-19, macOS session, Mate 70 Pro emulator, unsigned HAP built from this branch at the same pins)**:
   the cross deletes: 家人, then 朋友, removed at once, the others move up
-  ([assets/harmonyos-mate70pro-20261119-contact-tags-delete.png](assets/harmonyos-mate70pro-20261119-contact-tags-delete.png)). (commit 8dde55c, 2026-11-19)
+  ([assets/harmonyos-mate70pro-20261119-contact-tags-delete.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-mate70pro-20261119-contact-tags-delete.png)). (commit 8dde55c, 2026-11-19)
   CollectionViewClassifyMenu's own Android and HarmonyOS examples have no contacts or Manage demo, so the report is about
   this example. With the Windows session's Android check (native, React Native, Flutter), deleting works on every platform
   that can be run at these pins; the user reported Android or HarmonyOS, so the failing build is likely an older install
@@ -752,7 +752,7 @@ Flutter 2503, 919, 833, 355, then 0.
   press the tag) stopped the tap. Fix in the core, CollectionViewClassifyMenu `a32ab9e7` (the CollectionViewClassifyMenu
   session, with a regression test): `mut-bind:touchstart` on the icons and on the item. On this example, a touch tap on
   the cross deletes and on the pencil renames; a touch on an icon does not press the tag, a press on the tag body still
-  does ([assets/miniprogram-devtools-20261119-contact-tags-delete-fixed.png](assets/miniprogram-devtools-20261119-contact-tags-delete-fixed.png), WeChat DevTools 2.02.2609250, Windows 11, 2026-11-19 +13:00, after 4d3027a).
+  does ([assets/miniprogram-devtools-20261119-contact-tags-delete-fixed.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-devtools-20261119-contact-tags-delete-fixed.png), WeChat DevTools 2.02.2609250, Windows 11, 2026-11-19 +13:00, after 4d3027a).
   Why CollectionViewClassifyMenu's own sample did not fail: the base library. It ran on 3.18.0 (a local override); on
   3.6.6, this project's version, the old template fails there too, and on 3.18.0 the same tap works. Older base
   libraries make no tap from a touch whose `touchstart` was caught; `mut-bind` works on both (CollectionViewClassifyMenu
@@ -785,7 +785,7 @@ Flutter 2503, 919, 833, 355, then 0.
   Family in Manage (miniprogram-automator): during the drag `reordering` is true, the list drops `scroll-y` and the cloud
   locks scrolling (`catchtouchmove`); Family moves from 1 to 3; after the drop both are released and `scroll-y` is back.
   Automation cannot drive native scrolling, so the check is on the state that holds it
-  ([assets/miniprogram-devtools-20261119-drag-holds-scrolling.png](assets/miniprogram-devtools-20261119-drag-holds-scrolling.png), WeChat DevTools 2.02.2609250, Windows 11, 2026-11-19 +13:00, after d44da39).
+  ([assets/miniprogram-devtools-20261119-drag-holds-scrolling.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-devtools-20261119-drag-holds-scrolling.png), WeChat DevTools 2.02.2609250, Windows 11, 2026-11-19 +13:00, after d44da39).
 - **Left**: the user's check in WeChat (a drag in Manage no longer scrolls).
 
 ## DONE in code (2026-11-19, second pass): dragging a tag still scrolled the list; the lock now starts at the first touch (mini program)
@@ -808,7 +808,7 @@ Flutter 2503, 919, 833, 355, then 0.
   from the first touch (`scrollLocked`); a long press and drag of Family sets `reordering`, page-meta's `page-style`
   becomes `overflow: hidden;` and the list drops `scroll-y`; Family moves from 1 to 3; the drop releases the page lock
   and `scroll-y` (the cloud lock stays), Done Managing releases the cloud lock
-  ([assets/miniprogram-devtools-20261120-drag-root-lock.png](assets/miniprogram-devtools-20261120-drag-root-lock.png), WeChat DevTools 2.02.2609250, Windows 11, 2026-11-20 +13:00, after f69a913).
+  ([assets/miniprogram-devtools-20261120-drag-root-lock.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-devtools-20261120-drag-root-lock.png), WeChat DevTools 2.02.2609250, Windows 11, 2026-11-20 +13:00, after f69a913).
 - **Left**: the user's check on a phone (scrolling cannot be driven by DevTools automation, so only the held state is
   verified there). If the list still moves, the next step is a `<movable-view>`-based drag or `touch-action` styles.
 
@@ -835,7 +835,7 @@ Flutter 2503, 919, 833, 355, then 0.
   `scroll-y` (off while `reordering`) holds it; `"disableScroll": true` in the page config is the root view lock (the CYLRootWindow idea:
   the page never scrolls or bounces, statically, with no timing). The page-meta lock stays (redundant now).
 - **Real drags, WeChat DevTools 2.02.2609250, base library 3.6.6, WebView**
-  ([assets/miniprogram-devtools-20261120-real-drag-scroll.png](assets/miniprogram-devtools-20261120-real-drag-scroll.png), Windows 11, 2026-11-20 +13:00, after 7830abc plus the fix):
+  ([assets/miniprogram-devtools-20261120-real-drag-scroll.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-devtools-20261120-real-drag-scroll.png), Windows 11, 2026-11-20 +13:00, after 7830abc plus the fix):
 
   | Real drag in Manage | Page scroll | List scroll | Tags moved |
   | :--- | :--- | :--- | :--- |
@@ -878,7 +878,7 @@ Flutter 2503, 919, 833, 355, then 0.
   `<scroll-view>`, no page-meta, no `reordering`, no page or scroller lookup (`clearQuery` calls `cyl-search`'s `setQuery`). The
   Lapism page's content has no scroll view of its own either. The page stays a fixed-height column with `"disableScroll": true`.
 - **Real drags, WeChat DevTools 2.02.2609250, base library 3.6.6**
-  ([assets/miniprogram-devtools-20261120-core-content-page-drag.png](assets/miniprogram-devtools-20261120-core-content-page-drag.png), Windows 11, 2026-11-20 +13:00, after ad8ee04 plus the core change):
+  ([assets/miniprogram-devtools-20261120-core-content-page-drag.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-devtools-20261120-core-content-page-drag.png), Windows 11, 2026-11-20 +13:00, after ad8ee04 plus the core change):
 
   | Real drag in Manage | Content page scroll | Tags moved |
   | :--- | :--- | :--- |
@@ -909,7 +909,7 @@ Flutter 2503, 919, 833, 355, then 0.
   drag gesture is wired (record before doing).
 React Native on iOS with SVGA tab icons (CYL 17Pro, iOS 26.3, Release, base ae8a4ea, 2026-11-16 19:26).
 
-![React Native iOS, SVGA tab icons](assets/rn-ios-svga-tab-icons-ios26.3.png) (commit cf0ffcc, 2026-11-16)
+![React Native iOS, SVGA tab icons](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/rn-ios-svga-tab-icons-ios26.3.png) (commit cf0ffcc, 2026-11-16)
 
 Android check at the shared pin `c795d08` (2026-11-17, emulator-5554, base cf0ffcc): `android/merged` builds, its unit
 tests pass, and `--es CYLDemoTabIconSource 2` shows the SVGA tab icons; the React Native Android release build needed
@@ -918,8 +918,8 @@ that pointed into an old worktree, then it launches. Found: its tab icons are em
 names), TODO; SVGA on React Native Android (`SVGA_ON_ANDROID`) not run. Top to bottom: Android with SVGA; React Native
 Android.
 
-![Android, SVGA tab icons at c795d08](assets/android-svga-tab-icons-c795d08.png) (commit 4163506, 2026-11-17)
-![React Native Android at c795d08](assets/rn-android-c795d08.png) (commit 4163506, 2026-11-17)
+![Android, SVGA tab icons at c795d08](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-svga-tab-icons-c795d08.png) (commit 4163506, 2026-11-17)
+![React Native Android at c795d08](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/rn-android-c795d08.png) (commit 4163506, 2026-11-17)
 
 ## TODO (2026-11-20): tab switch mid-animation must leave exactly one item selected, on every platform (the iOS contract)
 
@@ -933,7 +933,7 @@ Android.
   its unselected look (image, tint, title, resting frame) and plays nothing; then the new item plays.
 - **iOS (macOS session, simulator, native example with SVGA tab icons)**: holds: Examples then Discover tapped without a pause,
   one selected item in every frame
-  ([assets/ios-iphone18pro-20261120-tab-switch-one-selected.png](assets/ios-iphone18pro-20261120-tab-switch-one-selected.png)). (commit e10787b, 2026-11-20)
+  ([assets/ios-iphone18pro-20261120-tab-switch-one-selected.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261120-tab-switch-one-selected.png)). (commit e10787b, 2026-11-20)
   React Native iOS and Flutter iOS draw the same native tab bar (react-native-cyltabbar / the Flutter platform view wrap
   `CYLTabBar`), so they follow it by construction; not run separately.
 - **Owners / status**: mini program: Mac-CYLTabBarController 小程序开发 (fix + test, asked 2026-11-20); HarmonyOS: winCYLTabBarController 鸿蒙开发
@@ -941,7 +941,7 @@ Android.
   Native Android, Flutter Android: winCYLSearchViewController文件夹 (audit asked 2026-11-20).
 - **Audit results (2026-11-20)**:
   - **HarmonyOS** (macOS session, Mate 70 Pro emulator on this Mac, example at the shared pins, SVGA tab icons): holds, one selected
-    item in every frame ([assets/harmonyos-mate70pro-20261120-tab-switch-one-selected.png](assets/harmonyos-mate70pro-20261120-tab-switch-one-selected.png)); (commit 3c3655b, 2026-11-20)
+    item in every frame ([assets/harmonyos-mate70pro-20261120-tab-switch-one-selected.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-mate70pro-20261120-tab-switch-one-selected.png)); (commit 3c3655b, 2026-11-20)
     the Windows session's emulator would not start (C: nearly full), its code reading agrees (one `selectedIndex` source; each
     engine stops on `selected` false). One gap by reading, GIF images only: a `selectedIndex` changed from outside does not stop the
     old tab's GIF (`cylOnSelectedIndexChange`); fix with winCYLTabBarController 鸿蒙开发, not reproduced.
@@ -959,7 +959,7 @@ Android.
     0.1, 0.25, 0.5 or 0.9 s later; the Android method), a screenshot 3.8 s after each. 8 of 8: only More is coloured, the
     tab left behind rests in gray; a frame taken right after the More tap shows Examples already stopped. On iOS the
     More tab goes through the same selection path as any tab, so the Android `cyl_moreButtonTapped` gap does not exist here.
-    ![iOS quick switch to More, 3018f02, 2026-11-21](assets/ios-iphone18pro-20261121-more-tab-switch-one-selected.png)
+    ![iOS quick switch to More, 3018f02, 2026-11-21](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261121-more-tab-switch-one-selected.png)
     (iOS 27.2 simulator, iPhone 18 Pro, Xcode 27.2 27B52, macOS 27, CYLSearchViewController `3018f02` plus the temporary
     tab, CYLTabBarController `41660d24`, 2026-11-21 23:40 +13:00.) Found on the way, for CYLTabBarController (not this
     contract): the More item draws the SVGA icon of the first tab moved into the More list (Discover's `tab_home`, an
@@ -1004,7 +1004,7 @@ Android.
   (`cyl_animationLottieImageWithSelectedControl` calls it too) and one call to it in `cyl_moreButtonTapped` before
   `cyl_playTabButtonAnimationForControl(button)`. With it, the same eight switches on the native example leave only the selected tab
   marked, and the three switches to "More" are fixed
-  ([assets/android-svga-tab-switch-more-20261120.png](assets/android-svga-tab-switch-more-20261120.png), Android API 37 emulator, Windows 11, 2026-11-20 +13:00, after 1b3541f). The seam the unit test needed (the test classpath has no SVGA, Lottie or Rive
+  ([assets/android-svga-tab-switch-more-20261120.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-svga-tab-switch-more-20261120.png), Android API 37 emulator, Windows 11, 2026-11-20 +13:00, after 1b3541f). The seam the unit test needed (the test classpath has no SVGA, Lottie or Rive
   library and the animation state is private) is a recording `CYLTabBarItemAnimator` / `CYLTabBarItemAnimationPlayer` test double that
   tracks whether it is playing, the same shape SVGA has (no deselect step, only `stop()`); test
   `CYLTabBarMoreAnimationTest.moreStopsTheAnimationOfTheTabSelectedBefore` fails on the commit before this fix and passes after;
@@ -1038,12 +1038,12 @@ Android.
   2026-11-21, later: fixed upstream in CYLTabBarController PR #822 (`CYLAnimatedItemView.style` renamed `itemStyle` on iOS and Android,
   head `f9827fef`, code `39b274c9`, contains `c1abdffe`), not merged yet. Checked here with `cyl.tabbar.commit=39b274c9` set locally
   (not committed: the pin follows the newest branch once #822 is merged): `:cylsearch` 26 of 26, the example builds, and the four
-  switches to More that failed before now leave only More selected ([android-medium-phone-api37-20261121-more-switch-at-39b274c9.png](assets/android-medium-phone-api37-20261121-more-switch-at-39b274c9.png), Medium Phone API 37 emulator, JDK 17, Windows 11 Pro 10.0.22631, CYLSearchViewController d6f22c3 + tab bar 39b274c9, ClassifyMenu cf478388, 2026-11-21 23:25 +13:00).
+  switches to More that failed before now leave only More selected ([android-medium-phone-api37-20261121-more-switch-at-39b274c9.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261121-more-switch-at-39b274c9.png), Medium Phone API 37 emulator, JDK 17, Windows 11 Pro 10.0.22631, CYLSearchViewController d6f22c3 + tab bar 39b274c9, ClassifyMenu cf478388, 2026-11-21 23:25 +13:00).
   Left: pin the merged commit on every platform (with the ClassifyMenu commit that session sends) and re-run this check at the pin.
 - **DONE (2026-11-22)**: #822 merged as `ace1af0e`; pinned with CollectionViewClassifyMenu `1f8c1001` on every platform (Podfiles,
   `android/merged/gradle.properties`, `harmonyos/oh-package.json5` and its vendor copies, the mini program `package.json`, the Flutter
   `pubspec.yaml` and `pubspec.lock`). Eight quick switches to More (Search or Examples, then More 0.1 to 0.9 s later): only More stays
-  selected in all eight ([android-medium-phone-api37-20261122-more-switch-at-ace1af0e.png](assets/android-medium-phone-api37-20261122-more-switch-at-ace1af0e.png), Medium Phone API 37 emulator, JDK 17, Windows 11 Pro 10.0.22631, CYLSearchViewController 2d907ea + pins ace1af0e / 1f8c1001, 2026-11-22 00:10 +13:00). React Native Android and Flutter Android build and launch at the pin. Score: 100/100.
+  selected in all eight ([android-medium-phone-api37-20261122-more-switch-at-ace1af0e.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-medium-phone-api37-20261122-more-switch-at-ace1af0e.png), Medium Phone API 37 emulator, JDK 17, Windows 11 Pro 10.0.22631, CYLSearchViewController 2d907ea + pins ace1af0e / 1f8c1001, 2026-11-22 00:10 +13:00). React Native Android and Flutter Android build and launch at the pin. Score: 100/100.
 
 ## TODO (2026-11-20): the tag list drag holds the scrolling on every platform, like the mini program
 
@@ -1070,9 +1070,9 @@ Android.
 | iOS React Native (same session) | n/a | **holds**: the first tag lifts and floats over the list, the "Recent" and "My Tags" headers stay put | the native `CYLTagListView` inside RN's scroll view: its long press wins |
 | iOS Flutter (same session) | n/a | **does NOT hold**: the page is pulled down with the drag and the first tag never lifts | the Dart scroll view wins the gesture arena over the platform view (same cause as Flutter Android) |
 
-  iOS screenshot (React Native holds, Flutter does not): [assets/ios-iphone18pro-20261120-tag-drag-scroll-rn-flutter.png](assets/ios-iphone18pro-20261120-tag-drag-scroll-rn-flutter.png) (iPhone 18 Pro simulator, iOS 27.2, at ClassifyMenu `954edf8c` / tab bar `41660d24`). (commit 21e23d7, 2026-11-20)
+  iOS screenshot (React Native holds, Flutter does not): [assets/ios-iphone18pro-20261120-tag-drag-scroll-rn-flutter.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261120-tag-drag-scroll-rn-flutter.png) (iPhone 18 Pro simulator, iOS 27.2, at ClassifyMenu `954edf8c` / tab bar `41660d24`). (commit 21e23d7, 2026-11-20)
 
-  [assets/android-tag-drag-scroll-native-vs-flutter-20261120.png](assets/android-tag-drag-scroll-native-vs-flutter-20261120.png) (Android API 37 emulator, Windows 11, 2026-11-20 +13:00, after a17131a).
+  [assets/android-tag-drag-scroll-native-vs-flutter-20261120.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-tag-drag-scroll-native-vs-flutter-20261120.png) (Android API 37 emulator, Windows 11, 2026-11-20 +13:00, after a17131a).
 - **Plan, the same names on every platform**:
   1. CollectionViewClassifyMenu core: a public state callback of the tag list, the counterpart of the mini program events: `menuDidChangeReordering(menu, reordering)`
      and `menuDidChangeSmearing(menu, smearing)` on the delegate (Kotlin, ArkTS, Swift), sent at the start, the end and the cancel of a drag or a smear.
@@ -1086,7 +1086,7 @@ Android.
   (Family stays first, nothing floats; a plain swipe with fine samples scrolls the page, so scrolling itself works; native and React Native iOS lift the tag
   in the same test): so on iOS the long press won in the arena yet the native `CYLTagListView` did not start its drag, i.e. the held touches did not reach
   the UIKit recognizer the way they do on Android
-  ([assets/ios-iphone18pro-20261120-flutter-tag-drag-after-arena-fix.png](assets/ios-iphone18pro-20261120-flutter-tag-drag-after-arena-fix.png)). (commit a4c3103, 2026-11-20)
+  ([assets/ios-iphone18pro-20261120-flutter-tag-drag-after-arena-fix.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261120-flutter-tag-drag-after-arena-fix.png)). (commit a4c3103, 2026-11-20)
   Hint: CYLTabBarController's own Flutter iOS platform view needed an `EagerGestureRecognizer` (`3ee06877`) for the same reason (UIKit platform views get their
   touches replayed by the embedder after the arena decides); to try next on iOS: an eager recognizer in the `UiKitView` (`gestureRecognizers`) or the embedder's
   `FlutterPlatformViewGestureRecognizersBlockingPolicy`. Sent to the Windows session (owner of `flutter_cylsearch`'s Dart core).
@@ -1104,7 +1104,7 @@ Android.
     `menuDidChangeSmearing`, and `CYLTagListView.onDraggingChanged` reports it. Tests: Flutter 18 of 18 (the platform view carries the long press recognizer; the
     drag state event).
   - **Flutter Android after the fix** (same drag test, 450 px up and 300 px down): the tag moves, the content stays; a swipe on a tag scrolls
-    ([assets/flutter-android-tag-drag-fixed-20261120.png](assets/flutter-android-tag-drag-fixed-20261120.png), Android API 37 emulator, Windows 11, 2026-11-20 +13:00, after a17131a).
+    ([assets/flutter-android-tag-drag-fixed-20261120.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-android-tag-drag-fixed-20261120.png), Android API 37 emulator, Windows 11, 2026-11-20 +13:00, after a17131a).
   - **Left** (Flutter iOS and React Native iOS DONE 2026-11-22, below): Flutter iOS (the macOS session verifies the same Dart core on iOS and forwards `didChangeDragging` once the iOS ClassifyMenu callbacks land); HarmonyOS
     (the core's content `Scroll` holds only while a drag is active, from the ClassifyMenu callbacks; the callbacks reach the app through the tag list's delegate, so the
     search core needs a way to hear them, to be designed with the ClassifyMenu session; then a device run); React Native: forward the events for parity.
@@ -1126,7 +1126,7 @@ Android.
       the drop (2026-11-22 01:25 +13:00), so the forwarding fires on iOS.
     - React Native iOS (Release): the same drag; a temporary `console.error` in the example's handler (not committed) logged
       `reordering true` when the drag started and `reordering false` at the drop. The smear path: see the next item.
-    ![Flutter and React Native iOS tag drag, df3283a, 2026-11-22](assets/ios-iphone18pro-20261122-tag-drag-holds-flutter-rn.png)
+    ![Flutter and React Native iOS tag drag, df3283a, 2026-11-22](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-20261122-tag-drag-holds-flutter-rn.png)
   - **React Native smear selection (2026-11-22, macOS session, `fix/ios-todos-qmui`)**: `onSmearingChange` could never fire: the
     component had no way to turn smearing on. New prop `allowsSmearSelection` on `<CYLTagListView>` (spec
     `CylsearchTagListViewNativeComponent.ts`; iOS `CylsearchTagListView.mm` and Android `CylsearchTagListViewManager.kt` set the core's
@@ -1135,7 +1135,7 @@ Android.
     `allowsSmearSelection` and a `console.error` handler, not committed) one `axe swipe` from "Friends" to "High School Classmates" selected the three
     tags, and JavaScript logged `CYLSMEAR true` then `CYLSMEAR false`; the selection stayed after the re-render. Android: the Kotlin module compiles
     (`compileDebugKotlin`); not run on an emulator.
-    ![React Native iOS smear selection](assets/rn-ios-smear-selection-ios27.2-20261122.png) React Native 0.88.0, iOS 27.2, iPhone 18 Pro simulator, Xcode 27.2, base `8bd7255`, 2026-11-22 13:53 NZDT.
+    ![React Native iOS smear selection](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/rn-ios-smear-selection-ios27.2-20261122.png) React Native 0.88.0, iOS 27.2, iPhone 18 Pro simulator, Xcode 27.2, base `8bd7255`, 2026-11-22 13:53 NZDT.
     (iOS 27.2 simulator, iPhone 18 Pro, Xcode 27.2 27B52, Flutter 3.47.9, CYLSearchViewController `df3283a`, ClassifyMenu `1f8c1001`,
     CYLTabBarController `ace1af0e`, 2026-11-22 00:43 to 00:47 +13:00.)
   - **Score**: 85/100 (Android native, React Native and Flutter on Android and iOS, iOS native hold; left: HarmonyOS, the real drag signal from
@@ -1144,7 +1144,7 @@ Android.
     (`--pi` carries integers only, the query needs `--ps`); Examples, other libraries' examples, MiguelCatalan, Default, search icon. The suggestion list
     (query "i", longer than the screen) swiped 700,2200 to 700,900: flag 1 did not scroll, flag 0 scrolled. Before `e6f25d4` the list-style
     `suggestionList` had no hold and scrolled with the flag on. The keyboard's consent dialog was never accepted.
-    ([assets/harmonyos-20261120-tag-drag-hold-suggestion-list.png](assets/harmonyos-20261120-tag-drag-hold-suggestion-list.png), HarmonyOS emulator on macOS, `e6f25d4`, 2026-11-20 02:22 +08:00)
+    ([assets/harmonyos-20261120-tag-drag-hold-suggestion-list.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-20261120-tag-drag-hold-suggestion-list.png), HarmonyOS emulator on macOS, `e6f25d4`, 2026-11-20 02:22 +08:00)
   - **Left (HarmonyOS)**: the real drag signal from the ClassifyMenu callbacks (only the debug flag was exercised).
 - **Earlier "Left" (before the progress above)**: all of the plan; the Android and Flutter checks again after each step with the same drag test
   (`dragtest.sh` on the Windows machine), HarmonyOS on the macOS emulator.

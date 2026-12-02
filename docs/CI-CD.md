@@ -167,9 +167,25 @@ started run completes and the next one tests the newest commit.
   every job passed, "10 screenshots, 0 failed", all 10 in `ci-screenshots/feat-harmonyos-parity/37c96d3/` checked
   (each shows its tab or demo menu row, `tab0-search` included).
 
-![iOS CI, iOS 26.5 SDK, iPhone 17 simulator, Xcode 26.6, commit 4346ede, 2026-11-17 21:46 UTC: SVGA header of the examples tab and the SwiftUI host's SVGA tab bar](assets/ios-ci-animated-icons-svga.png)
+![iOS CI, iOS 26.5 SDK, iPhone 17 simulator, Xcode 26.6, commit 4346ede, 2026-11-17 21:46 UTC: SVGA header of the examples tab and the SwiftUI host's SVGA tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-ci-animated-icons-svga.png)
 
 iOS, iPhone 17 simulator, iOS SDK 26.5 (`iPhoneSimulator26.5.sdk`), Xcode 26.6, GitHub runner `macos-26`; commit
 [`4346ede`](https://github.com/ChenYilong/CYLSearchViewController/commit/4346eded702595c90f60aff11e986e8501e67854);
 taken 2026-11-17 21:46 UTC. Top: tab 1 (`-CYLDemoTab 1`), the SVGA header. Bottom: menu row 4, the SwiftUI host's
 tab bar with SVGA icons. Cropped, original pixels.
+
+## DONE (2026-12-02): tag `ci-cd`, never idle while CI runs
+
+- **Context**: branch `feat/harmonyos-parity` (PR #11); at the time the iOS workflow of `5054a777` was pending and earlier iOS runs had been
+  cancelled by newer pushes.
+- **Requirements**: find the instruction files (root agent files, `docs/instructions/`, skills), classify the rule, write it in English; when a
+  root file would pass 200 lines, put the text in `docs/instructions/`; add a skill; run the rule once in this task: every time a CI result is
+  awaited, run the equivalent checks locally and debug and fix local failures.
+- **Prompt (verbatim, Chinese)**: "更新 或新增ci cd tag：每一次需要等待ci结果的时候 等ci的同时，在本机运行与ci任务相同效果 等效的本机验证 调试修复ci失败。"
+- **Prompt (English)**: Update or add a ci-cd tag: every time a CI result has to be awaited, run, while CI runs, the equivalent verification on this
+  machine, and debug and fix CI failures.
+- **Result**: tag `ci-cd` in `AGENTS.md` and `instructions.md` (long bullets unwrapped to stay at 199 lines), full rule in `docs/instructions/ci-cd.md`
+  (job-to-command table), skill `cyl-ci-wait` (listed in both root files and `docs/instructions/skills.md`).
+- **First run (for `5054a777`)**: local unit tests 163 run, 0 failures; shellcheck and public API comments pass; pod lint, example build and analyze
+  started in parallel with the pending GitHub iOS run (results below when they finish).
+- **Local results for `5054a777`** (2026-12-02): unit tests 163/0 failures, shellcheck, public API comments, `pod lib lint` (exit 0), example build (succeeded), analyzer (succeeded). GitHub: API alignment and Screenshot labels passed; iOS was still pending when the local run ended, so no difference to explain yet.

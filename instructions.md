@@ -30,6 +30,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 | `cyl-task-start` | Starting, scoring and finishing any task: check other sessions, `TODO` and branch at the top, the `docs/` entry with acceptance criteria, scoring until it passes, missing points as `TODO`s at the end; restarting a hung emulator |
 | `cyl-docs` | Editing `README.md` or `docs/` |
 | `cyl-verify` | Building, testing, running the simulator; real pointer input for scrolling and drag gestures |
+| `cyl-ci-wait` | Waiting for a CI result (pushed commit, pull request check, workflow run): run the equivalent jobs locally meanwhile, compare, fix |
 | `cyl-simulator-run` | Before running a simulator or emulator: the run rules; after the test or screenshot run, terminate the app and stop the simulator process at once, boot again when needed |
 | `cyl-api-parity` | Comparing two platforms' APIs: the parity table (source API, description, target counterpart, `TODO` by default), its score, and the loop to 100 |
 | `cyl-example-taglist` | A demo or example needs a table-view-like grouped list: show it as ClassifyMenu's tag list (sections, adaptive width, wrapping titles, 3-row fold whose control is the tail tag, icon only, long-press subtitle bubble) |
@@ -118,6 +119,10 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - After a simulator or emulator run, terminate the app and stop only the device you started; boot it again when needed. Skill: `cyl-simulator-run`.
 - Details: [docs/instructions/testing.md](docs/instructions/testing.md) (Verification; Emulators and simulators: restart when hung).
 
+## CI/CD: never idle while CI runs (tag: `ci-cd`)
+
+- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, debug and fix local failures, and report both results; never poll GitHub in a loop. Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+
 ## Documentation, screenshots and parity tables (tag: `docs`)
 
 - Every screenshot goes through the stitching tool with a header and a footer, is stored in the image repository (tag `assets`), is shown by a
@@ -148,8 +153,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 ## HarmonyOS (tag: `harmonyos`)
 
 - API and example 1:1 with iOS, internals ported from the Android Kotlin sources; HarmonyOS 6.0.1 (API 21), ArkUI V2.
-- Rive and PAG tests that need arm64: plan 1 (x86_64 builds in `cylanimateditem`, debug guard until the user approves
-  removing it), else plan 2 (the macOS session). Skill: `cyl-harmonyos-setup`.
+- Rive and PAG tests that need arm64: plan 1 (x86_64 builds in `cylanimateditem`, debug guard until the user approves removing it), else plan 2 (the macOS session). Skill: `cyl-harmonyos-setup`.
 - Details: [docs/instructions/harmonyos.md](docs/instructions/harmonyos.md) (HarmonyOS: API and example 1:1 with iOS, internals from the Android Kotlin sources; HarmonyOS: Rive and PAG tests that need arm64, two plans).
 
 ## WeChat mini program (tag: `miniprogram`)
@@ -159,8 +163,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Accessibility and localization (tag: `accessibility-i18n`)
 
-- All code supports screen readers and is localized from localization files; fix a gap first. UI tests find
-  controls by accessibility label or localized text before ids and coordinates. Skill: `cyl-accessibility-i18n`.
+- All code supports screen readers and is localized from localization files; fix a gap first. UI tests find controls by accessibility label or localized text before ids and coordinates. Skill: `cyl-accessibility-i18n`.
 - Details: [docs/instructions/accessibility-i18n.md](docs/instructions/accessibility-i18n.md) (HarmonyOS: screen readers and localization; Accessibility, localization and UI automation by label; Accessibility and localization on every platform; UI tests locate controls through them).
 
 ## Licenses in published packages (tag: `licenses`)
@@ -170,17 +173,13 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Code style: naming, Swift, API comments (tag: `code-style`)
 
-- `CYL` prefix for new types, `+CYL` / `cyl_` for categories; do not rename existing APIs. Swift follows
-  `docs/swift-coding-standard.md`. Public API comments are one three-line documentation block in the language's official
-  form (`/*!` Objective-C, `/**` Swift, Kotlin, Java, TS, JS); `scripts/check-public-api-comments.sh`.
+- `CYL` prefix for new types, `+CYL` / `cyl_` for categories; do not rename existing APIs. Swift follows `docs/swift-coding-standard.md`. Public API comments are one three-line documentation block in the language's official form (`/*!` Objective-C, `/**` Swift, Kotlin, Java, TS, JS); `scripts/check-public-api-comments.sh`.
 - Details: [docs/instructions/code-style.md](docs/instructions/code-style.md) (Swift; Comments on public API; Naming).
 
 ## Memory: read before learn-codebase (tag: `memory`)
 
-- **Before running claude-mem's learn-codebase, or exporting or committing its output, read
-  [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in full.**
-- Output goes to `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The repository is public: draft outside that folder,
-  remove private information and mark unverified claims before the files move in.
+- **Before running claude-mem's learn-codebase, or exporting or committing its output, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in full.**
+- Output goes to `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The repository is public: draft outside that folder, remove private information and mark unverified claims before the files move in.
 - Details: [docs/instructions/memory.md](docs/instructions/memory.md).
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)
