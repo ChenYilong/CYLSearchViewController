@@ -55,6 +55,8 @@ if [ -n "$lines" ]; then
     name=$(printf '%s' "$line" | grep -o -E "${RAW}[^) \"]+\.(png|PNG)" | head -n 1 | sed "s#${RAW}##")
     [ -n "$name" ] || continue
     case "$name" in screenshot-style-example-*|raw/*) continue ;; esac
+    # An image the base commit already showed (only its link was rewritten) was labeled when it was added.
+    if [ "$#" -ge 2 ] && git grep -q -F "$name" "$1" -- '*.md' 2>/dev/null; then continue; fi
     if ! printf '%s\n' "$line" | grep -E '20[0-9]{2}-[0-9]{2}-[0-9]{2}' | grep -q -E '(^|[^0-9a-f])[0-9a-f]{7,40}([^0-9a-f]|$)'; then
       echo "screenshot label: $name: the line that shows it needs its label: platform, device and OS, SDK/IDE, commit, date (YYYY-MM-DD) and time zone" >&2
       echo "LABELFAIL"
