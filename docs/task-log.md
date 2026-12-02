@@ -42,10 +42,27 @@ begins and becomes `DONE` when it ends.
     - Flutter and React Native (Android): launch. [Picture](assets/windows-20261202-flutter-rn-at-09e923ae.png): Android emulator CYL_Second_API_37 (Android 17, API 37), Flutter and React Native debug builds, host Windows 11, `e81181fc` code with tab bar `09e923ae` and ClassifyMenu `f862e740`, 2026-12-02 11:41 and 11:56 NZDT.
     - Not compared pixel by pixel with the old pins (the tab bar default changed on purpose); the light Examples tab of
       Android was not captured (a tap missed).
-    - Not done: HarmonyOS dark, mini program dark under a real theme switch, the unit tests of every platform.
-    - Not resolved: ClassifyMenu `f862e740` still bundles `a707c1ff`, so the pins no longer name one tab bar commit
-      (merge assessment row P1); the macOS session's repin went ahead of ClassifyMenu. The score of this entry and the
-      merge assessment are left to their owners.
+    - Superseded at `de822ba9` (the macOS session's repin of ClassifyMenu `f92e79e1`, after the history rewrites of
+      ClassifyMenu, PlaceHolder and Dealloc): the synced ClassifyMenu package now has `cyl-animated-item` at tab bar
+      `09e923ae` (the mini program test that failed with `f862e740`, "has cyl-animated-item at the pinned
+      CYLTabBarController commit", passes), so P1 holds for the mini program.
+  - Retest 2 (2026-12-02, Windows, request of the macOS session): tab bar `09e923ae`, ClassifyMenu `f92e79e1`.
+    - Found: that repin left PlaceHolder at `3c196dd9` in `android/merged/gradle.properties` and
+      `harmonyos/oh-package.json5`, and at `f4cf9785` in the mini program `package.json`. Both old commits can no longer
+      be fetched from GitHub (`fatal: fetch-pack: invalid index-pack output`), so a clean checkout or CI would fail
+      there; the local builds above passed only from cached copies. Moved to `97b6093b` (the macOS session's id for
+      `3c196dd9`) and `8af9bfcc` (same subject and commit time as `f4cf9785` in the rewritten history).
+    - Results at the new pins: Android native `:app:assembleDebug` and `:cylsearch:testDebugUnitTest` pass; Flutter
+      `flutter test` 70 passed (run before the ClassifyMenu repin; Dart tests, not rerun) and the debug APK builds; React Native `jest` 48 passed and the Android APK builds;
+      mini program `npm test` 189 passed, 0 failed; HarmonyOS app and test HAPs build and the hypium run on the
+      emulator is 57 of 57 passed. HarmonyOS dark (system setting, then set back to light): the Examples tab and the
+      search bar demo are readable and the badge stays at the title's trailing corner; the picture is not committed
+      (images now belong in the image repository, tag `assets`, which this task has no authorization to write to).
+    - Not done: mini program dark under a real theme switch; pixel comparison of Flutter and React Native tags with the
+      old pins (the old ids no longer fetch, and the tab bar default changed on purpose); the new PlaceHolder ids were
+      not run on a clean machine (the local checkouts were refreshed to them and the builds passed).
+    - Open: the four pictures added in `99fd38ce` still sit in `docs/assets` (the image migration is the macOS
+      session's); the score of this entry and the merge assessment are left to their owners.
 
 ## DONE (2026-12-01): move the non-iOS pins to tab bar a707c1ff and ClassifyMenu f862e740 (Windows)
 
