@@ -214,7 +214,7 @@ a package with revision dependencies can be required only by `branch:` or `revis
 ```swift
 dependencies: [
     .package(url: "https://github.com/ChenYilong/CYLSearchViewController.git", revision: "<commit of this branch>"),
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "ee8ed37006111ae8be5422730c719463f0fa9f28"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", revision: "65c6160c24d3fe58b4c4ba5645d1471832d9eaca", traits: []),
 ],
 targets: [
     .target(name: "App", dependencies: [

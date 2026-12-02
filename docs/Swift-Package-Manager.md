@@ -108,6 +108,14 @@ Known risks to check, not yet checked:
   package and PlaceHolder `a1bd423a` names `ee8ed370` (the tab bar session says `543073de` changed only scripts). Sources: this section,
   `memory/cylsearch-pins-move-together.md` (move the tab bar pin only with a ClassifyMenu that bundles it; Windows checks the other platforms).
 
+## Result 2: the graph on the tab bar mirror (2026-12-02)
+
+- Trigger: ClassifyMenu `feat/harmony` (PR 32, commits `1f18889e`, `c39362ee`) names `https://github.com/ChenYilong/CYLTabBarController-Swift.git` at `65c6160c24d3fe58b4c4ba5645d1471832d9eaca` (mirror commit that syncs tab bar `543073de`, `traits: []`), with the owner's approval as relayed by two peer sessions (not verified by me). `ee8ed370` is an ancestor of `543073de`, so the package sources are the same.
+- Change here: `Package.swift` moved to tools version 6.1 (needed for `traits: []`; `swiftLanguageModes: [.v5]`), the tab bar dependency to the mirror URL and `65c6160c`, ClassifyMenu to `1f18889e1a3af59df81a510ef70db8b2bfeab820`. The Podfiles keep the main repository at `ee8ed370` (CocoaPods names a pod by `:git` and `:commit`; same sources).
+- Measured: `swift package resolve --disable-sandbox` with cached mirrors (Swift 6.4.2, Xcode 27) resolves: mirror `65c6160c`, ClassifyMenu `1f18889e`, PlaceHolder `a1bd423a`, Dealloc 1.4.0, lottie-spm 4.6.1, **and also the main repository `CYLTabBarController` at `ee8ed370`**. That second tab bar package comes from PlaceHolder `a1bd423a`, which still names the main URL: a graph holds two tab bar packages with the same products until PlaceHolder moves to the mirror URL and `65c6160c` (its session was told earlier that it is not told to move; that is its owner's decision).
+- Not measured: a build of the SPM app on this graph (duplicate products of the two tab bar packages may fail at build or link), a cold resolve without the cache (clone time), `Examples/CYLSearchSPM` (its `generate.rb` override folder is named `CYLTabBarController`; the mirror identity is `CYLTabBarController-Swift`), CI.
+- TODO: PlaceHolder to the mirror; then the app build, the cold resolve without cache (row 1a) and this document's score.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is

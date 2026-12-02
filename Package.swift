@@ -1,13 +1,16 @@
-// swift-tools-version:5.9
+// swift-tools-version:6.1
 // Swift Package Manager manifest of the iOS core (CYLSearchBar). The CocoaPods podspec stays the main distribution; see
 // README.md, "Swift Package Manager" for the limits.
 
 import PackageDescription
 
-// ClassifyMenu, CYLTabBarController and CYLTableViewPlaceHolder are pinned by `revision:` as the Podfile pins them by `:commit`,
+// ClassifyMenu, the tab bar and CYLTableViewPlaceHolder are pinned by `revision:` as the Podfile pins them by `:commit`,
 // because none of them has a release tag that carries the changes this core needs. A package that depends on a revision can itself
-// be required only by `branch:` or `revision:`; the app requires CYLTabBarController at the same revision (SwiftPM allows one
-// revision per package). CYLDeallocBlockExecutor has its tag 1.4.0, and the tab bar commit below requires it as `from: "1.4.0"`.
+// be required only by `branch:` or `revision:`. The tab bar is the source mirror CYLTabBarController-Swift (about 2.7 MB instead of
+// the main repository's 291 MB) at 65c6160c, the mirror commit that syncs CYLTabBarController 543073de; ClassifyMenu 1f18889e names the
+// same URL and revision (SwiftPM allows one revision per package, and the URL is the identity). `traits: []` because this core uses no
+// animation engine (tools version 6.1 is needed for that; the sources stay in the Swift 5 language mode). CYLDeallocBlockExecutor has its
+// tag 1.4.0, and the tab bar commit requires it as `from: "1.4.0"`.
 let package = Package(
     name: "CYLSearchViewController",
     defaultLocalization: "en",
@@ -18,10 +21,11 @@ let package = Package(
         .library(name: "CYLSearchViewController", targets: ["CYLSearchViewController"]),
     ],
     dependencies: [
-        .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "f92e79e1f2917b294e83c6a8ffc38eebb52a487f"),
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "ee8ed37006111ae8be5422730c719463f0fa9f28"),
+        .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu.git", revision: "1f18889e1a3af59df81a510ef70db8b2bfeab820"),
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", revision: "65c6160c24d3fe58b4c4ba5645d1471832d9eaca", traits: []),
         // Its Package.swift is on the branch feat/spm-core (pull request 43, not merged); the CocoaPods Podfile pins 97b6093b on
-        // its master. Move this revision to its master once the pull request is merged.
+        // its master. Move this revision to its master once the pull request is merged. It still names the main tab bar repository
+        // (ee8ed370), so a graph holds two tab bar packages until PlaceHolder moves to the mirror (docs/Swift-Package-Manager.md).
         .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", revision: "a1bd423ae5b268a1973f540a36b215ed354bbb17"),
         .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor.git", from: "1.4.0"),
     ],
@@ -30,8 +34,8 @@ let package = Package(
             name: "CYLSearchViewController",
             dependencies: [
                 .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu"),
-                .product(name: "CYLAnimatedItem", package: "CYLTabBarController"),
-                .product(name: "CYLBadge", package: "CYLTabBarController"),
+                .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift"),
+                .product(name: "CYLBadge", package: "CYLTabBarController-Swift"),
                 .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder"),
                 .product(name: "CYLDeallocBlockExecutor", package: "CYLDeallocBlockExecutor"),
             ],
@@ -53,5 +57,6 @@ let package = Package(
                 .linkedLibrary("sqlite3"),
             ]
         ),
-    ]
+    ],
+    swiftLanguageModes: [.v5]
 )
