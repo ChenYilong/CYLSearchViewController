@@ -41,10 +41,10 @@ echo "== generate ($CORE core)"
 ( cd "$APP" && rm -rf CYLSearchSPM.xcodeproj && CYL_CORE=$CORE CYL_CORE_REVISION=$REV CYL_DEALLOC_LOCAL=$DEALLOC ruby generate.rb ) || exit 1
 
 echo "== build (cold cache in $WORK)"
-xcodebuild -project "$APP/CYLSearchSPM.xcodeproj" -scheme CYLSearchSPM \
+if ! xcodebuild -project "$APP/CYLSearchSPM.xcodeproj" -scheme CYLSearchSPM \
   -destination "platform=iOS Simulator,id=$UDID" -derivedDataPath "$WORK/dd" \
   -clonedSourcePackagesDirPath "$WORK/pkgs" -packageCachePath "$WORK/cache" build CODE_SIGNING_ALLOWED=NO > "$WORK/build.log" 2>&1
-if [ "$?" -ne 0 ]; then echo "BUILD FAILED, see $WORK/build.log"; grep -E "error:" "$WORK/build.log" | head -5; exit 1; fi
+then echo "BUILD FAILED, see $WORK/build.log"; grep -E "error:" "$WORK/build.log" | head -5; exit 1; fi
 echo "build ok"
 
 echo "== self-check on $UDID"
