@@ -60,3 +60,13 @@ This is the only exception to [file-scope](file-scope.md); other paths outside t
 | Rewrite document links to the raw URLs (502 links in 20 files), the screenshot label checker (checks the raw-URL lines) | Done 2026-12-02 |
 | The skills that mention `docs/assets` (`cyl-commit`, `cyl-verify`, `cyl-fix-in-core`; `cyl-docs` already said it) | Done 2026-12-02 (one appended line each). This repository has no generated docs navigation. The memory files: done in the agent's memory, outside this repository |
 | Remove the images from this branch's history (force push of `feat/harmonyos-parity` only; `master` stays as it is) | Approved by the owner 2026-12-02 (prompt in docs/Release.md); in progress: freeze of the other sessions, backup bundle, dry run with the check that no content outside `docs/assets` changes, then the force push. Scope: the 1426 commits after the merge base `55022ba`; the 32 files that `master` already has under `docs/assets` stay |
+
+## Missing-image check (2026-12-03, owner: "fix the lost image resources")
+
+- Prompt (verbatim): "阅读agent文档assets tag 根据图片新规则 修复图片资源丢失问题"
+- Prompt (English): "Read the assets tag of the agent documents and, following the new image rules, fix the lost image resources."
+- Result at `master` `78496f2b` (pull request 11 is merged on 2026-12-02; the history rewrite of row "Remove the images from this branch's history" above no longer applies: `master` holds those commits and is never rewritten):
+  1. Every Markdown image link (338) resolves: 506 raw links into the image repository checked against the exact, case-sensitive tree of its `origin/master` (801 files under `CYLSearchViewController/docs/assets`): 0 missing (the only unresolved text is the placeholder `<name>` in this file). Relative links: 0 missing.
+  2. The 739 files still tracked here under `docs/assets` all exist in the image repository with identical content (blob ids compared): nothing is lost if they are removed from this tree later.
+  3. One real defect: the README header GIF `CYLSearchViewController/it_is_effect_show__SearchBar.gif` was committed here and linked as a `blob/master` page URL. It is now in the image repository (commit `bcd7717`) and the README links its raw URL (HTTP 200).
+- TODO: remove the 739 duplicates and the GIF from this tree in a later commit (the history keeps them; a rewrite of `master` needs the owner), after the README screenshot task (docs/task-log.md) so that nothing reads them locally.
