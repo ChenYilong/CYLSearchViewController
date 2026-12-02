@@ -100,6 +100,15 @@ Result: the consumer builds and its self-check passes (`CYLSPM-SELFCHECK OK imag
 tab bar's own target (at most 50 MB for the library): the three sibling repositories are the cost, not this one. Slimming
 CYLTableViewPlaceHolder and ClassifyMenu is those repositories' decision (reported, not done).
 
+## Dealloc 1.4.0 tag (2026-12-02)
+
+CYLDeallocBlockExecutor `1.4.0` exists (`7c636dde`, the merge of its PR #39; it contains `d8d1470a`; library sources differ: the Objective-C
+entry points of 1.3.0 are back). The CocoaPods side moved: the root Podfile and the Flutter iOS and React Native iOS Podfiles name
+`:tag => '1.4.0'` instead of `:commit => d8d1470a` (`pod install` x3 installs 1.4.0; example build succeeded, 163 / 163 unit tests, 2026-12-02).
+The SwiftPM side stays on `revision: d8d1470a...` on purpose: the tab bar (`0e9d4603` is its head now), ClassifyMenu and PlaceHolder still
+name that revision, and SwiftPM takes one requirement per package, so `from: "1.4.0"` here would conflict until all of them move to the tag.
+That move is each repository owner's decision; then the core's `Package.swift` follows and row 1a can be run with no override.
+
 ## Acceptance
 
 - **60 points** (rows 1a, 1b, 1c, 2a, 2b, 2c, 3a, 3b, 5a, 5d = 62): a cold remote consumer resolves with no override; an SPM-only app

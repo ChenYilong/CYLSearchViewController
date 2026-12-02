@@ -26,8 +26,8 @@ target 'CYLSearchExample' do
   # Both are pods in CYLTabBarController's repository, pinned to the same commit.
   pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '09e923ae40b684ad41b21622d07c9f3ace01a705'
   pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '09e923ae40b684ad41b21622d07c9f3ace01a705'
-  # CYLTabBarController's badge needs CYLDeallocBlockExecutor 1.4, not on the trunk yet (as CollectionViewClassifyMenu's Podfile).
-  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => 'd8d1470a39b78c24d7ecfd068d1457730ecfa833'
+  # CYLTabBarController's badge needs CYLDeallocBlockExecutor 1.4 (tag 1.4.0, not on the trunk yet) (as CollectionViewClassifyMenu's Podfile).
+  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :tag => '1.4.0'
 
   target 'CYLSearchExampleTests' do
     inherit! :search_paths

@@ -88,7 +88,7 @@ DEPENDENCIES:
   - CYLAnimatedItem/Rive (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLAnimatedItem/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
-  - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, commit `d8d1470a39b78c24d7ecfd068d1457730ecfa833`)
+  - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, tag `1.4.0`)
   - CYLSearchViewController (from `../../../..`)
   - CYLTabBarController/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
   - CYLTabBarController/Rive (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `09e923ae40b684ad41b21622d07c9f3ace01a705`)
@@ -122,8 +122,8 @@ EXTERNAL SOURCES:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
-    :commit: d8d1470a39b78c24d7ecfd068d1457730ecfa833
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
+    :tag: 1.4.0
   CYLSearchViewController:
     :path: "../../../.."
   CYLTabBarController:
@@ -155,8 +155,8 @@ CHECKOUT OPTIONS:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLDeallocBlockExecutor:
-    :commit: d8d1470a39b78c24d7ecfd068d1457730ecfa833
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
+    :tag: 1.4.0
   CYLTabBarController:
     :commit: 09e923ae40b684ad41b21622d07c9f3ace01a705
     :git: https://github.com/ChenYilong/CYLTabBarController.git
@@ -186,6 +186,6 @@ SPEC CHECKSUMS:
   SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
 
-PODFILE CHECKSUM: f7bef3389fd83217c4c9530e2b93f70827ae3ae1
+PODFILE CHECKSUM: 27777f706bfc5a5837003b2edd00820e23d38f80
 
 COCOAPODS: 1.17.0

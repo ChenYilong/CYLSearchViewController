@@ -1944,7 +1944,7 @@ DEPENDENCIES:
   - CYLAnimatedItem (from `../vendor/CYLTabBarController`)
   - CYLAnimatedItem/LottieSwift (from `../vendor/CYLTabBarController`)
   - CYLBadge (from `../vendor/CYLTabBarController`)
-  - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, commit `d8d1470a39b78c24d7ecfd068d1457730ecfa833`)
+  - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, tag `1.4.0`)
   - Cylsearch (from `../..`)
   - CYLSearchViewController (from `../../../..`)
   - Cyltabbar (from `../node_modules/react-native-cyltabbar`)
@@ -2062,8 +2062,8 @@ EXTERNAL SOURCES:
   CYLBadge:
     :path: "../vendor/CYLTabBarController"
   CYLDeallocBlockExecutor:
-    :commit: d8d1470a39b78c24d7ecfd068d1457730ecfa833
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
+    :tag: 1.4.0
   Cylsearch:
     :path: "../.."
   CYLSearchViewController:
@@ -2256,8 +2256,8 @@ CHECKOUT OPTIONS:
     :commit: f92e79e1f2917b294e83c6a8ffc38eebb52a487f
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
   CYLDeallocBlockExecutor:
-    :commit: d8d1470a39b78c24d7ecfd068d1457730ecfa833
     :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
+    :tag: 1.4.0
   CYLTableViewPlaceHolder:
     :commit: 97b6093b59ca12749696f5cdc84a003628ecf4e0
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
@@ -2366,6 +2366,6 @@ SPEC CHECKSUMS:
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
   Yoga: 58b502c52b14ad3c4468805d461fc37d275c2a42
 
-PODFILE CHECKSUM: 98eaebf434c6bbe667cca3b3aa5b294085bb2d61
+PODFILE CHECKSUM: 19ed87b114f1a3ddef7dafc7312ae1b6e66831b7
 
 COCOAPODS: 1.17.0
