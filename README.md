@@ -239,6 +239,14 @@ Pro, iOS 27.2, Xcode 27.2, tree of `e81181fc` plus the app, 2026-12-02 12:10 NZD
 example (`CYLSearchExample`) stays on CocoaPods: its pods bring `CYLAnimatedItem`, `CYLBadge`, Lottie and
 `CYLDeallocBlockExecutor` as pods, which would duplicate the package's copies in one app.
 
+### SPM-only app of this core (`Examples/CYLSearchSPM`)
+
+Takes the `CYLSearchViewController` product through Swift Package Manager only and shows the search bar and the placeholder from the
+core's resource bundle. `sh scripts/ci-spm.sh --udid <your simulator>` generates the project (`ruby generate.rb`), builds it with a cold
+package cache, runs the resource self-check (`-CYLSelfCheck`: every image and string through `Bundle.module`) and prints the size of every
+fetched repository. Status and the open row: [docs/Swift-Package-Manager.md](docs/Swift-Package-Manager.md).
+([screenshot, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-search-app-light-dark-at-fe52454a.png): iOS Simulator iPhone 18 Pro, iOS 27.2, Xcode 27.2, tree of `fe52454a` plus the app, 2026-12-02 16:02 NZDT)
+
 ## Local Pod reproduction example
 
 The root `CYLSearchExample.xcodeproj` uses app sources in `CYLSearchExample/`

@@ -31,9 +31,11 @@ of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric
 
 Known risks to check, not yet checked:
 
-1. `Package.swift` is tools 5.9, which cannot pass `traits:`. A consumer then gets the tab bar's default `Lottie` trait, which adds
-   about 207.6 MB of artifacts in the tab bar's own measurement. Which engine the tag lists need is not established; if none, tools 6.1
-   with `traits: []` on the tab bar costs no feature.
+1. `Package.swift` is tools 5.9, which cannot pass `traits:`. At the pinned tab bar commit `09e923ae` (and at `7ddef91a`) the
+   tab bar's own `Package.swift` has no traits at all: `lottie-spm` is a plain dependency, so every consumer fetches it (93 MB
+   repository, 207.6 MB artifacts in the measurement below). The trait (`Lottie`, tools 6.1) exists only on the tab bar's thin
+   mirror `CYLTabBarController-Swift`. The core's code uses no engine (the word appears in one comment), so an engine-free
+   consumer is possible in principle; it needs the tab bar, ClassifyMenu and PlaceHolder all on tools 6.1 and `traits: []`.
 2. CYLTableViewPlaceHolder's `Package.swift` says its dependency on the `CYLTabBarController` product hid the placeholder image and
    animation (the Lottie engine); this core depends on the `CYLTabBarController` product as well. Check the search screen's placeholder.
 3. All three packages name the main repository `CYLTabBarController` (about 291 MB mirror clone after its rewrite). The thin mirror
@@ -59,24 +61,44 @@ Known risks to check, not yet checked:
 | 1b | Every pin is fetchable the way its tool fetches (also the example's `Package.resolved`) | 4 | 2 | manifests yes; `Examples/CYLTabBarSPM/.../Package.resolved` still names the dead `4276a6da` |
 | 1c | One tab bar URL and one CYLDeallocBlockExecutor revision across this repository, ClassifyMenu, PlaceHolder (tab bar row 4e) | 6 | 0 | tab bar pin not moved |
 | 2a | The product builds for the iOS Simulator through a consumer package | 6 | 3 | only with an override |
-| 2b | An SPM-only Xcode app builds with `CYLSearchViewController` | 6 | 0 | `Examples/CYLSearchSPM` does not exist |
+| 2b | An SPM-only Xcode app builds with `CYLSearchViewController` | 6 | 4 | `Examples/CYLSearchSPM` builds and launches on iOS 27.2, but with the core as a local path and a local CYLDeallocBlockExecutor override (no remote resolve yet) |
 | 2c | Every scripted `xcodebuild` is scoped with `-workspace` or `-project` | 3 | 3 | `scripts/ci-build-example.sh` ran green with the root `Package.swift` present (2026-12-02) |
-| 3a | The SPM app shows the search screen (bar, tag list, placeholder) in light and dark, with labeled screenshots | 10 | 0 | |
-| 3b | A test proves every image and string the core uses resolves through `Bundle.module` | 7 | 0 | |
+| 3a | The SPM app shows the search screen (bar, tag list, placeholder) in light and dark, with labeled screenshots | 10 | 6 | [light and dark shot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-search-app-light-dark-at-fe52454a.png) shows the search bar and the placeholder image and text from the core bundle; the tag list is not shown yet (no tag list in the app) |
+| 3b | A test proves every image and string the core uses resolves through `Bundle.module` | 7 | 7 | `-CYLSelfCheck`: 43 image files and 258 string keys (en, zh-Hans, ja) resolve through `CYLSearchResources` and `Bundle.module` (`ci-spm.sh`, 2026-12-02) |
 | 3c | Tags animate with the engine on and stay static without it; both run without a crash | 8 | 0 | |
 | 4a | This repository's cold share after the images left its history: at most 10 MB scores 8, at most 50 MB scores 4 | 8 | 0 | not measured; images still in history |
 | 4b | The tab bar comes through the thin mirror, all three packages on one URL | 6 | 0 | |
-| 4c | Totals per repository, side by side with CocoaPods for the same configuration | 6 | 0 | |
+| 4c | Totals per repository, side by side with CocoaPods for the same configuration | 6 | 2 | sizes of every fetched repository measured for the consumer below; not yet side by side with CocoaPods |
 | 5a | CocoaPods unchanged: lint, build, analyze, 163 tests, Flutter and React Native iOS | 6 | 3 | passed before the repin; after it only `pod install` (3 Podfiles) and the example build ran |
-| 5b | `scripts/ci-spm.sh` passes locally and asserts the size limits (the `ios.yml` step is the owner's call) | 6 | 0 | |
+| 5b | `scripts/ci-spm.sh` passes locally and asserts the size limits (the `ios.yml` step is the owner's call) | 6 | 4 | `scripts/ci-spm.sh` exits 0 in local mode (build, self-check, sizes); the remote mode with the size assertion has not run |
 | 5c | The README snippet works when pasted into a fresh consumer | 4 | 0 | |
 | 5d | Every number has its conditions, measured and untested results are apart, stale claims are fixed | 4 | 2 | this file and the README were corrected today; the numbers above are not all measured |
 
-**Score on 2026-12-02: 13 / 100.**
+**Score on 2026-12-02: 13 / 100 at `de822ba9`; 36 / 100 after the app, the self-check and `ci-spm.sh` (2b +4, 3a +6, 3b +7, 4c +2, 5b +4).**
 
 Accepted differences (no deduction when documented): no version tags (the owner's call), so consumers use `revision:` or `branch:`;
 no Rive, PAG or SVGA under SPM yet; closed pull request references keep old images in a mirror clone because GitHub makes them
 read-only.
+
+## Measured: a cold consumer, local core (2026-12-02, `scripts/ci-spm.sh`)
+
+Conditions: Xcode 27.2, the app `Examples/CYLSearchSPM` with the core as a local path (`../..`, tree of `fe52454a`) and a local
+CYLDeallocBlockExecutor at `d8d1470a`; fresh `-clonedSourcePackagesDirPath` and `-packageCachePath` (the shared cache untouched), no
+`Package.resolved`; the network of this Mac; `du -sk`. The core itself is not fetched in this mode, so row 4a is not measured.
+
+| Folder | KB | Note |
+|:---|--:|:---|
+| `repositories/CYLTableViewPlaceHolder-*` | 1,143,012 | mirror clone, the largest; old pull request references still hold the pre-rewrite history |
+| `repositories/CYLTabBarController-*` | 276,760 | main repository (the thin mirror is 2.6 MB) |
+| `repositories/CollectionViewClassifyMenu-*` | 254,240 | |
+| `repositories/lottie-spm-*` | 93,340 | |
+| `artifacts/lottie-spm` | 207,584 | the Lottie XCFramework |
+| `checkouts/` (ClassifyMenu 53,700; tab bar 116,900; PlaceHolder 64,612; lottie 288) | 235,500 | |
+| `cache` | 1,821,248 | |
+
+Result: the consumer builds and its self-check passes (`CYLSPM-SELFCHECK OK images=43 strings=258`). Download size is far above the
+tab bar's own target (at most 50 MB for the library): the three sibling repositories are the cost, not this one. Slimming
+CYLTableViewPlaceHolder and ClassifyMenu is those repositories' decision (reported, not done).
 
 ## Acceptance
 
@@ -93,12 +115,12 @@ read-only.
    Until then do not claim 1a or 1c. When a tab bar branch names it, run a cold resolve with no override (row 1a).
 3. Tools version and trait: find whether the core's tag lists use an animation engine; if not, move to tools 6.1 and `traits: []` on the
    tab bar, else keep 5.9. Check the placeholder image on the search screen (risk 2).
-4. `Examples/CYLSearchSPM` (reuse `Examples/CYLTabBarSPM/generate.rb`, the scene lifecycle, a local-path dependency for development and a
+4. (Done 2026-12-02, local-core variant; the remote variant waits for step 2) `Examples/CYLSearchSPM` (reuse `Examples/CYLTabBarSPM/generate.rb`, the scene lifecycle, a local-path dependency for development and a
    remote revision for acceptance): the core's search bar, a tag list and the placeholder; light and dark screenshots, stitched, labeled,
    in the image repository (tag `assets`).
-5. A unit test that reads every image and string name the core uses through `Bundle.module` (row 3b); a runtime check with the engine on
+5. (Done: the self-check `-CYLSelfCheck`; the engine on/off check is not) A unit test that reads every image and string name the core uses through `Bundle.module` (row 3b); a runtime check with the engine on
    and off (row 3c).
-6. `scripts/ci-spm.sh`: builds the consumer, checks sizes against the limits above, scopes `xcodebuild` with `-project`. Local only; the
+6. (Done: `scripts/ci-spm.sh`, local mode run once) `scripts/ci-spm.sh`: builds the consumer, checks sizes against the limits above, scopes `xcodebuild` with `-project`. Local only; the
    `ios.yml` step stays the owner's call.
 7. Size: after this repository's history rewrite (the migration in [instructions/assets.md](instructions/assets.md)), a fresh
    `git clone --mirror`, then the cold consumer; fill rows 4a and 4c with the CocoaPods numbers for the same configuration.
