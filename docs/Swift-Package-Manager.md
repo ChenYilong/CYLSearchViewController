@@ -97,6 +97,17 @@ Known risks to check, not yet checked:
   screenshots to it on every run (head `ba64e109`, 304 commits and 5309 objects not in master), so deleting or rewriting it changes CI and is a
   force push. Status: **ci-screenshots: owner decision pending** (PlaceHolder session asks its owner); not recorded as unreducible.
 
+- Two follow-ups of the pin move, found in the review of the change: (1) `Examples/CYLTabBarSPM` (the 3-tab SPM-only tab bar sample, README
+  "SPM-only app") still names tab bar `09e923ae` in `generate.rb`, its project and its committed `Package.resolved`; the README line about it
+  says `09e923ae` again. That commit names an unreachable Dealloc id, so a cold resolve of that sample fails already; regenerate it at `ee8ed370` and
+  build it on the own simulator before changing it (TODO, not done). (2) The Flutter iOS Podfile now names `ee8ed370` while
+  `flutter_cylsearch/example/pubspec.yaml` (`ref:`, shared with Android, Windows-owned) still names `09e923ae`: between the two tab bar commits the
+  Flutter plugin has no code change (`git diff --stat 09e923ae ee8ed370 -- CrossPlatform/flutter_cyltabbar`: three example Podfile pins and
+  `docs/Flutter-Component.md`), so the split is harmless; no Flutter build was run, only `pod install`.
+- Decision (agent, 2026-12-02; the owner can overrule): this repository stays on `ee8ed370`, not `543073de`, because SwiftPM allows one revision per
+  package and PlaceHolder `a1bd423a` names `ee8ed370` (the tab bar session says `543073de` changed only scripts). Sources: this section,
+  `memory/cylsearch-pins-move-together.md` (move the tab bar pin only with a ClassifyMenu that bundles it; Windows checks the other platforms).
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is

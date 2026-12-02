@@ -231,7 +231,7 @@ distribution; the example app uses it.
 ### SPM-only app (`Examples/CYLTabBarSPM`)
 
 A small app that takes CYLTabBarController through Swift Package Manager only, no CocoaPods: products
-`CYLTabBarController` and `CYLBadge` at the package revision `ee8ed370` (`Package.resolved` is committed), a 3-tab
+`CYLTabBarController` and `CYLBadge` at the package revision `09e923ae` (`Package.resolved` is committed), a 3-tab
 CYLTabBarController and one CYLBadge. It builds and launches
 ([screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-only-tabbar-at-e81181fc.png): iOS Simulator iPhone 18
 Pro, iOS 27.2, Xcode 27.2, tree of `e81181fc` plus the app, 2026-12-02 12:10 NZDT). Open
