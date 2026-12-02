@@ -15,61 +15,74 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: ios-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+# No workflow-level `concurrency`: a group on the workflow keeps a whole new run, `changes` included, pending behind an older run, so a
+# documents-only push would wait for hours behind a macOS run although all its jobs are skipped (2026-12-02). The expensive macOS jobs
+# have their own groups instead: a started job always finishes (several sessions push within minutes; cancelling the running run on every
+# push left no iOS run finished for hours, 2026-11-17), GitHub keeps at most one pending job per group and replaces it with the newest push.
+# A job that `changes` skips gets a group of its own run, so it never queues behind a real job.
 
 jobs:
-  # Decides whether the macOS jobs need to build. A pull request that only changes docs (docs/, *.md, assets/)
-  # skips their steps; the jobs still run and report success, so required checks pass. Pushes and manual runs
-  # always build.
+  # A push or pull request that changed only documents (any Markdown file, docs/, LICENSE) needs no CI run: every other job is skipped
+  # at job level (a skipped job needs no runner and counts as passing for required checks). The decision is scripts/ci-changes.sh: the
+  # reference is the nearest commit before the head whose run of this workflow succeeded (`before`, the pull request's base, then the
+  # first-parent history), and `code=false` only when everything changed since it is a document. A red, cancelled or unfinished state
+  # is never turned green by a documents commit. Never use a skip marker in a commit message: this job is the only way to skip.
+  # Rule: docs/instructions/ci-cd.md, "Documents-only pushes skip the CI jobs".
   changes:
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      code: ${{ steps.decide.outputs.code }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - id: diff
+      - id: decide
         name: Code changed?
         env:
-          EVENT: ${{ github.event_name }}
-          BASE: ${{ github.event.pull_request.base.sha }}
-        run: |
-          if [[ "$EVENT" != "pull_request" ]]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          CODE=$(git diff --name-only "$BASE"...HEAD | grep -vE '^(docs/|assets/)|\.md$' || true)
-          echo "Code files changed:"
-          echo "${CODE:-(none)}"
-          if [[ -n "$CODE" ]]; then echo "code=true"; else echo "code=false"; fi >> "$GITHUB_OUTPUT"
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh ios.yml >> "$GITHUB_OUTPUT"
 
-  # The CI and release scripts. Separate from `changes`, whose failure would skip the macOS jobs.
   shellcheck:
     name: shellcheck
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck scripts/*.sh
+      # The documents-only decision itself, on a throwaway repository (docs/instructions/ci-cd.md).
+      - run: bash scripts/test-ci-docs-only.sh
 
   # AGENTS.md, "Comments on public API": three-line /*! ... */ blocks in the public headers.
   comments:
     name: Public API comments
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - run: scripts/check-public-api-comments.sh
+      # AGENTS.md, "Licenses in published packages": every published package ships the MIT LICENSE in its bundle.
+      - run: scripts/check-licenses.sh
 
   # `pod lib lint` of the CYLSearchViewController pod.
   lint:
     name: pod lib lint
     needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint', github.ref) || format('ios-skip-{0}-lint', github.run_id) }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -98,6 +111,10 @@ jobs:
   example:
     name: Example build and analyze
     needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-example', github.ref) || format('ios-skip-{0}-example', github.run_id) }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
@@ -155,10 +172,10 @@ jobs:
       - name: Fail on warnings in Sources/
         if: needs.changes.outputs.code == 'true'
         run: |
-          COUNT=$( (grep -h '/Sources/CYLSearchViewController/[^:]*\.[mh]:[0-9]*:[0-9]*: warning: ' build/build.log build/analyze.log || true) | sort -u | wc -l | tr -d ' ')
+          COUNT=$( (grep -hE '/Sources/CYLSearchBar/[^:]*\.(swift|m|h):[0-9]*:[0-9]*: warning: ' build/build.log build/analyze.log || true) | sort -u | wc -l | tr -d ' ')
           echo "Source warnings: $COUNT"
           if [[ "$COUNT" -gt 0 ]]; then
-            grep -h '/Sources/CYLSearchViewController/[^:]*\.[mh]:[0-9]*:[0-9]*: warning: ' build/build.log build/analyze.log | sort -u
+            grep -hE '/Sources/CYLSearchBar/[^:]*\.(swift|m|h):[0-9]*:[0-9]*: warning: ' build/build.log build/analyze.log | sort -u
             exit 1
           fi
       - uses: actions/upload-artifact@v4
@@ -176,6 +193,10 @@ jobs:
   unit-tests:
     name: Unit tests
     needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests', github.ref) || format('ios-skip-{0}-unit-tests', github.run_id) }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -196,4 +217,45 @@ jobs:
         with:
           name: unit-tests-log
           path: build/unit-tests.log
+          if-no-files-found: ignore
+
+  screenshots:
+    name: Example screenshots
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-screenshots', github.ref) || format('ios-skip-{0}-screenshots', github.run_id) }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 45
+    # Pushes the screenshots to the ci-screenshots branch (artifact storage is not reachable from every reader).
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sibling dependencies
+        if: needs.changes.outputs.code == 'true'
+        run: scripts/ci-checkout-dependencies.sh
+      - name: CocoaPods
+        if: needs.changes.outputs.code == 'true'
+        run: pod --version || sudo gem install cocoapods
+      - name: Screenshots
+        if: needs.changes.outputs.code == 'true'
+        run: bash scripts/example-screenshots.sh
+      - name: Publish screenshots
+        # Forks get no write token; their screenshots stay in the artifact.
+        if: >-
+          always() && needs.changes.outputs.code == 'true' &&
+          (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCREENSHOT_REF: ${{ github.head_ref || github.ref_name }}
+          SCREENSHOT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: sh scripts/publish-screenshots.sh
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always() && needs.changes.outputs.code == 'true'
+        with:
+          name: example-screenshots
+          path: build/screenshots
           if-no-files-found: ignore

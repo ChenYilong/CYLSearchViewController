@@ -1,0 +1,25 @@
+.cyl-backdrop { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: linear-gradient(to bottom right, #a6ffe8, #b8b8c9); }
+/* Each wave is two screen widths of one-width sines, so moving it by one width repeats without a jump. The crest starts
+   one amplitude above the baseline (60% and 72% of the height). */
+.cyl-wave { position: absolute; left: 0; width: 200%; bottom: 0; }
+.cyl-wave-1 { top: calc(60% - 22px); animation: cyl-wave-left 9s linear infinite; }
+.cyl-wave-2 { top: calc(72% - 28px); animation: cyl-wave-right 14s linear infinite; }
+.cyl-wave-crest { position: absolute; top: 0; left: 0; right: 0; background-repeat: repeat-x; background-size: 50% 100%; }
+.cyl-wave-body { position: absolute; left: 0; right: 0; bottom: 0; }
+.cyl-wave-1 .cyl-wave-crest { height: 44px; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 44' preserveAspectRatio='none'><path d='M0 44 L0 22.00 L2.5 25.44 L5 28.80 L7.5 31.99 L10 34.93 L12.5 37.56 L15 39.80 L17.5 41.60 L20 42.92 L22.5 43.73 L25 44.00 L27.5 43.73 L30 42.92 L32.5 41.60 L35 39.80 L37.5 37.56 L40 34.93 L42.5 31.99 L45 28.80 L47.5 25.44 L50 22.00 L52.5 18.56 L55 15.20 L57.5 12.01 L60 9.07 L62.5 6.44 L65 4.20 L67.5 2.40 L70 1.08 L72.5 0.27 L75 0.00 L77.5 0.27 L80 1.08 L82.5 2.40 L85 4.20 L87.5 6.44 L90 9.07 L92.5 12.01 L95 15.20 L97.5 18.56 L100 22.00 L100 44 Z' fill='%23ffffff' fill-opacity='0.35'/></svg>"); }
+.cyl-wave-1 .cyl-wave-body { top: 44px; background: rgba(255, 255, 255, 0.35); }
+.cyl-wave-2 .cyl-wave-crest { height: 56px; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 56' preserveAspectRatio='none'><path d='M0 56 L0 28.00 L2.5 32.38 L5 36.65 L7.5 40.71 L10 44.46 L12.5 47.80 L15 50.65 L17.5 52.95 L20 54.63 L22.5 55.66 L25 56.00 L27.5 55.66 L30 54.63 L32.5 52.95 L35 50.65 L37.5 47.80 L40 44.46 L42.5 40.71 L45 36.65 L47.5 32.38 L50 28.00 L52.5 23.62 L55 19.35 L57.5 15.29 L60 11.54 L62.5 8.20 L65 5.35 L67.5 3.05 L70 1.37 L72.5 0.34 L75 0.00 L77.5 0.34 L80 1.37 L82.5 3.05 L85 5.35 L87.5 8.20 L90 11.54 L92.5 15.29 L95 19.35 L97.5 23.62 L100 28.00 L100 56 Z' fill='%2300ffbc' fill-opacity='0.16'/></svg>"); }
+.cyl-wave-2 .cyl-wave-body { top: 56px; background: rgba(0, 255, 188, 0.16); }
+@keyframes cyl-wave-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes cyl-wave-right { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-color-scheme: dark) {
+  .cyl-backdrop { background: linear-gradient(to bottom right, #00033f, #005b6b); }
+  .cyl-wave-1 .cyl-wave-crest { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 44' preserveAspectRatio='none'><path d='M0 44 L0 22.00 L2.5 25.44 L5 28.80 L7.5 31.99 L10 34.93 L12.5 37.56 L15 39.80 L17.5 41.60 L20 42.92 L22.5 43.73 L25 44.00 L27.5 43.73 L30 42.92 L32.5 41.60 L35 39.80 L37.5 37.56 L40 34.93 L42.5 31.99 L45 28.80 L47.5 25.44 L50 22.00 L52.5 18.56 L55 15.20 L57.5 12.01 L60 9.07 L62.5 6.44 L65 4.20 L67.5 2.40 L70 1.08 L72.5 0.27 L75 0.00 L77.5 0.27 L80 1.08 L82.5 2.40 L85 4.20 L87.5 6.44 L90 9.07 L92.5 12.01 L95 15.20 L97.5 18.56 L100 22.00 L100 44 Z' fill='%2300ffbc' fill-opacity='0.1'/></svg>"); }
+  .cyl-wave-1 .cyl-wave-body { background: rgba(0, 255, 188, 0.1); }
+  .cyl-wave-2 .cyl-wave-crest { background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 56' preserveAspectRatio='none'><path d='M0 56 L0 28.00 L2.5 32.38 L5 36.65 L7.5 40.71 L10 44.46 L12.5 47.80 L15 50.65 L17.5 52.95 L20 54.63 L22.5 55.66 L25 56.00 L27.5 55.66 L30 54.63 L32.5 52.95 L35 50.65 L37.5 47.80 L40 44.46 L42.5 40.71 L45 36.65 L47.5 32.38 L50 28.00 L52.5 23.62 L55 19.35 L57.5 15.29 L60 11.54 L62.5 8.20 L65 5.35 L67.5 3.05 L70 1.37 L72.5 0.34 L75 0.00 L77.5 0.34 L80 1.37 L82.5 3.05 L85 5.35 L87.5 8.20 L90 11.54 L92.5 15.29 L95 19.35 L97.5 23.62 L100 28.00 L100 56 Z' fill='%2300ffbc' fill-opacity='0.07'/></svg>"); }
+  .cyl-wave-2 .cyl-wave-body { background: rgba(0, 255, 188, 0.07); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cyl-wave { animation: none; }
+}

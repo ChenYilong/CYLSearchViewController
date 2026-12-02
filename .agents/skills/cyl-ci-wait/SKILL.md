@@ -1,0 +1,39 @@
+---
+name: cyl-ci-wait
+description: "Use every time a task has to wait for a CI result (pushed commit, pull request check, workflow run): run the equivalent checks on this machine while CI runs, watch the run for up to one hour and keep fixing CI errors, compare job by job, report both results; query CI through the GitHub MCP, never an unauthenticated curl."
+---
+
+# Wait for CI by running it locally
+
+Full rule: [docs/instructions/ci-cd.md](../../../docs/instructions/ci-cd.md) (tag `ci-cd` in `AGENTS.md`).
+
+1. List the jobs of the running workflow from `.github/workflows/*.yml` (read the file).
+2. Start the local equivalent of each job in the background with a log (table in `ci-cd.md`); use your own simulator only.
+3. When it ends, read GitHub's result through the GitHub MCP (`actions_list`) or the API; never poll or sleep in a loop.
+4. A local failure: debug, fix in the core first, commit, push (batch). A GitHub-only failure: find the environment difference.
+5. Report per job: `local: pass|fail`, `GitHub: pass|fail|pending`, the cause of any difference.
+
+Order of preference: local, then a session on the right OS, GitHub last. Never add a CI skip marker to a commit.
+
+## Watch for one hour
+
+After starting the local checks, start one background watcher (Monitor with a sleeping `until` loop) that only notifies after a time limit (or polls slowly with a
+token); the verdict comes from a GitHub MCP call in your own turn. On a failed job: read the log, reproduce locally, fix in the core, push in one batch,
+restart the watch on the new head. Stop after one hour or when all jobs are green; report per job. Details: `ci-cd.md`, "Watch for one hour".
+
+## Documents-only pushes
+
+A push or pull request that changes only documents (Markdown, `docs/`, `LICENSE`) is skipped by the `changes` job of `ios.yml`
+(`scripts/ci-changes.sh`, which calls `scripts/ci-docs-only.sh`): every other job is skipped at job level and the run is green, so there is
+nothing to watch; check the `changes` log line `Run the CI jobs: false (documents only since <commit>, ...)` and go on. CI runs when code changed
+since the nearest commit whose `ios.yml` run succeeded, or when there is no such commit among the last 50. Never write a CI skip marker in a
+commit message, and never cancel a documents-only run or the head's run (a cancelled job fails a required check). Details: `ci-cd.md`,
+"Documents-only pushes skip the CI jobs".
+
+## Query CI through the GitHub MCP first
+
+Use `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger` for every CI query. curl against
+`api.github.com` only when the MCP cannot answer, with a token and at most one request per 60 s; an answer without `workflow_runs`, a 403 or 429, or an empty
+body is UNKNOWN, never "finished" or "green". Check a surprising result once through the MCP. Details: `ci-cd.md`.
+
+- Pull git over HTTP/1.1 (priority over HTTP/2): `git -c http.version=HTTP/1.1 <clone|fetch|pull|push>`, or `git config http.version HTTP/1.1` in the repository; HTTP/2 streams are cancelled while large repositories download. See docs/instructions/git.md, "Pull git over HTTP/1.1" (tags `git` and `ci-cd`).

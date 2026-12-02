@@ -15,17 +15,17 @@
                         <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                         <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
                         <subviews>
-                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" image="CYLTabBar" translatesAutoresizingMaskIntoConstraints="NO" id="CYL-launch-image">
-                                <rect key="frame" x="0.0" y="59" width="393" height="759"/>
+                            <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFill" image="CYLLaunchImage" translatesAutoresizingMaskIntoConstraints="NO" id="CYL-launch-image">
+                                <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
                             </imageView>
                         </subviews>
                         <viewLayoutGuide key="safeArea" id="CYL-launch-safe-area"/>
-                        <color key="backgroundColor" white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
+                        <color key="backgroundColor" red="0.99215686274509807" green="0.76470588235294112" blue="0.41568627450980394" alpha="1" colorSpace="custom" customColorSpace="sRGB"/>
                         <constraints>
-                            <constraint firstItem="CYL-launch-image" firstAttribute="top" secondItem="CYL-launch-safe-area" secondAttribute="top" id="CYL-launch-top"/>
-                            <constraint firstItem="CYL-launch-image" firstAttribute="bottom" secondItem="CYL-launch-safe-area" secondAttribute="bottom" id="CYL-launch-bottom"/>
-                            <constraint firstItem="CYL-launch-image" firstAttribute="leading" secondItem="CYL-launch-safe-area" secondAttribute="leading" id="CYL-launch-leading"/>
-                            <constraint firstItem="CYL-launch-image" firstAttribute="trailing" secondItem="CYL-launch-safe-area" secondAttribute="trailing" id="CYL-launch-trailing"/>
+                            <constraint firstItem="CYL-launch-image" firstAttribute="top" secondItem="CYL-launch-view" secondAttribute="top" id="CYL-launch-top"/>
+                            <constraint firstItem="CYL-launch-image" firstAttribute="bottom" secondItem="CYL-launch-view" secondAttribute="bottom" id="CYL-launch-bottom"/>
+                            <constraint firstItem="CYL-launch-image" firstAttribute="leading" secondItem="CYL-launch-view" secondAttribute="leading" id="CYL-launch-leading"/>
+                            <constraint firstItem="CYL-launch-image" firstAttribute="trailing" secondItem="CYL-launch-view" secondAttribute="trailing" id="CYL-launch-trailing"/>
                         </constraints>
                     </view>
                 </viewController>
@@ -34,6 +34,6 @@
         </scene>
     </scenes>
     <resources>
-        <image name="CYLTabBar" width="1177" height="472.5"/>
+        <image name="CYLLaunchImage" width="414" height="736"/>
     </resources>
 </document>

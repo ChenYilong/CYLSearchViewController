@@ -1,3 +1,26 @@
 "tab.search" = "検索";
 "tab.examples" = "サンプル";
 "tab.searchBar" = "検索バー";
+"tab.tagStyle" = "タグ表示";
+"tab.discover" = "発見";
+
+/* SVGA demo above the Examples list (docs/CYLTabBarController-Integration.md, SVGA TODO rows 6-7). */
+"svga.demo" = "SVGA アニメーション：タップで再生";
+"svga.source" = "タブアイコン：%@";
+"svga.source.symbols" = "SF Symbols";
+"svga.source.keys" = "SVGA（初期化キー）";
+"svga.source.file" = "SVGA（設定ファイル）";
+"svga.demo.hint" = "SVGA アニメーションをもう一度再生します";
+"svga.source.hint" = "タブアイコンを切り替えてタブバーを作り直します";
+"svga.swiftui" = "SwiftUI ホスト（SVGA タブバー）";
+"svga.swiftui.title" = "SwiftUI ホスト";
+"svga.swiftui.close" = "閉じる";
+
+/* Search bar demo: the badged item. */
+"demo.searchBar.messages" = "メッセージ";
+"demo.searchBar.updates" = "更新";
+"demo.searchBar.updates.voice" = "未読の更新が12件あります";
+"demo.style" = "スタイル: %@";
+"demo.style.liquid" = "Liquid Glass";
+"demo.style.flat" = "フラット";
+"demo.style.hint" = "タブバーとタグ一覧を Liquid Glass とフラットで切り替えます";

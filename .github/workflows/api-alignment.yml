@@ -1,0 +1,34 @@
+# Checks that the committed API alignment tables (docs/*-api-alignment.md and the HarmonyOS scorecard in
+# docs/harmonyos-cross-platform.md) match the sources. Each script rewrites its table from the Swift core and the port;
+# a difference from the committed file fails the job. The Flutter and React Native scripts also fail on a mapping that
+# names a missing member. A table with open rows passes: the job checks that tables are current, not that they score 100.
+# Read-only: nothing is committed or pushed.
+name: API alignment
+
+on:
+  pull_request:
+  push:
+    branches: [ master, 'claude/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tables:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Regenerate the tables and the scorecard
+        run: |
+          python3 -B android/merged/scripts/api-alignment.py
+          python3 -B scripts/harmonyos-api-alignment.py
+          python3 -B scripts/miniprogram-api-alignment.py
+          python3 -B scripts/flutter-api-alignment.py
+          python3 -B scripts/react-native-api-alignment.py
+          python3 -B scripts/wrapper-reverse-alignment.py
+          python3 -B scripts/harmonyos-scorecard.py
+      - name: Fail when a committed table is out of date
+        run: git diff --exit-code -- docs
+      - name: Test the wrapper alignment checks
+        run: python3 -B scripts/test_wrapper_api_alignment.py

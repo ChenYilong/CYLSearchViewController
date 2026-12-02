@@ -6,10 +6,28 @@ project 'CYLSearchExample.xcodeproj'
 workspace 'CYLSearchExample.xcworkspace'
 
 target 'CYLSearchExample' do
-  use_frameworks!
+  # Static frameworks: CollectionViewClassifyMenu is a static framework (its podspec), and a dynamic framework (this
+  # pod) cannot depend on a static one.
+  use_frameworks! :linkage => :static
   pod 'CYLSearchViewController', :path => '.'
-  pod 'CYLTableViewPlaceHolder', :path => '../CYLTableViewPlaceHolder'
-  pod 'CYLTabBarController', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'd36c7080157c49c552a3a352d72a9d00a2be11a9'
+  # Sub-repository (AGENTS.md, "Sub-repositories"): the empty search results placeholder of CYLSearchView and the
+  # example's empty states. Pinned to its newest commit on any branch; never a local path in a commit.
+  pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'Lottie'], :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :commit => '97b6093b59ca12749696f5cdc84a003628ecf4e0'
+  # Sub-repository (AGENTS.md, "Sub-repositories"): the tag suggestion style of CYLSearchView. Pinned to its newest
+  # commit on any branch (`git log --remotes -1`); never a local path in a commit.
+  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'f92e79e1f2917b294e83c6a8ffc38eebb52a487f'
+  # SVGA: the tab icon animations (docs/CYLTabBarController-Integration.md, SVGA TODO).
+  pod 'CYLTabBarController', :subspecs => ['Core', 'SVGA', 'CYLFlatDesignTabBar'], :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f28'
+  # CYLAnimatedItem, the shared animated icon + title component the search bar items subclass: its own pod in
+  # CYLTabBarController's repository, not on the trunk yet. The core depends on its Core only; the example adds the
+  # engines it plays (docs/animated-icon-component.md).
+  pod 'CYLAnimatedItem', :subspecs => ['Core', 'SVGA', 'LottieSwift'], :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f28'
+  # CYLBadge is the only badge implementation (docs/task-log.md, 2026-11-29); CYLUtils (module CYLUtilsKit) is its base.
+  # Both are pods in CYLTabBarController's repository, pinned to the same commit.
+  pod 'CYLBadge', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f28'
+  pod 'CYLUtils', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => 'ee8ed37006111ae8be5422730c719463f0fa9f28'
+  # CYLTabBarController's badge needs CYLDeallocBlockExecutor 1.4 (tag 1.4.0, not on the trunk yet) (as CollectionViewClassifyMenu's Podfile).
+  pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :tag => '1.4.0'
 
   target 'CYLSearchExampleTests' do
     inherit! :search_paths

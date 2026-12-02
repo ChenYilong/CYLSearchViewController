@@ -1,41 +1,157 @@
 PODS:
-  - CYLSearchViewController (0.1.0)
-  - CYLTabBarController (1.100.0):
-    - CYLTabBarController/Core (= 1.100.0)
+  - CollectionViewClassifyMenu (0.1.0):
+    - CYLAnimatedItem
+  - CYLAnimatedItem (1.100.0):
+    - CYLAnimatedItem/Core (= 1.100.0)
+  - CYLAnimatedItem/Core (1.100.0):
+    - CYLBadge (= 1.100.0)
+  - CYLAnimatedItem/Engine (1.100.0):
+    - CYLAnimatedItem/Core
+  - CYLAnimatedItem/LottieSwift (1.100.0):
+    - CYLAnimatedItem/Engine
+    - lottie-ios (>= 4.5.1)
+  - CYLAnimatedItem/SVGA (1.100.0):
+    - CYLAnimatedItem/Engine
+    - SVGAPlayerLite (>= 1.0.8, ~> 1.0)
+  - CYLBadge (1.100.0):
+    - CYLUtils (= 1.100.0)
+  - CYLDeallocBlockExecutor (1.4.0)
+  - CYLSearchViewController (0.1.0):
+    - CollectionViewClassifyMenu
+    - CYLAnimatedItem
+    - CYLBadge
+    - CYLDeallocBlockExecutor (~> 1.4)
+    - CYLTableViewPlaceHolder/Core
   - CYLTabBarController/Core (1.100.0):
+    - CYLTabBarController/CYLAnimatedItem
     - CYLTabBarController/CYLBadgeView
     - CYLTabBarController/CYLUtils
+  - CYLTabBarController/CYLAnimatedItem (1.100.0):
+    - CYLAnimatedItem/Core (= 1.100.0)
+  - CYLTabBarController/CYLAnimatedItemLottieSwift (1.100.0):
+    - CYLAnimatedItem/LottieSwift (= 1.100.0)
+  - CYLTabBarController/CYLAnimatedItemSVGA (1.100.0):
+    - CYLAnimatedItem/SVGA (= 1.100.0)
   - CYLTabBarController/CYLBadgeView (1.100.0):
-    - CYLTabBarController/CYLUtils
-  - CYLTabBarController/CYLUtils (1.100.0)
-  - CYLTableViewPlaceHolder (1.1.0):
-    - CYLTableViewPlaceHolder/Core (= 1.1.0)
-  - CYLTableViewPlaceHolder/Core (1.1.0)
+    - CYLBadge (= 1.100.0)
+  - CYLTabBarController/CYLFlatDesignTabBar (1.100.0):
+    - CYLTabBarController/CYLFlatDesignTabBar-ObjectiveC
+  - CYLTabBarController/CYLFlatDesignTabBar-ObjectiveC (1.100.0):
+    - CYLTabBarController/LottieSwift
+  - CYLTabBarController/CYLUtils (1.100.0):
+    - CYLAnimatedItem/Core (= 1.100.0)
+    - CYLUtils (= 1.100.0)
+  - CYLTabBarController/LottieSwift (1.100.0):
+    - CYLTabBarController/Core
+    - CYLTabBarController/CYLAnimatedItemLottieSwift
+  - CYLTabBarController/SVGA (1.100.0):
+    - CYLTabBarController/Core
+    - CYLTabBarController/CYLAnimatedItemSVGA
+  - CYLTableViewPlaceHolder/Core (1.1.0):
+    - CYLAnimatedItem/Core
+    - CYLBadge
+  - CYLTableViewPlaceHolder/Lottie (1.1.0):
+    - CYLTableViewPlaceHolder/LottieSwift
+  - CYLTableViewPlaceHolder/LottieSwift (1.1.0):
+    - CYLAnimatedItem/LottieSwift
+    - CYLTableViewPlaceHolder/Core
+  - CYLUtils (1.100.0):
+    - CYLDeallocBlockExecutor (< 3.0, >= 1.4)
+  - lottie-ios (4.6.1)
+  - Protobuf (3.27.2)
+  - SSZipArchive (2.4.3)
+  - SVGAPlayerLite (1.0.8):
+    - SVGAPlayerLite/Core (= 1.0.8)
+  - SVGAPlayerLite/Core (1.0.8):
+    - SSZipArchive (= 2.4.3)
+    - SVGAPlayerLite/ProtoFiles
+  - SVGAPlayerLite/ProtoFiles (1.0.8):
+    - Protobuf (= 3.27.2)
 
 DEPENDENCIES:
+  - CollectionViewClassifyMenu (from `https://github.com/ChenYilong/CollectionViewClassifyMenu.git`, commit `f92e79e1f2917b294e83c6a8ffc38eebb52a487f`)
+  - CYLAnimatedItem/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+  - CYLAnimatedItem/LottieSwift (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+  - CYLAnimatedItem/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+  - CYLBadge (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+  - CYLDeallocBlockExecutor (from `https://github.com/ChenYilong/CYLDeallocBlockExecutor.git`, tag `1.4.0`)
   - CYLSearchViewController (from `.`)
-  - CYLTabBarController (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `d36c7080157c49c552a3a352d72a9d00a2be11a9`)
-  - CYLTableViewPlaceHolder (from `../CYLTableViewPlaceHolder`)
+  - CYLTabBarController/Core (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+  - CYLTabBarController/CYLFlatDesignTabBar (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+  - CYLTabBarController/SVGA (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `97b6093b59ca12749696f5cdc84a003628ecf4e0`)
+  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `97b6093b59ca12749696f5cdc84a003628ecf4e0`)
+  - CYLUtils (from `https://github.com/ChenYilong/CYLTabBarController.git`, commit `ee8ed37006111ae8be5422730c719463f0fa9f28`)
+
+SPEC REPOS:
+  trunk:
+    - lottie-ios
+    - Protobuf
+    - SSZipArchive
+    - SVGAPlayerLite
 
 EXTERNAL SOURCES:
+  CollectionViewClassifyMenu:
+    :commit: f92e79e1f2917b294e83c6a8ffc38eebb52a487f
+    :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
+  CYLAnimatedItem:
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLBadge:
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLDeallocBlockExecutor:
+    :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
+    :tag: 1.4.0
   CYLSearchViewController:
     :path: "."
   CYLTabBarController:
-    :commit: d36c7080157c49c552a3a352d72a9d00a2be11a9
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
     :git: https://github.com/ChenYilong/CYLTabBarController.git
   CYLTableViewPlaceHolder:
-    :path: "../CYLTableViewPlaceHolder"
+    :commit: 97b6093b59ca12749696f5cdc84a003628ecf4e0
+    :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
+  CYLUtils:
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
 
 CHECKOUT OPTIONS:
+  CollectionViewClassifyMenu:
+    :commit: f92e79e1f2917b294e83c6a8ffc38eebb52a487f
+    :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
+  CYLAnimatedItem:
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLBadge:
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLDeallocBlockExecutor:
+    :git: https://github.com/ChenYilong/CYLDeallocBlockExecutor.git
+    :tag: 1.4.0
   CYLTabBarController:
-    :commit: d36c7080157c49c552a3a352d72a9d00a2be11a9
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
+    :git: https://github.com/ChenYilong/CYLTabBarController.git
+  CYLTableViewPlaceHolder:
+    :commit: 97b6093b59ca12749696f5cdc84a003628ecf4e0
+    :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
+  CYLUtils:
+    :commit: ee8ed37006111ae8be5422730c719463f0fa9f28
     :git: https://github.com/ChenYilong/CYLTabBarController.git
 
 SPEC CHECKSUMS:
-  CYLSearchViewController: ba67d0fd3f9331a361deaf3d9ac2752a2d2ee5cf
-  CYLTabBarController: 99bfc43bcc42da04e2d953c23dfb60891a6f4e23
-  CYLTableViewPlaceHolder: a046bbc8b8a40833bc660c320211a4cddf3aa265
+  CollectionViewClassifyMenu: 2aa32904aa0d56ebae163aa6f510f98557059655
+  CYLAnimatedItem: c08b34a55ea7ab3fb062c2b30b67960087e40376
+  CYLBadge: de5053affcc29847c87cc81897f3e4589753e0b5
+  CYLDeallocBlockExecutor: f596e5de54c18a2245d87994137f7f47874a0eaa
+  CYLSearchViewController: da7d3f152d8addb442491774b3a38fd8a9bb824b
+  CYLTabBarController: 9fc416a9124e0f58e7645fd70341bbfe1e8eef73
+  CYLTableViewPlaceHolder: 526c3a5af56ad8ff55ee7297463f3a24a9bce622
+  CYLUtils: 43fed9d95cc73e312183a76dd4513baf0872a11d
+  lottie-ios: 6467ca7035120c5b0e0acee58bb679cf15875686
+  Protobuf: fb2c13674723f76ff6eede14f78847a776455fa2
+  SSZipArchive: fe6a26b2a54d5a0890f2567b5cc6de5caa600aef
+  SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
 
-PODFILE CHECKSUM: 9d28dadd44fc648d6353809e8f9492e79c04cba5
+PODFILE CHECKSUM: 7e0a49352fe4f2044eeb5a180958974f2fb1cfa4
 
 COCOAPODS: 1.17.0

@@ -1,0 +1,118 @@
+# Changelog
+
+## Unreleased (`feat/harmonyos-parity`, pull request 11), compared with `master` at `55022ba`
+
+### Android, HarmonyOS, WeChat mini program, Flutter, React Native
+
+New in this release. `master` has no code for these platforms (no file under `android/`, `harmonyos/` or
+`CrossPlatform/`), so no public API of theirs is removed, renamed or changed against `master`, and no migration is
+needed.
+
+| Platform | Package folder |
+|:---|:---|
+| Android | `android/merged/cylsearch` |
+| HarmonyOS | `harmonyos/cylsearch` |
+| WeChat mini program | `CrossPlatform/wechat-miniprogram-cylsearch` |
+| Flutter | `CrossPlatform/flutter_cylsearch` |
+| React Native | `CrossPlatform/react-native-cylsearch` |
+
+#### Changes through the pinned libraries (2026-12-01, against earlier commits of this branch only)
+
+2026-12-01: the pins moved to CYLTabBarController `a707c1ff` with CollectionViewClassifyMenu `f862e740` (iOS first,
+then the other platforms and the React Native iOS example). The pinned tab bar's changes describe clearer Liquid
+Glass with brighter edges by default; the tags of the Android, HarmonyOS and mini program examples showed no pixel
+difference from the pair before (Windows, 2026-12-01; HarmonyOS above a limit of 8 per channel). On iOS the glass tags do look different: their edges are brighter on the
+Discover page, the one page compared
+([before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261201-discover-repin-a707c1ff-at-cbb8093e.png): iOS
+Simulator iPhone 18 Pro, iOS 27.2, Xcode 27.2, `cbb8093e`, 2026-12-01 13:03 NZDT).
+In the mini program the title under the plus button sits lower than the other tab titles with this pin (open, see
+[the evidence](docs/merge-readiness-feat-harmonyos-parity.md)). The badge changes below came with the pair before it.
+
+2026-12-02: the CYLTabBarController history was rewritten, so the pin moved from `a707c1ff` to the head of its
+`feat/harmony-animated-item-engines`, `09e923ae` (iOS, Flutter, Android, HarmonyOS and the mini program manifests).
+CollectionViewClassifyMenu moved from `f862e740` to `f92e79e1`, which names `09e923ae`. This head holds more changes than the 2026-12-01 pin (the Android tab bar
+default of 64 dp, a theme API in `CYLTabBarController.h`, glass changes); their lines are not written yet.
+
+2026-12-02: the iOS core has a `Package.swift` (Swift Package Manager; resolution still fails on one dependency, see the README),
+and `Examples/CYLTabBarSPM` takes CYLTabBarController through Swift Package Manager only.
+
+CYLTabBarController `e4647950` and CollectionViewClassifyMenu `5d40c0c7` draw every badge with CYLBadge. `master` has
+none of these platforms, so only builds made from earlier commits of this branch are affected:
+
+- Android: a search bar item's view (`CYLTagButton`) has no `tagBadgeValue`, `badgeLabel` or own badge colors; read
+  `badgeValue`, `badgeAttributes` (CYLBadge's keys) and `badgeAnchorView`. ClassifyMenu's `CYLBadgeDrawable` is gone.
+- HarmonyOS: the item view has no `badgeColor`, `badgeTextColor`, `badgeFont`, `badgeMinimumSize`,
+  `badgeContentInsets` or `badgePositionAdjustment`; it has `badgeValue`, `badgeAttributes` and the `badge` object.
+- Mini program: `cyl-tag-button` takes `badgeAttributes` instead of `badgeColor`, and `cyl-tag-cloud` is removed
+  (use `cyl-tag-list`; ClassifyMenu's `cyl-tag-list-miniprogram` README, "Migration from cyl-tag-cloud").
+- Android, Flutter and React Native Android: a tag image that has a label (the "hot" picture) shows as a CYLBadge text
+  badge with the label as its text, because CYLBadge draws no picture there yet. iOS is unchanged.
+
+The properties of `CYLSearchBarItem` (`badgeValue`, `badgeColor`, `badgeSize`, the insets and the position
+adjustment) keep their names on every platform. A search bar item with a badge can now be wider and taller by the room
+the badge needs (HarmonyOS: a 20 x 36 icon item becomes 32 x 40), so that it is not clipped.
+
+### iOS
+
+Compared with the five public headers of `master` (`Sources/CYLSearchViewController/*.h`). Method: every class,
+protocol and enum, and every property and Objective-C selector in them, looked up in the Objective-C interface header
+that this branch's core builds. Not compared: parameter and return types of methods, and Swift spellings except those of
+`CYLSearchResources`. Runtime behavior was compared, by reading the code, only for the two classes kept by name. The replacements
+below are the nearest interfaces; no old caller was ported to them to prove that they are equivalent.
+
+**The language and the dependencies changed.** The core is Swift (`Sources/CYLSearchBar`), `master` is Objective-C.
+Import the module (`@import CYLSearchViewController;`). The pod now depends on `CollectionViewClassifyMenu`,
+`CYLAnimatedItem`, `CYLBadge`, `CYLTableViewPlaceHolder/Core` and `CYLDeallocBlockExecutor`. The deployment target
+stays iOS 15.0. No resource file and no English string key of `master` is removed.
+
+**Default placeholder icon color:** with CYLTableViewPlaceHolder `3c196dd9` (the commit the examples pin), a template
+placeholder icon without an explicit color uses the label color (black in light, white in dark), not the view's tint
+color. A selected icon keeps the tint color, and an explicit icon color still wins.
+
+**Unchanged by name:** `CYLSearchBarView` and `CYLSearchBarViewDelegate` (every `master` member is there). The
+Objective-C selectors of `CYLSearchResources` are unchanged too, but two of its **Swift** spellings changed:
+
+| `master`, from Swift (type-checked against its header) | Now |
+|:---|:---|
+| `CYLSearchResources.resourceBundle()` | `CYLSearchResources.resourceBundle` (a property) |
+| `CYLSearchResources.imageNamed("…")` | `CYLSearchResources.image(named: "…")` |
+
+**Changed: `CYLSearchController`** is still a view controller of that name with a different interface. These `master`
+members are gone:
+
+| On `master` | Nearest now |
+|:---|:---|
+| `-initWithSearchDataSource:` | `-initWithContentsViewController:` (also `…resultsViewController:`, `…resultsTableViewStyle:`) |
+| `delegate`, `-searchControllerDidCancel:` | `searchResultsDelegate` with `willDismissSearchController:` / `didDismissSearchController:`. The delegate is now also the results table's data source and delegate, and must implement `searchController:updateResultsForSearchString:` |
+| `resultsViewController` | `searchResultsController`, `tableView` |
+| `presented` | `isActive` |
+| `-showInViewController:` | Create it with the contents view controller, then `-setActive:animated:` |
+| `-hide:` | `-setActive:animated:`; no completion block |
+
+**Removed:**
+
+| On `master` | Nearest now |
+|:---|:---|
+| `CYLSearchResultsViewController` (all members) | `CYLSearchTableViewController`, or `CYLSearchController` with a results table |
+| `CYLSearchResultsDataSource` (`resultsForQuery:`, `configureCell:withResult:`, `didSelectResult:`) | `CYLSearchControllerDelegate` (the table view methods and `updateResultsForSearchString:`), or `CYLSearchViewDataSource` |
+| `CYLSearchPlaceholderView`, `CYLSearchPlaceholderKind`, `CYLSearchPlaceholderStyle`, `CYLSearchPlaceholderMessage` | CYLTableViewPlaceHolder: `CYLPlaceholderStackView` with a `CYLPlaceholderScenario`; `-showEmptyViewWithScenario:` or `-showEmptyViewWithText:detailText:buttonTitle:buttonAction:` on the controller. No one-to-one map of the old styles and messages is given |
+
+**Behavior changes of kept API** (from reading `master`'s `CYLSearchBarView.m` and `CYLSearchResources.m` beside the
+Swift code; `CYLSearchResources` looks resources and strings up the same way):
+
+- `CYLSearchBarView` starts with the navigation field look (`applyNavigationFieldStyle` runs at creation). On a new bar:
+  `searchIcon` is nil (`master`: a leading magnifier), the style is bordered (`master`: no border), the corner radius is
+  18 (`master`: half the height), the shadow opacity is 0.06 (`master`: 0), the fill is white in light and black in
+  dark (`master`: `tertiarySystemFillColor`), and the font is the 16 point system font scaled for Dynamic Type
+  (`master`: the body text style). A search button shows inside the field.
+- The default side `contentInsets` are 16 points instead of 12.
+- The keyboard's search key on an empty or blank field no longer calls `searchBarViewSearchButtonClicked:`
+  (`master` always called it).
+- The default magnifier and the item names `search` and `camera` are image files of the core's bundle
+  (`CYLSearchMagnifier`, `CYLSearchCameraViewfinder`, the project's own drawings) instead of SF Symbols. As PNG
+  templates they take the tint, but they do not follow symbol configurations or scale with the text size.
+
+**Changes against earlier commits of this branch** (not against `master`, which has no `CYLSearchView`):
+
+- `CYLSearchView` with a `scrimColor`: results, suggestions and placeholders fill the view; before, the page was
+  only as tall as them and the dimmed host showed below. The scrim shows only when there is nothing to show.
