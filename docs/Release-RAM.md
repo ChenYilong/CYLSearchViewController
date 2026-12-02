@@ -18,6 +18,15 @@ English translation of the owner's order. The steps for the whole task:
    waiting for an emulator to debug, start the emulator debugging again."
 4. The Windows section (written 2026-11-26) covers: close Obsidian, Android Studio, Chrome and Edge; restart the file
    browser and close all file browser windows; close the inactive emulators; restart the emulators that this task needs.
+5. The macOS section (written 2026-12-02, English translation of the owner's order: "write everything in English; if the
+   document and its Windows and macOS sections already exist with content, read it and run the section that matches this
+   machine; if a section is missing, put the commands you ran into script files in the repository root, English names, with a
+   manual for developers that links the scripts by relative path; then debug the scripts yourself, mainly the case that a
+   simulator that is in use is still forced to restart"). The steps of that macOS task: close CleanMyMac, the WeChat mini
+   program devtools and the HarmonyOS IDE, the HarmonyOS emulator, Gradle, Obsidian, Xcode, Android Studio, the Android
+   emulator and Chrome; restart Finder and close every Finder window; close the inactive simulators (inactive = no session
+   debugs on it), restart the iOS simulators and keep at most two; put every display in mirror mode; reduce transparency;
+   hide every iTerm2 window and keep iTerm2 running in the background.
 
 ## Windows
 
@@ -165,8 +174,98 @@ starting beside it, and a windowed start.
 
 ## macOS
 
-Not written yet. A macOS session fills this section: the same steps for macOS (close the mini program devtools, the HarmonyOS
-emulator, watchman, Gradle, Obsidian, Android Studio, the Android emulator, Chrome, Finder windows, Bionic, opencode, MiniMax
-Code and TextExpander; shut down the inactive iOS simulators and Android emulators; lower the brightness of every display;
-then tell the other sessions), as shell scripts under [scripts/release-ram](../scripts/release-ram) with an entry script in
-the repository root, and a run description here like the Windows section.
+Scripts (POSIX `sh`; run them from the repository root; every script is a dry run unless you pass `--apply`):
+
+| Script | What it does |
+|:---|:---|
+| [release-ram.sh](../release-ram.sh) | Entry point: runs the four scripts below in order. |
+| [scripts/release-ram/stop-apps.sh](../scripts/release-ram/stop-apps.sh) | Quits CleanMyMac, the WeChat devtools, DevEco Studio, Obsidian, Xcode, Android Studio, Chrome, TextExpander, Bionic and MiniMax Code (a polite quit first, a kill after `--grace` seconds, 8 by default); stops watchman, the Gradle and Kotlin daemons and opencode. |
+| [scripts/release-ram/stop-emulators.sh](../scripts/release-ram/stop-emulators.sh) | Stops the Android emulators (`adb emu kill`, then the process after 20 s) and the HarmonyOS emulator that you do not `--keep`. |
+| [scripts/release-ram/restart-simulators.sh](../scripts/release-ram/restart-simulators.sh) | Restarts the iOS simulators you name, even a busy or hung one, and shuts down the inactive ones. |
+| [scripts/release-ram/finder-and-display.sh](../scripts/release-ram/finder-and-display.sh) | Finder (close all windows, restart), mirror all displays, dim them, Reduce transparency, hide the iTerm2 windows. |
+
+### Run it
+
+1. Check that nobody uses a simulator or an emulator you are about to stop: ask the other sessions, then look at
+   `xcrun simctl list devices booted` and `adb devices`. Write down the UDIDs and serials that must stay.
+2. Dry run (changes nothing, lists what would happen):
+
+   ```sh
+   sh release-ram.sh --restart <UDID> --keep <UDID of another session>
+   ```
+
+3. Do it. `--restart` may be given twice (at most `--max` simulators are booted, 2 by default), `--force` also restarts a
+   simulator or an Android emulator that looks busy, `--keep` and `--keep-emulator` protect the ones of other sessions:
+
+   ```sh
+   sh release-ram.sh --apply --force --restart <UDID> --keep <UDID> --finder --mirror --reduce-transparency --hide-iterm
+   ```
+
+   Display actions are opt-in (`--finder`, `--mirror`, `--dim`, `--reduce-transparency`, `--hide-iterm`), and
+   `--skip-apps`, `--skip-emulators`, `--skip-simulators` leave a step out.
+
+4. Each script runs alone; its header lists the options. Only the simulator step, for one device:
+
+   ```sh
+   sh scripts/release-ram/restart-simulators.sh --apply --force --restart <UDID>
+   sh scripts/release-ram/restart-simulators.sh --apply --keep <UDID> --shutdown-inactive
+   ```
+
+   Run one app only, without the command line tools: `RELEASE_RAM_APPS="Calculator" sh scripts/release-ram/stop-apps.sh --apply`.
+
+### Restarting a simulator that is in use
+
+The simulator step does not give up when the simulator is busy or hung. It touches only the UDIDs you name (and, with
+`--shutdown-inactive`, the booted ones that nothing marks as in use), never CoreSimulatorService, so the other simulators
+keep running:
+
+1. `xcrun simctl shutdown <UDID>` with a time limit (`--timeout`, 20 s by default),
+2. when that fails or hangs: `SIGCONT` then `SIGKILL` on the processes whose command line names the device folder
+   (`launchd_sim` and the apps and test hosts inside the simulator; a suspended `launchd_sim` is handled), then
+   `simctl shutdown` again,
+3. `xcrun simctl boot <UDID>` and `xcrun simctl bootstatus <UDID> -b`, which waits until the boot has finished.
+
+Without `--force` the script refuses a simulator that looks busy, prints why and exits with status 1. "Busy" means: an app,
+a test host or a UI test runner runs in it (its executable lies in the device's `Containers/Bundle/Application` folder), or
+a `debugserver`, `lldb`, `xcodebuild` or `xctest` process, or an attached `simctl launch` / `bootstatus`, names the UDID.
+A test run that names the simulator only by its name, before any app runs in it, is not seen: use `--keep`.
+
+### Limits
+
+- External monitors cannot be dimmed by `--dim` (the `brightness` tool, `brew install brightness`, answers built-in panels);
+  use the monitor buttons or a DDC tool such as MonitorControl.
+- `--reduce-transparency` writes `com.apple.universalaccess`; macOS may refuse it for Terminal, then turn it on in System
+  Settings > Accessibility > Display. `--mirror` changes the display layout permanently until you change it back.
+- Apple events (`quit`, Finder, iTerm2) need the Automation permission for your terminal; the first run can show a prompt.
+- The scripts do not message other sessions. The HarmonyOS emulator is found by `CYL_HARMONY_EMULATOR_PATTERN` (default
+  `' -hvd |Huawei/Sdk.*[Ee]mulator'`), which no HarmonyOS emulator has been checked against on macOS.
+- Quitting an app asks it to close first; an app with unsaved work can show a "save changes" dialog and is killed after the
+  grace time: unsaved work is lost.
+
+### After the run
+
+Tell every session on Windows and on macOS (cross-session message): "The emulators were restarted; if you were waiting for an
+emulator to debug, start the emulator debugging again."
+
+### Test record (2026-12-02, macOS)
+
+Machine: macOS 27.3, Xcode 27.2, simulator iPhone 18 Pro (iOS 27.2) of this session, `shellcheck` clean at warning level.
+Another session's simulator was booted all the time and stayed untouched in every case.
+
+| Case | Result |
+|:---|:---|
+| Simulator shut down: `--restart` | pass, booted, `bootstatus` returned |
+| An app runs in it, without `--force` | refused ("app running: ..."), the simulator kept |
+| An app runs in it, with `--force` | polite shutdown, booted again |
+| Hung: `launchd_sim` suspended (`SIGSTOP`), `--force --timeout 8` | polite shutdown timed out after 8 s, `launchd_sim` and the app killed, booted again with a new `launchd_sim` |
+| `--shutdown-inactive` | dry run only: it would have shut down another session's simulator that nothing marks as in use |
+| `stop-apps.sh` on Calculator (`RELEASE_RAM_APPS`) | pass: quit politely in about 1 s |
+| `finder-and-display.sh`, `stop-emulators.sh`, `release-ram.sh` | dry runs only; the Swift mirror snippet type-checks |
+| Real runs of Finder restart, mirroring, dimming, Reduce transparency, hiding iTerm2, closing the real apps, stopping an Android or HarmonyOS emulator | not exercised |
+
+Bugs found while testing, all fixed: the busy check matched the shell that ran the test because its text named the UDID (now
+only the executable counts); a process started with `simctl spawn` shows no UDID, so "busy" now looks for apps in the device
+folder; the HarmonyOS pattern matched processes of the iOS simulator runtime (now excluded); the app match matched a shell
+that only mentioned the app, and `tell application ... to quit` started the app when it was not running (now the command line
+must start with the app path, and the quit runs in the background); an app list override still stopped watchman and opencode
+(now it limits the run to the named apps).
