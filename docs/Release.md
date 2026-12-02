@@ -20,6 +20,12 @@
 
 Question: merge and tag now, or rewrite the screenshot history first? Answer: "Rewrite first, then merge + tag". Reason: merging and tagging fixes the screenshot blobs into master; a later rewrite would break the tag and every pin on it (today's rewrites made tab bar `a707c1ff`, PlaceHolder `3c196dd9` and Dealloc `4276a6da` unfetchable).
 
+### Owner approval (2026-12-02, second prompt)
+
+- Prompt (verbatim): "同意开始截图迁移和历史重写\n 然后继续合并到master 打tag ，复制cyltabbar里的脚本改造为本仓库的发布脚本，发布新版本。并通知集成方以版本方式依赖"
+- Prompt (English): "I agree to start the screenshot migration and the history rewrite. Then continue: merge to master, tag, copy the CYLTabBarController script and adapt it as this repository's release script, publish the new version, and tell the integrators to depend on it by version."
+- Scope as written in docs/instructions/assets.md (force push of `feat/harmonyos-parity` only, `master` untouched).
+
 ### Plan
 
 1. Release script: adapt the one in CYLDeallocBlockExecutor PR 46 (branch head `5da714b`, single podspec) or the tab bar's; dry run by default; steps: checks, tag, GitHub Release, trunk push only when the dependencies are on trunk.

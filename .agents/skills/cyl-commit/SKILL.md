@@ -80,3 +80,5 @@ By  @ChenYilong <luohanchenyilong@163.com>
 No commit message carries a CI skip marker, documents-only commits included: GitHub would run no check for that head
 and the pull request would show none. `scripts/check-commit-message.sh` rejects them. Push less often instead.
 
+
+- Since 2026-12-02 (tag `assets`, docs/instructions/assets.md): `docs/assets` in this skill means the folder `CYLSearchViewController/docs/assets/` of the image repository https://github.com/ChenYilong/ChenYilong (local `../ChenYilong/CYLSearchViewController/docs/assets/` first); images are never committed to this repository.

@@ -198,3 +198,5 @@ control a test cannot find by label is a screen-reader gap to fix in the app fir
 - Cases: a swipe on a tag scrolls; a long press then a drag moves the tag and scrolls nothing; a move before the long press
   fires scrolls. The lock belongs to the core's content page (`AGENTS.md`, "The core owns the content below the search bar
   and its scrolling").
+
+- Since 2026-12-02 (tag `assets`, docs/instructions/assets.md): `docs/assets` in this skill means the folder `CYLSearchViewController/docs/assets/` of the image repository https://github.com/ChenYilong/ChenYilong (local `../ChenYilong/CYLSearchViewController/docs/assets/` first); images are never committed to this repository.

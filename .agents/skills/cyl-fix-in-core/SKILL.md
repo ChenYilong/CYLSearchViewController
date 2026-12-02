@@ -71,3 +71,5 @@ Full rule: `AGENTS.md`, "The core owns the content below the search bar and its 
   (`cyl-sub-repositories`). The example only places the tag list into the content page.
 - Question that decides it: does the example toggle scrolling, find a page or a scroller, or own a scroll view around
   core content? Then the behavior is in the wrong layer: move it into the core.
+
+- Since 2026-12-02 (tag `assets`, docs/instructions/assets.md): `docs/assets` in this skill means the folder `CYLSearchViewController/docs/assets/` of the image repository https://github.com/ChenYilong/ChenYilong (local `../ChenYilong/CYLSearchViewController/docs/assets/` first); images are never committed to this repository.
