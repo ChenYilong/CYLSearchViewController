@@ -3,8 +3,8 @@
 # Release (docs/Release.md). Runs on ubuntu: nothing here builds.
 #   1. The tag equals s.version of CYLSearchViewController.podspec and points at a commit on master.
 #   2. A GitHub Release with generated notes.
-#   3. When the secret SPM_MIRROR_TOKEN (a token that can push to ChenYilong/CYLSearchViewController-Swift) exists, the source mirror is synced
-#      and tagged (scripts/sync-spm-mirror.sh). Without it run `scripts/sync-spm-mirror.sh master --tag <version>` by hand.
+#   3. The source mirror is normally published by scripts/release.sh itself (same run, same tag). When the secret SPM_MIRROR_TOKEN (a token
+#      that can push to ChenYilong/CYLSearchViewController-Swift) exists, this job syncs and tags it too; a mirror that already has the tag is a no-op.
 name: Release
 
 on:

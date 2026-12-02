@@ -57,3 +57,15 @@ Question: merge and tag now, or rewrite the screenshot history first? Answer: "R
 ### Dependency round for SPM by version (2026-12-03)
 
 Required together: tab bar `from: "1.100.0"` (mirror `CYLTabBarController-Swift`, tag on 65c6160c), PlaceHolder mirror at its new revision (bf21aaea, by revision), a ClassifyMenu commit with the same tab bar requirement (waits for its owner). Dealloc: keep the direct dependency on the MAIN URL `CYLDeallocBlockExecutor` `from: "1.4.0"` in this round, because tab bar tag 1.100.0 still names the main URL (two Dealloc URLs in one graph give duplicate targets). Switch to `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"` (package `CYLDeallocBlockExecutor-Swift`) only together with the next tab bar tag, whose Package.swift names it; the tab bar session owns that switch and announces it. Until then the 43 MB cold resolve measured by PlaceHolder stays.
+
+### Owner prompts of 2026-12-03 (logged verbatim)
+
+- Prompt (verbatim): "ClassifyMenu 1.0.0 已经创建供spm瘦身使用的镜像，请更新你的导入以支持spm瘦身https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift"
+- Prompt (English): "ClassifyMenu 1.0.0 has created the mirror for the SPM slimming; update your imports to support the SPM slimming: <the mirror URL>." Done: `Package.swift` names the mirror at fb76ff73 (tag 1.0.0) by `revision:` (docs/Swift-Package-Manager.md, Result 4).
+- Prompt (verbatim): "检查你的iOS core 所依赖的子仓库 避免使用commit引用 总是使用最新版依赖，也就是不指定版本方式依赖。我们默认你所依赖的库都已发布。重点检查spec文件和spm文件"
+- Prompt (English): "Check the sub-repositories your iOS core depends on: avoid commit references; always use the newest release of the dependencies, that is, depend on them without naming a version. Assume that every library you depend on is published. Check the spec file and the SPM file first." Done: the podspec names no dependency version; Podfiles use release tags (PlaceHolder stays on a commit: its tag 1.1.0 has no Core and Lottie subspecs); rule in docs/instructions/cyl-tabbar.md. Open: `from:` in `Package.swift` for ClassifyMenu-Swift and PlaceHolder-Swift needs their new tags (ClassifyMenu: tab bar `from: "1.100.1"`; PlaceHolder-Swift: tag with 2.0.0), then the one round: tab bar `from: "1.100.1"` (CYLTabBarController-Swift, d5c62923), `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"`, PlaceHolder-Swift revision 020c3b4e until its tag.
+
+### Update 2026-12-03 (evening): SPM by version is possible for 0.1.0
+
+The four mirror tags exist (ClassifyMenu-Swift 1.0.1, tab bar mirror 1.100.1, PlaceHolder-Swift 2.0.0, Dealloc-Swift 1.4.0) and `Package.swift` uses `from:` for all of them (docs/Swift-Package-Manager.md, Result 5: cold build 1 min 47 s, cache 8.9 MB). The limit "SPM cannot require this package by version" above is lifted: tag `0.1.0` with `scripts/release.sh 0.1.0 --apply`, which also publishes and tags the mirror `CYLSearchViewController-Swift`. Integrators then use `.package(url: ".../CYLSearchViewController-Swift.git", from: "0.1.0")` or `:git` plus `:tag => '0.1.0'` in CocoaPods.
+

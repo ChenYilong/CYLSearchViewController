@@ -181,3 +181,5 @@ so add `cylTabBarControllerStyleType` to the parsed configuration. The views beh
 gradient `#00033F` / `#00FFBC`. Full rule: [example-demos.md](../../../docs/instructions/example-demos.md), rules 11-13.
 Since 2026-11-30 that gradient moves in waves; copy the color stops and wave values from rules 13 and 14, and check a live
 light or dark switch and the reduce motion setting.
+
+Update 2026-12-03: do not pin a commit. Name the tab bar family by release tag (`:git` plus `:tag => '1.100.0'`) and Dealloc as a plain pod; rule and exceptions: docs/instructions/cyl-tabbar.md, "No commit references". Steps 1 and the last check above that mention `scripts/latest-cyl-commit.sh` are superseded.

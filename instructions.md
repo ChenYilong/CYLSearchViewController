@@ -93,7 +93,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 ## Sub-repositories and CYLTabBarController (tag: `dependencies`)
 
 - CYLTabBarController is integrated by default (configuration file, plus button with a plus child view controller,
-  raised plus button) and pinned by commit: the newest commit on any branch, the same commit ClassifyMenu pins.
+  raised plus button) and named by release tag, never by commit (owner, 2026-12-03; see docs/instructions/cyl-tabbar.md).
 - Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder): pinned by commit on every platform; missing
   interfaces are added there first, then pinned. Skills: `cyl-tabbar-integration`, `cyl-plus-button`,
   `cyl-sub-repositories`.

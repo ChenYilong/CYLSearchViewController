@@ -56,7 +56,9 @@ else
     "${GIT[@]}" push -q origin "HEAD:refs/heads/$BRANCH"
     echo "Mirror branch $BRANCH is now at $(git rev-parse --short HEAD) (source $SHA)."
 fi
-if [ -n "$TAG" ]; then
+if [ -n "$TAG" ] && "${GIT[@]}" ls-remote --exit-code --tags "$MIRROR_URL" "$TAG" > /dev/null 2>&1; then
+    echo "Mirror tag $TAG already exists: nothing to do."
+elif [ -n "$TAG" ]; then
     git remote get-url origin > /dev/null 2>&1 || git remote add origin "$MIRROR_URL"
     git tag -a "$TAG" -m "CYLSearchViewController $TAG (source $SHA)" HEAD
     "${GIT[@]}" push -q origin "refs/tags/$TAG"

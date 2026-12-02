@@ -203,35 +203,35 @@ repository.
 
 ## Swift Package Manager (iOS core, added 2026-12-02)
 
-The iOS core (`CYLSearchBar`) has a `Package.swift` at the root, product `CYLSearchViewController`. **A cold resolve does not work
-yet** (2026-12-02): CYLTabBarController names CYLDeallocBlockExecutor at one revision, this core needs a newer one, and SwiftPM
-allows one revision of a package. Status, the scoring rubric, the acceptance criteria and the plan:
-[docs/Swift-Package-Manager.md](docs/Swift-Package-Manager.md).
-
-Once resolution works, an app adds the same revisions (every dependency is pinned by `revision:`, as the Podfile pins by `:commit`;
-a package with revision dependencies can be required only by `branch:` or `revision:`, not by a version):
+The iOS core (`CYLSearchBar`) has a `Package.swift` at the root, product `CYLSearchViewController`. Every dependency is the newest
+published release of a thin source mirror (a few megabytes instead of the 261 MB, 291 MB and 1.1 GB main repositories): a cold resolve
+and build of the SPM-only app `Examples/CYLSearchSPM` takes under two minutes and 9 MB of package cache. Status, the scoring rubric, the
+acceptance criteria and the measurements: [docs/Swift-Package-Manager.md](docs/Swift-Package-Manager.md). Add the source mirror of this
+repository, `CYLSearchViewController-Swift` (the same sources, tagged with the same version as this repository, from 0.1.0):
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLSearchViewController.git", revision: "<commit of this branch>"),
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", revision: "65c6160c24d3fe58b4c4ba5645d1471832d9eaca", traits: []),
+    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.0"),
 ],
 targets: [
     .target(name: "App", dependencies: [
-        .product(name: "CYLSearchViewController", package: "CYLSearchViewController"),
-        .product(name: "CYLTabBarController", package: "CYLTabBarController"),
+        .product(name: "CYLSearchViewController", package: "CYLSearchViewController-Swift"),
     ]),
 ]
 ```
 
-In Xcode: File > Add Package Dependencies, the same URLs, "Branch" or "Exact Commit". Limits: the package has no SVGA engine and
+The tab bar comes in through the mirror `CYLTabBarController-Swift` (`from: "1.100.1"`, with `traits: []`: no animation engine);
+an app that also uses the tab bar adds `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.1")`
+with the same URL. CocoaPods: `pod 'CYLSearchViewController', :git => 'https://github.com/ChenYilong/CYLSearchViewController.git', :tag => '0.1.0'`.
+
+In Xcode: File > Add Package Dependencies, the same URLs, "Up to Next Major Version". Limits: the package has no SVGA engine and
 does not mix with CocoaPods copies of the same libraries in one app (duplicate classes). The CocoaPods podspec stays the main
 distribution; the example app uses it.
 
 ### SPM-only app (`Examples/CYLTabBarSPM`)
 
 A small app that takes CYLTabBarController through Swift Package Manager only, no CocoaPods: products
-`CYLTabBarController` and `CYLBadge` at the package revision `09e923ae` (`Package.resolved` is committed), a 3-tab
+`CYLTabBarController` and `CYLBadge` of the mirror `CYLTabBarController-Swift` `from: "1.100.1"` (`Package.resolved` is committed), a 3-tab
 CYLTabBarController and one CYLBadge. It builds and launches
 ([screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-only-tabbar-at-e81181fc.png): iOS Simulator iPhone 18
 Pro, iOS 27.2, Xcode 27.2, tree of `e81181fc` plus the app, 2026-12-02 12:10 NZDT). Open
