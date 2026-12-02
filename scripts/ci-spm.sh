@@ -4,7 +4,7 @@
 # of every fetched repository. macOS only. The app project is always passed with -project (the root Package.swift sits beside
 # an xcodeproj and a workspace, so an unscoped xcodebuild in the repository root is never used).
 #
-# Usage: sh scripts/ci-spm.sh --udid UDID [--core local|remote] [--revision SHA] [--dealloc-local PATH] [--max-core-mb N]
+# Usage: sh scripts/ci-spm.sh --udid UDID [--core local|remote] [--revision SHA] [--dealloc-local PATH] [--tabbar-local PATH] [--max-core-mb N]
 #
 #   --udid UDID          the simulator to run the self-check on (your own one; it is booted if needed and shut down at the end
 #                        only when this script booted it).
@@ -12,18 +12,21 @@
 #   --core remote        the core comes from the repository URL at --revision (a cold remote consumer: the numbers that count).
 #   --dealloc-local PATH a checkout of CYLDeallocBlockExecutor (folder named CYLDeallocBlockExecutor) at the revision the core
 #                        needs; overrides the remote package while CYLTabBarController's Package.swift names an older one.
+#   --tabbar-local PATH  the same for CYLTabBarController (folder named CYLTabBarController), while ClassifyMenu or PlaceHolder name
+#                        another tab bar revision than this core (docs/Swift-Package-Manager.md, row 4e).
 #   --max-core-mb N      with --core remote: fail when this repository's mirror clone is larger than N MB (default 50).
 # Folders (fresh each run): $CYL_SPM_WORK (default /private/tmp/xpr/ci-spm) holds derived data, the clone folder and the cache.
 set -u
-CORE=local; UDID=""; REV=""; DEALLOC=""; MAX=50
+CORE=local; UDID=""; REV=""; DEALLOC=""; TABBAR=""; MAX=50
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --udid) shift; UDID=$1 ;;
     --core) shift; CORE=$1 ;;
     --revision) shift; REV=$1 ;;
     --dealloc-local) shift; DEALLOC=$1 ;;
+    --tabbar-local) shift; TABBAR=$1 ;;
     --max-core-mb) shift; MAX=$1 ;;
-    -h|--help) sed -n '2,19p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,21p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
   esac
   shift
@@ -38,7 +41,7 @@ rm -rf "$WORK"; mkdir -p "$WORK"
 status=0
 
 echo "== generate ($CORE core)"
-( cd "$APP" && rm -rf CYLSearchSPM.xcodeproj && CYL_CORE=$CORE CYL_CORE_REVISION=$REV CYL_DEALLOC_LOCAL=$DEALLOC ruby generate.rb ) || exit 1
+( cd "$APP" && rm -rf CYLSearchSPM.xcodeproj && CYL_CORE=$CORE CYL_CORE_REVISION=$REV CYL_DEALLOC_LOCAL=$DEALLOC CYL_TABBAR_LOCAL=$TABBAR ruby generate.rb ) || exit 1
 
 echo "== build (cold cache in $WORK)"
 if ! xcodebuild -project "$APP/CYLSearchSPM.xcodeproj" -scheme CYLSearchSPM \

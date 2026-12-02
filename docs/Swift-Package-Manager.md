@@ -15,6 +15,28 @@ of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric
 - Status: the evaluation, the rubric and the plan are written (this file); the plan is not executed. The code steps are listed below
   for the session that executes them.
 
+## Task (2026-12-02, owner): claim the CYLTabBarController items that belong here
+
+- Prompt (verbatim): "认领并完成下面属于本仓库的任务来自cyltabbar" followed by the status message of the CYLTabBarController session
+  (below, as pasted).
+- Prompt (English): "Claim and finish the tasks below that belong to this repository; they come from cyltabbar."
+- Pasted message (verbatim, English): "SPM slimming score: 42/100, unchanged. I'm keeping it at 42 because nothing new has passed yet. [...]
+  Row 4e: the 1.4.0 switch doesn't count yet. That row needs a whole consumer graph to resolve. [...] 5. Row 4e: build a consumer that
+  depends on this package, CYLTableViewPlaceHolder and CYLSearchViewController, plus a 5.9-manifest consumer. Send any needed pins to those
+  sessions as SHAs; I won't edit their repositories. [...] Constraints I'm keeping: no tag until the PR 824 head is green, and no pushes to
+  `feat/spm-core` or to 813. I'll batch code changes into one push." (The rest of the message is about that repository's own rows 1c, 1d, 2b,
+  3d, 4b, 4d, PAG, SVGA and the GIF trait, which are not in this repository.)
+- What belongs here: this repository is the third package of the row 4e graph (tab bar, CYLTableViewPlaceHolder, CYLSearchViewController),
+  and the consumer of that graph is `Examples/CYLSearchSPM`. So: (1) the Dealloc 1.4.0 switch of this repository (CocoaPods done, see below);
+  (2) this repository's manifest names the tab bar head that names Dealloc 1.4.0 (`ee8ed370`) and Dealloc `from: "1.4.0"`; (3) the cold
+  consumer check with the whole graph and the pins the other two repositories need, sent to their sessions as SHAs.
+- Status: IN PROGRESS (started 2026-12-02). Done and measured locally (Xcode 27.2, iPhone 18 Pro simulator 9F762C22): manifest on tab bar
+  `ee8ed370`, PlaceHolder `a1bd423a`, Dealloc `from: "1.4.0"`; Podfiles (root, Flutter iOS) and `cyl.tabbar.ios.commit` (React Native iOS) on
+  `ee8ed370`; `pod install` x3, example build, analyze, 163 / 163 unit tests, `pod lib lint`, SPM app self-check with the tab bar override.
+  `scripts/pod-lint.sh` now reads a `:tag` pin as well as a `:commit` pin (the Dealloc pin is a tag; the CI job `pod lib lint` of `1820803f`
+  would have failed on it). Open: CI of the pushed head; ClassifyMenu's move (owner); the cold resolve with no override (row 1a); the
+  Android, HarmonyOS, mini program and Flutter pubspec pins (Windows session).
+
 ## What is in place (2026-12-02, tree of `34c47074`)
 
 | Item | State | Evidence |
@@ -42,6 +64,38 @@ Known risks to check, not yet checked:
    `CYLTabBarController-Swift` (2.6 MB) is usable only when all three packages move to it together.
 4. This repository's own history holds 465 MB of images on the branch; a consumer's mirror clone downloads them until the images are
    removed from the history (the migration in [instructions/assets.md](instructions/assets.md), not done).
+
+### Result 1: the graph with the tab bar head `ee8ed370` (2026-12-02)
+
+- Manifest (this repository): tab bar `revision: ee8ed37006111ae8be5422730c719463f0fa9f28`, CYLDeallocBlockExecutor `from: "1.4.0"`
+  (the tab bar commit requires Dealloc `from: "1.4.0"` itself, so there is one Dealloc requirement and no override for it).
+- `sh scripts/ci-spm.sh --udid 9F762C22-... --tabbar-local ../../../ovr/CYLTabBarController` (new option; a blobless clone of the tab bar at
+  `ee8ed370` overrides the tab bar revisions that ClassifyMenu and PlaceHolder name): the app builds with a cold package cache and
+  `CYLSPM-SELFCHECK OK images=43 missingImages=[] strings=258 missingStrings=[]`; `ci-spm: OK`. Sizes of the fetched mirrors (KB):
+  ClassifyMenu 261412, Dealloc 40244, **PlaceHolder 1143120** (its history still holds the images; its owner's row 4a), lottie-spm 93340.
+- Without the override, `swift package resolve` (the same manifest, mirrors from the run above) stops with
+  `error: cyltabbarcontroller is required using two different revision-based requirements (ee8ed37006111ae8be5422730c719463f0fa9f28 and
+  09e923ae40b684ad41b21622d07c9f3ace01a705), which is not supported`. The second requirement is ClassifyMenu `f92e79e1`; PlaceHolder
+  `feat/spm-core` (`25ae62b0`) names `7ddef91a`, a third one.
+- So row 1a (a cold consumer with no override) needs exactly two moves in the other repositories, each to the same tab bar commit:
+  CollectionViewClassifyMenu's `Package.swift` and CYLTableViewPlaceHolder's `Package.swift` (and the CocoaPods pins there) to
+  `ee8ed37006111ae8be5422730c719463f0fa9f28` (or whatever tab bar commit is final; this repository follows it). Both sessions are told by SHA.
+  Not edited from here.
+
+- Update (same day, after the PlaceHolder session moved its pin, checked through the GitHub MCP): CYLTableViewPlaceHolder `feat/spm-core`
+  is at `a1bd423ae5b268a1973f540a36b215ed354bbb17` and its `Package.swift` names the tab bar `ee8ed370`. This repository's `Package.swift`
+  now names that PlaceHolder commit (was `b485f23c`, which names an older tab bar). The same `swift package resolve` still stops with the
+  same message, and the only other requirement left is ClassifyMenu's `09e923ae`. So row 1a now waits for one move:
+  CollectionViewClassifyMenu's `Package.swift` to `ee8ed37006111ae8be5422730c719463f0fa9f28` (its owner's repository). The tab bar
+  PR 824 head has moved on to `543073de` (scripts only, reported by the PlaceHolder session); `ee8ed370` stays the revision for all.
+
+- Row 4a, split of the 1.1 GB PlaceHolder mirror (measured in my cache, a mirror made by SwiftPM at about 06:00 UTC; compressed object bytes,
+  `git rev-list --objects --disk-usage`): all refs 1.09 GB; branches and tags only 0.53 GB, so the 31 `refs/pull/*` refs hold about 0.55 GB;
+  per branch `ci-screenshots` 439 MB (the largest), `feat/spm-core` 94 MB, `master` 91 MB, other branches 27 to 92 MB (shared history), tags 20 MB.
+  The PlaceHolder session reported that its `master` is already rewritten and attributed the size to the pull refs; the numbers show the branch
+  `ci-screenshots` is the bigger part. It is not a leftover: that repository's `ci-publish-screenshots.sh` and the `screenshots` job commit CI
+  screenshots to it on every run (head `ba64e109`, 304 commits and 5309 objects not in master), so deleting or rewriting it changes CI and is a
+  force push. Status: **ci-screenshots: owner decision pending** (PlaceHolder session asks its owner); not recorded as unreducible.
 
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 

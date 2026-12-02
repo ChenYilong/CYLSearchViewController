@@ -23,8 +23,9 @@ sub_repository_specs() {
   set -- CollectionViewClassifyMenu CYLTableViewPlaceHolder CYLAnimatedItem CYLDeallocBlockExecutor
   for name in "$@"; do
     url=$(sed -n "s/.*pod '$name',.*:git => '\([^']*\)'.*/\1/p" Podfile | head -n 1)
-    commit=$(sed -n "s/.*pod '$name',.*:git => '[^']*', :commit => '\([0-9a-f]*\)'.*/\1/p" Podfile | head -n 1)
-    test -n "$url" && test -n "$commit" || { echo "Podfile does not pin $name by :git and :commit" >&2; exit 1; }
+    # The pin is a commit (`:commit => 'sha'`) or a release tag (`:tag => '1.4.0'`); git fetches either by name.
+    commit=$(sed -n -E "s/.*pod '$name',.*:git => '[^']*', :(commit|tag) => '([0-9A-Za-z._-]*)'.*/\2/p" Podfile | head -n 1)
+    test -n "$url" && test -n "$commit" || { echo "Podfile does not pin $name by :git and :commit or :tag" >&2; exit 1; }
     dir="build/lint-specs/$name"
     if [ ! -d "$dir/.git" ]; then
       git init --quiet "$dir"

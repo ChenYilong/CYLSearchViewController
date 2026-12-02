@@ -214,7 +214,7 @@ a package with revision dependencies can be required only by `branch:` or `revis
 ```swift
 dependencies: [
     .package(url: "https://github.com/ChenYilong/CYLSearchViewController.git", revision: "<commit of this branch>"),
-    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "09e923ae40b684ad41b21622d07c9f3ace01a705"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "ee8ed37006111ae8be5422730c719463f0fa9f28"),
 ],
 targets: [
     .target(name: "App", dependencies: [
@@ -231,7 +231,7 @@ distribution; the example app uses it.
 ### SPM-only app (`Examples/CYLTabBarSPM`)
 
 A small app that takes CYLTabBarController through Swift Package Manager only, no CocoaPods: products
-`CYLTabBarController` and `CYLBadge` at the package revision `09e923ae` (`Package.resolved` is committed), a 3-tab
+`CYLTabBarController` and `CYLBadge` at the package revision `ee8ed370` (`Package.resolved` is committed), a 3-tab
 CYLTabBarController and one CYLBadge. It builds and launches
 ([screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-only-tabbar-at-e81181fc.png): iOS Simulator iPhone 18
 Pro, iOS 27.2, Xcode 27.2, tree of `e81181fc` plus the app, 2026-12-02 12:10 NZDT). Open
