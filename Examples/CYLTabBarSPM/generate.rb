@@ -1,6 +1,7 @@
 # Regenerates CYLTabBarSPM.xcodeproj (run `ruby generate.rb` in this folder; needs the xcodeproj gem of CocoaPods).
 require 'xcodeproj'
-REVISION = '09e923ae40b684ad41b21622d07c9f3ace01a705'
+# CYLTabBarController-Swift is the source mirror of CYLTabBarController (about 2.7 MB instead of 291 MB); this revision syncs 543073de.
+REVISION = '65c6160c24d3fe58b4c4ba5645d1471832d9eaca'
 proj = Xcodeproj::Project.new('CYLTabBarSPM.xcodeproj')
 target = proj.new_target(:application, 'CYLTabBarSPM', :ios, '15.0')
 group = proj.main_group.new_group('App', 'App')
@@ -19,7 +20,7 @@ target.build_configurations.each do |c|
   s['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
 end
 ref = proj.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
-ref.repositoryURL = 'https://github.com/ChenYilong/CYLTabBarController.git'
+ref.repositoryURL = 'https://github.com/ChenYilong/CYLTabBarController-Swift.git'
 ref.requirement = { 'kind' => 'revision', 'revision' => REVISION }
 proj.root_object.package_references << ref
 %w[CYLTabBarController CYLBadge].each do |name|

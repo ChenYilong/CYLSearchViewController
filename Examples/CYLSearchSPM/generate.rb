@@ -5,7 +5,9 @@
 #   CYL_DEALLOC_LOCAL=/path/to/CYLDeallocBlockExecutor  a local checkout of that package at the revision the core needs;
 #                    a local package at the root of the project overrides the remote one by name. Needed only while
 #                    CYLTabBarController's Package.swift names an older revision (docs/Swift-Package-Manager.md, row 1a).
-#   CYL_TABBAR_LOCAL=/path/to/CYLTabBarController  the same for the tab bar (folder named CYLTabBarController): it overrides the
+#   CYL_PLACEHOLDER_LOCAL=/path/to/CYLTableViewPlaceHolder  the same for CYLTableViewPlaceHolder (folder named like the package), to test
+#                    a PlaceHolder revision that is not pushed yet (row 4e).
+#   CYL_TABBAR_LOCAL=/path/to/CYLTabBarController-Swift  the same for the tab bar mirror (folder named CYLTabBarController-Swift, the identity of its URL): it overrides the
 #                    tab bar revision that ClassifyMenu or PlaceHolder name, while their pins have not moved (row 4e).
 require 'xcodeproj'
 CORE = ENV.fetch('CYL_CORE', 'local')
@@ -36,7 +38,7 @@ else
   ref.relative_path = '../..'
 end
 proj.root_object.package_references << ref
-['CYL_DEALLOC_LOCAL', 'CYL_TABBAR_LOCAL'].each do |name|
+['CYL_DEALLOC_LOCAL', 'CYL_TABBAR_LOCAL', 'CYL_PLACEHOLDER_LOCAL'].each do |name|
   next if (path = ENV[name]).to_s.empty?
   local = proj.new(Xcodeproj::Project::Object::XCLocalSwiftPackageReference)
   local.relative_path = path

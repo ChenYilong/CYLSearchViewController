@@ -116,6 +116,14 @@ Known risks to check, not yet checked:
 - Not measured: a build of the SPM app on this graph (duplicate products of the two tab bar packages may fail at build or link), a cold resolve without the cache (clone time), `Examples/CYLSearchSPM` (its `generate.rb` override folder is named `CYLTabBarController`; the mirror identity is `CYLTabBarController-Swift`), CI.
 - TODO: PlaceHolder to the mirror; then the app build, the cold resolve without cache (row 1a) and this document's score.
 
+## Result 3: builds on the tab bar mirror (2026-12-02, macOS 27.3, Xcode 27.2, Swift 6.4.2, own simulator iPhone 18 Pro 9F762C22, clean derived data, git over HTTP/1.1)
+
+- **`Examples/CYLSearchSPM` (core + ClassifyMenu `1f18889e` + mirror `65c6160c` with `traits: []` + Dealloc 1.4.0, PlaceHolder as a local override patched to the mirror)**: `sh scripts/ci-spm.sh --udid 9F762C22-1742-487C-A47B-D251A158CE88 --core local --placeholder-local /private/tmp/xpr/ovr/CYLTableViewPlaceHolder` -> build ok, `CYLSPM-SELFCHECK OK images=43 missingImages=[] strings=258 missingStrings=[]`, 36 min 41 s. The graph holds one tab bar package (the mirror). Fetched (`du -sk`): `CollectionViewClassifyMenu` 261 MB (the largest; its old archive tag), `CYLDeallocBlockExecutor` 40 MB, `CYLTabBarController-Swift` 2.6 MB, package cache 304 MB in total, no Lottie. PlaceHolder (local here) is 1.1 GB when fetched from the remote.
+- **`Examples/CYLTabBarSPM` (product `CYLTabBarController` and `CYLBadge`, default traits = Lottie)**: moved to the mirror (`generate.rb`, project and the committed `Package.resolved`: identity `cyltabbarcontroller-swift`, `65c6160c`, Dealloc `1.4.0` instead of `4276a6da`). Cold build: BUILD SUCCEEDED in 19 min 37 s; fetched: Dealloc 40 MB, mirror 2.6 MB, `lottie-spm` 93 MB, cache 190 MB. Launched on the simulator: three tabs, the badge `3` on Messages (screenshot not committed: images live in the image repository, tag `assets`, and have not been uploaded yet).
+- **Rive trait through the mirror** (`traits: [.trait(name: "Rive")]`, scratch package `/private/tmp/xpr/trait-test`): resolve started, no result yet (TODO).
+- **`ci-spm.sh`** has `--placeholder-local` (and `generate.rb` `CYL_PLACEHOLDER_LOCAL`) for a PlaceHolder revision that is not pushed yet; `CYL_TABBAR_LOCAL` is for a folder named `CYLTabBarController-Swift`.
+- **Still open**: PlaceHolder must push the mirror pin (its session has the same edit locally; I sent the `swiftLanguageModes: [.v5]` line), then this repository repins PlaceHolder and runs `ci-spm.sh` with no local override (row 1a); ClassifyMenu's 261 MB repository; `swift package resolve` without any cache was not timed.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is
