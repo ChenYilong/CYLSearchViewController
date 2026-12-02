@@ -18,9 +18,8 @@ sub_repository_specs() {
   # CYLAnimatedItem: the pod in CYLTabBarController's repository that the search bar items' base class comes from; not on
   # the trunk yet. Its checkout also holds the podspecs of CYLBadge, the only badge implementation of the search bar items,
   # and of CYLBadge's base CYLUtils: do not list them too, the same podspec from two folders fails the lint.
-  # CYLDeallocBlockExecutor: the life cycle events behind CYLSearchBarView.focusesOnAppear and the outside touch (1.4,
-  # not on the trunk yet).
-  set -- CollectionViewClassifyMenu CYLTableViewPlaceHolder CYLAnimatedItem CYLDeallocBlockExecutor
+  # CYLDeallocBlockExecutor is a plain pod now (1.4.0 is on the trunk; owner, 2026-12-03: no commit references), so it is not listed.
+  set -- CollectionViewClassifyMenu CYLTableViewPlaceHolder CYLAnimatedItem
   for name in "$@"; do
     url=$(sed -n "s/.*pod '$name',.*:git => '\([^']*\)'.*/\1/p" Podfile | head -n 1)
     # The pin is a commit (`:commit => 'sha'`) or a release tag (`:tag => '1.4.0'`); git fetches either by name.
