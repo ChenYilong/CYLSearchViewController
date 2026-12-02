@@ -43,4 +43,20 @@ expect "empty before" false "" "$HEAD_NOW"
 expect "all-zero before" false "0000000000000000000000000000000000000000" "$HEAD_NOW"
 expect "unknown before" false "1234567890123456789012345678901234567890" "$HEAD_NOW"
 expect "equal before and head" false "$HEAD_NOW" "$HEAD_NOW"
+
+# The last green commit (scripts/ci-last-green.sh): the newest listed commit that is an ancestor of the head.
+LG="$(cd "$(dirname "$SCRIPT")" && pwd)/ci-last-green.sh"
+last() { # last <label> <expected> <head> <ids...>
+  label="$1"; want="$2"; head="$3"; shift 3
+  got="$(printf '%s\n' "$@" | bash "$LG" "$head")"
+  if [ "$got" = "$want" ]; then echo "ok   $label -> ${got:-none}"; else echo "FAIL $label -> ${got:-none} (expected ${want:-none})"; fail=1; fi
+}
+last "newest ancestor wins" "$BASE" "$HEAD_NOW" "1234567890123456789012345678901234567890" "$BASE" "$DOCS"
+last "documents commit as green base" "$DOCS" "$HEAD_NOW" "$DOCS" "$BASE"
+last "nothing listed" "" "$HEAD_NOW"
+last "only unknown ids" "" "$HEAD_NOW" "1234567890123456789012345678901234567890"
+git checkout -q -b side "$BASE"; printf 'c\n' > Other.txt; commit side
+last "a commit of another line is skipped" "$BASE" "$(git rev-parse HEAD)" "$HEAD_NOW" "$BASE"
+# A documents commit on top of a never-green code commit: the base is the older green one, and the range holds code.
+expect "range from the last green commit holds code" false "$BASE" "$HEAD_NOW"
 exit "$fail"

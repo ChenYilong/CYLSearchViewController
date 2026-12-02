@@ -15,12 +15,11 @@ on:
 permissions:
   contents: read
 
-# A started run always finishes: several sessions push to the same branch within minutes, and cancelling the running
-# run on every push left no iOS run finished for hours (2026-11-17). GitHub keeps at most one pending run per group and
-# replaces it with the newest push, so the queue stays one run deep.
-concurrency:
-  group: ios-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+# A started macOS job always finishes: several sessions push to the same branch within minutes, and cancelling the running
+# run on every push left no iOS run finished for hours (2026-11-17). GitHub keeps at most one pending job per group and
+# replaces it with the newest push, so the queue stays one deep. The groups are on the macOS JOBS, not on the workflow (changed
+# 2026-12-02): a workflow-level group made every run wait for the run before it, so a documents-only push sat behind a macOS run
+# for hours although all its jobs are skipped. A skipped job never takes a group, so a documents-only push finishes at once.
 
 jobs:
   # A push that changed only documents (any Markdown file, docs/, LICENSE) needs no new CI run: every other job is skipped
@@ -46,19 +45,21 @@ jobs:
         name: Code changed?
         env:
           GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref || github.ref_name }}
           BEFORE: ${{ github.event.before }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
+          # The base is the last green commit of this branch: the newest commit with a successful run of this workflow that is an
+          # ancestor of the head (a skipped run of a documents-only push counts as green, it was green by induction). Only documents
+          # between that commit and the head -> no CI. A red, cancelled, queued or never-run commit in between is no reason to run
+          # CI for a documents push; a code change since the last green commit is.
           CODE=true
-          if [ -n "$BEFORE" ] && [ "$(bash scripts/ci-docs-only.sh "$BEFORE" "$HEAD_SHA")" = "docs_only=true" ]; then
-            OK="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?head_sha=$BEFORE&status=completed" \
-              --jq '[.workflow_runs[] | select(.conclusion == "success")] | length')"
-            if [ "${OK:-0}" -gt 0 ]; then CODE=false; fi
-          fi
+          BASE="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ios.yml/runs?branch=$BRANCH&status=success&per_page=50" \
+            --jq '.workflow_runs[].head_sha' 2> /dev/null | bash scripts/ci-last-green.sh "$HEAD_SHA" || true)"
+          if [ -n "$BASE" ] && [ "$(bash scripts/ci-docs-only.sh "$BASE" "$HEAD_SHA")" = "docs_only=true" ]; then CODE=false; fi
           echo "code=$CODE" >> "$GITHUB_OUTPUT"
-          echo "Run the CI jobs: $CODE (before: ${BEFORE:-none}, head: $HEAD_SHA)"
+          echo "Run the CI jobs: $CODE (last green: ${BASE:-none}, before: ${BEFORE:-none}, head: $HEAD_SHA)"
 
-  # The CI and release scripts. Separate from `changes`, whose failure would skip the macOS jobs.
   shellcheck:
     name: shellcheck
     needs: changes
@@ -89,6 +90,9 @@ jobs:
     name: pod lib lint
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ios-lint-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -118,6 +122,9 @@ jobs:
     name: Example build and analyze
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ios-example-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
@@ -197,6 +204,9 @@ jobs:
     name: Unit tests
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ios-unit-tests-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
@@ -223,6 +233,9 @@ jobs:
     name: Example screenshots
     needs: changes
     if: needs.changes.outputs.code == 'true'
+    concurrency:
+      group: ios-screenshots-${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     # Pushes the screenshots to the ci-screenshots branch (artifact storage is not reachable from every reader).
