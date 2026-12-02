@@ -63,7 +63,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 ## Git, commits and pull requests (tag: `git`)
 
 - **Before any git operation, read [docs/instructions/git.md](docs/instructions/git.md) in full** (every line; again
-  when it changed); then run it. Read-only commands (`status`, `log`, `diff`) excepted.
+  when it changed); then run it. Read-only commands (`status`, `log`, `diff`) excepted. Network git commands run over HTTP/1.1, which has priority over HTTP/2 (`git -c http.version=HTTP/1.1 …`; tags `git` and `ci-cd`).
 - Every branch with commits has an open pull request (base: the previously active PR's branch, else `master`); more
   than two open PRs: ask first. On a branch other than `master` / `main`, commit and push without asking. Never put a CI skip marker in a commit.
 - Messages: `git cz` style `<type>(<scope>): <emoji> <subject>`, 3 to 64 characters, English only, the author line
@@ -121,7 +121,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## CI/CD: never idle while CI runs (tag: `ci-cd`)
 
-- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push that changes only documents skips the jobs (job `changes`, `scripts/ci-docs-only.sh`; never a skip marker): nothing to watch. Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push that changes only documents skips the jobs (job `changes`, `scripts/ci-docs-only.sh`; never a skip marker): nothing to watch. Pull git over HTTP/1.1, not HTTP/2 (large repositories). Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
 
 ## Documentation, screenshots and parity tables (tag: `docs`)
 

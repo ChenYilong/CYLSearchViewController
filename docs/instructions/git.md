@@ -220,3 +220,13 @@ remote. Name the base branch in the reply.
      never cancels a running run (`.github/workflows/ios.yml`, concurrency); it only replaces the pending one.
   3. A pull request that changes only documents already skips the macOS build steps by itself (job `Changes`).
 
+## Pull git over HTTP/1.1 (added 2026-12-02)
+
+- Prompt (verbatim): "执行git 操作前，必须全文阅读git 对应的tag文件。再进行git操作。全英文更新将该经验写进ci cd tag，与git tag 用 HTTP/1.1 拉 git,优先级高于 HTTP/2，优先使用HTTP/1.1 拉 git。避免以下问题: 用 HTTP/1.1 拉 git,避开 tab bar 大仓库下载时 HTTP/2 流被取消的问题"
+- Prompt (English): "Before any git operation, read the git tag file in full, then run the git operation. Write this experience, in English, into the ci-cd tag and the git tag: pull git over HTTP/1.1; it has priority over HTTP/2; prefer HTTP/1.1 for pulling git. This avoids the problem that an HTTP/2 stream is cancelled while the large tab bar repository downloads."
+- Rules (tags `git` and `ci-cd`; the same text sits in docs/instructions/git.md and docs/instructions/ci-cd.md):
+  1. Every network git command (`clone`, `fetch`, `pull`, `ls-remote`, `push`, `submodule update`) runs over HTTP/1.1, which has priority over HTTP/2: `git -c http.version=HTTP/1.1 <command>`. For a clone or checkout that stays, set it once in that repository: `git config http.version HTTP/1.1` (repository-local; never edit the global git configuration for this).
+  2. Reason: downloading a large repository (the CYLTabBarController repository, hundreds of MB, and its mirrors, which SwiftPM clones whole) over HTTP/2 can end with a cancelled stream (`RPC failed`, `curl 92 HTTP/2 stream ... was not closed cleanly: CANCEL`, `early EOF`, `invalid index-pack output`). HTTP/1.1 does not multiplex, so one cancelled stream cannot abort the pack.
+  3. Applies to scripts too: `scripts/*.sh` and workflow steps that clone or fetch a large sibling repository (`ci-checkout-dependencies.sh`, `ci-spm.sh`, `pod-lint.sh`) must use the `-c http.version=HTTP/1.1` form or the repository-local setting (TODO: not yet applied to those scripts; the next change to each adds it). A CocoaPods or SwiftPM step that clones by itself is told through `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1` in its environment.
+  4. When a pull still fails, retry once over HTTP/1.1 before looking for another cause; report the first error text.
+- Applied once in the task that added it: `docs/instructions/git.md` was read in full (222 lines) before the git operations of that task.

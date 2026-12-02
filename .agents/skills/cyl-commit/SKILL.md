@@ -82,3 +82,5 @@ and the pull request would show none. `scripts/check-commit-message.sh` rejects 
 
 
 - Since 2026-12-02 (tag `assets`, docs/instructions/assets.md): `docs/assets` in this skill means the folder `CYLSearchViewController/docs/assets/` of the image repository https://github.com/ChenYilong/ChenYilong (local `../ChenYilong/CYLSearchViewController/docs/assets/` first); images are never committed to this repository.
+
+- Pull git over HTTP/1.1 (priority over HTTP/2): `git -c http.version=HTTP/1.1 <clone|fetch|pull|push>`, or `git config http.version HTTP/1.1` in the repository; HTTP/2 streams are cancelled while large repositories download. See docs/instructions/git.md, "Pull git over HTTP/1.1" (tags `git` and `ci-cd`).

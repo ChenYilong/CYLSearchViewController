@@ -33,3 +33,5 @@ Details: `ci-cd.md`, "Documents-only pushes".
 Use `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger` for every CI query. curl against
 `api.github.com` only when the MCP cannot answer, with a token and at most one request per 60 s; an answer without `workflow_runs`, a 403 or 429, or an empty
 body is UNKNOWN, never "finished" or "green". Check a surprising result once through the MCP. Details: `ci-cd.md`.
+
+- Pull git over HTTP/1.1 (priority over HTTP/2): `git -c http.version=HTTP/1.1 <clone|fetch|pull|push>`, or `git config http.version HTTP/1.1` in the repository; HTTP/2 streams are cancelled while large repositories download. See docs/instructions/git.md, "Pull git over HTTP/1.1" (tags `git` and `ci-cd`).
