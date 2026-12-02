@@ -124,6 +124,55 @@ Known risks to check, not yet checked:
 - **`ci-spm.sh`** has `--placeholder-local` (and `generate.rb` `CYL_PLACEHOLDER_LOCAL`) for a PlaceHolder revision that is not pushed yet; `CYL_TABBAR_LOCAL` is for a folder named `CYLTabBarController-Swift`.
 - **Still open**: PlaceHolder must push the mirror pin (its session has the same edit locally; I sent the `swiftLanguageModes: [.v5]` line), then this repository repins PlaceHolder and runs `ci-spm.sh` with no local override (row 1a); ClassifyMenu's 261 MB repository; `swift package resolve` without any cache was not timed.
 
+## Result 4: the graph on three thin mirrors (2026-12-03, macOS 27.3, Xcode 27.2, own simulator, HTTP/1.1)
+
+- Package.swift: ClassifyMenu mirror `CollectionViewClassifyMenu-Swift` (tag 1.0.0, commit fb76ff73, by `revision:`), tab bar mirror 65c6160c, PlaceHolder mirror `CYLTableViewPlaceHolder-Swift` 618e968f, Dealloc main URL `from: "1.4.0"`. One tab bar package, no local override.
+- `sh scripts/ci-spm.sh --core local` on a cold cache: build ok, `CYLSPM-SELFCHECK OK images=43 missingImages=[] strings=258 missingStrings=[]`, **9 min 02 s** (16 min 40 s with the main ClassifyMenu; 36 min 41 s with the main PlaceHolder too).
+- `repositories/` (`du -sk`): ClassifyMenu mirror 5 MB (was 261 MB), Dealloc 40 MB, tab bar mirror 2.6 MB, PlaceHolder mirror 1 MB; cache 49 MB (was 306 MB).
+- Version requirements: SwiftPM refuses `from: "1.0.0"` on the ClassifyMenu mirror ("is required using a stable-version but depends on an unstable-version package cyltabbarcontroller-swift"), because its tag 1.0.0 names the tab bar by revision. So this package keeps `revision:` for ClassifyMenu and PlaceHolder until they publish tags whose manifests use `from:` (waits for the tab bar tag 1.100.1, commit d5c62923, which names `CYLDeallocBlockExecutor-Swift`). Then in one round: tab bar `from: "1.100.1"`, ClassifyMenu mirror and PlaceHolder mirror `from:`, Dealloc `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"`, never both Dealloc URLs.
+- Podspec (owner order 2026-12-03: no commit references, always the newest published dependency): no dependency names a version any more (`CYLDeallocBlockExecutor` lost its `~> 1.4`); comments say that Podfiles name `:git` and `:tag` until the pods are on the trunk.
+
+## Result 5: every dependency by version on the four thin mirrors (2026-12-03, macOS 27.3, Xcode 27.2, own simulator, HTTP/1.1, cold cache)
+
+- Package.swift (owner order: no commit references, newest published release): `CollectionViewClassifyMenu-Swift` `from: "1.0.1"`, `CYLTabBarController-Swift` `from: "1.100.1"` with `traits: []`, `CYLTableViewPlaceHolder-Swift` `from: "2.0.0"`, `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"`. No `revision:`, no local override. Resolved (`Package.resolved` of the app): ClassifyMenu-Swift 1.0.1 (23eda4cc), Dealloc-Swift 1.4.0 (99344902), tab bar mirror 1.100.1 (d5c62923), PlaceHolder-Swift 2.0.0 (bcac92be): one tab bar package, no Lottie.
+- `sh scripts/ci-spm.sh --core local`: build ok, `CYLSPM-SELFCHECK OK images=43 missingImages=[] strings=258 missingStrings=[]`, **1 min 47 s** in all (36 min 41 s with the main repositories, 9 min 02 s with revision pins on three mirrors).
+- `repositories/` (`du -sk`): ClassifyMenu-Swift 5 MB, tab bar mirror 2.6 MB, PlaceHolder-Swift 1 MB, Dealloc-Swift 0.1 MB; cache **8.9 MB** (306 MB before the mirrors). Row 1a is met: a cold resolve of the whole graph, with no local override.
+- This supersedes the "keeps `revision:`" text of Result 4: the tags that make `from:` possible exist since 2026-12-03 (ClassifyMenu-Swift 1.0.1, PlaceHolder-Swift 2.0.0, tab bar mirror 1.100.1). An integrator can now require this package by version once it has a tag (0.1.0, which also tags the mirror `CYLSearchViewController-Swift`).
+- `Examples/CYLTabBarSPM` (products `CYLTabBarController` and `CYLBadge`, default traits) on `from: "1.100.1"`: BUILD SUCCEEDED, cold, 37 s of build time after the downloads; resolved tab bar mirror 1.100.1, Dealloc-Swift 1.4.0, lottie-spm 4.6.1; `repositories/`: Dealloc-Swift 0.1 MB (was 40 MB), tab bar mirror 2.7 MB, lottie-spm 93 MB.
+- Not run: an app that requires `CYLSearchViewController` itself by version from the mirror (needs the 0.1.0 tag first); the default-trait (Lottie) and Rive builds of this core.
+
+## `git grep` of the dependency references (2026-12-03, owner: "write each project's git grep output into the document")
+
+Run at the working tree of `release/0.1.0` (this pull request; `master` still has the old manifests until it is merged). Purpose: show that no manifest of the iOS core names a main repository or a commit where a mirror or a release belongs.
+
+```text
+$ git grep -n "CYLDeallocBlockExecutor" -- Package.swift CYLSearchViewController.podspec Podfile Examples ':(glob)CrossPlatform/**/Podfile' ':(glob)**/Package.swift'   (pbxproj and Package.resolved left out)
+CYLSearchViewController.podspec:42:  # CYLDeallocBlockExecutor's life cycle events (didEnterScreen of a UIView, and the app becoming active while on s
+CYLSearchViewController.podspec:44:  s.dependency 'CYLDeallocBlockExecutor'
+CrossPlatform/flutter_cylsearch/example/ios/Podfile:47:  # The badge of CYLTabBarController needs CYLDeallocBlockExecutor 1.4 (1.4.0, on the trunk: a 
+CrossPlatform/flutter_cylsearch/example/ios/Podfile:48:  pod 'CYLDeallocBlockExecutor'
+CrossPlatform/react-native-cylsearch/example/ios/Podfile:27:  # The badge of CYLTabBarController needs CYLDeallocBlockExecutor 1.4 (1.4.0, on the trun
+CrossPlatform/react-native-cylsearch/example/ios/Podfile:28:  pod 'CYLDeallocBlockExecutor'
+Examples/CYLSearchSPM/generate.rb:5:#   CYL_DEALLOC_LOCAL=/path/to/CYLDeallocBlockExecutor  a local checkout of that package at the revision the core 
+Examples/CYLTabBarSPM/generate.rb:3:# CYLTabBarController-Swift is the source mirror of CYLTabBarController (about 2.7 MB instead of 291 MB); version 
+Package.swift:8:// CollectionViewClassifyMenu-Swift, CYLTabBarController-Swift, CYLTableViewPlaceHolder-Swift and CYLDeallocBlockExecutor-Swift, a few
+Package.swift:26:        .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git", from: "1.4.0"),
+Package.swift:36:                .product(name: "CYLDeallocBlockExecutor", package: "CYLDeallocBlockExecutor-Swift"),
+Podfile:29:  # CYLTabBarController's badge needs CYLDeallocBlockExecutor 1.4 (1.4.0, on the trunk: a plain pod, newest release) (as CollectionViewClas
+Podfile:30:  pod 'CYLDeallocBlockExecutor'
+
+$ git grep -nE "revision:|:commit|'revision'|branch:" -- Package.swift Podfile 'CrossPlatform/*/example/ios/Podfile' 'Examples/*/generate.rb'
+CrossPlatform/flutter_cylsearch/example/ios/Podfile:50:  pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'Lottie'], :git => 'https://github.com/C
+CrossPlatform/react-native-cylsearch/example/ios/Podfile:30:  pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'Lottie'], :git => 'https://github.
+Examples/CYLSearchSPM/generate.rb:35:  ref.requirement = { 'kind' => 'revision', 'revision' => ENV.fetch('CYL_CORE_REVISION') }
+Podfile:15:  pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'Lottie'], :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :com
+
+$ git grep -nE "CYLDeallocBlockExecutor\.git|CollectionViewClassifyMenu\.git|CYLTableViewPlaceHolder\.git|CYLTabBarController\.git" -- Package.swift 'Examples/*/generate.rb'
+(no match: `Package.swift` and the generators name no main repository URL)
+```
+
+Reading: `Package.swift` names only the four mirrors, all by `from:`; the Dealloc main URL is gone from it (it was `CYLDeallocBlockExecutor.git` `from: "1.4.0"` until `bfa2b6e8`). The three `CYLTableViewPlaceHolder` lines are the one documented exception (docs/instructions/cyl-tabbar.md: tag 1.1.0 has no Core and Lottie subspecs; 2.0.0 will); `Examples/CYLSearchSPM/generate.rb` line 35 pins the revision of THIS core for the `--core remote` test, not a dependency. The other projects (ClassifyMenu, PlaceHolder, tab bar, Dealloc) write their own output in their documents.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is

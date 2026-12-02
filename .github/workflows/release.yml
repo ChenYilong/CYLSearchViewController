@@ -1,0 +1,67 @@
+# Release on a version tag (e.g. 0.1.0), pushed by scripts/release.sh. Adapted from CYLTabBarController's release.yml, without the CocoaPods
+# trunk push: CollectionViewClassifyMenu, CYLAnimatedItem, CYLBadge and CYLUtils are not on trunk, so the release is a git tag plus a GitHub
+# Release (docs/Release.md). Runs on ubuntu: nothing here builds.
+#   1. The tag equals s.version of CYLSearchViewController.podspec and points at a commit on master.
+#   2. A GitHub Release with generated notes.
+#   3. The source mirror is normally published by scripts/release.sh itself (same run, same tag). When the secret SPM_MIRROR_TOKEN (a token
+#      that can push to ChenYilong/CYLSearchViewController-Swift) exists, this job syncs and tags it too; a mirror that already has the tag is a no-op.
+name: Release
+
+on:
+  push:
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish ${{ github.ref_name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Tag matches the podspec and master
+        run: |
+          VERSION="$(sed -n "s/^[[:space:]]*s\.version[[:space:]]*=[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" CYLSearchViewController.podspec | head -n 1)"
+          if [ "$VERSION" != "$TAG" ]; then
+            echo "::error::The tag $TAG does not match s.version ($VERSION) in CYLSearchViewController.podspec."
+            exit 1
+          fi
+          git fetch -q origin master
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/master; then
+            echo "::error::The tag $TAG is not on master."
+            exit 1
+          fi
+
+      - name: GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists."
+          else
+            gh release create "$TAG" --verify-tag --generate-notes --title "$TAG"
+          fi
+
+      - name: Source mirror for Swift Package Manager
+        env:
+          SPM_MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN }}
+        run: |
+          if [ -z "$SPM_MIRROR_TOKEN" ]; then
+            echo "::warning::The secret SPM_MIRROR_TOKEN is not set: run scripts/sync-spm-mirror.sh master --tag $TAG by hand."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          CYL_SPM_MIRROR_URL="https://x-access-token:${SPM_MIRROR_TOKEN}@github.com/ChenYilong/CYLSearchViewController-Swift.git" \
+            bash scripts/sync-spm-mirror.sh master --tag "$TAG"

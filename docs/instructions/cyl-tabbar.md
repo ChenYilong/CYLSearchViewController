@@ -56,3 +56,12 @@ CYLTabBarController's `AGENTS.md` and `cyl-*` skills at its latest commit
 - Keep an even number of normal tabs so the plus button sits in the middle; set `CYLPlusButtonIndexInTabBar` otherwise.
   The plus button is not counted in the tab items.
 - Give the plus button a title when titles are aligned with the tab titles.
+
+## No commit references; newest published release (added 2026-12-03, supersedes "Depend on the latest commit" above)
+
+- Prompt (verbatim): "检查你的iOS core 所依赖的子仓库 避免使用commit引用 总是使用最新版依赖，也就是不指定版本方式依赖。我们默认你所依赖的库都已发布。重点检查spec文件和spm文件"
+- Prompt (English): "Check the sub-repositories your iOS core depends on: avoid commit references; always use the newest release of the dependencies, that is, depend on them without naming a version. Assume that every library you depend on is published. Check the spec file and the SPM file first."
+- Rules: the podspec names no dependency version (`s.dependency 'X'`). Podfiles name a published dependency by its release tag (`:git` plus `:tag`) while it is not on the trunk, and as a plain `pod 'X'` once it is (CYLDeallocBlockExecutor 1.4.0, CYLTabBarController 1.99.72 only; CYLBadge, CYLUtils, CYLAnimatedItem, CollectionViewClassifyMenu are not). `Package.swift` uses `from:` where SwiftPM allows it and `revision:` only for a dependency whose tag names a revision itself (SwiftPM refuses a version requirement on it).
+- Exceptions in force (2026-12-03): CYLTableViewPlaceHolder stays on a commit in Podfiles (its tag 1.1.0 has no Core and Lottie subspecs; 2.0.0 will); ClassifyMenu-Swift and PlaceHolder-Swift stay on `revision:` in `Package.swift` until they publish tags with `from:` (docs/Swift-Package-Manager.md, Result 4).
+- `scripts/latest-cyl-commit.sh` and its Podfile line are no longer used for the tab bar family.
+

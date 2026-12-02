@@ -4376,3 +4376,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   session **reported** a fix in `c262d60a`, outside the pinned pair, not checked here).
 - TODO (3 points): a green iOS run on the branch head (macOS session).
 - Follow-up outside the score: no Android image badge; "hot" is a text badge.
+
+## README: core feature demo screenshots (2026-12-03, owner)
+
+- Status: TODO.
+- Prompt (verbatim): "更新readme增加必要核心功能演示截图"
+- Prompt (English): "Update the README and add the necessary demo screenshots of the core features."
+- Context: the README screenshot section shows commit 9735f79 (2026-11-12, before the Swift core and the 0.1.0 release). Plan: run `scripts/example-screenshots.sh` on the own simulator (iPhone 18 Pro, CYLSearch iOS TODOs, iOS 27.2) at the release commit, pick the core feature screens (search bar moves into the navigation bar, suggestions, tag style, multiple mode), crop and stitch one image top to bottom, upload it and the originals to the image repository (`CYLSearchViewController/docs/assets/`), label them (platform, host, simulator, SDK, commit, time) and replace the README block.
+- TODO: everything above (0 of 5 steps).

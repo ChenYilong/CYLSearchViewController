@@ -2,7 +2,7 @@
 
 ## Task (2026-12-02, owner): merge to master, tag, release script, publish, tell integrators
 
-- Status: TODO (waits for the screenshot history rewrite; see the order below).
+- Status: IN PROGRESS (2026-12-03). The owner merged pull request 11 into `master` himself on 2026-12-02 (merge commit `78496f2b`), so the screenshot history rewrite (force push of the branch) no longer applies: `master` holds those commits and is never rewritten. Release branch `release/0.1.0`.
 - Prompt (verbatim): "合并到master 打tag ，复制cyltabbar里的脚本改造为本仓库的发布脚本，发布新版本。并通知集成方以版本方式依赖"
 - Prompt (English): "Merge into master, create the tag, copy the script in CYLTabBarController and adapt it as this repository's release script, publish the new version, and tell the integrators to depend on it by version."
 - Context: pull request 11 (`feat/harmonyos-parity`, 1423 commits, about 217k added lines) is the only open one; the merge score is 88/100 and gates G1, G2 and G4 are open (docs/merge-readiness-feat-harmonyos-parity.md). The owner's explicit order overrides those gates; it is recorded here with its date and prompt.
@@ -40,3 +40,32 @@ Question: merge and tag now, or rewrite the screenshot history first? Answer: "R
 ### CI check (2026-12-02)
 
 - Test of the documents-only fix (docs/instructions/ci-cd.md, fifth request): this note was pushed as a documents-only commit on top of `9d36e7ba`, whose full run was still queued. Expected: the `Changes` job prints `Run the CI jobs: false` and all other jobs are skipped within a minute. Result (run 46861723111, 2026-12-02): the `Changes` job started within 5 seconds although run 46861653280 (`9d36e7ba`) was still in progress, so the workflow-level queue is gone. Its decision line: `Run the CI jobs: true (last green: 06bb8db0, before: 9d36e7ba, head: 413a9ae3)`. That is correct, not a bug: between the last green commit `06bb8db0` and this head lie two code commits (`5a474684` Package.swift, `9d36e7ba` workflow and scripts) whose runs have not finished, so the code is unverified and CI must run. A documents-only push on top of a green or documents-only-skipped commit is skipped (runs 46845000137 and 46850890361: 35 s and 31 s). Not observed yet: a documents-only push while a macOS run of the last code commit is still queued, which is skipped only once that run is green.
+
+## Update 2026-12-03: third prompt, mirror, release script, tag (the order that applies now)
+
+- Prompt (verbatim): "并为 CYLSearchViewController 以及 CYLSearchViewController-Swift(打标签、模仿cyltabbar 发布脚本 发布 ，完成cyltabbar spm瘦身 ... 通知所有集成方更新tag 版本号依赖 master为准"
+- Prompt (English): "And for CYLSearchViewController and CYLSearchViewController-Swift: create the tag, publish with a release script modelled on CYLTabBarController's, completing the tab bar SPM slimming ... tell all integrators to update to the tag version dependency, master is the baseline."
+- Done on branch `release/0.1.0` (from `master` at `78496f2b`): `scripts/release.sh` (checks, annotated tag, tag push; dry run by default), `.github/workflows/release.yml` (tag -> GitHub Release, optional mirror sync with the secret `SPM_MIRROR_TOKEN`), `scripts/sync-spm-mirror.sh` and `scripts/spm-mirror-README.md` (source mirror `ChenYilong/CYLSearchViewController-Swift`: `Package.swift`, `Sources/CYLSearchBar`, the resource bundle, `LICENSE`), CHANGELOG heading `## 0.1.0`.
+- Order: (1) release pull request merged into `master`; (2) `scripts/release.sh 0.1.0` dry run, then `--apply`; (3) create the mirror repository, `scripts/sync-spm-mirror.sh master --tag 0.1.0`; (4) tell the integrators; (5) SPM by version after the tab bar round (below).
+- Limit that stays: `Package.swift` of `0.1.0` requires ClassifyMenu, the PlaceHolder mirror and the tab bar by `revision:`. SwiftPM then rejects a version requirement on this package (a package that depends on a revision can itself be required only by branch or revision). CocoaPods integrators use `:git => 'https://github.com/ChenYilong/CYLSearchViewController.git', :tag => '0.1.0'`. SPM by version needs a later tag (0.1.1) after the tab bar round: tab bar `from: "1.100.0"` (tag on `CYLTabBarController-Swift`, 65c6160c), the PlaceHolder mirror at its new revision (bf21aaea), and a ClassifyMenu commit with the same tab bar requirement (ClassifyMenu waits for its owner).
+- Measured (2026-12-03, cold cache, HTTP/1.1, all dependencies remote, PlaceHolder mirror 618e968f): `Examples/CYLSearchSPM` build ok, self-check OK, 16 min 40 s (was 36 min 41 s with a local PlaceHolder: the main PlaceHolder repository is 1.1 GB). `repositories/` (`du -sk`): ClassifyMenu 261 MB, Dealloc 40 MB, tab bar mirror 2.6 MB, PlaceHolder mirror 1.1 MB; cache 306 MB. ClassifyMenu is 85 % of the download.
+
+### TODO (2026-12-03)
+
+- Release pull request merged (0 of 5 steps above done at the time of writing); mirror repository creation and first sync; tag `0.1.0`; GitHub Release; integrator notice; 0.1.1 for SPM by version.
+
+### Dependency round for SPM by version (2026-12-03)
+
+Required together: tab bar `from: "1.100.0"` (mirror `CYLTabBarController-Swift`, tag on 65c6160c), PlaceHolder mirror at its new revision (bf21aaea, by revision), a ClassifyMenu commit with the same tab bar requirement (waits for its owner). Dealloc: keep the direct dependency on the MAIN URL `CYLDeallocBlockExecutor` `from: "1.4.0"` in this round, because tab bar tag 1.100.0 still names the main URL (two Dealloc URLs in one graph give duplicate targets). Switch to `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"` (package `CYLDeallocBlockExecutor-Swift`) only together with the next tab bar tag, whose Package.swift names it; the tab bar session owns that switch and announces it. Until then the 43 MB cold resolve measured by PlaceHolder stays.
+
+### Owner prompts of 2026-12-03 (logged verbatim)
+
+- Prompt (verbatim): "ClassifyMenu 1.0.0 已经创建供spm瘦身使用的镜像，请更新你的导入以支持spm瘦身https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift"
+- Prompt (English): "ClassifyMenu 1.0.0 has created the mirror for the SPM slimming; update your imports to support the SPM slimming: <the mirror URL>." Done: `Package.swift` names the mirror at fb76ff73 (tag 1.0.0) by `revision:` (docs/Swift-Package-Manager.md, Result 4).
+- Prompt (verbatim): "检查你的iOS core 所依赖的子仓库 避免使用commit引用 总是使用最新版依赖，也就是不指定版本方式依赖。我们默认你所依赖的库都已发布。重点检查spec文件和spm文件"
+- Prompt (English): "Check the sub-repositories your iOS core depends on: avoid commit references; always use the newest release of the dependencies, that is, depend on them without naming a version. Assume that every library you depend on is published. Check the spec file and the SPM file first." Done: the podspec names no dependency version; Podfiles use release tags (PlaceHolder stays on a commit: its tag 1.1.0 has no Core and Lottie subspecs); rule in docs/instructions/cyl-tabbar.md. Open: `from:` in `Package.swift` for ClassifyMenu-Swift and PlaceHolder-Swift needs their new tags (ClassifyMenu: tab bar `from: "1.100.1"`; PlaceHolder-Swift: tag with 2.0.0), then the one round: tab bar `from: "1.100.1"` (CYLTabBarController-Swift, d5c62923), `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"`, PlaceHolder-Swift revision 020c3b4e until its tag.
+
+### Update 2026-12-03 (evening): SPM by version is possible for 0.1.0
+
+The four mirror tags exist (ClassifyMenu-Swift 1.0.1, tab bar mirror 1.100.1, PlaceHolder-Swift 2.0.0, Dealloc-Swift 1.4.0) and `Package.swift` uses `from:` for all of them (docs/Swift-Package-Manager.md, Result 5: cold build 1 min 47 s, cache 8.9 MB). The limit "SPM cannot require this package by version" above is lifted: tag `0.1.0` with `scripts/release.sh 0.1.0 --apply`, which also publishes and tags the mirror `CYLSearchViewController-Swift`. Integrators then use `.package(url: ".../CYLSearchViewController-Swift.git", from: "0.1.0")` or `:git` plus `:tag => '0.1.0'` in CocoaPods.
+
