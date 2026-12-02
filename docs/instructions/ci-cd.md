@@ -48,6 +48,8 @@ or the hour is over:
 1. Start one background watcher that checks the workflow runs of the branch's newest head every 60 seconds for at most 60 minutes and
    prints a line only when a job changes state (use the Monitor tool with an `until` loop around the GitHub API or MCP; this is the one
    allowed form of waiting, a sleep loop in the foreground is not).
+   The unauthenticated GitHub API is rate limited: an empty or error answer means "unknown", never "all finished" (a watcher once reported
+   "all finished" from an error answer); the script must require at least one run with a real `status` before it may end, or use the GitHub MCP.
 2. On a failed job: read its log (GitHub MCP `get_job_logs`), reproduce it with the local command from the table above, fix it in the
    core first, commit and push (batch the fixes of one round into one push; never a CI skip marker, tag `git`). A push cancels the
    older runs, so the watch restarts on the new head.
