@@ -1,0 +1,64 @@
+#!/bin/bash
+# Usage: scripts/sync-spm-mirror.sh [<branch>] [--tag <version>]     e.g. scripts/sync-spm-mirror.sh master --tag 0.1.0
+#
+# Copies Package.swift, Sources/CYLSearchBar, Resources/CYLSearchViewController.bundle and LICENSE of a PUSHED branch of this repository into
+# the same-named branch of the source mirror ChenYilong/CYLSearchViewController-Swift, so a project that depends on the mirror clones a few
+# megabytes, not the whole repository (Android, HarmonyOS, Flutter, React Native and the screenshot history are not in it). Adapted from
+# CYLTabBarController/scripts/sync-spm-mirror.sh. Never forces a push; the branch must be on origin, so the mirror never holds a commit that
+# the source does not. Everything in the mirror is replaced by the archive, and its README.md is written from scripts/spm-mirror-README.md.
+# --tag <version> also creates the annotated tag <version> on the mirror commit (the same version as the tag of this repository) and pushes it.
+# The mirror repository is created by the owner (2026-12-03); CYL_SPM_MIRROR_URL replaces its URL (a URL with a token, in CI).
+set -euo pipefail
+
+BRANCH=""
+TAG=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --tag) shift; TAG="${1:?--tag needs a version}" ;;
+        -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+        *) BRANCH="$1" ;;
+    esac
+    shift
+done
+cd "$(dirname "$0")/.."
+SRC="$PWD"
+BRANCH="${BRANCH:-$(git rev-parse --abbrev-ref HEAD)}"
+MIRROR_URL="${CYL_SPM_MIRROR_URL:-https://github.com/ChenYilong/CYLSearchViewController-Swift.git}"
+GIT=(git -c http.version=HTTP/1.1)
+
+"${GIT[@]}" fetch -q origin "$BRANCH"
+SHA="$(git rev-parse "origin/$BRANCH")"
+if [ -n "$TAG" ] && [ "$(git rev-parse "$TAG^{commit}" 2> /dev/null || true)" != "$SHA" ]; then
+    echo "error: the tag $TAG does not point at origin/$BRANCH ($SHA)" >&2
+    exit 1
+fi
+
+WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-search-spm-mirror.XXXXXX")"
+trap 'rm -rf "$WORK"' EXIT
+mkdir "$WORK/archive" "$WORK/mirror"
+git archive "$SHA" Package.swift Sources/CYLSearchBar Resources/CYLSearchViewController.bundle LICENSE | tar -x -C "$WORK/archive"
+
+if "${GIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
+    "${GIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"
+else
+    git -C "$WORK/mirror" init -q
+    git -C "$WORK/mirror" checkout -q -B "$BRANCH"
+fi
+rsync -a --delete --exclude '.git' "$WORK/archive/" "$WORK/mirror/"
+sed -e "s|@SHA@|$SHA|g" -e "s|@BRANCH@|$BRANCH|g" "$SRC/scripts/spm-mirror-README.md" > "$WORK/mirror/README.md"
+cd "$WORK/mirror"
+git add -A
+if git diff --cached --quiet; then
+    echo "Mirror branch $BRANCH is already at $SHA."
+else
+    git commit -q -m "Sync from ChenYilong/CYLSearchViewController@$SHA ($BRANCH)"
+    git remote get-url origin > /dev/null 2>&1 || git remote add origin "$MIRROR_URL"
+    "${GIT[@]}" push -q origin "HEAD:refs/heads/$BRANCH"
+    echo "Mirror branch $BRANCH is now at $(git rev-parse --short HEAD) (source $SHA)."
+fi
+if [ -n "$TAG" ]; then
+    git remote get-url origin > /dev/null 2>&1 || git remote add origin "$MIRROR_URL"
+    git tag -a "$TAG" -m "CYLSearchViewController $TAG (source $SHA)" HEAD
+    "${GIT[@]}" push -q origin "refs/tags/$TAG"
+    echo "Mirror tag $TAG is on $(git rev-parse --short HEAD)."
+fi

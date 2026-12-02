@@ -1,0 +1,60 @@
+#!/bin/bash
+# Usage: scripts/release.sh <version> [--apply]      e.g. scripts/release.sh 0.1.0
+#
+# Release of CYLSearchViewController by git tag. Adapted from CYLTabBarController (.github/workflows/release.yml and
+# scripts/pod-lint.sh check-tag) and its sync-spm-mirror.sh flow. A dry run (default) checks everything and prints what would happen;
+# --apply creates the annotated tag and pushes it. The tag push starts .github/workflows/release.yml, which creates the GitHub Release and,
+# when the secret SPM_MIRROR_TOKEN exists, syncs the source mirror (scripts/sync-spm-mirror.sh). Without that secret run the sync by hand.
+#
+# Checks (any failure stops before a tag is made):
+#   1. The checkout is on master, clean, and equal to origin/master.
+#   2. <version> equals s.version of CYLSearchViewController.podspec (the podspec's :tag is s.version, so the tag has no `v`).
+#   3. CHANGELOG.md has a heading "## <version>".
+#   4. The tag does not exist, locally or on origin.
+#   5. The head has a successful iOS workflow run, or only documents changed since the nearest commit that has one (scripts/ci-changes.sh).
+# CocoaPods trunk is not part of this flow: CollectionViewClassifyMenu, CYLAnimatedItem, CYLBadge and CYLUtils are not on trunk yet
+# (docs/Release.md), so integrators use `:git => ..., :tag => '<version>'`.
+set -euo pipefail
+
+VERSION="${1:-}"
+APPLY=0
+[ "${2:-}" = "--apply" ] && APPLY=1
+if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    echo "usage: scripts/release.sh <major.minor.patch> [--apply]" >&2
+    exit 2
+fi
+cd "$(dirname "$0")/.."
+GIT=(git -c http.version=HTTP/1.1)
+fail() { echo "error: $*" >&2; exit 1; }
+
+"${GIT[@]}" fetch -q origin master "refs/tags/*:refs/tags/*" 2> /dev/null || fail "cannot fetch origin"
+[ "$(git rev-parse --abbrev-ref HEAD)" = "master" ] || fail "not on master"
+[ -z "$(git status --porcelain)" ] || fail "the working tree is not clean"
+HEAD_SHA="$(git rev-parse HEAD)"
+[ "$HEAD_SHA" = "$(git rev-parse origin/master)" ] || fail "master differs from origin/master"
+
+PODSPEC_VERSION="$(sed -n "s/^[[:space:]]*s\\.version[[:space:]]*=[[:space:]]*['\"]\\([^'\"]*\\)['\"].*/\\1/p" CYLSearchViewController.podspec | head -n 1)"
+[ "$PODSPEC_VERSION" = "$VERSION" ] || fail "s.version is $PODSPEC_VERSION, not $VERSION: change the podspec in a pull request first"
+grep -q "^## $VERSION" CHANGELOG.md || fail "CHANGELOG.md has no heading \"## $VERSION\""
+if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null || "${GIT[@]}" ls-remote --exit-code --tags origin "$VERSION" > /dev/null 2>&1; then
+    fail "the tag $VERSION already exists"
+fi
+
+REPO="${GITHUB_REPOSITORY:-ChenYilong/CYLSearchViewController}"
+GREEN_ON_HEAD="$(gh api "repos/$REPO/actions/workflows/ios.yml/runs?head_sha=$HEAD_SHA&status=success&per_page=1" --jq '.total_count' 2> /dev/null || echo 0)"
+if [ "$GREEN_ON_HEAD" -gt 0 ]; then
+    echo "CI: a successful iOS run on $HEAD_SHA"
+elif [ "$(GITHUB_REPOSITORY="$REPO" HEAD_SHA="$HEAD_SHA" GH_TOKEN="${GH_TOKEN:-$(gh auth token 2> /dev/null || true)}" bash scripts/ci-changes.sh ios.yml 2> /dev/null)" = "code=false" ]; then
+    echo "CI: documents only since the nearest commit with a successful iOS run"
+else
+    fail "no successful iOS run on $HEAD_SHA, and code changed since the last one"
+fi
+
+echo "Ready: tag $VERSION on $HEAD_SHA"
+if [ "$APPLY" -eq 0 ]; then
+    echo "Dry run. Run again with --apply to create and push the tag."
+    exit 0
+fi
+git tag -a "$VERSION" -m "CYLSearchViewController $VERSION" "$HEAD_SHA"
+"${GIT[@]}" push origin "refs/tags/$VERSION"
+echo "Tag $VERSION pushed. The Release workflow creates the GitHub Release."

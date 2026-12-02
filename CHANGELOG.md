@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (`feat/harmonyos-parity`, pull request 11), compared with `master` at `55022ba`
+## 0.1.0 (2026-12-03; pull request 11, `feat/harmonyos-parity`), compared with `master` at `55022ba`
 
 ### Android, HarmonyOS, WeChat mini program, Flutter, React Native
 
