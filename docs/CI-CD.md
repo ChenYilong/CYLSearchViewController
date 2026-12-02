@@ -230,3 +230,15 @@ tab bar with SVGA icons. Cropped, original pixels.
      stay (redundant, harmless).
   3. `api-alignment.yml` and `screenshot-labels.yml` stay as they are (they check the documents themselves).
   4. `master` is not protected (`protected: false`), so no required check can be left without a result today.
+
+## DONE (2026-12-02): ci-cd tag, query CI through the GitHub MCP first
+
+- **Context**: the one-hour watcher that polled `api.github.com` with curl hit the unauthenticated rate limit (shared by every session on this Mac)
+  and answered `UNKNOWN`; an earlier version had read an error answer as "all finished". The GitHub MCP is authenticated and was not limited.
+- **Prompt (verbatim, Chinese)**: "根据你的以下经验我想修改agent文件规则，更新ci cd的tag 要求优先使用GitHub MCP 查询 避免以下错误，请帮我写一份prompt，我需要给其他项目进行类似更新 ：观察器：用 curl 的版本被 API 限流（报 UNKNOWN，没有误判结束），我改用 GitHub MCP 查询，观察器继续跑。"
+- **Prompt (English)**: Based on this experience I want to change the agent file rules and update the ci-cd tag: query through the GitHub MCP first, to avoid
+  this error; write me a prompt, because I need to give it to other projects for a similar update: "watcher: the curl version was rate limited by the API
+  (it reported UNKNOWN and did not misjudge the end); I switched to the GitHub MCP and the watcher keeps running."
+- **Decision (agent, cited, the owner can overrule)**: the rule is applied in this repository too, as the same message says the agent rules are to be
+  updated ("我想修改agent文件规则，更新ci cd的tag") and memory `commit-push-on-feature-branches`; the prompt for other projects was given in the reply.
+- **Result**: section "Query CI through the GitHub MCP first" in `docs/instructions/ci-cd.md` and in the skill `cyl-ci-wait`; tag line and skill row updated.

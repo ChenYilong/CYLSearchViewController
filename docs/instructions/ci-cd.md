@@ -45,11 +45,9 @@ Write the comparison into the document of the task (the task's `docs/` entry, ta
 While waiting for CI, also **watch the run for up to one hour and keep fixing every CI error** until every job of the newest head is green
 or the hour is over:
 
-1. Start one background watcher that checks the workflow runs of the branch's newest head every 60 seconds for at most 60 minutes and
-   prints a line only when a job changes state (use the Monitor tool with an `until` loop around the GitHub API or MCP; this is the one
-   allowed form of waiting, a sleep loop in the foreground is not).
-   The unauthenticated GitHub API is rate limited: an empty or error answer means "unknown", never "all finished" (a watcher once reported
-   "all finished" from an error answer); the script must require at least one run with a real `status` before it may end, or use the GitHub MCP.
+1. Start one background watcher that only **notifies** (use the Monitor tool with an `until` loop that sleeps, for example 10 minutes at a time, and
+   prints a line when the time limit has passed or when a poll made with a token shows a change). The verdict is never taken from a bare curl
+   answer: after each notification the agent asks the GitHub MCP itself (section below). A sleep loop in the foreground is not allowed.
 2. On a failed job: read its log (GitHub MCP `get_job_logs`), reproduce it with the local command from the table above, fix it in the
    core first, commit and push (batch the fixes of one round into one push; never a CI skip marker, tag `git`). A push cancels the
    older runs, so the watch restarts on the new head.
@@ -84,3 +82,19 @@ A push that changes only documents does not run the jobs of `.github/workflows/i
 - **Required checks**: `master` is not a protected branch (checked 2026-12-02 through the GitHub MCP, `protected: false`; rulesets cannot be read with
   that token). If the owner adds required checks, name them after the job names `Changes`, `shellcheck`, `Public API comments`, `pod lib lint`,
   `Example build and analyze`, `Unit tests`, `Example screenshots`: they are skipped, which GitHub counts as passing, on a documents-only push.
+
+## Query CI through the GitHub MCP first (added 2026-12-02, fourth request)
+
+Why: a watcher that polled `https://api.github.com/...` with curl hit the unauthenticated rate limit (60 requests per hour per IP, shared by every
+session on this machine) and got an error body; one version read that empty answer as "all finished". The GitHub MCP is authenticated and was not limited.
+
+- To read the state of CI (workflow runs, jobs, job logs, check runs, pull request status, branch protection, cancel or re-run), use the GitHub MCP
+  tools first: `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger`. Do not use
+  curl, WebFetch or the unauthenticated REST API for this.
+- curl against `api.github.com` is allowed only when the MCP cannot answer, with a token (`GH_TOKEN`), and never faster than one request per 60 s. An
+  answer without the expected field (for example no `workflow_runs`), an HTTP 403 or 429, or an empty body means **UNKNOWN**: never "finished", never
+  "green", never "no failure". Report it and ask the MCP.
+- A background watcher may only poll slowly with a token and treat any error as UNKNOWN, or just notify when a time limit has passed. The final answer
+  about a run always comes from an MCP call made in the agent's own turn.
+- In a workflow file, `gh api` with `GH_TOKEN: ${{ github.token }}` is fine (the job token has its own limit).
+- A surprising result (a job "finished" in a minute, a count of zero) is checked once through the MCP before it is reported.

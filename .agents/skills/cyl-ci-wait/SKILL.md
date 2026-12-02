@@ -1,6 +1,6 @@
 ---
 name: cyl-ci-wait
-description: "Use every time a task has to wait for a CI result (pushed commit, pull request check, workflow run): run the equivalent checks on this machine while CI runs, watch the run for up to one hour and keep fixing CI errors, compare job by job, report both results."
+description: "Use every time a task has to wait for a CI result (pushed commit, pull request check, workflow run): run the equivalent checks on this machine while CI runs, watch the run for up to one hour and keep fixing CI errors, compare job by job, report both results; query CI through the GitHub MCP, never an unauthenticated curl."
 ---
 
 # Wait for CI by running it locally
@@ -17,8 +17,8 @@ Order of preference: local, then a session on the right OS, GitHub last. Never a
 
 ## Watch for one hour
 
-After starting the local checks, start one background watcher (Monitor with an `until` loop, one check per 60 s, at most 60 min) that
-prints only job state changes of the newest head. On a failed job: read the log, reproduce locally, fix in the core, push in one batch,
+After starting the local checks, start one background watcher (Monitor with a sleeping `until` loop) that only notifies after a time limit (or polls slowly with a
+token); the verdict comes from a GitHub MCP call in your own turn. On a failed job: read the log, reproduce locally, fix in the core, push in one batch,
 restart the watch on the new head. Stop after one hour or when all jobs are green; report per job. Details: `ci-cd.md`, "Watch for one hour".
 
 ## Documents-only pushes
@@ -27,3 +27,9 @@ A push that changes only documents (Markdown, `docs/`, `LICENSE`) is skipped by 
 `skipped` and the run is green, so there is nothing to watch; check the `changes` log line `Run the CI jobs: false` and go on. The job runs
 the jobs anyway when the before commit is unknown or its `ios.yml` run did not succeed. Never write a CI skip marker in a commit message.
 Details: `ci-cd.md`, "Documents-only pushes".
+
+## Query CI through the GitHub MCP first
+
+Use `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_status`), `list_branches`, `actions_run_trigger` for every CI query. curl against
+`api.github.com` only when the MCP cannot answer, with a token and at most one request per 60 s; an answer without `workflow_runs`, a 403 or 429, or an empty
+body is UNKNOWN, never "finished" or "green". Check a surprising result once through the MCP. Details: `ci-cd.md`.
