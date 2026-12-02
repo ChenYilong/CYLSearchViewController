@@ -1,6 +1,10 @@
 // CYLAnimatedItemView, the base class of the bar items (through CollectionViewClassifyMenu's CYLTagButton). Swift Package
 // Manager still compiles it into the CYLTabBarController module, where it is reached through CollectionViewClassifyMenu.
-#if canImport(CYLAnimatedItem)
+#if canImport(CYLAnimatedItemViews)
+// Swift Package Manager: the Swift views are the module CYLAnimatedItemViews, which re-exports the Objective-C half.
+import CYLAnimatedItemViews
+import CYLDeallocBlockExecutor
+#elseif canImport(CYLAnimatedItem)
 import CYLAnimatedItem
 import CYLDeallocBlockExecutor
 #endif

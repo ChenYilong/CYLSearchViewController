@@ -201,6 +201,55 @@ The podspec is an unpublished starting point; its `0.1.0` version and source
 tag do not imply a CocoaPods release. The original sample remains in the
 repository.
 
+## Swift Package Manager (iOS core, added 2026-12-02)
+
+The iOS core (`CYLSearchBar`) has a `Package.swift` at the root, product `CYLSearchViewController`. **Resolution does not
+work yet** (checked here on 2026-12-02: `swift package resolve` stops with "cyldeallocblockexecutor is required using two
+different revision-based requirements (eab21d10 and 4276a6da)"). One dependency needs a change in its own repository:
+
+1. CYLTabBarController's `Package.swift` requires CYLDeallocBlockExecutor at `4276a6da`, the core (its focus-on-appear
+   event) needs `eab21d10`, three commits newer; SwiftPM allows one revision of a package. With that one dependency
+   aligned by a local override, a package that depends on this core builds for the iOS Simulator (checked 2026-12-02).
+
+CollectionViewClassifyMenu (`74750523`, its `feat/harmony`, which pins CYLTabBarController `09e923ae`) and CYLTableViewPlaceHolder
+(`db7098f2`, branch `feat/spm-core`, pull request 43, not merged; the CocoaPods Podfile still pins its master commit) are
+pinned by commit. All three packages name the main CYLTabBarController repository; a thin source mirror of it exists
+(`CYLTabBarController-Swift`, announced by its session) but ClassifyMenu and CYLTableViewPlaceHolder do not use it yet, and
+one package URL has to be used everywhere.
+
+Once they are fixed, an app adds the same revisions (every dependency is pinned by `revision:`, as the Podfile pins by
+`:commit`; SwiftPM allows a package with revision dependencies to be required only by `branch:` or `revision:`, not by a
+version):
+
+```swift
+dependencies: [
+    .package(url: "https://github.com/ChenYilong/CYLSearchViewController.git", revision: "<commit of this branch>"),
+    .package(url: "https://github.com/ChenYilong/CYLTabBarController.git", revision: "09e923ae40b684ad41b21622d07c9f3ace01a705"),
+],
+targets: [
+    .target(name: "App", dependencies: [
+        .product(name: "CYLSearchViewController", package: "CYLSearchViewController"),
+        .product(name: "CYLTabBarController", package: "CYLTabBarController"),
+    ]),
+]
+```
+
+In Xcode: File > Add Package Dependencies, the same URLs, "Branch" or "Exact Commit". Limits: the package has no SVGA
+engine and does not mix with CocoaPods copies of the same libraries in one app (duplicate classes); the Swift views
+of CYLAnimatedItem are the module `CYLAnimatedItemViews`. The CocoaPods podspec stays the main distribution; the example
+app uses it. Details and status: `docs/task-log.md`, the hot tag badge entry.
+
+### SPM-only app (`Examples/CYLTabBarSPM`)
+
+A small app that takes CYLTabBarController through Swift Package Manager only, no CocoaPods: products
+`CYLTabBarController` and `CYLBadge` at the package revision `09e923ae` (`Package.resolved` is committed), a 3-tab
+CYLTabBarController and one CYLBadge. It builds and launches
+([screenshot](docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-only-tabbar-at-e81181fc.png): iOS Simulator iPhone 18
+Pro, iOS 27.2, Xcode 27.2, tree of `e81181fc` plus the app, 2026-12-02 12:10 NZDT). Open
+`Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj`; `ruby generate.rb` in that folder rebuilds the project. The main
+example (`CYLSearchExample`) stays on CocoaPods: its pods bring `CYLAnimatedItem`, `CYLBadge`, Lottie and
+`CYLDeallocBlockExecutor` as pods, which would duplicate the package's copies in one app.
+
 ## Local Pod reproduction example
 
 The root `CYLSearchExample.xcodeproj` uses app sources in `CYLSearchExample/`

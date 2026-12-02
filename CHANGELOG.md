@@ -30,8 +30,11 @@ In the mini program the title under the plus button sits lower than the other ta
 
 2026-12-02: the CYLTabBarController history was rewritten, so the pin moved from `a707c1ff` to the head of its
 `feat/harmony-animated-item-engines`, `09e923ae` (iOS, Flutter, Android, HarmonyOS and the mini program manifests).
-ClassifyMenu `f862e740` still bundles `a707c1ff`. This head holds more changes than the 2026-12-01 pin (the Android tab bar
+CollectionViewClassifyMenu moved from `f862e740` to `74750523`, which names `09e923ae`. This head holds more changes than the 2026-12-01 pin (the Android tab bar
 default of 64 dp, a theme API in `CYLTabBarController.h`, glass changes); their lines are not written yet.
+
+2026-12-02: the iOS core has a `Package.swift` (Swift Package Manager; resolution still fails on one dependency, see the README),
+and `Examples/CYLTabBarSPM` takes CYLTabBarController through Swift Package Manager only.
 
 CYLTabBarController `e4647950` and CollectionViewClassifyMenu `5d40c0c7` draw every badge with CYLBadge. `master` has
 none of these platforms, so only builds made from earlier commits of this branch are affected:

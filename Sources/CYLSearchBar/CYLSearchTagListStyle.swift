@@ -9,7 +9,11 @@
 //
 
 import CollectionViewClassifyMenu
+#if canImport(CYLAnimatedItemViews)
+import CYLAnimatedItemViews // Swift Package Manager: the Swift views live in this module.
+#else
 import CYLAnimatedItem
+#endif
 import UIKit
 
 /**

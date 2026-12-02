@@ -26,7 +26,7 @@ target 'CylsearchExample' do
   pod 'CYLSearchViewController', :path => '../../../..'
   # The badge of CYLTabBarController needs CYLDeallocBlockExecutor 1.4, not on the trunk yet (as the root Podfile).
   pod 'CYLDeallocBlockExecutor', :git => 'https://github.com/ChenYilong/CYLDeallocBlockExecutor.git', :commit => 'eab21d10f8e80ccee67e6e74271cd5bc6ff9a50e'
-  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => 'f862e7407a046cbb7619bdcc004f35ddab450f48'
+  pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :commit => '747505230a167bdfca41f4c6a4c78cdd9f553cd4'
   pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'Lottie'], :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :commit => '3c196dd919bcb71f74bf4b75ff02a731873b283a'
 
   # CYLTabBarController for react-native-cyltabbar (the example's tab bar), from the pinned checkout

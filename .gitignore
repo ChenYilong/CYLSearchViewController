@@ -20,3 +20,7 @@ __pycache__/
 
 # Agent worktrees (Claude Code); never committed
 .claude/worktrees/
+
+# SwiftPM build output (Package.swift at the root).
+.build/
+.swiftpm/

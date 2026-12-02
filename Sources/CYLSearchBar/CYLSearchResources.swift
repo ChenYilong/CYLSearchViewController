@@ -23,7 +23,13 @@ public final class CYLSearchResources: NSObject {
      * The resource bundle, found next to this class's framework or in the main bundle; nil when it is missing.
      */
     @objc public static let resourceBundle: Bundle? = {
-        for container in [Bundle(for: CYLSearchResources.self), Bundle.main] {
+        #if SWIFT_PACKAGE
+        // Swift Package Manager copies the folder into the module's own resource bundle, `Bundle.module`.
+        let containers = [Bundle.module, Bundle(for: CYLSearchResources.self), Bundle.main]
+        #else
+        let containers = [Bundle(for: CYLSearchResources.self), Bundle.main]
+        #endif
+        for container in containers {
             if let url = container.url(forResource: "CYLSearchViewController", withExtension: "bundle"),
                let bundle = Bundle(url: url) {
                 return bundle

@@ -67,7 +67,7 @@ when a task adds, changes or compares an image, an icon or another file of a cor
   same kind.
 - Corrected 2026-11-30: the sentence "This repository's core has no image files today" was out of date. The iOS core
   ships the placeholder images in `Resources/CYLSearchViewController.bundle`; its search bar icons are still SF Symbols.
-  This branch has no `Package.swift`; the podspec copies the bundle.
+  The podspec copies the bundle; since 2026-12-02 the root `Package.swift` copies it too (`.copy`, read through `Bundle.module`), but SwiftPM resolution does not work yet (README, "Swift Package Manager").
 
 ## State (2026-11-30)
 

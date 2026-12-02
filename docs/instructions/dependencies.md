@@ -155,7 +155,8 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
 
 - 2026-12-02: after the CYLTabBarController history rewrite every manifest of this repository names
   `09e923ae40b684ad41b21622d07c9f3ace01a705`, the head of its `feat/harmony-animated-item-engines`; the old pins can no longer
-  be fetched. CollectionViewClassifyMenu `f862e740` still bundles `a707c1ff` until it re-bundles.
+  be fetched. Since later that day CollectionViewClassifyMenu `747505230a167bdfca41f4c6a4c78cdd9f553cd4` (its `feat/harmony`, which
+  names `09e923ae`; 20 commits after `f862e740`, none in its iOS library) replaces `f862e740` in every manifest.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 
