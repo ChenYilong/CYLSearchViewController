@@ -39,3 +39,19 @@ A workflow that has no local equivalent yet gets one: add the script under `scri
 ## Evidence
 
 Write the comparison into the document of the task (the task's `docs/` entry, tag `docs`), with the commit id and the date.
+
+## Watch for one hour and keep fixing (added 2026-12-02, second request)
+
+While waiting for CI, also **watch the run for up to one hour and keep fixing every CI error** until every job of the newest head is green
+or the hour is over:
+
+1. Start one background watcher that checks the workflow runs of the branch's newest head every 60 seconds for at most 60 minutes and
+   prints a line only when a job changes state (use the Monitor tool with an `until` loop around the GitHub API or MCP; this is the one
+   allowed form of waiting, a sleep loop in the foreground is not).
+2. On a failed job: read its log (GitHub MCP `get_job_logs`), reproduce it with the local command from the table above, fix it in the
+   core first, commit and push (batch the fixes of one round into one push; never a CI skip marker, tag `git`). A push cancels the
+   older runs, so the watch restarts on the new head.
+3. A cancelled run is not a failure: look at the newer run of the same workflow. A run stuck in `queued` or `pending` for more than
+   10 minutes is reported, not retried in a loop.
+4. After one hour, or when everything is green, stop the watcher and report per job: `local`, `GitHub`, the fixes made, and what is
+   still open. A failure that needs the owner (secrets, runner settings, permissions) is reported, never worked around.

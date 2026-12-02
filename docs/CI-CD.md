@@ -189,3 +189,5 @@ tab bar with SVGA icons. Cropped, original pixels.
 - **First run (for `5054a777`)**: local unit tests 163 run, 0 failures; shellcheck and public API comments pass; pod lint, example build and analyze
   started in parallel with the pending GitHub iOS run (results below when they finish).
 - **Local results for `5054a777`** (2026-12-02): unit tests 163/0 failures, shellcheck, public API comments, `pod lib lint` (exit 0), example build (succeeded), analyzer (succeeded). GitHub: API alignment and Screenshot labels passed; iOS was still pending when the local run ended, so no difference to explain yet.
+- **Second request, same day (appended)**: "等ci的同时，watch ci for 1hour keep fix ci error". Added "Watch for one hour and keep fixing" to
+  `docs/instructions/ci-cd.md`, the skill and the tag line; executed once for head `bd02e496` (watcher result below).

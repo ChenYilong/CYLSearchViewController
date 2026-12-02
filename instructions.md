@@ -121,7 +121,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## CI/CD: never idle while CI runs (tag: `ci-cd`)
 
-- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, debug and fix local failures, and report both results; never poll GitHub in a loop. Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop. Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
 
 ## Documentation, screenshots and parity tables (tag: `docs`)
 
