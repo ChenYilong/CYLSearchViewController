@@ -44,19 +44,33 @@ expect "all-zero before" false "0000000000000000000000000000000000000000" "$HEAD
 expect "unknown before" false "1234567890123456789012345678901234567890" "$HEAD_NOW"
 expect "equal before and head" false "$HEAD_NOW" "$HEAD_NOW"
 
-# The last green commit (scripts/ci-last-green.sh): the newest listed commit that is an ancestor of the head.
-LG="$(cd "$(dirname "$SCRIPT")" && pwd)/ci-last-green.sh"
-last() { # last <label> <expected> <head> <ids...>
-  label="$1"; want="$2"; head="$3"; shift 3
-  got="$(printf '%s\n' "$@" | bash "$LG" "$head")"
-  if [ "$got" = "$want" ]; then echo "ok   $label -> ${got:-none}"; else echo "FAIL $label -> ${got:-none} (expected ${want:-none})"; fail=1; fi
+# A rename of a script into docs/ still counts as code (git diff --no-renames lists the old path).
+git checkout -q master 2> /dev/null || git checkout -q -
+RN_BASE="$(git rev-parse HEAD)"
+git mv scripts/run.sh docs/run.md; commit rename
+expect "a script renamed into docs/" false "$RN_BASE" "$(git rev-parse HEAD)"
+
+# scripts/ci-changes.sh on real commits; GREEN_SHAS replaces the GitHub API (commits with a successful run of the workflow).
+mkdir -p scripts; cp "$(dirname "$SCRIPT")/ci-changes.sh" "$(dirname "$SCRIPT")/ci-docs-only.sh" scripts/
+commit tools; TB="$(git rev-parse HEAD)"
+decide() { # decide <label> <expected code> <env assignments...> (HEAD_SHA, BEFORE, BASE_SHA, GREEN_SHAS, GITHUB_EVENT_NAME)
+  label="$1"; want="$2"; shift 2
+  got="$(env "$@" bash scripts/ci-changes.sh ios.yml 2> /dev/null)"
+  if [ "$got" = "code=$want" ]; then echo "ok   $label -> $got"; else echo "FAIL $label -> $got (expected code=$want)"; fail=1; fi
 }
-last "newest ancestor wins" "$BASE" "$HEAD_NOW" "1234567890123456789012345678901234567890" "$BASE" "$DOCS"
-last "documents commit as green base" "$DOCS" "$HEAD_NOW" "$DOCS" "$BASE"
-last "nothing listed" "" "$HEAD_NOW"
-last "only unknown ids" "" "$HEAD_NOW" "1234567890123456789012345678901234567890"
-git checkout -q -b side "$BASE"; printf 'c\n' > Other.txt; commit side
-last "a commit of another line is skipped" "$BASE" "$(git rev-parse HEAD)" "$HEAD_NOW" "$BASE"
-# A documents commit on top of a never-green code commit: the base is the older green one, and the range holds code.
-expect "range from the last green commit holds code" false "$BASE" "$HEAD_NOW"
+git checkout -q -b flow "$TB"
+printf 'p\n' >> docs/a.md; commit d1; D1="$(git rev-parse HEAD)"
+printf 'p\n' >> README.md; commit d2; D2="$(git rev-parse HEAD)"
+printf 'p\n' >> Sources/Core/A.swift; commit c1; C1="$(git rev-parse HEAD)"
+printf 'p\n' >> docs/a.md; commit d3; D3="$(git rev-parse HEAD)"
+decide "documents on top of a green run" false HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB"
+decide "documents on top of documents on top of a green run" false HEAD_SHA="$D2" BEFORE="$D1" GREEN_SHAS="$TB"
+decide "documents on top of a green documents-only run" false HEAD_SHA="$D2" BEFORE="$D1" GREEN_SHAS="$D1"
+decide "documents on top of a cancelled or failed code run" true HEAD_SHA="$D3" BEFORE="$C1" GREEN_SHAS="$D2"
+decide "a code change on top of a green run" true HEAD_SHA="$C1" BEFORE="$D2" GREEN_SHAS="$D2"
+decide "no green run at all" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS=""
+decide "a pull request's first run, documents only, green base" false HEAD_SHA="$D2" BASE_SHA="$TB" GREEN_SHAS="$TB"
+decide "a pull request's first run, documents only, base without a green run" true HEAD_SHA="$D2" BASE_SHA="$TB" GREEN_SHAS=""
+decide "a manual run" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" GITHUB_EVENT_NAME=workflow_dispatch
+decide "unknown head" true HEAD_SHA="1234567890123456789012345678901234567890" GREEN_SHAS="$TB"
 exit "$fail"

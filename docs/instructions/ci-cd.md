@@ -56,14 +56,14 @@ or the hour is over:
 4. After one hour, or when everything is green, stop the watcher and report per job: `local`, `GitHub`, the fixes made, and what is
    still open. A failure that needs the owner (secrets, runner settings, permissions) is reported, never worked around.
 
-## Documents-only pushes (added 2026-12-02, third request)
+## Documents-only pushes (added 2026-12-02, third request; superseded by "Documents-only pushes skip the CI jobs" at the end of this file)
 
 A push that changes only documents does not run the jobs of `.github/workflows/ios.yml`; they show `skipped` (a skipped job counts as passing).
 
 - **Documents** are any Markdown file (README, AGENTS.md, CLAUDE.md, instructions.md, every SKILL.md, CHANGELOG.md), everything under `docs/`
   (images included) and `LICENSE`. Workflows, scripts, sources, resources, build files and lock files are code.
 - **How the job decides**: the first job `changes` (ubuntu, `contents: read`, `actions: read`, checkout with `fetch-depth: 0`) runs
-  `scripts/ci-docs-only.sh <before> <head>` with `github.event.before` and `github.event.pull_request.head.sha || github.sha`. The decision is per
+  `scripts/ci-docs-only.sh <before> <head>` (now called by `scripts/ci-changes.sh`) with `github.event.before` and `github.event.pull_request.head.sha || github.sha`. The decision is per
   push (the `before` commit to the head), never per pull request, and never `paths-ignore` (a pull request is compared with its base as a whole).
   Every other job of `ios.yml` has `needs: changes` and `if: needs.changes.outputs.code == 'true'`.
 - **Safety**: `code=true` (the jobs run) when the before commit is empty, all zeros, unknown to the clone or equal to the head (first push, force push,
@@ -110,12 +110,33 @@ session on this machine) and got an error body; one version read that empty answ
   4. When a pull still fails, retry once over HTTP/1.1 before looking for another cause; report the first error text.
 - Applied once in the task that added it: `docs/instructions/git.md` was read in full (222 lines) before the git operations of that task.
 
-## Documents-only pushes, fixed: base on the last green commit, no workflow-level queue (added 2026-12-02, fifth request)
+## Documents-only pushes, fixed: base on the last green commit, no workflow-level queue (added 2026-12-02, fifth request; superseded by the section at the end of this file)
 
 - Prompt (verbatim): "模仿cyldealloc里ci cd做法 仅仅更新文档 不需要全量ci流程检查。检查ci 流程 阅读agent ci cd tag，修复仅仅更新文档不更新代码也需要全量ci流程的问题bug"
 - Prompt (English): "Follow the CI/CD approach of CYLDeallocBlockExecutor: a documents-only update needs no full CI run. Check the CI flow, read the agent ci-cd tag, and fix the bug that a documents-only change, with no code change, still needs the full CI flow."
 - Compared with CYLDeallocBlockExecutor's `ci.yml` (read through the GitHub MCP, master `12230063`): the same `changes` job and `needs` / `if` gating. Two weaknesses of the first version here, both fixed:
   1. **The base was only the `before` commit.** A documents push on top of a commit whose run was queued, running, cancelled or red ran the full CI, however many pushes were documents. The base is now the **last green commit of the branch**: `scripts/ci-last-green.sh <head>` reads the head commits of the successful runs of `ios.yml` on the branch (`gh api .../runs?branch=<branch>&status=success`, newest first) and prints the first one that is an ancestor of the head. `scripts/ci-docs-only.sh <last green> <head>` then decides on everything changed since: documents only -> `code=false` (every other job skipped); any code since -> CI runs; no green commit (first push, rewritten history, no success yet) or an API error -> CI runs. A skipped run of a documents-only push counts as green (green by induction, it holds only documents on top of a green commit).
   2. **A workflow-level `concurrency` group made every run wait for the run before it.** A documents push, whose jobs are all skipped, sat in the queue behind a macOS run that waited hours for a runner. The groups are now on the four macOS jobs (`lint`, `example`, `unit-tests`, `screenshots`; one group per job and ref, `cancel-in-progress: false`, still at most one pending job per group); a skipped job takes no group, so a documents push is finished within a minute. Ubuntu jobs have no group.
-- Tests: `bash scripts/test-ci-docs-only.sh` now also covers `ci-last-green.sh` (newest ancestor wins, documents commit as base, empty list, unknown ids, another line skipped). `shellcheck scripts/*.sh` and `actionlint` pass locally.
+- Tests: `bash scripts/test-ci-docs-only.sh` covered `ci-last-green.sh` (removed in the sixth request; replaced by `ci-changes.sh`) (newest ancestor wins, documents commit as base, empty list, unknown ids, another line skipped). `shellcheck scripts/*.sh` and `actionlint` pass locally.
 - Not verified yet (needs a push): that GitHub skips a job-level group together with a job whose `if` is false (expected), and the live decision line `Run the CI jobs: false (last green: ..., before: ..., head: ...)`. Evidence is added to docs/Release.md ("CI check") after the first documents push.
+
+## Documents-only pushes skip the CI jobs (added 2026-12-02, sixth request; the rule that applies now)
+
+- Prompt (verbatim): "，我需要让仓库也遵循以下的ci检查流程，重点修改仅仅文档更新无须全量检查ci流程。包括更新agent 中cicd tag   学习资料： git pull 同级文件夹下的 cvcm 找到 feat/harmony 分支下的 docs/prompts/ci-documengs-only.md文档 reference：https://github.com/ChenYilong/CollectionViewClassifyMenu/pull/32/changes/4078de4d18296c4c4cfcd89b16fe85fdabc6e667"
+- Prompt (English): "I need this repository to follow the CI check flow below as well; the point is to change it so that a documents-only update needs no full CI run. This includes updating the `ci-cd` tag in the agent files. Learning material: `git pull` the sibling folder cvcm, find docs/prompts/ci-documengs-only.md on its feat/harmony branch; reference: <the pull request 32 link>."
+- Source: `docs/prompts/ci-documents-only.md` on the `feat/harmony` branch of CollectionViewClassifyMenu (the file name has no typo there), commit `4078de4d`, read through the GitHub MCP (not `git pull` in the sibling checkout: that would change a working tree that may be on another branch; the content is the same). Its scripts `ci-changes.sh` and `ci-docs-only.sh` were copied and adapted to English; the test hook `GREEN_SHAS` is an addition here.
+- What applies (items 1 to 11 of that prompt):
+  1. Documents = any Markdown file, everything under `docs/`, `LICENSE`; everything else is code.
+  2. `ios.yml` starts with the job `changes` (ubuntu, `contents: read`, `actions: read`, checkout with `fetch-depth: 0`) whose step `decide` runs `bash scripts/ci-changes.sh ios.yml >> "$GITHUB_OUTPUT"` with `GH_TOKEN`, `BEFORE`, `HEAD_SHA`, `BASE_SHA`.
+  3. `scripts/ci-changes.sh`: `code=false` only when everything changed since the reference commit is a document and the reference has a completed successful run of the same workflow. Reference: the nearest commit before the head whose run succeeded: `before`, then the pull request's base (from the merge base when the base moved on; then the base's own run must be green), then up to 50 first-parent commits. `workflow_dispatch` always gives `code=true`.
+  4. `scripts/ci-docs-only.sh <reference> <head>` uses `git diff --no-renames --name-only`, so moving code into `docs/` or renaming it to `.md` still counts as code. Empty, all-zero or unknown reference, or no change: `docs_only=false`.
+  5. Every other job has `needs: changes` and `if: needs.changes.outputs.code == 'true'` on the job. A job skipped that way needs no runner and passes required checks.
+  6. No workflow-level `concurrency`. The four macOS jobs (`lint`, `example`, `unit-tests`, `screenshots`) have `group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-<job>', github.ref) || format('ios-skip-{0}-<job>', github.run_id) }}` and `cancel-in-progress: false`; a skipped job gets a group of its own run.
+  7. No matrix job in `ios.yml` (checked: none).
+  8. No skip marker in a commit message; `changes` is the only way to skip.
+  9. Never cancel a documents-only run or the head's run (a cancelled job fails a required check and blocks the merge); cancel only superseded runs of code commits; re-run a run cancelled by mistake.
+  10. This section and the agent summaries (`AGENTS.md`, `instructions.md`) and the skill `cyl-ci-wait` carry the rule; the two older sections above are superseded.
+  11. Required checks: `master` has no branch protection that this token can read (`protected: false` on 2026-12-02; rulesets are not readable). The job names are unchanged (`Changes`, `shellcheck`, `Public API comments`, `pod lib lint`, `Example build and analyze`, `Unit tests`, `Example screenshots`). Whether to require only `Changes` is the owner's decision.
+- Exception, for the owner to decide: `api-alignment.yml` and `screenshot-labels.yml` have no `changes` job. They are cheap ubuntu checks of the documents themselves (generated tables under `docs/`, the labels of linked screenshots); gating them would let a hand-edited table or an unlabeled screenshot through. They run only for their own paths and take seconds.
+- Local checks: `bash scripts/test-ci-docs-only.sh` (decision table on real commits: documents on a green run false; documents on documents on a green run false; documents on a green documents-only run false; documents on top of a cancelled or failed code run true; a code change true; no green run true; a pull request's first run with only documents and a green base false; the same without a green base true; a script renamed into `docs/` true; a manual run true; an unknown head true), `shellcheck scripts/*.sh`, `actionlint`, and the workflow parsed as YAML: all pass.
+- Live check (TODO, after the first push of this change): the run of a documents-only commit on top of a green code run shows `Changes` passed and every other job `skipped` within about a minute, and the pull request stays mergeable. Evidence goes into docs/Release.md, "CI check".

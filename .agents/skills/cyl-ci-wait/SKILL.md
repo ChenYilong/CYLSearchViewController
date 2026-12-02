@@ -23,10 +23,12 @@ restart the watch on the new head. Stop after one hour or when all jobs are gree
 
 ## Documents-only pushes
 
-A push that changes only documents (Markdown, `docs/`, `LICENSE`) is skipped by the `changes` job of `ios.yml` (`scripts/ci-docs-only.sh`): the jobs show
-`skipped` and the run is green, so there is nothing to watch; check the `changes` log line `Run the CI jobs: false` and go on. The job runs
-the jobs anyway when the before commit is unknown or its `ios.yml` run did not succeed. Never write a CI skip marker in a commit message.
-Details: `ci-cd.md`, "Documents-only pushes".
+A push or pull request that changes only documents (Markdown, `docs/`, `LICENSE`) is skipped by the `changes` job of `ios.yml`
+(`scripts/ci-changes.sh`, which calls `scripts/ci-docs-only.sh`): every other job is skipped at job level and the run is green, so there is
+nothing to watch; check the `changes` log line `Run the CI jobs: false (documents only since <commit>, ...)` and go on. CI runs when code changed
+since the nearest commit whose `ios.yml` run succeeded, or when there is no such commit among the last 50. Never write a CI skip marker in a
+commit message, and never cancel a documents-only run or the head's run (a cancelled job fails a required check). Details: `ci-cd.md`,
+"Documents-only pushes skip the CI jobs".
 
 ## Query CI through the GitHub MCP first
 
