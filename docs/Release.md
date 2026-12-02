@@ -53,3 +53,7 @@ Question: merge and tag now, or rewrite the screenshot history first? Answer: "R
 ### TODO (2026-12-03)
 
 - Release pull request merged (0 of 5 steps above done at the time of writing); mirror repository creation and first sync; tag `0.1.0`; GitHub Release; integrator notice; 0.1.1 for SPM by version.
+
+### Dependency round for SPM by version (2026-12-03)
+
+Required together: tab bar `from: "1.100.0"` (mirror `CYLTabBarController-Swift`, tag on 65c6160c), PlaceHolder mirror at its new revision (bf21aaea, by revision), a ClassifyMenu commit with the same tab bar requirement (waits for its owner). Dealloc: keep the direct dependency on the MAIN URL `CYLDeallocBlockExecutor` `from: "1.4.0"` in this round, because tab bar tag 1.100.0 still names the main URL (two Dealloc URLs in one graph give duplicate targets). Switch to `CYLDeallocBlockExecutor-Swift` `from: "1.4.0"` (package `CYLDeallocBlockExecutor-Swift`) only together with the next tab bar tag, whose Package.swift names it; the tab bar session owns that switch and announces it. Until then the 43 MB cold resolve measured by PlaceHolder stays.
