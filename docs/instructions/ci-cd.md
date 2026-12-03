@@ -194,3 +194,8 @@ Result in this repository: 1 yes, 2 yes, 3 yes (fixed in `4c781d8a`; replay of `
 4 yes (fixed in `d3c4f7db`, reproduced on a throwaway copy of the mirror). The cases of `4c781d8a` were written with the fix, not run on the
 old script first. Not verified: a real documents-only run and a real mirror publish by the workflow.
 
+
+Also part of that limit (raised by the CYLDeallocBlockExecutor session, 2026-12-04; analysed, not tested): when the base moved on and is
+green, a documents-only pull request is skipped although its merge base may never have passed. The merge that CI would test has the base's
+code, so the skip is right for that run (item 3 of the 2026-12-02 rule). But the head then counts as a green commit while its own tree was
+never tested, so a later search can accept it. Any green pull request run has this property: it tested the merge, not the head.
