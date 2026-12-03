@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "987C33B8C659E8AD2C8A9823"
+               BlueprintIdentifier = "96C929BC5DB86137B2309A1C"
                BuildableName = "CYLTabBarSPM.app"
                BlueprintName = "CYLTabBarSPM"
                ReferencedContainer = "container:CYLTabBarSPM.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "987C33B8C659E8AD2C8A9823"
+            BlueprintIdentifier = "96C929BC5DB86137B2309A1C"
             BuildableName = "CYLTabBarSPM.app"
             BlueprintName = "CYLTabBarSPM"
             ReferencedContainer = "container:CYLTabBarSPM.xcodeproj">
@@ -53,7 +53,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "987C33B8C659E8AD2C8A9823"
+            BlueprintIdentifier = "96C929BC5DB86137B2309A1C"
             BuildableName = "CYLTabBarSPM.app"
             BlueprintName = "CYLTabBarSPM"
             ReferencedContainer = "container:CYLTabBarSPM.xcodeproj">
@@ -70,7 +70,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "987C33B8C659E8AD2C8A9823"
+            BlueprintIdentifier = "96C929BC5DB86137B2309A1C"
             BuildableName = "CYLTabBarSPM.app"
             BlueprintName = "CYLTabBarSPM"
             ReferencedContainer = "container:CYLTabBarSPM.xcodeproj">

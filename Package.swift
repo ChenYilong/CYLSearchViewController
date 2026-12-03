@@ -7,7 +7,7 @@ import PackageDescription
 // Every dependency is the newest published release of its thin source mirror (owner, 2026-12-03: no commit references): the mirrors
 // CollectionViewClassifyMenu-Swift, CYLTabBarController-Swift, CYLTableViewPlaceHolder-Swift and CYLDeallocBlockExecutor-Swift, a few
 // megabytes in all instead of the main repositories (261 MB, 291 MB, 1.1 GB). `from:` is SwiftPM's "newest compatible release"; each
-// mirror names the tab bar mirror as `from: "1.100.1"` and the Dealloc mirror as `from: "1.4.0"`, so the graph holds one package of each. The tab
+// mirror names the tab bar mirror as `from: "1.100.1"` or newer and the Dealloc mirror as `from: "1.4.0"`, so the graph holds one package of each. The tab
 // bar is used with `traits: []` because this core uses no animation engine (tools version 6.1 is needed for that; the sources stay in the
 // Swift 5 language mode).
 let package = Package(
@@ -21,7 +21,7 @@ let package = Package(
     ],
     dependencies: [
         .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1"),
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.1", traits: []),
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2", traits: []),
         .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.0"),
         .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git", from: "1.4.0"),
     ],

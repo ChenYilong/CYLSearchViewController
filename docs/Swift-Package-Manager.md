@@ -267,3 +267,10 @@ That move is each repository owner's decision; then the core's `Package.swift` f
 9. Update the README (install snippet and a link here) and this file's score after each step.
 
 Order: step 1, step 3, step 4 and 5 (they do not need the tab bar's decision for the local-path variant), then 2 and 7, then 6, 8, 9.
+
+## Result 6: tab bar mirror 1.100.2 (2026-12-03, Mac-CYLTabBarController request)
+
+- The tab bar mirror tag `1.100.2` (annotated tag `b620fc94`, commit `4bd4fe7`, source PR 824 `eeb010f9`; mirror-only, the main repository has no such tag) stops `CYLAnimatedItemSwift` from importing `CYLUtilsKit` without declaring it, which caused random "Unable to resolve module dependency: 'CYLUtilsObjC'" in downstream SwiftPM builds.
+- `Package.swift` now requires the tab bar mirror `from: "1.100.2"`; `Examples/CYLTabBarSPM` too (`Package.resolved` regenerated: tab bar mirror 1.100.2, Dealloc-Swift 1.4.0, lottie-spm 4.6.1). Podfiles are not changed: CocoaPods names the main repository, tag `1.100.0`.
+- Cold `scripts/ci-spm.sh --core local` (HTTP/1.1, empty cache, own simulator): build ok, `CYLSPM-SELFCHECK OK images=43 missingImages=[] strings=258 missingStrings=[]`, 2 min 02 s; resolved ClassifyMenu-Swift 1.0.1, Dealloc-Swift 1.4.0, tab bar mirror 1.100.2, PlaceHolder-Swift 2.0.0.
+- The released tag `0.1.0` keeps `from: "1.100.1"`; SwiftPM resolves it to 1.100.2 anyway. The new floor ships with the next version.
