@@ -56,12 +56,15 @@ jobs:
       - name: Source mirror for Swift Package Manager
         env:
           SWIFT_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+          # sync-spm-mirror.sh commits and tags in a fresh clone, which a repository-level `git config` here would not reach.
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
         run: |
           if [ -z "$SWIFT_MIRROR_TOKEN" ]; then
             echo "::warning::The secret SWIFT_MIRROR_TOKEN is not set: run scripts/sync-spm-mirror.sh master --tag $TAG by hand."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           CYL_SPM_MIRROR_URL="https://x-access-token:${SWIFT_MIRROR_TOKEN}@github.com/ChenYilong/CYLSearchViewController-Swift.git" \
             bash scripts/sync-spm-mirror.sh master --tag "$TAG"

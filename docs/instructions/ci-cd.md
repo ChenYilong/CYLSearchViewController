@@ -153,4 +153,5 @@ Update 2026-12-04 (documents-only pushes still ran the full CI, run 1044): `scri
 the first green commit, so after a merge whose own run was not green it compared with a commit from before the merge. Now every parent is
 walked, every green commit is tried, and a head with the same files as a green commit is skipped. This replaces the "first-parent" and
 "nearest commit" wording above. The live proof of run 1041 only covered a previous commit that was already green.
-
+Limit: a pull request's green run tested its head merged with the base of that moment; after later code on `master`, a documents push to
+the pull request is skipped and the `master` push run after the merge tests the combination. Live proof of this update: pending.

@@ -5,7 +5,7 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
-## DONE (2026-12-04): documents-only pushes still run the full CI
+## TODO (2026-12-04): documents-only pushes still run the full CI
 
 - Context: run 1044 (documents-only commit `3d4728c9`) ran all four macOS jobs. The base `a1e2ee59` (merge of pull request 22) had no
   successful run, `scripts/ci-changes.sh` walked first parents only, so it never saw the green pull request head `3bb5af0a` (run 1042)
@@ -15,6 +15,10 @@ begins and becomes `DONE` when it ends.
   Have the advisor check the related commits, find the logic hole and fix it."
 - Requirements: a documents-only change is skipped when its other files equal those of a commit with a successful run; code that no run
   tested is never skipped; tests for the failing shape.
+- Status 2026-12-04: fixed locally (25 test cases; replay of four real commits). Live proof pending: the `Changes` log of the `master`
+  push run on the merge of pull request 24 should name that pull request's head and skip every macOS job.
+- Limit: a pull request's green run tested its head merged with the base of that moment. If `master` gains code later and the pull
+  request then gets a documents push, the jobs are skipped; the `master` push run after the merge tests the combination.
 
 ## TODO (2026-12-01): bring the Windows repin from 90 to 100
 
