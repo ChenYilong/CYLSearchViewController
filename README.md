@@ -222,7 +222,20 @@ targets: [
 
 The tab bar comes in through the mirror `CYLTabBarController-Swift` (`from: "1.100.1"`, with `traits: []`: no animation engine);
 an app that also uses the tab bar adds `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.1")`
-with the same URL. CocoaPods: `pod 'CYLSearchViewController', :git => 'https://github.com/ChenYilong/CYLSearchViewController.git', :tag => '0.1.0'`.
+with the same URL.
+
+CocoaPods:
+
+```ruby
+pod 'CYLSearchViewController', :git => 'https://github.com/ChenYilong/CYLSearchViewController.git', :tag => '0.1.0'
+# Its dependencies are not on the CocoaPods trunk yet (CollectionViewClassifyMenu, CYLAnimatedItem, CYLBadge, CYLUtils), so name them too:
+pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'
+pod 'CYLBadge',        :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'
+pod 'CYLUtils',        :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'
+pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.0'
+pod 'CYLTableViewPlaceHolder', :subspecs => ['Core'], :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :commit => '97b6093b59ca12749696f5cdc84a003628ecf4e0' # tag 1.1.0 has no Core subspec
+```
+(`CYLDeallocBlockExecutor` is on the trunk: no line needed. The same block is in this repository's `Podfile`.)
 
 In Xcode: File > Add Package Dependencies, the same URLs, "Up to Next Major Version". Limits: the package has no SVGA engine and
 does not mix with CocoaPods copies of the same libraries in one app (duplicate classes). The CocoaPods podspec stays the main
