@@ -47,7 +47,7 @@ PODS:
     - ReactCommon/turbomodule/core
     - ReactNativeDependencies
     - Yoga
-  - CYLSearchViewController (0.1.0):
+  - CYLSearchViewController (0.1.1):
     - CollectionViewClassifyMenu
     - CYLAnimatedItem
     - CYLBadge
@@ -2269,7 +2269,7 @@ SPEC CHECKSUMS:
   CYLBadge: de5053affcc29847c87cc81897f3e4589753e0b5
   CYLDeallocBlockExecutor: f596e5de54c18a2245d87994137f7f47874a0eaa
   Cylsearch: bb9d7515388159dd8657f219b5397acfd26f1315
-  CYLSearchViewController: da7d3f152d8addb442491774b3a38fd8a9bb824b
+  CYLSearchViewController: d65dd9b876d459ff02d17cde3b07b31c893b3113
   Cyltabbar: 968fb1d9b829ac84ea98ee3e040e161e8c909539
   CYLTabBarController: 9fc416a9124e0f58e7645fd70341bbfe1e8eef73
   CYLTableViewPlaceHolder: 526c3a5af56ad8ff55ee7297463f3a24a9bce622

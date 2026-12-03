@@ -3,9 +3,9 @@
 #
 # Release of CYLSearchViewController by git tag. Adapted from CYLTabBarController (.github/workflows/release.yml and
 # scripts/pod-lint.sh check-tag) and its sync-spm-mirror.sh flow. A dry run (default) checks everything and prints what would happen;
-# --apply creates the annotated tag and pushes it, then publishes the linked source mirror ChenYilong/CYLSearchViewController-Swift in the same
-# run (scripts/sync-spm-mirror.sh master --tag <version>: the mirror branch is synced and gets the same tag). The tag push also starts
-# .github/workflows/release.yml, which creates the GitHub Release (and syncs the mirror when it has not been, with the secret SPM_MIRROR_TOKEN;
+# --apply creates the annotated tag and pushes it; the linked source mirror ChenYilong/CYLSearchViewController-Swift is then published by the
+# Release workflow, which this script waits for (5 minutes), or by this script itself (scripts/sync-spm-mirror.sh master --tag <version>). The tag push also starts
+# .github/workflows/release.yml, which creates the GitHub Release (and syncs the mirror when it has not been, with the secret SWIFT_MIRROR_TOKEN;
 # an existing mirror tag makes that step a no-op). --no-mirror skips the mirror (never the normal case).
 #
 # Checks (any failure stops before a tag is made):
@@ -78,6 +78,16 @@ git tag -a "$VERSION" -m "CYLSearchViewController $VERSION" "$HEAD_SHA"
 "${GIT[@]}" push origin "refs/tags/$VERSION"
 echo "Tag $VERSION pushed. The Release workflow creates the GitHub Release."
 if [ "$MIRROR" -eq 1 ]; then
+    # The Release workflow publishes the mirror with its secret. Wait for it, so that two processes never push the same tag.
+    echo "Waiting up to 5 minutes for the Release workflow to publish the mirror tag $VERSION..."
+    for _ in $(seq "${CYL_MIRROR_WAIT_TRIES:-30}"); do
+        if "${GIT[@]}" ls-remote --exit-code --tags "$MIRROR_URL" "$VERSION" > /dev/null 2>&1; then
+            echo "Released $VERSION: this repository, and its mirror by the Release workflow."
+            exit 0
+        fi
+        sleep 10
+    done
+    echo "The mirror has no tag $VERSION yet: publishing it from here."
     bash scripts/sync-spm-mirror.sh master --tag "$VERSION"
-    echo "Released $VERSION: this repository and its mirror."
+    echo "Released $VERSION: this repository and its mirror (published from this machine)."
 fi

@@ -69,3 +69,13 @@ Required together: tab bar `from: "1.100.0"` (mirror `CYLTabBarController-Swift`
 
 The four mirror tags exist (ClassifyMenu-Swift 1.0.1, tab bar mirror 1.100.1, PlaceHolder-Swift 2.0.0, Dealloc-Swift 1.4.0) and `Package.swift` uses `from:` for all of them (docs/Swift-Package-Manager.md, Result 5: cold build 1 min 47 s, cache 8.9 MB). The limit "SPM cannot require this package by version" above is lifted: tag `0.1.0` with `scripts/release.sh 0.1.0 --apply`, which also publishes and tags the mirror `CYLSearchViewController-Swift`. Integrators then use `.package(url: ".../CYLSearchViewController-Swift.git", from: "0.1.0")` or `:git` plus `:tag => '0.1.0'` in CocoaPods.
 
+## 0.1.1 (2026-12-04): TODO
+
+- Prompt (verbatim): "我已经添加SWIFT_MIRROR_TOKEN 请发布一个小版本，对镜像的库-Swift版本也发布一个对应版本，测试本仓库发布脚本的可行性。"
+- Prompt (English): "I have added SWIFT_MIRROR_TOKEN. Release a small version, release the matching version of the -Swift mirror too, and test that
+  this repository's release script works."
+- Requirements: tag `0.1.1` here and on `CYLSearchViewController-Swift` through `scripts/release.sh`; the workflow uses the owner's
+  secret name `SWIFT_MIRROR_TOKEN` (it read `SPM_MIRROR_TOKEN` before). This overrules the agent's earlier "no 0.1.1 now" note.
+- Check after the release: GitHub Release; the mirror step of the workflow pushed (no missing-secret warning); the mirror tag's
+  `Package.swift` names the tab bar from `1.100.2`; a cold consumer with `exact: "0.1.1"` resolves.
+

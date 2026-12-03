@@ -3,7 +3,7 @@
 # Release (docs/Release.md). Runs on ubuntu: nothing here builds.
 #   1. The tag equals s.version of CYLSearchViewController.podspec and points at a commit on master.
 #   2. A GitHub Release with generated notes.
-#   3. The source mirror is normally published by scripts/release.sh itself (same run, same tag). When the secret SPM_MIRROR_TOKEN (a token
+#   3. The source mirror is normally published by scripts/release.sh itself (same run, same tag). When the secret SWIFT_MIRROR_TOKEN (a token
 #      that can push to ChenYilong/CYLSearchViewController-Swift) exists, this job syncs and tags it too; a mirror that already has the tag is a no-op.
 name: Release
 
@@ -55,13 +55,13 @@ jobs:
 
       - name: Source mirror for Swift Package Manager
         env:
-          SPM_MIRROR_TOKEN: ${{ secrets.SPM_MIRROR_TOKEN }}
+          SWIFT_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
         run: |
-          if [ -z "$SPM_MIRROR_TOKEN" ]; then
-            echo "::warning::The secret SPM_MIRROR_TOKEN is not set: run scripts/sync-spm-mirror.sh master --tag $TAG by hand."
+          if [ -z "$SWIFT_MIRROR_TOKEN" ]; then
+            echo "::warning::The secret SWIFT_MIRROR_TOKEN is not set: run scripts/sync-spm-mirror.sh master --tag $TAG by hand."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          CYL_SPM_MIRROR_URL="https://x-access-token:${SPM_MIRROR_TOKEN}@github.com/ChenYilong/CYLSearchViewController-Swift.git" \
+          CYL_SPM_MIRROR_URL="https://x-access-token:${SWIFT_MIRROR_TOKEN}@github.com/ChenYilong/CYLSearchViewController-Swift.git" \
             bash scripts/sync-spm-mirror.sh master --tag "$TAG"
