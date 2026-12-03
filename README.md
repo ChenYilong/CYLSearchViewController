@@ -6,21 +6,21 @@
 
 ## Screenshots
 
-Key details of the current example, stacked top to bottom: `CYLSearchBarView` with text, a camera accessory and
-Cancel (plus page); the Issue #1317 screen with its pinned search bar; `CYLSearchView` suggestions (the
-MaterialSearchView "Default" port); `CYLSearchBarView` in its multiple mode (`mode = .multiple`)
-with two searches and its event log.
+The core features of the iOS example, stacked top to bottom: the search bar in the navigation bar with its results list; the
+search bar variants (plain, and with a camera accessory, two badges and Cancel); the tag style menu behind its search bar.
 
-![Key details of the iOS example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/readme-ios-key-details.png) (commit 1416a3e, 2026-11-12)
+![Core features of the iOS example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261203-readme-core-features-at-5a9a1368.png) (commit 5a9a1368, 2026-12-03)
 
 | Field | Value |
 |:---|:---|
-| Platform | iOS (the core is Swift; so was the example at this commit except its tests, Swift since 2026-11-21) |
-| Host | macOS 27.3 (26C5035r), Xcode 27.2 (27B52) |
-| Simulator | iPhone 17, iOS 26.1 |
-| SDK | iOS SDK 27.2, Swift 5 language mode, deployment target iOS 15.0 |
-| Repository | [`9735f79`](https://github.com/ChenYilong/CYLSearchViewController/commit/9735f79) on `feat/swift-core` |
-| Taken | 2026-11-12 16:14–16:17 NZDT |
+| Platform | iOS (Swift core, Swift 5 language mode) |
+| Host | macOS build 26C5047e, Xcode 27.2 (27B52) |
+| Simulator | iPhone 18 Pro, iOS 27.2 |
+| SDK | iOS SDK 27.2, deployment target iOS 15.0 |
+| Repository | [`5a9a1368`](https://github.com/ChenYilong/CYLSearchViewController/commit/5a9a1368) on `master` |
+| Taken | 2026-12-03 15:23 NZDT, `scripts/example-screenshots.sh`, originals cropped below the status bar and stitched |
+
+The earlier set of 2026-11-12 (suggestions, multiple mode, Issue #1317) stays in the image repository as `readme-ios-key-details.png`.
 
 ### iOS milestone (2026-11-22): Swift migration 100/100, raised plus button
 
