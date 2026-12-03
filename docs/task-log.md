@@ -4384,3 +4384,6 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt (English): "Update the README and add the necessary demo screenshots of the core features."
 - Context: the README screenshot section shows commit 9735f79 (2026-11-12, before the Swift core and the 0.1.0 release). Plan: run `scripts/example-screenshots.sh` on the own simulator (iPhone 18 Pro, CYLSearch iOS TODOs, iOS 27.2) at the release commit, pick the core feature screens (search bar moves into the navigation bar, suggestions, tag style, multiple mode), crop and stitch one image top to bottom, upload it and the originals to the image repository (`CYLSearchViewController/docs/assets/`), label them (platform, host, simulator, SDK, commit, time) and replace the README block.
 - TODO: everything above (0 of 5 steps).
+
+- DONE 2026-12-03: README core feature screenshots (README "Screenshots"): one stitched image of three screens, original pixels, labeled, in the image repository (commit `b3fa09d` there). Captured on iPhone 18 Pro, iOS 27.2, Xcode 27.2, master `5a9a1368`; PlaceHolder came from a local shallow clone of its pinned commit because cloning the main repository drops (same sources).
+
