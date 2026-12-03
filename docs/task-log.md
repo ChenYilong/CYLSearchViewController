@@ -5,6 +5,17 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-04): documents-only pushes still run the full CI
+
+- Context: run 1044 (documents-only commit `3d4728c9`) ran all four macOS jobs. The base `a1e2ee59` (merge of pull request 22) had no
+  successful run, `scripts/ci-changes.sh` walked first parents only, so it never saw the green pull request head `3bb5af0a` (run 1042)
+  and compared with `eb4f3927`, whose diff holds code.
+- Prompt (verbatim): "经过观察，目前ci yaml文件依然存在缺陷，之前修复的结果并未生效。造成了仅仅修改文档，依然需要全量ci检测。请advisor检查相关commit记录，查看逻辑漏洞，修复该问题。"
+- Prompt (English): "The CI yaml still has a defect, the earlier fix did not take effect: a change of documents only still needs the full CI.
+  Have the advisor check the related commits, find the logic hole and fix it."
+- Requirements: a documents-only change is skipped when its other files equal those of a commit with a successful run; code that no run
+  tested is never skipped; tests for the failing shape.
+
 ## TODO (2026-12-01): bring the Windows repin from 90 to 100
 
 - Context: the "move the non-iOS pins" entry below ended at 90 / 100 with three open points.
