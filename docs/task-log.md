@@ -19,6 +19,8 @@ begins and becomes `DONE` when it ends.
   push run on the merge of pull request 24 should name that pull request's head and skip every macOS job.
 - Limit: a pull request's green run tested its head merged with the base of that moment. If `master` gains code later and the pull
   request then gets a documents push, the jobs are skipped; the `master` push run after the merge tests the combination.
+- Decision 2026-12-04 (agent, owner may overrule): keep the rule "no green run, a documents-only pull request runs CI" (docs/instructions/ci-cd.md,
+  item 3; ios.yml comment), although the tab bar repository now skips in that case. Skipping would show untested or red code as green.
 
 ## TODO (2026-12-01): bring the Windows repin from 90 to 100
 
