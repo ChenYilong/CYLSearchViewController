@@ -1,0 +1,13 @@
+---
+name: cyl-spm-example
+description: "Use when changing dependencies, the iOS example project, ios.yml or README install steps: the iOS example and CI use Swift Package Manager by version, never CocoaPods."
+---
+
+# The iOS example and CI use Swift Package Manager
+
+Full rule: [docs/instructions/example-demos.md](../../../docs/instructions/example-demos.md), "The iOS example and CI use SwiftPM".
+
+1. Add or move a dependency as a package reference with `from:` in `CYLSearchExample.xcodeproj`, on the app target only.
+2. Commit `Package.resolved`.
+3. Build and test with `-project`; no `pod install`, no workspace. Older CocoaPods steps in other skills apply only to the podspec lint and
+   to the Flutter and React Native iOS examples.

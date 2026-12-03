@@ -164,3 +164,18 @@ project code draws or animates it.
 - File scope: that file is outside this project. With this prompt (2026-12-01) the owner named it as the AppID source,
   for reading its AppID only. It covers no other file in that folder or worktree (see `file-scope`).
 - Build, run, automation and screenshots use `wechatide-skill` (see `miniprogram`).
+
+## The iOS example and CI use SwiftPM, not CocoaPods (added 2026-12-04)
+
+- Prompt (verbatim): "更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods 演示。改用spm"
+- Prompt (English): Update or add the `example` tag: the iOS example and CI use SwiftPM instead of CocoaPods for version management. CI, the example and the README drop the CocoaPods demonstration and use SwiftPM.
+- Rules (tags `example-demos` and `ci-cd`):
+  1. `CYLSearchExample` takes every dependency through Swift Package Manager, by version (`from:`), from the thin `-Swift` mirrors; the core
+     is the local package `.`. No `Podfile`, `Podfile.lock` or CocoaPods workspace for the iOS example. Commit `Package.resolved`.
+  2. `ios.yml` builds, analyzes, tests and takes screenshots of the SwiftPM project (`-project`, no `pod install`). `pod lib lint` stays while
+     releases ship the podspec.
+  3. README shows no CocoaPods install or demo steps for iOS; it shows Swift Package Manager.
+  4. Link the package products to the app target only, never also to the test bundle (duplicate classes).
+  5. A demo that SwiftPM cannot provide keeps its code and gets a TODO here; never remove or hide it silently.
+  6. Flutter and React Native iOS examples are outside this rule (their iOS builds need CocoaPods).
+

@@ -5,6 +5,17 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-04): iOS example, CI and README on SwiftPM, no CocoaPods
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods 演示。改用spm"
+- Prompt (English): find the instruction and skill files, classify the rule, write it in English (docs/instructions when the root files
+  would pass 200 lines), and carry it out once in this task. Update or add the `example` tag: the iOS example and CI use SwiftPM instead of CocoaPods for version management. CI, the example and the README drop the CocoaPods demonstration and use SwiftPM.
+- This replaces the earlier "relayed request, not started" entry: the owner now orders it in this session.
+- Decisions (agent, owner may overrule): `pod lib lint` and the podspec stay (the order removes CocoaPods demonstrations; releases still
+  ship the podspec); the Flutter and React Native iOS examples stay on CocoaPods (their iOS builds need it; not in ios.yml).
+- Known gap: under SwiftPM the tab bar's SVGA animator finds no `SVGAPlayer` library, so the SVGA demos are expected not to animate.
+- Requirements: unit tests 163 run, 0 failures; CI job names unchanged; build, analyze, screenshots from the SwiftPM project.
+
 ## TODO (2026-12-01): bring the Windows repin from 90 to 100
 
 - Context: the "move the non-iOS pins" entry below ended at 90 / 100 with three open points.
