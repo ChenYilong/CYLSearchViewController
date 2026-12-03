@@ -1,7 +1,7 @@
 # Regenerates CYLTabBarSPM.xcodeproj (run `ruby generate.rb` in this folder; needs the xcodeproj gem of CocoaPods).
 require 'xcodeproj'
-# CYLTabBarController-Swift is the source mirror of CYLTabBarController (about 2.7 MB instead of 291 MB); version 1.100.1 (d5c62923) of it, which names CYLDeallocBlockExecutor-Swift.
-VERSION = '1.100.1'
+# CYLTabBarController-Swift is the source mirror of CYLTabBarController (about 2.7 MB instead of 291 MB); version 1.100.2 (4bd4fe7) of it, which names CYLDeallocBlockExecutor-Swift.
+VERSION = '1.100.2'
 proj = Xcodeproj::Project.new('CYLTabBarSPM.xcodeproj')
 target = proj.new_target(:application, 'CYLTabBarSPM', :ios, '15.0')
 group = proj.main_group.new_group('App', 'App')
