@@ -160,7 +160,7 @@ the pull request is skipped and the `master` push run after the merge tests the 
 
 Use it when a documents-only change runs the full CI, and before copying `ci-changes.sh` to another repository.
 
-Prompt (verbatim, owner, 2026-12-04):
+Prompt (condensed from the owner's pasted message, 2026-12-04; the first line is verbatim):
 
 ```text
 将该经验写入 ci cd tag文档请排查本仓库的 CI“纯文档推送跳过”判定逻辑。来源：CYLSearchViewController 发现的缺陷，表现为只改文档，却跑了全量 CI（含 macOS 任务）。
@@ -176,7 +176,7 @@ Prompt (verbatim, owner, 2026-12-04):
 ```
 
 (English: write this experience into the `ci-cd` tag document and check this repository's documents-only gating for the four defects below,
-reproducing before changing; the headings above are condensed from the pasted prompt.)
+reproducing before changing; the block above is a condensed form of the pasted prompt.)
 
 | # | Check | Symptom | Rule |
 |:--|:--|:--|:--|

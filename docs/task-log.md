@@ -5,6 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## Not started (2026-12-04): remove CocoaPods from the iOS CI
+
+- Relayed text (verbatim, sent by the CYLTabBarController session as an owner instruction to all macOS sessions): "iOS 的yaml 文件中，ci 移除 cocoapods 方式，使用spm方式进行版本依赖。"
+- English: "In the iOS yaml file, remove the CocoaPods way from CI and use SwiftPM for the versioned dependencies."
+- Decision (agent, owner may overrule): not started. It reached this session only as a peer relay, and `Package.swift` says the CocoaPods
+  podspec stays the main distribution; docs/instructions/ci-cd.md names the job `pod lib lint`.
+- Plan if the owner confirms in this session: after the tag 0.1.1, move `Example build and analyze`, `Unit tests` and `Example screenshots`
+  to SwiftPM; keep `pod lib lint` while the podspec is the main distribution.
+
 ## TODO (2026-12-04): documents-only pushes still run the full CI
 
 - Context: run 1044 (documents-only commit `3d4728c9`) ran all four macOS jobs. The base `a1e2ee59` (merge of pull request 22) had no
