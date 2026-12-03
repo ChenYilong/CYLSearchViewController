@@ -5,7 +5,7 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
-## TODO (2026-12-04): documents-only pushes still run the full CI
+## DONE (2026-12-04): documents-only pushes still run the full CI
 
 - Context: run 1044 (documents-only commit `3d4728c9`) ran all four macOS jobs. The base `a1e2ee59` (merge of pull request 22) had no
   successful run, `scripts/ci-changes.sh` walked first parents only, so it never saw the green pull request head `3bb5af0a` (run 1042)

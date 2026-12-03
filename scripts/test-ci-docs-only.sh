@@ -73,4 +73,20 @@ decide "a pull request's first run, documents only, green base" false HEAD_SHA="
 decide "a pull request's first run, documents only, base without a green run" true HEAD_SHA="$D2" BASE_SHA="$TB" GREEN_SHAS=""
 decide "a manual run" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" GITHUB_EVENT_NAME=workflow_dispatch
 decide "unknown head" true HEAD_SHA="1234567890123456789012345678901234567890" GREEN_SHAS="$TB"
+
+# A pull request merged into the base, the merge's own run not green (2026-12-03, run 1044): the green run is on the second parent.
+git checkout -q -b base2 "$TB"; git checkout -q -b pr2
+printf 'q\n' >> Sources/Core/A.swift; commit pr-code; PRH="$(git rev-parse HEAD)"
+git checkout -q base2; git merge -q --no-ff -m merge-same pr2; MSAME="$(git rev-parse HEAD)"
+decide "a merge with the same files as its green pull request head" false HEAD_SHA="$MSAME" BEFORE="$TB" GREEN_SHAS="$PRH
+$TB"
+git reset -q --hard "$TB"; printf 'q\n' >> README.md; commit base-docs
+git merge -q --no-ff -m merge-docs pr2; MDOCS="$(git rev-parse HEAD)"
+git checkout -q -b pr3; printf 'q\n' >> docs/a.md; commit pr3-docs; PR3="$(git rev-parse HEAD)"
+decide "documents on top of a merge without a run, green second parent" false HEAD_SHA="$PR3" BASE_SHA="$MDOCS" GREEN_SHAS="$PRH
+$TB"
+git checkout -q -b base3 "$TB"; printf 'q\n' >> scripts/run.sh 2> /dev/null; printf 'q\n' > Sources/Core/B.swift; commit base-code
+git merge -q --no-ff -m merge-code pr2; MCODE="$(git rev-parse HEAD)"
+decide "a merge that adds base code to the green pull request head" true HEAD_SHA="$MCODE" GREEN_SHAS="$PRH
+$TB"
 exit "$fail"

@@ -24,8 +24,7 @@ permissions:
 jobs:
   # A push or pull request that changed only documents (any Markdown file, docs/, LICENSE) needs no CI run: every other job is skipped
   # at job level (a skipped job needs no runner and counts as passing for required checks). The decision is scripts/ci-changes.sh: the
-  # reference is the nearest commit before the head whose run of this workflow succeeded (`before`, the pull request's base, then the
-  # first-parent history), and `code=false` only when everything changed since it is a document. A red, cancelled or unfinished state
+  # head must differ in documents only, or not at all, from a commit of its history (any parent) whose run of this workflow succeeded. A red, cancelled or unfinished state
   # is never turned green by a documents commit. Never use a skip marker in a commit message: this job is the only way to skip.
   # Rule: docs/instructions/ci-cd.md, "Documents-only pushes skip the CI jobs".
   changes:

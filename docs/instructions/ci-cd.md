@@ -149,3 +149,8 @@ session on this machine) and got an error body; one version read that empty answ
 - `scripts/sync-spm-mirror.sh master --tag <version>` copies `Package.swift`, `Sources/CYLSearchBar`, the resource bundle and `LICENSE` into `ChenYilong/CYLSearchViewController-Swift` (never forced) and tags the mirror commit with the same version.
 - Mirror linked to the release (owner, 2026-12-03; prompt: "检查发布脚本，要求发布脚本关联镜像仓库，执行本仓库发布脚本，不仅发布本仓库版本，同时自动关联发布镜像仓库。自动执行"; English: "Check the release script: it must be linked to the mirror repository; running this repository's release script must publish not only this repository's version but also the mirror repository automatically"): `scripts/release.sh <version> --apply` now also runs `scripts/sync-spm-mirror.sh master --tag <version>` right after the tag push, so one command releases this repository and `ChenYilong/CYLSearchViewController-Swift` with the same version. The dry run checks that the mirror is reachable and does not have the tag yet. `--no-mirror` skips it (not the normal case). The mirror sync is idempotent: a mirror tag that exists is left alone, so the workflow's optional mirror step after the same tag is a no-op.
 
+Update 2026-12-04 (documents-only pushes still ran the full CI, run 1044): `scripts/ci-changes.sh` walked first parents only and stopped at
+the first green commit, so after a merge whose own run was not green it compared with a commit from before the merge. Now every parent is
+walked, every green commit is tried, and a head with the same files as a green commit is skipped. This replaces the "first-parent" and
+"nearest commit" wording above. The live proof of run 1041 only covered a previous commit that was already green.
+
