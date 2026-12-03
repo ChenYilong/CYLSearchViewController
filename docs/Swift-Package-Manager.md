@@ -5,6 +5,13 @@ SPM-only app `Examples/CYLTabBarSPM`. English only. The size and rubric method f
 [Swift-Package-Slimming.md](https://github.com/ChenYilong/CYLTabBarController/blob/feat/harmony-animated-item-engines/docs/Swift-Package-Slimming.md)
 of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric name this repository).
 
+## Task (2026-12-04, owner): finish the CYLTabBarController SPM slimming support
+
+- Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
+- Prompt (English): "Continue and finish the support for the SPM slimming of CYLTabBarController."
+- Context and requirements: this repository's part is the scorecard below (72/100 at the start). Order (advisor): stale text (5d); `--core remote` of `Examples/CYLSearchSPM` by version from the mirror (2b, 5b, removes the last `revision`); 4a scored from the mirror as a dated amendment; engine on/off consumer (3c, the tab bar's row 4e graph); tag list and light/dark shots (3a); Flutter and React Native iOS (5a), CocoaPods side by side (4c) last.
+- Status: TODO.
+
 ## Task (2026-12-02, owner)
 
 - Prompt (verbatim): "advisor评估spm目前支持情况。新增或更新spm相关文档重点阅读cyltabbarcontroller spm瘦身文档评估当前完成情况，需要本仓库支持的情况，制定评分标准以及验收标准给出进一步计划，给出建议由sonnet执行代码实现。"
