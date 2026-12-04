@@ -10,8 +10,8 @@ of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric
 - Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
 - Prompt (English): "Continue and finish the support for the SPM slimming of CYLTabBarController."
 - Context and requirements: this repository's part is the scorecard below (72/100 at the start). Order (advisor): stale text (5d); `--core remote` of `Examples/CYLSearchSPM` by version from the mirror (2b, 5b, removes the last `revision`); 4a scored from the mirror as a dated amendment; engine on/off consumer (3c, the tab bar's row 4e graph); tag list and light/dark shots (3a); Flutter and React Native iOS (5a), CocoaPods side by side (4c) last.
-- Status: IN PROGRESS. 92/100 (Result 7). Open: 4c (CocoaPods side by side), 5a (Flutter and React Native iOS; the React Native iOS example still pins the tab bar by commit `cyl.tabbar.ios.commit`).
-- Linux session 2026-12-04 (no Xcode): `scripts/check-podspec-parity.sh` passes; a stray sentence fragment under the engine table is removed. 4c and 5a need a macOS session (`du -sk`, Flutter and React Native iOS builds). React Native stays on CocoaPods by the owner's order (`cyl-spm-example`, rule 4), so its commit pin is the macOS session's call. TODO: macOS session runs 4c and 5a.
+- Status: IN PROGRESS. 94/100 (Result 7 and the 4c measurement). Open: 5a (Flutter and React Native iOS; the React Native iOS example still pins the tab bar by commit `cyl.tabbar.ios.commit`).
+- Linux session 2026-12-04 (no Xcode): `scripts/check-podspec-parity.sh` passes; a stray sentence fragment under the engine table is removed. 5a needs a macOS session (Flutter and React Native iOS builds); 4c was measured here with `git clone`. React Native stays on CocoaPods by the owner's order (`cyl-spm-example`, rule 4), so its commit pin is the macOS session's call. TODO: macOS session runs 5a, and 4c through `pod install` (the root Podfile no longer exists).
 
 ## Task (2026-12-02, owner)
 
@@ -181,6 +181,21 @@ $ git grep -nE "CYLDeallocBlockExecutor\.git|CollectionViewClassifyMenu\.git|CYL
 
 Reading: `Package.swift` names only the four mirrors, all by `from:`; the Dealloc main URL is gone from it (it was `CYLDeallocBlockExecutor.git` `from: "1.4.0"` until `bfa2b6e8`). The three `CYLTableViewPlaceHolder` lines are the one documented exception (docs/instructions/cyl-tabbar.md: tag 1.1.0 has no Core and Lottie subspecs; 2.0.0 will); `Examples/CYLSearchSPM/generate.rb` line 35 pins the revision of THIS core for the `--core remote` test, not a dependency. The other projects (ClassifyMenu, PlaceHolder, tab bar, Dealloc) write their own output in their documents.
 
+## CocoaPods side by side (row 4c)
+
+Linux session, 2026-12-04, HTTP/1.1, `du -sk` of each clone (working tree plus `.git`). The configuration is the root Podfile of `master` (read with `git show master:Podfile`; the file is gone from this branch): `CYLTableViewPlaceHolder` commit `97b6093b` (full clone, then checkout), `CollectionViewClassifyMenu` tag 1.0.0, tab bar main repository tag 1.100.0 (used by four pods), `CYLDeallocBlockExecutor` 1.4.0. `--depth 1 --branch <tag>` for tags, as CocoaPods does. This is what the sources occupy, not a `pod install` run: CocoaPods tools were not available here, and CocoaPods may clone the tab bar once per pod.
+
+| Source | CocoaPods (KB) | SwiftPM mirror (KB) |
+|:---|--:|--:|
+| CYLTabBarController (4 pods) | 167992 (one clone) | 2688 |
+| CYLTableViewPlaceHolder | 625732 | 1064 |
+| CollectionViewClassifyMenu | 76480 | 5104 |
+| CYLDeallocBlockExecutor | 29504 | 124 |
+| This repository (path pod, already local) | 0 | 228 |
+| Total | 899708 | 9208 |
+
+The SwiftPM total is about 1 % of the CocoaPods one. TODO: repeat with `pod install` on macOS and keep both numbers.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is
@@ -206,7 +221,7 @@ Reading: `Package.swift` names only the four mirrors, all by `from:`; the Deallo
 | 3c | Tags animate with the engine on and stay static without it; both run without a crash | 8 | 4 | engine off (`traits: []`) and engine on (the tab bar mirror with default traits, `lottie-spm` in the graph): both build, pass the self-check, launch and show tags (Result 7). Not scored: the animation half. The core has an engine path (`CYLSearchBarItem` animated icon file: Lottie, PAG, Rive, SVGA, GIF, drawn by a `CYLTagButton`; `Sources/CYLSearchBar/CYLSearchBarView.swift`, `grep -rniE 'CYLAnimatedItemViews|lottie|rive|svga|pag'`), and the demo app does not exercise it, so neither "animates" nor "stays static" was observed |
 | 4a | This repository's cold share after the images left its history: at most 10 MB scores 8, at most 50 MB scores 4 | 8 | 8 | 228 KB `repositories/` clone of `CYLSearchViewController-Swift`, the URL a consumer uses (see the 2026-12-04 amendment under this table) |
 | 4b | The tab bar comes through the thin mirror, all three packages on one URL | 6 | 6 | the tab bar comes through `CYLTabBarController-Swift` (CYLAnimatedItem, CYLBadge: one URL, one package), also inside ClassifyMenu-Swift and PlaceHolder-Swift |
-| 4c | Totals per repository, side by side with CocoaPods for the same configuration | 6 | 3 | `repositories/` of the cold consumer of the real mirror, measured with `du -sk` (2026-12-04): ClassifyMenu-Swift 5104 KB, tab bar mirror 2688 KB, PlaceHolder-Swift 1064 KB, this mirror 228 KB, Dealloc-Swift 124 KB, 9208 KB in all (not the cache, which is `repositories/` plus checkouts); CocoaPods side by side still not measured |
+| 4c | Totals per repository, side by side with CocoaPods for the same configuration | 6 | 5 | `repositories/` of the cold consumer of the real mirror, measured with `du -sk` (2026-12-04): ClassifyMenu-Swift 5104 KB, tab bar mirror 2688 KB, PlaceHolder-Swift 1064 KB, this mirror 228 KB, Dealloc-Swift 124 KB, 9208 KB in all (not the cache, which is `repositories/` plus checkouts). CocoaPods side by side: see "CocoaPods side by side (row 4c)" below, measured with plain `git clone`, not through `pod install` (missing 1 point) |
 | 5a | CocoaPods unchanged: lint, build, analyze, 163 tests, Flutter and React Native iOS | 6 | 5 | locally after the repin: example build and analyze exit 0, 163 tests 0 failures; CI of pull request 20 green incl. `pod lib lint`; Flutter and React Native iOS not run |
 | 5b | `scripts/ci-spm.sh` passes locally and asserts the size limits (the `ios.yml` step is the owner's call) | 6 | 6 | `scripts/ci-spm.sh --core remote` exits 0 with the size assertion (228 KB, limit 50 MB), engine off and engine on (Result 7) |
 | 5c | The README snippet works when pasted into a fresh consumer | 4 | 4 | the README snippet (`from: "0.1.0"`, product `CYLSearchViewController`) was pasted into a fresh consumer package: it resolved from the real mirror and `xcodebuild build` of that consumer for the iOS Simulator gave BUILD SUCCEEDED (2026-12-04, simulator iOS 27.2); the CocoaPods block of the README was not run on its own |
@@ -214,7 +229,8 @@ Reading: `Package.swift` names only the four mirrors, all by `from:`; the Deallo
 
 **Score on 2026-12-02: 13 / 100 at `de822ba9`; 36 / 100 after the app, the self-check and `ci-spm.sh` (2b +4, 3a +6, 3b +7, 4c +2, 5b +4).**
 
-**Score on 2026-12-04: 92 / 100** (after Result 7; the earlier step was 72) (rows changed: 1a +10, 1b +2, 1c +6, 2a +3, 2b +1, 4b +6, 4c +1, 5a +2, 5c +4, 5d +1; rows 3a, 3c, 4a, 5b unchanged). Left: 3a (tag list in the SPM app, dark mode), 3c (engine on and off), 4a (this repository's own cold share), 5b (remote mode of `ci-spm.sh` with the size assertion), CocoaPods side by side (4c), Flutter and React Native iOS (5a), the CocoaPods block of the README run on its own (5c). The tab bar session scores its own rubric (row 4e); not re-run here.
+**Score on 2026-12-04: 94 / 100** (92 plus 4c +2 from the table "CocoaPods side by side")  
+**Earlier the same day: 92 / 100** (after Result 7; the earlier step was 72) (rows changed: 1a +10, 1b +2, 1c +6, 2a +3, 2b +1, 4b +6, 4c +1, 5a +2, 5c +4, 5d +1; rows 3a, 3c, 4a, 5b unchanged). Left: 3a (tag list in the SPM app, dark mode), 3c (engine on and off), 4a (this repository's own cold share), 5b (remote mode of `ci-spm.sh` with the size assertion), CocoaPods side by side (4c), Flutter and React Native iOS (5a), the CocoaPods block of the README run on its own (5c). The tab bar session scores its own rubric (row 4e); not re-run here.
 
 Accepted differences (no deduction when documented): no version tags (the owner's call), so consumers use `revision:` or `branch:`;
 no Rive, PAG or SVGA under SPM yet; closed pull request references keep old images in a mirror clone because GitHub makes them
