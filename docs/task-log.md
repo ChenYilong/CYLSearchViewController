@@ -5,6 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-04): one open pull request, then continue the SwiftPM move
+
+- Prompt (verbatim): "合并所有open pr 到本pr仅仅保留一个pr 继续spm迁移任务a"
+- Prompt (English): "Merge all open pull requests into this one, keep only one pull request, and continue the SwiftPM migration." (The trailing "a" is a typo.)
+- Done: pull requests 23 and 24 are merged into the branch of pull request 25, which now targets `master`. The entry "Not started:
+  remove CocoaPods from the iOS CI" below is superseded: the owner ordered it and it is done on this branch.
+- Consequence: 0.1.1 is released from `master` after pull request 25 is merged, with the release script of this branch.
+- TODO: a green CI run; SVGA (tab bar 1.100.3); the Flutter example (tab bar plugin).
+
 ## TODO (2026-12-04): CI and release scripts without CocoaPods
 
 - Prompt (verbatim): "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。 CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"
@@ -25,6 +34,32 @@ begins and becomes `DONE` when it ends.
 - Requirements: unit tests 163 run, 0 failures; CI job names unchanged; build, analyze, screenshots from the SwiftPM project.
 - Added 2026-12-04 (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React Native as is (RN has no SwiftPM path yet). 在做cocoapods迁移过程中如果有任何依赖问题，询问advisor建议后如有必要可以新建仓库支持spm。比如：SVGA 演示在 SPM 下不会动，因为镜像缺 SVGAPlayer 依赖，找不到支持spm的版本，就新建仓库支持spm SVGAPlayer版本。"
 - English: Add to the `example` tag: try Flutter's Swift Package Manager support and leave React Native as is (it has no SwiftPM path yet). If any dependency problem appears while moving off CocoaPods, ask the advisor and, if needed, create a new repository that supports SwiftPM; for example, when no SwiftPM version of SVGAPlayer exists, create one.
+
+## Not started (2026-12-04): remove CocoaPods from the iOS CI
+
+- Relayed text (verbatim, sent by the CYLTabBarController session as an owner instruction to all macOS sessions): "iOS 的yaml 文件中，ci 移除 cocoapods 方式，使用spm方式进行版本依赖。"
+- English: "In the iOS yaml file, remove the CocoaPods way from CI and use SwiftPM for the versioned dependencies."
+- Decision (agent, owner may overrule): not started. It reached this session only as a peer relay, and `Package.swift` says the CocoaPods
+  podspec stays the main distribution; docs/instructions/ci-cd.md names the job `pod lib lint`.
+- Plan if the owner confirms in this session: after the tag 0.1.1, move `Example build and analyze`, `Unit tests` and `Example screenshots`
+  to SwiftPM; keep `pod lib lint` while the podspec is the main distribution.
+
+## TODO (2026-12-04): documents-only pushes still run the full CI
+
+- Context: run 1044 (documents-only commit `3d4728c9`) ran all four macOS jobs. The base `a1e2ee59` (merge of pull request 22) had no
+  successful run, `scripts/ci-changes.sh` walked first parents only, so it never saw the green pull request head `3bb5af0a` (run 1042)
+  and compared with `eb4f3927`, whose diff holds code.
+- Prompt (verbatim): "经过观察，目前ci yaml文件依然存在缺陷，之前修复的结果并未生效。造成了仅仅修改文档，依然需要全量ci检测。请advisor检查相关commit记录，查看逻辑漏洞，修复该问题。"
+- Prompt (English): "The CI yaml still has a defect, the earlier fix did not take effect: a change of documents only still needs the full CI.
+  Have the advisor check the related commits, find the logic hole and fix it."
+- Requirements: a documents-only change is skipped when its other files equal those of a commit with a successful run; code that no run
+  tested is never skipped; tests for the failing shape.
+- Status 2026-12-04: fixed locally (25 test cases; replay of four real commits). Live proof pending: the `Changes` log of the `master`
+  push run on the merge of pull request 24 should name that pull request's head and skip every macOS job.
+- Limit: a pull request's green run tested its head merged with the base of that moment. If `master` gains code later and the pull
+  request then gets a documents push, the jobs are skipped; the `master` push run after the merge tests the combination.
+- Decision 2026-12-04 (agent, owner may overrule): keep the rule "no green run, a documents-only pull request runs CI" (docs/instructions/ci-cd.md,
+  item 3; ios.yml comment), although the tab bar repository now skips in that case. Skipping would show untested or red code as green.
 
 ## TODO (2026-12-01): bring the Windows repin from 90 to 100
 

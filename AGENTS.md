@@ -121,7 +121,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## CI/CD: never idle while CI runs (tag: `ci-cd`)
 
-- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push or pull request that changes only documents skips the jobs at job level (job `changes`, `scripts/ci-changes.sh`; never a skip marker, never cancel a documents-only run): nothing to watch. Pull git over HTTP/1.1, not HTTP/2 (large repositories). Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push or pull request that changes only documents skips the jobs at job level (job `changes`, `scripts/ci-changes.sh`; never a skip marker, never cancel a documents-only run): nothing to watch. Pull git over HTTP/1.1, not HTTP/2 (large repositories). Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). A documents-only change that runs the full CI: use the checklist "documents-only gating defects" in docs/instructions/ci-cd.md.
 
 ## Documentation, screenshots and parity tables (tag: `docs`)
 
