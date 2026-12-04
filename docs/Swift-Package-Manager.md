@@ -196,6 +196,18 @@ Linux session, 2026-12-04, HTTP/1.1, `du -sk` of each clone (working tree plus `
 
 The SwiftPM total is about 1 % of the CocoaPods one. TODO: repeat with `pod install` on macOS and keep both numbers.
 
+## Linux check of the manifests (2026-12-04, Linux x86_64, Swift 6.1.3, cold scratch path, HTTP/1.1)
+
+Toolchain: the official `swift:6.1-noble` image layers, unpacked by hand into a chroot (no Docker daemon here; `download.swift.org` is blocked, the registry is not). UIKit does not exist on Linux, so nothing was compiled; this checks manifests and dependency resolution only.
+
+| Check | Result |
+|:---|:---|
+| `swift package dump-package` and `describe`: root `Package.swift`, `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift`, `CYLSearchExample/Packages/ExampleDependencies/Package.swift` | All three parse (tools 6.1.0); ranges as documented above |
+| `swift package resolve` of the root manifest, empty scratch path | Resolves: ClassifyMenu-Swift 1.0.1, tab bar mirror 1.100.2, PlaceHolder-Swift 2.0.0, Dealloc-Swift 1.4.0, plus `lottie-spm` 4.6.1 and `rive-ios` 6.31.0; binary artifacts download (Lottie 208 MB, Rive 505 MB extracted) once the proxy CA is in the toolchain's certificate file |
+| README consumer (`CYLSearchViewController-Swift` `from: "0.1.0"`, a new empty package) | Resolves the same set at 0.1.0; `repositories/`: this mirror 268 KB, PlaceHolder-Swift 1104 KB, tab bar mirror 2692 KB, ClassifyMenu-Swift 5120 KB, `rive-ios` 26300 KB, `lottie-spm` 93388 KB |
+
+Finding: with Swift 6.1.3 the graph still fetches `rive-ios` and `lottie-spm` (and their binary artifacts) although the core asks for `traits: []`; Result 5 and Result 7 (Xcode 27.2, Swift 6.4) measured no Lottie in the engine-off graph. So the engine-off size win depends on the toolchain. It also explains the cold-cache CI failure of run 47257681133 (Xcode 26.6: `binary target 'Lottie' could not be mapped to an artifact`): a cold CI resolve downloads both binary artifacts. TODO: check on macOS with Xcode 26.6 whether a cold resolve fetches them, and whether `traits: []` should be dropped from the claim for older toolchains. Also seen: `swift package describe` of a checkout without a `build` folder warns `Invalid Exclude '/work/build'` (the root manifest excludes `build`); harmless for consumers.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is
