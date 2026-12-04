@@ -179,3 +179,22 @@ project code draws or animates it.
   5. A demo that SwiftPM cannot provide keeps its code and gets a TODO here; never remove or hide it silently.
   6. Flutter and React Native iOS examples are outside this rule (their iOS builds need CocoaPods).
 
+### Flutter on SwiftPM, React Native unchanged, missing packages (added 2026-12-04)
+
+- Prompt (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React Native as is (RN has no SwiftPM path yet). 在做cocoapods迁移过程中如果有任何依赖问题，询问advisor建议后如有必要可以新建仓库支持spm。比如：SVGA 演示在 SPM 下不会动，因为镜像缺 SVGAPlayer 依赖，找不到支持spm的版本，就新建仓库支持spm SVGAPlayer版本。"
+- Prompt (English): Add to the `example` tag: try Flutter's Swift Package Manager support and leave React Native as is (it has no SwiftPM path yet). If any dependency problem appears while moving off CocoaPods, ask the advisor and, if needed, create a new repository that supports SwiftPM; for example, when no SwiftPM version of SVGAPlayer exists, create one.
+- Rules (this replaces rule 6 above for Flutter):
+  7. The Flutter iOS example uses Flutter's Swift Package Manager support where it works; record what does not.
+  8. The React Native iOS example stays as it is (CocoaPods).
+  9. A dependency without a SwiftPM package: ask the advisor first; if needed, create a repository that provides one (keep the upstream
+     license and say where it came from), then depend on it by version.
+
+### SVGA under SwiftPM (2026-12-04)
+
+- Decision (agent after advisor, owner may overrule): no new repository. https://github.com/jfyGiveMeFive/SVGAPlayer-Lite `v1.0.8` (the
+  source of the `SVGAPlayerLite` 1.0.8 pod, Apache-2.0) already has a `Package.swift`; a throwaway consumer resolved it cold and compiled.
+- Missing part, in the tab bar package: no dependency on it, and `<SVGAPlayerLite/SVGA.h>` does not resolve under SwiftPM
+  (`<SVGAPlayerLite.h>` does). Requested from the Mac-CYLTabBarController session on 2026-12-04.
+- TODO: SVGA demos do not animate in the iOS example until a tab bar release carries both; keep their code.
+- Not verified: linking an app against the static `ProtobufObjC.xcframework`; enabling a non-default trait from an Xcode project.
+

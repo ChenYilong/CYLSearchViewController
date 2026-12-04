@@ -183,3 +183,5 @@ Since 2026-11-30 that gradient moves in waves; copy the color stops and wave val
 light or dark switch and the reduce motion setting.
 
 Update 2026-12-03: do not pin a commit. Name the tab bar family by release tag (`:git` plus `:tag => '1.100.0'`) and Dealloc as a plain pod; rule and exceptions: docs/instructions/cyl-tabbar.md, "No commit references". Steps 1 and the last check above that mention `scripts/latest-cyl-commit.sh` are superseded.
+
+> 2026-12-04: the iOS example uses Swift Package Manager (skill `cyl-spm-example`). Its Podfile and `pod install` steps above no longer apply to this iOS example.

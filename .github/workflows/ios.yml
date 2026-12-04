@@ -119,35 +119,13 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Sibling dependencies
-        if: needs.changes.outputs.code == 'true'
-        run: scripts/ci-checkout-dependencies.sh
-      # AGENTS.md, "Depend on the latest commit": once the Podfile depends on CYLTabBarController, report when its
-      # pinned commit is not the newest commit on any branch. A warning, not a failure: the pin changes in a commit.
-      - name: CYLTabBarController commit
-        if: needs.changes.outputs.code == 'true'
-        run: |
-          if ! grep -q "pod 'CYLTabBarController'" Podfile; then
-            echo "The Podfile does not depend on CYLTabBarController yet."
-            exit 0
-          fi
-          LATEST=$(scripts/latest-cyl-commit.sh)
-          echo "Latest CYLTabBarController commit: $LATEST"
-          if ! grep -q "${LATEST%% *}" Podfile; then
-            echo "::warning file=Podfile::CYLTabBarController is not pinned to the latest commit ($LATEST). Run scripts/latest-cyl-commit.sh --podfile."
-          fi
-      - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
-        run: pod --version || sudo gem install cocoapods
-      - name: CocoaPods cache
+      - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-example-${{ hashFiles('CYLSearchViewController.podspec', 'Podfile', 'Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-example-
+          path: build/SourcePackages
+          key: spm-${{ runner.os }}-example-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-example-
       - name: Build CYLSearchExample
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-example.sh build
@@ -168,7 +146,7 @@ jobs:
             grep -h ': warning: ' build/build.log build/analyze.log 2>/dev/null | sed "s|$PWD/||" | sort -u | head -200 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      # Only the pod's own sources must be free of warnings; Pods/ and the example are reported above.
+      # Only the pod's own sources must be free of warnings; dependencies and the example are reported above.
       - name: Fail on warnings in Sources/
         if: needs.changes.outputs.code == 'true'
         run: |
@@ -201,12 +179,13 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Sibling dependencies
+      - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        run: scripts/ci-checkout-dependencies.sh
-      - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
-        run: pod --version || sudo gem install cocoapods
+        uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: spm-${{ runner.os }}-unit-tests-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-unit-tests-
       - name: xcodebuild test
         if: needs.changes.outputs.code == 'true'
         run: scripts/unit-tests.sh
@@ -233,12 +212,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Sibling dependencies
+      - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        run: scripts/ci-checkout-dependencies.sh
-      - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
-        run: pod --version || sudo gem install cocoapods
+        uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: spm-${{ runner.os }}-screenshots-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-screenshots-
       - name: Screenshots
         if: needs.changes.outputs.code == 'true'
         run: bash scripts/example-screenshots.sh

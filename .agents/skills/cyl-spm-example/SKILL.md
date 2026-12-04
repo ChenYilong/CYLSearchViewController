@@ -11,3 +11,5 @@ Full rule: [docs/instructions/example-demos.md](../../../docs/instructions/examp
 2. Commit `Package.resolved`.
 3. Build and test with `-project`; no `pod install`, no workspace. Older CocoaPods steps in other skills apply only to the podspec lint and
    to the Flutter and React Native iOS examples.
+4. Try SwiftPM for the Flutter iOS example; leave React Native on CocoaPods. A dependency without a SwiftPM package: advisor first, then
+   a new repository if needed (docs/instructions/example-demos.md, rules 7 to 9).

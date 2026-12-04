@@ -200,3 +200,5 @@ control a test cannot find by label is a screen-reader gap to fix in the app fir
   and its scrolling").
 
 - Since 2026-12-02 (tag `assets`, docs/instructions/assets.md): `docs/assets` in this skill means the folder `CYLSearchViewController/docs/assets/` of the image repository https://github.com/ChenYilong/ChenYilong (local `../ChenYilong/CYLSearchViewController/docs/assets/` first); images are never committed to this repository.
+
+> 2026-12-04: the iOS example uses Swift Package Manager (skill `cyl-spm-example`). Its Podfile and `pod install` steps above no longer apply to this iOS example.

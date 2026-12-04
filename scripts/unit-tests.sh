@@ -26,14 +26,17 @@ sys.exit(1)' "$DEVICE_NAME") || { echo "No iPhone simulator${DEVICE_NAME:+ named
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
 
-pod install
+# SwiftPM clones over HTTP/1.1 with the system git (docs/instructions/ci-cd.md).
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
 
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-search-unit-tests.XXXXXX")
 trap 'rm -rf "$DERIVED_DATA"' EXIT
 
 set +e
 xcodebuild test \
-  -workspace CYLSearchExample.xcworkspace \
+  -project CYLSearchExample.xcodeproj \
+  -scmProvider system \
+  -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" \
   -scheme CYLSearchExample \
   -destination "id=$DEVICE_ID" \
   -derivedDataPath "$DERIVED_DATA" \

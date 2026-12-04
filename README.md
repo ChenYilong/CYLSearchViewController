@@ -103,8 +103,8 @@ table `docs/android-api-alignment.md`.
 The app demonstrates `UISearchController` in a navigation item's search bar
 with pull-to-refresh and the `CYLTableViewPlaceHolder` empty-state API.
 
-1. Install CocoaPods dependencies with `pod install`.
-2. Open `CYLSearchExample.xcworkspace`.
+1. Open `CYLSearchExample.xcodeproj`; Xcode resolves the Swift packages.
+2. Run the `CYLSearchExample` scheme.
 3. Select **Search and refresh**, then pull down on the results table to refresh, or search for text with no
    matching results to show the placeholder.
 4. The search bar is pinned by default with
@@ -115,7 +115,7 @@ with pull-to-refresh and the `CYLTableViewPlaceHolder` empty-state API.
 The reported repeated inset updates were observed with iOS 12.3 and
 `UISearchController`. Whether the issue reproduces depends on the UIKit version.
 
-## Local CocoaPods component
+## The iOS core
 
 The iOS core, CYLSearchBar, lives in `Sources/CYLSearchBar` (module `CYLSearchViewController`, iOS 15 or later):
 three Swift files and four public classes.
@@ -127,22 +127,21 @@ three Swift files and four public classes.
 | `CYLSearchResources.swift` | `CYLSearchResources` (bundle images and strings), `CYLSearchSuggestionCache`, `CYLSearchSuggestionCachePolicy` |
 
 It depends only on CollectionViewClassifyMenu (tag suggestions), CYLTableViewPlaceHolder (placeholders and
-pull-to-refresh, its `Core` subspec) and the shared animated icon + title component, the pod `CYLAnimatedItem`
+pull-to-refresh) and the shared animated icon + title component, the product `CYLAnimatedItem`
 (from CYLTabBarController's repository, without CYLTabBarController); no other search library and no animation engine. Use these APIs on the main
 thread.
 
 Animated icons. The search bar items are CollectionViewClassifyMenu's `CYLTagButton`, a subclass of
 CYLTabBarController's `CYLAnimatedItemView`
 ([guide](https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md)).
-The core plays no animation by itself: an app that wants animated icons adds the engine subspec of each file type it
-plays, pinned by commit like the other sub-repositories (the subspecs are in no CocoaPods release yet):
+The core plays no animation by itself. An app that wants animated icons takes the tab bar package with the engine's trait (Lottie is on
+by default in `CYLTabBarController-Swift`; `Rive` is a second trait):
 
-```ruby
-pod 'CYLTabBarController', :subspecs => ['CYLAnimatedItem', 'CYLAnimatedItemSVGA'], # or …LottieSwift, …PAG, …Rive, …GIF
-    :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :commit => '<sha>'
-pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'Lottie'], # the placeholders' animated icons
-    :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :commit => '<sha>'
+```swift
+.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2"), // default traits: Lottie
 ```
+
+SVGA is not available through Swift Package Manager: the package brings no SVGA player.
 
 On Android the core gets `io.github.chenyilong:cyltabbarcontroller-animateditem` through CollectionViewClassifyMenu;
 the app adds the animation libraries (SVGAPlayer, Lottie, libpag, rive-android) and CYLTableViewPlaceHolder's
@@ -191,15 +190,7 @@ CYLSearchView.setRefreshHandler({ [weak self] in
 }, for: table)
 ```
 
-For local development, add the following to a Podfile, adjusting the path:
-
-```ruby
-pod 'CYLSearchViewController', :path => '../CYLSearchViewController'
-```
-
-The podspec is an unpublished starting point; its `0.1.0` version and source
-tag do not imply a CocoaPods release. The original sample remains in the
-repository.
+For local development, add the repository folder as a local package in Xcode (File > Add Package Dependencies > Add Local).
 
 ## Swift Package Manager (iOS core, added 2026-12-02)
 
@@ -220,26 +211,11 @@ targets: [
 ]
 ```
 
-The tab bar comes in through the mirror `CYLTabBarController-Swift` (`from: "1.100.1"`, with `traits: []`: no animation engine);
-an app that also uses the tab bar adds `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.1")`
+The tab bar comes in through the mirror `CYLTabBarController-Swift` (`from: "1.100.2"`, with `traits: []`: no animation engine);
+an app that also uses the tab bar adds `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2")`
 with the same URL.
 
-CocoaPods:
-
-```ruby
-pod 'CYLSearchViewController', :git => 'https://github.com/ChenYilong/CYLSearchViewController.git', :tag => '0.1.0'
-# Its dependencies are not on the CocoaPods trunk yet (CollectionViewClassifyMenu, CYLAnimatedItem, CYLBadge, CYLUtils), so name them too:
-pod 'CYLAnimatedItem', :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'
-pod 'CYLBadge',        :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'
-pod 'CYLUtils',        :git => 'https://github.com/ChenYilong/CYLTabBarController.git', :tag => '1.100.0'
-pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.0'
-pod 'CYLTableViewPlaceHolder', :subspecs => ['Core'], :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :commit => '97b6093b59ca12749696f5cdc84a003628ecf4e0' # tag 1.1.0 has no Core subspec
-```
-(`CYLDeallocBlockExecutor` is on the trunk: no line needed. The same block is in this repository's `Podfile`.)
-
-In Xcode: File > Add Package Dependencies, the same URLs, "Up to Next Major Version". Limits: the package has no SVGA engine and
-does not mix with CocoaPods copies of the same libraries in one app (duplicate classes). The CocoaPods podspec stays the main
-distribution; the example app uses it.
+In Xcode: File > Add Package Dependencies, the same URLs, "Up to Next Major Version". Limits: the package has no SVGA engine, and one app must not link a second copy of the same libraries (duplicate classes).
 
 ### SPM-only app (`Examples/CYLTabBarSPM`)
 
@@ -248,9 +224,7 @@ A small app that takes CYLTabBarController through Swift Package Manager only, n
 CYLTabBarController and one CYLBadge. It builds and launches
 ([screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-only-tabbar-at-e81181fc.png): iOS Simulator iPhone 18
 Pro, iOS 27.2, Xcode 27.2, tree of `e81181fc` plus the app, 2026-12-02 12:10 NZDT). Open
-`Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj`; `ruby generate.rb` in that folder rebuilds the project. The main
-example (`CYLSearchExample`) stays on CocoaPods: its pods bring `CYLAnimatedItem`, `CYLBadge`, Lottie and
-`CYLDeallocBlockExecutor` as pods, which would duplicate the package's copies in one app.
+`Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj`; `ruby generate.rb` in that folder rebuilds the project.
 
 ### SPM-only app of this core (`Examples/CYLSearchSPM`)
 
@@ -260,17 +234,15 @@ package cache, runs the resource self-check (`-CYLSelfCheck`: every image and st
 fetched repository. Status and the open row: [docs/Swift-Package-Manager.md](docs/Swift-Package-Manager.md).
 ([screenshot, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261202-spm-search-app-light-dark-at-fe52454a.png): iOS Simulator iPhone 18 Pro, iOS 27.2, Xcode 27.2, tree of `fe52454a` plus the app, 2026-12-02 16:02 NZDT)
 
-## Local Pod reproduction example
+## Example app
 
-The root `CYLSearchExample.xcodeproj` uses app sources in `CYLSearchExample/`
-and integration tests in `CYLSearchExampleTests/`. It consumes this Pod and
-CYLTableViewPlaceHolder by commit. The example owns the refresh provider, empty-state view, and reproduction switch;
-its refresh goes through `CYLSearchView`'s refresh class methods, never CYLTableViewPlaceHolder's refresh API
-directly.
+The root `CYLSearchExample.xcodeproj` uses app sources in `CYLSearchExample/` and integration tests in `CYLSearchExampleTests/`. It takes
+this repository as a local Swift package and the other libraries as packages by version (the committed `Package.resolved`). The example
+owns the refresh provider, empty-state view, and reproduction switch; its refresh goes through `CYLSearchView`'s refresh class methods,
+never CYLTableViewPlaceHolder's refresh API directly.
 
 ```sh
-pod install
-open CYLSearchExample.xcworkspace
+open CYLSearchExample.xcodeproj
 ```
 
 Run the `CYLSearchExample` scheme, select **Search and refresh**, pull down to refresh, and tap **Repro: OFF**
@@ -279,9 +251,7 @@ pinned-bar workaround. Tap **Overlay** to open a `CYLSearchView` that searches t
 the minimum for this example and the original iOS 12.3 report has not been
 reproduced by these tests.
 
-From the repository root, `scripts/pod-lint.sh lib` validates the Pod and
-`scripts/ci-build-example.sh` installs and builds the example. Publishing is
-only performed when `scripts/pod-lint.sh push` is explicitly invoked.
+From the repository root, `scripts/ci-build-example.sh` builds the example.
 
 ## Placeholder resources and localization
 
@@ -302,7 +272,7 @@ CYLPlaceholderView *customBoth = [[CYLPlaceholderView alloc] initWithImage:yourI
 In the example, select **Placeholder styles** to explore every `CYLPlaceholderStyle` with four messages, and three
 custom-input cases.
 
-`CYLSearchResources` loads images from the Pod bundle and resolves localized
+`CYLSearchResources` loads images from its resource bundle and resolves localized
 strings using preferred languages, falling back to English. English, Simplified
 Chinese, Traditional Chinese and Japanese are included; callers can also
 request a specific language. Attribution and licenses for the bundled icons
@@ -312,8 +282,7 @@ are included in the bundle's `NOTICE` and license files.
 
 The example integrates CYLTabBarController by default: each tab bar controller
 is created from a local configuration file and has a plus button with a plus
-child view controller. The pod is pinned to the newest CYLTabBarController
-commit on any branch (`scripts/latest-cyl-commit.sh --podfile`). The rules are
+child view controller. The example takes it as a Swift package by version; the rules are
 in `AGENTS.md` and the `cyl-tabbar-integration` skill. The example's root is a
 tab bar built from `CYLSearchExample/CYLTabBarConfiguration.json`: Search,
 Examples and a plus button that opens the search bar demo, with titles in
@@ -323,7 +292,7 @@ screenshots: `docs/CYLTabBarController-Integration.md`.
 ## License
 
 CYLSearchViewController is released under the MIT License: see [LICENSE](LICENSE). Every published package carries
-the same file inside its resource bundle (CocoaPods `CYLSearchViewController.bundle`, the Android library's
+the same file inside its resource bundle (`CYLSearchViewController.bundle`, the Android library's
 `META-INF/cylsearch/` in its AAR, HarmonyOS `rawfile/CYLSearchViewController.bundle` and package root, the mini
 program's `src/`, and the npm and pub.dev package roots), next to the notices of the third-party icons it ships ([docs/licenses.md](docs/licenses.md)).
 

@@ -15,6 +15,8 @@ begins and becomes `DONE` when it ends.
   ship the podspec); the Flutter and React Native iOS examples stay on CocoaPods (their iOS builds need it; not in ios.yml).
 - Known gap: under SwiftPM the tab bar's SVGA animator finds no `SVGAPlayer` library, so the SVGA demos are expected not to animate.
 - Requirements: unit tests 163 run, 0 failures; CI job names unchanged; build, analyze, screenshots from the SwiftPM project.
+- Added 2026-12-04 (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React Native as is (RN has no SwiftPM path yet). 在做cocoapods迁移过程中如果有任何依赖问题，询问advisor建议后如有必要可以新建仓库支持spm。比如：SVGA 演示在 SPM 下不会动，因为镜像缺 SVGAPlayer 依赖，找不到支持spm的版本，就新建仓库支持spm SVGAPlayer版本。"
+- English: Add to the `example` tag: try Flutter's Swift Package Manager support and leave React Native as is (it has no SwiftPM path yet). If any dependency problem appears while moving off CocoaPods, ask the advisor and, if needed, create a new repository that supports SwiftPM; for example, when no SwiftPM version of SVGAPlayer exists, create one.
 
 ## TODO (2026-12-01): bring the Windows repin from 90 to 100
 

@@ -138,7 +138,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## macOS-only: iOS, Xcode, CocoaPods (tag: `macos`)
 
-- Xcode project format 46, iOS 15.0 everywhere, the Podfile header and one `post_install` hook; never commit `Pods/`.
+- iOS 15.0 everywhere. The iOS example project is format 60 with Swift packages, no Podfile (2026-12-04); format 46, the Podfile header and `post_install` apply to CocoaPods projects only; never commit `Pods/`.
 - Search bars never cover a view (`testSearchBarsCoverNoView`). Issue #1317: the core's refresh API with
   `hidesSearchBarWhenScrolling = NO`. On macOS run scripts with bash, not zsh. Skill: `cyl-xcode-compat`.
 - Details: [docs/instructions/macos.md](docs/instructions/macos.md) (Xcode project; Search bar placement; Issue #1317; Running scripts: prefer bash; Xcode and dependencies; Issue #1317 reproduction).

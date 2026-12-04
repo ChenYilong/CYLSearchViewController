@@ -32,10 +32,13 @@ xcrun simctl bootstatus "$DEVICE_ID" -b
 xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged --batteryLevel 100 \
   --cellularBars 4 --wifiBars 3 || true
 
-pod install
+# SwiftPM clones over HTTP/1.1 with the system git (docs/instructions/ci-cd.md).
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
 rm -rf "$BUILD"
 xcodebuild build \
-  -workspace CYLSearchExample.xcworkspace \
+  -project CYLSearchExample.xcodeproj \
+  -scmProvider system \
+  -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" \
   -scheme CYLSearchExample \
   -sdk iphonesimulator \
   -destination "id=$DEVICE_ID" \
