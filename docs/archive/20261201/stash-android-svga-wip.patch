@@ -1,0 +1,109 @@
+diff --git a/android/merged/app/build.gradle.kts b/android/merged/app/build.gradle.kts
+index e46451b3..396841bc 100644
+--- a/android/merged/app/build.gradle.kts
++++ b/android/merged/app/build.gradle.kts
+@@ -36,6 +36,8 @@ android {
+ 
+ dependencies {
+     implementation(project(":cyltabbar"))
++    // The SVGA player of the SVGA tab icons; CYLTabBarController finds it at run time (docs/svga-tab-icons.md).
++    implementation("com.github.yyued:SVGAPlayer-Android:2.6.1")
+     implementation(project(":cylsearch"))
+     implementation(project(":sample-materialsearchview"))
+     implementation(project(":sample-multisearchview"))
+diff --git a/android/merged/app/src/main/AndroidManifest.xml b/android/merged/app/src/main/AndroidManifest.xml
+index b1a8a0ad..da63b878 100644
+--- a/android/merged/app/src/main/AndroidManifest.xml
++++ b/android/merged/app/src/main/AndroidManifest.xml
+@@ -1,6 +1,8 @@
+ <?xml version="1.0" encoding="utf-8"?>
+-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
++<manifest xmlns:android="http://schemas.android.com/apk/res/android"
++    xmlns:tools="http://schemas.android.com/tools">
+     <application
++        tools:replace="android:allowBackup,android:label"
+         android:allowBackup="true"
+         android:label="CYLSearch"
+         android:supportsRtl="true"
+diff --git a/android/merged/app/src/main/assets/CYLTabBarConfiguration.json b/android/merged/app/src/main/assets/CYLTabBarConfiguration.json
+index b813efae..e64006ad 100644
+--- a/android/merged/app/src/main/assets/CYLTabBarConfiguration.json
++++ b/android/merged/app/src/main/assets/CYLTabBarConfiguration.json
+@@ -9,13 +9,17 @@
+       "CYLTabBarItemTitle": "tab.search",
+       "CYLTabBarItemImage": "system:magnifyingglass",
+       "CYLTabBarItemIdentifier": "search",
+-      "CYLTabBarItemPageIdentifier": "search"
++      "CYLTabBarItemPageIdentifier": "search",
++      "CYLTabBarSVGAFilePath": "tab_search.svga",
++      "CYLTabBarSVGASize": "{30, 30}"
+     },
+     {
+       "CYLTabBarItemTitle": "tab.examples",
+       "CYLTabBarItemImage": "system:list.bullet",
+       "CYLTabBarItemIdentifier": "examples",
+-      "CYLTabBarItemPageIdentifier": "examples"
++      "CYLTabBarItemPageIdentifier": "examples",
++      "CYLTabBarSVGAFilePath": "tab_list.svga",
++      "CYLTabBarSVGASize": "{30, 30}"
+     },
+     {
+       "CYLTabBarItemTitle": "tab.listStyle",
+@@ -33,7 +37,9 @@
+       "CYLTabBarItemTitle": "tab.discover",
+       "CYLTabBarItemImage": "cyl_tab_discover",
+       "CYLTabBarItemIdentifier": "discover",
+-      "CYLTabBarItemPageIdentifier": "discover"
++      "CYLTabBarItemPageIdentifier": "discover",
++      "CYLTabBarSVGAFilePath": "tab_activity.svga",
++      "CYLTabBarSVGASize": "{30, 30}"
+     }
+   ],
+   "CYLTabBarControllerPlusButton": {
+diff --git a/android/merged/gradle.properties b/android/merged/gradle.properties
+index c7124f53..46713523 100644
+--- a/android/merged/gradle.properties
++++ b/android/merged/gradle.properties
+@@ -5,7 +5,7 @@ android.nonTransitiveRClass=false
+ kotlin.code.style=official
+ # The CYLTabBarController commit the example depends on: the newest commit on any branch, found with
+ # CYLTabBarController/scripts/latest-cyl-commit.sh (AGENTS.md, "CYLTabBarController"). Refresh it before a build.
+-cyl.tabbar.commit=2a125822c58049ed14b9f2f5b9f8a7e609a8dccb
++cyl.tabbar.commit=c72323fa14db43240f19da9fc4adde9a21b40c46
+ # The CollectionViewClassifyMenu commit (newest on any branch: `git log --remotes -1` in that repository), for the tag
+ # suggestion style.
+ cyl.classifymenu.commit=f9724167235dee050a81432f3c16f6c4e15dc186
+diff --git a/android/merged/settings.gradle.kts b/android/merged/settings.gradle.kts
+index ef63812b..6ea7ad01 100644
+--- a/android/merged/settings.gradle.kts
++++ b/android/merged/settings.gradle.kts
+@@ -12,6 +12,8 @@ dependencyResolutionManagement {
+     repositories {
+         google()
+         mavenCentral()
++        // SVGAPlayer-Android (SVGA tab icons, docs/svga-tab-icons.md) is only on JitPack; nothing else comes from there.
++        maven("https://jitpack.io") { content { includeGroup("com.github.yyued") } }
+     }
+ }
+ rootProject.name = "CYLSearchAndroid"
+diff --git a/android/merged/app/src/main/assets/svga-NOTICE.md b/android/merged/app/src/main/assets/svga-NOTICE.md
+new file mode 100644
+index 00000000..2321e88e
+--- /dev/null
++++ b/android/merged/app/src/main/assets/svga-NOTICE.md
+@@ -0,0 +1,15 @@
++# SVGA sample files
++
++| File | Source file | Source | License |
++|:---|:---|:---|:---|
++| `tab_home.svga` | `tab_home_select.svga` | [kongpf8848/Animation](https://github.com/kongpf8848/Animation) `app/src/main/assets/svga` | Apache License 2.0 (the repository's license) |
++| `tab_search.svga` | `tab_search_select.svga` | same | same |
++| `tab_profile.svga` | `tab_my_select.svga` | same | same |
++| `tab_activity.svga` | `tab_life_select.svga` | same | same |
++| `tab_chat.svga` | `tab_lvju_select.svga` | same | same |
++| `tab_list.svga` | `tab_find_house_list_select.svga` | same | same |
++
++The files are unchanged copies, renamed after the tab they show, used by the examples of CYLTabBarController
++(docs/SVGA-Animation.md). They are 96 × 96 tab icons that play once (1 to 2 seconds) and keep their last frame.
++The repository is published under Apache License 2.0; the icons look like they were taken from a shipping app, so
++their original author is not named there. Replace them if their origin is ever disputed.

@@ -4493,3 +4493,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 100 = all of the above pushed and the link opens; 60 = document pushed with scores and both tables.
 - Result: [the handover](todo/20261201/Next-Green-CI-Release-0.1.1-NonIOS-Pins-By-Tag-Publish-Decision.md). Limit: inline TODO words
   in documents were not reviewed line by line.
+
+## DONE (2026-12-04): commit all local-only work and record it in the handover
+
+- Branch: `docs/handover-20261201` (pull request 26).
+- Prompt (verbatim): "提交所有本地未提交的内容，提交pr，并加入交接文档。标注todo"
+- Prompt (English): "Commit everything not yet committed locally, open a pull request, add it to the handover document, mark TODOs."
+- Acceptance: 100 = every local-only change is on GitHub or listed with the reason; 60 = the uncommitted changes are on GitHub.
+- Result: section 10 of the handover; three patches in `docs/archive/20261201/`. Binary `.svga` files and the screenshot are not
+  committed. TODOs are in section 10.

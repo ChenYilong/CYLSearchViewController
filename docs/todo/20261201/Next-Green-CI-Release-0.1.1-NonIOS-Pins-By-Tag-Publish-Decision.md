@@ -181,3 +181,22 @@ auto-focus only on second-level or deeper pages; the default search button is th
 
 Task log [task-log.md](../../task-log.md); rules [AGENTS.md](../../../AGENTS.md) and `docs/instructions/`; skills `.agents/skills/`;
 release [Release.md](../../Release.md); images in the [image repository](https://github.com/ChenYilong/ChenYilong/tree/master/CYLSearchViewController/docs/assets).
+
+## 10. Local-only work committed on 2026-12-04 (appended)
+
+The Windows machine's work that was not on GitHub, saved as patches in [docs/archive/20261201](../../archive/20261201/). **None is applied to
+the source**: each is older than the current code, and applying it as it is would move code backwards.
+
+| Patch | Where it was | Content | State |
+|:---|:---|:---|:---|
+| [stash-android-svga-wip.patch](../../archive/20261201/stash-android-svga-wip.patch) | `stash@{0}` on `feat/harmonyos-parity` | Android example SVGA tab icons (work in progress); its note says commit `7158911` superseded it | The three `.svga` files are left out (binary attachments are not committed) |
+| [backup-ios-table-93bb682.patch](../../archive/20261201/backup-ios-table-93bb682.patch) | local branch `backup/ios-table-93bb682`, commit `93bb682d` (2026-11-17) | Android to iOS API table | Not found in `master` by patch or subject |
+| [worktree-cvcm-repin-flutter-pubspec-lock.patch](../../archive/20261201/worktree-cvcm-repin-flutter-pubspec-lock.patch) | uncommitted in a detached worktree at `567bfa29` (2026-11-25) | Flutter example `pubspec.lock` tab bar ref `9c8cf475` to `09bde3ca` | Obsolete: the pin is `09e923ae` now |
+
+Not committed: the 7 commits of the local branch `backup/feat-harmonyos-parity-local` (`git cherry` finds each already in `master`);
+temporary build logs; a HarmonyOS dark-mode screenshot (images go only to the image repository, which needs the owner's authorization).
+
+- TODO: decide whether any archived patch is still wanted; if not, delete `docs/archive/20261201/`.
+- TODO: Android SVGA tab icons: confirm on a device that the current code covers what the stash tried (not checked).
+- TODO: compare the 2026-11-17 table with `docs/ios-api-alignment.md` before dropping it (not compared).
+- TODO: the stash, the backup branches and the extra worktrees stay on the Windows machine until the owner allows removal.
