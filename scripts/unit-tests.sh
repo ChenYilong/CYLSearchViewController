@@ -32,6 +32,20 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-search-unit-tests.XXXXXX")
 trap 'rm -rf "$DERIVED_DATA"' EXIT
 
+# A cold cache can fail the first resolve ("binary target 'Lottie' could not be mapped to an artifact", CI run 47257681133):
+# resolve up to three times before the test action, which then reuses the packages.
+for ATTEMPT in 1 2 3; do
+  if xcodebuild -resolvePackageDependencies \
+    -project CYLSearchExample.xcodeproj \
+    -scmProvider system \
+    -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" \
+    -scheme CYLSearchExample > build/resolve.log 2>&1; then
+    break
+  fi
+  echo "Package resolution failed (attempt $ATTEMPT)"
+  tail -n 5 build/resolve.log
+done
+
 set +e
 xcodebuild test \
   -project CYLSearchExample.xcodeproj \
