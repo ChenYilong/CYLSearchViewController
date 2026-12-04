@@ -25,6 +25,7 @@ for wanted in ([name] if name else ["iPhone 17", ""]):
 sys.exit(1)' "$DEVICE_NAME") || { echo "No iPhone simulator${DEVICE_NAME:+ named $DEVICE_NAME}"; xcrun simctl list devices available; exit 1; }
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
+xcrun swift --version 2>&1 | head -n 1
 
 # SwiftPM clones over HTTP/1.1 with the system git (docs/instructions/ci-cd.md).
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
@@ -43,7 +44,8 @@ for ATTEMPT in 1 2 3; do
     break
   fi
   echo "Package resolution failed (attempt $ATTEMPT)"
-  tail -n 5 build/resolve.log
+  tail -n 15 build/resolve.log
+  du -sk build/SourcePackages/repositories build/SourcePackages/artifacts 2>&1 | head -n 4
 done
 
 set +e
