@@ -169,8 +169,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build/SourcePackages
-          key: spm-${{ runner.os }}-unit-tests-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
-          restore-keys: spm-${{ runner.os }}-unit-tests-
+          key: spm-${{ runner.os }}-unit-tests-v2-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-unit-tests-v2-
       - name: xcodebuild test
         if: needs.changes.outputs.code == 'true'
         run: scripts/unit-tests.sh
@@ -180,7 +180,10 @@ jobs:
         if: always() && needs.changes.outputs.code == 'true'
         with:
           name: unit-tests-log
-          path: build/unit-tests.log
+          path: |
+            build/unit-tests.log
+            build/resolve.log
+            build/resolve-verbose.log
           if-no-files-found: ignore
 
   screenshots:

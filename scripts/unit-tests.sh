@@ -46,6 +46,11 @@ for ATTEMPT in 1 2 3; do
   echo "Package resolution failed (attempt $ATTEMPT)"
   tail -n 15 build/resolve.log
   du -sk build/SourcePackages/repositories build/SourcePackages/artifacts 2>&1 | head -n 4
+  # Evidence for the Xcode 26.x error (cold cache, Rive and Lottie binary artifacts): the artifacts folder and the verbose log.
+  find build/SourcePackages/artifacts -maxdepth 1 2>&1 | head -n 10
+  xcodebuild -resolvePackageDependencies -project CYLSearchExample.xcodeproj -scmProvider system \
+    -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" -scheme CYLSearchExample -verbose > build/resolve-verbose.log 2>&1 || true
+  grep -iE 'artifact|binary|xcframework|lottie|rive' build/resolve-verbose.log | head -n 40
 done
 
 set +e
