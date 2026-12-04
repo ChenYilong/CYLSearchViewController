@@ -310,3 +310,4 @@ Order: step 1, step 3, step 4 and 5 (they do not need the tab bar's decision for
 
 ![Tag suggestions from the SwiftPM mirrors, iOS Simulator iPhone 18 Pro iOS 27.2, Xcode 27.2 SDK, 2026-12-04 CST, commit ec8612ee](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261204-spm-mirror-tags-engine-off-on-at-2158c016.png)
 
+2026-12-04: row 5a's CocoaPods lint no longer exists; the library check is `scripts/ci-build-core.sh` (docs/instructions/ci-cd.md).

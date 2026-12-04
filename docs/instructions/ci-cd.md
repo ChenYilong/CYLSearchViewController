@@ -243,7 +243,8 @@ never tested, so a later search can accept it. Any green pull request run has th
 |:---|:---|
 | The podspec loads | `swift package dump-package` |
 | Dependencies resolve | `show-dependencies` (and no Lottie) |
-| An app builds with the library and imports it | A throwaway consumer, Swift and Objective-C, built for the iOS Simulator |
+| An app builds with the library and imports it | A throwaway consumer, Swift and Objective-C, compiles it (no link) |
+| An app links the library | CI job "Example build and analyze": the example app links the root package |
 | Declared resources exist | The built bundle matches `Resources/CYLSearchViewController.bundle`, with `LICENSE` |
 | Podspec metadata (summary, license, source) | No equivalent: a Swift package has none; licenses are checked by `check-licenses.sh` |
 

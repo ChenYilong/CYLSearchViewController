@@ -5,6 +5,12 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-04): replace `pod lib lint` with a Swift Package Manager check of the same effect
+
+- Prompt (verbatim): "移除pod lib lint 完成spm版本同等效果的指令"
+- Prompt (English): Remove `pod lib lint` and complete the Swift Package Manager command with the same effect.
+- Done in `a5f1aafa`: `scripts/ci-build-core.sh` (docs/instructions/ci-cd.md); passed locally. Left: a green CI run.
+
 ## DONE (2026-12-04): stop useless CI runs at every commit
 
 - Prompt (verbatim): "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr 里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"

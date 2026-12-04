@@ -66,7 +66,7 @@ locally:
 ```sh
 scripts/ci-checkout-dependencies.sh        # sibling CYLTableViewPlaceHolder at ../
 scripts/check-public-api-comments.sh       # AGENTS.md, "Comments on public API"
-scripts/pod-lint.sh lib --verbose
+scripts/ci-build-core.sh
 rm -rf build && scripts/ci-build-example.sh build
 scripts/ci-build-example.sh analyze        # warnings in Sources/ fail CI
 scripts/unit-tests.sh "iPhone 17"
