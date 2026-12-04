@@ -55,7 +55,8 @@ mkdir -p scripts; cp "$(dirname "$SCRIPT")/ci-changes.sh" "$(dirname "$SCRIPT")/
 commit tools; TB="$(git rev-parse HEAD)"
 decide() { # decide <label> <expected code> <env assignments...> (HEAD_SHA, BEFORE, BASE_SHA, GREEN_SHAS, GITHUB_EVENT_NAME)
   label="$1"; want="$2"; shift 2
-  got="$(env "$@" bash scripts/ci-changes.sh ios.yml 2> /dev/null)"
+  # The runner's own event variables must not leak into a case (a manual run once failed six of them).
+  got="$(env -u GITHUB_EVENT_NAME -u BEFORE -u BASE_SHA -u HEAD_SHA "$@" bash scripts/ci-changes.sh ios.yml 2> /dev/null)"
   if [ "$got" = "code=$want" ]; then echo "ok   $label -> $got"; else echo "FAIL $label -> $got (expected code=$want)"; fail=1; fi
 }
 git checkout -q -b flow "$TB"

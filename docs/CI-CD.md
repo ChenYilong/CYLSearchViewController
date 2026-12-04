@@ -21,7 +21,7 @@ Pull requests, pushes to `master` and to `claude/**` branches, and manual runs
 | Changes | `ubuntu-latest` | A pull request that changes only `docs/`, `assets/` or `*.md` skips the macOS steps; the jobs still pass | Same |
 | shellcheck | `ubuntu-latest` | `shellcheck scripts/*.sh` | Same |
 | Public API comments | `ubuntu-latest` | `scripts/check-public-api-comments.sh` (AGENTS.md, "Comments on public API") | New here |
-| pod lib lint | macOS | `scripts/pod-lint.sh lib --verbose` | Same |
+| Swift package core | macOS | `scripts/ci-build-core.sh` | Same |
 | Example build and analyze | macOS | Clones the sibling `CYLTableViewPlaceHolder`, warns when the CYLTabBarController pin is stale, then runs `scripts/ci-build-example.sh build` and `analyze`; fails on warnings in `Sources/` | `framework` + `examples` |
 | Unit tests | macOS | `scripts/unit-tests.sh` (test action of the shared `CYLSearchExample` scheme) | Same |
 
@@ -44,7 +44,7 @@ or commit; the default is the repository's default branch.
 ```sh
 scripts/ci-checkout-dependencies.sh
 scripts/check-public-api-comments.sh
-scripts/pod-lint.sh lib --verbose
+scripts/ci-build-core.sh
 rm -rf build && scripts/ci-build-example.sh build
 scripts/ci-build-example.sh analyze
 scripts/unit-tests.sh "iPhone 17"

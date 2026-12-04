@@ -231,3 +231,21 @@ never tested, so a later search can accept it. Any green pull request run has th
   5. Every report after a commit names what was cancelled, what the owner may cancel, or "no useless run".
   6. Runs of a merged or closed pull request are cancelled by the agent, whoever started them; giving the owner the command applies only to
      other sessions' open pull requests (2026-12-04, agent decision after advisor, owner may overrule).
+
+### `pod lib lint` removed, its Swift Package Manager equivalent (2026-12-04)
+
+- Prompt (verbatim): "移除pod lib lint 完成spm版本同等效果的指令"
+- Prompt (English): Remove `pod lib lint` and complete the Swift Package Manager command with the same effect.
+- `scripts/pod-lint.sh` and `scripts/pod-lint.xcconfig` are deleted (this replaces "stay as local files" above). The command is
+  `scripts/ci-build-core.sh`, run by the CI job "Swift package core" and locally the same way:
+
+| `pod lib lint` checked | `scripts/ci-build-core.sh` |
+|:---|:---|
+| The podspec loads | `swift package dump-package` |
+| Dependencies resolve | `show-dependencies` (and no Lottie) |
+| An app builds with the library and imports it | A throwaway consumer, Swift and Objective-C, built for the iOS Simulator |
+| Declared resources exist | The built bundle matches `Resources/CYLSearchViewController.bundle`, with `LICENSE` |
+| Podspec metadata (summary, license, source) | No equivalent: a Swift package has none; licenses are checked by `check-licenses.sh` |
+
+- Two defects of the first run (47240858027), fixed: the script was committed without the executable bit; `test-ci-docs-only.sh` let a
+  manual run's `GITHUB_EVENT_NAME` into its cases.
