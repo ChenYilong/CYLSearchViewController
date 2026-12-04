@@ -229,3 +229,5 @@ never tested, so a later search can accept it. Any green pull request run has th
   4. Stop useless runs of this task's own pull request yourself (`gh run cancel <id>`) and report each id and why. For runs of other
      sessions' or other people's work, do not cancel: give the owner the command, `! gh run cancel <id>; gh run cancel <id>`.
   5. Every report after a commit names what was cancelled, what the owner may cancel, or "no useless run".
+  6. Runs of a merged or closed pull request are cancelled by the agent, whoever started them; giving the owner the command applies only to
+     other sessions' open pull requests (2026-12-04, agent decision after advisor, owner may overrule).
