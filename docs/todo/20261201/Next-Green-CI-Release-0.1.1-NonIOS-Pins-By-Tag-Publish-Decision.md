@@ -17,7 +17,7 @@ Read first: [AGENTS.md](../../../AGENTS.md), [behavioral.md](../../instructions/
 
 ## 2. Progress score against release standard (advisor model, a judgment and not a measurement)
 
-**Total: 51 / 100.** For an iOS-only SwiftPM release (R1 to R4 and R8): about 65 / 100. This does not replace or change the
+**Total: 53 / 100.** For an iOS-only SwiftPM release (R1 to R4 and R8): about 65 / 100. This does not replace or change the
 scores in other documents.
 
 | # | Criterion | Points | Now | Missing points |
@@ -28,7 +28,7 @@ scores in other documents.
 | R4 | iOS quality | 15 | 10 | 5: bugs I4 and I5; iOS 15, 16 and 18 to 25 unverified; no real-device touch run |
 | R5 | One dependency set, by release tag, on all platforms | 10 | 3 | 7: non-iOS on commit `09e923ae`, iOS on mirror `1.100.2`; the rule says by tag |
 | R6 | Non-iOS shippable (published or declared unpublished) | 15 | 4 | 11: builds and tests pass, nothing published, no decision |
-| R7 | Cross-platform parity and defects | 15 | 7 | 8: dark-mode gaps, missing device checks, the bug list in section 6 |
+| R7 | Cross-platform parity and defects | 15 | 9 | 6: dark-mode gaps, missing device checks, the bug list in section 6, two TODO rows in each reverse table |
 | R8 | Documents (CHANGELOG, migration, README) | 5 | 3 | 2: README lacks the new API (needs owner approval); CHANGELOG tab bar range unwritten |
 | R9 | Device evidence per platform | 5 | 1 | 4: emulator and simulator only |
 
@@ -48,7 +48,7 @@ Other scores, each with its own rubric:
 | Branch | Progress | TODO |
 |:---|:---|:---|
 | https://github.com/ChenYilong/CYLSearchViewController/tree/feat/example-spm | 90% (PR #25, the active one) | Green CI on the head; SVGA (tab bar `1.100.3`); Flutter example; merge; release 0.1.1 |
-| https://github.com/ChenYilong/CYLSearchViewController/tree/docs/handover-20261201 | This document | Merge its pull request into `feat/example-spm` (or retarget to `master` after #25) |
+| https://github.com/ChenYilong/CYLSearchViewController/tree/docs/handover-20261201 | This document ([PR #26](https://github.com/ChenYilong/CYLSearchViewController/pull/26)) | Merge its pull request into `feat/example-spm` (or retarget to `master` after #25) |
 | https://github.com/ChenYilong/CYLSearchViewController/tree/release/0.1.1 | 100% contained in `feat/example-spm` (PR #24 closed) | None; kept on the owner's order |
 | https://github.com/ChenYilong/CYLSearchViewController/tree/docs/spm-score-live-proof | 100% contained in `feat/example-spm` (PR #23 closed) | None; kept |
 | https://github.com/ChenYilong/CYLSearchViewController/tree/feat/harmonyos-parity | 100% merged (PR #11) | None; delete only with owner approval |
@@ -62,7 +62,7 @@ Other scores, each with its own rubric:
 | https://github.com/ChenYilong/CYLSearchViewController/tree/feat/swift-core | In `master` | same |
 | https://github.com/ChenYilong/CYLSearchViewController/tree/feat/swift-core-next | In `master` | same |
 | https://github.com/ChenYilong/CYLSearchViewController/tree/feat/harmonyos | In `master` | same |
-| https://github.com/ChenYilong/CYLSearchViewController/tree/docs/agents-tag-format | No commit beyond `master` (PR #18 closed unmerged; whether its text landed was not checked) | Check before deleting |
+| https://github.com/ChenYilong/CYLSearchViewController/tree/docs/agents-tag-format | No commit beyond `master` (PR #18 closed unmerged) | Delete only with owner approval |
 | https://github.com/ChenYilong/CYLSearchViewController/tree/ci-screenshots | Not a work branch (CI screenshot output, no common history) | Keep |
 
 Open issue: [#3](https://github.com/ChenYilong/CYLSearchViewController/issues/3) (2017, search bar overlaps the status bar). Latest release: `0.1.0`.
@@ -78,6 +78,10 @@ Open issue: [#3](https://github.com/ChenYilong/CYLSearchViewController/issues/3)
 
 Owner rules (2026-12-03): name sibling libraries by release tag, never by commit. Tags existing then: Dealloc `1.4.0`; check the others before moving.
 
+Manifests step 3 must change (`09e923ae`): `android/merged/gradle.properties` (`cyl.tabbar.commit`), `harmonyos/oh-package.json5`,
+`CrossPlatform/wechat-miniprogram-cylsearch/package.json`, `CrossPlatform/flutter_cylsearch/example/pubspec.yaml` and its `pubspec.lock`.
+`cyl.tabbar.ios.commit=ee8ed370` is a second key in the same `gradle.properties`.
+
 ## 5. All open TODO items
 
 State was taken from documents and this week's sessions. Inline `TODO` words in documents were **not** reviewed line by line, and
@@ -87,7 +91,7 @@ many `task-log.md` headings say TODO although a later status line closed them: r
 
 - Green iOS run on `master`: run [47195628506](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47195628506) on `a1e2ee59` shows failure because `pod lib lint` was never taken by a macOS runner (`gh run rerun 47195628506 --failed`).
 - Decide whether to change the workflows so a runner queue timeout does not fail the run (owner).
-- Live proof that documents-only pushes skip the macOS jobs on `master`.
+- Live proof that documents-only pushes skip the macOS build steps. On documents-only PR [#26](https://github.com/ChenYilong/CYLSearchViewController/pull/26) (run [47256923276](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47256923276)) `Changes` passed but four macOS jobs were still queued for a runner: check whether their build steps were skipped; they may compete with #25.
 - SonarCloud: the owner imports the project, then read and fix findings.
 - Release 0.1.1; CocoaPods trunk is blocked until the dependencies are on trunk.
 - HTTP/1.1 rule: no `http.version` setting in `scripts/ci-spm.sh` and `scripts/ci-checkout-dependencies.sh`.
