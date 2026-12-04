@@ -5,6 +5,11 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-04): check for equally named targets (`Multiple commands produce`)
+
+- Prompt and result: docs/instructions/example-demos.md, "Target names against package targets". No clash; rule added; nothing renamed.
+- Also: CI of `1ddaa2b6` is green, which closes the `pod lib lint` replacement task and raises feature parity to 90.
+
 ## TODO (2026-12-04): bring the SPM migration branch to 100 (feature parity)
 
 - Prompt (verbatim): "sonnet即可执行advisor计划，将spm迁移分支执行到100分"

@@ -239,3 +239,15 @@ project code draws or animates it.
 
 - 2026-12-04, later: rule 2's "`pod lib lint` stays" is overruled by the owner; see docs/instructions/ci-cd.md, "CI and release use Swift
   Package Manager, no CocoaPods command".
+
+## Target names against package targets (2026-12-04, from CYLDeallocBlockExecutor)
+
+- Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+- Prompt (verbatim): the cross-project task "排查任务：Xcode "Multiple commands produce" 同名 target 冲突（来自 CYLDeallocBlockExecutor 的经验，2026-12-04）" (check every project's
+  target names against every package's targets, rename on a clash, append this rule).
+- Prompt (English): Investigate the Xcode "Multiple commands produce" clash of equally named targets and add the rule.
+- Checked at `1ddaa2b6`: **no clash**. Project targets: `CYLSearchExample`, `CYLSearchExampleTests`; Flutter `Runner`, `RunnerTests`;
+  React Native `CylsearchExample`; `CYLTabBarSPM`; the generated `CYLSearchSPM`. Package targets (`swift package dump-package` of the
+  checkouts and the local packages): the CYL mirrors, `Lottie`, `RiveRuntime`, `ExampleDependencies`, `flutter_cylsearch`: none equal.
+  Not covered: packages only React Native or `Examples/CYLTabBarSPM` resolve beyond those checkouts, and Flutter's generated packages.
+- CI run 47249119054 (Xcode 26.6) passed all jobs; no `Multiple commands produce` in its log.

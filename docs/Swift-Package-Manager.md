@@ -425,3 +425,4 @@ with CocoaPods was not run after it.
 
 **Score: 87 / 100; 90 once CI of the final head is green. The other 10 points wait on the items above.**
 
+2026-12-04: CI run [47249119054](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47249119054) of `1ddaa2b6` passed all seven jobs (Xcode 26.6). H is 10 / 10: **score 90 / 100**.
