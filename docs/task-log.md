@@ -5,6 +5,13 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-04, macOS session): append the iOS part to the week 20261201 handover
+
+- Context: the week folder takes one file; another session had created it (pull request 26).
+- Requirements: all TODOs, major defects, open decisions, advisor score with missing points, branch and bug tables, push, link.
+- Prompt (paraphrased in English, personal content left out): write an English handover document for the next developer under `docs/todo/<week>/`, one file per folder, append if it exists; include every TODO, defect and undecided question, an advisor score out of 100 against the release standard, a branch table and a bug table; push and give the link. Follow-up (verbatim): "提交所有本地未提交的内容，提交pr，并加入交接文档。标注todo" (commit everything uncommitted, open the pull request, add the handover document, mark the TODOs).
+- Result: section 11 appended to the handover file. No source change.
+
 ## TODO (2026-12-04): SonarCloud static analysis
 
 - Prompt (verbatim): "模仿cyltabbar项目给本项目加SonarCloud 静态分析"
