@@ -59,6 +59,7 @@
 		B83B0E96503014E8603E75A8 /* CYLContactTags.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 1D0E91D71BE163E06C035C5A /* CYLContactTags.bundle */; };
 		B94D7DE24672FBC17581BFAC /* CYLSearchControllerDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C07A531093A655B51143D2C /* CYLSearchControllerDemoTests.swift */; };
 		BCCA9B51ED211FBD7D1D9132 /* CYLUtilsKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0ADD99076D402696822A2EC5 /* CYLUtilsKit */; };
+		C0676EEE0CF64A3468D06A6C /* ExampleDependencies in Frameworks */ = {isa = PBXBuildFile; productRef = 07AED8E21FD8F0B1CE6848F6 /* ExampleDependencies */; };
 		C22D21811DA60A32A63738EA /* CYLSearchExampleSceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 152DF182224BB30611012ECE /* CYLSearchExampleSceneDelegate.swift */; };
 		C277434BE0EA9BCF69F767A7 /* CYLSearchTableViewControllerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73A84EB77B75161F29CBD6E9 /* CYLSearchTableViewControllerTests.swift */; };
 		C74D9C559315C062AFB810C7 /* CYLSearchDiscoverViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4A1C23458E19D7F7CAAFED2 /* CYLSearchDiscoverViewController.swift */; };
@@ -174,6 +175,7 @@
 				BCCA9B51ED211FBD7D1D9132 /* CYLUtilsKit in Frameworks */,
 				84C1996E7ADEFD591155947D /* CYLTableViewPlaceHolder in Frameworks */,
 				EB367029D0CEFF9B0F0005E4 /* CollectionViewClassifyMenu in Frameworks */,
+				C0676EEE0CF64A3468D06A6C /* ExampleDependencies in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -340,6 +342,7 @@
 				0ADD99076D402696822A2EC5 /* CYLUtilsKit */,
 				17DBD1AD09382C50B5965066 /* CYLTableViewPlaceHolder */,
 				A16DD7E4E2470848DD301B9A /* CollectionViewClassifyMenu */,
+				07AED8E21FD8F0B1CE6848F6 /* ExampleDependencies */,
 			);
 			productName = CYLSearchExample;
 			productReference = 7E3A630CFE564B95329C9A3B /* CYLSearchExample.app */;
@@ -369,6 +372,7 @@
 				7ABB4D9B8376AF544B45D214 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */,
 				FCD32F9DC5D48EC277133A78 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder-Swift" */,
 				C5E5134E4E254B8AD4D74F93 /* XCRemoteSwiftPackageReference "CollectionViewClassifyMenu-Swift" */,
+				1F9959CF40D7DA3656352956 /* XCLocalSwiftPackageReference "ExampleDependencies" */,
 			);
 			preferredProjectObjectVersion = 100;
 			productRefGroup = 0B771E9F8D3C65FC3E103BF0 /* Products */;
@@ -706,6 +710,10 @@
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
+		1F9959CF40D7DA3656352956 /* XCLocalSwiftPackageReference "ExampleDependencies" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CYLSearchExample/Packages/ExampleDependencies;
+		};
 		C91DA437C53B882F33EC507D /* XCLocalSwiftPackageReference "." */ = {
 			isa = XCLocalSwiftPackageReference;
 			relativePath = .;
@@ -740,6 +748,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		07AED8E21FD8F0B1CE6848F6 /* ExampleDependencies */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 1F9959CF40D7DA3656352956 /* XCLocalSwiftPackageReference "ExampleDependencies" */;
+			productName = ExampleDependencies;
+		};
 		0ADD99076D402696822A2EC5 /* CYLUtilsKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 7ABB4D9B8376AF544B45D214 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */;

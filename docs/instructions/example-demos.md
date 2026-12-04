@@ -198,3 +198,19 @@ project code draws or animates it.
 - TODO: SVGA demos do not animate in the iOS example until a tab bar release carries both; keep their code.
 - Not verified: linking an app against the static `ProtobufObjC.xcframework`; enabling a non-default trait from an Xcode project.
 
+### Package traits of the iOS example (2026-12-04)
+
+- The traits come from the example's local package `CYLSearchExample/Packages/ExampleDependencies` (`traits: ["Lottie"]`). Without it, the
+  test build resolved the tab bar without the `lottie-spm` package (one test skipped, "no animation engine"), while the build action had it.
+- Check after any dependency change: `Package.resolved` lists `lottie-spm`, and the unit tests skip 0 tests.
+- When the tab bar mirror publishes the `SVGA` trait (announced 1.100.3), add it to this package.
+
+### SwiftPM conversion: local verification (2026-12-04)
+
+- Own simulator "iPhone 18 Pro (CYLSearch SPM)", Xcode 27.2, the CI scripts: build and analyze pass; unit tests 163 run, 0 skipped,
+  0 failures; the ten screenshot screens compared by eye with master's iOS run 1043 (light mode only).
+- Only differences, both SVGA (TODO above): the Examples tab's SVGA view shows the placeholder image, and the SwiftUI host's tab bar shows
+  the SF Symbol icons instead of the SVGA icons. The other differences are the simulator's status bar and keyboard.
+- TODO: dark mode not compared; the Flutter example on SwiftPM (rule 7) not tried yet; the analyze run was not on an empty build folder
+  (removal failed once), so its warning count (0) is not comparable.
+

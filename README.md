@@ -134,12 +134,15 @@ thread.
 Animated icons. The search bar items are CollectionViewClassifyMenu's `CYLTagButton`, a subclass of
 CYLTabBarController's `CYLAnimatedItemView`
 ([guide](https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md)).
-The core plays no animation by itself. An app that wants animated icons takes the tab bar package with the engine's trait (Lottie is on
-by default in `CYLTabBarController-Swift`; `Rive` is a second trait):
+The core plays no animation by itself, and it asks for the tab bar with `traits: []`. An app that wants animated icons names the
+engine's trait in a package manifest of its own (`Lottie`, or `Rive`):
 
 ```swift
-.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2"), // default traits: Lottie
+.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2", traits: ["Lottie"]),
 ```
+
+An Xcode project cannot name a trait on its package reference: add a small local package that does, as the example's
+`CYLSearchExample/Packages/ExampleDependencies`.
 
 SVGA is not available through Swift Package Manager: the package brings no SVGA player.
 
