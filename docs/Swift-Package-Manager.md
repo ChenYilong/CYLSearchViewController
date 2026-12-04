@@ -5,6 +5,15 @@ SPM-only app `Examples/CYLTabBarSPM`. English only. The size and rubric method f
 [Swift-Package-Slimming.md](https://github.com/ChenYilong/CYLTabBarController/blob/feat/harmony-animated-item-engines/docs/Swift-Package-Slimming.md)
 of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric name this repository).
 
+## TODO (2026-12-04): static code for the open SPM items, tests left for a macOS session
+
+- Context: the remaining SPM items need Xcode, CocoaPods or Flutter, which the Linux session does not have; the owner ordered code first, tests and CI last, in one handoff.
+- Requirements: write the code statically and mark it unverified; gates and commands per item in [docs/todo/20261204/SPM-Static-Handoff.md](todo/20261204/SPM-Static-Handoff.md).
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Prompt (English): "Write the code statically and test it all at once when the test conditions are met; tests and CI last. The advisor sets the standard; Sonnet writes and tests. Write the code for these platforms statically too, all marked unverified; the owner verifies by hand."
+- Acceptance: 100 = every handoff item's gate met and its expected output seen; 60 = items H1 and H2 run on a Mac and their output recorded here.
+- Status: code written (branch `feat/spm-static-handoff`), UNVERIFIED; only the Linux gate G-static is met.
+
 ## Task (2026-12-04, owner): finish the CYLTabBarController SPM slimming support
 
 - Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
