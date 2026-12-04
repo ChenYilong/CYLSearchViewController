@@ -108,7 +108,7 @@ Known risks to check, not yet checked:
 - Two follow-ups of the pin move, found in the review of the change: (1) `Examples/CYLTabBarSPM` (the 3-tab SPM-only tab bar sample, README
   "SPM-only app") still names tab bar `09e923ae` in `generate.rb`, its project and its committed `Package.resolved`; the README line about it
   says `09e923ae` again. That commit names an unreachable Dealloc id, so a cold resolve of that sample fails already; regenerate it at `ee8ed370` and
-  build it on the own simulator before changing it (TODO, not done). (2) The Flutter iOS Podfile now names `ee8ed370` while
+  build it on the own simulator before changing it (superseded: done in Result 3, then Result 5 and Result 6 moved it to the mirror `from:`). (2) The Flutter iOS Podfile now names `ee8ed370` while
   `flutter_cylsearch/example/pubspec.yaml` (`ref:`, shared with Android, Windows-owned) still names `09e923ae`: between the two tab bar commits the
   Flutter plugin has no code change (`git diff --stat 09e923ae ee8ed370 -- CrossPlatform/flutter_cyltabbar`: three example Podfile pins and
   `docs/Flutter-Component.md`), so the split is harmless; no Flutter build was run, only `pod install`.
@@ -122,7 +122,7 @@ Known risks to check, not yet checked:
 - Change here: `Package.swift` moved to tools version 6.1 (needed for `traits: []`; `swiftLanguageModes: [.v5]`), the tab bar dependency to the mirror URL and `65c6160c`, ClassifyMenu to `1f18889e1a3af59df81a510ef70db8b2bfeab820`. The Podfiles keep the main repository at `ee8ed370` (CocoaPods names a pod by `:git` and `:commit`; same sources).
 - Measured: `swift package resolve --disable-sandbox` with cached mirrors (Swift 6.4.2, Xcode 27) resolves: mirror `65c6160c`, ClassifyMenu `1f18889e`, PlaceHolder `a1bd423a`, Dealloc 1.4.0, lottie-spm 4.6.1, **and also the main repository `CYLTabBarController` at `ee8ed370`**. That second tab bar package comes from PlaceHolder `a1bd423a`, which still names the main URL: a graph holds two tab bar packages with the same products until PlaceHolder moves to the mirror URL and `65c6160c` (its session was told earlier that it is not told to move; that is its owner's decision).
 - Not measured: a build of the SPM app on this graph (duplicate products of the two tab bar packages may fail at build or link), a cold resolve without the cache (clone time), `Examples/CYLSearchSPM` (its `generate.rb` override folder is named `CYLTabBarController`; the mirror identity is `CYLTabBarController-Swift`), CI.
-- TODO: PlaceHolder to the mirror; then the app build, the cold resolve without cache (row 1a) and this document's score.
+- Superseded: PlaceHolder moved to its mirror (Results 4 and 5); the app build and the cold resolve (row 1a) are Result 5.
 
 ## Result 3: builds on the tab bar mirror (2026-12-02, macOS 27.3, Xcode 27.2, Swift 6.4.2, own simulator iPhone 18 Pro 9F762C22, clean derived data, git over HTTP/1.1)
 
