@@ -60,6 +60,8 @@ jobs:
       - run: shellcheck scripts/*.sh
       # The documents-only decision itself, on a throwaway repository (docs/instructions/ci-cd.md).
       - run: bash scripts/test-ci-docs-only.sh
+      # Podspec and Package.swift stay in step (docs/Swift-Package-Manager.md, "Feature parity").
+      - run: sh scripts/check-podspec-parity.sh
 
   # AGENTS.md, "Comments on public API": three-line /*! ... */ blocks in the public headers.
   comments:

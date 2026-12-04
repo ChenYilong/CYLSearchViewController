@@ -311,3 +311,92 @@ Order: step 1, step 3, step 4 and 5 (they do not need the tab bar's decision for
 ![Tag suggestions from the SwiftPM mirrors, iOS Simulator iPhone 18 Pro iOS 27.2, Xcode 27.2 SDK, 2026-12-04 CST, commit ec8612ee](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261204-spm-mirror-tags-engine-off-on-at-2158c016.png)
 
 2026-12-04: row 5a's CocoaPods lint no longer exists; the library check is `scripts/ci-build-core.sh` (docs/instructions/ci-cd.md).
+
+## Feature parity: the podspecs and their Swift package manifests (2026-12-04)
+
+- Prompt (verbatim): "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift 与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行"
+- Prompt (English): "The advisor makes tables and writes them into the SPM slimming document: compare the root Package.swift with every podspec
+  file of the project in tables, and score how completely the features are kept after the SPM migration. Make a rubric, score it,
+  and set the next plan and advice for Sonnet to execute."
+- Evaluated tree: `a5f1aafa` (branch `feat/example-spm`). Tab bar mirror read: 1.100.2. This score is separate from the slimming
+  score above (92/100), which is unchanged.
+
+### Which manifest replaces which podspec
+
+| Podspec | Manifest |
+|:---|:---|
+| `CYLSearchViewController.podspec` (core) | root `Package.swift` |
+| `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch.podspec` | `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift` |
+| `CrossPlatform/react-native-cylsearch/Cylsearch.podspec` | none: N/A (owner: "leave React Native as is (RN has no SwiftPM path yet)") |
+
+The other two manifests (`CYLSearchExample/Packages/ExampleDependencies/Package.swift` and the throwaway consumer of
+`scripts/ci-build-core.sh`) replace no podspec.
+
+### Core: podspec and root `Package.swift`
+
+| Item | `CYLSearchViewController.podspec` | `Package.swift` | Result |
+|:---|:---|:---|:---|
+| iOS | 15.0 | `.iOS(.v15)` | Same |
+| Swift | 5.0 | `swiftLanguageModes: [.v5]` (tools 6.1) | Same |
+| Framework, library | UIKit, sqlite3 | `linkedFramework`, `linkedLibrary` | Same |
+| Sources | `Sources/CYLSearchBar/**/*.swift` | `sources: ["Sources/CYLSearchBar"]`, `instructions.md` excluded | Same |
+| Resources | `Resources/CYLSearchViewController.bundle` | `.copy`, read through `Bundle.module` | Same 58 files; self-check 43 images, 258 strings |
+| Dependencies | ClassifyMenu, CYLAnimatedItem, CYLBadge, CYLTableViewPlaceHolder/Core, CYLDeallocBlockExecutor; no version | the same 5 products from 4 mirrors, with `from:` floors | Same set |
+| Conditional code | - | 4 `#if canImport` blocks | Import names only; no feature body is compiled out |
+| Animation engines | subspecs LottieSwift, PAG, Rive, SVGA, GIF | tab bar mirror traits | See the next table |
+| Privacy manifest | none | none | Same (not a migration gap) |
+| Version, summary, license, source | in the podspec | tag and CHANGELOG; LICENSE inside the bundle | By design |
+
+### Animation engines (tab bar mirror 1.100.2)
+
+| Engine | CocoaPods | Swift Package Manager | Seen animating under SPM |
+|:---|:---|:---|:---|
+| Lottie | subspec `LottieSwift` | trait `Lottie` (default; the core asks `traits: []`, the app turns it on) | Not checked |
+| Rive | subspec `Rive` | trait `Rive` (off by default) | Not checked |
+| GIF | subspec `GIF` | built in, no trait | Not checked |
+| SVGA | subspec `SVGA` | **missing** (no trait, no player dependency) | No (placeholder in the Examples tab) |
+| PAG | subspec `PAG` | **missing** (no trait, no player dependency) | No |
+
+Not verified: whether an app that links only `CYLAnimatedItem` (not the tab bar product) registers the engines; open in the tab
+bar session.
+
+### Flutter plugin: podspec and its `Package.swift`
+
+| Item | `flutter_cylsearch.podspec` | `Package.swift` | Result |
+|:---|:---|:---|:---|
+| iOS, Swift | 15.0, 5.0 | `.iOS("15.0")`, `.v5` | Same |
+| Dependencies | Flutter, CYLSearchViewController, ClassifyMenu, PlaceHolder/Core | FlutterFramework, the mirrors | Same set |
+| Core version | the example uses the local pod (`:path`) | `CYLSearchViewController-Swift from: "0.1.0"` | **Skew**: SPM apps get released 0.1.0, not this branch |
+| Linking | `static_framework`, `DEFINES_MODULE` | SwiftPM defaults | Same |
+| Privacy manifest | was missing; added 2026-12-04 | `.process("PrivacyInfo.xcprivacy")` | Same now |
+
+### Rubric (100 points) and score
+
+| # | Criterion | Pts | Score | Missing |
+|:--|:--|--:|--:|:--|
+| A | Build settings match | 15 | 15 | |
+| B | Every pod dependency has an SPM product, one package each | 15 | 15 | |
+| C | The same resource files, found at run time | 15 | 15 | |
+| D | Engines, 3 each: 2 available as an SPM option, 1 seen animating | 15 | 6 | SVGA, PAG; no engine seen animating |
+| E | Each `#if` takes the equivalent branch | 10 | 10 | |
+| F | Swift and Objective-C consumers compile; an app links | 5 | 5 | |
+| G | Flutter: dependencies 3, same core version 2, builds and shows a view 3, example on SPM 2 | 10 | 6 | version skew; example on CocoaPods |
+| H | Behavior: 163 unit tests 4, light screens vs `master` 2, dark 1, green CI 3 | 10 | 6 | dark mode; green CI (tests and screens were run locally before the last merge) |
+| I | Version from tag 2, podspec/manifest drift check 2, license 1 | 5 | 3 | drift check |
+
+**Score: 81 / 100** at `a5f1aafa`. **83 / 100** with `scripts/check-podspec-parity.sh` (I +2; passes locally, not yet run by CI).
+
+### Next plan (executed by Sonnet)
+
+| # | Step | Gain | Waits for |
+|--:|:---|:---|:---|
+| 1 | `scripts/check-podspec-parity.sh` in the `shellcheck` job; Flutter podspec privacy manifest | I +2 | Done locally 2026-12-04; push after the first green run |
+| 2 | Green `iOS` run on pull request 25 | H +3 | CI |
+| 3 | Dark mode screens compared with `master` | H +1 | step 2 |
+| 4 | See Lottie, GIF and Rive animate in an SPM app, light and dark | D +3 | - |
+| 5 | Flutter manifest `from: "0.1.1"` | G +2 | release 0.1.1 and its mirror tag |
+| 6 | SVGA and PAG traits, then SVGA in the example | D +6 | tab bar mirror 1.100.3 |
+| 7 | Flutter example on SPM | G +2 | `flutter_cyltabbar` (tab bar session) |
+
+Agent decision, owner may overrule: the privacy manifest was added to the Flutter podspec (`resource_bundles`); a Flutter iOS build
+with CocoaPods was not run after it.

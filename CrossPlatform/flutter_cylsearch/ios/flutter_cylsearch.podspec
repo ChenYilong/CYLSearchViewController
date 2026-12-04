@@ -13,6 +13,8 @@ Pod::Spec.new do |s|
   s.author           = { 'ChenYilong' => 'luohanchenyilong@163.com' }
   s.source           = { :path => '.' }
   s.source_files     = 'flutter_cylsearch/Sources/flutter_cylsearch/**/*.swift'
+  # The same privacy manifest as the Swift package ships.
+  s.resource_bundles = { 'flutter_cylsearch_privacy' => ['flutter_cylsearch/Sources/flutter_cylsearch/PrivacyInfo.xcprivacy'] }
   s.dependency 'Flutter'
   s.dependency 'CYLSearchViewController'
   # The tag list widget wraps CollectionViewClassifyMenu's CYLTagListView directly. The plugin names

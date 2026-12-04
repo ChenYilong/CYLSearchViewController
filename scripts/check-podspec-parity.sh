@@ -1,0 +1,48 @@
+#!/bin/sh
+# Usage: scripts/check-podspec-parity.sh
+# Fails when a podspec and the Package.swift that replaces it drift apart (docs/Swift-Package-Manager.md, "Feature parity").
+# Text comparison only, no CocoaPods command. The React Native podspec has no manifest and is not checked.
+set -eu
+cd "$(dirname "$0")/.."
+fail=0
+need() { # need <file> <fixed text> <what>
+  grep -qF -- "$2" "$1" || { echo "parity: $1 lacks $3 ($2)" >&2; fail=1; }
+}
+# Pod names a podspec depends on, subspec removed.
+pods() { sed -n "s/^ *s\.dependency *['\"]\([^'\"/]*\).*/\1/p" "$1" | sort -u; }
+# Product names the manifest's targets depend on.
+products() { sed -n 's/.*\.product(name: "\([^"]*\)".*/\1/p' "$1" | sort -u; }
+
+same_deps() { # same_deps <podspec> <manifest> <ignored pod> <ignored product>
+  a="$(pods "$1" | grep -vx "$3" || true)"
+  b="$(products "$2" | grep -vx "$4" || true)"
+  [ "$a" = "$b" ] || { printf 'parity: dependencies differ\n%s:\n%s\n%s:\n%s\n' "$1" "$a" "$2" "$b" >&2; fail=1; }
+}
+
+CORE=CYLSearchViewController.podspec
+need $CORE "s.platform = :ios, '15.0'" "the iOS version"
+need Package.swift ".iOS(.v15)" "the iOS version"
+need $CORE "s.swift_version = '5.0'" "the Swift version"
+need Package.swift "swiftLanguageModes: [.v5]" "the Swift version"
+need $CORE "s.frameworks = 'UIKit'" "the framework"
+need Package.swift '.linkedFramework("UIKit")' "the framework"
+need $CORE "s.libraries = 'sqlite3'" "the library"
+need Package.swift '.linkedLibrary("sqlite3")' "the library"
+need $CORE "s.source_files = 'Sources/CYLSearchBar/**/*.swift'" "the sources"
+need Package.swift 'sources: ["Sources/CYLSearchBar"]' "the sources"
+need $CORE "s.resources = 'Resources/CYLSearchViewController.bundle'" "the resources"
+need Package.swift '.copy("Resources/CYLSearchViewController.bundle")' "the resources"
+same_deps $CORE Package.swift none none
+
+FSPEC=CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch.podspec
+FPKG=CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift
+need $FSPEC "s.platform = :ios, '15.0'" "the iOS version"
+need $FPKG '.iOS("15.0")' "the iOS version"
+need $FSPEC "s.swift_version = '5.0'" "the Swift version"
+need $FPKG "swiftLanguageModes: [.v5]" "the Swift version"
+need $FSPEC "PrivacyInfo.xcprivacy" "the privacy manifest"
+need $FPKG '.process("PrivacyInfo.xcprivacy")' "the privacy manifest"
+same_deps $FSPEC $FPKG Flutter FlutterFramework
+
+[ "$fail" = 0 ] && echo "podspec parity ok"
+exit "$fail"

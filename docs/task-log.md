@@ -5,6 +5,13 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-04): feature parity of the podspecs and the Swift package manifests
+
+- Prompt (verbatim): "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift 与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行"
+- Prompt (English): The advisor makes comparison tables of Package.swift and all podspecs in the SPM slimming document, scores how complete
+  the features are after the SPM migration with a rubric, and sets the next plan for Sonnet to execute.
+- Done: tables, rubric, 83/100 and plan in docs/Swift-Package-Manager.md ("Feature parity"); plan step 1. Left: plan steps 2-7.
+
 ## TODO (2026-12-04): replace `pod lib lint` with a Swift Package Manager check of the same effect
 
 - Prompt (verbatim): "移除pod lib lint 完成spm版本同等效果的指令"
