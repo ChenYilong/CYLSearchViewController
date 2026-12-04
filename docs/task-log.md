@@ -5,6 +5,13 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-04): stop useless CI runs at every commit
+
+- Prompt (verbatim): "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr 里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"
+- Prompt (English): Update the ci-cd tag of the agent documents: at every commit, check whether the CI runs of all open pull requests still need to run. If this commit makes a related run meaningless, remind me and give me a command to run, to make CI more efficient; look first at the running CI of this commit's own pull request. You may remind me, or stop the useless runs yourself. Example: ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324
+- Done: rule in docs/instructions/ci-cd.md, a summary in AGENTS.md and instructions.md, a note in skill `cyl-ci-wait`; applied once
+  after the commit that adds it.
+
 ## TODO (2026-12-04): one open pull request, then continue the SwiftPM move
 
 - Prompt (verbatim): "合并所有open pr 到本pr仅仅保留一个pr 继续spm迁移任务a"

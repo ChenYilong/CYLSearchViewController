@@ -213,3 +213,19 @@ Also part of that limit (raised by the CYLDeallocBlockExecutor session, 2026-12-
 green, a documents-only pull request is skipped although its merge base may never have passed. The merge that CI would test has the base's
 code, so the skip is right for that run (item 3 of the 2026-12-02 rule). But the head then counts as a green commit while its own tree was
 never tested, so a later search can accept it. Any green pull request run has this property: it tested the merge, not the head.
+
+## Stop CI runs that no longer mean anything, at every commit (added 2026-12-04)
+
+- Prompt (verbatim): "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr 里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"
+- Prompt (English): Update the ci-cd tag of the agent documents: at every commit, check whether the CI runs of all open pull requests still need to run. If this commit makes a related run meaningless, remind me and give me a command to run, to make CI more efficient; look first at the running CI of this commit's own pull request. You may remind me, or stop the useless runs yourself. Example: ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324
+- Rules (tag `ci-cd`), after every commit and push:
+  1. List the unfinished runs (`gh run list --status queued`, then `in_progress`, `pending`, `waiting`) and the open pull requests
+     (`gh pr list --state open`). Look at this commit's own pull request first.
+  2. A run is useless when: a newer commit of the same pull request changes code, a workflow or a script the run checks; its pull request
+     is closed or merged; or another unfinished run covers the same commit and workflow.
+  3. A run is NOT useless when: the newer commits are documents only (the documents-only gate needs that run's green result); it is the
+     only run of the head commit (start or confirm a replacement first: `gh workflow run ios.yml --ref <branch>`); it is a run of
+     `master`, a tag or Release; or you cannot tell. In doubt, keep it and remind the owner.
+  4. Stop useless runs of this task's own pull request yourself (`gh run cancel <id>`) and report each id and why. For runs of other
+     sessions' or other people's work, do not cancel: give the owner the command, `! gh run cancel <id>; gh run cancel <id>`.
+  5. Every report after a commit names what was cancelled, what the owner may cancel, or "no useless run".
