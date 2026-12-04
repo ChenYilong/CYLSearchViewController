@@ -6,8 +6,8 @@ cd "$(dirname "$0")/.."
 
 # One line per published package: the license file it must ship, inside its bundle where the package has one.
 required=(
-  LICENSE                                                                                    # repository, CocoaPods license file
-  Resources/CYLSearchViewController.bundle/LICENSE                                           # CocoaPods resource bundle
+  LICENSE                                                                                    # repository license file
+  Resources/CYLSearchViewController.bundle/LICENSE                                           # iOS resource bundle
   android/merged/cylsearch/src/main/resources/META-INF/cylsearch/LICENSE                     # Android library (Maven / Gradle): in the AAR's classes.jar
   harmonyos/cylsearch/LICENSE                                                                # ohpm package root
   harmonyos/cylsearch/src/main/resources/rawfile/CYLSearchViewController.bundle/LICENSE      # HarmonyOS resource bundle
@@ -45,8 +45,6 @@ for file in "${required[@]}"; do
 done
 
 # The declared license in each manifest matches the file.
-grep -q "s.license = { :type => 'MIT', :file => 'LICENSE' }" CYLSearchViewController.podspec \
-  || { echo "error: CYLSearchViewController.podspec does not declare the MIT LICENSE file" >&2; status=1; }
 for manifest in CrossPlatform/react-native-cylsearch/package.json CrossPlatform/wechat-miniprogram-cylsearch/package.json; do
   grep -q '"license": "MIT"' "$manifest" || { echo "error: $manifest does not declare MIT" >&2; status=1; }
 done

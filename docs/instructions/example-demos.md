@@ -237,3 +237,5 @@ project code draws or animates it.
   `pod deintegrate`, remove `Podfile` and `Podfile.lock`, update its README and any `pod install` step.
 - TODO (not verified): animated items in the Flutter plugin under SwiftPM (the core asks for no traits); the engine-free probe showed none.
 
+- 2026-12-04, later: rule 2's "`pod lib lint` stays" is overruled by the owner; see docs/instructions/ci-cd.md, "CI and release use Swift
+  Package Manager, no CocoaPods command".

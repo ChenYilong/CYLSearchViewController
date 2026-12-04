@@ -32,7 +32,7 @@ printf 'b\n' >> scripts/run.sh; commit script
 expect "script changed" false "$(git rev-parse HEAD~1)" "$(git rev-parse HEAD)"
 printf 'b\n' >> Sources/Core/A.swift; commit source
 expect "source changed" false "$(git rev-parse HEAD~1)" "$(git rev-parse HEAD)"
-printf 'b\n' > Podfile.lock; commit lock
+printf 'b\n' > Package.resolved; commit lock
 expect "lock file changed" false "$(git rev-parse HEAD~1)" "$(git rev-parse HEAD)"
 printf 'b\n' >> README.md; printf 'b\n' >> scripts/run.sh; commit mixed
 expect "documents and a script together" false "$(git rev-parse HEAD~1)" "$(git rev-parse HEAD)"

@@ -75,39 +75,23 @@ jobs:
       # AGENTS.md, "Licenses in published packages": every published package ships the MIT LICENSE in its bundle.
       - run: scripts/check-licenses.sh
 
-  # `pod lib lint` of the CYLSearchViewController pod.
-  lint:
-    name: pod lib lint
+  # The core alone through its own Package.swift, so a dependency missing there is not hidden by the example's graph.
+  core:
+    name: Swift package core
     needs: changes
     if: needs.changes.outputs.code == 'true'
     concurrency:
-      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint', github.ref) || format('ios-skip-{0}-lint', github.run_id) }}
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-core', github.ref) || format('ios-skip-{0}-core', github.run_id) }}
       cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
+      - name: swift build
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLSearchViewController.podspec', 'scripts/pod-lint.sh') }}
-          restore-keys: pods-${{ runner.os }}-lint-
-      - name: Versions
-        if: needs.changes.outputs.code == 'true'
-        run: |
-          sw_vers
-          xcodebuild -version
-          xcodebuild -showsdks | grep -i iphone
-          pod --version || sudo gem install cocoapods
-      - name: pod lib lint
-        if: needs.changes.outputs.code == 'true'
-        run: scripts/pod-lint.sh lib --verbose
+        run: scripts/ci-build-core.sh
 
-  # The example app, then the static analyzer; a warning in the pod's own sources (Sources/) fails the job.
+  # The example app, then the static analyzer; a warning in the package's own sources (Sources/) fails the job.
   example:
     name: Example build and analyze
     needs: changes
@@ -146,7 +130,7 @@ jobs:
             grep -h ': warning: ' build/build.log build/analyze.log 2>/dev/null | sed "s|$PWD/||" | sort -u | head -200 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      # Only the pod's own sources must be free of warnings; dependencies and the example are reported above.
+      # Only the package's own sources must be free of warnings; dependencies and the example are reported above.
       - name: Fail on warnings in Sources/
         if: needs.changes.outputs.code == 'true'
         run: |

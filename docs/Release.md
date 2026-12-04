@@ -70,3 +70,9 @@ Required together: tab bar `from: "1.100.0"` (mirror `CYLTabBarController-Swift`
 The four mirror tags exist (ClassifyMenu-Swift 1.0.1, tab bar mirror 1.100.1, PlaceHolder-Swift 2.0.0, Dealloc-Swift 1.4.0) and `Package.swift` uses `from:` for all of them (docs/Swift-Package-Manager.md, Result 5: cold build 1 min 47 s, cache 8.9 MB). The limit "SPM cannot require this package by version" above is lifted: tag `0.1.0` with `scripts/release.sh 0.1.0 --apply`, which also publishes and tags the mirror `CYLSearchViewController-Swift`. Integrators then use `.package(url: ".../CYLSearchViewController-Swift.git", from: "0.1.0")`, or in CocoaPods `:git` plus `:tag => '0.1.0'` together with the dependency pods that are not on the trunk (the block in README.md, "Swift Package Manager").
 
 - Decision 2026-12-04 (agent, owner may overrule): no tag `0.1.1` now. `0.1.0` has `from: "1.100.1"`, which SwiftPM already resolves to the tab bar mirror 1.100.2, so the fix reaches consumers without a new tag; a tag is outward and permanent and costs a version-bump pull request plus a green macOS run. Revisit when CYLTableViewPlaceHolder gets its main-repository tag 2.0.0 (the last Podfile `:commit` goes away) or the next code change lands.
+
+## Release checks without CocoaPods (2026-12-04)
+
+`scripts/release.sh` and `release.yml` no longer read the podspec: the version is the `CHANGELOG.md` heading and the tag. The script also
+checks the Flutter plugin's `Package.swift` (the mirror, `from:` not newer than the release). 0.1.1 is released with pull request 24's
+script, before this change merges. TODO: proven only by the first release after the merge.

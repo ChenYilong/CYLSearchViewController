@@ -150,3 +150,15 @@ session on this machine) and got an error body; one version read that empty answ
 - Mirror linked to the release (owner, 2026-12-03; prompt: "检查发布脚本，要求发布脚本关联镜像仓库，执行本仓库发布脚本，不仅发布本仓库版本，同时自动关联发布镜像仓库。自动执行"; English: "Check the release script: it must be linked to the mirror repository; running this repository's release script must publish not only this repository's version but also the mirror repository automatically"): `scripts/release.sh <version> --apply` now also runs `scripts/sync-spm-mirror.sh master --tag <version>` right after the tag push, so one command releases this repository and `ChenYilong/CYLSearchViewController-Swift` with the same version. The dry run checks that the mirror is reachable and does not have the tag yet. `--no-mirror` skips it (not the normal case). The mirror sync is idempotent: a mirror tag that exists is left alone, so the workflow's optional mirror step after the same tag is a no-op.
 - Live proof of the documents-only rule (2026-12-03): the push of pull request 21 (README and images only) to `master`, run 1041 (`eb4f3927`): job `Changes` succeeded, the six jobs behind it (`shellcheck`, `Public API comments`, `Example screenshots`, `Unit tests`, `pod lib lint`, `Example build and analyze`) were `skipped`, and the run finished `success` in 30 seconds with no macOS runner used. The code run before it was green (run 1037, `3c85a3f0`).
 
+## CI and release use Swift Package Manager, no CocoaPods command (added 2026-12-04)
+
+- Prompt (verbatim): "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。 CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"
+- Prompt (English): Change this repository's release script: finish the iOS move from CocoaPods to SwiftPM, then do the same release-script move for Flutter. The CI job `pod lib lint` would fail; fix it first. It should become the SwiftPM equivalent, and CI must keep no CocoaPods command.
+- Rules (tag `ci-cd`; owner overrules the earlier agent decision "pod lib lint stays"):
+  1. No workflow under `.github/workflows`, and no script a workflow or `scripts/release.sh` runs, calls `pod` or reads a podspec or
+     Podfile. The iOS package check is `scripts/ci-build-core.sh`.
+  2. The version of a release is the `CHANGELOG.md` heading and the tag.
+  3. The release script checks that the Flutter plugin's `Package.swift` takes the mirror from a version not newer than the release.
+     The Flutter plugin keeps its own version; publishing to pub.dev is the owner's action.
+- The podspec and `scripts/pod-lint.sh` stay in the repository as local files; nothing checks them any more, so they can drift
+  (deleting them is the owner's decision).

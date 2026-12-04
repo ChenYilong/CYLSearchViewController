@@ -5,6 +5,14 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-04): CI and release scripts without CocoaPods
+
+- Prompt (verbatim): "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。 CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"
+- Prompt (English): Change this repository's release script: finish the iOS move from CocoaPods to SwiftPM, then do the same release-script move for Flutter. The CI job `pod lib lint` would fail; fix it first. It should become the SwiftPM equivalent, and CI must keep no CocoaPods command.
+- Done locally: `ios.yml` job "pod lib lint" replaced by "Swift package core" (`scripts/ci-build-core.sh`); release script and workflow take
+  the version from `CHANGELOG.md` and the tag; the Flutter manifest is checked by the release script.
+- TODO: a green CI run of this branch; the release script's checks run for real only on master at the next release.
+
 ## TODO (2026-12-04): iOS example, CI and README on SwiftPM, no CocoaPods
 
 - Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods 演示。改用spm"

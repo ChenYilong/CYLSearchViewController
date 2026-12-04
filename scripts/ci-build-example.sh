@@ -3,7 +3,7 @@
 #
 # Adapted from CYLTabBarController/scripts/ci-build-example.sh.
 # Builds (default) or statically analyzes the CYLSearchExample scheme for the iOS Simulator, without code signing.
-# - Dependencies come through Swift Package Manager, at the versions of the project's Package.resolved (no CocoaPods).
+# - Dependencies come through Swift Package Manager, at the versions of the project's Package.resolved.
 # - Uses build/DerivedData/example; delete build/ for a clean build (AGENTS.md, "Clean builds").
 # - Writes build/<action>.log and appends a row to build/summary.md, then exits with xcodebuild's status.
 set -euo pipefail
