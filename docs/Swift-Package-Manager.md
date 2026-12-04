@@ -5,6 +5,26 @@ SPM-only app `Examples/CYLTabBarSPM`. English only. The size and rubric method f
 [Swift-Package-Slimming.md](https://github.com/ChenYilong/CYLTabBarController/blob/feat/harmony-animated-item-engines/docs/Swift-Package-Slimming.md)
 of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric name this repository).
 
+## TODO (2026-12-05): macOS test batch of the static SPM handoff
+
+- Context: branch `feat/spm-static-handoff` with `feat/example-spm` (`00042d4`) merged; items H1 to H6 of [the handoff](todo/20261204/SPM-Static-Handoff.md). Host: macOS 27.3, Xcode 27.2.
+- Requirements: run H1, H2, H3, H6, and H4 only when both upstream tags exist; record command, output, PASS/FAIL and versions here and in the handoff; commit and push; no waiting for CI or other sessions.
+- Prompt (verbatim, English original, no translation needed):
+
+```text
+macOS test batch for CYLSearchViewController. All code was written statically on Linux and is UNVERIFIED. Do not wait for CI or other sessions. Record every output in docs/Swift-Package-Manager.md and the handoff doc; commit and push.
+Where: branch feat/spm-static-handoff (based on feat/example-spm; no PR yet). Read docs/todo/20261204/SPM-Static-Handoff.md in full first; git pull feat/example-spm too. Read docs/instructions/git.md, behavioral.md and AGENTS.md before any git operation. Use your own simulator only; stop the app and the simulator when done.
+1. H1 (most valuable): Xcode 26.6 first, then the newest Xcode: `bash scripts/spm-cold-resolve.sh /tmp/cold-26.6` (new empty folder each time). Explain why the FIRST cold resolve fails on Xcode 26.6 with "binary target 'Lottie' could not be mapped to an artifact with expected name 'Lottie'" and the second succeeds (CI run 47420835457 passed on the second try; failing run 47257681133). Run it twice cold, and once reusing the same SourcePackages folder. Send summary.txt and resolve-verbose.log to the CYLTabBarController session.
+2. H2: `bash scripts/measure-cocoapods-size.sh master`; paste the du tables beside "CocoaPods side by side (row 4c)" (old git-clone numbers: 899708 KB vs 9208 KB SwiftPM).
+3. H3: React Native iOS tab bar by tag 1.100.0 instead of commit ee8ed370 (fetch script, yarn, pod install, xcodebuild for the simulator). On a missing symbol, revert the two edits and report it.
+4. H6 (row 5a): `flutter build ios --simulator --debug` in CrossPlatform/flutter_cylsearch/example, then the React Native build.
+5. H4 only if tab bar mirror 1.100.3 and CYLSearchViewController-Swift 0.1.1 both exist (git ls-remote --tags): then git apply docs/todo/20261204/after-upstream-tags.patch and run scripts/ci-spm.sh --core remote. Otherwise do not apply.
+Report per item: command, output, PASS/FAIL, Xcode and macOS versions. The scripts were never run; fix them in place if wrong and say what you changed. Acceptance 60 = H1 and H2 recorded; 100 = all items. End with TODO (n points) lines. English only in files and commits (git cz style, author line, scripts/check-commit-message.sh).
+```
+
+- Acceptance: 100 = all items; 60 = H1 and H2 recorded.
+- Status: STARTED.
+
 ## TODO (2026-12-04): static code for the open SPM items, tests left for a macOS session
 
 - Context: the remaining SPM items need Xcode, CocoaPods or Flutter, which the Linux session does not have; the owner ordered code first, tests and CI last, in one handoff.
