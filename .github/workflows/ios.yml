@@ -94,7 +94,7 @@ jobs:
           path: |
             ~/.cocoapods/repos
             ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLSearchViewController.podspec', 'Podfile', 'Podfile.lock') }}
+          key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLSearchViewController.podspec', 'scripts/pod-lint.sh') }}
           restore-keys: pods-${{ runner.os }}-lint-
       - name: Versions
         if: needs.changes.outputs.code == 'true'

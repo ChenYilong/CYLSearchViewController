@@ -67,3 +67,10 @@ The native views use the app's theme brightness (`Theme.of(context)`), whatever 
 
 Tests: `flutter test` (the parameters and events of both widgets). Details and screenshots:
 `docs/android-and-cross-platform.md`.
+
+## Swift Package Manager (iOS, added 2026-12-04)
+
+The plugin's iOS side has a `Package.swift`. An app that enables Flutter's Swift Package Manager support
+(`flutter: config: enable-swift-package-manager: true` in its `pubspec.yaml`) needs no Podfile for this plugin. It takes the published
+`CYLSearchViewController-Swift` (from 0.1.0) with no animation engine. The example in this folder still uses CocoaPods, because its tab bar
+plugin does not build with Swift Package Manager yet.

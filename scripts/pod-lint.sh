@@ -10,7 +10,7 @@ version() {
 }
 
 # Sub-repositories (AGENTS.md, "Sub-repositories") are not on CocoaPods trunk. `--include-podspecs` treats a podspec
-# as a local pod rooted at its folder, so each one is checked out at the commit the Podfile pins (its whole tree) into
+# as a local pod rooted at its folder, so each one is checked out at the commit or tag pinned below (its whole tree) into
 # build/lint-specs/<name>/, and lint uses the podspec there. Static frameworks, as CollectionViewClassifyMenu is one.
 sub_repository_specs() {
   mkdir -p build/lint-specs
@@ -21,10 +21,12 @@ sub_repository_specs() {
   # CYLDeallocBlockExecutor is a plain pod now (1.4.0 is on the trunk; owner, 2026-12-03: no commit references), so it is not listed.
   set -- CollectionViewClassifyMenu CYLTableViewPlaceHolder CYLAnimatedItem
   for name in "$@"; do
-    url=$(sed -n "s/.*pod '$name',.*:git => '\([^']*\)'.*/\1/p" Podfile | head -n 1)
-    # The pin is a commit (`:commit => 'sha'`) or a release tag (`:tag => '1.4.0'`); git fetches either by name.
-    commit=$(sed -n -E "s/.*pod '$name',.*:git => '[^']*', :(commit|tag) => '([0-9A-Za-z._-]*)'.*/\2/p" Podfile | head -n 1)
-    test -n "$url" && test -n "$commit" || { echo "Podfile does not pin $name by :git and :commit or :tag" >&2; exit 1; }
+    # The pins live here: the iOS example takes its packages through SwiftPM and has no Podfile (2026-12-04).
+    case "$name" in
+      CollectionViewClassifyMenu) url=https://github.com/ChenYilong/CollectionViewClassifyMenu.git; commit=1.0.0 ;;
+      CYLTableViewPlaceHolder) url=https://github.com/ChenYilong/CYLTableViewPlaceHolder.git; commit=97b6093b59ca12749696f5cdc84a003628ecf4e0 ;;
+      CYLAnimatedItem) url=https://github.com/ChenYilong/CYLTabBarController.git; commit=1.100.0 ;;
+    esac
     dir="build/lint-specs/$name"
     if [ ! -d "$dir/.git" ]; then
       git init --quiet "$dir"

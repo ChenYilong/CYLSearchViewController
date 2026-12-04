@@ -1,4 +1,5 @@
 #!/bin/sh
+# 2026-12-04: the iOS example and ios.yml take SwiftPM packages; the root Podfile this describes was removed.
 # Usage: scripts/ci-checkout-dependencies.sh
 #
 # Clones the sibling repositories the Podfile reaches through local paths, so CI (and a fresh machine) can run
