@@ -208,6 +208,15 @@ Toolchain: the official `swift:6.1-noble` image layers, unpacked by hand into a 
 
 Finding: with Swift 6.1.3 the graph still fetches `rive-ios` and `lottie-spm` (and their binary artifacts) although the core asks for `traits: []`; Result 5 and Result 7 (Xcode 27.2, Swift 6.4) measured no Lottie in the engine-off graph. So the engine-off size win depends on the toolchain. It also explains the cold-cache CI failure of run 47257681133 (Xcode 26.6: `binary target 'Lottie' could not be mapped to an artifact`): a cold CI resolve downloads both binary artifacts. TODO: check on macOS with Xcode 26.6 whether a cold resolve fetches them, and whether `traits: []` should be dropped from the claim for older toolchains. Also seen: `swift package describe` of a checkout without a `build` folder warns `Invalid Exclude '/work/build'` (the root manifest excludes `build`); harmless for consumers.
 
+### Swift 6.2.3 on Linux, same checks (2026-12-04, `swift:6.2-noble` layers in a chroot, cold scratch path, HTTP/1.1)
+
+| Check | Swift 6.1.3 | Swift 6.2.3 |
+|:---|:---|:---|
+| README consumer (`CYLSearchViewController-Swift` `from: "0.1.0"`): repositories fetched | the five mirrors, `lottie-spm` 93380 KB, `rive-ios` 26240 KB | the same seven, identical sizes |
+| Root manifest resolve: binary artifacts downloaded | Lottie 208 MB and Rive 505 MB | none (`artifacts/` empty) |
+
+So on 6.2.3 `traits: []` stops the binary downloads but not the clone of the two repositories (119 MB together); on 6.1.3 it stops neither. Xcode 26.6 is expected to carry Swift 6.2.x (not checked on the runner). If so, the cold-cache CI failure ("binary target 'Lottie' could not be mapped to an artifact", run 47257681133) is NOT explained by a binary download on 6.2; the Lottie package is still resolved, so the failure can still come from the artifact name or a partial cache, which is what the tab bar session's Q6 answer allows. This weakens the earlier guess that the failure is a plain cold download. TODO: a macOS run with Xcode 26.6 (`xcodebuild -resolvePackageDependencies`, empty `-clonedSourcePackagesDirPath`) to see whether the runner downloads `Lottie.xcframework.zip`.
+
 ### Answers of the CYLTabBarController session (2026-12-04, Linux, read-only; its checkout is branch HEAD `eff05200`, not mirror tag 1.100.2)
 
 - Q1 (READ, working tree): `lottie-spm` `from: "4.5.1"` and `rive-ios` `from: "6.29.0"` are unconditional in the top-level `dependencies:`; traits gate only target dependencies. SwiftPM cannot make a package declaration trait-conditional. The mirror's 1.100.2 file was not read (recalled as the same shape).
