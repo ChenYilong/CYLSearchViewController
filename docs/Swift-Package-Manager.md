@@ -11,6 +11,7 @@ of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric
 - Prompt (English): "Continue and finish the support for the SPM slimming of CYLTabBarController."
 - Context and requirements: this repository's part is the scorecard below (72/100 at the start). Order (advisor): stale text (5d); `--core remote` of `Examples/CYLSearchSPM` by version from the mirror (2b, 5b, removes the last `revision`); 4a scored from the mirror as a dated amendment; engine on/off consumer (3c, the tab bar's row 4e graph); tag list and light/dark shots (3a); Flutter and React Native iOS (5a), CocoaPods side by side (4c) last.
 - Status: IN PROGRESS. 92/100 (Result 7). Open: 4c (CocoaPods side by side), 5a (Flutter and React Native iOS; the React Native iOS example still pins the tab bar by commit `cyl.tabbar.ios.commit`).
+- Linux session 2026-12-04 (no Xcode): `scripts/check-podspec-parity.sh` passes; a stray sentence fragment under the engine table is removed. 4c and 5a need a macOS session (`du -sk`, Flutter and React Native iOS builds). React Native stays on CocoaPods by the owner's order (`cyl-spm-example`, rule 4), so its commit pin is the macOS session's call. TODO: macOS session runs 4c and 5a.
 
 ## Task (2026-12-02, owner)
 
@@ -358,7 +359,6 @@ The other two manifests (`CYLSearchExample/Packages/ExampleDependencies/Package.
 | PAG | subspec `PAG` | **missing** (no trait, no player dependency) | No |
 
 Engines register only when the app also links the `CYLTabBarController` product; with `CYLAnimatedItem` alone none does (tab bar session, 2026-12-04, read from its manifest, not run). The core depends on `CYLAnimatedItem`, so an SPM app that wants animation adds that product itself.
-bar session.
 
 ### Flutter plugin: podspec and its `Package.swift`
 
