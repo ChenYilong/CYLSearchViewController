@@ -208,6 +208,17 @@ Toolchain: the official `swift:6.1-noble` image layers, unpacked by hand into a 
 
 Finding: with Swift 6.1.3 the graph still fetches `rive-ios` and `lottie-spm` (and their binary artifacts) although the core asks for `traits: []`; Result 5 and Result 7 (Xcode 27.2, Swift 6.4) measured no Lottie in the engine-off graph. So the engine-off size win depends on the toolchain. It also explains the cold-cache CI failure of run 47257681133 (Xcode 26.6: `binary target 'Lottie' could not be mapped to an artifact`): a cold CI resolve downloads both binary artifacts. TODO: check on macOS with Xcode 26.6 whether a cold resolve fetches them, and whether `traits: []` should be dropped from the claim for older toolchains. Also seen: `swift package describe` of a checkout without a `build` folder warns `Invalid Exclude '/work/build'` (the root manifest excludes `build`); harmless for consumers.
 
+### Answers of the CYLTabBarController session (2026-12-04, Linux, read-only; its checkout is branch HEAD `eff05200`, not mirror tag 1.100.2)
+
+- Q1 (READ, working tree): `lottie-spm` `from: "4.5.1"` and `rive-ios` `from: "6.29.0"` are unconditional in the top-level `dependencies:`; traits gate only target dependencies. SwiftPM cannot make a package declaration trait-conditional. The mirror's 1.100.2 file was not read (recalled as the same shape).
+- Q2 (RAN, `scripts/spm-trait-resolve.sh` in that repository): Swift 6.1.2 prunes nothing; 6.2.3 prunes, but a remote dependency with `traits: []` still gets the default Lottie trait; 6.3.1 and Xcode 27.2 (6.4.2) are clean. No cold resolve with Xcode 26.x was ever run.
+- Q3 (reasoning, not run): on Swift 6.1 to 6.3 the only way is to remove the engines from the base package's `dependencies:`: one mirror package per engine (for example `CYLTabBarController-Lottie`, `-Rive`). An empty default trait also fixes 6.2 but reverses the 2026-12-02 owner decision (D15 there) and makes Lottie opt-in.
+- Q4: registration is the `+load` of `CYLLottieTabBarItemAnimator.m:76` and siblings (Rive, PAG, SVGA, GIF); whether `CYLAnimatedItem` alone registers none is not confirmed.
+- Q5: PAG and SVGA traits are on `feat/harmony-animated-item-engines` (PR 824, `eff05200`, "not verified yet"); tag 1.100.3 is not published (its CI gate, SonarCloud "Security Rating on New Code", failed on `06ad6e1f` and `c5461dae`; player work needs a Mac).
+- Q6 (recalled): the "could not be mapped to an artifact" message is a known SwiftPM artifact-name mismatch, possible with two resolved variants of lottie-spm or a partial cache; not reproduced on Xcode 26.x, no verified workaround.
+- Q7: published tags are immutable; a new layout ships as a new tag.
+- Reading for this repository: the Xcode 26.6 runner (Swift 6.2 line, inferred, not checked) is in the range where the tab bar's measurement says `traits: []` is not honored for a remote dependency, which fits the CI failure; both 6.1.x results agree. Open for the owner: D15, tag 1.101.0 versus a new package layout, the Sonar gate cause, a Mac to run the Xcode 26.x cold resolve.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is
