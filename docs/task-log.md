@@ -5,6 +5,12 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-04): SonarCloud static analysis
+
+- Prompt (verbatim): "模仿cyltabbar项目给本项目加SonarCloud 静态分析"
+- Prompt (English): Add SonarCloud static analysis, following the CYLTabBarController project.
+- Done: `.sonarcloud.properties`, rule in docs/instructions/ci-cd.md. Left: the owner imports the project; then read and fix findings.
+
 ## DONE (2026-12-04): check for equally named targets (`Multiple commands produce`)
 
 - Prompt and result: docs/instructions/example-demos.md, "Target names against package targets". No clash; rule added; nothing renamed.

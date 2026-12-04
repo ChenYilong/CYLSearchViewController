@@ -250,3 +250,15 @@ never tested, so a later search can accept it. Any green pull request run has th
 
 - Two defects of the first run (47240858027), fixed: the script was committed without the executable bit; `test-ci-docs-only.sh` let a
   manual run's `GITHUB_EVENT_NAME` into its cases.
+
+## SonarCloud static analysis (2026-12-04)
+
+- Prompt (verbatim): "模仿cyltabbar项目给本项目加SonarCloud 静态分析"
+- Prompt (English): Add SonarCloud static analysis to this project, following the CYLTabBarController project.
+- Method, as in CYLTabBarController: SonarCloud **automatic analysis**, configured only by `.sonarcloud.properties`; no workflow and no
+  token. Organization `chenyilong`, expected project key `ChenYilong_CYLSearchViewController`.
+- One step is the owner's: import the repository at https://sonarcloud.io/projects/create (it needs the owner's account). Until then
+  nothing is analyzed (the component was not found on 2026-12-04).
+- Never exclude a file to hide a finding in the project's own code. A manifest whose lock file becomes committed leaves the exclusions.
+- After the import: read the findings of the pull request (`https://sonarcloud.io/api/issues/search?componentKeys=ChenYilong_CYLSearchViewController&pullRequest=<n>&resolved=false`)
+  after each push and fix new ones.
