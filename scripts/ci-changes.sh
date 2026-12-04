@@ -41,34 +41,35 @@ CANDIDATES="$( { for c in "${BEFORE:-}" "${BASE_SHA:-}"; do
 
 # True when HEAD differs from $1 in documents only, or not at all (the same files as a commit whose run passed).
 untested_code_free() {
-    git diff --no-renames --quiet "$1" "$HEAD_SHA" 2> /dev/null && return 0
-    [ "$(bash scripts/ci-docs-only.sh "$1" "$HEAD_SHA")" = "docs_only=true" ]
+    local ref="$1"
+    git diff --no-renames --quiet "$ref" "$HEAD_SHA" 2> /dev/null && return 0
+    [[ "$(bash scripts/ci-docs-only.sh "$ref" "$HEAD_SHA")" = "docs_only=true" ]]
 }
 
 REF=""
 RUN_SHA=""
 NEAREST=""
 # The base moved on since the branch started: compare from the merge base, but require the base's own run to be green.
-if [ -n "${BASE_SHA:-}" ] && git cat-file -e "$BASE_SHA^{commit}" 2> /dev/null && ! git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA" 2> /dev/null; then
+if [[ -n "${BASE_SHA:-}" ]] && git cat-file -e "$BASE_SHA^{commit}" 2> /dev/null && ! git merge-base --is-ancestor "$BASE_SHA" "$HEAD_SHA" 2> /dev/null; then
     MERGE_BASE="$(git merge-base "$BASE_SHA" "$HEAD_SHA" 2> /dev/null || true)"
-    if [ -n "$MERGE_BASE" ] && printf '%s\n' "$GREEN" | grep -qx "$BASE_SHA" && untested_code_free "$MERGE_BASE"; then
+    if [[ -n "$MERGE_BASE" ]] && printf '%s\n' "$GREEN" | grep -qx "$BASE_SHA" && untested_code_free "$MERGE_BASE"; then
         REF="$MERGE_BASE"; RUN_SHA="$BASE_SHA"
     fi
 fi
-if [ -z "$REF" ]; then
+if [[ -z "$REF" ]]; then
     # Every green candidate is tried, not only the nearest one.
     for c in $CANDIDATES; do
         printf '%s\n' "$GREEN" | grep -qx "$c" || continue
-        [ -n "$NEAREST" ] || NEAREST="$c"
+        [[ -n "$NEAREST" ]] || NEAREST="$c"
         if untested_code_free "$c"; then REF="$c"; RUN_SHA="$c"; break; fi
     done
 fi
 
 CODE=true
-if [ -n "$REF" ]; then
+if [[ -n "$REF" ]]; then
     CODE=false
     REASON="documents only since $REF, whose $WORKFLOW run (on $RUN_SHA) succeeded"
-elif [ -n "$NEAREST" ]; then
+elif [[ -n "$NEAREST" ]]; then
     REASON="code changed since every commit with a successful $WORKFLOW run, the nearest is $NEAREST"
 else
     REASON="no commit with a successful $WORKFLOW run among the last $REFERENCE_DEPTH"

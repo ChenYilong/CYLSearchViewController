@@ -54,7 +54,7 @@ BUILT="$(find "$OUT/dd/Build/Products" -type d -name CYLSearchViewController.bun
 [ -n "$BUILT" ] || { echo "error: CYLSearchViewController.bundle was not built" >&2; exit 1; }
 diff -r -x '._*' -x .DS_Store -x Info.plist -x '*.strings' Resources/CYLSearchViewController.bundle "$BUILT"
 # .strings files are converted to binary property lists by the build: compare their names.
-names() { (cd "$1" && find . -name '*.strings' ! -name '._*' | sort); }
+names() { dir="$1"; (cd "$dir" && find . -name '*.strings' ! -name '._*' | sort); }
 [ "$(names Resources/CYLSearchViewController.bundle)" = "$(names "$BUILT")" ] || { echo "error: .strings files differ" >&2; exit 1; }
 [ -f "$BUILT/LICENSE" ] || { echo "error: the built bundle has no LICENSE" >&2; exit 1; }
 echo "resource bundle ok ($(find "$BUILT" -type f | wc -l | tr -d ' ') files)"

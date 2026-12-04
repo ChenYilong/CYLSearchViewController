@@ -46,8 +46,8 @@ grep -q "^## $VERSION" CHANGELOG.md || fail "CHANGELOG.md has no heading \"## $V
 # manifest cannot resolve outside a Flutter app, which provides ../FlutterFramework).
 FLUTTER_MANIFEST=CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift
 FLUTTER_FROM="$(sed -n 's|.*ChenYilong/CYLSearchViewController-Swift\.git", from: "\([0-9.]*\)".*|\1|p' "$FLUTTER_MANIFEST")"
-[ -n "$FLUTTER_FROM" ] || fail "$FLUTTER_MANIFEST does not take CYLSearchViewController-Swift with from:"
-[ "$(printf '%s\n%s\n' "$FLUTTER_FROM" "$VERSION" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = "$FLUTTER_FROM" ] \
+[[ -n "$FLUTTER_FROM" ]] || fail "$FLUTTER_MANIFEST does not take CYLSearchViewController-Swift with from:"
+[[ "$(printf '%s\n%s\n' "$FLUTTER_FROM" "$VERSION" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = "$FLUTTER_FROM" ]] \
     || fail "$FLUTTER_MANIFEST asks for $FLUTTER_FROM, newer than $VERSION"
 if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null || "${GIT[@]}" ls-remote --exit-code --tags origin "$VERSION" > /dev/null 2>&1; then
     fail "the tag $VERSION already exists"

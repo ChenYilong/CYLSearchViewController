@@ -35,7 +35,7 @@ end
 if CORE == 'remote'
   ref = proj.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
   ref.repositoryURL = 'https://github.com/ChenYilong/CYLSearchViewController-Swift.git'
-  ref.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => ENV['CYL_CORE_VERSION'].to_s.empty? ? '0.1.0' : ENV['CYL_CORE_VERSION'] }
+  ref.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => ENV.fetch('CYL_CORE_VERSION', '').then { |v| v.empty? ? '0.1.0' : v } }
 else
   ref = proj.new(Xcodeproj::Project::Object::XCLocalSwiftPackageReference)
   ref.relative_path = '../..'

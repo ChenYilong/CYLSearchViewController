@@ -6,12 +6,13 @@ set -eu
 cd "$(dirname "$0")/.."
 fail=0
 need() { # need <file> <fixed text> <what>
-  grep -qF -- "$2" "$1" || { echo "parity: $1 lacks $3 ($2)" >&2; fail=1; }
+  file="$1" text="$2" what="$3"
+  grep -qF -- "$text" "$file" || { echo "parity: $file lacks $what ($text)" >&2; fail=1; }
 }
 # Pod names a podspec depends on, subspec removed.
-pods() { sed -n "s/^ *s\.dependency *['\"]\([^'\"/]*\).*/\1/p" "$1" | sort -u; }
+pods() { file="$1"; sed -n "s/^ *s\.dependency *['\"]\([^'\"/]*\).*/\1/p" "$file" | sort -u; }
 # Product names the manifest's targets depend on.
-products() { sed -n 's/.*\.product(name: "\([^"]*\)".*/\1/p' "$1" | sort -u; }
+products() { file="$1"; sed -n 's/.*\.product(name: "\([^"]*\)".*/\1/p' "$file" | sort -u; }
 
 same_deps() { # same_deps <podspec> <manifest> <ignored pod> <ignored product>
   a="$(pods "$1" | grep -vx "$3" || true)"
