@@ -214,3 +214,13 @@ project code draws or animates it.
 - TODO: dark mode not compared; the Flutter example on SwiftPM (rule 7) not tried yet; the analyze run was not on an empty build folder
   (removal failed once), so its warning count (0) is not comparable.
 
+### Tab bar status, relayed by the owner (2026-12-04, not verified here)
+
+- Traits `SVGA` and `PAG`, both default-off, using SVGAPlayer-Lite from 1.0.8. Naming traits replaces the defaults, so the example's
+  package needs `traits: ["Lottie", "SVGA"]`.
+- Mirror 1.100.3 is not published; SVGA playback is not yet verified there. After it is published: set `from: "1.100.3"` and the traits in
+  `CYLSearchExample/Packages/ExampleDependencies`, then compare the SVGA screens again.
+- Flutter (rule 7): their plugin does not build under SwiftPM yet (the relative path resolves wrongly through the symlink; with the mirror
+  URL `CYLTabBarController/CYLTabBarController.h` is not found). TODO: blocked until the tab bar session reports a fix.
+- Engine registration for a consumer of `CYLAnimatedItem` alone: not handled yet.
+
