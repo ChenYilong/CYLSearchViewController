@@ -25,12 +25,33 @@ for wanted in ([name] if name else ["iPhone 17", ""]):
 sys.exit(1)' "$DEVICE_NAME") || { echo "No iPhone simulator${DEVICE_NAME:+ named $DEVICE_NAME}"; xcrun simctl list devices available; exit 1; }
 echo "Simulator: $DEVICE_ID"
 xcodebuild -version
+xcrun swift --version 2>&1 | head -n 1
 
 # SwiftPM clones over HTTP/1.1 with the system git (docs/instructions/ci-cd.md).
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
 
 DERIVED_DATA=$(mktemp -d "${TMPDIR:-/tmp}/cyl-search-unit-tests.XXXXXX")
 trap 'rm -rf "$DERIVED_DATA"' EXIT
+
+# A cold cache can fail the first resolve ("binary target 'Lottie' could not be mapped to an artifact", CI run 47257681133):
+# resolve up to three times before the test action, which then reuses the packages.
+for ATTEMPT in 1 2 3; do
+  if xcodebuild -resolvePackageDependencies \
+    -project CYLSearchExample.xcodeproj \
+    -scmProvider system \
+    -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" \
+    -scheme CYLSearchExample > build/resolve.log 2>&1; then
+    break
+  fi
+  echo "Package resolution failed (attempt $ATTEMPT)"
+  tail -n 15 build/resolve.log
+  du -sk build/SourcePackages/repositories build/SourcePackages/artifacts 2>&1 | head -n 4
+  # Evidence for the Xcode 26.x error (cold cache, Rive and Lottie binary artifacts): the artifacts folder and the verbose log.
+  find build/SourcePackages/artifacts -maxdepth 1 2>&1 | head -n 10
+  xcodebuild -resolvePackageDependencies -project CYLSearchExample.xcodeproj -scmProvider system \
+    -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" -scheme CYLSearchExample -verbose > build/resolve-verbose.log 2>&1 || true
+  grep -iE 'artifact|binary|xcframework|lottie|rive' build/resolve-verbose.log | head -n 40
+done
 
 set +e
 xcodebuild test \

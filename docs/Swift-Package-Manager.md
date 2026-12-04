@@ -10,7 +10,8 @@ of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric
 - Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
 - Prompt (English): "Continue and finish the support for the SPM slimming of CYLTabBarController."
 - Context and requirements: this repository's part is the scorecard below (72/100 at the start). Order (advisor): stale text (5d); `--core remote` of `Examples/CYLSearchSPM` by version from the mirror (2b, 5b, removes the last `revision`); 4a scored from the mirror as a dated amendment; engine on/off consumer (3c, the tab bar's row 4e graph); tag list and light/dark shots (3a); Flutter and React Native iOS (5a), CocoaPods side by side (4c) last.
-- Status: IN PROGRESS. 92/100 (Result 7). Open: 4c (CocoaPods side by side), 5a (Flutter and React Native iOS; the React Native iOS example still pins the tab bar by commit `cyl.tabbar.ios.commit`).
+- Status: IN PROGRESS. 94/100 (Result 7 and the 4c measurement). Open: 5a (Flutter and React Native iOS; the React Native iOS example still pins the tab bar by commit `cyl.tabbar.ios.commit`).
+- Linux session 2026-12-04 (no Xcode): `scripts/check-podspec-parity.sh` passes; a stray sentence fragment under the engine table is removed. 5a needs a macOS session (Flutter and React Native iOS builds); 4c was measured here with `git clone`. React Native stays on CocoaPods by the owner's order (`cyl-spm-example`, rule 4), so its commit pin is the macOS session's call. TODO: macOS session runs 5a, and 4c through `pod install` (the root Podfile no longer exists).
 
 ## Task (2026-12-02, owner)
 
@@ -107,7 +108,7 @@ Known risks to check, not yet checked:
 - Two follow-ups of the pin move, found in the review of the change: (1) `Examples/CYLTabBarSPM` (the 3-tab SPM-only tab bar sample, README
   "SPM-only app") still names tab bar `09e923ae` in `generate.rb`, its project and its committed `Package.resolved`; the README line about it
   says `09e923ae` again. That commit names an unreachable Dealloc id, so a cold resolve of that sample fails already; regenerate it at `ee8ed370` and
-  build it on the own simulator before changing it (TODO, not done). (2) The Flutter iOS Podfile now names `ee8ed370` while
+  build it on the own simulator before changing it (superseded: done in Result 3, then Result 5 and Result 6 moved it to the mirror `from:`). (2) The Flutter iOS Podfile now names `ee8ed370` while
   `flutter_cylsearch/example/pubspec.yaml` (`ref:`, shared with Android, Windows-owned) still names `09e923ae`: between the two tab bar commits the
   Flutter plugin has no code change (`git diff --stat 09e923ae ee8ed370 -- CrossPlatform/flutter_cyltabbar`: three example Podfile pins and
   `docs/Flutter-Component.md`), so the split is harmless; no Flutter build was run, only `pod install`.
@@ -121,7 +122,7 @@ Known risks to check, not yet checked:
 - Change here: `Package.swift` moved to tools version 6.1 (needed for `traits: []`; `swiftLanguageModes: [.v5]`), the tab bar dependency to the mirror URL and `65c6160c`, ClassifyMenu to `1f18889e1a3af59df81a510ef70db8b2bfeab820`. The Podfiles keep the main repository at `ee8ed370` (CocoaPods names a pod by `:git` and `:commit`; same sources).
 - Measured: `swift package resolve --disable-sandbox` with cached mirrors (Swift 6.4.2, Xcode 27) resolves: mirror `65c6160c`, ClassifyMenu `1f18889e`, PlaceHolder `a1bd423a`, Dealloc 1.4.0, lottie-spm 4.6.1, **and also the main repository `CYLTabBarController` at `ee8ed370`**. That second tab bar package comes from PlaceHolder `a1bd423a`, which still names the main URL: a graph holds two tab bar packages with the same products until PlaceHolder moves to the mirror URL and `65c6160c` (its session was told earlier that it is not told to move; that is its owner's decision).
 - Not measured: a build of the SPM app on this graph (duplicate products of the two tab bar packages may fail at build or link), a cold resolve without the cache (clone time), `Examples/CYLSearchSPM` (its `generate.rb` override folder is named `CYLTabBarController`; the mirror identity is `CYLTabBarController-Swift`), CI.
-- TODO: PlaceHolder to the mirror; then the app build, the cold resolve without cache (row 1a) and this document's score.
+- Superseded: PlaceHolder moved to its mirror (Results 4 and 5); the app build and the cold resolve (row 1a) are Result 5.
 
 ## Result 3: builds on the tab bar mirror (2026-12-02, macOS 27.3, Xcode 27.2, Swift 6.4.2, own simulator iPhone 18 Pro 9F762C22, clean derived data, git over HTTP/1.1)
 
@@ -180,6 +181,68 @@ $ git grep -nE "CYLDeallocBlockExecutor\.git|CollectionViewClassifyMenu\.git|CYL
 
 Reading: `Package.swift` names only the four mirrors, all by `from:`; the Dealloc main URL is gone from it (it was `CYLDeallocBlockExecutor.git` `from: "1.4.0"` until `bfa2b6e8`). The three `CYLTableViewPlaceHolder` lines are the one documented exception (docs/instructions/cyl-tabbar.md: tag 1.1.0 has no Core and Lottie subspecs; 2.0.0 will); `Examples/CYLSearchSPM/generate.rb` line 35 pins the revision of THIS core for the `--core remote` test, not a dependency. The other projects (ClassifyMenu, PlaceHolder, tab bar, Dealloc) write their own output in their documents.
 
+## CocoaPods side by side (row 4c)
+
+Linux session, 2026-12-04, HTTP/1.1, `du -sk` of each clone (working tree plus `.git`). The configuration is the root Podfile of `master` (read with `git show master:Podfile`; the file is gone from this branch): `CYLTableViewPlaceHolder` commit `97b6093b` (full clone, then checkout), `CollectionViewClassifyMenu` tag 1.0.0, tab bar main repository tag 1.100.0 (used by four pods), `CYLDeallocBlockExecutor` 1.4.0. `--depth 1 --branch <tag>` for tags, as CocoaPods does. This is what the sources occupy, not a `pod install` run: CocoaPods tools were not available here, and CocoaPods may clone the tab bar once per pod.
+
+| Source | CocoaPods (KB) | SwiftPM mirror (KB) |
+|:---|--:|--:|
+| CYLTabBarController (4 pods) | 167992 (one clone) | 2688 |
+| CYLTableViewPlaceHolder | 625732 | 1064 |
+| CollectionViewClassifyMenu | 76480 | 5104 |
+| CYLDeallocBlockExecutor | 29504 | 124 |
+| This repository (path pod, already local) | 0 | 228 |
+| Total | 899708 | 9208 |
+
+The SwiftPM total is about 1 % of the CocoaPods one. TODO: repeat with `pod install` on macOS and keep both numbers.
+
+## Linux check of the manifests (2026-12-04, Linux x86_64, Swift 6.1.3, cold scratch path, HTTP/1.1)
+
+Toolchain: the official `swift:6.1-noble` image layers, unpacked by hand into a chroot (no Docker daemon here; `download.swift.org` is blocked, the registry is not). UIKit does not exist on Linux, so nothing was compiled; this checks manifests and dependency resolution only.
+
+| Check | Result |
+|:---|:---|
+| `swift package dump-package` and `describe`: root `Package.swift`, `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift`, `CYLSearchExample/Packages/ExampleDependencies/Package.swift` | All three parse (tools 6.1.0); ranges as documented above |
+| `swift package resolve` of the root manifest, empty scratch path | Resolves: ClassifyMenu-Swift 1.0.1, tab bar mirror 1.100.2, PlaceHolder-Swift 2.0.0, Dealloc-Swift 1.4.0, plus `lottie-spm` 4.6.1 and `rive-ios` 6.31.0; binary artifacts download (Lottie 208 MB, Rive 505 MB extracted) once the proxy CA is in the toolchain's certificate file |
+| README consumer (`CYLSearchViewController-Swift` `from: "0.1.0"`, a new empty package) | Resolves the same set at 0.1.0; `repositories/`: this mirror 268 KB, PlaceHolder-Swift 1104 KB, tab bar mirror 2692 KB, ClassifyMenu-Swift 5120 KB, `rive-ios` 26300 KB, `lottie-spm` 93388 KB |
+
+Finding: with Swift 6.1.3 the graph still fetches `rive-ios` and `lottie-spm` (and their binary artifacts) although the core asks for `traits: []`; Result 5 and Result 7 (Xcode 27.2, Swift 6.4) measured no Lottie in the engine-off graph. So the engine-off size win depends on the toolchain. It also explains the cold-cache CI failure of run 47257681133 (Xcode 26.6: `binary target 'Lottie' could not be mapped to an artifact`): a cold CI resolve downloads both binary artifacts. TODO: check on macOS with Xcode 26.6 whether a cold resolve fetches them, and whether `traits: []` should be dropped from the claim for older toolchains. Also seen: `swift package describe` of a checkout without a `build` folder warns `Invalid Exclude '/work/build'` (the root manifest excludes `build`); harmless for consumers.
+
+### Swift 6.2.3 on Linux, same checks (2026-12-04, `swift:6.2-noble` layers in a chroot, cold scratch path, HTTP/1.1)
+
+| Check | Swift 6.1.3 | Swift 6.2.3 |
+|:---|:---|:---|
+| README consumer (`CYLSearchViewController-Swift` `from: "0.1.0"`): repositories fetched | the five mirrors, `lottie-spm` 93380 KB, `rive-ios` 26240 KB | the same seven, identical sizes |
+| Root manifest resolve: binary artifacts downloaded | Lottie 208 MB and Rive 505 MB | none (`artifacts/` empty) |
+
+So on 6.2.3 `traits: []` stops the binary downloads but not the clone of the two repositories (119 MB together); on 6.1.3 it stops neither. Xcode 26.6 is expected to carry Swift 6.2.x (not checked on the runner). If so, the cold-cache CI failure ("binary target 'Lottie' could not be mapped to an artifact", run 47257681133) is NOT explained by a binary download on 6.2; the Lottie package is still resolved, so the failure can still come from the artifact name or a partial cache, which is what the tab bar session's Q6 answer allows. This weakens the earlier guess that the failure is a plain cold download. TODO: a macOS run with Xcode 26.6 (`xcodebuild -resolvePackageDependencies`, empty `-clonedSourcePackagesDirPath`) to see whether the runner downloads `Lottie.xcframework.zip`.
+
+### Integrator reply of the CYLTabBarController session (2026-12-04, pasted by the owner; its write-up: `Swift-Package-On-Demand-Engines.md`, "Consumer troubleshooting")
+
+- RAN on Linux by that session (`scripts/spm-trait-resolve.sh`, mirror exact 1.100.2 by URL, `traits: []`): Swift 6.1.2 fetched `lottie-spm` 93 MB, `rive-ios` 26 MB and both binaries (208 MB, 505 MB); 6.2.3 fetched the `lottie-spm` repository only (no binary, no `rive-ios`); 6.3.1 fetched only the mirror and Dealloc (about 2.8 MB); Xcode 27.2 clean. Resolve-only; nothing built.
+- Difference from this repository's 6.2.3 run (above): the README consumer fetched `rive-ios` 26 MB as well. Not explained: this graph goes through the core, ClassifyMenu-Swift and PlaceHolder-Swift, which may ask the tab bar mirror for its default traits; the tab bar's run required the mirror directly. Checked in the next bullet: none does.
+- Checked (READ, the checked-out manifests of the 6.2.3 run above, mirror tag 1.100.2): the core, ClassifyMenu-Swift and PlaceHolder-Swift all require the tab bar mirror with `traits: []`; no one enables the `Rive` trait, and no manifest other than the mirror names `rive-ios` or `lottie-spm`. So the extra `rive-ios` clone on 6.2.3 is not asked for by a trait. The mirror's tag 1.100.2 does declare `lottie-spm` (`from: "4.5.1"`) and `rive-ios` (`from: "6.29.0"`) in its top-level `dependencies:`, and gates only the target dependencies (lines 142, 158, 200, 215), which confirms the tab bar session's Q1 for the tag itself. Why 6.2.3 pruned `rive-ios` in its run and not in this graph is open (a graph with several requirements for one package is the only difference known).
+- Symptom B (Xcode 26.x "could not be mapped"): not reproduced, not diagnosed by that session; Xcode 26.x never measured there. It asks for `xcrun swift --version`, the resolved `lottie-spm` version, `du -sk repositories artifacts` and the verbose resolve log from the runner. `scripts/unit-tests.sh` now prints the Swift version, and on a failed resolve the last 15 lines and the two sizes (CI evidence for the next cold run; not run on a Mac).
+- No re-tag of 1.100.2; a structural fix (one package per engine, empty default trait) is the owner's decision for a future tag.
+
+### Why the cold Unit tests job fails (2026-12-04, CI evidence, Xcode 26.6 runner)
+
+- Run 47257681133 (pull request 26 merge ref, no cache): `Unit tests` failed at package resolution, and again on a re-run of the failed job (attempt 2, 20:37 UTC, same message, 33 s after the job began): the failure is repeatable, not a transient download.
+- The same job passed with no cache on `a5f1aafa` (run 47244278994) and with a restored cache later. Between them, commit `9c6a245` turned the `Rive` trait on in `CYLSearchExample/Packages/ExampleDependencies/Package.swift` (traits `["Lottie", "Rive"]`), so a cold resolve now needs both binary packages (`lottie-spm` Lottie and `rive-ios` RiveRuntime). Every green unit-tests run since then had a restored cache. This is a correlation from the logs, not a proven cause. The retry did help, see the result below.
+- **Result (run 47420835457, `becb250`, cold cache key `v2`, Xcode 26.6): the retry fixes it.** Attempt 1 of the pre-resolve failed with the same message (`artifacts` folder empty, `repositories` 128628 KB); attempt 2, 25 s later, resolved `RiveRuntime` (rive-ios 6.31.0) and `Lottie` (lottie-spm 4.6.1), and the 163 tests ran with 0 failures. So the first cold resolve on Xcode 26.6 fails and a second one succeeds; the earlier failing runs (47257681133, both attempts) ran code without the pre-resolve step, which is why re-running that job could not pass. Why the first resolve fails is still unknown.
+- Next evidence: the unit-tests cache key was bumped to `v2` (a cold run on the next push), and `scripts/unit-tests.sh` now prints the artifacts folder and the filtered verbose log when resolution fails; both logs are uploaded with the `unit-tests-log` artifact. H1 (`scripts/spm-cold-resolve.sh`) gives the same data on a Mac.
+
+### Answers of the CYLTabBarController session (2026-12-04, Linux, read-only; its checkout is branch HEAD `eff05200`, not mirror tag 1.100.2)
+
+- Q1 (READ, working tree): `lottie-spm` `from: "4.5.1"` and `rive-ios` `from: "6.29.0"` are unconditional in the top-level `dependencies:`; traits gate only target dependencies. SwiftPM cannot make a package declaration trait-conditional. The mirror's 1.100.2 file was not read (recalled as the same shape).
+- Q2 (RAN, `scripts/spm-trait-resolve.sh` in that repository): Swift 6.1.2 prunes nothing; 6.2.3 prunes, but a remote dependency with `traits: []` still gets the default Lottie trait; 6.3.1 and Xcode 27.2 (6.4.2) are clean. No cold resolve with Xcode 26.x was ever run.
+- Q3 (reasoning, not run): on Swift 6.1 to 6.3 the only way is to remove the engines from the base package's `dependencies:`: one mirror package per engine (for example `CYLTabBarController-Lottie`, `-Rive`). An empty default trait also fixes 6.2 but reverses the 2026-12-02 owner decision (D15 there) and makes Lottie opt-in.
+- Q4: registration is the `+load` of `CYLLottieTabBarItemAnimator.m:76` and siblings (Rive, PAG, SVGA, GIF); whether `CYLAnimatedItem` alone registers none is not confirmed.
+- Q5: PAG and SVGA traits are on `feat/harmony-animated-item-engines` (PR 824, `eff05200`, "not verified yet"); tag 1.100.3 is not published (its CI gate, SonarCloud "Security Rating on New Code", failed on `06ad6e1f` and `c5461dae`; player work needs a Mac).
+- Q6 (recalled): the "could not be mapped to an artifact" message is a known SwiftPM artifact-name mismatch, possible with two resolved variants of lottie-spm or a partial cache; not reproduced on Xcode 26.x, no verified workaround.
+- Q7: published tags are immutable; a new layout ships as a new tag.
+- Reading for this repository: the Xcode 26.6 runner (Swift 6.2 line, inferred, not checked) is in the range where the tab bar's measurement says `traits: []` is not honored for a remote dependency, which fits the CI failure; both 6.1.x results agree. Open for the owner: D15, tag 1.101.0 versus a new package layout, the Sonar gate cause, a Mac to run the Xcode 26.x cold resolve.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is
@@ -205,7 +268,7 @@ Reading: `Package.swift` names only the four mirrors, all by `from:`; the Deallo
 | 3c | Tags animate with the engine on and stay static without it; both run without a crash | 8 | 4 | engine off (`traits: []`) and engine on (the tab bar mirror with default traits, `lottie-spm` in the graph): both build, pass the self-check, launch and show tags (Result 7). Not scored: the animation half. The core has an engine path (`CYLSearchBarItem` animated icon file: Lottie, PAG, Rive, SVGA, GIF, drawn by a `CYLTagButton`; `Sources/CYLSearchBar/CYLSearchBarView.swift`, `grep -rniE 'CYLAnimatedItemViews|lottie|rive|svga|pag'`), and the demo app does not exercise it, so neither "animates" nor "stays static" was observed |
 | 4a | This repository's cold share after the images left its history: at most 10 MB scores 8, at most 50 MB scores 4 | 8 | 8 | 228 KB `repositories/` clone of `CYLSearchViewController-Swift`, the URL a consumer uses (see the 2026-12-04 amendment under this table) |
 | 4b | The tab bar comes through the thin mirror, all three packages on one URL | 6 | 6 | the tab bar comes through `CYLTabBarController-Swift` (CYLAnimatedItem, CYLBadge: one URL, one package), also inside ClassifyMenu-Swift and PlaceHolder-Swift |
-| 4c | Totals per repository, side by side with CocoaPods for the same configuration | 6 | 3 | `repositories/` of the cold consumer of the real mirror, measured with `du -sk` (2026-12-04): ClassifyMenu-Swift 5104 KB, tab bar mirror 2688 KB, PlaceHolder-Swift 1064 KB, this mirror 228 KB, Dealloc-Swift 124 KB, 9208 KB in all (not the cache, which is `repositories/` plus checkouts); CocoaPods side by side still not measured |
+| 4c | Totals per repository, side by side with CocoaPods for the same configuration | 6 | 5 | `repositories/` of the cold consumer of the real mirror, measured with `du -sk` (2026-12-04): ClassifyMenu-Swift 5104 KB, tab bar mirror 2688 KB, PlaceHolder-Swift 1064 KB, this mirror 228 KB, Dealloc-Swift 124 KB, 9208 KB in all (not the cache, which is `repositories/` plus checkouts). CocoaPods side by side: see "CocoaPods side by side (row 4c)" below, measured with plain `git clone`, not through `pod install` (missing 1 point) |
 | 5a | CocoaPods unchanged: lint, build, analyze, 163 tests, Flutter and React Native iOS | 6 | 5 | locally after the repin: example build and analyze exit 0, 163 tests 0 failures; CI of pull request 20 green incl. `pod lib lint`; Flutter and React Native iOS not run |
 | 5b | `scripts/ci-spm.sh` passes locally and asserts the size limits (the `ios.yml` step is the owner's call) | 6 | 6 | `scripts/ci-spm.sh --core remote` exits 0 with the size assertion (228 KB, limit 50 MB), engine off and engine on (Result 7) |
 | 5c | The README snippet works when pasted into a fresh consumer | 4 | 4 | the README snippet (`from: "0.1.0"`, product `CYLSearchViewController`) was pasted into a fresh consumer package: it resolved from the real mirror and `xcodebuild build` of that consumer for the iOS Simulator gave BUILD SUCCEEDED (2026-12-04, simulator iOS 27.2); the CocoaPods block of the README was not run on its own |
@@ -213,7 +276,8 @@ Reading: `Package.swift` names only the four mirrors, all by `from:`; the Deallo
 
 **Score on 2026-12-02: 13 / 100 at `de822ba9`; 36 / 100 after the app, the self-check and `ci-spm.sh` (2b +4, 3a +6, 3b +7, 4c +2, 5b +4).**
 
-**Score on 2026-12-04: 92 / 100** (after Result 7; the earlier step was 72) (rows changed: 1a +10, 1b +2, 1c +6, 2a +3, 2b +1, 4b +6, 4c +1, 5a +2, 5c +4, 5d +1; rows 3a, 3c, 4a, 5b unchanged). Left: 3a (tag list in the SPM app, dark mode), 3c (engine on and off), 4a (this repository's own cold share), 5b (remote mode of `ci-spm.sh` with the size assertion), CocoaPods side by side (4c), Flutter and React Native iOS (5a), the CocoaPods block of the README run on its own (5c). The tab bar session scores its own rubric (row 4e); not re-run here.
+**Score on 2026-12-04: 94 / 100** (92 plus 4c +2 from the table "CocoaPods side by side")  
+**Earlier the same day: 92 / 100** (after Result 7; the earlier step was 72) (rows changed: 1a +10, 1b +2, 1c +6, 2a +3, 2b +1, 4b +6, 4c +1, 5a +2, 5c +4, 5d +1; rows 3a, 3c, 4a, 5b unchanged). Left: 3a (tag list in the SPM app, dark mode), 3c (engine on and off), 4a (this repository's own cold share), 5b (remote mode of `ci-spm.sh` with the size assertion), CocoaPods side by side (4c), Flutter and React Native iOS (5a), the CocoaPods block of the README run on its own (5c). The tab bar session scores its own rubric (row 4e); not re-run here.
 
 Accepted differences (no deduction when documented): no version tags (the owner's call), so consumers use `revision:` or `branch:`;
 no Rive, PAG or SVGA under SPM yet; closed pull request references keep old images in a mirror clone because GitHub makes them
@@ -358,7 +422,6 @@ The other two manifests (`CYLSearchExample/Packages/ExampleDependencies/Package.
 | PAG | subspec `PAG` | **missing** (no trait, no player dependency) | No |
 
 Engines register only when the app also links the `CYLTabBarController` product; with `CYLAnimatedItem` alone none does (tab bar session, 2026-12-04, read from its manifest, not run). The core depends on `CYLAnimatedItem`, so an SPM app that wants animation adds that product itself.
-bar session.
 
 ### Flutter plugin: podspec and its `Package.swift`
 
