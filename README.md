@@ -299,3 +299,5 @@ the same file inside its resource bundle (`CYLSearchViewController.bundle`, the 
 `META-INF/cylsearch/` in its AAR, HarmonyOS `rawfile/CYLSearchViewController.bundle` and package root, the mini
 program's `src/`, and the npm and pub.dev package roots), next to the notices of the third-party icons it ships ([docs/licenses.md](docs/licenses.md)).
 
+> Swift Package Manager: animated icons also need the `CYLTabBarController` product of CYLTabBarController-Swift linked into the app
+> (with the `Lottie` or `Rive` trait for those formats); `CYLAnimatedItem` alone shows still images.

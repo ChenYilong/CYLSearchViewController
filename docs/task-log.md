@@ -5,6 +5,12 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-04): bring the SPM migration branch to 100 (feature parity)
+
+- Prompt (verbatim): "sonnet即可执行advisor计划，将spm迁移分支执行到100分"
+- Prompt (English): Sonnet carries out the advisor's plan and brings the SPM migration branch to 100.
+- Done: 87/100 (docs/Swift-Package-Manager.md, "Round 2"). Left: green CI (+3); SVGA/PAG, release 0.1.1, flutter_cyltabbar (+10).
+
 ## TODO (2026-12-04): feature parity of the podspecs and the Swift package manifests
 
 - Prompt (verbatim): "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift 与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行"

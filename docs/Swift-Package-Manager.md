@@ -351,13 +351,13 @@ The other two manifests (`CYLSearchExample/Packages/ExampleDependencies/Package.
 
 | Engine | CocoaPods | Swift Package Manager | Seen animating under SPM |
 |:---|:---|:---|:---|
-| Lottie | subspec `LottieSwift` | trait `Lottie` (default; the core asks `traits: []`, the app turns it on) | Not checked |
-| Rive | subspec `Rive` | trait `Rive` (off by default) | Not checked |
-| GIF | subspec `GIF` | built in, no trait | Not checked |
+| Lottie | subspec `LottieSwift` | trait `Lottie` (default; the core asks `traits: []`, the app turns it on) | Yes, light and dark (2026-12-04) |
+| Rive | subspec `Rive` | trait `Rive` (off by default); binary download about 505 MB | Yes, light and dark (2026-12-04) |
+| GIF | subspec `GIF` | built in, no trait | Yes (1 of 8 samples differs; most frames are still) |
 | SVGA | subspec `SVGA` | **missing** (no trait, no player dependency) | No (placeholder in the Examples tab) |
 | PAG | subspec `PAG` | **missing** (no trait, no player dependency) | No |
 
-Not verified: whether an app that links only `CYLAnimatedItem` (not the tab bar product) registers the engines; open in the tab
+Engines register only when the app also links the `CYLTabBarController` product; with `CYLAnimatedItem` alone none does (tab bar session, 2026-12-04, read from its manifest, not run). The core depends on `CYLAnimatedItem`, so an SPM app that wants animation adds that product itself.
 bar session.
 
 ### Flutter plugin: podspec and its `Package.swift`
@@ -400,3 +400,28 @@ bar session.
 
 Agent decision, owner may overrule: the privacy manifest was added to the Flutter podspec (`resource_bundles`); a Flutter iOS build
 with CocoaPods was not run after it.
+
+### Round 2 (2026-12-04, same day)
+
+- Prompt (verbatim): "sonnet即可执行advisor计划，将spm迁移分支执行到100分"
+- Prompt (English): "Sonnet carries out the advisor's plan and brings the SPM migration branch to 100."
+- **Defect found and fixed:** the plugin's new `Package.swift` broke the CocoaPods build of the Flutter example (the Xcode project
+  referenced the plugin folder, which Xcode then resolved as a package). The reference is removed (`9c6a245a`);
+  `flutter build ios --simulator --debug` succeeds and the app holds `flutter_cylsearch_privacy.bundle`. The parity script checks it.
+- Unit tests with the Rive trait on: 163 run, 0 failures (clean derived data).
+- Engines (launch argument `-CYLAnimationEngineDemo YES`), two light and two dark frames:
+  ![Lottie, GIF and Rive under SwiftPM, iOS Simulator iPhone 18 Pro iOS 27.2, Xcode 27.2 SDK, 2026-12-04 CST, commit 9c6a245a](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261204-spm-engines-light-dark-at-9c6a245a.png)
+- Dark mode, 10 screens against `master` (CocoaPods): only the SVGA header and the SVGA tab icons differ. Left to right: this branch,
+  `master`, this branch, `master`:
+  ![Dark mode SwiftPM against CocoaPods, iOS Simulator iPhone 18 Pro iOS 27.2, Xcode 27.2 SDK, 2026-12-04 CST, commit 9c6a245a](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-sim-iphone18pro-ios272-20261204-dark-spm-vs-cocoapods-at-9c6a245a.png)
+
+| # | Score after round 2 | Waits for |
+|:--|--:|:---|
+| A, B, C, E, F | 60 / 60 | |
+| D engines | 9 / 15 | SVGA, PAG: tab bar mirror 1.100.3 (not published) |
+| G Flutter | 6 / 10 | release 0.1.1 (after pull request 25 merges); `flutter_cyltabbar` SwiftPM fix (not started) |
+| H behavior | 7 / 10 | +3 on a green CI run of the final head |
+| I release | 5 / 5 | |
+
+**Score: 87 / 100; 90 once CI of the final head is green. The other 10 points wait on the items above.**
+
