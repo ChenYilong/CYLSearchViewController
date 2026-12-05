@@ -689,3 +689,12 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - TODO (platform sessions): move the tab bar pins together, with a CollectionViewClassifyMenu commit that bundles the same tab bar commit.
 - TODO (macOS session): tap each SVGA tab and check that the icon plays.
 - TODO (macOS session): `Examples/CYLTabBarSPM` and `Examples/CYLSearchSPM/generate.rb` still name 1.100.2.
+
+## TODO (2026-12-06): use tab bar 1.100.5, merge, and collect the 1.100.6 asks
+
+- Context: pull request 29 (`fix/spm-todo-followup`) is open at `85db4b5` with tab bar `1.100.3`. Tab bar `1.100.5` was tagged on 2026-12-06 in the main repository (`6009bbe4`); its mirror tag did not exist when this task started. Host: macOS 27.3, Xcode 27.2.
+- Requirements: move the tab bar pins to `1.100.5`, merge the pull request (this prompt is the owner's go-ahead), keep testing for places that need the tab bar to cooperate, and hand the owner a prompt for the tab bar session, which expects to release `1.100.6` today. Pins that must match a CollectionViewClassifyMenu commit move only with such a commit.
+- Prompt (verbatim): "cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt 我让他在1.100.6 中支持你的需求"
+- Prompt (English): "Upgrade cyltabbar: change the tag to 1.100.5 and merge. Keep testing to find places that need cyltabbar to cooperate. 1.100.6 is expected to be released today; when testing is done, give me a prompt so I can have them support your needs in 1.100.6."
+- Acceptance: 100 = pins moved, CI green, pull request merged, tests recorded with evidence, prompt delivered; 60 = iOS pins moved, merged, prompt delivered.
+- Status: STARTED.
