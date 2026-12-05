@@ -286,3 +286,7 @@ tab bar with SVGA icons. Cropped, original pixels.
 - Merges seen afterwards: #26 (17:07 NZDT), #25 into `master` (17:09), then #27 into `feat/example-spm` (17:10). #27 therefore did not reach `master`; the follow-up pull request from `feat/spm-static-handoff` to `master` carries it.
 - `master` run 47477158256 (`5d25f35`, merge of #25): success.
 - TODO (owner): merge the follow-up pull request. The resolve retry stays unproven.
+
+### Package resolve retry proven (2026-12-05)
+
+- Run 47498616617 (`15e6950`): "Example screenshots" started with no package cache, attempt 1 failed on the `Lottie` binary target, attempt 2 succeeded, the job passed. The TODO "the package resolve retry is still unproven" above is DONE.

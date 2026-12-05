@@ -84,5 +84,5 @@ Later on 2026-12-05: H6 PASS (Flutter iOS built, CocoaPods mode, not launched). 
 
 - TODO (macOS session, after a tab bar tag ships `PAG` and `SVGA`): apply `after-upstream-tags.patch` with that tag as the floor, write the H5 demos, resolve and build.
 - TODO (tab bar repository): `flutter_cyltabbar` SwiftPM path dependency breaks Flutter SwiftPM mode (`docs/todo/20261205/Tab-Bar-Request.md`).
-- TODO (CI): `consumer link ok` seen in run 47472224197; the resolve retry passed a stub test and stays unproven until a run starts with an empty package cache.
+- TODO (CI): `consumer link ok` seen in run 47472224197; the resolve retry was proven in CI run 47498616617 (cold cache, attempt 2 succeeded).
 - Closed 2026-12-05: H1 (26.6 waived), H2, H3, H6, H4 (not applicable), reading the tab bar manifest.
