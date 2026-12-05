@@ -349,6 +349,13 @@ the log stayed at `Running pod install...` from 14:41 to 14:56 NZDT with no outp
 was built. The cause was not diagnosed. The React Native half of row 5a is H3 (PASS). TODO: rerun with
 `flutter build ios --simulator --debug -v` to see which pod stalls.
 
+### Owner decision and answers (2026-12-05, later)
+
+- Owner (verbatim): "fix use what we have on this macos , ignore version , just use what we have"; and earlier "i authorize you to read the tab bar manifest, if that session does not answer C."
+- **H1:** done on Xcode 27.2; the Xcode 26.6 run is waived by the owner. The 26.6 cause above stays inferred from CI logs.
+- **H4:** not applicable by the owner's decision: the floors are already the newest published versions (tab bar mirror 1.100.2, `CYLSearchViewController-Swift` 0.1.0), which Result 7 ran with `ci-spm.sh --core remote`. The patch stays unapplied; applying it breaks every resolve.
+- **H5:** read `Package.swift` of CYLTabBarController branch `feat/harmony-animated-item-engines` at `1bd55fc2`. Traits `PAG` and `SVGA` (off by default) exist there only; products `libpag` (package `pag-ios`, from 4.5.106) and `SVGAPlayerLite` (package `SVGAPlayer-Lite`, from 1.0.8). Mirror 1.100.2 has only `Lottie` and `Rive`, so the versions published today cannot carry H5. The after-tags patch now names the four traits (UNVERIFIED); no demo code is written that would compile to nothing.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is

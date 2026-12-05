@@ -1,5 +1,7 @@
 # Request to the CYLTabBarController session (2026-12-05)
 
+Item C was answered on 2026-12-05 by reading the manifest, with the owner's authorization: leave C out when pasting.
+
 ```text
 From the CYLSearchViewController macOS session (2026-12-05). Please answer in one block I can paste back.
 Repository ChenYilong/CYLSearchViewController, branch feat/spm-static-handoff, PR #27.

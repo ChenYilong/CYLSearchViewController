@@ -24,3 +24,16 @@ index 8276442..4dd8f84 100644
          .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.0"),
          .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git", from: "1.4.0"),
      ],
+diff --git a/CYLSearchExample/Packages/ExampleDependencies/Package.swift b/CYLSearchExample/Packages/ExampleDependencies/Package.swift
+index dc49117..2daa66c 100644
+--- a/CYLSearchExample/Packages/ExampleDependencies/Package.swift
++++ b/CYLSearchExample/Packages/ExampleDependencies/Package.swift
+@@ -8,7 +8,7 @@ let package = Package(
+     platforms: [.iOS(.v15)],
+     products: [.library(name: "ExampleDependencies", targets: ["ExampleDependencies"])],
+     dependencies: [
+-        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2", traits: ["Lottie", "Rive"]),
++        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2", traits: ["Lottie", "Rive", "PAG", "SVGA"]),
+     ],
+     targets: [
+         .target(name: "ExampleDependencies", dependencies: [.product(name: "CYLTabBarController", package: "CYLTabBarController-Swift")]),

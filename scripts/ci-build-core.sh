@@ -48,6 +48,10 @@ echo 'id CYLUseFromObjC(void);' > "$APP/Sources/ObjCUse/include/Use.h"
   exit 1
 }
 echo "consumer build ok"
+# The consumer product is dynamic, so its framework binary exists only when the link with the core succeeded.
+LINKED="$(find "$OUT/dd/Build/Products" -type f -path '*CoreConsumer.framework/CoreConsumer' | head -n 1)"
+[ -n "$LINKED" ] || { echo "error: CoreConsumer.framework was not linked" >&2; exit 1; }
+echo "consumer link ok (${LINKED#"$OUT"/})"
 
 echo "== resource bundle"
 BUILT="$(find "$OUT/dd/Build/Products" -type d -name CYLSearchViewController.bundle | head -n 1)"
