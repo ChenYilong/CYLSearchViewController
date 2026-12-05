@@ -196,6 +196,7 @@ project code draws or animates it.
 - Missing part, in the tab bar package: no dependency on it, and `<SVGAPlayerLite/SVGA.h>` does not resolve under SwiftPM
   (`<SVGAPlayerLite.h>` does). Requested from the Mac-CYLTabBarController session on 2026-12-04.
 - TODO: SVGA demos do not animate in the iOS example until a tab bar release carries both; keep their code.
+- DONE 2026-12-06: tab bar mirror 1.100.3 has the trait `SVGA`; the example turns it on and the SVGA icons draw (docs/Swift-Package-Manager.md). The two lines above about the missing part describe 1.100.2.
 - Not verified: linking an app against the static `ProtobufObjC.xcframework`; enabling a non-default trait from an Xcode project.
 
 ### Package traits of the iOS example (2026-12-04)

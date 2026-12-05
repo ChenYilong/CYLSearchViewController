@@ -542,7 +542,7 @@ The other two manifests (`CYLSearchExample/Packages/ExampleDependencies/Package.
 | Lottie | subspec `LottieSwift` | trait `Lottie` (default; the core asks `traits: []`, the app turns it on) | Yes, light and dark (2026-12-04) |
 | Rive | subspec `Rive` | trait `Rive` (off by default); binary download about 505 MB | Yes, light and dark (2026-12-04) |
 | GIF | subspec `GIF` | built in, no trait | Yes (1 of 8 samples differs; most frames are still) |
-| SVGA | subspec `SVGA` | trait `SVGA` since mirror 1.100.3 (before: missing) | Icons draw (2026-12-06); motion not observed |
+| SVGA | subspec `SVGA` | trait `SVGA` since mirror 1.100.3 (before: missing) | Icons draw (2026-12-06); tab icon motion not checked |
 | PAG | subspec `PAG` | trait `PAG` since mirror 1.100.3, not enabled here (no `.pag` file in this repository) | No |
 
 Engines register only when the app also links the `CYLTabBarController` product; with `CYLAnimatedItem` alone none does (tab bar session, 2026-12-04, read from its manifest, not run). The core depends on `CYLAnimatedItem`, so an SPM app that wants animation adds that product itself.
@@ -614,6 +614,14 @@ with CocoaPods was not run after it.
 
 2026-12-04: CI run [47249119054](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47249119054) of `1ddaa2b6` passed all seven jobs (Xcode 26.6). H is 10 / 10: **score 90 / 100**.
 
+Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not re-scored):
+
+| # | Score | Left |
+|:--|--:|:---|
+| D engines | 13 / 15 (was 9) | tab icon motion not checked (1); no PAG demo (1) |
+
+**Score: 94 / 100.**
+
 ## TODO (2026-12-05): fix the five TODOs left after PR #28
 
 - Context: `master` at `aedd1f4` (PR #28 merged). Branch `fix/spm-todo-followup`. Host macOS 27.3, Xcode 27.2.
@@ -659,7 +667,8 @@ with CocoaPods was not run after it.
 
 - Changed: `ExampleDependencies` (floor 1.100.3, traits `Lottie`, `Rive`, `SVGA`), the project's mirror floor 1.100.3, `Package.resolved` (mirror `c7a0a1c1`, `SVGAPlayer-Lite` 1.0.8, `ZipArchive` 2.4.3).
 - Resolve: PASS. Build (`xcodebuild build`, Debug, simulator): `BUILD SUCCEEDED`. The build ran outside the sandbox, which cannot verify XCFramework signatures.
-- Run: with `-CYLDemoTabIconSource 1` (initialization keys), `2` (configuration file) and in the SwiftUI host row the tab bar draws the SVGA icons; `0` draws SF Symbols. Icon motion: not observed (no taps).
+- Run: with `-CYLDemoTabIconSource 1` (initialization keys), `2` (configuration file) and in the SwiftUI host row the tab bar draws the SVGA icons; `0` draws SF Symbols. Motion: the header SVGA icon differs between two frames after launch; tab icon motion not checked (no taps).
+- CI evidence (run 47532258755, Xcode 26.6, commit `a6b6c06`): [SwiftUI host with the SVGA tab bar](https://raw.githubusercontent.com/ChenYilong/CYLSearchViewController/ci-screenshots/fix-spm-todo-followup/a6b6c06/menu4-svga-swiftui.png). The local screenshots were not committed.
 - H5: the SVGA demo code already existed; the trait was what was missing. PAG: not enabled, no demo.
 - Unchanged: root `Package.swift` floor (the core uses `traits: []`), the Flutter plugin manifest (`CYLSearchViewController-Swift` 0.1.1 does not exist) and the Flutter example pin.
 - TODO: a PAG demo needs a `.pag` file whose licence allows committing it (owner), then trait `PAG`.
