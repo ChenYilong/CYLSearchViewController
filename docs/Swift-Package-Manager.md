@@ -719,5 +719,6 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - Prompt (verbatim): "cylsearchbar 的第 1 点：代码已完成 尝试使用commit引用该改动 继续开发"
 - Prompt (English): "Point 1 for cylsearchbar: the code is done; try referring to that change by commit and continue developing."
 - Acceptance: 100 = all non-iOS pins moved and every platform built or tested; 60 = pins moved and the platforms this Mac can check pass, the rest listed.
-- Status: STARTED.
+- Status: WAITING (pins not moved). The CollectionViewClassifyMenu session asked, through the owner, not to pin a commit of its open pull request 55 and will send the `master` merge commit. The change is saved as [pins-after-cvcm-55.patch](todo/20261206/pins-after-cvcm-55.patch). TODO: replace `__CVCM_MERGE_COMMIT__` with that commit, `git apply`, run `flutter pub get` for `pubspec.lock`, rebuild.
 - Also (tab bar session, 2026-12-06): `1.100.6` is released on both repositories (`538de076`, mirror `f72ee86`), library code as `1.100.5`; the blank unselected PAG icon is `test.pag`'s empty frame 0 (their minimal-app measurement, not through the tab bar) and stays as it is.
+- Trial with tab bar `6009bbe4` and ClassifyMenu `5a813f78` (2026-12-06, this Mac; not committed): mini program `sync-example` and `npm test` 189/189; HarmonyOS dependency sync and `assembleHap` BUILD SUCCESSFUL; Android `android/merged` `assembleDebug` BUILD SUCCESSFUL; Flutter example iOS simulator build and debug APK built. No app was run; no device.
