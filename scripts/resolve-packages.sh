@@ -4,7 +4,8 @@
 # Resolves the example project's packages into build/SourcePackages, up to three times: on the CI runner (Xcode 26.6) a cold
 # first resolve fails with "binary target 'Lottie' could not be mapped to an artifact" and the next one succeeds
 # (docs/Swift-Package-Manager.md). The build that follows reuses the packages and reports any remaining error itself, so
-# this script always exits 0. UNVERIFIED (static, 2026-12-05): not run against a failing first resolve.
+# this script always exits 0. Tested 2026-12-05 with a stub xcodebuild
+# only; no real failing resolve has been retried yet (docs/Swift-Package-Manager.md).
 set -u
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p build

@@ -620,4 +620,12 @@ with CocoaPods was not run after it.
 - Prompt (verbatim, English): "fix todo". It answers this list: (1) merge PR #28; (2) H5 and the after-tags patch wait for upstream tags; (3) the package resolve retry is unproven; (4) `cold-resolve-job.patch` needs a token with `workflow` scope; (5) Flutter in SwiftPM mode and the Xcode 26.6 cause are unverified.
 - Requirements: close what this Mac can close; name the blocker of every other item. No merge, tag, release or cache deletion.
 - Acceptance: 100 = every item closed; 60 = every item that does not depend on another repository, a token or the owner is run and recorded.
-- Status: TODO.
+- Status: 60 met, 100 not met (items 2, 3 and 4 depend on others).
+
+### Results (2026-12-05, 21:20 NZDT)
+
+1. DONE: PR #28 was merged by the owner at 20:08 NZDT; `master` holds its files.
+2. BLOCKED (upstream): newest tags are still tab bar mirror 1.100.2 and `CYLSearchViewController-Swift` 0.1.0.
+3. Script logic PASS, runner behaviour unproven. `resolve-packages.sh` with a stub `xcodebuild` that fails 0, 1 and 3 times made 1, 2 and 3 calls, printed one `Package resolution failed (attempt N)` per failure and exited 0 each time.
+4. BLOCKED (token): `docs/todo/20261204/cold-resolve-job.patch` needs `workflow` scope.
+5. Flutter in SwiftPM mode: FAIL, cause in the tab bar plugin. With `enable-swift-package-manager: true` set temporarily, `flutter build ios --simulator --debug -v` (Flutter 3.47.9, Xcode 27.2) stopped at `xcodebuild -resolvePackageDependencies`: `the package manifest at '.../example/ios/Flutter/Package.swift' cannot be accessed`. The `flutter_cyltabbar` manifest (tab bar commit `09e923ae`) declares `.package(name: "CYLTabBarController", path: "../../../..")`. Flutter reaches the plugin through the symlink `ios/Flutter/ephemeral/Packages/.packages/flutter_cyltabbar`, and four levels up from the symlink is `ios/Flutter` (inferred: the path arithmetic matches the error). The edit was reverted; the example stays in CocoaPods mode. The Xcode 26.6 cause stays waived by the owner.
