@@ -264,3 +264,11 @@ tab bar with SVGA icons. Cropped, original pixels.
 - Prompt (English): "In CI, keep removing pod lint and replace it with an equivalent Swift Package Manager check. Generate a prompt listing everything you need CYLTabBarController to help with, above all every task blocking your CI; I will paste it to that session."
 - Status: lint references removed and the consumer made dynamic (`c749ec1`); no CI log of the link step yet. Prompt: [Tab-Bar-Request.md](todo/20261205/Tab-Bar-Request.md). `scripts/ci-checkout-dependencies.sh` is no longer called by any workflow (kept).
 - Acceptance: 100 = no live instruction names the removed lint, the core check links (seen in a CI log), the prompt is delivered; 60 = the first and third.
+
+## TODO (2026-12-05): watch PR #27 CI for three hours and fix every error
+
+- Context: branch `feat/spm-static-handoff`, head `e5628af`, iOS run 47464525456 queued at 15:04 NZDT; the window ends about 18:05 NZDT.
+- Requirements: watch CI for three hours; fix each CI error as it appears.
+- Prompt (verbatim, English): "watch ci for 3 hour and keep fix ci error"
+- Acceptance: 100 = every job of the newest head green inside the window; 60 = every failure diagnosed, with a fix pushed or its blocker named.
+- Status: started. This entry is pushed with the first fix, so the queued run is not replaced.
