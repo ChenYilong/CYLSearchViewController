@@ -613,3 +613,11 @@ with CocoaPods was not run after it.
 **Score: 87 / 100; 90 once CI of the final head is green. The other 10 points wait on the items above.**
 
 2026-12-04: CI run [47249119054](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47249119054) of `1ddaa2b6` passed all seven jobs (Xcode 26.6). H is 10 / 10: **score 90 / 100**.
+
+## TODO (2026-12-05): fix the five TODOs left after PR #28
+
+- Context: `master` at `aedd1f4` (PR #28 merged). Branch `fix/spm-todo-followup`. Host macOS 27.3, Xcode 27.2.
+- Prompt (verbatim, English): "fix todo". It answers this list: (1) merge PR #28; (2) H5 and the after-tags patch wait for upstream tags; (3) the package resolve retry is unproven; (4) `cold-resolve-job.patch` needs a token with `workflow` scope; (5) Flutter in SwiftPM mode and the Xcode 26.6 cause are unverified.
+- Requirements: close what this Mac can close; name the blocker of every other item. No merge, tag, release or cache deletion.
+- Acceptance: 100 = every item closed; 60 = every item that does not depend on another repository, a token or the owner is run and recorded.
+- Status: TODO.
