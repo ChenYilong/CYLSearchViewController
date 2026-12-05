@@ -243,13 +243,15 @@ tab bar with SVGA icons. Cropped, original pixels.
   updated ("我想修改agent文件规则，更新ci cd的tag") and memory `commit-push-on-feature-branches`; the prompt for other projects was given in the reply.
 - **Result**: section "Query CI through the GitHub MCP first" in `docs/instructions/ci-cd.md` and in the skill `cyl-ci-wait`; tag line and skill row updated.
 
-## TODO (2026-12-05): Fix shellcheck failure for the CocoaPods size script
+## DONE (2026-12-05): Fix shellcheck failure for the CocoaPods size script
 
 - **Branch**: `feat/spm-static-handoff`; PR #27.
-- **Context**: GitHub Actions run [47431509361](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47431509361) failed in the `shellcheck` job on `scripts/measure-cocoapods-size.sh:17` with SC2329. The function is registered as an EXIT trap; its inline suppression names SC2317 instead. The other six jobs passed. This Linux session does not have ShellCheck installed.
+- **Context**: GitHub Actions run [47431509361](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47431509361) failed in the `shellcheck` job on `scripts/measure-cocoapods-size.sh:17` with SC2329. The function is registered as an EXIT trap; its inline suppression named only SC2317. The other six jobs passed.
 - **Requirements**: Identify the Actions failure cause and implement the smallest fix that lets the CI lint job pass.
 - **Prompt (verbatim)**: "Fix the failing GitHub Actions job. Analyze the Actions logs, identify the root cause of the failure, and implement a fix. Job URL: https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47431509361/job/145386046136."
 - **Acceptance**:
   - **Pass (60)**: Correct the suppression for the trap-invoked function and demonstrate that ShellCheck accepts all `scripts/*.sh`.
   - **Full marks (100)**: The fix passes local `shellcheck scripts/*.sh`, is pushed to PR #27, and its GitHub Actions `shellcheck` job succeeds.
-- **Status**: TODO; CI logs analyzed, implementation and local lint verification pending.
+- **Result**: Updated the inline suppression to cover both SC2317 and SC2329. `shellcheck scripts/*.sh`, `bash scripts/test-ci-docs-only.sh` (with local GPG signing disabled for its throwaway commits), and `sh scripts/check-podspec-parity.sh` pass.
+- **Score**: 60/100; the fix meets the pass criteria locally. GitHub Actions run [47451525631](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47451525631) for the task-log commit concluded `action_required` without starting jobs, so the PR's success criterion is pending.
+- **TODO (40 points)**: Confirm the pushed fix passes the GitHub Actions `shellcheck` job after Actions approval or when a runnable PR check is available.

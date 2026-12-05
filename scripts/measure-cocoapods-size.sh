@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.." || exit 1
 REF="${1:-master}"
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/cyl-pod-size.XXXXXX")
 WORKTREE="$TMP/tree"
-# shellcheck disable=SC2317  # called through the EXIT trap
+# shellcheck disable=SC2317,SC2329  # called through the EXIT trap
 cleanup() {
   git worktree remove --force "$WORKTREE" >/dev/null 2>&1 || true
   case "$TMP" in "${TMPDIR:-/tmp}"/cyl-pod-size.*) rm -rf "$TMP" ;; esac
