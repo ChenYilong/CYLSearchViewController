@@ -293,7 +293,7 @@ Resolved: `lottie-spm` 4.6.1, `rive-ios` 6.31.0, tab bar mirror 1.100.2, Classif
 Dealloc-Swift 1.4.0. No "could not be mapped" line. Script fixed before the runs: own `-packageCachePath` and
 `-derivedDataPath` (the shared cache would have made the second run warm), `REUSE=1` added (the script refused an existing folder).
 
-Why the first resolve fails on Xcode 26.6 (inferred from CI logs; not reproduced):
+Why the first resolve fails on Xcode 26.6 (symptom seen again on a cold cache in CI run 47498616617; the explanation below is a guess, the root cause is unexplained):
 
 - The runner's Swift is **6.3.3** (job 145348957461), not 6.2.x as assumed above.
 - Failing attempt 1: `'rive-ios'` unresolved, then `binary target 'Lottie' could not be mapped to an artifact`;
@@ -365,7 +365,7 @@ The plugin builds in CocoaPods mode (`enable-swift-package-manager: false` in th
 - **H4:** not applicable by the owner's decision: the floors are already the newest published versions (tab bar mirror 1.100.2, `CYLSearchViewController-Swift` 0.1.0), which Result 7 ran with `ci-spm.sh --core remote`. The patch stays unapplied; applying it breaks every resolve.
 - **H5:** read `Package.swift` of CYLTabBarController branch `feat/harmony-animated-item-engines` at `1bd55fc2`. Traits `PAG` and `SVGA` (off by default) exist there only; products `libpag` (package `pag-ios`, from 4.5.106) and `SVGAPlayerLite` (package `SVGAPlayer-Lite`, from 1.0.8). Mirror 1.100.2 has only `Lottie` and `Rive`, so the versions published today cannot carry H5. The after-tags patch now names the four traits (UNVERIFIED); no demo code is written that would compile to nothing.
 
-Task "fix, use what we have" (logged after the work). Acceptance 100 = the four pasted TODOs closed or waived by the owner; 60 = H6 run. Status: DONE except the retry proof: H1 26.6 waived, H6 PASS, link step seen in CI run 47472224197, H4/H5 not applicable until a newer tag; the retry is unproven (`docs/CI-CD.md`).
+Task "fix, use what we have" (logged after the work). Acceptance 100 = the four pasted TODOs closed or waived by the owner; 60 = H6 run. Status: DONE except the retry proof: H1 26.6 waived, H6 PASS, link step seen in CI run 47472224197, H4/H5 not applicable until a newer tag; the retry is unproven (`docs/CI-CD.md`). DONE 2026-12-05: retry proven in CI run 47498616617.
 
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
@@ -626,7 +626,7 @@ with CocoaPods was not run after it.
 
 1. DONE: PR #28 was merged by the owner at 20:08 NZDT; `master` holds its files.
 2. BLOCKED (upstream): newest tags are still tab bar mirror 1.100.2 and `CYLSearchViewController-Swift` 0.1.0.
-3. Script logic PASS, runner behaviour unproven. `resolve-packages.sh` with a stub `xcodebuild` that fails 0, 1 and 3 times made 1, 2 and 3 calls, printed one `Package resolution failed (attempt N)` per failure and exited 0 each time.
+3. DONE (CI run 47498616617; at first only the script logic had passed). `resolve-packages.sh` with a stub `xcodebuild` that fails 0, 1 and 3 times made 1, 2 and 3 calls, printed one `Package resolution failed (attempt N)` per failure and exited 0 each time.
 4. BLOCKED (token): `docs/todo/20261204/cold-resolve-job.patch` needs `workflow` scope.
 5. Flutter in SwiftPM mode: FAIL, cause in the tab bar plugin. With `enable-swift-package-manager: true` set temporarily, `flutter build ios --simulator --debug -v` (Flutter 3.47.9, Xcode 27.2) stopped at `xcodebuild -resolvePackageDependencies`: `the package manifest at '.../example/ios/Flutter/Package.swift' cannot be accessed`. The `flutter_cyltabbar` manifest (tab bar commit `09e923ae`) declares `.package(name: "CYLTabBarController", path: "../../../..")`. Flutter reaches the plugin through the symlink `ios/Flutter/ephemeral/Packages/.packages/flutter_cyltabbar`, and four levels up from the symlink is `ios/Flutter`, the exact path in the error. The pin was confirmed in `pubspec.lock` (`resolved-ref: 09e923ae`); the other three plugin package manifests declare no such path. The edit was reverted; the example stays in CocoaPods mode. The Xcode 26.6 cause stays waived by the owner.
 
@@ -637,3 +637,12 @@ with CocoaPods was not run after it.
 2. Package resolve retry: DONE. CI run 47498616617 (`15e6950`), job "Example screenshots", `Cache not found`, then `Package resolution failed (attempt 1)` with `binary target 'Lottie' could not be mapped to an artifact`, then `Package resolution ok (attempt 2)`; the job passed. This supersedes the earlier "retry unproven" lines. No cache was deleted.
 3. `cold-resolve-job.patch`: OPTIONAL now. The failure and its retry are visible in the log above; the job would only add verbose resolve logs. It still applies and still needs a push with `workflow` scope. TODO (owner): push it or drop it.
 4. Flutter SwiftPM mode: this repository's plugin PASSES. A new Flutter app with only `flutter_cylsearch` (path), `enable-swift-package-manager: true`, iOS 15.0, built `Runner.app` (`** BUILD SUCCEEDED **`, no `Podfile`, bundles `CYLSearchViewController_CYLSearchViewController` and `flutter_cylsearch_flutter_cylsearch`; Flutter 3.47.9, Xcode 27.2, not launched). The example app still fails because of `flutter_cyltabbar`; the request was sent to the tab bar session on 2026-12-05 (no reply yet). TODO: rebuild the example in SwiftPM mode with the fixed tab bar commit.
+
+### Tab bar fix checked, release line, example mode (2026-12-05, 22:05 NZDT)
+
+- Plugin SwiftPM check above: the search core came from the mirror `CYLSearchViewController-Swift` 0.1.0, not from the local `Sources/`. The same throwaway-app recipe verifies the plugin hunk of `after-upstream-tags.patch` once 0.1.1 exists.
+- 0.1.1: no `0.1.1` tag in this repository and the Release workflow has run only for 0.1.0 (checked 2026-12-05), so it is not released.
+- Tab bar session reply: the `flutter_cyltabbar` path bug is fixed in `06ad6e1f` (branch `feat/harmony-animated-item-engines`, not merged, not tagged); `PAG`/`SVGA` are planned for 1.100.3. Owner (verbatim): "fix  Reply: the path bug is fixed in 06ad6e1f (on its feature branch, not merged or tagged). PAG/SVGA are planned for tag 1.100.3, with today date."
+- PASS in a scratch copy of the example: `ref: 06ad6e1f2577b97a4a98278de4f4de574398ec9d` (the full hash is required by the Rive icon scripts), `enable-swift-package-manager: true`, every `pod '...'` line removed from `ios/Podfile`: `** BUILD SUCCEEDED **`, Flutter 3.47.9, Xcode 27.2, not launched.
+- Not applied to the example: that build links only `Lottie.framework`, no Rive runtime and no SVGA player, while the example's default tab icons are Rive (`lib/main.dart`). The `Rive` trait is off by default and 1.100.2 has no `SVGA` trait. The pin would also move the Android example, to an unmerged commit.
+- TODO: when tag 1.100.3 exists, move the pin to the tag, enable the needed traits, remove the pod lines, build, launch and compare the tab icons (Rive, SVGA).
