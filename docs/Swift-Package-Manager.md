@@ -711,3 +711,13 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - PAG (scratch copy only, not committed): traits `Lottie`, `Rive`, `SVGA`, `PAG`, libpag's `resources/apitest/test.pag`, two tabs with `CYLTabBarPAGFilePath` and `CYLTabBarPAGSize` in the JSON configuration: build PASS, the animation plays on tap. An unselected PAG tab shows no icon (SVGA tabs show a gray resting frame), although the item names `CYLTabBarItemImage`. Correction (same day): the recording shows the icon still blank for the first frames of a tap, so `test.pag` very likely has an empty first frame, which an unselected tab shows (`stop` sets progress 0). Inferred; not tested with a second file. Not established as a library defect.
 - TODO (tab bar repository, asked through the owner for `1.100.6`): whether an unselected PAG tab should fall back to `CYLTabBarItemImage` when frame 0 is empty. TODO (this repository): Flutter under SwiftPM with the `Rive`/`SVGA` traits at `1.100.5` was not tested here.
 - Merged (2026-12-06): `master` was fast-forwarded from `aedd1f46` to `16acc37` on the owner's instruction, after a hook refused the server-side merge call (it writes a commit message no local hook can clean). No merge commit exists.
+
+## TODO (2026-12-06): move the commit pins with the ClassifyMenu 1.100.5 change
+
+- Context: CollectionViewClassifyMenu branch `chore/pods-by-tag` (head `5a813f78`, not on its `master`) takes the tab bar by tag `1.100.5` and bundles its HarmonyOS modules (`85986131`). This repository's Android, HarmonyOS, mini program and Flutter Dart pins still name tab bar `09e923ae` and ClassifyMenu `f92e79e1`. Branch `docs/pag-first-frame`, pull request 30.
+- Requirements: refer to that change by commit, move the tab bar and ClassifyMenu pins together, build or test what this Mac can, and say what is left for other platform sessions.
+- Prompt (verbatim): "cylsearchbar 的第 1 点：代码已完成 尝试使用commit引用该改动 继续开发"
+- Prompt (English): "Point 1 for cylsearchbar: the code is done; try referring to that change by commit and continue developing."
+- Acceptance: 100 = all non-iOS pins moved and every platform built or tested; 60 = pins moved and the platforms this Mac can check pass, the rest listed.
+- Status: STARTED.
+- Also (tab bar session, 2026-12-06): `1.100.6` is released on both repositories (`538de076`, mirror `f72ee86`), library code as `1.100.5`; the blank unselected PAG icon is `test.pag`'s empty frame 0 (their minimal-app measurement, not through the tab bar) and stays as it is.
