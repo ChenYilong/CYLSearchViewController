@@ -646,3 +646,11 @@ with CocoaPods was not run after it.
 - PASS in a scratch copy of the example: `ref: 06ad6e1f2577b97a4a98278de4f4de574398ec9d` (the full hash is required by the Rive icon scripts), `enable-swift-package-manager: true`, every `pod '...'` line removed from `ios/Podfile`: `** BUILD SUCCEEDED **`, Flutter 3.47.9, Xcode 27.2, not launched.
 - Not applied to the example: that build links only `Lottie.framework`, no Rive runtime and no SVGA player, while the example's default tab icons are Rive (`lib/main.dart`). The `Rive` trait is off by default and 1.100.2 has no `SVGA` trait. The pin would also move the Android example, to an unmerged commit.
 - TODO: when tag 1.100.3 exists, move the pin to the tag, enable the needed traits, remove the pod lines, build, launch and compare the tab icons (Rive, SVGA).
+
+## Task (2026-12-06): use tab bar 1.100.3 in the SwiftPM examples
+
+- Context: tag `1.100.3` exists (mirror `c7a0a1c1`, main repository `4f5f8d5d`; checked with `git ls-remote --tags`). The report came from the tab bar session. `CYLSearchViewController-Swift` 0.1.1 does not exist.
+- Prompt (verbatim and English): "fix  Reply: the path bug is fixed in 06ad6e1f (on its feature branch, not merged or tagged). PAG/SVGA are planned for tag 1.100.3, with today date."
+- Requirements: enable the `SVGA` engine in the iOS example at 1.100.3 so the existing SVGA demos play (H5); leave the root floor and the Flutter plugin manifest unchanged; check Flutter SwiftPM mode at `4f5f8d5d` in a scratch copy only, because the tab bar pins move together across platforms; own simulator, stopped afterwards.
+- Acceptance: 60 = the example resolves, builds and shows SVGA tab icons at 1.100.3; 100 = also the Flutter SwiftPM result recorded.
+- Status: TODO.
