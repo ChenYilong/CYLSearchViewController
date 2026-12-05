@@ -87,3 +87,12 @@ script, before this change merges. TODO: proven only by the first release after 
 - Check after the release: GitHub Release; the mirror step of the workflow pushed (no missing-secret warning); the mirror tag's
   `Package.swift` names the tab bar from `1.100.2`; a cold consumer with `exact: "0.1.1"` resolves.
 
+## One run tags both repositories (2026-12-06)
+
+- Prompt (verbatim): "检查发布脚本，完成修复 打tag也需要自动给两端同打tag 避免出现类似这样的情况，记得我说的打tag是两个都要打 包含镜像 swift库：Hi, macOS/CYLSearchViewController: 任务记录已提交 (1edfa7e)。cyltabbar 已经有tag 1.100.5 tag ，但cyl tab bar 的 SwiftPM 镜像还没有 1.100.5 tag，"
+- Prompt (English): "Check the release script and fix it: tagging must tag both sides automatically, to avoid cases like this one (the tab bar had tag 1.100.5 while its SwiftPM mirror did not yet). Remember: a tag goes on both, including the Swift mirror."
+- Before: `scripts/release.sh` pushed the tag here first and then waited up to 5 minutes for the `Release` workflow to publish the mirror, so for that time only one side had the tag (longer when the run was queued); `--no-mirror` could skip the mirror.
+- Now: mirror first (`scripts/sync-spm-mirror.sh master --tag <version>`), then this repository, then `ls-remote` on both. The machine that releases needs push access to the mirror. Always release with the script, never with `git tag` by hand.
+- Rehearsed 2026-12-06 on throwaway local bare repositories with a stub `gh`: dry run made no tag; a mirror that refuses the push left no tag on either side; `--apply` left the tag on both. Not run against GitHub.
+- TODO: the first real release (`0.1.1`) is the first run against GitHub. If the push to this repository fails after the mirror was tagged, the script prints the one command to finish.
+
