@@ -290,3 +290,9 @@ tab bar with SVGA icons. Cropped, original pixels.
 ### Package resolve retry proven (2026-12-05)
 
 - Run 47498616617 (`15e6950`): "Example screenshots" started with no package cache, attempt 1 failed on the `Lottie` binary target, attempt 2 succeeded, the job passed. The TODO "the package resolve retry is still unproven" above is DONE.
+
+## Stale package folder and traits (2026-12-06)
+
+- Run 47530586921: `Unit tests` and `Example build and analyze` failed with "Trait 'SVGA' enabled by package 'exampledependencies' (ExampleDependencies) is not declared by package 'cyltabbarcontroller-swift'". The log shows `build/SourcePackages` restored through the fallback cache key, so the likely cause is the older checkout in it (inferred; Xcode 27.2 on the Mac resolves the same stale folder without the error).
+- Fix: `scripts/resolve-packages.sh` and `scripts/unit-tests.sh` delete `workspace-state.json` and `checkouts` after that error and retry.
+- TODO: confirm in the next run.

@@ -51,6 +51,11 @@ for ATTEMPT in 1 2 3; do
   xcodebuild -resolvePackageDependencies -project CYLSearchExample.xcodeproj -scmProvider system \
     -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" -scheme CYLSearchExample -verbose > build/resolve-verbose.log 2>&1 || true
   grep -iE 'artifact|binary|xcframework|lottie|rive' build/resolve-verbose.log | head -n 40
+  # A restored package folder can hold the checkout of an older tab bar version, and Xcode 26.6 then rejects a trait that
+  # only the newer version declares (CI run 47530586921). Drop the saved state and checkouts; the next attempt makes them again.
+  if grep -q 'is not declared by package' build/resolve.log; then
+    rm -rf build/SourcePackages/workspace-state.json build/SourcePackages/checkouts
+  fi
 done
 
 set +e
