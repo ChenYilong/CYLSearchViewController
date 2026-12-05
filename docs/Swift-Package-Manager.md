@@ -698,3 +698,13 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - Prompt (English): "Upgrade cyltabbar: change the tag to 1.100.5 and merge. Keep testing to find places that need cyltabbar to cooperate. 1.100.6 is expected to be released today; when testing is done, give me a prompt so I can have them support your needs in 1.100.6."
 - Acceptance: 100 = pins moved, CI green, pull request merged, tests recorded with evidence, prompt delivered; 60 = iOS pins moved, merged, prompt delivered.
 - Status: STARTED.
+
+### Results so far (2026-12-06, macOS 27.3, Xcode 27.2, own simulator 9F762C22)
+
+- Mirror tag `1.100.5` (`4c9670b0`) appeared a few minutes after the main tag, when the tab bar's queued `Release` run reached it.
+- iOS example: resolve and clean simulator build PASS with traits `Lottie`, `Rive`, `SVGA`.
+- SVGA tab icons (source 2, screenshot bursts): the Tag style icon changed after its tap (first frame without the key, later frames with it); Search showed two distinct frames; Examples and Discover showed one. The machine's load average was about 600 and frames were 1 to 5 seconds apart, so the last two are inconclusive.
+- Flutter iOS example (CocoaPods): tab bar pods by tag `1.100.5`, `flutter build ios --simulator --debug` PASS (Flutter 3.47.9).
+- React Native iOS example: `cyl.tabbar.ios.tag=1.100.5`, fetch, `yarn install`, `pod install`, simulator Debug build PASS; the app was not run.
+- Not moved: the commit pins of the Flutter Dart plugin, Android, HarmonyOS and the mini program (CollectionViewClassifyMenu bundles `543073de`, not `1.100.5`); the root `Package.swift` floor stays `1.100.2`.
+
