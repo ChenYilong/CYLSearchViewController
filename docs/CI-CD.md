@@ -272,3 +272,9 @@ tab bar with SVGA icons. Cropped, original pixels.
 - Prompt (verbatim, English): "watch ci for 3 hour and keep fix ci error"
 - Acceptance: 100 = every job of the newest head green inside the window; 60 = every failure diagnosed, with a fix pushed or its blocker named.
 - Status: started. This entry is pushed with the first fix, so the queued run is not replaced.
+
+### Watch results so far (2026-12-05, 16:51 NZDT)
+
+- Run 47464525456 (`e5628af`): all seven iOS jobs green. Run 47472224197 (`6487e0e`): all seven green; the core job printed `consumer link ok (dd/Build/Products/Debug-iphonesimulator/PackageFrameworks/CoreConsumer.framework/CoreConsumer)`.
+- No new CI error appeared after `e5628af`, so no fix was needed.
+- TODO: the package resolve retry is still unproven. The example build and screenshot jobs of `e5628af` restored a warm package cache, so no cold resolve ran. It is proven by the first run whose cache key misses and whose log shows `Package resolution failed (attempt 1)` followed by a green build, or disproven by a red one.
