@@ -28,7 +28,7 @@ Every time a task has to wait for a CI result (a pushed commit, a pull request c
 | Public API comments | `sh scripts/check-public-api-comments.sh` |
 | Screenshot labels | `sh scripts/check-screenshot-labels.sh $(git merge-base origin/master HEAD) HEAD` |
 | API alignment | the script that workflow runs (read `.github/workflows/api-alignment.yml`) |
-| `pod lib lint` | `CP_CACHE_DIR=/private/tmp/xpr/cp-cache sh scripts/pod-lint.sh lib` (unsandboxed) |
+| Swift package core | `sh scripts/ci-build-core.sh` |
 | Example build and analyzer | `sh scripts/ci-build-example.sh build` and `analyze` (unsandboxed) |
 | Unit tests | `sh scripts/unit-tests.sh "<your own simulator name>"` |
 | SPM consumer | `sh scripts/ci-spm.sh --udid <your own simulator>` |
@@ -80,7 +80,7 @@ A push that changes only documents does not run the jobs of `.github/workflows/i
   job's log line `Run the CI jobs: false (before: ..., head: ...)` to confirm the decision, then go on. After a push that changes code or the
   workflow, the rules above (local equivalent checks, one-hour watch) apply as before.
 - **Required checks**: `master` is not a protected branch (checked 2026-12-02 through the GitHub MCP, `protected: false`; rulesets cannot be read with
-  that token). If the owner adds required checks, name them after the job names `Changes`, `shellcheck`, `Public API comments`, `pod lib lint`,
+  that token). If the owner adds required checks, name them after the job names `Changes`, `shellcheck`, `Public API comments`, `Swift package core`,
   `Example build and analyze`, `Unit tests`, `Example screenshots`: they are skipped, which GitHub counts as passing, on a documents-only push.
 
 ## Query CI through the GitHub MCP first (added 2026-12-02, fourth request)
@@ -106,7 +106,7 @@ session on this machine) and got an error body; one version read that empty answ
 - Rules (tags `git` and `ci-cd`; the same text sits in docs/instructions/git.md and docs/instructions/ci-cd.md):
   1. Every network git command (`clone`, `fetch`, `pull`, `ls-remote`, `push`, `submodule update`) runs over HTTP/1.1, which has priority over HTTP/2: `git -c http.version=HTTP/1.1 <command>`. For a clone or checkout that stays, set it once in that repository: `git config http.version HTTP/1.1` (repository-local; never edit the global git configuration for this).
   2. Reason: downloading a large repository (the CYLTabBarController repository, hundreds of MB, and its mirrors, which SwiftPM clones whole) over HTTP/2 can end with a cancelled stream (`RPC failed`, `curl 92 HTTP/2 stream ... was not closed cleanly: CANCEL`, `early EOF`, `invalid index-pack output`). HTTP/1.1 does not multiplex, so one cancelled stream cannot abort the pack.
-  3. Applies to scripts too: `scripts/*.sh` and workflow steps that clone or fetch a large sibling repository (`ci-checkout-dependencies.sh`, `ci-spm.sh`, `pod-lint.sh`) must use the `-c http.version=HTTP/1.1` form or the repository-local setting (TODO: not yet applied to those scripts; the next change to each adds it). A CocoaPods or SwiftPM step that clones by itself is told through `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1` in its environment.
+  3. Applies to scripts too: `scripts/*.sh` and workflow steps that clone or fetch a large sibling repository (`ci-checkout-dependencies.sh`, `ci-spm.sh`) must use the `-c http.version=HTTP/1.1` form or the repository-local setting (TODO: not yet applied to those scripts; the next change to each adds it). A CocoaPods or SwiftPM step that clones by itself is told through `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1` in its environment.
   4. When a pull still fails, retry once over HTTP/1.1 before looking for another cause; report the first error text.
 - Applied once in the task that added it: `docs/instructions/git.md` was read in full (222 lines) before the git operations of that task.
 
@@ -136,7 +136,7 @@ session on this machine) and got an error body; one version read that empty answ
   8. No skip marker in a commit message; `changes` is the only way to skip.
   9. Never cancel a documents-only run or the head's run (a cancelled job fails a required check and blocks the merge); cancel only superseded runs of code commits; re-run a run cancelled by mistake.
   10. This section and the agent summaries (`AGENTS.md`, `instructions.md`) and the skill `cyl-ci-wait` carry the rule; the two older sections above are superseded.
-  11. Required checks: `master` has no branch protection that this token can read (`protected: false` on 2026-12-02; rulesets are not readable). The job names are unchanged (`Changes`, `shellcheck`, `Public API comments`, `pod lib lint`, `Example build and analyze`, `Unit tests`, `Example screenshots`). Whether to require only `Changes` is the owner's decision.
+  11. Required checks: `master` has no branch protection that this token can read (`protected: false` on 2026-12-02; rulesets are not readable). The job names are unchanged (`Changes`, `shellcheck`, `Public API comments`, `Swift package core`, `Example build and analyze`, `Unit tests`, `Example screenshots`). Whether to require only `Changes` is the owner's decision.
 - Exception, for the owner to decide: `api-alignment.yml` and `screenshot-labels.yml` have no `changes` job. They are cheap ubuntu checks of the documents themselves (generated tables under `docs/`, the labels of linked screenshots); gating them would let a hand-edited table or an unlabeled screenshot through. They run only for their own paths and take seconds.
 - Local checks: `bash scripts/test-ci-docs-only.sh` (decision table on real commits: documents on a green run false; documents on documents on a green run false; documents on a green documents-only run false; documents on top of a cancelled or failed code run true; a code change true; no green run true; a pull request's first run with only documents and a green base false; the same without a green base true; a script renamed into `docs/` true; a manual run true; an unknown head true), `shellcheck scripts/*.sh`, `actionlint`, and the workflow parsed as YAML: all pass.
 - Live check (TODO, after the first push of this change): the run of a documents-only commit on top of a green code run shows `Changes` passed and every other job `skipped` within about a minute, and the pull request stays mergeable. Evidence goes into docs/Release.md, "CI check".
@@ -244,7 +244,7 @@ never tested, so a later search can accept it. Any green pull request run has th
 | The podspec loads | `swift package dump-package` |
 | Dependencies resolve | `show-dependencies` (and no Lottie) |
 | An app builds with the library and imports it | A throwaway consumer, Swift and Objective-C, compiles it (no link) |
-| An app links the library | CI job "Example build and analyze": the example app links the root package |
+| An app links the library | The consumer product is a dynamic library, so the same job links it (added 2026-12-05, UNVERIFIED until a CI log shows the link step); "Example build and analyze" links the root package too |
 | Declared resources exist | The built bundle matches `Resources/CYLSearchViewController.bundle`, with `LICENSE` |
 | Podspec metadata (summary, license, source) | No equivalent: a Swift package has none; licenses are checked by `check-licenses.sh` |
 
