@@ -16,6 +16,7 @@ for ATTEMPT in 1 2 3; do
     -scmProvider system \
     -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" \
     -scheme CYLSearchExample > "build/resolve-$ATTEMPT.log" 2>&1; then
+    echo "Package resolution ok (attempt $ATTEMPT)"
     exit 0
   fi
   echo "Package resolution failed (attempt $ATTEMPT)"
