@@ -1,4 +1,5 @@
 #!/bin/sh
+# 2026-12-04: the iOS example has no Podfile any more (Swift Package Manager); `--podfile` is for other projects only.
 # Copied from ChenYilong/CYLTabBarController scripts/latest-cyl-commit.sh (commit caf3c92); keep this attribution.
 # Prints the newest commit of CYLTabBarController on ANY branch, by commit timestamp (AGENTS.md, "Depending on CYLTabBarController").
 #

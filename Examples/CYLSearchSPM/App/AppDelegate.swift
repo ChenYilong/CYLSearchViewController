@@ -43,6 +43,8 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 /// One page: the core's search bar, the placeholder image and text from the core's resource bundle, and a status line.
 final class SearchPageViewController: UIViewController {
+    private var searchView: CYLSearchView?
+
     override func viewDidLoad() {
         super.viewDidLoad()
         title = "CYLSearchViewController"
@@ -78,6 +80,19 @@ final class SearchPageViewController: UIViewController {
             label.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             label.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
         ])
+    }
+
+    /// Launch with `-CYLTags`: the core's search view with its tag suggestions (CollectionViewClassifyMenu through the core).
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        guard CommandLine.arguments.contains("-CYLTags"), searchView == nil else { return }
+        let searchView = CYLSearchView(frame: .zero)
+        searchView.suggestions = ["Swift", "Objective-C", "SwiftPM", "CocoaPods", "UIKit", "Search", "Tags", "Dark mode"]
+        // Tags without typing, and no keyboard over them.
+        searchView.showsSuggestionsForEmptyQuery = true
+        searchView.focusesSearchFieldOnShow = false
+        self.searchView = searchView
+        searchView.showSearch(in: self, animated: false)
     }
 }
 

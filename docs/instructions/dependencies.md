@@ -172,3 +172,6 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   HarmonyOS, mini programs). It is the placeholder sub-dependency, pinned at `62e40c0` (its newest commit, on `CYLAnimatedItem`) on every platform:
   `CYLSearchView` shows its `CYLPlaceholderView` scenarios and wraps its pull-to-refresh header. Done on iOS, Android, HarmonyOS, the mini program, React Native and Flutter
   (`docs/sub-repositories.md`). Full rule: `AGENTS.md`, same section; skill `cyl-sub-repositories`.
+
+> 2026-12-04: "Depend on the latest commit" and the Podfile steps no longer apply to the iOS example. It takes released versions through
+> Swift Package Manager ([example-demos.md](example-demos.md), "The iOS example and CI use SwiftPM"); `scripts/pod-lint.sh` holds the lint pins.

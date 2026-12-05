@@ -8,7 +8,7 @@
 
 #import <XCTest/XCTest.h>
 #import <objc/runtime.h>
-#import <CYLSearchViewController/CYLSearchViewController-Swift.h>
+@import CYLSearchViewController;
 @import CYLTableViewPlaceHolder;
 
 /*!

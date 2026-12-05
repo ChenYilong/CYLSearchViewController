@@ -3,7 +3,7 @@
 #
 # Adapted from CYLTabBarController/scripts/ci-build-example.sh.
 # Builds (default) or statically analyzes the CYLSearchExample scheme for the iOS Simulator, without code signing.
-# - Runs `pod install` first; the Podfile is not changed.
+# - Dependencies come through Swift Package Manager, at the versions of the project's Package.resolved.
 # - Uses build/DerivedData/example; delete build/ for a clean build (AGENTS.md, "Clean builds").
 # - Writes build/<action>.log and appends a row to build/summary.md, then exits with xcodebuild's status.
 set -euo pipefail
@@ -17,7 +17,8 @@ if [[ "${1:-}" == "build" || "${1:-}" == "analyze" ]]; then
 fi
 mkdir -p build
 
-pod install
+# SwiftPM clones over HTTP/1.1 with the system git (docs/instructions/ci-cd.md).
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
 
 ANALYZE_SETTINGS=()
 if [[ "$ACTION" == "analyze" ]]; then
@@ -26,7 +27,9 @@ fi
 
 set +e
 xcodebuild "$ACTION" \
-  -workspace CYLSearchExample.xcworkspace \
+  -project CYLSearchExample.xcodeproj \
+  -scmProvider system \
+  -clonedSourcePackagesDirPath "$ROOT/build/SourcePackages" \
   -scheme CYLSearchExample \
   -destination 'generic/platform=iOS Simulator' \
   -derivedDataPath "$ROOT/build/DerivedData/example" \

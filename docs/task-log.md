@@ -5,6 +5,106 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-04, macOS session): append the iOS part to the week 20261201 handover
+
+- Context: the week folder takes one file; another session had created it (pull request 26).
+- Requirements: all TODOs, major defects, open decisions, advisor score with missing points, branch and bug tables, push, link.
+- Prompt (paraphrased in English, personal content left out): write an English handover document for the next developer under `docs/todo/<week>/`, one file per folder, append if it exists; include every TODO, defect and undecided question, an advisor score out of 100 against the release standard, a branch table and a bug table; push and give the link. Follow-up (verbatim): "提交所有本地未提交的内容，提交pr，并加入交接文档。标注todo" (commit everything uncommitted, open the pull request, add the handover document, mark the TODOs).
+- Result: section 11 appended to the handover file. No source change.
+
+## TODO (2026-12-04): SonarCloud static analysis
+
+- Prompt (verbatim): "模仿cyltabbar项目给本项目加SonarCloud 静态分析"
+- Prompt (English): Add SonarCloud static analysis, following the CYLTabBarController project.
+- Done: `.sonarcloud.properties`, rule in docs/instructions/ci-cd.md. Left: the owner imports the project; then read and fix findings.
+
+## DONE (2026-12-04): check for equally named targets (`Multiple commands produce`)
+
+- Prompt and result: docs/instructions/example-demos.md, "Target names against package targets". No clash; rule added; nothing renamed.
+- Also: CI of `1ddaa2b6` is green, which closes the `pod lib lint` replacement task and raises feature parity to 90.
+
+## TODO (2026-12-04): bring the SPM migration branch to 100 (feature parity)
+
+- Prompt (verbatim): "sonnet即可执行advisor计划，将spm迁移分支执行到100分"
+- Prompt (English): Sonnet carries out the advisor's plan and brings the SPM migration branch to 100.
+- Done: 87/100 (docs/Swift-Package-Manager.md, "Round 2"). Left: green CI (+3); SVGA/PAG, release 0.1.1, flutter_cyltabbar (+10).
+
+## TODO (2026-12-04): feature parity of the podspecs and the Swift package manifests
+
+- Prompt (verbatim): "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift 与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行"
+- Prompt (English): The advisor makes comparison tables of Package.swift and all podspecs in the SPM slimming document, scores how complete
+  the features are after the SPM migration with a rubric, and sets the next plan for Sonnet to execute.
+- Done: tables, rubric, 83/100 and plan in docs/Swift-Package-Manager.md ("Feature parity"); plan step 1. Left: plan steps 2-7.
+
+## TODO (2026-12-04): replace `pod lib lint` with a Swift Package Manager check of the same effect
+
+- Prompt (verbatim): "移除pod lib lint 完成spm版本同等效果的指令"
+- Prompt (English): Remove `pod lib lint` and complete the Swift Package Manager command with the same effect.
+- Done in `a5f1aafa`: `scripts/ci-build-core.sh` (docs/instructions/ci-cd.md); passed locally. Left: a green CI run.
+
+## DONE (2026-12-04): stop useless CI runs at every commit
+
+- Prompt (verbatim): "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr 里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"
+- Prompt (English): Update the ci-cd tag of the agent documents: at every commit, check whether the CI runs of all open pull requests still need to run. If this commit makes a related run meaningless, remind me and give me a command to run, to make CI more efficient; look first at the running CI of this commit's own pull request. You may remind me, or stop the useless runs yourself. Example: ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324
+- Done: rule in docs/instructions/ci-cd.md, a summary in AGENTS.md and instructions.md, a note in skill `cyl-ci-wait`; applied once
+  after the commit that adds it.
+
+## TODO (2026-12-04): one open pull request, then continue the SwiftPM move
+
+- Prompt (verbatim): "合并所有open pr 到本pr仅仅保留一个pr 继续spm迁移任务a"
+- Prompt (English): "Merge all open pull requests into this one, keep only one pull request, and continue the SwiftPM migration." (The trailing "a" is a typo.)
+- Done: pull requests 23 and 24 are merged into the branch of pull request 25, which now targets `master`. The entry "Not started:
+  remove CocoaPods from the iOS CI" below is superseded: the owner ordered it and it is done on this branch.
+- Consequence: 0.1.1 is released from `master` after pull request 25 is merged, with the release script of this branch.
+- TODO: a green CI run; SVGA (tab bar 1.100.3); the Flutter example (tab bar plugin).
+
+## TODO (2026-12-04): CI and release scripts without CocoaPods
+
+- Prompt (verbatim): "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。 CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"
+- Prompt (English): Change this repository's release script: finish the iOS move from CocoaPods to SwiftPM, then do the same release-script move for Flutter. The CI job `pod lib lint` would fail; fix it first. It should become the SwiftPM equivalent, and CI must keep no CocoaPods command.
+- Done locally: `ios.yml` job "pod lib lint" replaced by "Swift package core" (`scripts/ci-build-core.sh`); release script and workflow take
+  the version from `CHANGELOG.md` and the tag; the Flutter manifest is checked by the release script.
+- TODO: a green CI run of this branch; the release script's checks run for real only on master at the next release.
+
+## TODO (2026-12-04): iOS example, CI and README on SwiftPM, no CocoaPods
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods 演示。改用spm"
+- Prompt (English): find the instruction and skill files, classify the rule, write it in English (docs/instructions when the root files
+  would pass 200 lines), and carry it out once in this task. Update or add the `example` tag: the iOS example and CI use SwiftPM instead of CocoaPods for version management. CI, the example and the README drop the CocoaPods demonstration and use SwiftPM.
+- This replaces the earlier "relayed request, not started" entry: the owner now orders it in this session.
+- Decisions (agent, owner may overrule): `pod lib lint` and the podspec stay (the order removes CocoaPods demonstrations; releases still
+  ship the podspec); the Flutter and React Native iOS examples stay on CocoaPods (their iOS builds need it; not in ios.yml).
+- Known gap: under SwiftPM the tab bar's SVGA animator finds no `SVGAPlayer` library, so the SVGA demos are expected not to animate.
+- Requirements: unit tests 163 run, 0 failures; CI job names unchanged; build, analyze, screenshots from the SwiftPM project.
+- Added 2026-12-04 (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React Native as is (RN has no SwiftPM path yet). 在做cocoapods迁移过程中如果有任何依赖问题，询问advisor建议后如有必要可以新建仓库支持spm。比如：SVGA 演示在 SPM 下不会动，因为镜像缺 SVGAPlayer 依赖，找不到支持spm的版本，就新建仓库支持spm SVGAPlayer版本。"
+- English: Add to the `example` tag: try Flutter's Swift Package Manager support and leave React Native as is (it has no SwiftPM path yet). If any dependency problem appears while moving off CocoaPods, ask the advisor and, if needed, create a new repository that supports SwiftPM; for example, when no SwiftPM version of SVGAPlayer exists, create one.
+
+## Not started (2026-12-04): remove CocoaPods from the iOS CI
+
+- Relayed text (verbatim, sent by the CYLTabBarController session as an owner instruction to all macOS sessions): "iOS 的yaml 文件中，ci 移除 cocoapods 方式，使用spm方式进行版本依赖。"
+- English: "In the iOS yaml file, remove the CocoaPods way from CI and use SwiftPM for the versioned dependencies."
+- Decision (agent, owner may overrule): not started. It reached this session only as a peer relay, and `Package.swift` says the CocoaPods
+  podspec stays the main distribution; docs/instructions/ci-cd.md names the job `pod lib lint`.
+- Plan if the owner confirms in this session: after the tag 0.1.1, move `Example build and analyze`, `Unit tests` and `Example screenshots`
+  to SwiftPM; keep `pod lib lint` while the podspec is the main distribution.
+
+## TODO (2026-12-04): documents-only pushes still run the full CI
+
+- Context: run 1044 (documents-only commit `3d4728c9`) ran all four macOS jobs. The base `a1e2ee59` (merge of pull request 22) had no
+  successful run, `scripts/ci-changes.sh` walked first parents only, so it never saw the green pull request head `3bb5af0a` (run 1042)
+  and compared with `eb4f3927`, whose diff holds code.
+- Prompt (verbatim): "经过观察，目前ci yaml文件依然存在缺陷，之前修复的结果并未生效。造成了仅仅修改文档，依然需要全量ci检测。请advisor检查相关commit记录，查看逻辑漏洞，修复该问题。"
+- Prompt (English): "The CI yaml still has a defect, the earlier fix did not take effect: a change of documents only still needs the full CI.
+  Have the advisor check the related commits, find the logic hole and fix it."
+- Requirements: a documents-only change is skipped when its other files equal those of a commit with a successful run; code that no run
+  tested is never skipped; tests for the failing shape.
+- Status 2026-12-04: fixed locally (25 test cases; replay of four real commits). Live proof pending: the `Changes` log of the `master`
+  push run on the merge of pull request 24 should name that pull request's head and skip every macOS job.
+- Limit: a pull request's green run tested its head merged with the base of that moment. If `master` gains code later and the pull
+  request then gets a documents push, the jobs are skipped; the `master` push run after the merge tests the combination.
+- Decision 2026-12-04 (agent, owner may overrule): keep the rule "no green run, a documents-only pull request runs CI" (docs/instructions/ci-cd.md,
+  item 3; ios.yml comment), although the tab bar repository now skips in that case. Skipping would show untested or red code as green.
+
 ## TODO (2026-12-01): bring the Windows repin from 90 to 100
 
 - Context: the "move the non-iOS pins" entry below ended at 90 / 100 with three open points.
@@ -4387,3 +4487,25 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 - DONE 2026-12-03: README core feature screenshots (README "Screenshots"): one stitched image of three screens, original pixels, labeled, in the image repository (commit `b3fa09d` there). Captured on iPhone 18 Pro, iOS 27.2, Xcode 27.2, master `5a9a1368`; PlaceHolder came from a local shallow clone of its pinned commit because cloning the main repository drops (same sources).
 
+
+## DONE (2026-12-04): English handover document in `docs/todo/20261201`
+
+- Context and branch: `docs/handover-20261201`, from `feat/example-spm` (pull request 25, the one open pull request).
+- Prompt (verbatim; the sentence about the owner's personal situation and the closing clause about forwarding the link are left out):
+  "我要把这个项目的开发工作交给下一个同事，请你写一份全英文交接文档。放进docs的todo文件夹，如果没有就新建。在todo 文件夹下新建一个文件夹，文件名规则为 ： 年月第几周 ，举例说明：20261104 表示2026年11月的第四周。首先你要查到我们现在在本月的哪一周，然后再新建文件夹。如果该文件夹已经存在则无须新建文件夹。文件夹新建好后创建文档，注意这个文件夹下只能有一个文件，你如果发现已经有文件，你要进入文件追加内容，而非再新建文件。文档名为本次交接任务的重点todo项的提炼内容总结，需要标题告诉下一个同事，你接下来重点做什么。文档内容要写入目前项目所有todo。并要求advisor对目前项目进度打分，以及距离发布标准，百分制打分，能得多少分以及miss point在哪里。事无巨细，todo 重大缺陷，还没做决定的一些问题都要记录下。给出表格，第一列 本项目所有处于open 状态的分支地址，第二列以及每个分支的进度百分比评估，第三列todo项。再给出表格，本项目中所有bug 列表，以及为什么没有修，以及修复计划，修复思路，以及相关文档地址。立即推送到本分支。由于仅仅是文档，修复，没有代码风险。文档好后，把基于分支的，我能直接访问的GitHub https开头的链接发给我。"
+- Prompt (English): Write an all-English handover document in `docs/todo/<year month week>` (one file per folder; append when it
+  exists), titled with what the next colleague does first, holding every TODO, the advisor's score against release standard with
+  missing points, a table of open branches (address, percentage, TODO), a bug table (why not fixed, plan, approach, documents) and
+  open decisions; push it and send the GitHub link.
+- Acceptance: 100 = all of the above pushed and the link opens; 60 = document pushed with scores and both tables.
+- Result: [the handover](todo/20261201/Next-Green-CI-Release-0.1.1-NonIOS-Pins-By-Tag-Publish-Decision.md). Limit: inline TODO words
+  in documents were not reviewed line by line.
+
+## DONE (2026-12-04): commit all local-only work and record it in the handover
+
+- Branch: `docs/handover-20261201` (pull request 26).
+- Prompt (verbatim): "提交所有本地未提交的内容，提交pr，并加入交接文档。标注todo"
+- Prompt (English): "Commit everything not yet committed locally, open a pull request, add it to the handover document, mark TODOs."
+- Acceptance: 100 = every local-only change is on GitHub or listed with the reason; 60 = the uncommitted changes are on GitHub.
+- Result: section 10 of the handover; three patches in `docs/archive/20261201/`. Binary `.svga` files and the screenshot are not
+  committed. TODOs are in section 10.

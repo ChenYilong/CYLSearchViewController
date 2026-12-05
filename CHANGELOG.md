@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.1 (2026-12-04), compared with `0.1.0`
+
+No public API changed.
+
+- SwiftPM: `Package.swift` requires the tab bar mirror `CYLTabBarController-Swift` from `1.100.2` (was `1.100.1`), which fixes the
+  `CYLUtilsObjC` module resolution (pull request 22).
+- CocoaPods: the Podfiles of the examples name the dependencies by release tag where one exists (pull request 20).
+- Release: the `Release` workflow publishes the SwiftPM mirror with the secret `SWIFT_MIRROR_TOKEN`; `scripts/release.sh` waits for
+  it and publishes the mirror itself only when the workflow does not.
+
+- The iOS example and CI use Swift Package Manager; CI and the release run no CocoaPods command (the job "pod lib lint" is replaced by a
+  Swift package build of the core).
+- The release version comes from this file's heading and the tag.
+- The Flutter plugin has its own `Package.swift`.
+
 ## 0.1.0 (2026-12-03; pull request 11, `feat/harmonyos-parity`), compared with `master` at `55022ba`
 
 ### Android, HarmonyOS, WeChat mini program, Flutter, React Native

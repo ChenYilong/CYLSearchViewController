@@ -24,8 +24,7 @@ permissions:
 jobs:
   # A push or pull request that changed only documents (any Markdown file, docs/, LICENSE) needs no CI run: every other job is skipped
   # at job level (a skipped job needs no runner and counts as passing for required checks). The decision is scripts/ci-changes.sh: the
-  # reference is the nearest commit before the head whose run of this workflow succeeded (`before`, the pull request's base, then the
-  # first-parent history), and `code=false` only when everything changed since it is a document. A red, cancelled or unfinished state
+  # head must differ in documents only, or not at all, from a commit of its history (any parent) whose run of this workflow succeeded. A red, cancelled or unfinished state
   # is never turned green by a documents commit. Never use a skip marker in a commit message: this job is the only way to skip.
   # Rule: docs/instructions/ci-cd.md, "Documents-only pushes skip the CI jobs".
   changes:
@@ -61,6 +60,8 @@ jobs:
       - run: shellcheck scripts/*.sh
       # The documents-only decision itself, on a throwaway repository (docs/instructions/ci-cd.md).
       - run: bash scripts/test-ci-docs-only.sh
+      # Podspec and Package.swift stay in step (docs/Swift-Package-Manager.md, "Feature parity").
+      - run: sh scripts/check-podspec-parity.sh
 
   # AGENTS.md, "Comments on public API": three-line /*! ... */ blocks in the public headers.
   comments:
@@ -75,39 +76,23 @@ jobs:
       # AGENTS.md, "Licenses in published packages": every published package ships the MIT LICENSE in its bundle.
       - run: scripts/check-licenses.sh
 
-  # `pod lib lint` of the CYLSearchViewController pod.
-  lint:
-    name: pod lib lint
+  # The core alone through its own Package.swift, so a dependency missing there is not hidden by the example's graph.
+  core:
+    name: Swift package core
     needs: changes
     if: needs.changes.outputs.code == 'true'
     concurrency:
-      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-lint', github.ref) || format('ios-skip-{0}-lint', github.run_id) }}
+      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-core', github.ref) || format('ios-skip-{0}-core', github.run_id) }}
       cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: CocoaPods cache
+      - name: swift build
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-lint-${{ hashFiles('CYLSearchViewController.podspec', 'Podfile', 'Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-lint-
-      - name: Versions
-        if: needs.changes.outputs.code == 'true'
-        run: |
-          sw_vers
-          xcodebuild -version
-          xcodebuild -showsdks | grep -i iphone
-          pod --version || sudo gem install cocoapods
-      - name: pod lib lint
-        if: needs.changes.outputs.code == 'true'
-        run: scripts/pod-lint.sh lib --verbose
+        run: scripts/ci-build-core.sh
 
-  # The example app, then the static analyzer; a warning in the pod's own sources (Sources/) fails the job.
+  # The example app, then the static analyzer; a warning in the package's own sources (Sources/) fails the job.
   example:
     name: Example build and analyze
     needs: changes
@@ -119,35 +104,13 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Sibling dependencies
-        if: needs.changes.outputs.code == 'true'
-        run: scripts/ci-checkout-dependencies.sh
-      # AGENTS.md, "Depend on the latest commit": once the Podfile depends on CYLTabBarController, report when its
-      # pinned commit is not the newest commit on any branch. A warning, not a failure: the pin changes in a commit.
-      - name: CYLTabBarController commit
-        if: needs.changes.outputs.code == 'true'
-        run: |
-          if ! grep -q "pod 'CYLTabBarController'" Podfile; then
-            echo "The Podfile does not depend on CYLTabBarController yet."
-            exit 0
-          fi
-          LATEST=$(scripts/latest-cyl-commit.sh)
-          echo "Latest CYLTabBarController commit: $LATEST"
-          if ! grep -q "${LATEST%% *}" Podfile; then
-            echo "::warning file=Podfile::CYLTabBarController is not pinned to the latest commit ($LATEST). Run scripts/latest-cyl-commit.sh --podfile."
-          fi
-      - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
-        run: pod --version || sudo gem install cocoapods
-      - name: CocoaPods cache
+      - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
         uses: actions/cache@v4
         with:
-          path: |
-            ~/.cocoapods/repos
-            ~/Library/Caches/CocoaPods
-          key: pods-${{ runner.os }}-example-${{ hashFiles('CYLSearchViewController.podspec', 'Podfile', 'Podfile.lock') }}
-          restore-keys: pods-${{ runner.os }}-example-
+          path: build/SourcePackages
+          key: spm-${{ runner.os }}-example-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-example-
       - name: Build CYLSearchExample
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-example.sh build
@@ -168,7 +131,7 @@ jobs:
             grep -h ': warning: ' build/build.log build/analyze.log 2>/dev/null | sed "s|$PWD/||" | sort -u | head -200 || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      # Only the pod's own sources must be free of warnings; Pods/ and the example are reported above.
+      # Only the package's own sources must be free of warnings; dependencies and the example are reported above.
       - name: Fail on warnings in Sources/
         if: needs.changes.outputs.code == 'true'
         run: |
@@ -201,12 +164,13 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-      - name: Sibling dependencies
+      - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        run: scripts/ci-checkout-dependencies.sh
-      - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
-        run: pod --version || sudo gem install cocoapods
+        uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: spm-${{ runner.os }}-unit-tests-v2-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-unit-tests-v2-
       - name: xcodebuild test
         if: needs.changes.outputs.code == 'true'
         run: scripts/unit-tests.sh
@@ -216,7 +180,10 @@ jobs:
         if: always() && needs.changes.outputs.code == 'true'
         with:
           name: unit-tests-log
-          path: build/unit-tests.log
+          path: |
+            build/unit-tests.log
+            build/resolve.log
+            build/resolve-verbose.log
           if-no-files-found: ignore
 
   screenshots:
@@ -233,12 +200,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Sibling dependencies
+      - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        run: scripts/ci-checkout-dependencies.sh
-      - name: CocoaPods
-        if: needs.changes.outputs.code == 'true'
-        run: pod --version || sudo gem install cocoapods
+        uses: actions/cache@v4
+        with:
+          path: build/SourcePackages
+          key: spm-${{ runner.os }}-screenshots-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+          restore-keys: spm-${{ runner.os }}-screenshots-
       - name: Screenshots
         if: needs.changes.outputs.code == 'true'
         run: bash scripts/example-screenshots.sh

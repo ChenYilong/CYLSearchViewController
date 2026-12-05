@@ -101,7 +101,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Example demos (tag: `example-demos`)
 
-- A grouped, table-view-like list in a demo or example is shown as CollectionViewClassifyMenu's tag list: tag = main title and icon, sections with a titled header, adaptive width, wrapping titles, fold after 3 rows, the fold control is the tail control (the last tag, chevron icon only, no text), tap = cell tap, long press = subtitle bubble, Liquid Glass background over a gradient page (list background clear, rule 7). Missing capability: add it to the core first. Skill: `cyl-example-taglist`.
+- A grouped, table-view-like list in a demo or example is shown as CollectionViewClassifyMenu's tag list: tag = main title and icon, sections with a titled header, adaptive width, wrapping titles, fold after 3 rows, the fold control is the tail control (the last tag, chevron icon only, no text), tap = cell tap, long press = subtitle bubble, Liquid Glass background over a gradient page (list background clear, rule 7). Missing capability: add it to the core first. Skill: `cyl-example-taglist`. The iOS example, CI and README use Swift Package Manager, never CocoaPods (same file, "The iOS example and CI use SwiftPM"). Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
 - Liquid Glass first (rules 11-13): tag lists and the CYLTabBarController tab bar prefer Liquid Glass, one example switch makes both flat, and the pages behind the tab bar use a moving wave gradient, pale in light mode and deep in dark mode (rules 13, 14).
 - Discover demo entry: tap the first-level search bar; it is a push (back button in, bar narrower, the core's layout), and swipe back or the back button returns.
 - WeChat mini program (rules 15, 16): Windows sessions complete its development, and macOS sessions forward that work to them. Use the AppID in the Windows host file named in rule 16; never print or commit it.
@@ -121,7 +121,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## CI/CD: never idle while CI runs (tag: `ci-cd`)
 
-- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push or pull request that changes only documents skips the jobs at job level (job `changes`, `scripts/ci-changes.sh`; never a skip marker, never cancel a documents-only run): nothing to watch. Pull git over HTTP/1.1, not HTTP/2 (large repositories). Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md).
+- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push or pull request that changes only documents skips the jobs at job level (job `changes`, `scripts/ci-changes.sh`; never a skip marker, never cancel a documents-only run): nothing to watch. Pull git over HTTP/1.1, not HTTP/2 (large repositories). Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). A documents-only change that runs the full CI: use the checklist "documents-only gating defects" in docs/instructions/ci-cd.md. After every commit and push, stop or report useless CI runs of open pull requests (docs/instructions/ci-cd.md, "Stop CI runs"). SonarCloud (automatic analysis, `.sonarcloud.properties`): fix new findings of the pull request.
 
 ## Documentation, screenshots and parity tables (tag: `docs`)
 
@@ -138,7 +138,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## macOS-only: iOS, Xcode, CocoaPods (tag: `macos`)
 
-- Xcode project format 46, iOS 15.0 everywhere, the Podfile header and one `post_install` hook; never commit `Pods/`.
+- iOS 15.0 everywhere. The iOS example project is format 60 with Swift packages, no Podfile (2026-12-04); format 46, the Podfile header and `post_install` apply to CocoaPods projects only; never commit `Pods/`.
 - Search bars never cover a view (`testSearchBarsCoverNoView`). Issue #1317: the core's refresh API with
   `hidesSearchBarWhenScrolling = NO`. On macOS run scripts with bash, not zsh. Skill: `cyl-xcode-compat`.
 - Details: [docs/instructions/macos.md](docs/instructions/macos.md) (Xcode project; Search bar placement; Issue #1317; Running scripts: prefer bash; Xcode and dependencies; Issue #1317 reproduction).

@@ -164,3 +164,90 @@ project code draws or animates it.
 - File scope: that file is outside this project. With this prompt (2026-12-01) the owner named it as the AppID source,
   for reading its AppID only. It covers no other file in that folder or worktree (see `file-scope`).
 - Build, run, automation and screenshots use `wechatide-skill` (see `miniprogram`).
+
+## The iOS example and CI use SwiftPM, not CocoaPods (added 2026-12-04)
+
+- Prompt (verbatim): "更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods 演示。改用spm"
+- Prompt (English): Update or add the `example` tag: the iOS example and CI use SwiftPM instead of CocoaPods for version management. CI, the example and the README drop the CocoaPods demonstration and use SwiftPM.
+- Rules (tags `example-demos` and `ci-cd`):
+  1. `CYLSearchExample` takes every dependency through Swift Package Manager, by version (`from:`), from the thin `-Swift` mirrors; the core
+     is the local package `.`. No `Podfile`, `Podfile.lock` or CocoaPods workspace for the iOS example. Commit `Package.resolved`.
+  2. `ios.yml` builds, analyzes, tests and takes screenshots of the SwiftPM project (`-project`, no `pod install`). `pod lib lint` stays while
+     releases ship the podspec.
+  3. README shows no CocoaPods install or demo steps for iOS; it shows Swift Package Manager.
+  4. Link the package products to the app target only, never also to the test bundle (duplicate classes).
+  5. A demo that SwiftPM cannot provide keeps its code and gets a TODO here; never remove or hide it silently.
+  6. Flutter and React Native iOS examples are outside this rule (their iOS builds need CocoaPods).
+
+### Flutter on SwiftPM, React Native unchanged, missing packages (added 2026-12-04)
+
+- Prompt (verbatim): "example tag 再追加Try Flutter's Swift Package Manager support and leave React Native as is (RN has no SwiftPM path yet). 在做cocoapods迁移过程中如果有任何依赖问题，询问advisor建议后如有必要可以新建仓库支持spm。比如：SVGA 演示在 SPM 下不会动，因为镜像缺 SVGAPlayer 依赖，找不到支持spm的版本，就新建仓库支持spm SVGAPlayer版本。"
+- Prompt (English): Add to the `example` tag: try Flutter's Swift Package Manager support and leave React Native as is (it has no SwiftPM path yet). If any dependency problem appears while moving off CocoaPods, ask the advisor and, if needed, create a new repository that supports SwiftPM; for example, when no SwiftPM version of SVGAPlayer exists, create one.
+- Rules (this replaces rule 6 above for Flutter):
+  7. The Flutter iOS example uses Flutter's Swift Package Manager support where it works; record what does not.
+  8. The React Native iOS example stays as it is (CocoaPods).
+  9. A dependency without a SwiftPM package: ask the advisor first; if needed, create a repository that provides one (keep the upstream
+     license and say where it came from), then depend on it by version.
+
+### SVGA under SwiftPM (2026-12-04)
+
+- Decision (agent after advisor, owner may overrule): no new repository. https://github.com/jfyGiveMeFive/SVGAPlayer-Lite `v1.0.8` (the
+  source of the `SVGAPlayerLite` 1.0.8 pod, Apache-2.0) already has a `Package.swift`; a throwaway consumer resolved it cold and compiled.
+- Missing part, in the tab bar package: no dependency on it, and `<SVGAPlayerLite/SVGA.h>` does not resolve under SwiftPM
+  (`<SVGAPlayerLite.h>` does). Requested from the Mac-CYLTabBarController session on 2026-12-04.
+- TODO: SVGA demos do not animate in the iOS example until a tab bar release carries both; keep their code.
+- Not verified: linking an app against the static `ProtobufObjC.xcframework`; enabling a non-default trait from an Xcode project.
+
+### Package traits of the iOS example (2026-12-04)
+
+- The traits come from the example's local package `CYLSearchExample/Packages/ExampleDependencies` (`traits: ["Lottie"]`). Without it, the
+  test build resolved the tab bar without the `lottie-spm` package (one test skipped, "no animation engine"), while the build action had it.
+- Check after any dependency change: `Package.resolved` lists `lottie-spm`, and the unit tests skip 0 tests.
+- When the tab bar mirror publishes the `SVGA` trait (announced 1.100.3), add it to this package.
+
+### SwiftPM conversion: local verification (2026-12-04)
+
+- Own simulator "iPhone 18 Pro (CYLSearch SPM)", Xcode 27.2, the CI scripts: build and analyze pass; unit tests 163 run, 0 skipped,
+  0 failures; the ten screenshot screens compared by eye with master's iOS run 1043 (light mode only).
+- Only differences, both SVGA (TODO above): the Examples tab's SVGA view shows the placeholder image, and the SwiftUI host's tab bar shows
+  the SF Symbol icons instead of the SVGA icons. The other differences are the simulator's status bar and keyboard.
+- TODO: dark mode not compared; the Flutter example on SwiftPM (rule 7) not tried yet; the analyze run was not on an empty build folder
+  (removal failed once), so its warning count (0) is not comparable.
+
+### Tab bar status, relayed by the owner (2026-12-04, not verified here)
+
+- Traits `SVGA` and `PAG`, both default-off, using SVGAPlayer-Lite from 1.0.8. Naming traits replaces the defaults, so the example's
+  package needs `traits: ["Lottie", "SVGA"]`.
+- Mirror 1.100.3 is not published; SVGA playback is not yet verified there. After it is published: set `from: "1.100.3"` and the traits in
+  `CYLSearchExample/Packages/ExampleDependencies`, then compare the SVGA screens again.
+- Flutter (rule 7): their plugin does not build under SwiftPM yet (the relative path resolves wrongly through the symlink; with the mirror
+  URL `CYLTabBarController/CYLTabBarController.h` is not found). TODO: blocked until the tab bar session reports a fix.
+- Engine registration for a consumer of `CYLAnimatedItem` alone: not handled yet.
+
+### Flutter on SwiftPM: plugin done, example blocked (2026-12-04)
+
+- Plugin: `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift` (releases by URL; the podspec stays). Verified with a
+  throwaway app (Flutter 3.47.9, `flutter: config: enable-swift-package-manager: true` in its pubspec, never the global flag): no Podfile,
+  `flutter build ios --simulator` succeeds, the app shows `CYLSearchView` with its placeholder image and text on an iOS 27.2 simulator.
+- Decision (agent, owner may overrule): the plugin takes the published core mirror (`from: "0.1.0"`), not the working tree, because a
+  relative path breaks when Flutter symlinks plugin folders. `Sources/` is unchanged since 0.1.0; a later core change needs a release first.
+- Example: stays on CocoaPods (`enable-swift-package-manager: false`) because `flutter_cyltabbar` does not build under SwiftPM yet (tab
+  bar session: fix queued after its iOS work).
+- TODO when that is fixed: enable SwiftPM in the example, give `Runner.xcodeproj` a traits package (`Lottie`, `Rive`, `SVGA`), run
+  `pod deintegrate`, remove `Podfile` and `Podfile.lock`, update its README and any `pod install` step.
+- TODO (not verified): animated items in the Flutter plugin under SwiftPM (the core asks for no traits); the engine-free probe showed none.
+
+- 2026-12-04, later: rule 2's "`pod lib lint` stays" is overruled by the owner; see docs/instructions/ci-cd.md, "CI and release use Swift
+  Package Manager, no CocoaPods command".
+
+## Target names against package targets (2026-12-04, from CYLDeallocBlockExecutor)
+
+- Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
+- Prompt (verbatim): the cross-project task "排查任务：Xcode "Multiple commands produce" 同名 target 冲突（来自 CYLDeallocBlockExecutor 的经验，2026-12-04）" (check every project's
+  target names against every package's targets, rename on a clash, append this rule).
+- Prompt (English): Investigate the Xcode "Multiple commands produce" clash of equally named targets and add the rule.
+- Checked at `1ddaa2b6`: **no clash**. Project targets: `CYLSearchExample`, `CYLSearchExampleTests`; Flutter `Runner`, `RunnerTests`;
+  React Native `CylsearchExample`; `CYLTabBarSPM`; the generated `CYLSearchSPM`. Package targets (`swift package dump-package` of the
+  checkouts and the local packages): the CYL mirrors, `Lottie`, `RiveRuntime`, `ExampleDependencies`, `flutter_cylsearch`: none equal.
+  Not covered: packages only React Native or `Examples/CYLTabBarSPM` resolve beyond those checkouts, and Flutter's generated packages.
+- CI run 47249119054 (Xcode 26.6) passed all jobs; no `Multiple commands produce` in its log.

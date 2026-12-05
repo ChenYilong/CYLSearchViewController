@@ -1,7 +1,10 @@
 # Regenerates CYLSearchSPM.xcodeproj (run `ruby generate.rb` in this folder; needs the xcodeproj gem of CocoaPods).
 #
 #   CYL_CORE=local   (default) the core is the repository root, "../.." (development)
-#   CYL_CORE=remote  the core comes from the repository URL at CYL_CORE_REVISION (acceptance of a cold remote consumer)
+#   CYL_CORE=remote  the core comes from the source mirror CYLSearchViewController-Swift, up to the next major from CYL_CORE_VERSION
+#                    (default 0.1.0): the acceptance of a cold remote consumer.
+#   CYL_GRAPH=full   (with CYL_CORE=remote) the app also takes the tab bar mirror with its default traits (Lottie on for the whole graph)
+#                    and CYLTableViewPlaceHolder-Swift, all by version (the engine-on case and the tab bar's row 4e graph).
 #   CYL_DEALLOC_LOCAL=/path/to/CYLDeallocBlockExecutor  a local checkout of that package at the revision the core needs;
 #                    a local package at the root of the project overrides the remote one by name. Needed only while
 #                    CYLTabBarController's Package.swift names an older revision (docs/Swift-Package-Manager.md, row 1a).
@@ -31,8 +34,8 @@ end
 
 if CORE == 'remote'
   ref = proj.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
-  ref.repositoryURL = 'https://github.com/ChenYilong/CYLSearchViewController.git'
-  ref.requirement = { 'kind' => 'revision', 'revision' => ENV.fetch('CYL_CORE_REVISION') }
+  ref.repositoryURL = 'https://github.com/ChenYilong/CYLSearchViewController-Swift.git'
+  ref.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => ENV.fetch('CYL_CORE_VERSION', '').then { |v| v.empty? ? '0.1.0' : v } }
 else
   ref = proj.new(Xcodeproj::Project::Object::XCLocalSwiftPackageReference)
   ref.relative_path = '../..'
@@ -52,6 +55,21 @@ target.package_product_dependencies << dep
 bf = proj.new(Xcodeproj::Project::Object::PBXBuildFile)
 bf.product_ref = dep
 target.frameworks_build_phase.files << bf
+if ENV['CYL_GRAPH'] == 'full'
+  [['CYLTabBarController-Swift', '1.100.2', 'CYLTabBarController'], ['CYLTableViewPlaceHolder-Swift', '2.0.0', 'CYLTableViewPlaceHolder']].each do |repo, version, product|
+    extra = proj.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
+    extra.repositoryURL = "https://github.com/ChenYilong/#{repo}.git"
+    extra.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => version }
+    proj.root_object.package_references << extra
+    extra_dep = proj.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
+    extra_dep.package = extra
+    extra_dep.product_name = product
+    target.package_product_dependencies << extra_dep
+    file = proj.new(Xcodeproj::Project::Object::PBXBuildFile)
+    file.product_ref = extra_dep
+    target.frameworks_build_phase.files << file
+  end
+end
 proj.save
 scheme = Xcodeproj::XCScheme.new
 scheme.add_build_target(target)

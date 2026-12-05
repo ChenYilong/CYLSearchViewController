@@ -16,3 +16,5 @@ Before any task, log it as `TODO` in the most suitable document in `docs/`
 (verbatim plus English translation) and a status line. Commit and push it,
 then start; mark it `DONE (YYYY-MM-DD)` with the result when the task ends.
 Full rule: `AGENTS.md`, "Task log before every task".
+- 2026-12-04: `pod-lint.sh` is removed; `ci-build-core.sh` is the library check (Swift Package Manager).
+- 2026-12-04: `check-podspec-parity.sh` fails when a podspec and its `Package.swift` drift apart (run in the `shellcheck` job).

@@ -20,7 +20,8 @@ final class CYLSearchExampleSceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
-        window.rootViewController = CYLSearchExampleAppDelegate.rootViewController()
+        window.rootViewController = UserDefaults.standard.bool(forKey: "CYLAnimationEngineDemo")
+            ? CYLAnimationEngineDemoViewController() : CYLSearchExampleAppDelegate.rootViewController()
         window.makeKeyAndVisible()
         self.window = window
     }

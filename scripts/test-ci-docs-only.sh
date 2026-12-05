@@ -32,7 +32,7 @@ printf 'b\n' >> scripts/run.sh; commit script
 expect "script changed" false "$(git rev-parse HEAD~1)" "$(git rev-parse HEAD)"
 printf 'b\n' >> Sources/Core/A.swift; commit source
 expect "source changed" false "$(git rev-parse HEAD~1)" "$(git rev-parse HEAD)"
-printf 'b\n' > Podfile.lock; commit lock
+printf 'b\n' > Package.resolved; commit lock
 expect "lock file changed" false "$(git rev-parse HEAD~1)" "$(git rev-parse HEAD)"
 printf 'b\n' >> README.md; printf 'b\n' >> scripts/run.sh; commit mixed
 expect "documents and a script together" false "$(git rev-parse HEAD~1)" "$(git rev-parse HEAD)"
@@ -55,7 +55,8 @@ mkdir -p scripts; cp "$(dirname "$SCRIPT")/ci-changes.sh" "$(dirname "$SCRIPT")/
 commit tools; TB="$(git rev-parse HEAD)"
 decide() { # decide <label> <expected code> <env assignments...> (HEAD_SHA, BEFORE, BASE_SHA, GREEN_SHAS, GITHUB_EVENT_NAME)
   label="$1"; want="$2"; shift 2
-  got="$(env "$@" bash scripts/ci-changes.sh ios.yml 2> /dev/null)"
+  # The runner's own event variables must not leak into a case (a manual run once failed six of them).
+  got="$(env -u GITHUB_EVENT_NAME -u BEFORE -u BASE_SHA -u HEAD_SHA "$@" bash scripts/ci-changes.sh ios.yml 2> /dev/null)"
   if [ "$got" = "code=$want" ]; then echo "ok   $label -> $got"; else echo "FAIL $label -> $got (expected code=$want)"; fail=1; fi
 }
 git checkout -q -b flow "$TB"
@@ -73,4 +74,20 @@ decide "a pull request's first run, documents only, green base" false HEAD_SHA="
 decide "a pull request's first run, documents only, base without a green run" true HEAD_SHA="$D2" BASE_SHA="$TB" GREEN_SHAS=""
 decide "a manual run" true HEAD_SHA="$D1" BEFORE="$TB" GREEN_SHAS="$TB" GITHUB_EVENT_NAME=workflow_dispatch
 decide "unknown head" true HEAD_SHA="1234567890123456789012345678901234567890" GREEN_SHAS="$TB"
+
+# A pull request merged into the base, the merge's own run not green (2026-12-03, run 1044): the green run is on the second parent.
+git checkout -q -b base2 "$TB"; git checkout -q -b pr2
+printf 'q\n' >> Sources/Core/A.swift; commit pr-code; PRH="$(git rev-parse HEAD)"
+git checkout -q base2; git merge -q --no-ff -m merge-same pr2; MSAME="$(git rev-parse HEAD)"
+decide "a merge with the same files as its green pull request head" false HEAD_SHA="$MSAME" BEFORE="$TB" GREEN_SHAS="$PRH
+$TB"
+git reset -q --hard "$TB"; printf 'q\n' >> README.md; commit base-docs
+git merge -q --no-ff -m merge-docs pr2; MDOCS="$(git rev-parse HEAD)"
+git checkout -q -b pr3; printf 'q\n' >> docs/a.md; commit pr3-docs; PR3="$(git rev-parse HEAD)"
+decide "documents on top of a merge without a run, green second parent" false HEAD_SHA="$PR3" BASE_SHA="$MDOCS" GREEN_SHAS="$PRH
+$TB"
+git checkout -q -b base3 "$TB"; printf 'q\n' >> scripts/run.sh 2> /dev/null; printf 'q\n' > Sources/Core/B.swift; commit base-code
+git merge -q --no-ff -m merge-code pr2; MCODE="$(git rev-parse HEAD)"
+decide "a merge that adds base code to the green pull request head" true HEAD_SHA="$MCODE" GREEN_SHAS="$PRH
+$TB"
 exit "$fail"

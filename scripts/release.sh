@@ -1,21 +1,19 @@
 #!/bin/bash
 # Usage: scripts/release.sh <version> [--apply] [--no-mirror]      e.g. scripts/release.sh 0.1.0 --apply
 #
-# Release of CYLSearchViewController by git tag. Adapted from CYLTabBarController (.github/workflows/release.yml and
-# scripts/pod-lint.sh check-tag) and its sync-spm-mirror.sh flow. A dry run (default) checks everything and prints what would happen;
-# --apply creates the annotated tag and pushes it, then publishes the linked source mirror ChenYilong/CYLSearchViewController-Swift in the same
-# run (scripts/sync-spm-mirror.sh master --tag <version>: the mirror branch is synced and gets the same tag). The tag push also starts
-# .github/workflows/release.yml, which creates the GitHub Release (and syncs the mirror when it has not been, with the secret SPM_MIRROR_TOKEN;
+# Release of CYLSearchViewController by git tag. Adapted from CYLTabBarController (.github/workflows/release.yml) and its sync-spm-mirror.sh flow. A dry run (default) checks everything and prints what would happen;
+# --apply creates the annotated tag and pushes it; the linked source mirror ChenYilong/CYLSearchViewController-Swift is then published by the
+# Release workflow, which this script waits for (5 minutes), or by this script itself (scripts/sync-spm-mirror.sh master --tag <version>). The tag push also starts
+# .github/workflows/release.yml, which creates the GitHub Release (and syncs the mirror when it has not been, with the secret SWIFT_MIRROR_TOKEN;
 # an existing mirror tag makes that step a no-op). --no-mirror skips the mirror (never the normal case).
 #
 # Checks (any failure stops before a tag is made):
 #   1. The checkout is on master, clean, and equal to origin/master.
-#   2. <version> equals s.version of CYLSearchViewController.podspec (the podspec's :tag is s.version, so the tag has no `v`).
-#   3. CHANGELOG.md has a heading "## <version>".
+#   2. CHANGELOG.md has a heading "## <version>" (the version source; Swift Package Manager versions are the tags).
+#   3. The Flutter plugin's Package.swift takes the mirror from <version> or older.
 #   4. The tag does not exist, locally or on origin.
 #   5. The head has a successful iOS workflow run, or only documents changed since the nearest commit that has one (scripts/ci-changes.sh).
-# CocoaPods trunk is not part of this flow: CollectionViewClassifyMenu, CYLAnimatedItem, CYLBadge and CYLUtils are not on trunk yet
-# (docs/Release.md), so integrators use `:git => ..., :tag => '<version>'`.
+# Integrators use Swift Package Manager (the mirror) or the git tag (docs/Release.md).
 set -euo pipefail
 
 VERSION="${1:-}"
@@ -43,9 +41,14 @@ fail() { echo "error: $*" >&2; exit 1; }
 HEAD_SHA="$(git rev-parse HEAD)"
 [ "$HEAD_SHA" = "$(git rev-parse origin/master)" ] || fail "master differs from origin/master"
 
-PODSPEC_VERSION="$(sed -n "s/^[[:space:]]*s\\.version[[:space:]]*=[[:space:]]*['\"]\\([^'\"]*\\)['\"].*/\\1/p" CYLSearchViewController.podspec | head -n 1)"
-[ "$PODSPEC_VERSION" = "$VERSION" ] || fail "s.version is $PODSPEC_VERSION, not $VERSION: change the podspec in a pull request first"
 grep -q "^## $VERSION" CHANGELOG.md || fail "CHANGELOG.md has no heading \"## $VERSION\""
+# The Flutter plugin takes the mirror this script publishes, from a version that exists once this release is out (a text check: its
+# manifest cannot resolve outside a Flutter app, which provides ../FlutterFramework).
+FLUTTER_MANIFEST=CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift
+FLUTTER_FROM="$(sed -n 's|.*ChenYilong/CYLSearchViewController-Swift\.git", from: "\([0-9.]*\)".*|\1|p' "$FLUTTER_MANIFEST")"
+[[ -n "$FLUTTER_FROM" ]] || fail "$FLUTTER_MANIFEST does not take CYLSearchViewController-Swift with from:"
+[[ "$(printf '%s\n%s\n' "$FLUTTER_FROM" "$VERSION" | sort -t. -k1,1n -k2,2n -k3,3n | head -n 1)" = "$FLUTTER_FROM" ]] \
+    || fail "$FLUTTER_MANIFEST asks for $FLUTTER_FROM, newer than $VERSION"
 if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null || "${GIT[@]}" ls-remote --exit-code --tags origin "$VERSION" > /dev/null 2>&1; then
     fail "the tag $VERSION already exists"
 fi
@@ -78,6 +81,16 @@ git tag -a "$VERSION" -m "CYLSearchViewController $VERSION" "$HEAD_SHA"
 "${GIT[@]}" push origin "refs/tags/$VERSION"
 echo "Tag $VERSION pushed. The Release workflow creates the GitHub Release."
 if [ "$MIRROR" -eq 1 ]; then
+    # The Release workflow publishes the mirror with its secret. Wait for it, so that two processes never push the same tag.
+    echo "Waiting up to 5 minutes for the Release workflow to publish the mirror tag $VERSION..."
+    for _ in $(seq "${CYL_MIRROR_WAIT_TRIES:-30}"); do
+        if "${GIT[@]}" ls-remote --exit-code --tags "$MIRROR_URL" "$VERSION" > /dev/null 2>&1; then
+            echo "Released $VERSION: this repository, and its mirror by the Release workflow."
+            exit 0
+        fi
+        sleep 10
+    done
+    echo "The mirror has no tag $VERSION yet: publishing it from here."
     bash scripts/sync-spm-mirror.sh master --tag "$VERSION"
-    echo "Released $VERSION: this repository and its mirror."
+    echo "Released $VERSION: this repository and its mirror (published from this machine)."
 fi

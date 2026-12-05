@@ -66,7 +66,7 @@ locally:
 ```sh
 scripts/ci-checkout-dependencies.sh        # sibling CYLTableViewPlaceHolder at ../
 scripts/check-public-api-comments.sh       # AGENTS.md, "Comments on public API"
-scripts/pod-lint.sh lib --verbose
+scripts/ci-build-core.sh
 rm -rf build && scripts/ci-build-example.sh build
 scripts/ci-build-example.sh analyze        # warnings in Sources/ fail CI
 scripts/unit-tests.sh "iPhone 17"
@@ -200,3 +200,7 @@ control a test cannot find by label is a screen-reader gap to fix in the app fir
   and its scrolling").
 
 - Since 2026-12-02 (tag `assets`, docs/instructions/assets.md): `docs/assets` in this skill means the folder `CYLSearchViewController/docs/assets/` of the image repository https://github.com/ChenYilong/ChenYilong (local `../ChenYilong/CYLSearchViewController/docs/assets/` first); images are never committed to this repository.
+
+> 2026-12-04: the iOS example uses Swift Package Manager (skill `cyl-spm-example`). Its Podfile and `pod install` steps above no longer apply to this iOS example.
+
+> 2026-12-04: `scripts/pod-lint.sh` is removed. The library check is `scripts/ci-build-core.sh` (docs/instructions/ci-cd.md).

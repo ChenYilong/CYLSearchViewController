@@ -37,3 +37,6 @@ Use `actions_list`, `actions_get`, `get_job_logs`, `pull_request_read` (`get_sta
 body is UNKNOWN, never "finished" or "green". Check a surprising result once through the MCP. Details: `ci-cd.md`.
 
 - Pull git over HTTP/1.1 (priority over HTTP/2): `git -c http.version=HTTP/1.1 <clone|fetch|pull|push>`, or `git config http.version HTTP/1.1` in the repository; HTTP/2 streams are cancelled while large repositories download. See docs/instructions/git.md, "Pull git over HTTP/1.1" (tags `git` and `ci-cd`).
+
+> 2026-12-04: after every commit and push, check the unfinished runs of all open pull requests and stop or report the useless ones
+> ([ci-cd.md](../../../docs/instructions/ci-cd.md), "Stop CI runs that no longer mean anything").

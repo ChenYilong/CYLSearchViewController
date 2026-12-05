@@ -145,7 +145,120 @@ session on this machine) and got an error body; one version read that empty answ
 
 - Prompt: see docs/Release.md, "Update 2026-12-03". The release script is modelled on CYLTabBarController's release flow.
 - `bash scripts/release.sh <version>` is a dry run: master clean and equal to origin/master, `s.version` of the podspec equal to the version (the tag has no `v`), a `## <version>` heading in CHANGELOG.md, the tag not yet there, a green iOS run on the head (or documents only since one). `--apply` creates the annotated tag and pushes it over HTTP/1.1.
-- The tag push starts `.github/workflows/release.yml` (ubuntu): tag equals the podspec version and sits on master, GitHub Release with generated notes, and the source mirror sync when the secret `SPM_MIRROR_TOKEN` exists. Never push a tag by hand and never move a published tag.
+- The tag push starts `.github/workflows/release.yml` (ubuntu): tag equals the podspec version and sits on master, GitHub Release with generated notes, and the source mirror sync when the secret `SWIFT_MIRROR_TOKEN` exists. Never push a tag by hand and never move a published tag.
 - `scripts/sync-spm-mirror.sh master --tag <version>` copies `Package.swift`, `Sources/CYLSearchBar`, the resource bundle and `LICENSE` into `ChenYilong/CYLSearchViewController-Swift` (never forced) and tags the mirror commit with the same version.
 - Mirror linked to the release (owner, 2026-12-03; prompt: "检查发布脚本，要求发布脚本关联镜像仓库，执行本仓库发布脚本，不仅发布本仓库版本，同时自动关联发布镜像仓库。自动执行"; English: "Check the release script: it must be linked to the mirror repository; running this repository's release script must publish not only this repository's version but also the mirror repository automatically"): `scripts/release.sh <version> --apply` now also runs `scripts/sync-spm-mirror.sh master --tag <version>` right after the tag push, so one command releases this repository and `ChenYilong/CYLSearchViewController-Swift` with the same version. The dry run checks that the mirror is reachable and does not have the tag yet. `--no-mirror` skips it (not the normal case). The mirror sync is idempotent: a mirror tag that exists is left alone, so the workflow's optional mirror step after the same tag is a no-op.
+- Live proof of the documents-only rule (2026-12-03): the push of pull request 21 (README and images only) to `master`, run 1041 (`eb4f3927`): job `Changes` succeeded, the six jobs behind it (`shellcheck`, `Public API comments`, `Example screenshots`, `Unit tests`, `pod lib lint`, `Example build and analyze`) were `skipped`, and the run finished `success` in 30 seconds with no macOS runner used. The code run before it was green (run 1037, `3c85a3f0`).
 
+## CI and release use Swift Package Manager, no CocoaPods command (added 2026-12-04)
+
+- Prompt (verbatim): "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。 CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"
+- Prompt (English): Change this repository's release script: finish the iOS move from CocoaPods to SwiftPM, then do the same release-script move for Flutter. The CI job `pod lib lint` would fail; fix it first. It should become the SwiftPM equivalent, and CI must keep no CocoaPods command.
+- Rules (tag `ci-cd`; owner overrules the earlier agent decision "pod lib lint stays"):
+  1. No workflow under `.github/workflows`, and no script a workflow or `scripts/release.sh` runs, calls `pod` or reads a podspec or
+     Podfile. The iOS package check is `scripts/ci-build-core.sh`.
+  2. The version of a release is the `CHANGELOG.md` heading and the tag.
+  3. The release script checks that the Flutter plugin's `Package.swift` takes the mirror from a version not newer than the release.
+     The Flutter plugin keeps its own version; publishing to pub.dev is the owner's action.
+- The podspec and `scripts/pod-lint.sh` stay in the repository as local files; nothing checks them any more, so they can drift
+  (deleting them is the owner's decision).
+
+Update 2026-12-04 (documents-only pushes still ran the full CI, run 1044): `scripts/ci-changes.sh` walked first parents only and stopped at
+the first green commit, so after a merge whose own run was not green it compared with a commit from before the merge. Now every parent is
+walked, every green commit is tried, and a head with the same files as a green commit is skipped. This replaces the "first-parent" and
+"nearest commit" wording above. The live proof of run 1041 only covered a previous commit that was already green.
+Limit: a pull request's green run tested its head merged with the base of that moment; after later code on `master`, a documents push to
+the pull request is skipped and the `master` push run after the merge tests the combination. Live proof of this update: pending.
+
+## Checklist: documents-only gating defects (added 2026-12-04)
+
+Use it when a documents-only change runs the full CI, and before copying `ci-changes.sh` to another repository.
+
+Prompt (condensed from the owner's pasted message, 2026-12-04; the first line is verbatim):
+
+```text
+将该经验写入 ci cd tag文档请排查本仓库的 CI“纯文档推送跳过”判定逻辑。来源：CYLSearchViewController 发现的缺陷，表现为只改文档，却跑了全量 CI（含 macOS 任务）。
+【范围】只处理你自己负责的仓库。找出所有判断“本次是否需要跑 CI”的脚本和 workflow，所有调用方都要查。如果仓库没有这类判定，直接回复“没有”。
+【背景】这类判定一般是：找一个历史上 CI 成功的提交作参照，参照到 HEAD 之间只有文档变化就跳过。
+【逐项检查 4 个缺陷】1. 只沿第一父提交找参照（git rev-list --first-parent）。2. 遇到第一个绿色提交就停止（break）。3. HEAD 和某个绿色提交的文件完全相同（空 diff）时，被判成“有代码改动”。4. 发布类 workflow 里只在源仓库执行 git config user.name/email，但后续在临时目录的新 clone 里 commit 或 tag。
+【先复现，再修改】改代码之前先写测试用例（a 合并提交与绿色 PR 头文件相同→跳过；b 合并提交无绿色运行、第二父提交绿色、再叠纯文档提交→跳过；c 合并后的基线分支多了代码→运行），再用真实历史重放。
+【修复要求】遍历所有父提交（深度上限如 50）；按顺序尝试每个绿色提交；空 diff 的判断写在判定脚本里，不改文档检测脚本语义；从没被任何绿色运行测过的代码不能因文档提交而跳过。
+【参考实现】CYLSearchViewController PR #24：4c781d8a、d3c4f7db。本地 25 个用例通过；线上验证还没完成。
+【已知限制】PR 跑绿之后基线分支又进了代码，再给该 PR 推纯文档会跳过；合并后基线分支的运行会补测。请在文档里写明。
+【约束】按本仓库规则提交、记任务日志；合并、打 tag、发布、改密钥需所有者确认；“找不到任何绿色运行时纯文档 PR 是否跳过”按现有规则。
+【回复格式】逐项写 1–4：有/没有/不适用；复现证据；修复提交号；还没验证的部分。
+```
+
+(English: write this experience into the `ci-cd` tag document and check this repository's documents-only gating for the four defects below,
+reproducing before changing; the block above is a condensed form of the pasted prompt.)
+
+| # | Check | Symptom | Rule |
+|:--|:--|:--|:--|
+| 1 | The reference search walks first parents only (`rev-list --first-parent`) | A green pull request head behind a merge is never seen | Walk every parent, with a depth limit (50) |
+| 2 | The search stops at the first green commit | An older green commit with the same code is ignored | Try every green commit, accept the first that differs in documents only |
+| 3 | Same files as a green commit (empty diff) counts as code | A merge with its green head's tree runs the full CI | Test the empty diff in `ci-changes.sh`; leave `ci-docs-only.sh` as it is |
+| 4 | A publish workflow sets `git config user.*` in the source checkout, then commits in a fresh clone | `no email was given` on the runner | `GIT_AUTHOR_*` and `GIT_COMMITTER_*` in the step's `env` |
+
+Method: write the test cases first and run them on the old script (a merge with the same files as its green head: skip; a documents commit
+on a merge without a run whose second parent is green: skip; a merge that adds base code: run). Then replay a real run: read the reference
+commit in its `Changes` log and give the same commits to the script (`GREEN_SHAS`, `HEAD_SHA`, `BASE_SHA`). Check every caller (here
+`ios.yml` and `scripts/release.sh`). Safety: code that no green run tested is not skipped on a branch; the limit above for pull requests stays.
+
+Result in this repository: 1 yes, 2 yes, 3 yes (fixed in `4c781d8a`; replay of `3d4728c9` gave `code=true` before, `code=false` after);
+4 yes (fixed in `d3c4f7db`, reproduced on a throwaway copy of the mirror). The cases of `4c781d8a` were written with the fix, not run on the
+old script first. Not verified: a real documents-only run and a real mirror publish by the workflow.
+
+
+Also part of that limit (raised by the CYLDeallocBlockExecutor session, 2026-12-04; analysed, not tested): when the base moved on and is
+green, a documents-only pull request is skipped although its merge base may never have passed. The merge that CI would test has the base's
+code, so the skip is right for that run (item 3 of the 2026-12-02 rule). But the head then counts as a green commit while its own tree was
+never tested, so a later search can accept it. Any green pull request run has this property: it tested the merge, not the head.
+
+## Stop CI runs that no longer mean anything, at every commit (added 2026-12-04)
+
+- Prompt (verbatim): "更新agent 文档中的ci cd tag ，要求在每次commit时，总是检查所有处于open状态的pr的ci流程是否还还需继续运行，如果本次commit已经导致相关pr的ci流程无任何实际意义，则需要提醒我，给我提示，让我运行类似的指令，以提高ci的效率，重点检查本commit的同一个pr 里的正在运行的ci，可以提醒我，你也可以自行执行停止无用任务的指令：相关指令：执行 ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324"
+- Prompt (English): Update the ci-cd tag of the agent documents: at every commit, check whether the CI runs of all open pull requests still need to run. If this commit makes a related run meaningless, remind me and give me a command to run, to make CI more efficient; look first at the running CI of this commit's own pull request. You may remind me, or stop the useless runs yourself. Example: ! gh run cancel 47236582633; gh run cancel 47218719402; gh run cancel 47239357324
+- Rules (tag `ci-cd`), after every commit and push:
+  1. List the unfinished runs (`gh run list --status queued`, then `in_progress`, `pending`, `waiting`) and the open pull requests
+     (`gh pr list --state open`). Look at this commit's own pull request first.
+  2. A run is useless when: a newer commit of the same pull request changes code, a workflow or a script the run checks; its pull request
+     is closed or merged; or another unfinished run covers the same commit and workflow.
+  3. A run is NOT useless when: the newer commits are documents only (the documents-only gate needs that run's green result); it is the
+     only run of the head commit (start or confirm a replacement first: `gh workflow run ios.yml --ref <branch>`); it is a run of
+     `master`, a tag or Release; or you cannot tell. In doubt, keep it and remind the owner.
+  4. Stop useless runs of this task's own pull request yourself (`gh run cancel <id>`) and report each id and why. For runs of other
+     sessions' or other people's work, do not cancel: give the owner the command, `! gh run cancel <id>; gh run cancel <id>`.
+  5. Every report after a commit names what was cancelled, what the owner may cancel, or "no useless run".
+  6. Runs of a merged or closed pull request are cancelled by the agent, whoever started them; giving the owner the command applies only to
+     other sessions' open pull requests (2026-12-04, agent decision after advisor, owner may overrule).
+
+### `pod lib lint` removed, its Swift Package Manager equivalent (2026-12-04)
+
+- Prompt (verbatim): "移除pod lib lint 完成spm版本同等效果的指令"
+- Prompt (English): Remove `pod lib lint` and complete the Swift Package Manager command with the same effect.
+- `scripts/pod-lint.sh` and `scripts/pod-lint.xcconfig` are deleted (this replaces "stay as local files" above). The command is
+  `scripts/ci-build-core.sh`, run by the CI job "Swift package core" and locally the same way:
+
+| `pod lib lint` checked | `scripts/ci-build-core.sh` |
+|:---|:---|
+| The podspec loads | `swift package dump-package` |
+| Dependencies resolve | `show-dependencies` (and no Lottie) |
+| An app builds with the library and imports it | A throwaway consumer, Swift and Objective-C, compiles it (no link) |
+| An app links the library | CI job "Example build and analyze": the example app links the root package |
+| Declared resources exist | The built bundle matches `Resources/CYLSearchViewController.bundle`, with `LICENSE` |
+| Podspec metadata (summary, license, source) | No equivalent: a Swift package has none; licenses are checked by `check-licenses.sh` |
+
+- Two defects of the first run (47240858027), fixed: the script was committed without the executable bit; `test-ci-docs-only.sh` let a
+  manual run's `GITHUB_EVENT_NAME` into its cases.
+
+## SonarCloud static analysis (2026-12-04)
+
+- Prompt (verbatim): "模仿cyltabbar项目给本项目加SonarCloud 静态分析"
+- Prompt (English): Add SonarCloud static analysis to this project, following the CYLTabBarController project.
+- Method, as in CYLTabBarController: SonarCloud **automatic analysis**, configured only by `.sonarcloud.properties`; no workflow and no
+  token. Organization `chenyilong`, expected project key `ChenYilong_CYLSearchViewController`.
+- One step is the owner's: import the repository at https://sonarcloud.io/projects/create (it needs the owner's account). Until then
+  nothing is analyzed (the component was not found on 2026-12-04).
+- Never exclude a file to hide a finding in the project's own code. A manifest whose lock file becomes committed leaves the exclusions.
+- After the import: read the findings of the pull request (`https://sonarcloud.io/api/issues/search?componentKeys=ChenYilong_CYLSearchViewController&pullRequest=<n>&resolved=false`)
+  after each push and fix new ones.

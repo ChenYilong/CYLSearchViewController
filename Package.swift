@@ -1,5 +1,5 @@
 // swift-tools-version:6.1
-// Swift Package Manager manifest of the iOS core (CYLSearchBar). The CocoaPods podspec stays the main distribution; see
+// Swift Package Manager manifest of the iOS core (CYLSearchBar). The iOS example and CI use this manifest; releases also ship the CocoaPods podspec. See
 // README.md, "Swift Package Manager" for the limits.
 
 import PackageDescription
@@ -39,9 +39,9 @@ let package = Package(
             // repository root with the sources and the resources named; everything else is excluded.
             path: ".",
             exclude: [
-                "Pods", "CrossPlatform", "android", "harmonyos", "docs", "build", "scripts", "CYLSearchExample",
-                "CYLSearchExampleTests", "CYLSearchExample.xcodeproj", "CYLSearchExample.xcworkspace",
-                "CYLSearchViewController", "Examples", "Podfile", "Podfile.lock", "CYLSearchViewController.podspec",
+                "CrossPlatform", "android", "harmonyos", "docs", "build", "scripts", "CYLSearchExample",
+                "CYLSearchExampleTests", "CYLSearchExample.xcodeproj",
+                "CYLSearchViewController", "Examples", "CYLSearchViewController.podspec",
                 "CYLSearchViewController.base", "Resources/instructions.md", "Resources/Resources.base",
                 "Sources/CYLSearchBar/instructions.md", "release-ram.ps1", "LICENSE", "README.md", "CHANGELOG.md",
                 "AGENTS.md", "CLAUDE.md", "instructions.md", "release-ram.sh",

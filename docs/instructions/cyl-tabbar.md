@@ -65,3 +65,5 @@ CYLTabBarController's `AGENTS.md` and `cyl-*` skills at its latest commit
 - Exceptions in force (2026-12-03): CYLTableViewPlaceHolder stays on a commit in Podfiles (its tag 1.1.0 has no Core and Lottie subspecs; 2.0.0 will); ClassifyMenu-Swift and PlaceHolder-Swift stay on `revision:` in `Package.swift` until they publish tags with `from:` (docs/Swift-Package-Manager.md, Result 4).
 - `scripts/latest-cyl-commit.sh` and its Podfile line are no longer used for the tab bar family.
 
+> 2026-12-04: "Depend on the latest commit" and the Podfile steps no longer apply to the iOS example. It takes released versions through
+> Swift Package Manager ([example-demos.md](example-demos.md), "The iOS example and CI use SwiftPM"); `scripts/pod-lint.sh` holds the lint pins.
