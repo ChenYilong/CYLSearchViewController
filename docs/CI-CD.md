@@ -295,4 +295,6 @@ tab bar with SVGA icons. Cropped, original pixels.
 
 - Run 47530586921: `Unit tests` and `Example build and analyze` failed with "Trait 'SVGA' enabled by package 'exampledependencies' (ExampleDependencies) is not declared by package 'cyltabbarcontroller-swift'". The log shows `build/SourcePackages` restored through the fallback cache key, so the likely cause is the older checkout in it (inferred; Xcode 27.2 on the Mac resolves the same stale folder without the error).
 - Fix: `scripts/resolve-packages.sh` and `scripts/unit-tests.sh` delete `workspace-state.json` and `checkouts` after that error and retry.
-- TODO: confirm in the next run.
+- DONE: run 47532258755 on `a6b6c06`, all seven jobs green. `Unit tests` log: cache restored through the fallback key, attempt 1 failed on the trait, attempt 2 failed with the known Lottie cold-start error, attempt 3 resolved.
+- Note: that case uses all three attempts. A further failure would reach the test step unresolved.
+- TODO (needs a push with `workflow` scope): put the trait set or a version into the cache keys, or drop `restore-keys`, so an older checkout is not restored.
