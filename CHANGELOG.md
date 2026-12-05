@@ -6,10 +6,10 @@ No public API changed.
 
 - SwiftPM: `Package.swift` requires the tab bar mirror `CYLTabBarController-Swift` from `1.100.2` (was `1.100.1`), which fixes the
   `CYLUtilsObjC` module resolution (pull request 22).
-- Example (SwiftPM): the tab bar mirror from `1.100.3` with the `SVGA` trait, so the SVGA tab icons draw (pull request 29).
+- Example (SwiftPM): the tab bar mirror from `1.100.5` with the `SVGA` trait, so the SVGA tab icons draw (pull request 29).
 - CocoaPods: the Podfiles of the examples name the dependencies by release tag where one exists (pull request 20).
-- Release: the `Release` workflow publishes the SwiftPM mirror with the secret `SWIFT_MIRROR_TOKEN`; `scripts/release.sh` waits for
-  it and publishes the mirror itself only when the workflow does not.
+- Release: `scripts/release.sh <version> --apply` tags both repositories in one run, the SwiftPM mirror first and this
+  repository second, and checks both tags; `--no-mirror` is gone (pull request 29).
 
 - The iOS example and CI use Swift Package Manager; CI and the release run no CocoaPods command (the job "pod lib lint" is replaced by a
   Swift package build of the core).
