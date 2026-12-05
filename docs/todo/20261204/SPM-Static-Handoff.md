@@ -25,7 +25,9 @@ versions taken from the run's output), **G-upstream** (tag exists), **G-clean** 
 other download during a cold-resolve attempt that fails), **G-evidence** (command, exit code, kept log, versions).
 
 Results: [Swift-Package-Manager.md](../../Swift-Package-Manager.md), "Result 8". H1 PASS on 27.2, NOT RUN on 26.6 (G-tool);
-H2 PASS; H3 PASS; H4 not applied (G-upstream); H5 not written; H6 not verified (stalled in `pod install`). No simulator was booted.
+H2 PASS; H3 PASS; H4 not applied (G-upstream); H5 not written; H6 first not verified (stalled in `pod install`). No simulator was booted.
+
+Later on 2026-12-05: H6 PASS (Flutter iOS built, CocoaPods mode, not launched). Owner decisions: the Xcode 26.6 run of H1 is waived; H4 is not applicable to the published versions; H5 waits for a tab bar tag with the `PAG` and `SVGA` traits (names read, patch extended, UNVERIFIED). Details in `docs/Swift-Package-Manager.md`.
 
 ## Order for the macOS session
 
@@ -80,6 +82,6 @@ H2 PASS; H3 PASS; H4 not applied (G-upstream); H5 not written; H6 not verified (
 
 ## TODO
 
-- TODO (macOS session): H1, H2, H3, H6 and, when G-upstream is met, H4; add each output to `docs/Swift-Package-Manager.md`.
-- TODO (owner): authorize reading the tab bar's `Package.swift` at `eff05200` (H5), or write the trait names here.
-- TODO (CI, last): one run on this branch's pull request after the macOS results; `scripts/unit-tests.sh` already prints the Swift version and resolve sizes.
+- TODO (macOS session, after a tab bar tag ships `PAG` and `SVGA`): apply `after-upstream-tags.patch` with that tag as the floor, write the H5 demos, resolve and build.
+- TODO (CI): see the `consumer link ok` line in the core job; the resolve retry stays unproven until a run starts with an empty package cache.
+- Closed 2026-12-05: H1 (26.6 waived), H2, H3, H6, H4 (not applicable), reading the tab bar manifest.

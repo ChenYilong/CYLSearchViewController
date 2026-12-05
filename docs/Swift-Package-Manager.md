@@ -349,6 +349,16 @@ the log stayed at `Running pod install...` from 14:41 to 14:56 NZDT with no outp
 was built. The cause was not diagnosed. The React Native half of row 5a is H3 (PASS). TODO: rerun with
 `flutter build ios --simulator --debug -v` to see which pod stalls.
 
+### H6 rerun: Flutter iOS build: PASS (2026-12-05 16:39 NZDT)
+
+Supersedes the NOT VERIFIED entry above. macOS 27.3, Xcode 27.2 (27B52), Flutter 3.47.9, Dart 3.13.7, CocoaPods 1.17.0, git over HTTP/1.1.
+The plugin builds in CocoaPods mode (`enable-swift-package-manager: false` in the example's `pubspec.yaml`), so this proves the CocoaPods path, not SwiftPM.
+
+- `pod install --verbose` in `example/ios`: `Pod installation complete! There are 20 dependencies from the Podfile and 17 total pods installed.`
+- `flutter build ios --simulator --debug -v`: `** BUILD SUCCEEDED **`, `Built build/ios/iphonesimulator/Runner.app`; the app holds `flutter_cylsearch_privacy.bundle`. Not launched.
+- Earlier attempts: the plain build was stopped by a 15 minute and then a 900 second silence guard while `pod install` ran. The direct verbose install then finished, so the silence was likely slow first downloads (inferred, no timing per pod was recorded).
+- The Flutter SDK sits behind a link to another volume, so `flutter` ran outside the command sandbox. The local SDK rewrites `pubspec.lock`; that change was not committed.
+
 ### Owner decision and answers (2026-12-05, later)
 
 - Owner (verbatim): "fix use what we have on this macos , ignore version , just use what we have"; and earlier "i authorize you to read the tab bar manifest, if that session does not answer C."
