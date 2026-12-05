@@ -38,5 +38,7 @@ du -sk "$WORKTREE"/Pods/* 2>/dev/null | sort -n
 du -sk "$WORKTREE/Pods"
 echo "-- du -sk (KB), CocoaPods download cache (what was downloaded)"
 du -sk "$CP_HOME_DIR"
-du -sk "$CP_HOME_DIR"/Pods/* "$CP_HOME_DIR"/repos 2>/dev/null
+# With CP_HOME_DIR set, CocoaPods keeps its download cache in <home>/cache and the spec repos in <home>/repos.
+du -sk "$CP_HOME_DIR"/cache/Pods/External/* "$CP_HOME_DIR"/cache/Pods/Release/* 2>/dev/null
+du -sk "$CP_HOME_DIR"/cache "$CP_HOME_DIR"/repos 2>/dev/null
 exit "$STATUS"

@@ -21,6 +21,7 @@ Pull requests, pushes to `master` and to `claude/**` branches, and manual runs
 | Changes | `ubuntu-latest` | A pull request that changes only `docs/`, `assets/` or `*.md` skips the macOS steps; the jobs still pass | Same |
 | shellcheck | `ubuntu-latest` | `shellcheck scripts/*.sh` | Same |
 | Public API comments | `ubuntu-latest` | `scripts/check-public-api-comments.sh` (AGENTS.md, "Comments on public API") | New here |
+| Cold package resolve evidence (NOT applied) | macOS | Patch `docs/todo/20261204/cold-resolve-job.patch`: `scripts/spm-cold-resolve.sh` twice cold, then `REUSE=1`; uploads the logs; never fails the run (UNVERIFIED, 2026-12-05) | New here |
 | Swift package core | macOS | `scripts/ci-build-core.sh` | Same |
 | Example build and analyze | macOS | Clones the sibling `CYLTableViewPlaceHolder`, warns when the CYLTabBarController pin is stale, then runs `scripts/ci-build-example.sh build` and `analyze`; fails on warnings in `Sources/` | `framework` + `examples` |
 | Unit tests | macOS | `scripts/unit-tests.sh` (test action of the shared `CYLSearchExample` scheme) | Same |
