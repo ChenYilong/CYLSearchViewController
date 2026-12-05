@@ -8,7 +8,7 @@ let package = Package(
     platforms: [.iOS(.v15)],
     products: [.library(name: "ExampleDependencies", targets: ["ExampleDependencies"])],
     dependencies: [
-        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2", traits: ["Lottie", "Rive"]),
+        .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.3", traits: ["Lottie", "Rive", "SVGA"]),
     ],
     targets: [
         .target(name: "ExampleDependencies", dependencies: [.product(name: "CYLTabBarController", package: "CYLTabBarController-Swift")]),

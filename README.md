@@ -144,7 +144,8 @@ engine's trait in a package manifest of its own (`Lottie`, or `Rive`):
 An Xcode project cannot name a trait on its package reference: add a small local package that does, as the example's
 `CYLSearchExample/Packages/ExampleDependencies`.
 
-SVGA is not available through Swift Package Manager: the package brings no SVGA player.
+SVGA through Swift Package Manager needs the tab bar mirror `1.100.3` or newer and its trait `SVGA` (off by default), as
+the example's `ExampleDependencies` names it.
 
 On Android the core gets `io.github.chenyilong:cyltabbarcontroller-animateditem` through CollectionViewClassifyMenu;
 the app adds the animation libraries (SVGAPlayer, Lottie, libpag, rive-android) and CYLTableViewPlaceHolder's
@@ -218,7 +219,7 @@ The tab bar comes in through the mirror `CYLTabBarController-Swift` (`from: "1.1
 an app that also uses the tab bar adds `.package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2")`
 with the same URL.
 
-In Xcode: File > Add Package Dependencies, the same URLs, "Up to Next Major Version". Limits: the package has no SVGA engine, and one app must not link a second copy of the same libraries (duplicate classes).
+In Xcode: File > Add Package Dependencies, the same URLs, "Up to Next Major Version". Limits: Xcode cannot turn on the `SVGA` trait there (see above), and one app must not link a second copy of the same libraries (duplicate classes).
 
 ### SPM-only app (`Examples/CYLTabBarSPM`)
 

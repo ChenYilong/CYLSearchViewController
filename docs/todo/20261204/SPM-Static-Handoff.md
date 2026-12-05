@@ -65,7 +65,7 @@ Later on 2026-12-05: H6 PASS (Flutter iOS built, CocoaPods mode, not launched). 
 - Code: `docs/todo/20261204/after-upstream-tags.patch`: Flutter plugin manifest `CYLSearchViewController-Swift` `from: "0.1.1"` and the core's tab bar mirror floor `from: "1.100.3"` (with `traits: []` unchanged). Status: UNVERIFIED (static, 2026-12-04); `git apply --check` passes.
 - Precondition (G-upstream): both tags exist (`git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git | grep 1.100.3`, `git ls-remote --tags https://github.com/ChenYilong/CYLSearchViewController-Swift.git | grep 0.1.1`). Applying earlier makes every resolve fail, CI included.
 - Commands: `git apply docs/todo/20261204/after-upstream-tags.patch`, then `swift package resolve` (root) and `swift package dump-package` on the Flutter manifest; run `scripts/ci-spm.sh --core remote` as in Result 7.
-- Expected: resolves with the new floors; `ci-spm: OK`. Since 2026-12-05 a third hunk (`CYLSearchExample/Packages/ExampleDependencies/Package.swift`) also names the `PAG` and `SVGA` traits; it is UNVERIFIED and needs a tab bar tag that ships them (see H5).
+- Expected: resolves with the new floors; `ci-spm: OK`. Since 2026-12-05 a third hunk (`CYLSearchExample/Packages/ExampleDependencies/Package.swift`) also names the `PAG` and `SVGA` traits; it is UNVERIFIED and needs a tab bar tag that ships them (see H5). Applied in the tree on 2026-12-06 and removed from the patch, which keeps the two manifest hunks.
 
 ### H5. SVGA and PAG demos under SwiftPM: NOT written
 
@@ -82,7 +82,9 @@ Later on 2026-12-05: H6 PASS (Flutter iOS built, CocoaPods mode, not launched). 
 
 ## TODO
 
-- TODO (macOS session, after a tab bar tag ships `PAG` and `SVGA`): apply `after-upstream-tags.patch` with that tag as the floor, write the H5 demos, resolve and build.
+- DONE 2026-12-06 (SVGA, tab bar 1.100.3): the example hunk applied with floor 1.100.3 and trait `SVGA`; the existing demos draw (`docs/Swift-Package-Manager.md`).
+- TODO (owner): PAG needs a `.pag` file for a demo.
+- TODO (after `CYLSearchViewController-Swift` 0.1.1 exists): the Flutter manifest hunk of `after-upstream-tags.patch`.
 - TODO (tab bar repository): `flutter_cyltabbar` SwiftPM path dependency breaks Flutter SwiftPM mode (`docs/todo/20261205/Tab-Bar-Request.md`).
 - TODO (CI): `consumer link ok` seen in run 47472224197; the resolve retry was proven in CI run 47498616617 (cold cache, attempt 2 succeeded).
 - Closed 2026-12-05: H1 (26.6 waived), H2, H3, H6, H4 (not applicable), reading the tab bar manifest.

@@ -1,5 +1,5 @@
 {
-  "originHash" : "6a32015cc468a48f1cdc7ca175865797307ac13817015a477feacc90af538a30",
+  "originHash" : "b256b376d2f6298d5d160d7af720d794a52fc6a72fa588f5efc3e5db11c506e9",
   "pins" : [
     {
       "identity" : "collectionviewclassifymenu-swift",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
       "state" : {
-        "revision" : "4bd4fe7203de6dc36c2c926e20c1f6efd8a301d8",
-        "version" : "1.100.2"
+        "revision" : "c7a0a1c1dd30e7c1434df52586a70775098dca2e",
+        "version" : "1.100.3"
       }
     },
     {
@@ -53,6 +53,24 @@
       "state" : {
         "revision" : "1cc05ff11cf9a7d1cf25a3987b40225769f98e66",
         "version" : "6.31.0"
+      }
+    },
+    {
+      "identity" : "svgaplayer-lite",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/jfyGiveMeFive/SVGAPlayer-Lite.git",
+      "state" : {
+        "revision" : "79cde453685b8112638f083fb4318f267ace45d1",
+        "version" : "1.0.8"
+      }
+    },
+    {
+      "identity" : "ziparchive",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ZipArchive/ZipArchive.git",
+      "state" : {
+        "revision" : "38e0ce0598e06b034271f296a8e15b149c91aa19",
+        "version" : "2.4.3"
       }
     }
   ],

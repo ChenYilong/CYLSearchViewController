@@ -726,7 +726,7 @@
 			repositoryURL = "https://github.com/ChenYilong/CYLTabBarController-Swift.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.100.2;
+				minimumVersion = 1.100.3;
 			};
 		};
 		C5E5134E4E254B8AD4D74F93 /* XCRemoteSwiftPackageReference "CollectionViewClassifyMenu-Swift" */ = {
