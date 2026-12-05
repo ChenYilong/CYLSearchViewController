@@ -262,4 +262,5 @@ tab bar with SVGA icons. Cropped, original pixels.
 - Requirements: remove what is left of it, make the Swift Package Manager check equivalent, and write a prompt for the CYLTabBarController session listing what this repository needs from it, above all what blocks CI.
 - Prompt (verbatim): "ci 流程继续移除pod lint 替换位 swift spm 等效流程检查 生成prompt将你需要cyltabbar 协助的内容都列出，重点是阻塞你的ci流程的任务全部列出，我粘贴给他。"
 - Prompt (English): "In CI, keep removing pod lint and replace it with an equivalent Swift Package Manager check. Generate a prompt listing everything you need CYLTabBarController to help with, above all every task blocking your CI; I will paste it to that session."
+- Status: lint references removed and the consumer made dynamic (`c749ec1`); no CI log of the link step yet. Prompt: [Tab-Bar-Request.md](todo/20261205/Tab-Bar-Request.md). `scripts/ci-checkout-dependencies.sh` is no longer called by any workflow (kept).
 - Acceptance: 100 = no live instruction names the removed lint, the core check links (seen in a CI log), the prompt is delivered; 60 = the first and third.

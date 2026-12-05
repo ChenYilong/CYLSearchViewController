@@ -342,6 +342,13 @@ symbol; the two edits stay. `Podfile.lock` was behind the Podfile (ClassifyMenu 
 
 Needs the owner's authorization to read the tab bar manifest outside this project, and tag 1.100.3.
 
+### H6: Flutter iOS build: NOT VERIFIED (stalled)
+
+`flutter build ios --simulator --debug` (Flutter 3.47.9, Dart 3.13.7, Xcode 27.2) in `CrossPlatform/flutter_cylsearch/example`:
+the log stayed at `Running pod install...` from 14:41 to 14:56 NZDT with no output, and the run was stopped. No `Runner.app`
+was built. The cause was not diagnosed. The React Native half of row 5a is H3 (PASS). TODO: rerun with
+`flutter build ios --simulator --debug -v` to see which pod stalls.
+
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
 - Cold cache: a new `-clonedSourcePackagesDirPath`, a new `-packageCachePath` and no `Package.resolved`; the shared SwiftPM cache is

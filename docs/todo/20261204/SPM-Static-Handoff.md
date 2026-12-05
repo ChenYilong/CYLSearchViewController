@@ -25,7 +25,7 @@ versions taken from the run's output), **G-upstream** (tag exists), **G-clean** 
 other download during a cold-resolve attempt that fails), **G-evidence** (command, exit code, kept log, versions).
 
 Results: [Swift-Package-Manager.md](../../Swift-Package-Manager.md), "Result 8". H1 PASS on 27.2, NOT RUN on 26.6 (G-tool);
-H2 PASS; H3 PASS; H4 not applied (G-upstream); H5 not written; H6 pending. No simulator was booted.
+H2 PASS; H3 PASS; H4 not applied (G-upstream); H5 not written; H6 not verified (stalled in `pod install`). No simulator was booted.
 
 ## Order for the macOS session
 
