@@ -1,0 +1,206 @@
+From 93bb682d3c966bb7c4138c9e46949abef6466fab Mon Sep 17 00:00:00 2001
+From: ChenYilong <luohanchenyilong@163.com>
+Date: Tue, 17 Nov 2026 20:35:53 +1300
+Subject: [PATCH] =?UTF-8?q?docs:=20=F0=9F=93=9D=20Android=20to=20iOS=20tab?=
+ =?UTF-8?q?le:=20cylsearch=20section=20at=20100?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Android stand-ins for UIKit types map to the UIKit types the iOS
+properties use; enum cases match in lower camel case. Total 85.
+
+By  @ChenYilong <luohanchenyilong@163.com>
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017y7XNxgYZUWmEAr5XcQU9s
+---
+ android/merged/scripts/ios-alignment.mjs | 31 ++++++++++++-
+ docs/ios-api-alignment.md                | 59 ++++++++++++------------
+ 2 files changed, 59 insertions(+), 31 deletions(-)
+
+diff --git a/android/merged/scripts/ios-alignment.mjs b/android/merged/scripts/ios-alignment.mjs
+index 483d5030..e390edc2 100644
+--- a/android/merged/scripts/ios-alignment.mjs
++++ b/android/merged/scripts/ios-alignment.mjs
+@@ -36,7 +36,34 @@ const SECTIONS = [
+ ];
+ 
+ // Counterparts with another name or shape, found by reading both sides: "Kotlin row key" -> "iOS counterpart".
+-const MANUAL = {};
++const MANUAL = {
++  // A. Android stand-ins for UIKit types: the iOS counterpart is the UIKit type that the same property uses.
++  'CYLMultiSearchView.fontSize': '`CYLMultiSearchView.font` (`UIFont.pointSize`)',
++  'CYLSearchBarView.fontSize': '`CYLSearchBarView.font` (`UIFont.pointSize`)',
++  CYLSearchBarItemState: '`UIControl.State` (`CYLSearchBarItem.setTitleTextAttributes(_:for:)`)',
++  'CYLSearchBarItemState.Normal': '`UIControl.State.normal`',
++  'CYLSearchBarItemState.Selected': '`UIControl.State.selected`',
++  'CYLSearchBarItemState.Disabled': '`UIControl.State.disabled`',
++  CYLSearchBarItemTextAttributes: '`[NSAttributedString.Key: Any]` (`setTitleTextAttributes(_:for:)`, `setBadgeTextAttributes(_:for:)`)',
++  CYLTextAutocapitalizationType: '`UITextAutocapitalizationType` (`CYLSearchBarView.autocapitalizationType`, `CYLMultiSearchView.autocapitalizationType`)',
++  'CYLTextAutocapitalizationType.None': '`UITextAutocapitalizationType.none`',
++  'CYLTextAutocapitalizationType.Words': '`UITextAutocapitalizationType.words`',
++  'CYLTextAutocapitalizationType.Sentences': '`UITextAutocapitalizationType.sentences`',
++  'CYLTextAutocapitalizationType.AllCharacters': '`UITextAutocapitalizationType.allCharacters`',
++  CYLTextAutocorrectionType: '`UITextAutocorrectionType` (`CYLSearchBarView.autocorrectionType`)',
++  'CYLTextAutocorrectionType.Default': '`UITextAutocorrectionType.default`',
++  'CYLTextAutocorrectionType.No': '`UITextAutocorrectionType.no`',
++  'CYLTextAutocorrectionType.Yes': '`UITextAutocorrectionType.yes`',
++  CYLLineBreakMode: '`NSLineBreakMode` (`CYLSearchView.suggestionLineBreakMode`)',
++  'CYLLineBreakMode.WordWrapping': '`NSLineBreakMode.byWordWrapping`',
++  'CYLLineBreakMode.CharWrapping': '`NSLineBreakMode.byCharWrapping`',
++  'CYLLineBreakMode.Clipping': '`NSLineBreakMode.byClipping`',
++  'CYLLineBreakMode.TruncatingHead': '`NSLineBreakMode.byTruncatingHead`',
++  'CYLLineBreakMode.TruncatingTail': '`NSLineBreakMode.byTruncatingTail`',
++  'CYLLineBreakMode.TruncatingMiddle': '`NSLineBreakMode.byTruncatingMiddle`',
++  CYLSearchSuggestionCell: '`UITableViewCell` with a list content configuration (`CYLSearchView.suggestionCellConfiguration`)',
++  'CYLSearchView.pageBackgroundColor': '`CYLSearchView.backgroundColor` (override)',
++};
+ 
+ function files(dir, exts) {
+   if (!existsSync(dir)) return [];
+@@ -162,7 +189,7 @@ function iosMatch(row, index) {
+   const patterns = row.type
+     ? [new RegExp(`(class|struct|enum|protocol|@interface|@protocol|typedef NS_(?:ENUM|OPTIONS)\\(\\w+,)\\s*${esc}\\b`)]
+     : row.kind === 'case'
+-      ? [new RegExp(`\\bcase\\s+${esc}\\b`), new RegExp(`\\b${row.owner}${esc[0].toUpperCase()}${esc.slice(1)}\\b`), new RegExp(`\\b${esc}\\b\\s*[,=]`)]
++      ? [new RegExp(`\\bcase\\s+${esc}\\b`), new RegExp(`\\bcase\\s+${esc[0].toLowerCase()}${esc.slice(1)}\\b`), new RegExp(`\\b${row.owner}${esc[0].toUpperCase()}${esc.slice(1)}\\b`), new RegExp(`\\b${esc}\\b\\s*[,=]`)]
+       : [
+         new RegExp(`(func|var|let)\\s+${esc}\\b`),
+         new RegExp(`@property[^;]*\\b${esc}\\s*;`),
+diff --git a/docs/ios-api-alignment.md b/docs/ios-api-alignment.md
+index 4ff3ddc4..b96ccaf1 100644
+--- a/docs/ios-api-alignment.md
++++ b/docs/ios-api-alignment.md
+@@ -30,15 +30,16 @@ Score = rows whose iOS column is not `TODO` / rows × 100 (no `TODO` = 100, all
+ | Date | Step | Score |
+ | :--- | :--- | :--- |
+ | 2026-11-17 | Table generated; iOS counterparts matched from the iOS-to-Android table and by name | 82 (760 of 917) |
++| 2026-11-17 | Section A: the Android stand-ins for UIKit types (UIControl.State, text attributes, UITextAutocapitalizationType, UITextAutocorrectionType, NSLineBreakMode, UIFont sizes) mapped to the UIKit types the same iOS properties use; enum cases matched in lower camel case | 85 (787 of 917; section A 100) |
+ 
+ ## Table
+ 
+ <!-- ios-alignment:begin -->
+-Rows: 917; matched 760, TODO 157; score 82/100 (generated by `android/merged/scripts/ios-alignment.mjs`).
++Rows: 917; matched 787, TODO 130; score 85/100 (generated by `android/merged/scripts/ios-alignment.mjs`).
+ 
+ ### A. CYLSearchViewController: `android/merged/cylsearch` → `Sources/CYLSearchViewController`
+ 
+-Rows: 320; matched 293, TODO 27; score 91/100.
++Rows: 320; matched 320, TODO 0; score 100/100.
+ 
+ | Android API or feature | Description | iOS counterpart |
+ | :--- | :--- | :--- |
+@@ -54,7 +55,7 @@ Rows: 320; matched 293, TODO 27; score 91/100.
+ | `CYLMultiSearchView.searchButton` | The button at the end: it starts a search, or completes the one being typed. | `CYLMultiSearchView.searchButton` |
+ | `CYLMultiSearchView.placeholder` | The placeholder of a new search (`android:hint`). | `CYLMultiSearchView.placeholder` |
+ | `CYLMultiSearchView.font` | The typeface of the items (`android:textStyle`). | `CYLMultiSearchView.font` |
+-| `CYLMultiSearchView.fontSize` | The text size in sp (`android:textSize`). | TODO |
++| `CYLMultiSearchView.fontSize` | The text size in sp (`android:textSize`). | `CYLMultiSearchView.font` (`UIFont.pointSize`) |
+ | `CYLMultiSearchView.textColor` | The text color (`android:textColor`). | `CYLMultiSearchView.textColor` |
+ | `CYLMultiSearchView.placeholderColor` | The placeholder color (`android:textColorHint`). | `CYLMultiSearchView.placeholderColor` |
+ | `CYLMultiSearchView.maximumTextLength` | The longest search a person can type (`android:maxLength`); 0 means no limit. | `CYLMultiSearchView.maximumTextLength` |
+@@ -81,11 +82,11 @@ Rows: 320; matched 293, TODO 27; score 91/100.
+ | **enum `CYLSearchBarStyle`** | The fixed look of the whole bar (iOS `CYLSearchBarStyle`): the field stays, the items are appended after its text. | **enum `CYLSearchBarStyle`** |
+ | `CYLSearchBarStyle.Plain` | The field as configured by its own properties (the default; nothing is changed). | `CYLSearchBarStyle.plain` |
+ | `CYLSearchBarStyle.Bordered` | A capsule with a 1 dp outline on the surface color, the field and its items inside one outline. | `CYLSearchBarStyle.bordered` |
+-| **enum `CYLSearchBarItemState`** | The item states for text attributes (iOS `UIControlState`). | TODO |
+-| `CYLSearchBarItemState.Normal` | Enabled and not selected. | TODO |
+-| `CYLSearchBarItemState.Selected` | Selected (`isSelected`). | TODO |
+-| `CYLSearchBarItemState.Disabled` | Disabled (`isEnabled` false). | TODO |
+-| **class `CYLSearchBarItemTextAttributes`** | Title or badge text attributes (iOS `NSAttributedString` attributes): a color in ARGB, a size in sp, a typeface. | TODO |
++| **enum `CYLSearchBarItemState`** | The item states for text attributes (iOS `UIControlState`). | `UIControl.State` (`CYLSearchBarItem.setTitleTextAttributes(_:for:)`) |
++| `CYLSearchBarItemState.Normal` | Enabled and not selected. | `UIControl.State.normal` |
++| `CYLSearchBarItemState.Selected` | Selected (`isSelected`). | `UIControl.State.selected` |
++| `CYLSearchBarItemState.Disabled` | Disabled (`isEnabled` false). | `UIControl.State.disabled` |
++| **class `CYLSearchBarItemTextAttributes`** | Title or badge text attributes (iOS `NSAttributedString` attributes): a color in ARGB, a size in sp, a typeface. | `[NSAttributedString.Key: Any]` (`setTitleTextAttributes(_:for:)`, `setBadgeTextAttributes(_:for:)`) |
+ | **class `CYLSearchBarItem`** | One element after the text of a `CYLSearchBarView`: a model independent of its view (iOS `CYLSearchBarItem`, like `CYLFlatDesignTabBarItem`). | **class `CYLSearchBarItem`** |
+ | **class `CYLSearchBarItemView`** | The view of a `CYLSearchBarItem` (iOS `CYLSearchBarItemView`, like `CYLFlatDesignTabBarButton`). | **class `CYLSearchBarItemView`** |
+ | `CYLSearchBarItemView.item` | The item this view draws. | `CYLSearchBarItemView.item` |
+@@ -104,15 +105,15 @@ Rows: 320; matched 293, TODO 27; score 91/100.
+ | **enum `CYLSearchBarExpansionAnimation`** | How the field opens and closes when `iconified` changes with animation. | **enum `CYLSearchBarExpansionAnimation`** |
+ | `CYLSearchBarExpansionAnimation.Fade` | The field grows from the icon and fades in. | `CYLSearchBarExpansionAnimation.fade` |
+ | `CYLSearchBarExpansionAnimation.CircularReveal` | A circle grows from the icon until it uncovers the whole field (Material circular reveal). | `CYLSearchBarExpansionAnimation.circularReveal` |
+-| **enum `CYLTextAutocapitalizationType`** | Automatic capitalization of the typed text (iOS `UITextAutocapitalizationType`). | TODO |
+-| `CYLTextAutocapitalizationType.None` | No automatic capitalization. | TODO |
+-| `CYLTextAutocapitalizationType.Words` | The first letter of each word. | TODO |
+-| `CYLTextAutocapitalizationType.Sentences` | The first letter of each sentence. | TODO |
+-| `CYLTextAutocapitalizationType.AllCharacters` | Every character. | TODO |
+-| **enum `CYLTextAutocorrectionType`** | Automatic correction of the typed text (iOS `UITextAutocorrectionType`). | TODO |
+-| `CYLTextAutocorrectionType.Default` | The keyboard's default. | TODO |
+-| `CYLTextAutocorrectionType.No` | No correction. | TODO |
+-| `CYLTextAutocorrectionType.Yes` | Correction on. | TODO |
++| **enum `CYLTextAutocapitalizationType`** | Automatic capitalization of the typed text (iOS `UITextAutocapitalizationType`). | `UITextAutocapitalizationType` (`CYLSearchBarView.autocapitalizationType`, `CYLMultiSearchView.autocapitalizationType`) |
++| `CYLTextAutocapitalizationType.None` | No automatic capitalization. | `UITextAutocapitalizationType.none` |
++| `CYLTextAutocapitalizationType.Words` | The first letter of each word. | `UITextAutocapitalizationType.words` |
++| `CYLTextAutocapitalizationType.Sentences` | The first letter of each sentence. | `UITextAutocapitalizationType.sentences` |
++| `CYLTextAutocapitalizationType.AllCharacters` | Every character. | `UITextAutocapitalizationType.allCharacters` |
++| **enum `CYLTextAutocorrectionType`** | Automatic correction of the typed text (iOS `UITextAutocorrectionType`). | `UITextAutocorrectionType` (`CYLSearchBarView.autocorrectionType`) |
++| `CYLTextAutocorrectionType.Default` | The keyboard's default. | `UITextAutocorrectionType.default` |
++| `CYLTextAutocorrectionType.No` | No correction. | `UITextAutocorrectionType.no` |
++| `CYLTextAutocorrectionType.Yes` | Correction on. | `UITextAutocorrectionType.yes` |
+ | **interface `CYLSearchBarViewDelegate`** | Events of a `CYLSearchBarView`. | **protocol `CYLSearchBarViewDelegate`** |
+ | `CYLSearchBarViewDelegate.searchBarViewShouldBeginEditing` | Asks whether a tap may start editing. | `CYLSearchBarViewDelegate.-searchBarViewShouldBeginEditing:` |
+ | `CYLSearchBarViewDelegate.searchBarViewDidTapWhileNotEditable` | The bar was tapped while `searchBarViewShouldBeginEditing` refused editing. | `CYLSearchBarViewDelegate.-searchBarViewDidTapWhileNotEditable:` |
+@@ -140,7 +141,7 @@ Rows: 320; matched 293, TODO 27; score 91/100.
+ | `CYLSearchBarView.text` | The text of the field. | `CYLSearchBarView.text` |
+ | `CYLSearchBarView.placeholder` | The placeholder, drawn by `placeholderLabel` and kept as the field's content description for TalkBack. | `CYLSearchBarView.placeholder` |
+ | `CYLSearchBarView.font` | The typeface of the text, the placeholder and Cancel. | `CYLSearchBarView.font` |
+-| `CYLSearchBarView.fontSize` | The text size in sp (the iOS font's point size). | TODO |
++| `CYLSearchBarView.fontSize` | The text size in sp (the iOS font's point size). | `CYLSearchBarView.font` (`UIFont.pointSize`) |
+ | `CYLSearchBarView.textColor` | The text color. | `CYLSearchBarView.textColor` |
+ | `CYLSearchBarView.placeholderColor` | The placeholder color. | `CYLSearchBarView.placeholderColor` |
+ | `CYLSearchBarView.cursorColor` | The color of the text cursor (MaterialSearchView `setCursorDrawable`). | `CYLSearchBarView.cursorColor` |
+@@ -281,8 +282,8 @@ Rows: 320; matched 293, TODO 27; score 91/100.
+ | **enum `CYLSearchSuggestionCachePolicy`** | Where the suggestion cache keeps the submitted queries (iOS `CYLSearchSuggestionCachePolicy`). | `CYLSearchSuggestionCachePolicy` |
+ | `CYLSearchSuggestionCachePolicy.None` | No cache: the suggestion list shows only `suggestions`. | `CYLSearchSuggestionCachePolicy.None` |
+ | `CYLSearchSuggestionCachePolicy.Database` | A SQLite database in the app's database folder (the local cache, the default). | `CYLSearchSuggestionCachePolicy.Database` |
+-| `CYLSearchSuggestionCachePolicy.UserDefaults` | `SharedPreferences` (iOS `NSUserDefaults`). | TODO |
+-| `CYLSearchSuggestionCachePolicy.SandboxFile` | A JSON file in the app's files folder (the sandbox). | TODO |
++| `CYLSearchSuggestionCachePolicy.UserDefaults` | `SharedPreferences` (iOS `NSUserDefaults`). | `CYLSearchSuggestionCachePolicy.UserDefaults` |
++| `CYLSearchSuggestionCachePolicy.SandboxFile` | A JSON file in the app's files folder (the sandbox). | `CYLSearchSuggestionCachePolicy.SandboxFile` |
+ | **interface `CYLSearchSuggestionCache`** | A store of submitted queries, newest first (iOS `CYLSearchSuggestionCache`). | `CYLSearchSuggestionCache` |
+ | `CYLSearchSuggestionCache.cachedQueries` | The cached queries, newest first. | `CYLSearchSuggestionCache.cachedQueries` |
+ | `CYLSearchSuggestionCache.addQuery` | Adds `query` at the front; an equal query already cached moves to the front instead of being repeated. | `CYLSearchSuggestionCache.addQuery` |
+@@ -291,13 +292,13 @@ Rows: 320; matched 293, TODO 27; score 91/100.
+ | **class `CYLSearchSuggestionStore`** | The built-in caches: a database, `SharedPreferences` or a file, behind one class (iOS `CYLSearchSuggestionStore`). | **class `CYLSearchSuggestionStore`** |
+ | `CYLSearchSuggestionStore.name` | Separates the caches of different search screens: the database key, the preferences key or the file name. | `CYLSearchSuggestionStore.name` |
+ | `CYLSearchSuggestionStore.maximumCount` | The largest number of queries kept; the oldest go first. | `CYLSearchSuggestionStore.maximumCount` |
+-| **enum `CYLLineBreakMode`** | How a long suggestion is cut (iOS `NSLineBreakMode`). | TODO |
+-| `CYLLineBreakMode.WordWrapping` | The whole text on several lines, wrapped at word boundaries. | TODO |
+-| `CYLLineBreakMode.CharWrapping` | The whole text on several lines, wrapped at any character. | TODO |
+-| `CYLLineBreakMode.Clipping` | One line, cut off at the edge. | TODO |
+-| `CYLLineBreakMode.TruncatingHead` | One line with an ellipsis at the start. | TODO |
+-| `CYLLineBreakMode.TruncatingTail` | One line with an ellipsis at the end. | TODO |
+-| `CYLLineBreakMode.TruncatingMiddle` | One line with an ellipsis in the middle. | TODO |
++| **enum `CYLLineBreakMode`** | How a long suggestion is cut (iOS `NSLineBreakMode`). | `NSLineBreakMode` (`CYLSearchView.suggestionLineBreakMode`) |
++| `CYLLineBreakMode.WordWrapping` | The whole text on several lines, wrapped at word boundaries. | `NSLineBreakMode.byWordWrapping` |
++| `CYLLineBreakMode.CharWrapping` | The whole text on several lines, wrapped at any character. | `NSLineBreakMode.byCharWrapping` |
++| `CYLLineBreakMode.Clipping` | One line, cut off at the edge. | `NSLineBreakMode.byClipping` |
++| `CYLLineBreakMode.TruncatingHead` | One line with an ellipsis at the start. | `NSLineBreakMode.byTruncatingHead` |
++| `CYLLineBreakMode.TruncatingTail` | One line with an ellipsis at the end. | `NSLineBreakMode.byTruncatingTail` |
++| `CYLLineBreakMode.TruncatingMiddle` | One line with an ellipsis in the middle. | `NSLineBreakMode.byTruncatingMiddle` |
+ | **enum `CYLSearchSuggestionStyle`** | How the suggestions are shown under the search bar (`CYLSearchView.suggestionStyle`). | **enum `CYLSearchSuggestionStyle`** |
+ | `CYLSearchSuggestionStyle.List` | One suggestion per row with its icon (`suggestionsTableView`; iOS table view). | `CYLSearchSuggestionStyle.list` |
+ | `CYLSearchSuggestionStyle.Tags` | Tags that wrap like words (`suggestionsTagView`, CollectionViewClassifyMenu's `CYLTagListView`; iOS collection view). | `CYLSearchSuggestionStyle.tags` |
+@@ -310,7 +311,7 @@ Rows: 320; matched 293, TODO 27; score 91/100.
+ | `CYLSearchViewDelegate.searchViewDidSelectSuggestion` | A suggestion was tapped (MaterialSearchView `setOnItemClickListener`). | `CYLSearchViewDelegate.-searchView:didSelectSuggestion:atIndex:` |
+ | `CYLSearchViewDelegate.searchViewVoiceButtonClicked` | The voice button was tapped. | `CYLSearchViewDelegate.-searchViewVoiceButtonClicked:` |
+ | `CYLSearchViewDelegate.searchViewNavigationButtonClicked` | The navigation button (the back arrow by default) was tapped. | `CYLSearchViewDelegate.-searchViewNavigationButtonClicked:` |
+-| **class `CYLSearchSuggestionCell`** | A suggestion row of a `CYLSearchView`: an icon and a text (iOS `UITableViewCell` with a list content configuration). | TODO |
++| **class `CYLSearchSuggestionCell`** | A suggestion row of a `CYLSearchView`: an icon and a text (iOS `UITableViewCell` with a list content configuration). | `UITableViewCell` with a list content configuration (`CYLSearchView.suggestionCellConfiguration`) |
+ | `CYLSearchSuggestionCell.imageView` | The icon before the text (`suggestionImage`). | `CYLSearchSuggestionCell.imageView` |
+ | `CYLSearchSuggestionCell.textLabel` | The suggestion text. | `CYLSearchSuggestionCell.textLabel` |
+ | **class `CYLSearchView`** | A search page that opens over its host view (iOS `CYLSearchView`; MiguelCatalan and lapism `MaterialSearchView`): a `CYLSearchBarView` below the status bar, a divider, a list of su | **class `CYLSearchView`** |
+@@ -338,7 +339,7 @@ Rows: 320; matched 293, TODO 27; score 91/100.
+ | `CYLSearchView.dividerColor` | The color of `dividerView` (lapism `setDividerColor`). | `CYLSearchView.dividerColor` |
+ | `CYLSearchView.contentView` | A view of yours shown under the divider, behind the suggestions (lapism `addView`): a results list, a history, anything. | `CYLSearchView.contentView` |
+ | `CYLSearchView.scrimColor` | The color behind the page while it is open (lapism `setScrimColor`). | `CYLSearchView.scrimColor` |
+-| `CYLSearchView.pageBackgroundColor` | The page background. | TODO |
++| `CYLSearchView.pageBackgroundColor` | The page background. | `CYLSearchView.backgroundColor` (override) |
+ | `CYLSearchView.suggestions` | The suggestions to filter as the text changes (MaterialSearchView `setSuggestions`). | `CYLSearchView.suggestions` |
+ | `CYLSearchView.suggestionFilter` | Decides whether a suggestion matches the query: `(suggestion, query) -> Boolean`. | `CYLSearchView.suggestionFilter` |
+ | `CYLSearchView.showsSuggestionsForEmptyQuery` | Lists every suggestion while the query is empty. | `CYLSearchView.showsSuggestionsForEmptyQuery` |
+-- 
+2.51.1.windows.1
+

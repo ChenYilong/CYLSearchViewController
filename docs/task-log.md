@@ -5,6 +5,13 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-04, macOS session): append the iOS part to the week 20261201 handover
+
+- Context: the week folder takes one file; another session had created it (pull request 26).
+- Requirements: all TODOs, major defects, open decisions, advisor score with missing points, branch and bug tables, push, link.
+- Prompt (paraphrased in English, personal content left out): write an English handover document for the next developer under `docs/todo/<week>/`, one file per folder, append if it exists; include every TODO, defect and undecided question, an advisor score out of 100 against the release standard, a branch table and a bug table; push and give the link. Follow-up (verbatim): "提交所有本地未提交的内容，提交pr，并加入交接文档。标注todo" (commit everything uncommitted, open the pull request, add the handover document, mark the TODOs).
+- Result: section 11 appended to the handover file. No source change.
+
 ## TODO (2026-12-04): SonarCloud static analysis
 
 - Prompt (verbatim): "模仿cyltabbar项目给本项目加SonarCloud 静态分析"
@@ -4480,3 +4487,25 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 - DONE 2026-12-03: README core feature screenshots (README "Screenshots"): one stitched image of three screens, original pixels, labeled, in the image repository (commit `b3fa09d` there). Captured on iPhone 18 Pro, iOS 27.2, Xcode 27.2, master `5a9a1368`; PlaceHolder came from a local shallow clone of its pinned commit because cloning the main repository drops (same sources).
 
+
+## DONE (2026-12-04): English handover document in `docs/todo/20261201`
+
+- Context and branch: `docs/handover-20261201`, from `feat/example-spm` (pull request 25, the one open pull request).
+- Prompt (verbatim; the sentence about the owner's personal situation and the closing clause about forwarding the link are left out):
+  "我要把这个项目的开发工作交给下一个同事，请你写一份全英文交接文档。放进docs的todo文件夹，如果没有就新建。在todo 文件夹下新建一个文件夹，文件名规则为 ： 年月第几周 ，举例说明：20261104 表示2026年11月的第四周。首先你要查到我们现在在本月的哪一周，然后再新建文件夹。如果该文件夹已经存在则无须新建文件夹。文件夹新建好后创建文档，注意这个文件夹下只能有一个文件，你如果发现已经有文件，你要进入文件追加内容，而非再新建文件。文档名为本次交接任务的重点todo项的提炼内容总结，需要标题告诉下一个同事，你接下来重点做什么。文档内容要写入目前项目所有todo。并要求advisor对目前项目进度打分，以及距离发布标准，百分制打分，能得多少分以及miss point在哪里。事无巨细，todo 重大缺陷，还没做决定的一些问题都要记录下。给出表格，第一列 本项目所有处于open 状态的分支地址，第二列以及每个分支的进度百分比评估，第三列todo项。再给出表格，本项目中所有bug 列表，以及为什么没有修，以及修复计划，修复思路，以及相关文档地址。立即推送到本分支。由于仅仅是文档，修复，没有代码风险。文档好后，把基于分支的，我能直接访问的GitHub https开头的链接发给我。"
+- Prompt (English): Write an all-English handover document in `docs/todo/<year month week>` (one file per folder; append when it
+  exists), titled with what the next colleague does first, holding every TODO, the advisor's score against release standard with
+  missing points, a table of open branches (address, percentage, TODO), a bug table (why not fixed, plan, approach, documents) and
+  open decisions; push it and send the GitHub link.
+- Acceptance: 100 = all of the above pushed and the link opens; 60 = document pushed with scores and both tables.
+- Result: [the handover](todo/20261201/Next-Green-CI-Release-0.1.1-NonIOS-Pins-By-Tag-Publish-Decision.md). Limit: inline TODO words
+  in documents were not reviewed line by line.
+
+## DONE (2026-12-04): commit all local-only work and record it in the handover
+
+- Branch: `docs/handover-20261201` (pull request 26).
+- Prompt (verbatim): "提交所有本地未提交的内容，提交pr，并加入交接文档。标注todo"
+- Prompt (English): "Commit everything not yet committed locally, open a pull request, add it to the handover document, mark TODOs."
+- Acceptance: 100 = every local-only change is on GitHub or listed with the reason; 60 = the uncommitted changes are on GitHub.
+- Result: section 10 of the handover; three patches in `docs/archive/20261201/`. Binary `.svga` files and the screenshot are not
+  committed. TODOs are in section 10.
