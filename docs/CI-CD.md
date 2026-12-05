@@ -255,3 +255,11 @@ tab bar with SVGA icons. Cropped, original pixels.
   - **Full marks (100)**: The fix passes local `shellcheck scripts/*.sh`, is pushed to PR #27, and its GitHub Actions `shellcheck` job succeeds.
 - **Result**: Updated the inline suppression to cover both SC2317 and SC2329. `shellcheck scripts/*.sh`, `bash scripts/test-ci-docs-only.sh` (with local GPG signing disabled for its throwaway commits), and `sh scripts/check-podspec-parity.sh` pass. GitHub Actions run [47451697477](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47451697477) confirms the `shellcheck` job passes on commit `5dd8352`.
 - **Score**: 100/100 for the requested failure. The manual workflow run failed separately in `Example build and analyze` because SwiftPM could not map a `Lottie` binary target while resolving `rive-ios`; `Example screenshots` then failed because the build produced no screenshots. Those failures do not involve this script change and were not altered.
+
+## TODO (2026-12-05): finish removing `pod lib lint`; list the tab bar blockers
+
+- Context: branch `feat/spm-static-handoff`, PR #27; `pod lib lint` left CI on 2026-12-04, `scripts/ci-build-core.sh` replaced it.
+- Requirements: remove what is left of it, make the Swift Package Manager check equivalent, and write a prompt for the CYLTabBarController session listing what this repository needs from it, above all what blocks CI.
+- Prompt (verbatim): "ci 流程继续移除pod lint 替换位 swift spm 等效流程检查 生成prompt将你需要cyltabbar 协助的内容都列出，重点是阻塞你的ci流程的任务全部列出，我粘贴给他。"
+- Prompt (English): "In CI, keep removing pod lint and replace it with an equivalent Swift Package Manager check. Generate a prompt listing everything you need CYLTabBarController to help with, above all every task blocking your CI; I will paste it to that session."
+- Acceptance: 100 = no live instruction names the removed lint, the core check links (seen in a CI log), the prompt is delivered; 60 = the first and third.
