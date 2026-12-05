@@ -21,8 +21,9 @@ Pull requests, pushes to `master` and to `claude/**` branches, and manual runs
 | Changes | `ubuntu-latest` | A pull request that changes only `docs/`, `assets/` or `*.md` skips the macOS steps; the jobs still pass | Same |
 | shellcheck | `ubuntu-latest` | `shellcheck scripts/*.sh` | Same |
 | Public API comments | `ubuntu-latest` | `scripts/check-public-api-comments.sh` (AGENTS.md, "Comments on public API") | New here |
+| Cold package resolve evidence (NOT applied) | macOS | Patch `docs/todo/20261204/cold-resolve-job.patch`: `scripts/spm-cold-resolve.sh` twice cold, then `REUSE=1`; uploads the logs; never fails the run (UNVERIFIED, 2026-12-05) | New here |
 | Swift package core | macOS | `scripts/ci-build-core.sh` | Same |
-| Example build and analyze | macOS | Clones the sibling `CYLTableViewPlaceHolder`, warns when the CYLTabBarController pin is stale, then runs `scripts/ci-build-example.sh build` and `analyze`; fails on warnings in `Sources/` | `framework` + `examples` |
+| Example build and analyze | macOS | Takes its dependencies through Swift Package Manager and runs `scripts/ci-build-example.sh build` and `analyze`; fails on warnings in `Sources/` | `framework` + `examples` |
 | Unit tests | macOS | `scripts/unit-tests.sh` (test action of the shared `CYLSearchExample` scheme) | Same |
 
 Not copied: the Carthage job (this pod ships no XCFramework) and the demo
@@ -242,3 +243,38 @@ tab bar with SVGA icons. Cropped, original pixels.
 - **Decision (agent, cited, the owner can overrule)**: the rule is applied in this repository too, as the same message says the agent rules are to be
   updated ("我想修改agent文件规则，更新ci cd的tag") and memory `commit-push-on-feature-branches`; the prompt for other projects was given in the reply.
 - **Result**: section "Query CI through the GitHub MCP first" in `docs/instructions/ci-cd.md` and in the skill `cyl-ci-wait`; tag line and skill row updated.
+
+## DONE (2026-12-05): Fix shellcheck failure for the CocoaPods size script
+
+- **Branch**: `feat/spm-static-handoff`; PR #27.
+- **Context**: GitHub Actions run [47431509361](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47431509361) failed in the `shellcheck` job on `scripts/measure-cocoapods-size.sh:17` with SC2329. The function is registered as an EXIT trap; its inline suppression named only SC2317. The other six jobs passed.
+- **Requirements**: Identify the Actions failure cause and implement the smallest fix that lets the CI lint job pass.
+- **Prompt (verbatim)**: "Fix the failing GitHub Actions job. Analyze the Actions logs, identify the root cause of the failure, and implement a fix. Job URL: https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47431509361/job/145386046136."
+- **Acceptance**:
+  - **Pass (60)**: Correct the suppression for the trap-invoked function and demonstrate that ShellCheck accepts all `scripts/*.sh`.
+  - **Full marks (100)**: The fix passes local `shellcheck scripts/*.sh`, is pushed to PR #27, and its GitHub Actions `shellcheck` job succeeds.
+- **Result**: Updated the inline suppression to cover both SC2317 and SC2329. `shellcheck scripts/*.sh`, `bash scripts/test-ci-docs-only.sh` (with local GPG signing disabled for its throwaway commits), and `sh scripts/check-podspec-parity.sh` pass. GitHub Actions run [47451697477](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/47451697477) confirms the `shellcheck` job passes on commit `5dd8352`.
+- **Score**: 100/100 for the requested failure. The manual workflow run failed separately in `Example build and analyze` because SwiftPM could not map a `Lottie` binary target while resolving `rive-ios`; `Example screenshots` then failed because the build produced no screenshots. Those failures do not involve this script change and were not altered.
+
+## TODO (2026-12-05): finish removing `pod lib lint`; list the tab bar blockers
+
+- Context: branch `feat/spm-static-handoff`, PR #27; `pod lib lint` left CI on 2026-12-04, `scripts/ci-build-core.sh` replaced it.
+- Requirements: remove what is left of it, make the Swift Package Manager check equivalent, and write a prompt for the CYLTabBarController session listing what this repository needs from it, above all what blocks CI.
+- Prompt (verbatim): "ci 流程继续移除pod lint 替换位 swift spm 等效流程检查 生成prompt将你需要cyltabbar 协助的内容都列出，重点是阻塞你的ci流程的任务全部列出，我粘贴给他。"
+- Prompt (English): "In CI, keep removing pod lint and replace it with an equivalent Swift Package Manager check. Generate a prompt listing everything you need CYLTabBarController to help with, above all every task blocking your CI; I will paste it to that session."
+- Status: lint references removed and the consumer made dynamic (`c749ec1`); no CI log of the link step yet. Prompt: [Tab-Bar-Request.md](todo/20261205/Tab-Bar-Request.md). `scripts/ci-checkout-dependencies.sh` is no longer called by any workflow (kept).
+- Acceptance: 100 = no live instruction names the removed lint, the core check links (seen in a CI log), the prompt is delivered; 60 = the first and third.
+
+## TODO (2026-12-05): watch PR #27 CI for three hours and fix every error
+
+- Context: branch `feat/spm-static-handoff`, head `e5628af`, iOS run 47464525456 queued at 15:04 NZDT; the window ends about 18:05 NZDT.
+- Requirements: watch CI for three hours; fix each CI error as it appears.
+- Prompt (verbatim, English): "watch ci for 3 hour and keep fix ci error"
+- Acceptance: 100 = every job of the newest head green inside the window; 60 = every failure diagnosed, with a fix pushed or its blocker named.
+- Status: started. This entry is pushed with the first fix, so the queued run is not replaced.
+
+### Watch results so far (2026-12-05, 16:51 NZDT)
+
+- Run 47464525456 (`e5628af`): all seven iOS jobs green. Run 47472224197 (`6487e0e`): all seven green; the core job printed `consumer link ok (dd/Build/Products/Debug-iphonesimulator/PackageFrameworks/CoreConsumer.framework/CoreConsumer)`.
+- No new CI error appeared after `e5628af`, so no fix was needed.
+- TODO: the package resolve retry is still unproven. The example build and screenshot jobs of `e5628af` restored a warm package cache, so no cold resolve ran. It is proven by the first run whose cache key misses and whose log shows `Package resolution failed (attempt 1)` followed by a green build, or disproven by a red one.

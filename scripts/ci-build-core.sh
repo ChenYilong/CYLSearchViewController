@@ -3,7 +3,7 @@
 # The Swift Package Manager check of the core (Package.swift at the root), in place of `pod lib lint` (2026-12-04). Into empty folders
 # under build/spm-core, for the iOS Simulator:
 #   1. the manifest loads and Lottie is not in the graph (the core asks for no animation engine);
-#   2. a throwaway consumer package imports the module from Swift and from Objective-C and builds, as lint built an app with the pod;
+#   2. a throwaway consumer package imports the module from Swift and from Objective-C, builds and links (a dynamic library), as lint built an app;
 #   3. the built resource bundle holds the same files as Resources/CYLSearchViewController.bundle (strings, images, LICENSE).
 # Warnings do not fail it (lint ran with --allow-warnings).
 set -eu
@@ -33,7 +33,7 @@ let core = Target.Dependency.product(name: "CYLSearchViewController", package: "
 let package = Package(
     name: "CoreConsumer",
     platforms: [.iOS(.v15)],
-    products: [.library(name: "CoreConsumer", targets: ["SwiftUse", "ObjCUse"])],
+    products: [.library(name: "CoreConsumer", type: .dynamic, targets: ["SwiftUse", "ObjCUse"])],
     dependencies: [.package(path: "$ROOT")],
     targets: [.target(name: "SwiftUse", dependencies: [core]), .target(name: "ObjCUse", dependencies: [core])]
 )
@@ -48,6 +48,10 @@ echo 'id CYLUseFromObjC(void);' > "$APP/Sources/ObjCUse/include/Use.h"
   exit 1
 }
 echo "consumer build ok"
+# The consumer product is dynamic, so its framework binary exists only when the link with the core succeeded.
+LINKED="$(find "$OUT/dd/Build/Products" -type f -path '*CoreConsumer.framework/CoreConsumer' | head -n 1)"
+[ -n "$LINKED" ] || { echo "error: CoreConsumer.framework was not linked" >&2; exit 1; }
+echo "consumer link ok (${LINKED#"$OUT"/})"
 
 echo "== resource bundle"
 BUILT="$(find "$OUT/dd/Build/Products" -type d -name CYLSearchViewController.bundle | head -n 1)"

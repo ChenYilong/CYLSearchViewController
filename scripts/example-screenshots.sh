@@ -35,6 +35,8 @@ xcrun simctl status_bar "$DEVICE_ID" override --time 9:41 --batteryState charged
 # SwiftPM clones over HTTP/1.1 with the system git (docs/instructions/ci-cd.md).
 export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
 rm -rf "$BUILD"
+# A cold first resolve can fail on the CI runner; resolve with retries before the build.
+bash scripts/resolve-packages.sh
 xcodebuild build \
   -project CYLSearchExample.xcodeproj \
   -scmProvider system \

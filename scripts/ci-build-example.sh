@@ -25,6 +25,9 @@ if [[ "$ACTION" == "analyze" ]]; then
   ANALYZE_SETTINGS=(CLANG_ANALYZER_OUTPUT=plist-html "CLANG_ANALYZER_OUTPUT_DIR=$ROOT/build/analyzer")
 fi
 
+# A cold first resolve can fail on the CI runner; resolve with retries before the build.
+bash scripts/resolve-packages.sh
+
 set +e
 xcodebuild "$ACTION" \
   -project CYLSearchExample.xcodeproj \

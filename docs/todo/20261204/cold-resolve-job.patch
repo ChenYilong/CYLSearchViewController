@@ -1,0 +1,40 @@
+diff --git a/.github/workflows/ios.yml b/.github/workflows/ios.yml
+index b2b8d78..5d56dc9 100644
+--- a/.github/workflows/ios.yml
++++ b/.github/workflows/ios.yml
+@@ -92,6 +92,35 @@ jobs:
+         if: needs.changes.outputs.code == 'true'
+         run: scripts/ci-build-core.sh
+ 
++  # Evidence for "binary target 'Lottie' could not be mapped to an artifact" on the runner's Xcode 26.x
++  # (docs/Swift-Package-Manager.md): two cold resolves and one that reuses the packages. UNVERIFIED (static, 2026-12-05).
++  # The first cold attempt is expected to fail, so the job never fails the run; the logs are the result.
++  cold-resolve:
++    name: Cold package resolve evidence
++    needs: changes
++    if: needs.changes.outputs.code == 'true'
++    continue-on-error: true
++    concurrency:
++      group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-cold-resolve', github.ref) || format('ios-skip-{0}-cold-resolve', github.run_id) }}
++      cancel-in-progress: false
++    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
++    timeout-minutes: 45
++    steps:
++      - uses: actions/checkout@v4
++      - name: Resolve cold, cold again, then reuse
++        run: |
++          bash scripts/spm-cold-resolve.sh "$RUNNER_TEMP/cold-1" || true
++          bash scripts/spm-cold-resolve.sh "$RUNNER_TEMP/cold-2" || true
++          REUSE=1 bash scripts/spm-cold-resolve.sh "$RUNNER_TEMP/cold-1" || true
++      - uses: actions/upload-artifact@v4
++        if: always()
++        with:
++          name: cold-resolve-logs
++          path: |
++            ${{ runner.temp }}/cold-*/summary*.txt
++            ${{ runner.temp }}/cold-*/resolve-verbose*.log
++          if-no-files-found: warn
++
+   # The example app, then the static analyzer; a warning in the package's own sources (Sources/) fails the job.
+   example:
+     name: Example build and analyze
