@@ -17,6 +17,16 @@ Written 2026-12-04 by the Linux session. Everything below is **UNVERIFIED (stati
 | G-upstream | `git ls-remote --tags` shows the tag the item needs | **Not met**: tab bar mirror `1.100.3`: absent; `CYLSearchViewController-Swift` `0.1.1`: absent (checked 2026-12-04) |
 | G-mac | The toolchain of the test is present, with the exact version | Not met on this host. Needs: Xcode 26.6 (CI diagnosis) and 27.2 (parity), `pod`, `flutter`, `node` and `yarn` |
 
+## Ready-to-test standard (2026-12-05, macOS amendment)
+
+An item runs only when all hold; otherwise it is written, marked UNVERIFIED, and the failed gate is recorded:
+**G-static** (`bash -n`, `shellcheck`, `actionlint` on touched workflows, commit-message check), **G-tool** (exact toolchain,
+versions taken from the run's output), **G-upstream** (tag exists), **G-clean** (new output folder, no shared simulator, no
+other download during a cold-resolve attempt that fails), **G-evidence** (command, exit code, kept log, versions).
+
+Results: [Swift-Package-Manager.md](../../Swift-Package-Manager.md), "Result 8". H1 PASS on 27.2, NOT RUN on 26.6 (G-tool);
+H2 PASS; H3 PASS; H4 not applied (G-upstream); H5 not written; H6 pending. No simulator was booted.
+
 ## Order for the macOS session
 
 1. H1 on Xcode 26.6, then on 27.2 (the only way to explain CI run 47257681133).
