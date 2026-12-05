@@ -65,7 +65,7 @@ Later on 2026-12-05: H6 PASS (Flutter iOS built, CocoaPods mode, not launched). 
 - Code: `docs/todo/20261204/after-upstream-tags.patch`: Flutter plugin manifest `CYLSearchViewController-Swift` `from: "0.1.1"` and the core's tab bar mirror floor `from: "1.100.3"` (with `traits: []` unchanged). Status: UNVERIFIED (static, 2026-12-04); `git apply --check` passes.
 - Precondition (G-upstream): both tags exist (`git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git | grep 1.100.3`, `git ls-remote --tags https://github.com/ChenYilong/CYLSearchViewController-Swift.git | grep 0.1.1`). Applying earlier makes every resolve fail, CI included.
 - Commands: `git apply docs/todo/20261204/after-upstream-tags.patch`, then `swift package resolve` (root) and `swift package dump-package` on the Flutter manifest; run `scripts/ci-spm.sh --core remote` as in Result 7.
-- Expected: resolves with the new floors; `ci-spm: OK`. The SVGA and PAG traits themselves are not in this patch (see H5).
+- Expected: resolves with the new floors; `ci-spm: OK`. Since 2026-12-05 a third hunk (`CYLSearchExample/Packages/ExampleDependencies/Package.swift`) also names the `PAG` and `SVGA` traits; it is UNVERIFIED and needs a tab bar tag that ships them (see H5).
 
 ### H5. SVGA and PAG demos under SwiftPM: NOT written
 
