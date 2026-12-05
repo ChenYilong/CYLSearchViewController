@@ -346,8 +346,7 @@ Needs the owner's authorization to read the tab bar manifest outside this projec
 
 `flutter build ios --simulator --debug` (Flutter 3.47.9, Dart 3.13.7, Xcode 27.2) in `CrossPlatform/flutter_cylsearch/example`:
 the log stayed at `Running pod install...` from 14:41 to 14:56 NZDT with no output, and the run was stopped. No `Runner.app`
-was built. The cause was not diagnosed. The React Native half of row 5a is H3 (PASS). TODO: rerun with
-`flutter build ios --simulator --debug -v` to see which pod stalls.
+was built. The cause was not diagnosed then. The React Native half of row 5a is H3 (PASS). DONE: rerun, see "H6 rerun" below.
 
 ### H6 rerun: Flutter iOS build: PASS (2026-12-05 16:39 NZDT)
 
@@ -356,7 +355,7 @@ The plugin builds in CocoaPods mode (`enable-swift-package-manager: false` in th
 
 - `pod install --verbose` in `example/ios`: `Pod installation complete! There are 20 dependencies from the Podfile and 17 total pods installed.`
 - `flutter build ios --simulator --debug -v`: `** BUILD SUCCEEDED **`, `Built build/ios/iphonesimulator/Runner.app`; the app holds `flutter_cylsearch_privacy.bundle`. Not launched.
-- Earlier attempts: the plain build was stopped by a 15 minute and then a 900 second silence guard while `pod install` ran. The direct verbose install then finished, so the silence was likely slow first downloads (inferred, no timing per pod was recorded).
+- Measured: under `flutter build -v` nothing was printed for 900 s after `Running pod install...`; the direct `pod install --verbose` then printed steadily and finished in about 12 minutes (16:25 to 16:37). No pod stalled: the guard stopped a working install that Flutter ran silently. Slow first downloads as the reason for the duration is inferred.
 - The Flutter SDK sits behind a link to another volume, so `flutter` ran outside the command sandbox. The local SDK rewrites `pubspec.lock`; that change was not committed.
 
 ### Owner decision and answers (2026-12-05, later)
@@ -365,6 +364,8 @@ The plugin builds in CocoaPods mode (`enable-swift-package-manager: false` in th
 - **H1:** done on Xcode 27.2; the Xcode 26.6 run is waived by the owner. The 26.6 cause above stays inferred from CI logs.
 - **H4:** not applicable by the owner's decision: the floors are already the newest published versions (tab bar mirror 1.100.2, `CYLSearchViewController-Swift` 0.1.0), which Result 7 ran with `ci-spm.sh --core remote`. The patch stays unapplied; applying it breaks every resolve.
 - **H5:** read `Package.swift` of CYLTabBarController branch `feat/harmony-animated-item-engines` at `1bd55fc2`. Traits `PAG` and `SVGA` (off by default) exist there only; products `libpag` (package `pag-ios`, from 4.5.106) and `SVGAPlayerLite` (package `SVGAPlayer-Lite`, from 1.0.8). Mirror 1.100.2 has only `Lottie` and `Rive`, so the versions published today cannot carry H5. The after-tags patch now names the four traits (UNVERIFIED); no demo code is written that would compile to nothing.
+
+Task "fix, use what we have" (logged after the work). Acceptance 100 = the four pasted TODOs closed or waived by the owner; 60 = H6 run. Status: DONE except the retry proof: H1 26.6 waived, H6 PASS, link step seen in CI run 47472224197, H4/H5 not applicable until a newer tag; the retry is unproven (`docs/CI-CD.md`).
 
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 

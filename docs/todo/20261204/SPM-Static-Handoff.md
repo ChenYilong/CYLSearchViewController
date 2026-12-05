@@ -69,12 +69,12 @@ Later on 2026-12-05: H6 PASS (Flutter iOS built, CocoaPods mode, not launched). 
 
 ### H5. SVGA and PAG demos under SwiftPM: NOT written
 
-- Reason: the trait, product and module names are in the tab bar repository (branch `feat/harmony-animated-item-engines`, commit `eff05200`, "not verified yet"), a file outside this project; the file-scope rule needs the owner's authorization to read it, and guessing names would give code that compiles to nothing. Also blocked by G-upstream (tag `1.100.3`).
-- When unblocked: add the trait names to the core's tab bar requirement (H4), then guard the demo code with `#if canImport(<module>)` so it compiles out until the trait is on.
+- Reason: waits for a tab bar tag with the `PAG` and `SVGA` traits; names read at `1bd55fc2` on 2026-12-05 with the owner's authorization (see `docs/Swift-Package-Manager.md`, "Owner decision and answers").
+- When unblocked: apply the after-tags patch with that tag as the floor, then guard the demo code with `#if canImport(<module>)` so it compiles out until the trait is on.
 
 ### H6. Row 5a: Flutter and React Native iOS builds
 
-- Not code. After H3: React Native as in H3. Flutter: from `CrossPlatform/flutter_cylsearch/example`, `flutter build ios --simulator --debug` (expected: `Built build/ios/iphonesimulator/Runner.app`; the app holds `flutter_cylsearch_privacy.bundle`). Status: UNVERIFIED (not run).
+- Not code. After H3: React Native as in H3. Flutter: from `CrossPlatform/flutter_cylsearch/example`, `flutter build ios --simulator --debug` (expected: `Built build/ios/iphonesimulator/Runner.app`; the app holds `flutter_cylsearch_privacy.bundle`). Status: PASS 2026-12-05 (`docs/Swift-Package-Manager.md`, "H6 rerun").
 
 ### Not written here
 
