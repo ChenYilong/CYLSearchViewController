@@ -5,6 +5,37 @@ SPM-only app `Examples/CYLTabBarSPM`. English only. The size and rubric method f
 [Swift-Package-Slimming.md](https://github.com/ChenYilong/CYLTabBarController/blob/feat/harmony-animated-item-engines/docs/Swift-Package-Slimming.md)
 of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric name this repository).
 
+## TODO (2026-12-05): macOS test batch of the static SPM handoff
+
+- Context: branch `feat/spm-static-handoff` with `feat/example-spm` (`00042d4`) merged; items H1 to H6 of [the handoff](todo/20261204/SPM-Static-Handoff.md). Host: macOS 27.3, Xcode 27.2.
+- Requirements: run H1, H2, H3, H6, and H4 only when both upstream tags exist; record command, output, PASS/FAIL and versions here and in the handoff; commit and push; no waiting for CI or other sessions.
+- Prompt (verbatim, English original, no translation needed):
+
+```text
+macOS test batch for CYLSearchViewController. All code was written statically on Linux and is UNVERIFIED. Do not wait for CI or other sessions. Record every output in docs/Swift-Package-Manager.md and the handoff doc; commit and push.
+Where: branch feat/spm-static-handoff (based on feat/example-spm; no PR yet). Read docs/todo/20261204/SPM-Static-Handoff.md in full first; git pull feat/example-spm too. Read docs/instructions/git.md, behavioral.md and AGENTS.md before any git operation. Use your own simulator only; stop the app and the simulator when done.
+1. H1 (most valuable): Xcode 26.6 first, then the newest Xcode: `bash scripts/spm-cold-resolve.sh /tmp/cold-26.6` (new empty folder each time). Explain why the FIRST cold resolve fails on Xcode 26.6 with "binary target 'Lottie' could not be mapped to an artifact with expected name 'Lottie'" and the second succeeds (CI run 47420835457 passed on the second try; failing run 47257681133). Run it twice cold, and once reusing the same SourcePackages folder. Send summary.txt and resolve-verbose.log to the CYLTabBarController session.
+2. H2: `bash scripts/measure-cocoapods-size.sh master`; paste the du tables beside "CocoaPods side by side (row 4c)" (old git-clone numbers: 899708 KB vs 9208 KB SwiftPM).
+3. H3: React Native iOS tab bar by tag 1.100.0 instead of commit ee8ed370 (fetch script, yarn, pod install, xcodebuild for the simulator). On a missing symbol, revert the two edits and report it.
+4. H6 (row 5a): `flutter build ios --simulator --debug` in CrossPlatform/flutter_cylsearch/example, then the React Native build.
+5. H4 only if tab bar mirror 1.100.3 and CYLSearchViewController-Swift 0.1.1 both exist (git ls-remote --tags): then git apply docs/todo/20261204/after-upstream-tags.patch and run scripts/ci-spm.sh --core remote. Otherwise do not apply.
+Report per item: command, output, PASS/FAIL, Xcode and macOS versions. The scripts were never run; fix them in place if wrong and say what you changed. Acceptance 60 = H1 and H2 recorded; 100 = all items. End with TODO (n points) lines. English only in files and commits (git cz style, author line, scripts/check-commit-message.sh).
+```
+
+- Repeated owner prompt during the batch (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- English: "Write the code statically and test it all at once when the test conditions are met. Hand it over once to the right session for testing. Do not wait for CI or other sessions. Code first; tests and CI last. The advisor sets the standard; Sonnet writes and tests. Write the code for these platforms statically too, all marked unverified; I verify by hand."
+- Acceptance: 100 = all items; 60 = H1 and H2 recorded.
+- Status: STARTED.
+
+## TODO (2026-12-04): static code for the open SPM items, tests left for a macOS session
+
+- Context: the remaining SPM items need Xcode, CocoaPods or Flutter, which the Linux session does not have; the owner ordered code first, tests and CI last, in one handoff.
+- Requirements: write the code statically and mark it unverified; gates and commands per item in [docs/todo/20261204/SPM-Static-Handoff.md](todo/20261204/SPM-Static-Handoff.md).
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Prompt (English): "Write the code statically and test it all at once when the test conditions are met; tests and CI last. The advisor sets the standard; Sonnet writes and tests. Write the code for these platforms statically too, all marked unverified; the owner verifies by hand."
+- Acceptance: 100 = every handoff item's gate met and its expected output seen; 60 = items H1 and H2 run on a Mac and their output recorded here.
+- Status: code written (branch `feat/spm-static-handoff`), UNVERIFIED; only the Linux gate G-static is met.
+
 ## Task (2026-12-04, owner): finish the CYLTabBarController SPM slimming support
 
 - Prompt (verbatim): "继续完成cyltabbar的spm瘦身支持"
@@ -242,6 +273,99 @@ So on 6.2.3 `traits: []` stops the binary downloads but not the clone of the two
 - Q6 (recalled): the "could not be mapped to an artifact" message is a known SwiftPM artifact-name mismatch, possible with two resolved variants of lottie-spm or a partial cache; not reproduced on Xcode 26.x, no verified workaround.
 - Q7: published tags are immutable; a new layout ships as a new tag.
 - Reading for this repository: the Xcode 26.6 runner (Swift 6.2 line, inferred, not checked) is in the range where the tab bar's measurement says `traits: []` is not honored for a remote dependency, which fits the CI failure; both 6.1.x results agree. Open for the owner: D15, tag 1.101.0 versus a new package layout, the Sonar gate cause, a Mac to run the Xcode 26.x cold resolve.
+
+## Result 8: macOS test batch (2026-12-05, macOS 27.3, Xcode 27.2 27B52, Swift 6.4.2, CocoaPods 1.17.0)
+
+Xcode 26.6 is not installed on this Mac. A first cold attempt inside the command sandbox failed on a write to
+`~/Library/Caches/org.swift.swiftpm` (not a package error) and is not counted. The counted runs share SwiftPM's manifest cache
+under `~/Library/Caches`; "cold" means empty `SourcePackages`, package cache and derived data. The H2 and H3 downloads ran at
+the same time, so run times are not comparable.
+
+### H1: cold resolve (`bash scripts/spm-cold-resolve.sh <new folder>`): PASS on 27.2, NOT RUN on 26.6
+
+| Run | Exit | `repositories` KB | `artifacts` KB | `checkouts` KB |
+|:---|--:|--:|--:|--:|
+| cold 1 | 0 | 128636 | 712436 | 523412 |
+| cold 2 | 0 | 128636 | 712436 | 523416 |
+| `REUSE=1` on cold 1 | 0 | 128636 | 712436 | 523412 |
+
+Resolved: `lottie-spm` 4.6.1, `rive-ios` 6.31.0, tab bar mirror 1.100.2, ClassifyMenu-Swift 1.0.1, PlaceHolder-Swift 2.0.0,
+Dealloc-Swift 1.4.0. No "could not be mapped" line. Script fixed before the runs: own `-packageCachePath` and
+`-derivedDataPath` (the shared cache would have made the second run warm), `REUSE=1` added (the script refused an existing folder).
+
+Why the first resolve fails on Xcode 26.6 (inferred from CI logs; not reproduced):
+
+- The runner's Swift is **6.3.3** (job 145348957461), not 6.2.x as assumed above.
+- Failing attempt 1: `'rive-ios'` unresolved, then `binary target 'Lottie' could not be mapped to an artifact`;
+  `repositories` 128628 KB (a full resolve here: 128636 KB) and `artifacts` 0. So every repository was fetched and the failure
+  comes before any binary artifact is downloaded. Attempt 2, 25 s later, updates `lottie-spm` and `rive-ios` and succeeds.
+- The core alone (job 145348957358, root manifest, `traits: []`) resolved without fetching either repository. The failure is
+  therefore specific to the example graph, where `ExampleDependencies` turns the `Lottie` and `Rive` traits on.
+- Hypothesis: on the first pass SwiftPM maps a trait-enabled binary target before the artifact of the just-fetched package is
+  registered; the second pass finds the fetched repositories. Unproven: no verbose log of a failing first attempt exists.
+- Run 47451697477 (commit `5dd8352`): `Example build and analyze` and `Example screenshots` failed this way, because only
+  `scripts/unit-tests.sh` retried. Both example scripts now call `scripts/resolve-packages.sh` (UNVERIFIED).
+- To capture the failing log: apply `docs/todo/20261204/cold-resolve-job.patch` (needs a push token with `workflow` scope).
+
+### H2: `bash scripts/measure-cocoapods-size.sh master` (`a1e2ee5`): PASS, `pod install` exit 0, 13 dependencies, 12 pods
+
+| `du -sk` (KB) | `Pods/` |
+|:---|--:|
+| CollectionViewClassifyMenu | 5912 |
+| CYLTabBarController | 3144 |
+| CYLTableViewPlaceHolder | 3080 |
+| lottie-ios | 1880 |
+| Protobuf | 1556 |
+| CYLUtils | 1544 |
+| CYLAnimatedItem | 788 |
+| SSZipArchive | 528 |
+| CYLBadge | 388 |
+| SVGAPlayerLite | 292 |
+| CYLDeallocBlockExecutor | 120 |
+| **`Pods/` total** (with project files) | **20652** |
+
+CocoaPods home after the install: 23152 KB (`cache` 19500, `repos` 3652). These are disk sizes after CocoaPods removed its git
+clones, not downloaded bytes, so they do not replace the clone-based row 4c figures (899708 KB against 9208 KB). Script fixed:
+the cache paths are `<CP_HOME_DIR>/cache`.
+
+### H3: React Native iOS with tab bar tag 1.100.0: PASS (build only, app not launched)
+
+`sh scripts/fetch-cyltabbar.sh` ("CYLTabBarController tag 1.100.0"), `yarn install` (Node 22.23.4), `pod install` (103
+dependencies, 102 pods), `xcodebuild build ... -destination 'generic/platform=iOS Simulator'`: **BUILD SUCCEEDED**. No missing
+symbol; the two edits stay. `Podfile.lock` was behind the Podfile (ClassifyMenu by commit instead of tag 1.0.0) and is updated.
+
+### H4: not applied
+
+`git ls-remote --tags`: tab bar mirror newest 1.100.2, `CYLSearchViewController-Swift` newest 0.1.0.
+
+### H5: not written
+
+Needs the owner's authorization to read the tab bar manifest outside this project, and tag 1.100.3.
+
+### H6: Flutter iOS build: NOT VERIFIED (stalled)
+
+`flutter build ios --simulator --debug` (Flutter 3.47.9, Dart 3.13.7, Xcode 27.2) in `CrossPlatform/flutter_cylsearch/example`:
+the log stayed at `Running pod install...` from 14:41 to 14:56 NZDT with no output, and the run was stopped. No `Runner.app`
+was built. The cause was not diagnosed then. The React Native half of row 5a is H3 (PASS). DONE: rerun, see "H6 rerun" below.
+
+### H6 rerun: Flutter iOS build: PASS (2026-12-05 16:39 NZDT)
+
+Supersedes the NOT VERIFIED entry above. macOS 27.3, Xcode 27.2 (27B52), Flutter 3.47.9, Dart 3.13.7, CocoaPods 1.17.0, git over HTTP/1.1.
+The plugin builds in CocoaPods mode (`enable-swift-package-manager: false` in the example's `pubspec.yaml`), so this proves the CocoaPods path, not SwiftPM.
+
+- `pod install --verbose` in `example/ios`: `Pod installation complete! There are 20 dependencies from the Podfile and 17 total pods installed.`
+- `flutter build ios --simulator --debug -v`: `** BUILD SUCCEEDED **`, `Built build/ios/iphonesimulator/Runner.app`; the app holds `flutter_cylsearch_privacy.bundle`. Not launched.
+- Measured: under `flutter build -v` nothing was printed for 900 s after `Running pod install...`; the direct `pod install --verbose` then printed steadily and finished in about 12 minutes (16:25 to 16:37). No pod stalled: the guard stopped a working install that Flutter ran silently. Slow first downloads as the reason for the duration is inferred.
+- The Flutter SDK sits behind a link to another volume, so `flutter` ran outside the command sandbox. The local SDK rewrites `pubspec.lock`; that change was not committed.
+
+### Owner decision and answers (2026-12-05, later)
+
+- Owner (verbatim): "fix use what we have on this macos , ignore version , just use what we have"; and earlier "i authorize you to read the tab bar manifest, if that session does not answer C."
+- **H1:** done on Xcode 27.2; the Xcode 26.6 run is waived by the owner. The 26.6 cause above stays inferred from CI logs.
+- **H4:** not applicable by the owner's decision: the floors are already the newest published versions (tab bar mirror 1.100.2, `CYLSearchViewController-Swift` 0.1.0), which Result 7 ran with `ci-spm.sh --core remote`. The patch stays unapplied; applying it breaks every resolve.
+- **H5:** read `Package.swift` of CYLTabBarController branch `feat/harmony-animated-item-engines` at `1bd55fc2`. Traits `PAG` and `SVGA` (off by default) exist there only; products `libpag` (package `pag-ios`, from 4.5.106) and `SVGAPlayerLite` (package `SVGAPlayer-Lite`, from 1.0.8). Mirror 1.100.2 has only `Lottie` and `Rive`, so the versions published today cannot carry H5. The after-tags patch now names the four traits (UNVERIFIED); no demo code is written that would compile to nothing.
+
+Task "fix, use what we have" (logged after the work). Acceptance 100 = the four pasted TODOs closed or waived by the owner; 60 = H6 run. Status: DONE except the retry proof: H1 26.6 waived, H6 PASS, link step seen in CI run 47472224197, H4/H5 not applicable until a newer tag; the retry is unproven (`docs/CI-CD.md`).
 
 ## Measurement rules (copied from the tab bar's rubric, fixed before measuring)
 
