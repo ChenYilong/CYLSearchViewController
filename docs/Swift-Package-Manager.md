@@ -677,3 +677,15 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - TODO (tab bar repository): `flutter_cyltabbar` needs a way to turn on `Rive` and `SVGA` under SwiftPM.
 - TODO (owner and platform sessions): the Flutter pin moves only together with the other tab bar pins and a CollectionViewClassifyMenu commit that bundles the same tab bar commit.
 - Status: DONE (acceptance 100: both results recorded; icon motion and PAG are the TODOs above). The build and run evidence is local; CI results are on pull request 29.
+
+### Open items after this task (2026-12-06)
+
+- Core tab bar floor: not raised. Basis: the owner's prompt in the 2026-12-05 test batch ("H4 only if" both tags exist, "Otherwise do not apply"), and `CYLSearchViewController-Swift` 0.1.1 does not exist. The two manifest hunks left in `docs/todo/20261204/after-upstream-tags.patch` go in together once 0.1.1 is released. The example traits were applied separately as H5, which needs only a tab bar tag that ships them.
+- `docs/todo/20261204/cold-resolve-job.patch`: superseded; the failure and the retries show in the normal CI log. Decided by the advisor; the file stays.
+- CI cache keys: `docs/todo/20261206/ci-cache-no-restore-keys.patch` drops the `restore-keys` fallbacks (`git apply --check` passes, not run in CI). Cost: a cold download whenever `Package.resolved` changes, which the resolve retry handles. It needs a push with `workflow` scope (owner). Decided by the advisor; basis: workflow edits are handed over as patches.
+- PAG demo: when it is written, fetch the `.pag` file at build time, as `icons.riv` is fetched, and do not commit it. Decided by the advisor. TODO (macOS session).
+- TODO (owner): release 0.1.1.
+- TODO (tab bar repository): `flutter_cyltabbar` under SwiftPM cannot turn on `Rive` or `SVGA`.
+- TODO (platform sessions): move the tab bar pins together, with a CollectionViewClassifyMenu commit that bundles the same tab bar commit.
+- TODO (macOS session): tap each SVGA tab and check that the icon plays.
+- TODO (macOS session): `Examples/CYLTabBarSPM` and `Examples/CYLSearchSPM/generate.rb` still name 1.100.2.

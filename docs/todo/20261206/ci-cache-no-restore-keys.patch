@@ -1,0 +1,28 @@
+diff --git a/.github/workflows/ios.yml b/.github/workflows/ios.yml
+index b2b8d78..311102a 100644
+--- a/.github/workflows/ios.yml
++++ b/.github/workflows/ios.yml
+@@ -110,7 +110,6 @@ jobs:
+         with:
+           path: build/SourcePackages
+           key: spm-${{ runner.os }}-example-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+-          restore-keys: spm-${{ runner.os }}-example-
+       - name: Build CYLSearchExample
+         if: needs.changes.outputs.code == 'true'
+         run: scripts/ci-build-example.sh build
+@@ -170,7 +169,6 @@ jobs:
+         with:
+           path: build/SourcePackages
+           key: spm-${{ runner.os }}-unit-tests-v2-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+-          restore-keys: spm-${{ runner.os }}-unit-tests-v2-
+       - name: xcodebuild test
+         if: needs.changes.outputs.code == 'true'
+         run: scripts/unit-tests.sh
+@@ -206,7 +204,6 @@ jobs:
+         with:
+           path: build/SourcePackages
+           key: spm-${{ runner.os }}-screenshots-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
+-          restore-keys: spm-${{ runner.os }}-screenshots-
+       - name: Screenshots
+         if: needs.changes.outputs.code == 'true'
+         run: bash scripts/example-screenshots.sh
