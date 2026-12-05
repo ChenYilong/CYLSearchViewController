@@ -4,7 +4,8 @@
 # Resolves the example project's packages into build/SourcePackages, up to three times: on the CI runner (Xcode 26.6) a cold
 # first resolve fails with "binary target 'Lottie' could not be mapped to an artifact" and the next one succeeds
 # (docs/Swift-Package-Manager.md). The build that follows reuses the packages and reports any remaining error itself, so
-# this script always exits 0. UNVERIFIED (static, 2026-12-05): not run against a failing first resolve.
+# this script always exits 0. Seen in CI run 47498616617 (2026-12-05): a
+# cold first resolve failed, attempt 2 succeeded (docs/Swift-Package-Manager.md).
 set -u
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p build
@@ -15,6 +16,7 @@ for ATTEMPT in 1 2 3; do
     -scmProvider system \
     -clonedSourcePackagesDirPath "$PWD/build/SourcePackages" \
     -scheme CYLSearchExample > "build/resolve-$ATTEMPT.log" 2>&1; then
+    echo "Package resolution ok (attempt $ATTEMPT)"
     exit 0
   fi
   echo "Package resolution failed (attempt $ATTEMPT)"

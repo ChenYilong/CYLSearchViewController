@@ -42,3 +42,14 @@ Already done on our side, please do not redo: scripts/resolve-packages.sh (retry
 verified by a failing run); evidence in docs/Swift-Package-Manager.md, "Result 8". We need no change pushed to our
 repository from you.
 ```
+
+## Added 2026-12-05: `flutter_cyltabbar` breaks Flutter's SwiftPM mode
+
+```text
+CYLTabBarController session: CrossPlatform/flutter_cyltabbar/ios/flutter_cyltabbar/Package.swift at 09e923ae declares
+.package(name: "CYLTabBarController", path: "../../../.."). A Flutter app reaches the plugin through the symlink
+ios/Flutter/ephemeral/Packages/.packages/flutter_cyltabbar, so the path resolves to the app's ios/Flutter and
+`flutter build ios` with enable-swift-package-manager: true fails: "the package manifest at
+'.../ios/Flutter/Package.swift' cannot be accessed" (Flutter 3.47.9, Xcode 27.2). Please name the dependency so it resolves
+from a consumer app (for example the released mirror CYLTabBarController-Swift by version), and tell me the tag or commit.
+```

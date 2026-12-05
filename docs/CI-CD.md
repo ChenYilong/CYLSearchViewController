@@ -277,7 +277,7 @@ tab bar with SVGA icons. Cropped, original pixels.
 
 - Run 47464525456 (`e5628af`): all seven iOS jobs green. Run 47472224197 (`6487e0e`): all seven green; the core job printed `consumer link ok (dd/Build/Products/Debug-iphonesimulator/PackageFrameworks/CoreConsumer.framework/CoreConsumer)`.
 - No new CI error appeared after `e5628af`, so no fix was needed.
-- TODO: the package resolve retry is still unproven. The example build and screenshot jobs of `e5628af` restored a warm package cache, so no cold resolve ran. It is proven by the first run whose cache key misses and whose log shows `Package resolution failed (attempt 1)` followed by a green build, or disproven by a red one.
+- DONE (was TODO): the package resolve retry, unproven then, was proven in CI run 47498616617 (see "Package resolve retry proven").
 
 ### Watch closed (2026-12-05)
 
@@ -285,4 +285,8 @@ tab bar with SVGA icons. Cropped, original pixels.
 - Run 47475606981 (`6d18642`, documents only): green, build jobs skipped by design. The last head that built, `6487e0e`, had all seven jobs green (run 47472224197).
 - Merges seen afterwards: #26 (17:07 NZDT), #25 into `master` (17:09), then #27 into `feat/example-spm` (17:10). #27 therefore did not reach `master`; the follow-up pull request from `feat/spm-static-handoff` to `master` carries it.
 - `master` run 47477158256 (`5d25f35`, merge of #25): success.
-- TODO (owner): merge the follow-up pull request. The resolve retry stays unproven.
+- DONE: the follow-up pull request (#28) was merged. DONE 2026-12-05: retry proven in CI run 47498616617.
+
+### Package resolve retry proven (2026-12-05)
+
+- Run 47498616617 (`15e6950`): "Example screenshots" started with no package cache, attempt 1 failed on the `Lottie` binary target, attempt 2 succeeded, the job passed. The TODO "the package resolve retry is still unproven" above is DONE.
