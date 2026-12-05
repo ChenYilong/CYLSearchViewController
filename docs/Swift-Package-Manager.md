@@ -653,7 +653,7 @@ with CocoaPods was not run after it.
 - Prompt (verbatim and English): "fix  Reply: the path bug is fixed in 06ad6e1f (on its feature branch, not merged or tagged). PAG/SVGA are planned for tag 1.100.3, with today date."
 - Requirements: enable the `SVGA` engine in the iOS example at 1.100.3 so the existing SVGA demos play (H5); leave the root floor and the Flutter plugin manifest unchanged; check Flutter SwiftPM mode at `4f5f8d5d` in a scratch copy only, because the tab bar pins move together across platforms; own simulator, stopped afterwards.
 - Acceptance: 60 = the example resolves, builds and shows SVGA tab icons at 1.100.3; 100 = also the Flutter SwiftPM result recorded.
-- Status: TODO.
+- Status at the start: TODO (closed below).
 
 ### Results (2026-12-06, macOS 27.3, Xcode 27.2, own iPhone 18 Pro simulator on iOS 27.2, deleted afterwards)
 
@@ -664,3 +664,7 @@ with CocoaPods was not run after it.
 - Unchanged: root `Package.swift` floor (the core uses `traits: []`), the Flutter plugin manifest (`CYLSearchViewController-Swift` 0.1.1 does not exist) and the Flutter example pin.
 - TODO: a PAG demo needs a `.pag` file whose licence allows committing it (owner), then trait `PAG`.
 - TODO: tap each SVGA tab and check that the icon plays.
+- Flutter SwiftPM mode, scratch copy only (pin `4f5f8d5d`, SwiftPM on, no `pod` lines): `flutter build ios --simulator --debug` PASS, not launched, run outside the sandbox (SDK link). The app links `Lottie.framework` and no Rive runtime or SVGA player (no such symbols in `Runner.debug.dylib`), although `icons.riv` and the `.svga` files are bundled and the example's default tab icons are Rive. So the repository example stays in CocoaPods mode.
+- TODO (tab bar repository): `flutter_cyltabbar` needs a way to turn on `Rive` and `SVGA` under SwiftPM.
+- TODO (owner and platform sessions): the Flutter pin moves only together with the other tab bar pins and a CollectionViewClassifyMenu commit that bundles the same tab bar commit.
+- Status: DONE (acceptance 100: both results recorded; icon motion and PAG are the TODOs above). The build and run evidence is local; CI results are on pull request 29.
