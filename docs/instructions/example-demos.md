@@ -232,10 +232,9 @@ project code draws or animates it.
   `flutter build ios --simulator` succeeds, the app shows `CYLSearchView` with its placeholder image and text on an iOS 27.2 simulator.
 - Decision (agent, owner may overrule): the plugin takes the published core mirror (`from: "0.1.0"`), not the working tree, because a
   relative path breaks when Flutter symlinks plugin folders. `Sources/` is unchanged since 0.1.0; a later core change needs a release first.
-- Example: stays on CocoaPods (`enable-swift-package-manager: false`) because `flutter_cyltabbar` does not build under SwiftPM yet (tab
-  bar session: fix queued after its iOS work).
-- TODO when that is fixed: enable SwiftPM in the example, give `Runner.xcodeproj` a traits package (`Lottie`, `Rive`, `SVGA`), run
-  `pod deintegrate`, remove `Podfile` and `Podfile.lock`, update its README and any `pod install` step.
+- Example (2026-12-06, UNVERIFIED (static) until its build is recorded in `docs/Swift-Package-Manager.md`): Swift Package Manager
+  (`enable-swift-package-manager: true`), no `Podfile`; `ios/CYLTabBarTraits` asks the tab bar mirror for the `Rive` and `SVGA`
+  traits and `Runner.xcodeproj` depends on it. The tab bar fix (`06ad6e1f`) shipped in 1.100.5.
 - TODO (not verified): animated items in the Flutter plugin under SwiftPM (the core asks for no traits); the engine-free probe showed none.
 
 - 2026-12-04, later: rule 2's "`pod lib lint` stays" is overruled by the owner; see docs/instructions/ci-cd.md, "CI and release use Swift
