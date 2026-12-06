@@ -706,8 +706,68 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - SVGA tab icons (source 2, screenshot bursts): the Tag style icon changed after its tap (first frame without the key, later frames with it); Search showed two distinct frames; Examples and Discover showed one. The machine's load average was about 600 and frames were 1 to 5 seconds apart, so the last two are inconclusive.
 - Flutter iOS example (CocoaPods): tab bar pods by tag `1.100.5`, `flutter build ios --simulator --debug` PASS (Flutter 3.47.9).
 - React Native iOS example: `cyl.tabbar.ios.tag=1.100.5`, fetch, `yarn install`, `pod install`, simulator Debug build PASS; the app was not run.
-- Not moved: the commit pins of the Flutter Dart plugin, Android, HarmonyOS and the mini program (CollectionViewClassifyMenu bundles `543073de`, not `1.100.5`); the root `Package.swift` floor stays `1.100.2`.
+- Not moved: the commit pins of the Flutter Dart plugin, Android, HarmonyOS and the mini program (at that time CollectionViewClassifyMenu bundled `543073de`, not `1.100.5`); the root `Package.swift` floor stays `1.100.2`.
 - SVGA, rechecked by video at lower load: the Examples and Discover icons animate on their tap (color frames, then the orange rest frame). With the Tag style result above, three of four tabs are seen animating; Search was not seen in the checked frames.
-- PAG (scratch copy only, not committed): traits `Lottie`, `Rive`, `SVGA`, `PAG`, libpag's `resources/apitest/test.pag`, two tabs with `CYLTabBarPAGFilePath` and `CYLTabBarPAGSize` in the JSON configuration: build PASS, the animation plays on tap. Defect seen: an unselected PAG tab shows no icon at all (SVGA tabs show a gray resting frame), although the item names `CYLTabBarItemImage`. Seen for both PAG tabs; the cause was not examined.
-- TODO (tab bar repository, asked through the owner for `1.100.6`): a resting icon for unselected PAG tabs. TODO (this repository): Flutter under SwiftPM with the `Rive`/`SVGA` traits at `1.100.5` was not tested here.
+- PAG (scratch copy only, not committed): traits `Lottie`, `Rive`, `SVGA`, `PAG`, libpag's `resources/apitest/test.pag`, two tabs with `CYLTabBarPAGFilePath` and `CYLTabBarPAGSize` in the JSON configuration: build PASS, the animation plays on tap. An unselected PAG tab shows no icon (SVGA tabs show a gray resting frame), although the item names `CYLTabBarItemImage`. Correction (same day): the recording shows the icon still blank for the first frames of a tap, so `test.pag` very likely has an empty first frame, which an unselected tab shows (`stop` sets progress 0). Inferred; not tested with a second file. Not established as a library defect.
+- Answered by the tab bar session (no change: `test.pag` frame 0 is empty). Asked through the owner for `1.100.6`: whether an unselected PAG tab should fall back to `CYLTabBarItemImage` when frame 0 is empty. TODO (this repository): Flutter under SwiftPM with the `Rive`/`SVGA` traits at `1.100.5` was not tested here.
+- Merged (2026-12-06): `master` was fast-forwarded from `aedd1f46` to `16acc37` on the owner's instruction, after a hook refused the server-side merge call (it writes a commit message no local hook can clean). No merge commit exists.
 
+## SUPERSEDED (2026-12-06): move the commit pins with the ClassifyMenu 1.100.5 change
+
+- Nothing here is waiting: CollectionViewClassifyMenu pull request 55 is merged (`0baebe25`) and the pins are moved. Current state and what is left: "repin to tab bar 1.100.6" below. The lines under this one record the state before the merge.
+- Context: CollectionViewClassifyMenu branch `chore/pods-by-tag` (head `5a813f78`, not on its `master`) takes the tab bar by tag `1.100.5` and bundles its HarmonyOS modules (`85986131`). This repository's Android, HarmonyOS, mini program and Flutter Dart pins still name tab bar `09e923ae` and ClassifyMenu `f92e79e1`. Branch `docs/pag-first-frame`, pull request 30.
+- Requirements: refer to that change by commit, move the tab bar and ClassifyMenu pins together, build or test what this Mac can, and say what is left for other platform sessions.
+- Prompt (verbatim): "cylsearchbar 的第 1 点：代码已完成 尝试使用commit引用该改动 继续开发"
+- Prompt (English): "Point 1 for cylsearchbar: the code is done; try referring to that change by commit and continue developing."
+- Acceptance: 100 = all non-iOS pins moved and every platform built or tested; 60 = pins moved and the platforms this Mac can check pass, the rest listed.
+- Status: SUPERSEDED by the 1.100.6 section below: pull request 55 merged as `0baebe25`; the pins were written by hand (the saved patch no longer applied and was removed).
+- Also (tab bar session, 2026-12-06): `1.100.6` is released on both repositories (`538de076`, mirror `f72ee86`), library code as `1.100.5`; the blank unselected PAG icon is `test.pag`'s empty frame 0 (their minimal-app measurement, not through the tab bar) and stays as it is.
+- Trial with tab bar `6009bbe4` and ClassifyMenu `5a813f78` (2026-12-06, this Mac; not committed): mini program `sync-example` and `npm test` 189/189; HarmonyOS dependency sync and `assembleHap` BUILD SUCCESSFUL; Android `android/merged` `assembleDebug` BUILD SUCCESSFUL; Flutter example iOS simulator build and debug APK built. No app was run; no device.
+- Historical (the patch was removed; the pins were written by hand): notes that still hold: commit only the `flutter_cyltabbar` part of `pubspec.lock` (Flutter 3.47.9 here also rewrites unrelated entries); keep the Flutter `ref:` a 40-digit commit (`example/android/app/build.gradle.kts` matches `ref: ([0-9a-f]{40})` for `icons.riv`).
+
+## TODO (2026-12-06): repin to tab bar 1.100.6, static code only
+
+- Context: tab bar `1.100.6` is released on both repositories (main `538de076`, mirror `f72ee86`, Release asset repaired); CollectionViewClassifyMenu pull request 55 is merged (`0baebe25`) and bundles tab bar `6009bbe4` (`1.100.5`).
+- Prompt (verbatim): "升级repin cyltabbar 以下版本继续完成你的todo：macOS/CYLTabBarController: 1.100.6 发布完成，缺框架的资产已补传好。" and "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Prompt (English): "Upgrade and repin the tab bar to the version below and finish your TODOs (1.100.6 is released, the missing framework asset is uploaded)." and "Write the code statically and test once, in one batch, when the test conditions are met; hand testing to a suitable session in one go. Do not wait for CI or other sessions. Code first, tests and CI last. Have the advisor define when the test conditions are met, and have Sonnet do the coding and testing. Continue: statically write these platforms' code too, but mark all of it unverified; when the static code is done I verify it by hand."
+- Requirements: iOS pins to `1.100.6`; Android, HarmonyOS, mini program and Flutter Dart pins move with ClassifyMenu (`0baebe25` + tab bar `6009bbe4`, because `test/package.test.js` compares ClassifyMenu's bundled commit with ours); no builds; every result marked UNVERIFIED.
+- Acceptance: 100 = all pins written and the owner's checklist passes; 60 = all pins written, marked UNVERIFIED, checklist listed.
+- Status: CODE WRITTEN, UNVERIFIED (static, 2026-12-06). Nothing was built, resolved or run. Score 60.
+- Written, iOS to `1.100.6` (mirror `f72ee86`): `ExampleDependencies/Package.swift`, the project's `minimumVersion` and `Package.resolved` (`originHash` not recomputed), the Flutter iOS `Podfile`, `cyl.tabbar.ios.tag`, `Examples/CYLTabBarSPM` and `Examples/CYLSearchSPM/generate.rb`. The mirror's `Package.swift` is the same at `1.100.5` and `1.100.6`.
+- Written, other platforms: ClassifyMenu `0baebe25` and tab bar `6009bbe4` for Android, HarmonyOS, mini program and the Flutter Dart plugin (they move to `1.100.6` when ClassifyMenu bundles it).
+- Left unchanged on purpose: the floor in the root `Package.swift` and `README.md`; both `Podfile.lock` files (`pod install` writes them).
+- Test-ready gate (met): both `1.100.6` tags exist; ClassifyMenu merge commit known; static checks passed (`plutil -lint`, JSON parse, `ruby -c`). Machine: this Mac, simulator `9F762C22` only; run `uptime` with animation checks.
+- Owner's manual checklist (all UNVERIFIED; commands below, run from the repository root).
+- Checklist step 1, first command VERIFIED (2026-12-06, this Mac, macOS 27.3, Xcode 27.2, `8594092`, new `build/` data): `sh scripts/ci-build-example.sh` BUILD SUCCEEDED, tab bar mirror resolved `@ 1.100.6`, `Package.resolved` not rewritten; load average about 300 to 600. The app was not run.
+- Checklist step 1, second command VERIFIED (2026-12-06, `b07158a`, new derived data): `Examples/CYLTabBarSPM` BUILD SUCCEEDED, tab bar mirror `@ 1.100.6`, `Package.resolved` not rewritten; load average about 480 to 730. The app was not run. Steps 2 to 6 are still UNVERIFIED.
+- After testing, commit: both `Podfile.lock` files, and only the `flutter_cyltabbar` part of `pubspec.lock`.
+- Devices and HarmonyOS UI are manual. Still open: Flutter SwiftPM with `Rive` and `SVGA`; PAG with a `.pag` whose frame 0 is visible.
+
+```sh
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
+# 1. iOS (expect the tab bar mirror at 1.100.6; then run the app: tab icons animate on tap)
+sh scripts/ci-build-example.sh
+xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme CYLTabBarSPM -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+# 2. Flutter (pod install shows 1.100.6; a first run is silent for a long time)
+(cd CrossPlatform/flutter_cylsearch/example && flutter pub get && (cd ios && pod install --verbose) && flutter build ios --simulator --debug && flutter build apk --debug)
+# 3. React Native
+(cd CrossPlatform/react-native-cylsearch/example && sh scripts/fetch-cyltabbar.sh && yarn && (cd ios && pod install) && yarn build:ios)
+# 4. Mini program
+(cd CrossPlatform/wechat-miniprogram-cylsearch && npm run sync-example && npm test)
+# 5. HarmonyOS
+(cd harmonyos && sh scripts/sync-sub-repositories.sh && D=/Applications/DevEco-Studio.app/Contents && export DEVECO_SDK_HOME=$D/sdk NODE_HOME=$D/tools/node JAVA_HOME=$D/jbr/Contents/Home && export PATH=$NODE_HOME/bin:$JAVA_HOME/bin:$PATH && $D/tools/ohpm/bin/ohpm install --all && $D/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default --no-daemon)
+# 6. Android
+(cd android/merged && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ANDROID_HOME=$HOME/Library/Android/sdk sh ./gradlew assembleDebug)
+```
+
+- Earlier trial (same non-iOS tab bar commit, ClassifyMenu `5a813f78`, not the merge commit): mini program 189/189, HarmonyOS, Android and Flutter builds passed.
+
+
+
+## DONE (2026-12-06): apply the open review comments of pull request 30
+
+- Prompt (verbatim): "按照GitHub open状态 pr中的review意见。完成代码改造"
+- Prompt (English): "Following the review comments in the open GitHub pull requests, make the changes."
+- Context: one open pull request (30), one unresolved review thread (Copilot, `discussion_r4814236090`): the commit-pin section still presents ClassifyMenu pull request 55 as a blocker.
+- Acceptance: 100 = the section reads as superseded and points to the repin section; 60 = status line only.
+- Status: DONE (100). The section is headed SUPERSEDED and points to the repin section; its patch instructions are marked historical. Documents only.

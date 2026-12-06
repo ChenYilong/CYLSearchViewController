@@ -56,7 +56,7 @@ bf = proj.new(Xcodeproj::Project::Object::PBXBuildFile)
 bf.product_ref = dep
 target.frameworks_build_phase.files << bf
 if ENV['CYL_GRAPH'] == 'full'
-  [['CYLTabBarController-Swift', '1.100.2', 'CYLTabBarController'], ['CYLTableViewPlaceHolder-Swift', '2.0.0', 'CYLTableViewPlaceHolder']].each do |repo, version, product|
+  [['CYLTabBarController-Swift', '1.100.6', 'CYLTabBarController'], ['CYLTableViewPlaceHolder-Swift', '2.0.0', 'CYLTableViewPlaceHolder']].each do |repo, version, product|
     extra = proj.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
     extra.repositoryURL = "https://github.com/ChenYilong/#{repo}.git"
     extra.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => version }
