@@ -762,3 +762,11 @@ xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme C
 - Earlier trial (same non-iOS tab bar commit, ClassifyMenu `5a813f78`, not the merge commit): mini program 189/189, HarmonyOS, Android and Flutter builds passed.
 
 
+
+## TODO (2026-12-06): apply the open review comments of pull request 30
+
+- Prompt (verbatim): "按照GitHub open状态 pr中的review意见。完成代码改造"
+- Prompt (English): "Following the review comments in the open GitHub pull requests, make the changes."
+- Context: one open pull request (30), one unresolved review thread (Copilot, `discussion_r4814236090`): the commit-pin section still presents ClassifyMenu pull request 55 as a blocker.
+- Acceptance: 100 = the section reads as superseded and points to the repin section; 60 = status line only.
+- Status: STARTED.
