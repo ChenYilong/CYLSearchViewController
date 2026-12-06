@@ -20,8 +20,8 @@
     "test": "node --test \"test/*.test.js\""
   },
   "peerDependencies": {
-    "cyl-placeholder-miniprogram": "^0.1.0",
-    "cyl-tag-list-miniprogram": "^0.1.0"
+    "cyl-placeholder-miniprogram": "^0.2.0",
+    "cyl-tag-list-miniprogram": "^1.0.2"
   },
   "peerDependenciesMeta": {
     "cyl-placeholder-miniprogram": {

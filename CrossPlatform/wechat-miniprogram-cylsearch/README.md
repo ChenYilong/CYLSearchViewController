@@ -31,6 +31,9 @@ CYLTableViewPlaceHolder's mini program package, `cyl-placeholder-miniprogram` (p
    [CollectionViewClassifyMenu](https://github.com/ChenYilong/CollectionViewClassifyMenu) goes into
    `miniprogram_npm/cyl-tag-list-miniprogram/`: the search bar draws its items with its `cyl-tag-button`, whose icon is
    CYLTabBarController's `cyl-animated-item` (vendored in that folder by commit).
+   Once both are on npm (planned: `cyl-placeholder-miniprogram` 0.2.0 and `cyl-tag-list-miniprogram` 1.0.2; not published on
+   2026-12-07, see docs/Publishing-Platforms.md), `npm i cyl-placeholder-miniprogram@^0.2.0 cyl-tag-list-miniprogram@^1.0.2`
+   replaces the two folder copies; the peer ranges in `package.json` already name those versions.
    The package links no animation engine: an item's `animationURL` plays through the abstract nodes
    `cyl-lottie-view`, `cyl-pag-view`, `cyl-rive-view` and `cyl-svga-view` of `cyl-search-bar` and `cyl-search`, which
    forward them to `cyl-tag-button`. Pass the players you install, for example
