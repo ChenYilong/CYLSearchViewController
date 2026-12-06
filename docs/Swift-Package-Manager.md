@@ -606,7 +606,7 @@ with CocoaPods was not run after it.
 |:--|--:|:---|
 | A, B, C, E, F | 60 / 60 | |
 | D engines | 9 / 15 | SVGA, PAG: tab bar mirror 1.100.3 (not published) |
-| G Flutter | 6 / 10 | release 0.1.1 (after pull request 25 merges); `flutter_cyltabbar` SwiftPM fix (not started) |
+| G Flutter | 6 / 10 | release 0.1.1 (after pull request 25 merges); Flutter example moved to SwiftPM 2026-12-06 (static, UNVERIFIED until the build below passes) |
 | H behavior | 7 / 10 | +3 on a green CI run of the final head |
 | I release | 5 / 5 | |
 
@@ -784,3 +784,14 @@ xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme C
   - Step 6 Android: `.cyl-deps` holds `0baebe25` and `6009bbe4`; `assembleDebug` BUILD SUCCESSFUL, all 494 tasks up to date because the library sources equal the earlier trial's (ClassifyMenu `5a813f78`, same tree).
   - Step 2 Flutter: `flutter pub get` kept the `6009bbe4` refs of `flutter_cyltabbar` (the other `pubspec.lock` changes are this Flutter's drift and were reverted); `pod install` produced no output for over 30 minutes and was stopped. The example is still on CocoaPods (`enable-swift-package-manager: false`); it moves to SwiftPM in the next section.
 - Status: PARTIAL (60): steps 3 to 6 verified, step 2 open. Builds only: no app is run, no device.
+
+## TODO (2026-12-06): Flutter example on SwiftPM (checklist step 2, TODO 2)
+
+- Context: the Flutter example was the only iOS example still on CocoaPods (`enable-swift-package-manager: false`, 12 `pod` lines), which is why step 2 ran `pod install`. React Native iOS stays on CocoaPods: React itself installs through it. Why SwiftPM is now possible: `flutter_cyltabbar` at `6009bbe4` resolves the tab bar by URL (`from: "1.100.4"`, so SwiftPM takes `1.100.6`); the `../../../..` path bug was fixed in 1.100.5.
+- Prompt (verbatim): "advisor分析我们已经完成了 spm替换cocoapods的任务为什么还会出现pod install 命令" (the analysis and the advisor's order: finish TODO 2 now).
+- Prompt (English): "Have the advisor analyze why a `pod install` command still appears although the SwiftPM replacement of CocoaPods is done."
+- Written (UNVERIFIED (static, 2026-12-06), pattern of ClassifyMenu `8e1be9a7`): `pubspec.yaml` flag `true`; `ios/Podfile` and `ios/Podfile.lock` removed; `ios/CYLTabBarTraits` (mirror `from: "1.100.6"`, traits `Rive`, `SVGA`); `Runner.xcodeproj` loses the Pods files, the four `[CP]` phases and the `RunnerTests` Pods configs, and gains the local package `CYLTabBarTraits`; `Debug.xcconfig`, `Release.xcconfig` and `Runner.xcworkspace` lose their Pods lines; podspec comment and `docs/instructions/example-demos.md` updated.
+- Not carried over from the Podfile: `CollectionViewClassifyMenu` and `CYLTableViewPlaceHolder` (the plugin's `Package.swift` takes their mirrors), `CYLDeallocBlockExecutor` (a dependency of the tab bar mirror), `SVGAPlayerLite` and `Protobuf` (the `SVGA` trait). Check at build: `Lottie` (the `LottieSwift` subspec) comes through the mirror's default traits.
+- Acceptance: 100 = `flutter build ios --simulator --debug` and `flutter build apk --debug` pass with no `pod install` in the log, the mirror at `1.100.6`, and the tab icons play (Rive default, SVGA); 60 = both builds pass.
+- Status: CODE WRITTEN, UNVERIFIED. Build next.
+

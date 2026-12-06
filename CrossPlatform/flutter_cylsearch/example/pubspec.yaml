@@ -53,9 +53,10 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # CocoaPods, not Swift Package Manager: the plugin depends on the CYLSearchViewController pod (ios/Podfile).
+  # Swift Package Manager, no Podfile: the plugins come through Flutter's generated package, and the tab bar animation
+  # engines (Rive, SVGA) through ios/CYLTabBarTraits. UNVERIFIED (static, 2026-12-06).
   config:
-    enable-swift-package-manager: false
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
