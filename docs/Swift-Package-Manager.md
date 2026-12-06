@@ -737,6 +737,7 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - Left unchanged on purpose: the floor in the root `Package.swift` and `README.md`; both `Podfile.lock` files (`pod install` writes them).
 - Test-ready gate (met): both `1.100.6` tags exist; ClassifyMenu merge commit known; static checks passed (`plutil -lint`, JSON parse, `ruby -c`). Machine: this Mac, simulator `9F762C22` only; run `uptime` with animation checks.
 - Owner's manual checklist (all UNVERIFIED; commands below, run from the repository root).
+- Checklist step 1, first command VERIFIED (2026-12-06, this Mac, macOS 27.3, Xcode 27.2, `8594092`, new `build/` data): `sh scripts/ci-build-example.sh` BUILD SUCCEEDED, tab bar mirror resolved `@ 1.100.6`, `Package.resolved` not rewritten; load average about 300 to 600. The app was not run; `Examples/CYLTabBarSPM` and steps 2 to 6 are still UNVERIFIED.
 - After testing, commit: the `Package.resolved` files the first resolve rewrites (`originHash` of `CYLSearchExample` and `Examples/CYLTabBarSPM` is stale; CI does not force the resolved file), both `Podfile.lock` files, and only the `flutter_cyltabbar` part of `pubspec.lock`.
 - Devices and HarmonyOS UI are manual. Still open: Flutter SwiftPM with `Rive` and `SVGA`; PAG with a `.pag` whose frame 0 is visible.
 
