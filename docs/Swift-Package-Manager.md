@@ -771,3 +771,10 @@ xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme C
 - Context: one open pull request (30), one unresolved review thread (Copilot, `discussion_r4814236090`): the commit-pin section still presents ClassifyMenu pull request 55 as a blocker.
 - Acceptance: 100 = the section reads as superseded and points to the repin section; 60 = status line only.
 - Status: DONE (100). The section is headed SUPERSEDED and points to the repin section; its patch instructions are marked historical. Documents only.
+
+## TODO (2026-12-06): verify the repin, checklist steps 2 to 6
+
+- Prompt (verbatim): "验证：非 iOS 的 pin（Android、鸿蒙、小程序、Flutter）和清单第 2–6 步，仍标记 UNVERIFIED；PR #30 验证前别合并。"
+- Prompt (English): "Verify the non-iOS pins (Android, HarmonyOS, mini program, Flutter) and checklist steps 2 to 6, which are still marked UNVERIFIED; do not merge pull request 30 before they are verified."
+- Acceptance: 100 = steps 2 to 6 pass at `496b630` or later and the results are recorded; 60 = those that pass are recorded, failures listed with the first error.
+- Status: STARTED. Builds only: no app is run, no device.
