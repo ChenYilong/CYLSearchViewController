@@ -777,4 +777,10 @@ xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme C
 - Prompt (verbatim): "验证：非 iOS 的 pin（Android、鸿蒙、小程序、Flutter）和清单第 2–6 步，仍标记 UNVERIFIED；PR #30 验证前别合并。"
 - Prompt (English): "Verify the non-iOS pins (Android, HarmonyOS, mini program, Flutter) and checklist steps 2 to 6, which are still marked UNVERIFIED; do not merge pull request 30 before they are verified."
 - Acceptance: 100 = steps 2 to 6 pass at `496b630` or later and the results are recorded; 60 = those that pass are recorded, failures listed with the first error.
-- Status: STARTED. Builds only: no app is run, no device.
+- Results (2026-12-06, this Mac, macOS 27.3, Xcode 27.2, head `cb8573b`, load average 150 to 700; builds only, nothing was run, no device):
+  - Step 3 React Native iOS: `fetch-cyltabbar.sh` checked out tab bar tag `1.100.6`; `pod install` moved `CYLAnimatedItem`, `CYLBadge`, `CYLTabBarController`, `CYLUtils` from `1.100.5` to `1.100.6`; Debug simulator `xcodebuild` BUILD SUCCEEDED. Its `Podfile.lock` is committed. React Native stays on CocoaPods: React itself (`React-Core-prebuilt`) installs through it.
+  - Step 4 mini program: `npm run sync-example && npm test` 189/189 (the pinned ClassifyMenu `0baebe25` and tab bar `6009bbe4`, so `test/package.test.js:137` holds).
+  - Step 5 HarmonyOS: `sync-sub-repositories.sh` copied all 11 modules at `6009bbe4` and `0baebe25`; `ohpm install --all` and `hvigorw assembleHap` BUILD SUCCESSFUL.
+  - Step 6 Android: `.cyl-deps` holds `0baebe25` and `6009bbe4`; `assembleDebug` BUILD SUCCESSFUL, all 494 tasks up to date because the library sources equal the earlier trial's (ClassifyMenu `5a813f78`, same tree).
+  - Step 2 Flutter: `flutter pub get` kept the `6009bbe4` refs of `flutter_cyltabbar` (the other `pubspec.lock` changes are this Flutter's drift and were reverted); `pod install` produced no output for over 30 minutes and was stopped. The example is still on CocoaPods (`enable-swift-package-manager: false`); it moves to SwiftPM in the next section.
+- Status: PARTIAL (60): steps 3 to 6 verified, step 2 open. Builds only: no app is run, no device.
