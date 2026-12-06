@@ -46,9 +46,10 @@ need $FPKG '.process("PrivacyInfo.xcprivacy")' "the privacy manifest"
 same_deps $FSPEC $FPKG Flutter FlutterFramework
 
 # A file reference to the plugin's package folder makes Xcode resolve it as a local package, and the CocoaPods build of the
-# Flutter example fails (../FlutterFramework does not exist there; 2026-12-04).
+# Flutter example fails (../FlutterFramework does not exist there; 2026-12-04). Only an example that still has a Podfile
+# builds with CocoaPods; the example moved to SwiftPM on 2026-12-06 (no Podfile) and may reference the folder.
 FPROJ=CrossPlatform/flutter_cylsearch/example/ios/Runner.xcodeproj/project.pbxproj
-if grep -q 'path = ../../ios/flutter_cylsearch;' $FPROJ; then
+if [ -f CrossPlatform/flutter_cylsearch/example/ios/Podfile ] && grep -q 'path = ../../ios/flutter_cylsearch;' $FPROJ; then
   echo "parity: $FPROJ references the plugin's Swift package folder" >&2; fail=1
 fi
 

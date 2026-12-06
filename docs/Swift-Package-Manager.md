@@ -606,7 +606,7 @@ with CocoaPods was not run after it.
 |:--|--:|:---|
 | A, B, C, E, F | 60 / 60 | |
 | D engines | 9 / 15 | SVGA, PAG: tab bar mirror 1.100.3 (not published) |
-| G Flutter | 6 / 10 | release 0.1.1 (after pull request 25 merges); `flutter_cyltabbar` SwiftPM fix (not started) |
+| G Flutter | 6 / 10 | release 0.1.1 (after pull request 25 merges); Flutter example moved to SwiftPM 2026-12-06, iOS and APK builds pass, not launched |
 | H behavior | 7 / 10 | +3 on a green CI run of the final head |
 | I release | 5 / 5 | |
 
@@ -748,8 +748,8 @@ export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/
 # 1. iOS (expect the tab bar mirror at 1.100.6; then run the app: tab icons animate on tap)
 sh scripts/ci-build-example.sh
 xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme CYLTabBarSPM -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
-# 2. Flutter (pod install shows 1.100.6; a first run is silent for a long time)
-(cd CrossPlatform/flutter_cylsearch/example && flutter pub get && (cd ios && pod install --verbose) && flutter build ios --simulator --debug && flutter build apk --debug)
+# 2. Flutter (SwiftPM, no pod install; the iOS build takes about 11 minutes under load)
+(cd CrossPlatform/flutter_cylsearch/example && flutter pub get && flutter build ios --simulator --debug && flutter build apk --debug)
 # 3. React Native
 (cd CrossPlatform/react-native-cylsearch/example && sh scripts/fetch-cyltabbar.sh && yarn && (cd ios && pod install) && yarn build:ios)
 # 4. Mini program
@@ -771,3 +771,31 @@ xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme C
 - Context: one open pull request (30), one unresolved review thread (Copilot, `discussion_r4814236090`): the commit-pin section still presents ClassifyMenu pull request 55 as a blocker.
 - Acceptance: 100 = the section reads as superseded and points to the repin section; 60 = status line only.
 - Status: DONE (100). The section is headed SUPERSEDED and points to the repin section; its patch instructions are marked historical. Documents only.
+
+## TODO (2026-12-06): verify the repin, checklist steps 2 to 6
+
+- Prompt (verbatim): "验证：非 iOS 的 pin（Android、鸿蒙、小程序、Flutter）和清单第 2–6 步，仍标记 UNVERIFIED；PR #30 验证前别合并。"
+- Prompt (English): "Verify the non-iOS pins (Android, HarmonyOS, mini program, Flutter) and checklist steps 2 to 6, which are still marked UNVERIFIED; do not merge pull request 30 before they are verified."
+- Acceptance: 100 = steps 2 to 6 pass at `496b630` or later and the results are recorded; 60 = those that pass are recorded, failures listed with the first error.
+- Results (2026-12-06, this Mac, macOS 27.3, Xcode 27.2, head `cb8573b`, load average 150 to 700; builds only, nothing was run, no device):
+  - Step 3 React Native iOS: `fetch-cyltabbar.sh` checked out tab bar tag `1.100.6`; `pod install` moved `CYLAnimatedItem`, `CYLBadge`, `CYLTabBarController`, `CYLUtils` from `1.100.5` to `1.100.6`; Debug simulator `xcodebuild` BUILD SUCCEEDED. Its `Podfile.lock` is committed. React Native stays on CocoaPods: React itself (`React-Core-prebuilt`) installs through it.
+  - Step 4 mini program: `npm run sync-example && npm test` 189/189 (the pinned ClassifyMenu `0baebe25` and tab bar `6009bbe4`, so `test/package.test.js:137` holds).
+  - Step 5 HarmonyOS: `sync-sub-repositories.sh` copied all 11 modules at `6009bbe4` and `0baebe25`; `ohpm install --all` and `hvigorw assembleHap` BUILD SUCCESSFUL.
+  - Step 6 Android: `.cyl-deps` holds `0baebe25` and `6009bbe4`; `assembleDebug` BUILD SUCCESSFUL, all 494 tasks up to date because the library sources equal the earlier trial's (ClassifyMenu `5a813f78`, same tree).
+  - Step 2 Flutter: `flutter pub get` kept the `6009bbe4` refs of `flutter_cyltabbar` (the other `pubspec.lock` changes are this Flutter's drift and were reverted); `pod install` produced no output for over 30 minutes and was stopped. The example is still on CocoaPods (`enable-swift-package-manager: false`); it moves to SwiftPM in the next section.
+- Status: DONE at 60 for builds (iOS launch check recorded in the Flutter section below): steps 2 to 6 pass (step 2 after the move to SwiftPM, see the next section). Builds only: no app is run, no device.
+
+## TODO (2026-12-06): Flutter example on SwiftPM (checklist step 2, TODO 2)
+
+- Context: the Flutter example was the only iOS example still on CocoaPods (`enable-swift-package-manager: false`, 12 `pod` lines), which is why step 2 ran `pod install`. React Native iOS stays on CocoaPods: React itself installs through it. Why SwiftPM is now possible: `flutter_cyltabbar` at `6009bbe4` resolves the tab bar by URL (`from: "1.100.4"`, so SwiftPM takes `1.100.6`); the `../../../..` path bug was fixed in 1.100.5.
+- Prompt (verbatim): "advisor分析我们已经完成了 spm替换cocoapods的任务为什么还会出现pod install 命令" (the analysis and the advisor's order: finish TODO 2 now).
+- Prompt (English): "Have the advisor analyze why a `pod install` command still appears although the SwiftPM replacement of CocoaPods is done."
+- Written (UNVERIFIED (static, 2026-12-06), pattern of ClassifyMenu `8e1be9a7`): `pubspec.yaml` flag `true`; `ios/Podfile` and `ios/Podfile.lock` removed; `ios/CYLTabBarTraits` (mirror `from: "1.100.6"`, traits `Rive`, `SVGA`); `Runner.xcodeproj` loses the Pods files, the four `[CP]` phases and the `RunnerTests` Pods configs, and gains the local package `CYLTabBarTraits`; `Debug.xcconfig`, `Release.xcconfig` and `Runner.xcworkspace` lose their Pods lines; podspec comment and `docs/instructions/example-demos.md` updated.
+- Not carried over from the Podfile: `CollectionViewClassifyMenu` and `CYLTableViewPlaceHolder` (the plugin's `Package.swift` takes their mirrors), `CYLDeallocBlockExecutor` (a dependency of the tab bar mirror), `SVGAPlayerLite` and `Protobuf` (the `SVGA` trait). Check at build: `Lottie` (the `LottieSwift` subspec) comes through the mirror's default traits.
+- Acceptance: 100 = `flutter build ios --simulator --debug` and `flutter build apk --debug` pass with no `pod install` in the log, the mirror at `1.100.6`, and the tab icons play (Rive default, SVGA); 60 = both builds pass.
+- Result (2026-12-06, this Mac, macOS 27.3, Xcode 27.2, Flutter 3.47.9, head `7e06768`, load average 190 to 370; builds only, the app was not launched): `flutter pub get`, `flutter build ios --simulator --debug -v` (11 minutes) and `flutter build apk --debug` all passed, the log has no `pod install`. Resolved by SwiftPM: `cyltabbarcontroller-swift 1.100.6` (`f72ee86a`), `collectionviewclassifymenu-swift 1.0.1`, `cyltableviewplaceholder-swift 2.0.0`, `cylsearchviewcontroller-swift 0.1.0`, `rive-ios 6.31.0`, `svgaplayer-lite 1.0.8`, `lottie-spm 4.6.1`. Flutter's tool added one `flutter_cylsearch` file reference to `Runner.xcodeproj`; its `Package.resolved` (`Runner.xcworkspace/xcshareddata/swiftpm`) is committed. `pubspec.lock` drift (`listen`, `test_api`, quoting) was reverted.
+- Launch check (2026-12-06 22:55 to 22:58 NZDT, own simulator `9F762C22`, iPhone 18 Pro, iOS 27.2, head `4ef892f`; screen video at 2 frames per second, tab bar crop; frames kept in the scratchpad, not committed; load average 510 to 690 during the taps): PASS for both apps, from the frames only.
+  - Native `CYLSearchExample` (launch arguments `-CYLDemoTabIconSource 2 -CYLDemoTab 0`, `axe tap` at y=818, x=130, 271, 336): the Examples, Tag style and Discover icons change shape over several frames after each tap, then settle; unselected icons are drawn.
+  - Flutter `Runner` (Rive default, taps at y=822 on Tag style, Empty results, Discover, List style): all five icons are non-blank at launch; each tapped icon animates (bell, magnifier, person, chat bubble) over about two seconds.
+- Status: DONE (100) for builds and the launch check on the iOS simulator. Not done: real devices, Flutter on an Android emulator, HarmonyOS UI, Android runtime, the SVGA icons of the Flutter app (its default source is Rive).
+
