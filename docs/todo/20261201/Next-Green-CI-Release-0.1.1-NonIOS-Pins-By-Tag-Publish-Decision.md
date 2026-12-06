@@ -436,3 +436,35 @@ Collected by a marker search plus targeted reading; **only a few rows were check
 | U-U27 | Which "style" property to rename (CYLAnimatedItemView vs CYLTagButton; ClassifyMenu owner) - check whether still blocking, Android patch later landed | itemStyle upstream / qualify | [CYLTabBarController-Integration.md](https://github.com/ChenYilong/CYLSearchViewController/blob/feat/example-spm/docs/CYLTabBarController-Integration.md) |
 | U-U28 | README update for new APIs | approve / not | [Next-Unify-Pins-Fix-Tab-Tint-And-Dark-Bar-Verify-RN-MiniProgram.md](https://github.com/ChenYilong/CYLSearchViewController/blob/feat/example-spm/docs/todo/20261104/Next-Unify-Pins-Fix-Tab-Tint-And-Dark-Bar-Verify-RN-MiniProgram.md) |
 | U-U29 | Remove the extra one-row Discover cell in the iOS example | remove / keep | [example-demos.md](https://github.com/ChenYilong/CYLSearchViewController/blob/feat/example-spm/docs/instructions/example-demos.md) |
+
+## 11. Static code for the Windows platforms, 2026-12-06 (appended; everything below is UNVERIFIED unless a line says otherwise)
+
+Owner's order (2026-12-06, verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证". The advisor was rate-limited, so the standard below is the Sonnet session's own, not the advisor's.
+
+**State.** Android, HarmonyOS, the mini program and the Flutter example already name tab bar `6009bbe4` (release tag `1.100.5`) and ClassifyMenu `0baebe25`, which bundles that same tab bar. They cannot move to `1.100.6` (`538de076`) until ClassifyMenu bundles it (the mini program test compares the bundled `COMMIT` with `cylTabBarControllerCommit`).
+
+**Written:**
+- `scripts/check-nonios-pins.sh` (new): the four tab bar commits are equal; the commit is the tag in `cyl.tabbar.tag`; ClassifyMenu at its pinned commit bundles the same tab bar commit. `--offline` compares the manifests only.
+- `android/merged/gradle.properties`: `cyl.tabbar.tag=1.100.5` (the tag name, kept next to the commit that the resolvers read).
+- No build code changed: Gradle (`settings.gradle.kts`), `sync-sub-repositories.sh`, `sync-example.js` and the Flutter `build.gradle.kts` still read 40 hex digits.
+
+**Test-ready standard (Sonnet's):** G-static: `sh -n` and `shellcheck` clean on the script; G-upstream: the tag exists and equals the pin; G-consistent: the script prints `non-iOS pins: ok`; G-clean: a new output folder per build, own emulator, no shared Metro port; G-evidence: command, exit code, log kept.
+
+| Gate | State on 2026-12-06 |
+|:---|:---|
+| G-static | MET: `sh -n` and `shellcheck` clean |
+| G-upstream, G-consistent | MET: `sh scripts/check-nonios-pins.sh` printed `non-iOS pins: ok (tab bar 1.100.5 = 6009bbe4...)`; with a wrong tag, or a wrong commit, it fails as intended (run once each) |
+| G-clean, G-evidence | Left to the owner's run |
+
+**Owner's manual run** (from the repository root; the Windows host that holds the emulators; none of these was run by this session):
+1. `sh scripts/check-nonios-pins.sh` (expect `non-iOS pins: ok`).
+2. Mini program: `(cd CrossPlatform/wechat-miniprogram-cylsearch && node scripts/sync-example.js && npm test)` (expect 189 passed).
+3. Android: `(cd android/merged && ./gradlew :app:assembleDebug :cylsearch:testDebugUnitTest)` with `JAVA_HOME` set.
+4. HarmonyOS: `sh harmonyos/scripts/sync-sub-repositories.sh`, then `ohpm install --all` and `hvigorw` for `entry@emulator` and `entry@ohosTest`, then the hypium run (expect 57 of 57 as on 2026-12-02; the count may differ at this pin).
+5. Flutter and React Native Android: `flutter build apk --debug` in the Flutter example; fetch the tab bar with `sh scripts/fetch-cyltabbar.sh` and build the Android app in the React Native example.
+
+- TODO (owner): run steps 2 to 5; nothing was built, resolved or launched for this pin on Windows (the 2026-12-02 results were at `09e923ae`).
+- TODO (owner decision): name the tab bar by tag in the resolvers too (Gradle fetch by tag, ohpm sync, `sync-example.js`, Flutter `ref:` and the 40-digit regex of its `build.gradle.kts`, the mini program test). Not written: it touches four build paths that cannot be tried here.
+- TODO: move to `1.100.6` when ClassifyMenu bundles it; then change the commit and `cyl.tabbar.tag` together (the script fails if they disagree).
+- TODO: run `scripts/check-nonios-pins.sh` in a CI workflow (not added: the owner said not to wait for CI, and a workflow edit is the owner's call).
+- TODO: the old `3c196dd9` and `f4cf9785` PlaceHolder ids showed that a pin can stop being fetchable after a history rewrite; the script does not check PlaceHolder (its tags are only up to `1.1.0`).

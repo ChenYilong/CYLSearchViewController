@@ -4509,3 +4509,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 100 = every local-only change is on GitHub or listed with the reason; 60 = the uncommitted changes are on GitHub.
 - Result: section 10 of the handover; three patches in `docs/archive/20261201/`. Binary `.svga` files and the screenshot are not
   committed. TODOs are in section 10.
+
+## TODO (2026-12-06): static code for the Windows platforms, tested later in one batch
+
+- Branch `chore/static-nonios-repin`, from `docs/pag-first-frame` (pull request 30), pull request based on it.
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Prompt (English): "Write the code statically; test everything in one batch when the test conditions are met; hand testing to a suitable session once. Do not wait for CI or other sessions. Code first, tests and CI last. The advisor sets the standard for the test conditions and Sonnet writes the code and runs the tests. Continue: write these platforms' code statically too, all marked unverified; after the static code is done I verify it by hand."
+- Acceptance: 100 = the code is written, the static gates are met and the owner's run passes; 60 = code written and static gates met, owner's run listed.
+- Status: CODE WRITTEN, UNVERIFIED (static). Score 60. The advisor was rate-limited: the standard is Sonnet's. Details and the owner's run: section 11 of docs/todo/20261201/Next-Green-CI-Release-0.1.1-NonIOS-Pins-By-Tag-Publish-Decision.md.
+- TODO: the owner's run; the by-tag resolvers (owner decision); `1.100.6` once ClassifyMenu bundles it.
