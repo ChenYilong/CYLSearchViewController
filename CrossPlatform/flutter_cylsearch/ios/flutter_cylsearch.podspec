@@ -1,7 +1,7 @@
 #
 # The Flutter plugin of CYLSearchViewController: the native CYLSearchView and CYLSearchBarView as platform views. In
-# this repository the example uses the local pod (example/ios/Podfile: pod 'CYLSearchViewController', :path), and
-# pins the core's sub-repositories by commit.
+# this repository the example uses Swift Package Manager (no Podfile; the core comes from the published mirror, see
+# Package.swift); this podspec stays for apps that use CocoaPods.
 #
 Pod::Spec.new do |s|
   s.name             = 'flutter_cylsearch'
