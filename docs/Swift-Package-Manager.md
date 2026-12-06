@@ -712,8 +712,9 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - Answered by the tab bar session (no change: `test.pag` frame 0 is empty). Asked through the owner for `1.100.6`: whether an unselected PAG tab should fall back to `CYLTabBarItemImage` when frame 0 is empty. TODO (this repository): Flutter under SwiftPM with the `Rive`/`SVGA` traits at `1.100.5` was not tested here.
 - Merged (2026-12-06): `master` was fast-forwarded from `aedd1f46` to `16acc37` on the owner's instruction, after a hook refused the server-side merge call (it writes a commit message no local hook can clean). No merge commit exists.
 
-## TODO (2026-12-06): move the commit pins with the ClassifyMenu 1.100.5 change
+## SUPERSEDED (2026-12-06): move the commit pins with the ClassifyMenu 1.100.5 change
 
+- Nothing here is waiting: CollectionViewClassifyMenu pull request 55 is merged (`0baebe25`) and the pins are moved. Current state and what is left: "repin to tab bar 1.100.6" below. The lines under this one record the state before the merge.
 - Context: CollectionViewClassifyMenu branch `chore/pods-by-tag` (head `5a813f78`, not on its `master`) takes the tab bar by tag `1.100.5` and bundles its HarmonyOS modules (`85986131`). This repository's Android, HarmonyOS, mini program and Flutter Dart pins still name tab bar `09e923ae` and ClassifyMenu `f92e79e1`. Branch `docs/pag-first-frame`, pull request 30.
 - Requirements: refer to that change by commit, move the tab bar and ClassifyMenu pins together, build or test what this Mac can, and say what is left for other platform sessions.
 - Prompt (verbatim): "cylsearchbar 的第 1 点：代码已完成 尝试使用commit引用该改动 继续开发"
@@ -722,7 +723,7 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - Status: SUPERSEDED by the 1.100.6 section below: pull request 55 merged as `0baebe25`; the pins were written by hand (the saved patch no longer applied and was removed).
 - Also (tab bar session, 2026-12-06): `1.100.6` is released on both repositories (`538de076`, mirror `f72ee86`), library code as `1.100.5`; the blank unselected PAG icon is `test.pag`'s empty frame 0 (their minimal-app measurement, not through the tab bar) and stays as it is.
 - Trial with tab bar `6009bbe4` and ClassifyMenu `5a813f78` (2026-12-06, this Mac; not committed): mini program `sync-example` and `npm test` 189/189; HarmonyOS dependency sync and `assembleHap` BUILD SUCCESSFUL; Android `android/merged` `assembleDebug` BUILD SUCCESSFUL; Flutter example iOS simulator build and debug APK built. No app was run; no device.
-- When applying the patch: if `git apply` fails, redo the four edits by hand; commit only the `flutter_cyltabbar` part of `pubspec.lock` (Flutter 3.47.9 here also rewrites unrelated entries); keep the Flutter `ref:` a 40-digit commit (`example/android/app/build.gradle.kts` matches `ref: ([0-9a-f]{40})` for `icons.riv`); check that the merge commit's vendored copies still name `6009bbe4`; rebuild and tell the Windows session. In the same commit, update two older lines: the PAG question to the tab bar is answered (no change), and ClassifyMenu no longer bundles `543073de` on its pull request branch.
+- Historical (the patch was removed; the pins were written by hand): notes that still hold: commit only the `flutter_cyltabbar` part of `pubspec.lock` (Flutter 3.47.9 here also rewrites unrelated entries); keep the Flutter `ref:` a 40-digit commit (`example/android/app/build.gradle.kts` matches `ref: ([0-9a-f]{40})` for `icons.riv`).
 
 ## TODO (2026-12-06): repin to tab bar 1.100.6, static code only
 
@@ -763,10 +764,10 @@ xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme C
 
 
 
-## TODO (2026-12-06): apply the open review comments of pull request 30
+## DONE (2026-12-06): apply the open review comments of pull request 30
 
 - Prompt (verbatim): "按照GitHub open状态 pr中的review意见。完成代码改造"
 - Prompt (English): "Following the review comments in the open GitHub pull requests, make the changes."
 - Context: one open pull request (30), one unresolved review thread (Copilot, `discussion_r4814236090`): the commit-pin section still presents ClassifyMenu pull request 55 as a blocker.
 - Acceptance: 100 = the section reads as superseded and points to the repin section; 60 = status line only.
-- Status: STARTED.
+- Status: DONE (100). The section is headed SUPERSEDED and points to the repin section; its patch instructions are marked historical. Documents only.
