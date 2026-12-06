@@ -736,12 +736,27 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - Written, other platforms: ClassifyMenu `0baebe25` and tab bar `6009bbe4` for Android, HarmonyOS, mini program and the Flutter Dart plugin (they move to `1.100.6` when ClassifyMenu bundles it).
 - Left unchanged on purpose: the floor in the root `Package.swift` and `README.md`; both `Podfile.lock` files (`pod install` writes them).
 - Test-ready gate (met): both `1.100.6` tags exist; ClassifyMenu merge commit known; static checks passed (`plutil -lint`, JSON parse, `ruby -c`). Machine: this Mac, simulator `9F762C22` only; run `uptime` with animation checks.
-- Owner's manual checklist (all UNVERIFIED):
-  1. iOS: the example resolves `@ 1.100.6` and builds clean; `Examples/CYLTabBarSPM` builds; tab icons animate on tap.
-  2. Flutter: `flutter pub get`; `pod install` shows `1.100.6`; iOS simulator build and debug APK.
-  3. React Native: `node scripts/fetch-tabbar.js`-style fetch at `1.100.6`, `pod install`, build.
-  4. Mini program: `npm run sync-example && npm test`. HarmonyOS: `sync-sub-repositories.sh`, `assembleHap`. Android: `android/merged` `assembleDebug`.
-  5. Devices and HarmonyOS UI. Still open: Flutter SwiftPM with `Rive` and `SVGA`; PAG with a `.pag` whose frame 0 is visible.
+- Owner's manual checklist (all UNVERIFIED; commands below, run from the repository root).
+- After testing, commit: the `Package.resolved` files the first resolve rewrites (`originHash` of `CYLSearchExample` and `Examples/CYLTabBarSPM` is stale; CI does not force the resolved file), both `Podfile.lock` files, and only the `flutter_cyltabbar` part of `pubspec.lock`.
+- Devices and HarmonyOS UI are manual. Still open: Flutter SwiftPM with `Rive` and `SVGA`; PAG with a `.pag` whose frame 0 is visible.
+
+```sh
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
+# 1. iOS (expect the tab bar mirror at 1.100.6; then run the app: tab icons animate on tap)
+sh scripts/ci-build-example.sh
+xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme CYLTabBarSPM -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
+# 2. Flutter (pod install shows 1.100.6; a first run is silent for a long time)
+(cd CrossPlatform/flutter_cylsearch/example && flutter pub get && (cd ios && pod install --verbose) && flutter build ios --simulator --debug && flutter build apk --debug)
+# 3. React Native
+(cd CrossPlatform/react-native-cylsearch/example && sh scripts/fetch-cyltabbar.sh && yarn && (cd ios && pod install) && yarn build:ios)
+# 4. Mini program
+(cd CrossPlatform/wechat-miniprogram-cylsearch && npm run sync-example && npm test)
+# 5. HarmonyOS
+(cd harmonyos && sh scripts/sync-sub-repositories.sh && D=/Applications/DevEco-Studio.app/Contents && export DEVECO_SDK_HOME=$D/sdk NODE_HOME=$D/tools/node JAVA_HOME=$D/jbr/Contents/Home && export PATH=$NODE_HOME/bin:$JAVA_HOME/bin:$PATH && $D/tools/ohpm/bin/ohpm install --all && $D/tools/hvigor/bin/hvigorw assembleHap --mode module -p product=default --no-daemon)
+# 6. Android
+(cd android/merged && JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ANDROID_HOME=$HOME/Library/Android/sdk sh ./gradlew assembleDebug)
+```
+
 - Earlier trial (same non-iOS tab bar commit, ClassifyMenu `5a813f78`, not the merge commit): mini program 189/189, HarmonyOS, Android and Flutter builds passed.
 
 
