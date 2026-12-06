@@ -7,7 +7,7 @@ No public API changed.
 - SwiftPM: `Package.swift` requires the tab bar mirror `CYLTabBarController-Swift` from `1.100.2` (was `1.100.1`), which fixes the
   `CYLUtilsObjC` module resolution (pull request 22).
 - Example (SwiftPM): the tab bar mirror from `1.100.6` with the `SVGA` trait, so the SVGA tab icons draw (pull request 29; `1.100.6` UNVERIFIED (static, 2026-12-06)).
-- Example (Flutter, iOS): Swift Package Manager instead of CocoaPods (no `Podfile`; `ios/CYLTabBarTraits` enables the `Rive` and `SVGA` traits); UNVERIFIED (static, 2026-12-06).
+- Example (Flutter, iOS): Swift Package Manager instead of CocoaPods (no `Podfile`; `ios/CYLTabBarTraits` enables the `Rive` and `SVGA` traits); iOS simulator and debug APK builds pass, not launched (2026-12-06).
 - CocoaPods: the Podfiles of the examples name the dependencies by release tag where one exists (pull request 20).
 - Release: `scripts/release.sh <version> --apply` tags both repositories in one run, the SwiftPM mirror first and this
   repository second, and checks both tags; `--no-mirror` is gone (pull request 29).
