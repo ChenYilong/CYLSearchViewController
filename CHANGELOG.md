@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2 (2026-12-08), compared with `0.1.1`
+
+No public API changed.
+
+- Android: the library is published to Maven Central as `io.github.chenyilong:cylsearch` (`scripts/publish-android.sh`, the
+  `Maven Central (Android)` job of `publish-platforms.yml`, pull request 36). Its POM names the sibling libraries by their Maven
+  Central coordinates: `classifymenu` `1.0.4`, `cyltableviewplaceholder` and `cyltableviewplaceholder-refresh` `0.1.0`.
+- Flutter and React Native: the Android side depends on `io.github.chenyilong:cylsearch:0.1.2`.
+
 ## 0.1.1 (2026-12-04), compared with `0.1.0`
 
 No public API changed.
