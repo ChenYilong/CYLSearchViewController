@@ -76,7 +76,8 @@ for tag in '<name>' '<description>' '<url>' '<license>' '<developer>' '<scm>'; d
     grep -q "$tag" "$pom" 2>/dev/null || { echo "POM without $tag"; problems=$((problems + 1)); }
 done
 # No coordinate a user cannot download: the old group, an unversioned or unspecified sibling.
-if grep -nE '<groupId>com\.cyl|unspecified|<groupId>CYLSearchAndroid' "$pom" 2>/dev/null; then
+# Gradle users read the module metadata (.module, JSON) before the POM, so both are checked.
+if grep -nE '<groupId>com\.cyl|"group": "com\.cyl|unspecified|CYLSearchAndroid' "$pom" "$folder/$ARTIFACT-$VERSION.module" 2>/dev/null; then
     echo "POM names a dependency that is not a Maven Central coordinate"; problems=$((problems + 1))
 fi
 [[ "$problems" = 0 ]] || die "$problems problem(s) in $folder"

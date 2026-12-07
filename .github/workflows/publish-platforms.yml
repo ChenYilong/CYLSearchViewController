@@ -67,4 +67,8 @@ jobs:
           MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
           SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          # settings.gradle.kts clones the pinned siblings (CYLTabBarController is about 291 MB): git over HTTP/1.1 (tag git, rule 3).
+          GIT_CONFIG_COUNT: '1'
+          GIT_CONFIG_KEY_0: http.version
+          GIT_CONFIG_VALUE_0: HTTP/1.1
         run: bash scripts/publish-platforms.sh android "$TAG" --publish

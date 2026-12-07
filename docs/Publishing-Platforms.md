@@ -34,7 +34,7 @@ Names can be taken by anyone before you register: do it first. Note that the Min
 
 The non-iOS packages depend on the sibling libraries, which are not on the registries either:
 
-- Android: `cylsearch` builds against CYLTabBarController, CollectionViewClassifyMenu and CYLTableViewPlaceHolder from pinned commits checked out into `.cyl-deps/` (`android/merged/settings.gradle.kts`), because "their Android libraries are not on Maven". A Maven POM cannot say "this git commit", so **`cylsearch` can only be published after those libraries are on Maven Central** (CYLTabBarController already is, under `io.github.chenyilong:cyltabbarcontroller-*`). Until then a published `cylsearch` would have unresolvable dependencies.
+- Android: `cylsearch` builds against CYLTabBarController, CollectionViewClassifyMenu and CYLTableViewPlaceHolder from pinned commits checked out into `.cyl-deps/` (`android/merged/settings.gradle.kts`), because "their Android libraries are not on Maven". A Maven POM cannot say "this git commit", so **`cylsearch` can only be published after those libraries are on Maven Central** (CYLTabBarController's `io.github.chenyilong:cyltabbarcontroller-*` 1.101.0 is validated on the Central Portal but not published yet: repo1 answers 404 on 2026-12-07). Until then a published `cylsearch` would have unresolvable dependencies.
 - HarmonyOS: `harmonyos/cylsearch/oh-package.json5` uses `file:../vendor/...` dependencies; ohpm needs registry versions.
 - Flutter, npm: same question for their `cyltabbar` and placeholder dependencies (`docs/todo/20261201/...`, decision 5: "declared unpublished" is still allowed).
 
@@ -44,7 +44,7 @@ This is the owner decision 3 below.
 
 | Sibling | Packages this repository needs | Status |
 | --- | --- | --- |
-| CYLTabBarController (PR 832, 1.100.7) | Maven `io.github.chenyilong:cyltabbarcontroller-*` (utils, badge, animateditem, cyltabbarcontroller, pages); pub.dev `flutter_cyltabbar` | Not live. The repository lacks the secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN`; only the Android script exists. Blocks every Android and Flutter package below. |
+| CYLTabBarController (PR 832, 1.100.7) | Maven `io.github.chenyilong:cyltabbarcontroller-*` (utils, badge, animateditem, cyltabbarcontroller, pages); pub.dev `flutter_cyltabbar` | Secrets set; npm `react-native-cyltabbar` and pub.dev `flutter_cyltabbar` 1.101.0 live. Maven 1.101.0 VALIDATED, waiting for the owner's Publish (deployment `8de1f4cd-ac33-463d-84c8-5e002597dda4`). Blocks every Android package below. |
 | CYLTableViewPlaceHolder (PR 54) | npm `cyl-placeholder-miniprogram` 0.2.0 | Not live; needs no unpublished package (dry run 191 files, `npm test` 106/106). Waits for the owner to move `docs/todo/20261207/publish-platforms.yml` into `.github/workflows/` and create the environment `release`. |
 | CollectionViewClassifyMenu (PR 60) | npm `cyl-tag-list-miniprogram` 1.0.2; Maven `io.github.chenyilong:classifymenu` 1.0.2 | npm: not live, needs no tab bar (dry run passes); same workflow and environment step as PlaceHolder, then tag `1.0.2`. Maven: blocked by the tab bar. |
 
@@ -147,3 +147,5 @@ The Android package can only go out after its siblings, in this order. Each Cent
 | 4. This repository `cylsearch` | set `cyl.*.maven` to the versions of steps 2 and 3, bump the Flutter and React Native references, `gh variable set MAVEN_CENTRAL_ENABLED --body true`, release the next tag | wired, waiting for steps 1 to 3 |
 | 5. Flutter `flutter_cylsearch`, React Native `react-native-cylsearch` | this repository | wait for step 4 (owner's decision for Flutter, 2026-12-07) |
 
+
+**JitPack, a transitive repository (checked 2026-12-07).** `cyltabbarcontroller-utils` 1.101.0 depends on `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0` (CYLTabBarController `Example-Android/gradle/libs.versions.toml`), which is only on JitPack (repo1 404 for `io.github.chenyilong:cyldeallocblockexecutor`). Until CYLDeallocBlockExecutor is on Maven Central, an app that uses `io.github.chenyilong:cylsearch` (through `classifymenu` and `cyltableviewplaceholder`, which pull in the tab bar artifacts) also needs `maven("https://jitpack.io")` in its repositories. Say so in the Android install notes of the release.

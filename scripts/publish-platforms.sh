@@ -110,7 +110,7 @@ JS
 # --- Android (Maven Central: scripts/publish-android.sh) and React Native ----------------------------------------------------
 # The published POM names the siblings by the exact versions of android/merged/gradle.properties (cyl.*.maven); each must
 # be on Maven Central (its .pom, not only the folder) or a user's Gradle cannot resolve io.github.chenyilong:cylsearch.
-gradle_property() { sed -n "s/^$1=//p" android/merged/gradle.properties; }
+gradle_property() { local key="$1"; sed -n "s/^$key=//p" android/merged/gradle.properties; }
 android_prerequisites() {
   local cm pl
   cm="$(gradle_property cyl.classifymenu.maven)"; pl="$(gradle_property cyl.placeholder.maven)"
