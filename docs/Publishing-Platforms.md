@@ -1,6 +1,6 @@
 # Publishing the other platforms
 
-iOS is published by the git tag: the SwiftPM source mirror `CYLSearchViewController-Swift` is tagged by `scripts/release.sh <version> --apply` and the `Release` workflow (`.github/workflows/release.yml`), with the repository secret `SWIFT_MIRROR_TOKEN`. This document does the same for the other platforms: one release tag publishes every registry, with a script `scripts/publish-platforms.sh` and a workflow `.github/workflows/publish-platforms.yml`. Both are modelled on CYLDeallocBlockExecutor's (`docs/Publishing-Platforms.md` on its branch `feat/platform-publish`); **neither exists in this repository yet** (see "To build").
+iOS is published by the git tag: the SwiftPM source mirror `CYLSearchViewController-Swift` is tagged by `scripts/release.sh <version> --apply` and the `Release` workflow (`.github/workflows/release.yml`), with the repository secret `SWIFT_MIRROR_TOKEN`. This document does the same for the other platforms: one release tag publishes every registry, with a script `scripts/publish-platforms.sh` and a workflow `.github/workflows/publish-platforms.yml`. Both are modelled on CYLDeallocBlockExecutor's (`docs/Publishing-Platforms.md` on its branch `feat/platform-publish`); Both exist since 2026-12-07 (pull request 35): the Mini Program is wired; Android and React Native only check their prerequisites and stop (see "To build").
 
 **Status (2026-12-07): nothing has been uploaded to any registry, and no publishing workflow exists here.** The environment `release` exists (created 2026-12-07 on this machine: required reviewer ChenYilong, deployment policies `master` and `[0-9]*.[0-9]*.[0-9]*`). Publishing, registering names and creating secrets are the owner's. Registry versions can never be replaced. The secret and environment names below are the same as in CYLDeallocBlockExecutor and CYLTabBarController, so one set of values serves all three repositories.
 
@@ -111,14 +111,16 @@ No CI step: the HAR is built with DevEco Studio and `ohpm publish` asks for the 
 
 | File | What |
 | --- | --- |
-| `scripts/publish-platforms.sh` | `bash scripts/publish-platforms.sh <android\|react-native\|mini-program\|flutter\|all> <x.y.z> [--publish]`; dry run by default, asks each registry whether the version exists first, stops with the secret's name when one is missing; `--publish` also requires the tag on origin. Shellcheck is part of CI (`shellcheck scripts/*.sh`). |
-| `.github/workflows/publish-platforms.yml` | Triggers: tag `[0-9]+.[0-9]+.[0-9]+` and `workflow_dispatch` (input `tag`); `environment: release`; `id-token: write`; Node 24 for npm; one job per platform. |
-| Gradle | Pass `-PmavenGroup=io.github.chenyilong` for Central and read the four secrets as `ORG_GRADLE_PROJECT_…`; set `version` from the tag instead of the literal `0.1.0`. |
+| `scripts/publish-platforms.sh` | DONE (2026-12-07) for `mini-program`: stages `src` with the tag's version, checks that the peer ranges exist on npm, `npm pack --dry-run`, then publishes (OIDC, or `NPM_TOKEN` for the first upload). `--publish` needs the tag on this repository and the mirror. `android` and `react-native`: TODO, they list the missing dependencies and stop (an upload is not wired). `harmonyos` prints the manual steps. pub.dev is not here: `release.yml`, job `pub-dev`. |
+| `.github/workflows/publish-platforms.yml` | DONE (2026-12-07): tag push and `workflow_dispatch` (input `tag`); job `npm (Mini Program)` in the environment `release`, `id-token: write`, Node 24. Android and React Native jobs are added when their upload is wired. |
+| Gradle | TODO: rename `groupId = "com.cyl"` to `io.github.chenyilong`, sign with the four secrets in memory, set `version` from the tag instead of the literal `0.1.0`, then copy `publish_android` from CollectionViewClassifyMenu's script. |
+
+**Dry run on 2026-12-07 (`bash scripts/publish-platforms.sh <platform> 0.1.1`):** mini program 93 files, 121.5 kB, would stop on `npm:cyl-placeholder-miniprogram@^0.2.0` (not on npm yet); Android and React Native would stop on the three Maven libraries (tab bar animated item, `classifymenu`, `cyltableviewplaceholder`), the group rename and `react-native-cyltabbar`. `--publish` without a tag stops: this repository has tag `0.1.0` only (`0.1.1` has a CHANGELOG heading but no tag).
 
 ## Run it
 
 ```
-bash scripts/publish-platforms.sh <android|react-native|mini-program|flutter|all> <x.y.z>            # dry run, uploads nothing
+bash scripts/publish-platforms.sh <mini-program|android|react-native|all|harmonyos> <x.y.z>   # dry run, uploads nothing
 bash scripts/publish-platforms.sh <platform> <x.y.z> --publish                                         # needs the tag on origin and the secrets
 ```
 
