@@ -1,3 +1,8 @@
+## 0.1.2
+
+* Android: the plugin depends on `io.github.chenyilong:cylsearch:0.1.2` from Maven Central (was the source module), so an app
+  needs no extra repository for the search core. The first version on pub.dev.
+
 ## 0.1.0
 
 * Merge phase 5 (docs/qmui-search-controller.md): one implementation per concept, with the iOS names. `CYLSearchView` takes
