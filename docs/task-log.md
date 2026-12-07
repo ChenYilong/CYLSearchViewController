@@ -4509,3 +4509,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 100 = every local-only change is on GitHub or listed with the reason; 60 = the uncommitted changes are on GitHub.
 - Result: section 10 of the handover; three patches in `docs/archive/20261201/`. Binary `.svga` files and the screenshot are not
   committed. TODOs are in section 10.
+
+## Windows: release RAM run of 2026-12-08, Android emulator-5558 not restarted (TODO)
+
+- Branch: `docs/release-ram-windows-2026-12-08`.
+- Prompt (English): "Run the Windows chapter of the Release RAM document: close Obsidian, Android Studio, Chrome and Edge, restart the file browser, close the inactive emulators, restart the emulators this task needs."
+- Acceptance: 100 = the apps closed, the explorer restarted, both emulators restarted, the other sessions told; 60 = HarmonyOS restarted and the others told what failed.
+- Result (60): explorer and HarmonyOS done; `emulator-5558` does not boot (record in `docs/Release-RAM.md`, "Test record (2026-12-08, Windows)"). Other sessions were told it is partial.
+- TODO: find why a second Android emulator does not start; then tell the sessions.
