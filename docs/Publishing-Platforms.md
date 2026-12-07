@@ -1,0 +1,134 @@
+# Publishing the other platforms
+
+iOS is published by the git tag: the SwiftPM source mirror `CYLSearchViewController-Swift` is tagged by `scripts/release.sh <version> --apply` and the `Release` workflow (`.github/workflows/release.yml`), with the repository secret `SWIFT_MIRROR_TOKEN`. This document does the same for the other platforms: one release tag publishes every registry, with a script `scripts/publish-platforms.sh` and a workflow `.github/workflows/publish-platforms.yml`. Both are modelled on CYLDeallocBlockExecutor's (`docs/Publishing-Platforms.md` on its branch `feat/platform-publish`); **neither exists in this repository yet** (see "To build").
+
+**Status (2026-12-07): nothing has been uploaded to any registry, and no publishing workflow exists here.** Publishing, registering names and creating secrets are the owner's. Registry versions can never be replaced. The secret and environment names below are the same as in CYLDeallocBlockExecutor and CYLTabBarController, so one set of values serves all three repositories.
+
+## What is published where
+
+| Platform | Registry | Package (source folder) | Secrets |
+| --- | --- | --- | --- |
+| Android | Maven Central (Central Portal) | `io.github.chenyilong:cylsearch` (`android/merged/cylsearch`) | 4, below |
+| React Native | npm | `react-native-cylsearch` (`CrossPlatform/react-native-cylsearch`) | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
+| Mini Program | npm | `cyl-search-miniprogram` (`CrossPlatform/wechat-miniprogram-cylsearch`) | same as above |
+| Flutter | pub.dev | `flutter_cylsearch` (`CrossPlatform/flutter_cylsearch`) | none (OIDC); the first version by hand |
+| HarmonyOS | OpenHarmony third-party library center (ohpm) | HAR `cylsearch` (`harmonyos/cylsearch`) | none in CI: by hand (below) |
+| iOS | SwiftPM tag and mirror | `CYLSearchViewController-Swift` | `SWIFT_MIRROR_TOKEN` (exists) |
+
+"Gradle" users consume the Android package from Maven Central, so no Gradle key is needed: the Gradle Plugin Portal is only for Gradle plugins (keys `gradle.publish.key` and `gradle.publish.secret`), and this library is not one. CocoaPods trunk is read-only since 2026-12-02, and four of the podspec's dependencies were never on trunk (`docs/Release.md`), so CocoaPods users keep `:git` plus `:tag`.
+
+**Current coordinates differ from the target.** `android/merged/cylsearch/build.gradle.kts` publishes `groupId = "com.cyl"`, `artifactId = "cylsearch"`, `version = "0.1.0"`. Maven Central only accepts a namespace you verified, so the group must become `io.github.chenyilong` (the same group as CYLTabBarController and CYLDeallocBlockExecutor; their Maven group rename was done on 2026-12-06). Kotlin packages (`com.cyl.search`) stay as they are, as there. The Flutter plugin's Android side asks for `com.cyl.search:cylsearch` (`CrossPlatform/flutter_cylsearch/android/build.gradle.kts`); it must follow the new group.
+
+Names checked on 2026-12-07 (free means the registry answered 404): npm `react-native-cylsearch` and `cyl-search-miniprogram` free; pub.dev `flutter_cylsearch` free; Maven Central path `io/github/chenyilong/cylsearch/` free. The ohpm name `cylsearch` is UNVERIFIED (no public API). Repeat the check right before registering:
+
+```
+curl -s -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/react-native-cylsearch
+curl -s -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/cyl-search-miniprogram
+curl -s -o /dev/null -w '%{http_code}\n' https://pub.dev/api/packages/flutter_cylsearch
+curl -s -o /dev/null -w '%{http_code}\n' https://repo1.maven.org/maven2/io/github/chenyilong/cylsearch/
+```
+
+Names can be taken by anyone before you register: do it first. Note that the Mini Program package is named `cyl-search-miniprogram` in its `package.json`, not `cyl-search…-wechat`; keep it.
+
+## Dependencies that block the first publish
+
+The non-iOS packages depend on the sibling libraries, which are not on the registries either:
+
+- Android: `cylsearch` builds against CYLTabBarController, CollectionViewClassifyMenu and CYLTableViewPlaceHolder from pinned commits checked out into `.cyl-deps/` (`android/merged/settings.gradle.kts`), because "their Android libraries are not on Maven". A Maven POM cannot say "this git commit", so **`cylsearch` can only be published after those libraries are on Maven Central** (CYLTabBarController already is, under `io.github.chenyilong:cyltabbarcontroller-*`). Until then a published `cylsearch` would have unresolvable dependencies.
+- HarmonyOS: `harmonyos/cylsearch/oh-package.json5` uses `file:../vendor/...` dependencies; ohpm needs registry versions.
+- Flutter, npm: same question for their `cyltabbar` and placeholder dependencies (`docs/todo/20261201/...`, decision 5: "declared unpublished" is still allowed).
+
+This is the owner decision 3 below.
+
+### Sibling status (2026-12-07, answers of the sibling sessions)
+
+| Sibling | Packages this repository needs | Status |
+| --- | --- | --- |
+| CYLTabBarController (PR 832, 1.100.7) | Maven `io.github.chenyilong:cyltabbarcontroller-*` (utils, badge, animateditem, cyltabbarcontroller, pages); pub.dev `flutter_cyltabbar` | Not live. The repository lacks the secrets `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD`, `NPM_TOKEN`; only the Android script exists. Blocks every Android and Flutter package below. |
+| CYLTableViewPlaceHolder (PR 54) | npm `cyl-placeholder-miniprogram` 0.2.0 | Not live; needs no unpublished package (dry run 191 files, `npm test` 106/106). Waits for the owner to move `docs/todo/20261207/publish-platforms.yml` into `.github/workflows/` and create the environment `release`. |
+| CollectionViewClassifyMenu (PR 60) | npm `cyl-tag-list-miniprogram` 1.0.2; Maven `io.github.chenyilong:classifymenu` 1.0.2 | npm: not live, needs no tab bar (dry run passes); same workflow and environment step as PlaceHolder, then tag `1.0.2`. Maven: blocked by the tab bar. |
+
+So the mini program is the one platform that can ship before the tab bar: PlaceHolder 0.2.0 and ClassifyMenu 1.0.2 on npm, then `cyl-search-miniprogram`. Its peer ranges are `^0.2.0` and `^1.0.2` (they were `^0.1.0`, which matches neither).
+
+## Secrets to create in GitHub
+
+Put the secrets in the repository (Settings > Secrets and variables > Actions) or in the environment `release`: a job with `environment: release` sees both, so secrets already set at repository level need no change. The environment (Settings > Environments, yourself as required reviewer; GitHub creates it on the first run if it is missing) only adds an approval step before the irreversible uploads. Add a tag ruleset (Settings > Rules) so that only you can create `x.y.z` tags.
+
+| Secret | What | Needed for |
+| --- | --- | --- |
+| `MAVEN_CENTRAL_USERNAME` | Central Portal user token, username half | Android |
+| `MAVEN_CENTRAL_PASSWORD` | Central Portal user token, password half | Android |
+| `SIGNING_KEY` | armored private PGP key (`gpg --armor --export-secret-keys <id>`) | Android |
+| `SIGNING_PASSWORD` | the key's passphrase | Android |
+| `NPM_TOKEN` | npm granular access token, read and write, bypassing 2FA | npm, until a trusted publisher exists |
+| `SWIFT_MIRROR_TOKEN` | exists already | iOS mirror |
+
+Nothing else: pub.dev and npm (after the first publish) use GitHub's OIDC token (the jobs have `id-token: write`). The names are identical in CYLTabBarController and CYLDeallocBlockExecutor: the Maven token and the signing key are per account, not per repository, so reuse the same values. A GitHub secret can only be written, never read back, so export the key again from the computer that holds it.
+
+**The signing pair is required for Maven Central.** Central refuses a deployment in which any file lacks a PGP signature (`.asc`); the user token only says who uploads. Without `SIGNING_KEY` or `SIGNING_PASSWORD` the Android job stops before the upload and names the missing secret. On the computer that published CYLTabBarController:
+
+- `gpg --list-secret-keys --keyid-format long`: the 16 characters after `sec   rsa4096/` are `<KEY_ID>`.
+- `gpg --armor --export-secret-keys <KEY_ID> | pbcopy`, then paste into the GitHub secret `SIGNING_KEY` (do not commit it, do not print it); the key's passphrase is `SIGNING_PASSWORD`.
+- `gpg --keyserver hkps://keyserver.ubuntu.com --send-keys <KEY_ID>`: Central verifies the signatures against the public key on a keyserver (`hkps://` uses port 443; plain `keyserver.ubuntu.com` uses 11371, which many networks block; or paste `gpg --armor --export <KEY_ID>` at https://keyserver.ubuntu.com/#submitKey).
+
+CI has no gpg keyring: Gradle signs in memory with the two secrets (`ORG_GRADLE_PROJECT_signingInMemoryKey`, set from `SIGNING_KEY`), and every file of the deployment (aar, pom, sources, javadoc) needs its own `.asc`. If no computer has the key, make one once: `gpg --full-generate-key`, kind `1` (RSA and RSA), size `4096`, valid `2y`, real name `ChenYilong` with your GitHub no-reply address, a strong non-empty passphrase; the full walk-through is in CYLDeallocBlockExecutor's `docs/Publishing-Platforms.md`.
+
+## Registration, per platform
+
+### Maven Central (Android)
+CYLTabBarController already publishes under `io.github.chenyilong` with the same secret names (`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD`, `SIGNING_KEY`, `SIGNING_PASSWORD`; its `scripts/publish-android.sh`). If its namespace, token and key are set up, reuse them. Otherwise:
+1. Sign in at https://central.sonatype.com with your GitHub account. Namespaces > add `io.github.chenyilong`; Central shows a verification key: create the public repository it names under your GitHub account, press Verify, then delete the repository.
+2. Account > Generate User Token: the two values are `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD`.
+3. Make a signing key as above.
+4. The first upload uses `publishingType=USER_MANAGED`: the deployment waits in the Portal until you press Publish (`CENTRAL_PUBLISHING_TYPE=AUTOMATIC` changes it after you trust the flow). Source: https://central.sonatype.org/publish/publish-portal-api/.
+
+### npm (React Native, Mini Program)
+1. Create an npm account and enable 2FA; add a granular token (packages: read and write) as `NPM_TOKEN`.
+2. First release: the package does not exist yet, so a trusted publisher cannot be configured. The workflow publishes with `NPM_TOKEN`.
+3. After the first publish, on npmjs.com > the package > Settings > Trusted Publisher: GitHub Actions, user `ChenYilong`, repository `CYLSearchViewController`, workflow file `publish-platforms.yml`, environment `release`. Then delete `NPM_TOKEN`. The configuration expires if no publish succeeds within 2 days. Needs npm 11.5.1 or later and Node 22.14 or later (the job uses Node 24), GitHub-hosted runners, and `repository.url` equal to the GitHub repository (both `package.json` files already say `git+https://github.com/ChenYilong/CYLSearchViewController.git`; the Mini Program one also has `directory`, the React Native one does not: add it). Source: https://docs.npmjs.com/trusted-publishers. Do not give `actions/setup-node` a `registry-url`: it sets `NODE_AUTH_TOKEN` and defeats the OIDC login.
+4. The script publishes from a temporary copy: version from the tag. React Native's `files` already lists `lib`, which only exists after `yarn prepare` (bob build): the script must build it first. Mini Program: `files` is `src`, `README.md`, `LICENSE`.
+
+### pub.dev (Flutter)
+1. Sign in at https://pub.dev with a Google account. Publish the first version by hand: `scripts/publish-platforms.sh flutter <version>` does a dry run, then in the printed staged copy run `dart pub publish`.
+2. On the package page > Admin > Automated publishing: enable GitHub Actions, repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}` (our tags are bare `x.y.z`; a pattern without a prefix is UNVERIFIED), and require the environment `release`. Source: https://dart.dev/go/automated-publishing. Anyone who can push a matching tag can publish: keep the tag ruleset.
+3. **Not plain Dart:** unlike CYLDeallocBlockExecutor's package, `flutter_cylsearch` has `ios/` and `android/` code, and its `ios/flutter_cylsearch.podspec` uses a local pod (`:path`) while the example pins commits. The published tarball must resolve `CYLSearchViewController` from the tag (`CYLSearchViewController-Swift`), and the Android side from Maven Central. `pubspec.yaml` has no `repository`, `license` or `publish_to` check yet: `flutter pub publish --dry-run` shows what is missing.
+
+### HarmonyOS (ohpm)
+No CI step: the HAR is built with DevEco Studio and `ohpm publish` asks for the private key's passphrase interactively, and no non-interactive way is documented. By hand, once per release: register at the OpenHarmony third-party library center, `ssh-keygen -m PEM -t RSA -b 4096` (the passphrase must not be empty), upload the public key in the personal center, `ohpm config set key_path <private key>`, `ohpm config set publish_id <id>`, build the HAR from `harmonyos/cylsearch`, set its version, `ohpm publish <har>`; a manual review follows. UNVERIFIED here: no DevEco or ohpm on this machine.
+
+## Release order
+
+1. **Decide** the owner decisions below, in particular what is published at all.
+2. **Build the script and the workflow** (see "To build") on a branch, and add `.github/workflows/publish-platforms.yml` with GitHub's "Add file" if the agent session cannot push workflow files. A tag push runs the workflow file of the tagged commit, so it must be in the commit that is tagged.
+3. **Secrets and registrations** as above. Maven needs all four secrets; npm needs `NPM_TOKEN` for the first publish.
+4. **CI green** on the pull request, then merge it (a merge commit, as in `docs/Release.md`).
+5. **Tag:** `scripts/release.sh <version> --apply`: it tags the Swift mirror first and this repository second, and the tag push starts `release.yml` (iOS) and `publish-platforms.yml` (the other platforms, behind the `release` approval). `release.yml` requires a `## <version>` heading in `CHANGELOG.md` and the tag on `master`.
+6. **Read the run.** Maven Central: the deployment waits in the Portal (`USER_MANAGED`); press Publish after it shows VALIDATED. npm: when the first publish worked, configure the trusted publisher and delete `NPM_TOKEN`. pub.dev: publish the first version by hand before the workflow can. HarmonyOS: by hand.
+7. **A failed platform** is repaired by running the workflow again with the same tag (Actions > Publish platforms > Run workflow): platforms that already have the version print "already published" and are skipped.
+8. **Afterwards:** the usage documents of each platform get their install lines, and `README.md` names the coordinates.
+
+## To build
+
+| File | What |
+| --- | --- |
+| `scripts/publish-platforms.sh` | `bash scripts/publish-platforms.sh <android\|react-native\|mini-program\|flutter\|all> <x.y.z> [--publish]`; dry run by default, asks each registry whether the version exists first, stops with the secret's name when one is missing; `--publish` also requires the tag on origin. Shellcheck is part of CI (`shellcheck scripts/*.sh`). |
+| `.github/workflows/publish-platforms.yml` | Triggers: tag `[0-9]+.[0-9]+.[0-9]+` and `workflow_dispatch` (input `tag`); `environment: release`; `id-token: write`; Node 24 for npm; one job per platform. |
+| Gradle | Pass `-PmavenGroup=io.github.chenyilong` for Central and read the four secrets as `ORG_GRADLE_PROJECT_…`; set `version` from the tag instead of the literal `0.1.0`. |
+
+## Run it
+
+```
+bash scripts/publish-platforms.sh <android|react-native|mini-program|flutter|all> <x.y.z>            # dry run, uploads nothing
+bash scripts/publish-platforms.sh <platform> <x.y.z> --publish                                         # needs the tag on origin and the secrets
+```
+
+## What was checked
+
+Nothing was run for this document (2026-12-07): it is written from the files on `master` (`package.json` of both npm packages, `pubspec.yaml`, `android/merged/cylsearch/build.gradle.kts`, `harmonyos/cylsearch/oh-package.json5`, `release.yml`, `docs/Release.md`) and from CYLDeallocBlockExecutor's document. The four registry names were checked with `curl` on 2026-12-07 (all 404). **UNVERIFIED:** the ohpm name, the Maven group change, signing, the first publishes of npm, pub.dev and Central, the script and the workflow (they do not exist), and everything under HarmonyOS.
+
+## Owner decisions
+
+1. The names above (`react-native-cylsearch`, `cyl-search-miniprogram`, `flutter_cylsearch`, `cylsearch`, Maven group `io.github.chenyilong`). Changing one after the first publish is impossible.
+2. The version number of the first publish (`CHANGELOG.md` is at 0.1.1; every platform package still says 0.1.0: they must follow the tag).
+3. Which platforms are published now and which are declared unpublished until their sibling libraries (CYLTabBarController, CollectionViewClassifyMenu, CYLTableViewPlaceHolder) are on the registries.
+4. Default, unless you overrule it: the non-iOS packages are published without a device check (emulator and simulator only, see `docs/todo/20261201/...`, R9); the tag, the merge and the `release` approval are the gate.
