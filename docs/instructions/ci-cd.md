@@ -288,7 +288,7 @@ never tested, so a later search can accept it. Any green pull request run has th
      1. `cd CrossPlatform/flutter_cylsearch && dart pub publish --dry-run`, then `dart pub publish` (the owner's Google account; the
         command asks for the login once on this machine).
      2. On https://pub.dev/packages/flutter_cylsearch/admin > Automated publishing: enable publishing from GitHub Actions, repository
-        `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`, required environment `release`.
+        `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`; "require environment" off (superseded, see the next section).
      3. Later versions are published by the workflow on a release tag (OIDC, no secret).
      Prerequisite (2026-12-07): the plugin's Android side depends on `com.cyl.search:cylsearch:0.1.0`, which is on no Maven repository, and
      its iOS side must resolve `CYLSearchViewController-Swift` by version. A first version uploaded before that installs but does not build,
@@ -303,3 +303,25 @@ never tested, so a later search can accept it. Any green pull request run has th
      The local row counts passed, failed (with the cause) and not-run jobs; the GitHub row names the head commit and its state. GitHub CI
      stays the gate for a merge.
 - Applied once in the task that added it (2026-12-07): this file was read in full (264 lines) before the CI/CD operations of the task.
+
+## pub.dev from release.yml behind PUB_DEV_ENABLED (added 2026-12-07, second request)
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci cd  操作前，必须全文阅读ci cd  对应的tag文件。再进行ci cd操作。 set PUB_DEV_ENABLED=true, and gh variable list confirms it. On the next version tag, release.yml will publish  components to pub.dev.  I have Open https://pub.dev/packages/cyl_Xxx/admin and find Automated publishing. 2. Turn on GitHub Actions: repository ChenYilong/xxxx, tag pattern {{version}}. Leave \"require environment\" off."
+- Prompt (English): "Find the instruction and skill files (as in the request above), write in English, and carry out once in this task: before a CI/CD operation, read the ci-cd tag file in full, then do it. Set PUB_DEV_ENABLED=true and confirm it with `gh variable list`. On the next version tag, release.yml publishes the components to pub.dev. On pub.dev, open the package's admin page, Automated publishing: turn on GitHub Actions, repository ChenYilong/<repository>, tag pattern {{version}}, and leave \"require environment\" off."
+- Classification: tag `ci-cd`; same placement as the section above (summary line in `AGENTS.md` and `instructions.md`, skill `cyl-ci-wait`).
+- Rules (this section replaces item 3.2 above: no required environment on pub.dev):
+  1. The repository variable `PUB_DEV_ENABLED` is `true` (set 2026-12-07; `gh variable list --repo ChenYilong/CYLSearchViewController`
+     shows `PUB_DEV_ENABLED true`). Set it with `gh variable set PUB_DEV_ENABLED --body true` and confirm with `gh variable list`.
+  2. `.github/workflows/release.yml`, job `pub-dev` (after `publish`, only when `vars.PUB_DEV_ENABLED == 'true'`, `id-token: write`, no
+     environment): stops with an error when `flutter_cylsearch` is not on pub.dev yet; skips when the tag's version is already there;
+     otherwise stages `CrossPlatform/flutter_cylsearch` from the tag (`git archive`), sets `version:` to the tag, adds a `## <tag>`
+     heading to the staged `CHANGELOG.md` when missing, runs `flutter pub publish --dry-run` (a warning fails it) and publishes with
+     `flutter pub publish --force` (OIDC from `dart-lang/setup-dart`). The repository's own `pubspec.yaml` is not changed.
+  3. pub.dev settings (owner, on https://pub.dev/packages/flutter_cylsearch/admin > Automated publishing): enable GitHub Actions,
+     repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`, "require environment" **off**. The page exists only
+     after the first version was published by hand (`cd CrossPlatform/flutter_cylsearch && dart pub publish`).
+- Status (2026-12-07): `flutter_cylsearch` is not on pub.dev (API answer 404), so the job stops with that error on the next tag until the
+  first version is uploaded by hand. Prerequisite of that upload: section above, item 3 (Android needs `com.cyl.search:cylsearch` on a
+  Maven repository). Checked locally: `actionlint` passes; the staging step with tag `0.1.2` gives `flutter pub publish --dry-run`
+  "Package has 0 warnings". Not verified: a run on GitHub.
+- Applied once in this task: this file was read in full (305 lines) before the CI/CD operations of the task.
