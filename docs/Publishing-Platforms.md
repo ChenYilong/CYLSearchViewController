@@ -142,7 +142,7 @@ The Android package can only go out after its siblings, in this order. Each Cent
 | Step | Owner of the step | State on 2026-12-07 |
 |:---|:---|:---|
 | 1. CYLTabBarController `cyltabbarcontroller-*` 1.101.0 | owner's Publish click | VALIDATED, not published (run 47772554138); repo1 404 |
-| 2. CollectionViewClassifyMenu `classifymenu` | its session: pin `cyltabbarcontroller-animateditem` to 1.101.0 (it asks for 1.100.6, never deployed), new tag, publish | blocked on step 1 (run 47722806264) |
+| 2. CollectionViewClassifyMenu `classifymenu` 1.0.4 (owner's choice; 1.0.3 keeps the 1.100.6 pin and stays off Central) | its session: pin `cyltabbarcontroller-animateditem` to 1.101.0 in a pull request, tag 1.0.4, publish | blocked on step 1 |
 | 3. CYLTableViewPlaceHolder `cyltableviewplaceholder`, `-refresh` 0.1.0 | its session: Central upload wired (its pull request 57, `scripts/publish-android.sh`, staging bundle 50 files); move the tab bar pin (1.100.6 at `538de076`) to 1.101.0, owner approves the release | blocked on step 1 |
 | 4. This repository `cylsearch` | set `cyl.*.maven` to the versions of steps 2 and 3, bump the Flutter and React Native references, `gh variable set MAVEN_CENTRAL_ENABLED --body true`, release the next tag | wired, waiting for steps 1 to 3 |
 | 5. Flutter `flutter_cylsearch`, React Native `react-native-cylsearch` | this repository | wait for step 4 (owner's decision for Flutter, 2026-12-07) |
