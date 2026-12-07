@@ -262,3 +262,44 @@ never tested, so a later search can accept it. Any green pull request run has th
 - Never exclude a file to hide a finding in the project's own code. A manifest whose lock file becomes committed leaves the exclusions.
 - After the import: read the findings of the pull request (`https://sonarcloud.io/api/issues/search?componentKeys=ChenYilong_CYLSearchViewController&pullRequest=<n>&resolved=false`)
   after each push and fix new ones.
+
+## Read this file before CI/CD work; environments and workflows on this machine; pub.dev; report local CI first (added 2026-12-07)
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行操作。新增以下内容：gh login has the workflow scope so do /settings/environments Create the release environment  Add the workflow file on master； do it on this machine  : • pub.dev:   pub.dev only accepts automated publishing for an existing package. please do steps like cyltabbar does. just adjust name to our component：The first version has to be published by hand: cd CrossPlatform/flutter_cyltabbar && dart pub publish. Then turn on automated publishing for this repository on pub.dev. always give local ci before GitHub ci like this Item State Local CI 16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started GitHub CI on 3f6ae278d Still running; it is the gate for the merge"
+- Prompt (English): "Find this project's instruction files (the root agent, Claude and instructions files; first decide where the text below belongs; when an agent or Claude file would pass 200 lines, put the text into a fitting file in `docs/instructions`) and the skill files (add files when missing, make sure the write succeeds), write in English, and carry this out once in this task: before any CI/CD operation, read the ci-cd tag file in full, then do the operation. Add: gh login has the workflow scope, so do /settings/environments (create the release environment) and add the workflow file on master yourself, on this machine. pub.dev only accepts automated publishing for an existing package: do it as CYLTabBarController does, with our component's name: the first version is published by hand (`dart pub publish` in the package folder), then automated publishing is turned on for this repository on pub.dev. Always report local CI before GitHub CI, in a table like: Item | State; Local CI | 16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started; GitHub CI on 3f6ae278d | Still running; it is the gate for the merge."
+- Classification: tag `ci-cd` (CI/CD operations, release environment, publish workflow, CI reports). `AGENTS.md` and `instructions.md` are at 199 lines, so the full text is here and their `ci-cd` summary line only names it; skill `cyl-ci-wait` repeats the rules.
+- Rules:
+  1. **Read this file in full before any CI/CD operation**: editing or adding a workflow, dispatching, cancelling or re-running a run,
+     creating or changing an environment, a secret, a variable or a deployment rule, approving a deployment, tagging a release, and
+     publishing to a registry. An excerpt or a summary does not count. Once per task is enough while the file is unchanged (`git log -1
+     --format=%H -- docs/instructions/ci-cd.md` equals the reading); read it again after a change, a session restart or a context summary.
+     Git operations also need `docs/instructions/git.md` in full (tag `git`).
+  2. **Environments and workflow files are done on this machine, not handed to the owner.** The `gh` login here has the `workflow` scope
+     (`gh auth status`: `repo`, `workflow`), so the agent itself:
+     - creates the environment `release` (Settings > Environments): `gh api -X PUT repos/<owner>/<repo>/environments/release` with the
+       owner as required reviewer (`prevent_self_review: false`) and custom deployment policies for the branch `master` and the tag pattern
+       `[0-9]*.[0-9]*.[0-9]*` (the same as CollectionViewClassifyMenu and CYLTableViewPlaceHolder);
+     - adds a workflow file to `master` (`gh api -X PUT repos/<owner>/<repo>/contents/.github/workflows/<file>` or a push), instead of
+       staging it under `docs/todo/` for the owner. The commit follows tag `git` (Commitizen subject, author line).
+     The owner's approval is still needed for what cannot be undone: the first upload of a package version, a release tag, and approving a
+     `release` deployment unless the owner asked for that run.
+  3. **pub.dev: the first version by hand, then automated publishing** (as CYLTabBarController does for `flutter_cyltabbar`). pub.dev
+     only accepts automated publishing for a package that already exists. For this repository:
+     1. `cd CrossPlatform/flutter_cylsearch && dart pub publish --dry-run`, then `dart pub publish` (the owner's Google account; the
+        command asks for the login once on this machine).
+     2. On https://pub.dev/packages/flutter_cylsearch/admin > Automated publishing: enable publishing from GitHub Actions, repository
+        `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`, required environment `release`.
+     3. Later versions are published by the workflow on a release tag (OIDC, no secret).
+     Prerequisite (2026-12-07): the plugin's Android side depends on `com.cyl.search:cylsearch:0.1.0`, which is on no Maven repository, and
+     its iOS side must resolve `CYLSearchViewController-Swift` by version. A first version uploaded before that installs but does not build,
+     and a pub.dev version can never be replaced (docs/Publishing-Platforms.md).
+  4. **Report local CI before GitHub CI**, always, as a two-column table:
+
+     | Item | State |
+     |:---|:---|
+     | Local CI | 16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started |
+     | GitHub CI on 3f6ae278d | Still running; it is the gate for the merge |
+
+     The local row counts passed, failed (with the cause) and not-run jobs; the GitHub row names the head commit and its state. GitHub CI
+     stays the gate for a merge.
+- Applied once in the task that added it (2026-12-07): this file was read in full (264 lines) before the CI/CD operations of the task.
