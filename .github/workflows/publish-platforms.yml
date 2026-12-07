@@ -1,0 +1,43 @@
+# Publishes the non-iOS packages of a release tag; the file name matters: the npm trusted publisher names it. iOS is the tag and the
+# SwiftPM mirror (release.yml), pub.dev is release.yml's pub-dev job, so one workflow owns each registry. Setup, secrets and the
+# dependency gates: docs/Publishing-Platforms.md; script: scripts/publish-platforms.sh (dry run locally without --publish).
+# Registry versions can never be replaced: the upload jobs run in the environment `release` (required reviewer), and the script
+# first asks the registry whether the version exists and stops when a dependency is not published.
+# Only the Mini Program is wired; Android and React Native wait for the sibling libraries on Maven Central and npm (the script
+# prints what is missing: bash scripts/publish-platforms.sh all <x.y.z>).
+name: Publish platforms
+
+on:
+  push:
+    tags: [ '[0-9]+.[0-9]+.[0-9]+' ]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to publish
+        required: true
+
+permissions: {}
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  npm-mini-program:
+    name: npm (Mini Program)
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write   # npm trusted publishing (OIDC)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      # No registry-url: it would set NODE_AUTH_TOKEN and defeat the OIDC login. Node 24 brings npm 11.5.1 or later.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}   # only until the package exists and a trusted publisher is configured
+        run: bash scripts/publish-platforms.sh mini-program "$TAG" --publish
