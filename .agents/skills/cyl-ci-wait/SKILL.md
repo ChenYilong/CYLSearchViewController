@@ -40,3 +40,19 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
 
 > 2026-12-04: after every commit and push, check the unfinished runs of all open pull requests and stop or report the useless ones
 > ([ci-cd.md](../../../docs/instructions/ci-cd.md), "Stop CI runs that no longer mean anything").
+
+## Before CI/CD work, and how to report (2026-12-07)
+
+- Read [ci-cd.md](../../../docs/instructions/ci-cd.md) in full before any CI/CD operation (workflow, run, environment, secret, release,
+  publish); once per task while it is unchanged.
+- The `gh` login has the `workflow` scope: create the `release` environment (required reviewer: the owner; deployment policies `master`
+  and `[0-9]*.[0-9]*.[0-9]*`) and add workflow files to `master` yourself, on this machine. Do not stage them for the owner.
+- pub.dev: the first version by hand (`cd CrossPlatform/flutter_cylsearch && dart pub publish`), then turn on automated publishing on
+  pub.dev (repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`, "require environment" off). The variable
+  `PUB_DEV_ENABLED=true` (check with `gh variable list`) turns on the `pub-dev` job of `release.yml`, which publishes on the next version tag.
+- Report local CI before GitHub CI, as a table:
+
+  | Item | State |
+  |:---|:---|
+  | Local CI | 16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started |
+  | GitHub CI on 3f6ae278d | Still running; it is the gate for the merge |

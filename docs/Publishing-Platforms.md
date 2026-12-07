@@ -2,7 +2,7 @@
 
 iOS is published by the git tag: the SwiftPM source mirror `CYLSearchViewController-Swift` is tagged by `scripts/release.sh <version> --apply` and the `Release` workflow (`.github/workflows/release.yml`), with the repository secret `SWIFT_MIRROR_TOKEN`. This document does the same for the other platforms: one release tag publishes every registry, with a script `scripts/publish-platforms.sh` and a workflow `.github/workflows/publish-platforms.yml`. Both are modelled on CYLDeallocBlockExecutor's (`docs/Publishing-Platforms.md` on its branch `feat/platform-publish`); **neither exists in this repository yet** (see "To build").
 
-**Status (2026-12-07): nothing has been uploaded to any registry, and no publishing workflow exists here.** Publishing, registering names and creating secrets are the owner's. Registry versions can never be replaced. The secret and environment names below are the same as in CYLDeallocBlockExecutor and CYLTabBarController, so one set of values serves all three repositories.
+**Status (2026-12-07): nothing has been uploaded to any registry, and no publishing workflow exists here.** The environment `release` exists (created 2026-12-07 on this machine: required reviewer ChenYilong, deployment policies `master` and `[0-9]*.[0-9]*.[0-9]*`). Publishing, registering names and creating secrets are the owner's. Registry versions can never be replaced. The secret and environment names below are the same as in CYLDeallocBlockExecutor and CYLTabBarController, so one set of values serves all three repositories.
 
 ## What is published where
 
@@ -89,8 +89,8 @@ CYLTabBarController already publishes under `io.github.chenyilong` with the same
 4. The script publishes from a temporary copy: version from the tag. React Native's `files` already lists `lib`, which only exists after `yarn prepare` (bob build): the script must build it first. Mini Program: `files` is `src`, `README.md`, `LICENSE`.
 
 ### pub.dev (Flutter)
-1. Sign in at https://pub.dev with a Google account. Publish the first version by hand: `scripts/publish-platforms.sh flutter <version>` does a dry run, then in the printed staged copy run `dart pub publish`.
-2. On the package page > Admin > Automated publishing: enable GitHub Actions, repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}` (our tags are bare `x.y.z`; a pattern without a prefix is UNVERIFIED), and require the environment `release`. Source: https://dart.dev/go/automated-publishing. Anyone who can push a matching tag can publish: keep the tag ruleset.
+1. pub.dev only accepts automated publishing for a package that already exists, so the first version is published by hand, as CYLTabBarController does for `flutter_cyltabbar`: `cd CrossPlatform/flutter_cylsearch && dart pub publish --dry-run`, then `dart pub publish` (signs in with the owner's Google account). Rule: docs/instructions/ci-cd.md, 2026-12-07.
+2. On the package page > Admin > Automated publishing: enable GitHub Actions, repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}` (our tags are bare `x.y.z`), and leave "require environment" off (owner, 2026-12-07). `release.yml` publishes on the next version tag (job `pub-dev`, variable `PUB_DEV_ENABLED=true`). Source: https://dart.dev/go/automated-publishing. Anyone who can push a matching tag can publish: keep the tag ruleset.
 3. **Not plain Dart:** unlike CYLDeallocBlockExecutor's package, `flutter_cylsearch` has `ios/` and `android/` code, and its `ios/flutter_cylsearch.podspec` uses a local pod (`:path`) while the example pins commits. The published tarball must resolve `CYLSearchViewController` from the tag (`CYLSearchViewController-Swift`), and the Android side from Maven Central. `pubspec.yaml` has no `repository`, `license` or `publish_to` check yet: `flutter pub publish --dry-run` shows what is missing.
 
 ### HarmonyOS (ohpm)
