@@ -3,7 +3,7 @@
 # dependency gates: docs/Publishing-Platforms.md; script: scripts/publish-platforms.sh (dry run locally without --publish).
 # Registry versions can never be replaced: the upload jobs run in the environment `release` (required reviewer), and the script
 # first asks the registry whether the version exists and stops when a dependency is not published.
-# Only the Mini Program is wired; Android and React Native wait for the sibling libraries on Maven Central and npm (the script
+# The Mini Program and Android (behind MAVEN_CENTRAL_ENABLED) are wired; React Native waits for Android on Maven Central (the script
 # prints what is missing: bash scripts/publish-platforms.sh all <x.y.z>).
 name: Publish platforms
 
@@ -41,3 +41,30 @@ jobs:
       - env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}   # only until the package exists and a trusted publisher is configured
         run: bash scripts/publish-platforms.sh mini-program "$TAG" --publish
+
+  # Android (Maven Central). Off until the repository variable MAVEN_CENTRAL_ENABLED is `true`: the upload needs the
+  # sibling libraries on Maven Central at the versions of android/merged/gradle.properties (cyl.*.maven), and a tag
+  # pushed before that would only end red. The deployment is USER_MANAGED: the owner presses Publish on
+  # https://central.sonatype.com/publishing/deployments after the job reports "Validated".
+  maven-central:
+    name: Maven Central (Android)
+    if: vars.MAVEN_CENTRAL_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: release
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: bash scripts/publish-platforms.sh android "$TAG" --publish

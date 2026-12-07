@@ -1,5 +1,5 @@
 // The Android side of flutter_cylsearch. It depends on the `cylsearch` module of android/merged by its coordinates
-// (com.cyl.search:cylsearch); the app's settings.gradle.kts includes android/merged as a composite build that
+// (io.github.chenyilong:cylsearch); the app's settings.gradle.kts includes android/merged as a composite build that
 // substitutes it (see example/android/settings.gradle.kts), so the core is built from source with its pinned
 // sub-repositories. A composite build allows one Android Gradle plugin version: AGP 9.2.1 here, in android/merged and in React Native 0.88 (built-in
 // Kotlin here, as flutter_cyltabbar needs; android/merged turns it off for its Kotlin-plugin modules).
@@ -82,6 +82,6 @@ dependencies {
 }
 
 dependencies {
-    implementation("com.cyl.search:cylsearch:0.1.0")
+    implementation("io.github.chenyilong:cylsearch:0.1.2")
     implementation("androidx.appcompat:appcompat:1.7.0")
 }

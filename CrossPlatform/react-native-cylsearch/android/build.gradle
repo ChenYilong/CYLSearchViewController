@@ -35,6 +35,6 @@ dependencies {
   implementation "com.facebook.react:react-android"
   // The native core (CYLSearchViewController's Android port, with CollectionViewClassifyMenu and CYLTableViewPlaceHolder).
   // Inside this repository the example substitutes it with the android/merged composite build.
-  api "com.cyl.search:cylsearch:0.1.0"
+  api "io.github.chenyilong:cylsearch:0.1.2"
   implementation "androidx.appcompat:appcompat:1.7.0"
 }
