@@ -23,6 +23,9 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // CYLDeallocBlockExecutor (com.github.ChenYilong) is only on JitPack: cyltabbarcontroller-utils, under cylsearch's
+        // ClassifyMenu and PlaceHolder, depends on it. Same line as flutter_cyltabbar; an app from pub.dev needs nothing else.
+        maven("https://jitpack.io") { content { includeGroup("com.github.ChenYilong") } }
     }
 }
 
