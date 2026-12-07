@@ -26,11 +26,11 @@ plugins {
 include(":app")
 
 // CYLSearchViewController's Android core (android/merged, module `cylsearch`) built from source: the plugin asks for
-// com.cyl.search:cylsearch and this composite build substitutes the module, with its sub-repositories pinned by
+// io.github.chenyilong:cylsearch and this composite build substitutes the module, with its sub-repositories pinned by
 // commit in android/merged/gradle.properties.
 includeBuild("../../../../android/merged") {
     dependencySubstitution {
-        substitute(module("com.cyl.search:cylsearch")).using(project(":cylsearch"))
+        substitute(module("io.github.chenyilong:cylsearch")).using(project(":cylsearch"))
         // CollectionViewClassifyMenu's CYLTagButton (the search bar items) subclasses CYLTabBarController's
         // CYLAnimatedItemView, by this Maven coordinate: android/merged builds it from the pinned checkout.
         substitute(module("io.github.chenyilong:cyltabbarcontroller-animateditem")).using(project(":cylanimateditem"))

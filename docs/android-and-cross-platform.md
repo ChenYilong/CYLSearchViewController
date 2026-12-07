@@ -143,7 +143,7 @@ Score: 5/5 = 100.
     (`onTextChanged`, `onSubmitted`, `onSuggestionSelected`, `onClose`, `onCancel`). The native views use the Flutter
     app's theme brightness: on a dark-mode system with a light app the first Android run showed a black page and
     white text, now fixed (AppCompat Light / Dark theme on Android, `overrideUserInterfaceStyle` on iOS).
-  - Android: the plugin depends on `com.cyl.search:cylsearch`; the example includes `android/merged` as a composite
+  - Android: the plugin depends on `io.github.chenyilong:cylsearch`; the example includes `android/merged` as a composite
     build. A composite build allows one Android Gradle plugin, and Flutter 3.47 needs AGP 8.11.1 and Kotlin 2.2.20,
     so `android/merged` moved from AGP 8.7.3 / Kotlin 2.0.21 to those (it builds and its tests pass).
   - iOS: CocoaPods with the local core pod and the sub-repositories pinned by commit, static frameworks. Swift
@@ -286,7 +286,7 @@ Score: 5/5 = 100.
     `CYLSearchView`, `CYLSearchBarView`, `CYLTagListView` pass the color scheme.
   - iOS: the podspec depends on CYLSearchViewController (static frameworks); the `.mm` views import
     CYLTableViewPlaceHolder's header before the generated Swift header (it uses `CYLPlaceholderScenario`).
-  - Android: the module depends on `com.cyl.search:cylsearch:0.1.0`; the example substitutes it with `android/merged`
+  - Android: the module depends on `io.github.chenyilong:cylsearch:0.1.2`; the example substitutes it with `android/merged`
     (`includeBuild`, as the Flutter example), which needed one AGP version: `android/merged` and the Flutter example
     moved to React Native 0.88's AGP 9.2.1 and Gradle 9.4.1 (`06865a5`). `CYLSearchBarView` is final, so the
     component wraps it in a `FrameLayout`.

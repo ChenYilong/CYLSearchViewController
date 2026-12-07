@@ -41,7 +41,7 @@ any other) ships its license declaration inside the package, in the package's re
     `LICENSE.material-design-icons`, `LICENSE.placeholder-third-party`, `ICON-SOURCES`) of the icons those libraries ship.
   - Check: `scripts/check-licenses.sh` (shellcheck clean, passes: 8 files), run in CI's "Public API comments" job
     (`actionlint` clean). README has a License section.
-  - Maven publishing: DONE (2026-11-21). `android/merged/cylsearch/build.gradle.kts` publishes `com.cyl:cylsearch:0.1.0`
+  - Maven publishing: DONE (2026-11-21; coordinates changed 2026-12-07, pull request 36: now `io.github.chenyilong:cylsearch`, version from the tag, with a javadoc jar, for Maven Central). `android/merged/cylsearch/build.gradle.kts` published `com.cyl:cylsearch:0.1.0`
     (the pod's version; the release AAR and a sources jar) with an MIT POM, and Apache-2.0 for the Material Design icons
     it ships. Checked with `./gradlew :cylsearch:publishReleasePublicationToBuildRepository` (Gradle, JDK 17): the POM
     lists both licenses and the AAR holds `META-INF/cylsearch/LICENSE`, `NOTICE`, `LICENSE.material-design-icons`,

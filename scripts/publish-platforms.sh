@@ -11,7 +11,7 @@
 # dependencies are not on the registries stops before any upload: it would install but not build. Modelled on
 # CollectionViewClassifyMenu's and CYLDeallocBlockExecutor's scripts of the same name; setup and secrets: docs/Publishing-Platforms.md.
 #   npm      none with a trusted publisher (GitHub OIDC); NPM_TOKEN until the package exists (first publish) or as a fallback
-#   android  MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, SIGNING_KEY, SIGNING_PASSWORD (not wired yet: see publish_android)
+#   android  MAVEN_CENTRAL_USERNAME, MAVEN_CENTRAL_PASSWORD, SIGNING_KEY, SIGNING_PASSWORD (scripts/publish-android.sh)
 # The tracked directories are never edited. Nothing here tags, merges or changes a registry setting.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -107,28 +107,48 @@ JS
   fi
 }
 
-# --- Android (Maven Central) and React Native: prerequisites only, until the sibling libraries are published -----------------
+# --- Android (Maven Central: scripts/publish-android.sh) and React Native ----------------------------------------------------
+# The published POM names the siblings by the exact versions of android/merged/gradle.properties (cyl.*.maven); each must
+# be on Maven Central (its .pom, not only the folder) or a user's Gradle cannot resolve io.github.chenyilong:cylsearch.
+gradle_property() { local key="$1"; sed -n "s/^$key=//p" android/merged/gradle.properties; }
 android_prerequisites() {
-  need_on "Maven io.github.chenyilong:cyltabbarcontroller-animateditem" "$MAVEN/cyltabbarcontroller-animateditem/"
-  need_on "Maven io.github.chenyilong:classifymenu" "$MAVEN/classifymenu/"
-  need_on "Maven io.github.chenyilong:cyltableviewplaceholder" "$MAVEN/cyltableviewplaceholder/"
-  if grep -q 'groupId = "com.cyl"' android/merged/cylsearch/build.gradle.kts; then
-    MISSING="$MISSING group-rename"
-    echo "warning: android/merged/cylsearch publishes groupId com.cyl; Maven Central needs io.github.chenyilong"
-  fi
+  local cm pl
+  cm="$(gradle_property cyl.classifymenu.maven)"; pl="$(gradle_property cyl.placeholder.maven)"
+  need_on "Maven io.github.chenyilong:classifymenu:$cm" "$MAVEN/classifymenu/$cm/classifymenu-$cm.pom"
+  need_on "Maven io.github.chenyilong:cyltableviewplaceholder:$pl" "$MAVEN/cyltableviewplaceholder/$pl/cyltableviewplaceholder-$pl.pom"
+  need_on "Maven io.github.chenyilong:cyltableviewplaceholder-refresh:$pl" \
+    "$MAVEN/cyltableviewplaceholder-refresh/$pl/cyltableviewplaceholder-refresh-$pl.pom"
 }
 publish_android() {
   echo "== Maven Central io.github.chenyilong:cylsearch:$VERSION"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$MAVEN/cylsearch/$VERSION/cylsearch-$VERSION.pom")" = 200 ]]; then
+    echo "already published: io.github.chenyilong:cylsearch:$VERSION"; return 0
+  fi
   android_prerequisites
+  # The Flutter and React Native Android sides ask for this version of the core.
+  local f
+  for f in CrossPlatform/flutter_cylsearch/android/build.gradle.kts CrossPlatform/react-native-cylsearch/android/build.gradle; do
+    grep -q "io.github.chenyilong:cylsearch:$VERSION" "$f" \
+      || echo "warning: $f does not ask for io.github.chenyilong:cylsearch:$VERSION (update it with the release)"
+  done
   stop_if_missing "Android cylsearch"
-  $PUBLISH || { echo "dry run: the Central upload is not wired yet (see below)"; return 0; }
-  # Reached only when every prerequisite above is met: the Central upload (signing, bundle, Portal API) is not written yet.
-  echo "error: the Android Central upload is not wired yet; copy publish_android of CollectionViewClassifyMenu's script (docs/Publishing-Platforms.md, To build)" >&2
-  exit 1
+  if $PUBLISH; then
+    need_secret MAVEN_CENTRAL_USERNAME "Central Portal user token (docs/Publishing-Platforms.md, Android)."
+    need_secret MAVEN_CENTRAL_PASSWORD "Central Portal user token (docs/Publishing-Platforms.md, Android)."
+    need_secret SIGNING_KEY "ASCII-armored PGP private key (docs/Publishing-Platforms.md, Android)."
+    need_secret SIGNING_PASSWORD "Passphrase of SIGNING_KEY (docs/Publishing-Platforms.md, Android)."
+    # USER_MANAGED: the deployment waits on central.sonatype.com until the owner presses Publish.
+    bash scripts/publish-android.sh central --version "$VERSION"
+  elif [[ -z "$MISSING" ]]; then
+    bash scripts/publish-android.sh staging --version "$VERSION"
+  else
+    echo "dry run: the staging bundle needs the siblings on Maven Central (-PcylPublish=true downloads them)"
+  fi
 }
 publish_react_native() {
   echo "== npm react-native-cylsearch@$VERSION"
   android_prerequisites
+  need_on "Maven io.github.chenyilong:cylsearch:$VERSION" "$MAVEN/cylsearch/$VERSION/cylsearch-$VERSION.pom"
   need_on "npm react-native-cyltabbar" "https://registry.npmjs.org/react-native-cyltabbar"
   stop_if_missing "react-native-cylsearch"
   $PUBLISH || { echo "dry run: the React Native upload is not wired yet"; return 0; }
