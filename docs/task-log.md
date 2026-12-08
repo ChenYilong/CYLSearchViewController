@@ -4609,3 +4609,32 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   consumer checks; (b) run `scripts/publish-android.sh staging --version 0.1.3` on a machine with python3; (c) after the merge: tag
   `0.1.3` (owner approves), USER_MANAGED upload, the owner presses Publish; (d) message mac/CYLTableViewPlaceHolder when
   `.../cyl-search-view-controller/maven-metadata.xml` answers 200.
+
+## TODO (2026-12-08): package names consistent across all registries (npm, ohpm; with the pub.dev and Maven entries above)
+
+- Context: same branch `feat/rename-cyl-search-view-controller`, pull request 39, one tag `0.1.3`. This prompt replaces the
+  Flutter-only and Maven-only prompts: the pub.dev rename (entry above, done on this branch) and the Maven rename (entry above,
+  commits 078b6667 and 596dd05b) stay; npm and ohpm are added here. Gate state 2026-12-08: every new upstream name answers 404
+  (Maven cyl-collection-view-classify-menu, cyl-table-view-place-holder(-refresh), cyl-animated-item, cyl-badge, cyl-utils,
+  cyl-tab-bar-controller(-pages); npm cyl-table-view-place-holder-miniprogram, cyl-collection-view-classify-menu-miniprogram), so
+  every upstream dependency keeps its old name until each answers 200 (never a mix).
+- Requirements: rule = the iOS pod name with "cyl" prepended if missing; pub.dev snake_case, Maven and ohpm kebab-case, npm kebab-case
+  plus `-react-native` | `-miniprogram` | `-harmonyos`. This repository: pub `cyl_search_view_controller`, Maven
+  `cyl-search-view-controller`, npm `cyl-search-view-controller-miniprogram` (was `cyl-search-miniprogram`) and
+  `cyl-search-view-controller-react-native` (was `react-native-cylsearch`, unpublished), ohpm `cyl-search-view-controller` (was
+  `cylsearch`, unpublished). Change only strings that are a package name (manifests, imports, dependency keys, usingComponents
+  paths, autolinking, workflows, README, docs, CHANGELOG migration note); no code. Out of scope: RN podspec/SwiftPM names
+  (Cylsearch), HarmonyOS module folders and module.json5, the Swift mirror, example names. Publish with the owner's approval of each
+  step; old names: pub.dev discontinued, npm deprecated (`npm deprecate cyl-search-miniprogram "Renamed to
+  cyl-search-view-controller-miniprogram"`), Maven no new versions. Then message mac/CYLTableViewPlaceHolder with every new name,
+  version and the commit.
+- Prompt (verbatim, English): "Package-name consistency across ALL registries, owner's order 2026-12-08: THIS TIME change only
+  package names, not code; uniformity ranks above compatibility. This prompt REPLACES the earlier Flutter-only and Maven-only
+  prompts; [...] When done, message mac/CYLTableViewPlaceHolder with every new name, version and the commit." (full text in the
+  session; the requirements above list every item).
+- Acceptance (100): git grep for every old name of this repository finds only CHANGELOG history and the migration note (upstream old
+  names stay until their gates open); Flutter fresh app (done, entry above); Maven staging POMs name no old artifactId and a fresh
+  mavenLocal consumer is clean; npm: `npm pack` into a fresh RN app that builds Android and iOS; mini program `npm test`; HarmonyOS
+  build or forwarded to the Windows session (UNVERIFIED until it reports); local CI cheap checks before every push. (60): the renames
+  pushed, mini program tests and the Flutter and Maven checks pass, the RN and HarmonyOS builds listed as UNVERIFIED.
+- Status: started.
