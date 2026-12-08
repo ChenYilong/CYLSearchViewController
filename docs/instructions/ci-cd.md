@@ -290,7 +290,7 @@ never tested, so a later search can accept it. Any green pull request run has th
      2. On https://pub.dev/packages/flutter_cylsearch/admin > Automated publishing: enable publishing from GitHub Actions, repository
         `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`; "require environment" off (superseded, see the next section).
      3. Later versions are published by the workflow on a release tag (OIDC, no secret).
-     Prerequisite (2026-12-07): the plugin's Android side depends on `io.github.chenyilong:cylsearch` (`com.cyl.search:cylsearch:0.1.0` until pull request 36), which is not on Maven Central yet, and
+     Prerequisite (2026-12-07): the plugin's Android side depends on `io.github.chenyilong:cyl-search-view-controller` (was `cylsearch`, renamed 2026-12-08) (`com.cyl.search:cylsearch:0.1.0` until pull request 36), which is not on Maven Central yet, and
      its iOS side must resolve `CYLSearchViewController-Swift` by version. A first version uploaded before that installs but does not build,
      and a pub.dev version can never be replaced (docs/Publishing-Platforms.md).
   4. **Report local CI before GitHub CI**, always, as a two-column table:
@@ -321,7 +321,7 @@ never tested, so a later search can accept it. Any green pull request run has th
      repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`, "require environment" **off**. The page exists only
      after the first version was published by hand (`cd CrossPlatform/flutter_cylsearch && dart pub publish`).
 - Status (2026-12-07): `flutter_cylsearch` is not on pub.dev (API answer 404), so the job stops with that error on the next tag until the
-  first version is uploaded by hand. Prerequisite of that upload: section above, item 3 (Android needs `io.github.chenyilong:cylsearch` on
+  first version is uploaded by hand. Prerequisite of that upload: section above, item 3 (Android needs `io.github.chenyilong:cyl-search-view-controller` on
   Maven Central; chain in docs/Publishing-Platforms.md). Checked locally: `actionlint` passes; the staging step with tag `0.1.2` gives `flutter pub publish --dry-run`
   "Package has 0 warnings". Not verified: a run on GitHub.
 - Applied once in this task: this file was read in full (305 lines) before the CI/CD operations of the task.

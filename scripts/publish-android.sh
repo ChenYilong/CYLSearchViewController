@@ -1,6 +1,6 @@
 #!/bin/bash
 # Publishes the Android library of CYLSearchViewController (android/merged, module :cylsearch) as
-# io.github.chenyilong:cylsearch: the AAR with sources, javadoc, the POM and the Gradle module metadata.
+# io.github.chenyilong:cyl-search-view-controller: the AAR with sources, javadoc, the POM and the Gradle module metadata.
 # Adapted from CYLTabBarController's scripts/publish-android.sh (the same Central Portal flow).
 #
 #   scripts/publish-android.sh <staging|central> --version <x.y.z> [--automatic]
@@ -20,10 +20,10 @@ set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 PROJECT="$ROOT/android/merged"
 STAGING="$PROJECT/build/staging-deploy"
-BUNDLE="$PROJECT/build/cylsearch-central-bundle.zip"
+BUNDLE="$PROJECT/build/cyl-search-view-controller-central-bundle.zip"
 CENTRAL_API="https://central.sonatype.com/api/v1/publisher"
 GROUP_PATH="io/github/chenyilong"
-ARTIFACT=cylsearch
+ARTIFACT=cyl-search-view-controller
 
 TARGET=""
 VERSION=""
@@ -79,6 +79,22 @@ done
 # Gradle users read the module metadata (.module, JSON) before the POM, so both are checked.
 if grep -nE '<groupId>com\.cyl|"group": "com\.cyl|unspecified|CYLSearchAndroid' "$pom" "$folder/$ARTIFACT-$VERSION.module" 2>/dev/null; then
     echo "POM names a dependency that is not a Maven Central coordinate"; problems=$((problems + 1))
+fi
+# The artifactIds follow the rename of 2026-12-08 (docs/Publishing-Platforms.md, "Renaming the artifactIds"): the POM's own
+# artifactId is the new one, and the siblings are all old names or all new names, never a mix (duplicate classes).
+if ! grep -q "<artifactId>$ARTIFACT</artifactId>" "$pom"; then
+    echo "POM does not carry its own artifactId $ARTIFACT"; problems=$((problems + 1))
+fi
+old_names='<artifactId>(cylsearch|classifymenu|cyltableviewplaceholder(-refresh)?|cyltabbarcontroller(-[a-z]+)?)</artifactId>'
+new_names='<artifactId>(cyl-collection-view-classify-menu|cyl-table-view-place-holder(-refresh)?|cyl-(utils|badge|animated-item|tab-bar-controller(-pages)?))</artifactId>'
+if grep -qE "$old_names" "$pom" && grep -qE "$new_names" "$pom"; then
+    echo "POM mixes old and new artifactIds"; problems=$((problems + 1))
+fi
+if grep -nE '<artifactId>cylsearch</artifactId>' "$pom"; then
+    echo "POM names the old artifactId cylsearch"; problems=$((problems + 1))
+fi
+if grep -qE "$old_names" "$pom"; then
+    echo "note: the POM still names the siblings by their old artifactIds (the new ones were not on Maven Central yet)"
 fi
 [[ "$problems" = 0 ]] || die "$problems problem(s) in $folder"
 echo "bundle content ok: $folder"

@@ -4549,3 +4549,38 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   pub deps` shows no `flutter_cyl*` package of this repository, `flutter pub publish --dry-run` 0 warnings, local CI cheap checks pass;
   then the publish steps. (60): (1), (2) and (4) pass and the PR is green.
 - Status: started; nothing renamed yet.
+
+## TODO (2026-12-08): rename the Maven Central artifactId cylsearch to cyl-search-view-controller
+
+- Context: same branch, pull request and tag as the Flutter rename above (one release, next tag `0.1.3`). Central cannot rename or
+  delete a component, so `io.github.chenyilong:cyl-search-view-controller` is published as a new coordinate; `cylsearch` 0.1.2 stays
+  there; no relocation POM. groupId, Gradle module names (`:cylsearch`, `:classifymenu`, `:placeholder`), Kotlin packages,
+  namespaces and all code stay unchanged: package names only.
+- Requirements (owner's order 2026-12-08, naming consistency): artifactId = kebab-case of the iOS pod name, `cyl-` prepended when the
+  pod name lacks CYL. Table: `cyltabbarcontroller-utils|-badge|-animateditem` -> `cyl-utils|cyl-badge|cyl-animated-item`;
+  `cyltabbarcontroller(-pages)` -> `cyl-tab-bar-controller(-pages)`; `classifymenu` -> `cyl-collection-view-classify-menu`;
+  `cyltableviewplaceholder(-refresh)` -> `cyl-table-view-place-holder(-refresh)`; `cylsearch` -> `cyl-search-view-controller` (this
+  repository, last); `cyl-dealloc-block-executor-*` unchanged.
+  1. `artifactId =` in `android/merged/cylsearch/build.gradle.kts`.
+  2. Every `io.github.chenyilong:<old>` dependency string: Gradle, the Flutter and React Native Android halves, examples.
+  3. Dependency substitution rules (a stale rule fails silently).
+  4. Publish scripts (Central gates: sibling checks, skip URLs, bundle checks), README install lines, docs, CHANGELOG migration note.
+- GATE: the dependencies on `classifymenu`, `cyltableviewplaceholder(-refresh)` (and the tab bar artifacts under them) switch to
+  the new names only when `https://repo1.maven.org/maven2/io/github/chenyilong/<new>/maven-metadata.xml` returns 200 for each, never a
+  mix of old and new (duplicate classes). Checked 2026-12-08: every new name is 404; the old ones `classifymenu`,
+  `cyltableviewplaceholder`, `cyltabbarcontroller-animateditem` and `cylsearch` are 200. `sh scripts/check-maven-gate.sh` prints the
+  state.
+- Prompt (verbatim, English): "Rename the Maven Central artifactId cylsearch to cyl-search-view-controller. Owner's order 2026-12-08:
+  naming consistency, same rule as the Flutter rename; THIS TIME change only package names, not code. [...] When
+  https://repo1.maven.org/maven2/io/github/chenyilong/cyl-search-view-controller/maven-metadata.xml returns 200, message
+  mac/CYLTableViewPlaceHolder with the version and commit." (the requirements above list every item.)
+- Acceptance (100): (1) `git grep -nE 'cylsearch[":]|classifymenu[":]|cyltableviewplaceholder|cyltabbarcontroller-'` finds only
+  CHANGELOG history and the migration note (Gradle module paths such as `:cylsearch` are module names, not artifacts, and stay: the
+  pattern cannot be met literally, so the check is on Maven coordinates, `io.github.chenyilong:<old>`); (2) the staging bundle,
+  unzipped: no POM names an old artifactId and the POM's own artifactId is `cyl-search-view-controller`; (3) a fresh consumer Gradle
+  project on the new coordinates through mavenLocal: `./gradlew :app:dependencies` shows no old coordinate and the build passes; unit
+  tests pass; local CI cheap checks pass before every push. Then, with the owner's approval of each outward step: tag after the merge,
+  USER_MANAGED upload, the owner presses Publish; message mac/CYLTableViewPlaceHolder when the metadata URL answers 200.
+  (60): the own artifactId, Flutter and React Native dependency strings, the substitution rules for it and the scripts and docs are
+  changed, the bundle check (2) passes; the gated names wait for the gate.
+- Status: started 2026-12-08.

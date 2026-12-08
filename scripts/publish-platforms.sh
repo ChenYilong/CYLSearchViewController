@@ -109,7 +109,7 @@ JS
 
 # --- Android (Maven Central: scripts/publish-android.sh) and React Native ----------------------------------------------------
 # The published POM names the siblings by the exact versions of android/merged/gradle.properties (cyl.*.maven); each must
-# be on Maven Central (its .pom, not only the folder) or a user's Gradle cannot resolve io.github.chenyilong:cylsearch.
+# be on Maven Central (its .pom, not only the folder) or a user's Gradle cannot resolve io.github.chenyilong:cyl-search-view-controller.
 gradle_property() { local key="$1"; sed -n "s/^$key=//p" android/merged/gradle.properties; }
 android_prerequisites() {
   local cm pl
@@ -120,18 +120,18 @@ android_prerequisites() {
     "$MAVEN/cyltableviewplaceholder-refresh/$pl/cyltableviewplaceholder-refresh-$pl.pom"
 }
 publish_android() {
-  echo "== Maven Central io.github.chenyilong:cylsearch:$VERSION"
-  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$MAVEN/cylsearch/$VERSION/cylsearch-$VERSION.pom")" = 200 ]]; then
-    echo "already published: io.github.chenyilong:cylsearch:$VERSION"; return 0
+  echo "== Maven Central io.github.chenyilong:cyl-search-view-controller:$VERSION"
+  if [[ "$(curl -s -o /dev/null -w '%{http_code}' "$MAVEN/cyl-search-view-controller/$VERSION/cyl-search-view-controller-$VERSION.pom")" = 200 ]]; then
+    echo "already published: io.github.chenyilong:cyl-search-view-controller:$VERSION"; return 0
   fi
   android_prerequisites
   # The Flutter and React Native Android sides ask for this version of the core.
   local f
   for f in CrossPlatform/flutter_cylsearch/android/build.gradle.kts CrossPlatform/react-native-cylsearch/android/build.gradle; do
-    grep -q "io.github.chenyilong:cylsearch:$VERSION" "$f" \
-      || echo "warning: $f does not ask for io.github.chenyilong:cylsearch:$VERSION (update it with the release)"
+    grep -q "io.github.chenyilong:cyl-search-view-controller:$VERSION" "$f" \
+      || echo "warning: $f does not ask for io.github.chenyilong:cyl-search-view-controller:$VERSION (update it with the release)"
   done
-  stop_if_missing "Android cylsearch"
+  stop_if_missing "Android cyl-search-view-controller"
   if $PUBLISH; then
     need_secret MAVEN_CENTRAL_USERNAME "Central Portal user token (docs/Publishing-Platforms.md, Android)."
     need_secret MAVEN_CENTRAL_PASSWORD "Central Portal user token (docs/Publishing-Platforms.md, Android)."
@@ -148,7 +148,7 @@ publish_android() {
 publish_react_native() {
   echo "== npm react-native-cylsearch@$VERSION"
   android_prerequisites
-  need_on "Maven io.github.chenyilong:cylsearch:$VERSION" "$MAVEN/cylsearch/$VERSION/cylsearch-$VERSION.pom"
+  need_on "Maven io.github.chenyilong:cyl-search-view-controller:$VERSION" "$MAVEN/cyl-search-view-controller/$VERSION/cyl-search-view-controller-$VERSION.pom"
   need_on "npm react-native-cyltabbar" "https://registry.npmjs.org/react-native-cyltabbar"
   stop_if_missing "react-native-cylsearch"
   $PUBLISH || { echo "dry run: the React Native upload is not wired yet"; return 0; }

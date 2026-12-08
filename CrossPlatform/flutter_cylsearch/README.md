@@ -58,7 +58,7 @@ The native views use the app's theme brightness (`Theme.of(context)`), whatever 
 
 ## Building
 
-- Android: the plugin depends on `io.github.chenyilong:cylsearch`; an app in this repository includes `../../android/merged`
+- Android: the plugin depends on `io.github.chenyilong:cyl-search-view-controller`; an app in this repository includes `../../android/merged`
   as a composite build that substitutes it (`example/android/settings.gradle.kts`). A composite build allows one
   Android Gradle plugin version, so `android/merged` and the app use AGP 8.11.1 and Kotlin 2.2.20 (Flutter 3.47's
   minimums).

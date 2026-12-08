@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.1.3 (unreleased), compared with `0.1.2`
+
+No public API changed; package names only. UNVERIFIED (static, 2026-12-08): not built on this change yet.
+
+- Android, migration: the Maven Central artifactId `cylsearch` is now `cyl-search-view-controller` (rule: the kebab-case of the iOS
+  pod name, `cyl-` prepended when the pod name lacks CYL). Central cannot rename or delete a component, so
+  `io.github.chenyilong:cylsearch:0.1.2` stays on Central, is not updated and has no relocation POM. Replace
+  `io.github.chenyilong:cylsearch:0.1.2` with `io.github.chenyilong:cyl-search-view-controller:0.1.3`. The groupId, the Kotlin
+  packages and the classes are the same.
+- Flutter and React Native: the Android side depends on `io.github.chenyilong:cyl-search-view-controller:0.1.3`.
+- The POM still names its siblings `classifymenu`, `cyltableviewplaceholder` and `cyltableviewplaceholder-refresh` until
+  `cyl-collection-view-classify-menu`, `cyl-table-view-place-holder` and `cyl-table-view-place-holder-refresh` are on Central
+  (`sh scripts/check-maven-gate.sh`); the dependencies switch together, never a mix of old and new names.
+
 ## 0.1.2 (2026-12-08), compared with `0.1.1`
 
 No public API changed.

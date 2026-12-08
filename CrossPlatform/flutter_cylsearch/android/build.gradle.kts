@@ -1,5 +1,5 @@
 // The Android side of flutter_cylsearch. It depends on the `cylsearch` module of android/merged by its coordinates
-// (io.github.chenyilong:cylsearch); the app's settings.gradle.kts includes android/merged as a composite build that
+// (io.github.chenyilong:cyl-search-view-controller); the app's settings.gradle.kts includes android/merged as a composite build that
 // substitutes it (see example/android/settings.gradle.kts), so the core is built from source with its pinned
 // sub-repositories. No buildscript: the plugin uses the app's Android Gradle plugin (built-in Kotlin). A pinned AGP
 // classpath loads a second AGP next to the app's and fails ("DefaultAndroidSourceSet cannot be cast to
@@ -81,6 +81,6 @@ dependencies {
 }
 
 dependencies {
-    implementation("io.github.chenyilong:cylsearch:0.1.2")
+    implementation("io.github.chenyilong:cyl-search-view-controller:0.1.3")
     implementation("androidx.appcompat:appcompat:1.7.0")
 }

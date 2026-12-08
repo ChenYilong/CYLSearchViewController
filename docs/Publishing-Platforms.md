@@ -8,7 +8,7 @@ iOS is published by the git tag: the SwiftPM source mirror `CYLSearchViewControl
 
 | Platform | Registry | Package (source folder) | Secrets |
 | --- | --- | --- | --- |
-| Android | Maven Central (Central Portal) | `io.github.chenyilong:cylsearch` (`android/merged/cylsearch`) | 4, below |
+| Android | Maven Central (Central Portal) | `io.github.chenyilong:cyl-search-view-controller` (`android/merged/cylsearch`) | 4, below |
 | React Native | npm | `react-native-cylsearch` (`CrossPlatform/react-native-cylsearch`) | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
 | Mini Program | npm | `cyl-search-miniprogram` (`CrossPlatform/wechat-miniprogram-cylsearch`) | same as above |
 | Flutter | pub.dev | `flutter_cylsearch` (`CrossPlatform/flutter_cylsearch`) | none (OIDC); the first version by hand |
@@ -17,7 +17,7 @@ iOS is published by the git tag: the SwiftPM source mirror `CYLSearchViewControl
 
 "Gradle" users consume the Android package from Maven Central, so no Gradle key is needed: the Gradle Plugin Portal is only for Gradle plugins (keys `gradle.publish.key` and `gradle.publish.secret`), and this library is not one. CocoaPods trunk is read-only since 2026-12-02, and four of the podspec's dependencies were never on trunk (`docs/Release.md`), so CocoaPods users keep `:git` plus `:tag`.
 
-**Coordinates (DONE 2026-12-07).** `android/merged/cylsearch/build.gradle.kts` publishes `io.github.chenyilong:cylsearch`, version from `-PcylVersion` (the tag; default the podspec's `s.version`). With `-PcylPublish=true` (only `scripts/publish-android.sh` sets it) the three sibling modules become their Maven Central coordinates, at the versions of `android/merged/gradle.properties` (`cyl.classifymenu.maven`, `cyl.placeholder.maven`), so the POM and the Gradle module metadata name downloadable artifacts; development and CI keep the pinned source checkouts. Kotlin packages (`com.cyl.search`) stay. The Flutter plugin and the React Native module ask for `io.github.chenyilong:cylsearch:0.1.2` (the next Android release; their examples substitute it with `android/merged`).
+**Coordinates (DONE 2026-12-07).** `android/merged/cylsearch/build.gradle.kts` publishes `io.github.chenyilong:cyl-search-view-controller` (renamed from `cylsearch` on 2026-12-08, see "Renaming the artifactIds"), version from `-PcylVersion` (the tag; default the podspec's `s.version`). With `-PcylPublish=true` (only `scripts/publish-android.sh` sets it) the three sibling modules become their Maven Central coordinates, at the versions of `android/merged/gradle.properties` (`cyl.classifymenu.maven`, `cyl.placeholder.maven`), so the POM and the Gradle module metadata name downloadable artifacts; development and CI keep the pinned source checkouts. Kotlin packages (`com.cyl.search`) stay. The Flutter plugin and the React Native module ask for `io.github.chenyilong:cyl-search-view-controller:0.1.3` (the next Android release; their examples substitute it with `android/merged`).
 
 Names checked on 2026-12-07 (free means the registry answered 404): npm `react-native-cylsearch` and `cyl-search-miniprogram` free; pub.dev `flutter_cylsearch` free; Maven Central path `io/github/chenyilong/cylsearch/` free. The ohpm name `cylsearch` is UNVERIFIED (no public API). Repeat the check right before registering:
 
@@ -144,8 +144,41 @@ The Android package can only go out after its siblings, in this order. Each Cent
 | 1. CYLTabBarController `cyltabbarcontroller-*` 1.101.0 | owner's Publish click | VALIDATED, not published (run 47772554138); repo1 404 |
 | 2. CollectionViewClassifyMenu `classifymenu` 1.0.4 (owner's choice; 1.0.3 keeps the 1.100.6 pin and stays off Central) | its session: pin `cyltabbarcontroller-animateditem` to 1.101.0 in a pull request, tag 1.0.4, publish | blocked on step 1 |
 | 3. CYLTableViewPlaceHolder `cyltableviewplaceholder`, `-refresh` 0.1.0 | its session: Central upload wired (its pull request 57, `scripts/publish-android.sh`, staging bundle 50 files); move the tab bar pin (1.100.6 at `538de076`) to 1.101.0, owner approves the release | blocked on step 1 |
-| 4. This repository `cylsearch` | set `cyl.*.maven` to the versions of steps 2 and 3, bump the Flutter and React Native references, `gh variable set MAVEN_CENTRAL_ENABLED --body true`, release the next tag | wired, waiting for steps 1 to 3 |
+| 4. This repository `cyl-search-view-controller` (was `cylsearch`) | set `cyl.*.maven` to the versions of steps 2 and 3, bump the Flutter and React Native references, `gh variable set MAVEN_CENTRAL_ENABLED --body true`, release the next tag | wired, waiting for steps 1 to 3 |
 | 5. Flutter `flutter_cylsearch`, React Native `react-native-cylsearch` | this repository | wait for step 4 (owner's decision for Flutter, 2026-12-07) |
 
 
 **JitPack, a transitive repository (checked 2026-12-07).** `cyltabbarcontroller-utils` 1.101.0 depends on `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0` (CYLTabBarController `Example-Android/gradle/libs.versions.toml`), which is only on JitPack (repo1 404 for `io.github.chenyilong:cyldeallocblockexecutor`). Until CYLDeallocBlockExecutor is on Maven Central, an app that uses `io.github.chenyilong:cylsearch` (through `classifymenu` and `cyltableviewplaceholder`, which pull in the tab bar artifacts) also needs `maven("https://jitpack.io")` in its repositories. Say so in the Android install notes of the release.
+
+## Renaming the artifactIds (2026-12-08)
+
+Owner's order: naming consistency. The artifactId is the kebab-case of the iOS pod name, `cyl-` prepended when the pod name lacks
+CYL. Maven Central cannot rename or delete a component ("Once a component has been released and published to the Central
+Repository, it cannot be altered", https://central.sonatype.com/faq/can-i-change-a-component/ ), so each renamed library is a new
+coordinate under the same groupId `io.github.chenyilong`; the old one stays on Central and gets no relocation POM.
+
+| Library | Old artifactId | New artifactId | On Central (2026-12-08) |
+|:---|:---|:---|:---|
+| CYLTabBarController | `cyltabbarcontroller-utils`, `-badge`, `-animateditem`, `cyltabbarcontroller`, `-pages` | `cyl-utils`, `cyl-badge`, `cyl-animated-item`, `cyl-tab-bar-controller`, `cyl-tab-bar-controller-pages` | new: 404; old animateditem: 200 |
+| CollectionViewClassifyMenu | `classifymenu` | `cyl-collection-view-classify-menu` | new: 404; old: 200 |
+| CYLTableViewPlaceHolder | `cyltableviewplaceholder`, `-refresh` | `cyl-table-view-place-holder`, `-refresh` | new: 404; old: 200 |
+| This repository | `cylsearch` | `cyl-search-view-controller` | new: 404 (first version `0.1.3`); old: 200 (`0.1.2`) |
+| CYLDeallocBlockExecutor | `cyl-dealloc-block-executor-*` | unchanged | |
+
+**Gate.** This repository's POM and the Flutter and React Native Android halves change in two steps:
+
+1. Now (DONE as code, UNVERIFIED): the library's own artifactId, the Flutter and React Native dependency strings and the dependency
+   substitution rules for `cyl-search-view-controller`, `scripts/publish-android.sh` (bundle names, own artifactId in the POM, no mix
+   of old and new sibling names) and `scripts/publish-platforms.sh` (skip URL and the sibling check for the new own coordinate).
+2. Later (TODO, blocked): the dependencies `classifymenu`, `cyltableviewplaceholder` and `cyltableviewplaceholder-refresh`, the
+   `cyltabbarcontroller-*` substitution rules in `android/merged/build.gradle.kts` and the two Gradle examples, the sibling checks
+   (`android_prerequisites`) in `scripts/publish-platforms.sh`, and the README line about `cyltabbarcontroller-animateditem` switch
+   to the new names only when `sh scripts/check-maven-gate.sh` prints `live` for every line (each
+   `https://repo1.maven.org/maven2/io/github/chenyilong/<new>/maven-metadata.xml` answers 200). Never mix old and new names: a
+   consumer would get the same classes twice. A substitution rule that names an artifact the dependency graph no longer asks for
+   fails silently, so each rule changes in the same commit as the dependency it replaces.
+
+What does not change: the groupId, the Gradle module names (`:cylsearch`, `:classifymenu`, `:placeholder`, `:cylanimateditem`,
+`:cylbadge`), the Kotlin packages (`com.cyl.search`), the namespaces and every line of code. So the pattern
+`cylsearch[":]|classifymenu[":]|...` still matches module paths such as `:cylsearch:testDebugUnitTest`; the acceptance check looks
+for Maven coordinates (`io.github.chenyilong:<old>`) instead.
