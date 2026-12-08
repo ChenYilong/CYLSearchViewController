@@ -305,3 +305,41 @@ folder; the HarmonyOS pattern matched processes of the iOS simulator runtime (no
 that only mentioned the app, and `tell application ... to quit` started the app when it was not running (now the command line
 must start with the app path, and the quit runs in the background); an app list override still stopped watchman and opencode
 (now it limits the run to the named apps).
+
+### Cause of the failed `emulator-5558` start (found 2026-12-08, Windows, fixed in the script)
+
+Symptom: `emulator-5558` (AVD `CYL_Second_API_37`) never boots while another Android emulator runs. The `qemu` process
+stays up, uses no CPU (0.0 s in 5 s, 275 MB of 4096 MB resident), prints no kernel line with `-show-kernel`, and `adb
+devices` shows `offline` for ever. Earlier runs ended with exit code -1073741819 (0xC0000005) or with `offline`; the GPU
+flags, a windowed start and stopping the HarmonyOS emulator did not matter.
+
+Cause: a `netsimd.exe` (the emulator's Wi-Fi and Bluetooth simulator, one daemon shared by all Android emulators of the
+user) started by `emulator-5556` on 2026-12-02 had hung. Every new emulator starts its own `netsimd`, which finds the old
+one holding the lock and prints `Timed out waiting for daemon to initialize`; the emulator keeps retrying (6 to 8 starts in
+80 s) and the guest never runs. Evidence: the same emulator command booted in about 30 s right after ending only that
+`netsimd` process (PID 39704); `emulator-5556` kept running (`sys.boot_completed` 1 before and after). A cloned fresh AVD,
+removing the 4 GB `snapshots/default_boot/ram.img`, `-feature -QuickbootFileBacked`, a private `TEMP` and
+`-netsim-args "-i 2 ..."` did not help.
+
+Fix in [scripts/release-ram/restart-emulators.ps1](../scripts/release-ram/restart-emulators.ps1):
+
+1. `Repair-StaleNetsim` runs before an Android start. It starts a probe `netsimd -l`: a healthy daemon lets it exit at once
+   (measured 0.0 s); a hung one makes it print the timeout or wait. A hung daemon is ended only with `-Force` (without it
+   the script warns). An emulator that uses it keeps running but loses its simulated Wi-Fi and Bluetooth until it restarts.
+2. Watchdog: when `adb devices` shows the emulator `offline` for 45 s while a `netsimd` runs, with `-Force` the script ends
+   `netsimd` and the launched emulator, removes the AVD locks and starts it once more; without `-Force` it warns.
+
+Manual check without the script: `Get-Process netsimd` (note the start time), then `C:\Android\Sdk\emulator\netsimd.exe -l`
+in a console; `Timed out waiting for daemon to initialize` means the daemon is hung, end it with `Stop-Process -Id <pid>`.
+
+Disk space: this machine's `C:` had only 6.9 GB free (of about 930 GB; `C:\w` alone is 133 GB of worktrees). The emulator
+refuses to create a userdata partition below its need (`Not enough space to create userdata partition`), so a fresh AVD
+cannot start. It did not cause this failure (freeing 4 GB changed nothing) but keep at least 15 GB free.
+
+| Case (2026-12-08, `emulator-5556` of another session running) | Result |
+|:---|:---|
+| Healthy daemon, `-Force -Headless` | probe says "answers", emulator booted |
+| Daemon suspended (`NtSuspendProcess`), probe | the probe still exits at once (it only reads the config): not detected |
+| Same, watchdog with `-Force` | offline 45 s, `netsimd` ended, emulator started again and booted (about 3 min in total) |
+| Same, without `-Force` | not run: the warning branch is untested |
+| Real hung `netsimd` (PID 39704), probe by hand | printed the timeout; ended by hand, then booted in about 30 s |
