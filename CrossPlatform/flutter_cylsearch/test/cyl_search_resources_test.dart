@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:cyl_search_view_controller/flutter_cylsearch.dart';
+import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Store implements CYLSearchSuggestionCache {

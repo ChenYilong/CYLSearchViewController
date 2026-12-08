@@ -1,3 +1,10 @@
+## 0.1.4
+
+* The main library follows the package name: `lib/flutter_cylsearch.dart` is now `lib/cyl_search_view_controller.dart`
+  (0.1.3 kept the old file and added a re-export; both are gone). Migration: replace
+  `import 'package:cyl_search_view_controller/flutter_cylsearch.dart';` with
+  `import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';`. Nothing else changes.
+
 ## 0.1.3
 
 * Renamed on pub.dev: this package was `flutter_cylsearch` (0.1.2 and earlier, discontinued); from 0.1.3 it is

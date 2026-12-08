@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name = 'CYLSearchViewController'
-  s.version = '0.1.3'
+  s.version = '0.1.4'
   s.summary = 'A configurable search bar and search view for iOS.'
   s.description = 'CYLSearchBar: a UIKit search bar (one field or several searches), a search page with suggestions, results from an injectable data source and pull-to-refresh, and its resources.'
   s.homepage = 'https://github.com/ChenYilong/CYLSearchViewController'

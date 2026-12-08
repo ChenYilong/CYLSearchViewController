@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:cyl_search_view_controller/flutter_cylsearch.dart';
+import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
 
 import 'contact_tags_data.dart';
 import 'demo_appearance.dart';

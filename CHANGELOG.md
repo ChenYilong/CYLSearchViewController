@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.4, compared with `0.1.3`
+
+No public API changed; file name only.
+
+- Flutter, migration: the main library of `cyl_search_view_controller` is `lib/cyl_search_view_controller.dart` (was
+  `lib/flutter_cylsearch.dart`, which 0.1.3 re-exported under the new name; the re-export is removed). Import
+  `package:cyl_search_view_controller/cyl_search_view_controller.dart`.
+
 ## 0.1.3 (unreleased), compared with `0.1.2`
 
 No public API changed; package names only. UNVERIFIED (static, 2026-12-08): not built on this change yet.
