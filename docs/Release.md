@@ -33,9 +33,12 @@ Question: merge and tag now, or rewrite the screenshot history first? Answer: "R
 3. Tell `windows/CYLSearchBarView` to stop pushing; merge with a merge commit (not squash or rebase: documents cite commit ids); watch master CI.
 4. Tag `0.1.0`, GitHub Release, tell the integrators (search ChenYilong's Podfiles, Package.swift and pubspecs for this repository) and the Windows session (Android, HarmonyOS, mini program publish).
 
-### TODO
+### DONE (2026-12-09; TODO 2026-12-02)
 
-- Everything above (0 of 4 done). Known defects: trunk and SwiftPM by version are blocked by the dependencies; the tab bar mirror decision (URL and revision) is open.
+- Closed (2026-12-09, docs sweep): steps 1 to 4 are done: `scripts/release.sh`, pull request 11 merged (`78496f2b`), tag and GitHub
+  Release `0.1.0` (2026-12-02) and later 0.1.1 to 0.1.4; SwiftPM by version works (below). No record of a 0.1.0 integrator notice; the
+  2026-12-08 notice of the renamed packages (forwarded by the owner) asks integrators to move to the new names and versions.
+- Everything above (0 of 4 done at the time of writing). Known defects: trunk and SwiftPM by version are blocked by the dependencies; the tab bar mirror decision (URL and revision) is open.
 
 ### CI check (2026-12-02)
 
@@ -50,8 +53,10 @@ Question: merge and tag now, or rewrite the screenshot history first? Answer: "R
 - Limit that stays: `Package.swift` of `0.1.0` requires ClassifyMenu, the PlaceHolder mirror and the tab bar by `revision:`. SwiftPM then rejects a version requirement on this package (a package that depends on a revision can itself be required only by branch or revision). CocoaPods integrators use `:git => 'https://github.com/ChenYilong/CYLSearchViewController.git', :tag => '0.1.0'`. SPM by version needs a later tag (0.1.1) after the tab bar round: tab bar `from: "1.100.0"` (tag on `CYLTabBarController-Swift`, 65c6160c), the PlaceHolder mirror at its new revision (bf21aaea), and a ClassifyMenu commit with the same tab bar requirement (ClassifyMenu waits for its owner).
 - Measured (2026-12-03, cold cache, HTTP/1.1, all dependencies remote, PlaceHolder mirror 618e968f): `Examples/CYLSearchSPM` build ok, self-check OK, 16 min 40 s (was 36 min 41 s with a local PlaceHolder: the main PlaceHolder repository is 1.1 GB). `repositories/` (`du -sk`): ClassifyMenu 261 MB, Dealloc 40 MB, tab bar mirror 2.6 MB, PlaceHolder mirror 1.1 MB; cache 306 MB. ClassifyMenu is 85 % of the download.
 
-### TODO (2026-12-03)
+### DONE (2026-12-09; TODO 2026-12-03)
 
+- Closed (2026-12-09, docs sweep): the mirror `CYLSearchViewController-Swift` exists with tags 0.1.0 to 0.1.4; GitHub Releases 0.1.0
+  to 0.1.4; 0.1.1 is SwiftPM by version (see "0.1.1" below). Integrator notice: as in the entry above.
 - Release pull request merged (0 of 5 steps above done at the time of writing); mirror repository creation and first sync; tag `0.1.0`; GitHub Release; integrator notice; 0.1.1 for SPM by version.
 
 ### Dependency round for SPM by version (2026-12-03)
@@ -75,9 +80,15 @@ The four mirror tags exist (ClassifyMenu-Swift 1.0.1, tab bar mirror 1.100.1, Pl
 
 `scripts/release.sh` and `release.yml` no longer read the podspec: the version is the `CHANGELOG.md` heading and the tag. The script also
 checks the Flutter plugin's `Package.swift` (the mirror, `from:` not newer than the release). 0.1.1 is released with pull request 24's
-script, before this change merges. TODO: proven only by the first release after the merge.
+script, before this change merges. TODO: proven only by the first release after the merge. Done (2026-12-09, docs sweep): 0.1.2, 0.1.3
+  and 0.1.4 were released with this script from `master` (GitHub Releases of 2026-12-07 and 2026-12-08).
 
-## 0.1.1 (2026-12-04): TODO
+## 0.1.1 (2026-12-04): DONE (2026-12-09)
+
+- Closed (2026-12-09, docs sweep): GitHub Release 0.1.1 (2026-12-07); mirror tag `0.1.1` exists and its `Package.swift` names the tab
+  bar mirror `from: "1.100.2"`; a cold consumer (`exact: "0.1.1"`, `swift package --disable-dependency-cache resolve`, new scratch
+  path, HTTP/1.1, this Mac, 2026-12-09) resolved in 827 s under load: CYLSearchViewController-Swift 0.1.1, CollectionViewClassifyMenu-Swift
+  1.0.5, CYLTabBarController-Swift 1.101.2, CYLTableViewPlaceHolder-Swift 2.0.3, CYLDeallocBlockExecutor-Swift 1.5.2.
 
 - Prompt (verbatim): "我已经添加SWIFT_MIRROR_TOKEN 请发布一个小版本，对镜像的库-Swift版本也发布一个对应版本，测试本仓库发布脚本的可行性。"
 - Prompt (English): "I have added SWIFT_MIRROR_TOKEN. Release a small version, release the matching version of the -Swift mirror too, and test that
@@ -94,5 +105,7 @@ script, before this change merges. TODO: proven only by the first release after 
 - Before: `scripts/release.sh` pushed the tag here first and then waited up to 5 minutes for the `Release` workflow to publish the mirror, so for that time only one side had the tag (longer when the run was queued); `--no-mirror` could skip the mirror.
 - Now: mirror first (`scripts/sync-spm-mirror.sh master --tag <version>`), then this repository, then `ls-remote` on both. The machine that releases needs push access to the mirror. Always release with the script, never with `git tag` by hand.
 - Rehearsed 2026-12-06 on throwaway local bare repositories with a stub `gh`: dry run made no tag; a mirror that refuses the push left no tag on either side; `--apply` left the tag on both. Not run against GitHub.
-- TODO: the first real release (`0.1.1`) is the first run against GitHub. If the push to this repository fails after the mirror was tagged, the script prints the one command to finish.
+- Done (2026-12-09, docs sweep): 0.1.1 to 0.1.4 were tagged on both repositories by the script (mirror tags `0.1.1` to `0.1.4` and
+  GitHub Releases exist).
+- TODO (history): the first real release (`0.1.1`) is the first run against GitHub. If the push to this repository fails after the mirror was tagged, the script prints the one command to finish.
 

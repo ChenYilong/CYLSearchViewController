@@ -923,6 +923,7 @@ Android.
 
 ## TODO (2026-11-20): tab switch mid-animation must leave exactly one item selected, on every platform (the iOS contract)
 
+- Sweep (2026-12-09): 95: iOS, the iOS More tab, HarmonyOS and the Android More fix (`ace1af0e`) are done. Left: the mini program retest on the owner's phone; a HarmonyOS GIF gap (CYLTabBarController and DevEco).
 - **Branch**: `feat/harmonyos-parity`.
 - **Prompt (verbatim)**: "测试发现小程序中的tabbar svga动画tabbar，如果在一个svga动画还没执行结束前，点击下一个tabbaritem 下一个动画执行的同时上一个动画也在执行并没有因为切换tabbaritem就终止播放恢复未选中状态。不符合预期。模仿iOS逻辑，只要切换tabbaiitem就强制终止所有动画恢复未选中状态后，再执行下一个动画" and "这个导致的问题是该场景下会有两个tabbaritem处于选中状态，先解决小程序问题，再排查其他端是否也有这个问题，与iOS逻辑对齐"
   (English: on the mini program, tapping the next tab item while an SVGA animation is still playing leaves the previous
@@ -1047,6 +1048,7 @@ Android.
 
 ## TODO (2026-11-20): the tag list drag holds the scrolling on every platform, like the mini program
 
+- Sweep (2026-12-09): 85: Android, React Native, Flutter and iOS done (`df3283a`). Left: the HarmonyOS drag signal from the ClassifyMenu callbacks (DevEco); React Native Android `allowsSmearSelection` on an emulator (this Mac).
 - **Branch**: `feat/harmonyos-parity`. Score: 55/100 (was 30; full marks: every platform holds the content scroller while a drag or smear
   is active, by core code, with a test and a labelled screenshot; 60: Android native, React Native, Flutter and HarmonyOS).
 - **Prompt (verbatim)**: "小程序联系人example拖动taglist期间禁止滚动测试通过，现在排查其他端的逻辑，要求与小程序的逻辑保持一致，修改searchbar以及collectionview库里的core代码实现该功能。"

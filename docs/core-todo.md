@@ -192,6 +192,7 @@ packages). A test checks each rule.
 
 ## TODO (2026-11-19): the empty-results placeholder sits under the keyboard
 
+- Sweep (2026-12-09): 90: iOS, Android, React Native and HarmonyOS fixed or pass; the placeholder fix `d19120f` is pinned. Left: the mini program on a phone (DevTools draws no keyboard).
 - **Branch**: `feat/harmonyos-parity`.
 - **Bug**: with the keyboard up, the search core centres the empty-results placeholder in the whole list area, so the
   keyboard covers its subtitle ("Try different keywords"). Seen on React Native Android

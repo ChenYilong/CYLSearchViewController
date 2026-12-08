@@ -12,8 +12,9 @@ begins and becomes `DONE` when it ends.
 - Prompt (paraphrased in English, personal content left out): write an English handover document for the next developer under `docs/todo/<week>/`, one file per folder, append if it exists; include every TODO, defect and undecided question, an advisor score out of 100 against the release standard, a branch table and a bug table; push and give the link. Follow-up (verbatim): "提交所有本地未提交的内容，提交pr，并加入交接文档。标注todo" (commit everything uncommitted, open the pull request, add the handover document, mark the TODOs).
 - Result: section 11 appended to the handover file. No source change.
 
-## TODO (2026-12-04): SonarCloud static analysis
+## DONE (2026-12-09; TODO 2026-12-04): SonarCloud static analysis
 
+- Closed (2026-12-09, docs sweep): SonarCloud analyses every pull request: its check ran on #43 and #44, and the S3776 finding of #43 was fixed in #44.
 - Prompt (verbatim): "模仿cyltabbar项目给本项目加SonarCloud 静态分析"
 - Prompt (English): Add SonarCloud static analysis, following the CYLTabBarController project.
 - Done: `.sonarcloud.properties`, rule in docs/instructions/ci-cd.md. Left: the owner imports the project; then read and fix findings.
@@ -25,19 +26,22 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-12-04): bring the SPM migration branch to 100 (feature parity)
 
+- Sweep (2026-12-09): green CI, release 0.1.1 (and 0.1.2 to 0.1.4) and the tab bar plugin are done; the Flutter plugin manifest floor moved to `from: "0.1.1"` in this sweep. Left: the PAG demo (needs a `.pag` file, owner) and seeing the tab icons move under SwiftPM (this Mac).
 - Prompt (verbatim): "sonnet即可执行advisor计划，将spm迁移分支执行到100分"
 - Prompt (English): Sonnet carries out the advisor's plan and brings the SPM migration branch to 100.
 - Done: 87/100 (docs/Swift-Package-Manager.md, "Round 2"). Left: green CI (+3); SVGA/PAG, release 0.1.1, flutter_cyltabbar (+10).
 
 ## TODO (2026-12-04): feature parity of the podspecs and the Swift package manifests
 
+- Sweep (2026-12-09): plan steps 2, 3, 4, 6 and 7 are done (green run 47249119054, SVGA through the tab bar mirror 1.100.3, the Flutter example on SwiftPM); step 5, the Flutter manifest `from: "0.1.1"`, is done in this sweep. Left: PAG (owner, a `.pag` file).
 - Prompt (verbatim): "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift 与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行"
 - Prompt (English): The advisor makes comparison tables of Package.swift and all podspecs in the SPM slimming document, scores how complete
   the features are after the SPM migration with a rubric, and sets the next plan for Sonnet to execute.
 - Done: tables, rubric, 83/100 and plan in docs/Swift-Package-Manager.md ("Feature parity"); plan step 1. Left: plan steps 2-7.
 
-## TODO (2026-12-04): replace `pod lib lint` with a Swift Package Manager check of the same effect
+## DONE (2026-12-09; TODO 2026-12-04): replace `pod lib lint` with a Swift Package Manager check of the same effect
 
+- Closed (2026-12-09, docs sweep): `a5f1aafa` is on `master`; the "Swift package core" job is green (run 48032271811, pull request 44).
 - Prompt (verbatim): "移除pod lib lint 完成spm版本同等效果的指令"
 - Prompt (English): Remove `pod lib lint` and complete the Swift Package Manager command with the same effect.
 - Done in `a5f1aafa`: `scripts/ci-build-core.sh` (docs/instructions/ci-cd.md); passed locally. Left: a green CI run.
@@ -49,8 +53,9 @@ begins and becomes `DONE` when it ends.
 - Done: rule in docs/instructions/ci-cd.md, a summary in AGENTS.md and instructions.md, a note in skill `cyl-ci-wait`; applied once
   after the commit that adds it.
 
-## TODO (2026-12-04): one open pull request, then continue the SwiftPM move
+## DONE (2026-12-09; TODO 2026-12-04): one open pull request, then continue the SwiftPM move
 
+- Closed (2026-12-09, docs sweep): pull request 25 is merged (`5d25f35d`); green CI; SVGA under SwiftPM through the tab bar mirror 1.100.3 and later; the Flutter example is on SwiftPM (docs/Swift-Package-Manager.md, "Flutter example on SwiftPM").
 - Prompt (verbatim): "合并所有open pr 到本pr仅仅保留一个pr 继续spm迁移任务a"
 - Prompt (English): "Merge all open pull requests into this one, keep only one pull request, and continue the SwiftPM migration." (The trailing "a" is a typo.)
 - Done: pull requests 23 and 24 are merged into the branch of pull request 25, which now targets `master`. The entry "Not started:
@@ -58,16 +63,18 @@ begins and becomes `DONE` when it ends.
 - Consequence: 0.1.1 is released from `master` after pull request 25 is merged, with the release script of this branch.
 - TODO: a green CI run; SVGA (tab bar 1.100.3); the Flutter example (tab bar plugin).
 
-## TODO (2026-12-04): CI and release scripts without CocoaPods
+## DONE (2026-12-09; TODO 2026-12-04): CI and release scripts without CocoaPods
 
+- Closed (2026-12-09, docs sweep): CI has no CocoaPods command and is green; the release script ran on `master` for 0.1.1 to 0.1.4.
 - Prompt (verbatim): "修改本仓库发布脚本，请完成iOS 由cocoapods迁移spm后，继续flutter的类似发布脚本spm迁移。 CI 的 pod lib lint 任务会失败。先修它。应该改为spm对应的指令，而ci不应该保留任何cocoapods相关指令。"
 - Prompt (English): Change this repository's release script: finish the iOS move from CocoaPods to SwiftPM, then do the same release-script move for Flutter. The CI job `pod lib lint` would fail; fix it first. It should become the SwiftPM equivalent, and CI must keep no CocoaPods command.
 - Done locally: `ios.yml` job "pod lib lint" replaced by "Swift package core" (`scripts/ci-build-core.sh`); release script and workflow take
   the version from `CHANGELOG.md` and the tag; the Flutter manifest is checked by the release script.
 - TODO: a green CI run of this branch; the release script's checks run for real only on master at the next release.
 
-## TODO (2026-12-04): iOS example, CI and README on SwiftPM, no CocoaPods
+## DONE (2026-12-09; TODO 2026-12-04): iOS example, CI and README on SwiftPM, no CocoaPods
 
+- Closed (2026-12-09, docs sweep): pull request 25 is merged: no CocoaPods in CI, the iOS example or the README; the Flutter example uses SwiftPM; the SVGA gap is closed by the SVGA trait of the tab bar mirror.
 - Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：更新或新增example 的tag，要求iOS example 以及CI 使用SPM 替换cocoa pods 防止进行版本管理。CI和example 以及readme 需要移除cocoa pods 演示。改用spm"
 - Prompt (English): find the instruction and skill files, classify the rule, write it in English (docs/instructions when the root files
   would pass 200 lines), and carry it out once in this task. Update or add the `example` tag: the iOS example and CI use SwiftPM instead of CocoaPods for version management. CI, the example and the README drop the CocoaPods demonstration and use SwiftPM.
@@ -88,8 +95,9 @@ begins and becomes `DONE` when it ends.
 - Plan if the owner confirms in this session: after the tag 0.1.1, move `Example build and analyze`, `Unit tests` and `Example screenshots`
   to SwiftPM; keep `pod lib lint` while the podspec is the main distribution.
 
-## TODO (2026-12-04): documents-only pushes still run the full CI
+## DONE (2026-12-09; TODO 2026-12-04): documents-only pushes still run the full CI
 
+- Closed (2026-12-09, docs sweep): live proof: the documents-only pull request 41 skipped every macOS job (2026-12-08).
 - Context: run 1044 (documents-only commit `3d4728c9`) ran all four macOS jobs. The base `a1e2ee59` (merge of pull request 22) had no
   successful run, `scripts/ci-changes.sh` walked first parents only, so it never saw the green pull request head `3bb5af0a` (run 1042)
   and compared with `eb4f3927`, whose diff holds code.
@@ -105,8 +113,9 @@ begins and becomes `DONE` when it ends.
 - Decision 2026-12-04 (agent, owner may overrule): keep the rule "no green run, a documents-only pull request runs CI" (docs/instructions/ci-cd.md,
   item 3; ios.yml comment), although the tab bar repository now skips in that case. Skipping would show untested or red code as green.
 
-## TODO (2026-12-01): bring the Windows repin from 90 to 100
+## DONE (2026-12-09, superseded; TODO 2026-12-01): bring the Windows repin from 90 to 100
 
+- Closed (2026-12-09, docs sweep): the pins moved on to tab bar `6009bbe4` and ClassifyMenu `0baebe25`; the defects were closed on screen at `09e923ae`. Left (Windows session, WeChat DevTools): the mini program dark look under a real theme switch.
 - Context: the "move the non-iOS pins" entry below ended at 90 / 100 with three open points.
 - Requirements: (5) HarmonyOS, the badge of a text-only search bar item must not cover its title; (3) launch the
   Flutter and React Native Android apps at the new pins and take their V5 pictures; (2) compare the tags between the old
@@ -232,6 +241,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-12-01): hot tag badge on Android, trailing and vertically centered, like iOS
 
+- Sweep (2026-12-09): not done: `CYLSearchDiscoverFragment.kt` still draws a corner text badge. The pinned ClassifyMenu `0baebe25` has `badgePlacement` (inline), so the Android opt-in and an emulator comparison with iOS can be done on this Mac. Blocked: the badge font weight and corner (CYLTabBarController, owner) and a Flutter / React Native key (ClassifyMenu, owner).
 - Context: owner request after the freeze at `8e554273`. Screenshot named by the owner:
   [Android, Flutter, React Native "Hot" badge](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-emu-api37-20261201-hot-text-badge-native-flutter-rn.png), where
   CYLBadge sits on the tag's top corner.
@@ -910,6 +920,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-21): fix every open TODO in docs/
 
+- Sweep (2026-12-09): 93/100 stands. Left, blocked: the mini program back gesture on a non-tab page (a real tap in DevTools or on a phone), the phone keyboard placeholder and tab switch retest (phone), the CYLTableViewPlaceHolder Maven coordinates (now its rename, owner).
 - **Branch**: `feat/harmonyos-parity` (pull request 11). Windows 11 session (no Xcode, no Mac); Android SDK with the API 37
   emulator, DevEco Studio with the Mate 70 Pro emulator, Flutter, Node and WeChat DevTools are available.
 - **Context**: `grep TODO docs/` gives 329 lines; most are history (`DONE (…; TODO …)` headings, quoted prompts, the
@@ -1127,6 +1138,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-22): the open items of the QMUI search port (iOS versions, launch view refresh, other platforms)
 
+- Sweep (2026-12-09): DONE at 90/100 in the entry. Left: dark mode and large type screenshots (this Mac), the mini program device test (phone), iOS 15, 16 and 18 (no runtime on this host).
 - **Branch**: `feat/harmonyos-parity` (PR #11). macOS session. Context: the QMUI search port (`docs/qmui-search-controller.md`,
   94/100) left three items outside its score. The CI failure of the same prompt is the entry above (another session,
   `ff1e4de`); this entry only watches its run.
@@ -1227,6 +1239,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-22): merge the QMUI search components with ours (one implementation each)
 
+- Sweep (2026-12-09): phases 0 to 5b are done. Left, blocked: phase 6 in CollectionViewClassifyMenu (minimum tag size, Android border clip, the owner's decision on a fold control); the mini program device test (phone).
 - **Branch**: `feat/harmonyos-parity` (PR #11). macOS session. Context: the QMUI port added `CYLSearchBar`,
   `CYLSearchController`, `CYLSearchTableViewController` and their example screens beside the existing
   `CYLSearchBarView` / `CYLSearchView`; there are now two search fields, two overlay concepts and example screens that
@@ -1308,6 +1321,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-22): Rive and PAG tests that need arm64: plan 1 (x86_64 builds in cylanimateditem), else plan 2 (macOS)
 
+- Sweep (2026-12-09): blocked: plan 1 lives in CYLTabBarController and needs DevEco; removing the debug guard needs the owner.
 - **Branch**: `feat/harmonyos-parity` here; plan 1 is CYLTabBarController's (session chen-yilong-b6). Context: on the x86_64
   emulator Rive and PAG cannot play (their packages ship `arm64-v8a` only; `882ece17` shows the still image there).
 - **Prompt (verbatim)**: "找到本项目instructions 相关文件以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入：   Rive; pag 编译问题： 针对需要只能在arm64上才能执行的测试， 有两个方案可供实现， 第一个方案是在CYLTabBarController的CYLAnimatedItemView中进行改造， 从GitHub中引入x86 架构的依赖库， 以完成测试功能。判断guards条件为， 运行系统的版本。 为x86架构， 首先你要保证x86架构能编译通过，且不会crash影响其他功能，其次才是实现功能运行正常。 在该方案未测试通过前使用debug环境编译选项进行guards，因为该方案目前只在运行模拟器时候会触发， 当该方案验证可行时候才再移除debug编译guards，你在移除该guards前需要经过我的同意。如果该方案实现失败， 则选择第二个方案， 将任务转发给正在macOS上的session进行测试， 因为macOS就是arm64架构的。"
@@ -1325,6 +1339,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-22): tags as the default suggestion style, folded, with the trailing fold tag
 
+- Sweep (2026-12-09): 94/100, done on six platforms. Left, blocked: the mini program device test (phone), the HarmonyOS `CYLSearchUI` rerun (DevEco), the Android 5 px cut of the first and last tag rows (ClassifyMenu's `CYLTagListView`).
 - **Branch**: `feat/harmonyos-parity` (PR #11). macOS session.
 - **Requirements**: in the core (`CYLSearchView` on every platform) the default `suggestionStyle` becomes tags; every other
   default stays (CollectionViewClassifyMenu's `CYLTagListView` in `suggestionsTagView`, `CYLMenuFoldControl` at the tail
@@ -1365,6 +1380,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-22): move the CYLTableViewPlaceHolder pin past its Swift rename
 
+- Sweep (2026-12-09): iOS takes `CYLTableViewPlaceHolder-Swift from: "2.0.0"` by version and CI is green; the non-iOS pins are `97b6093b` / `8af9bfcc`. UNVERIFIED that 2.0.0 contains the rename commit (`0c8961f` is gone after a history rewrite); the move to the renamed CYLTableViewPlaceHolder packages (draft pull request 42) supersedes it.
 - **Branch**: `feat/harmonyos-parity` (PR #11). Context: CYLTableViewPlaceHolder renamed its Swift `cyl_` names (S100) in
   `0c8961f` (`fix/ios-swift-todos-placeholder`, its PR #35; mapping table `docs/Swift-Naming.md` there). Objective-C
   selectors are unchanged, Swift spellings change and get no deprecated aliases. Our pin is `c473fdc`.
@@ -1538,6 +1554,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-23): animation players from CYLTabBarController's CYLAnimatedItemView, not the example
 
+- Sweep (2026-12-09): DONE for HarmonyOS (`6d3f2a8`, on `master`). Left (DevEco): see Lottie, PAG, Rive and GIF play; the example has only SVGA assets.
 - **Branch**: `feat/harmonyos-parity` (PR #11). Context: the HarmonyOS example carries its own animation players and views
   (`harmonyos/entry/src/main/ets/animation/`: Lottie, PAG, Rive through cyltabbar's `CYLRiveIcon`, GIF, SVGA; about 1600
   lines, an unchanged port of CollectionViewClassifyMenu's example at `71562ca`). The other platforms already configure
@@ -1559,8 +1576,9 @@ begins and becomes `DONE` when it ends.
 - **Audit against PR #824 (2026-11-23)**: prompt (verbatim): "学习这个pr的做法， 排查我们的项目中是否可以向该pr贡献代码的相关代码，尤其是修复了动效相关的bug issue，但是没有将修复的代码提交给这个pr贡献给CYLAnimatedItemView。而是将修复代码保留在了我们项目中。https://github.com/ChenYilong/CYLTabBarController/pull/824" (English: learn how this pull request works, and find code in our project that could go into it, especially animation bug fixes kept here instead of contributed to CYLAnimatedItemView). Found and sent to a8: (1) the Rive tags play through cyltabbar's `CYLRiveIcon` since `615fc30` (fixes a trigger fired at once after `reset()`, which did not restart the state machine); `cylanimateditem-rive` should reuse that one implementation rather than ClassifyMenu's player; (2) Android has no `interactive` option, so `012343f` sets `isClickable = false` on the SVGA demo tag; (3) the x86_64 emulator HAP recipe (`4885f35`, `90b3dcf`) for the `cylanimateditem` README. Otherwise, the HarmonyOS copy differs from ClassifyMenu's only in comment style; the other platforms already use the upstream players.
 - **Status**: DONE for HarmonyOS (6d3f2a8, 2026-11-23); see "HarmonyOS example plays through CYLTabBarController's engine views (PR #824), own players deleted". Not scored 100 there: only SVGA was seen playing (the example has no Lottie, PAG, Rive or GIF asset).
 
-## TODO (2026-11-23): one shared Rive engine: cylanimateditemrive from CYLTabBarController
+## DONE (2026-12-09; TODO 2026-11-23): one shared Rive engine: cylanimateditemrive from CYLTabBarController
 
+- Closed (2026-12-09, docs sweep): the entry says DONE (2026-11-23), 100/100 for the HarmonyOS part; the 7 failing UI tests later passed 55 of 55.
 - **Branch**: `feat/harmonyos-parity`. Context: CYLTabBarController `3074c51d` moved `CYLRiveIcon` (loop policies, builder,
   `cylRegisterRiveEngine`) into the HarmonyOS module `cylanimateditemrive`; ClassifyMenu `feat/harmony` vendors it
   (`669ab5e5`, `653452e6`). This repository's HarmonyOS example still has its own `CYLRiveIconView` / `CYLRiveIconHost` /
@@ -1689,6 +1707,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-23): switch to the shared animation engines of CYLTabBarController PR #824
 
+- Sweep (2026-12-09): Android and HarmonyOS done (`6d3f2a8`); iOS by the 2026-11-23 iOS check; the pins are superseded by `6009bbe4` / `0baebe25`. Left (Windows session, DevTools): the mini program PAG and Rive bindings need their wasm files and a subpackage wrapper.
 - Context: a request from the CollectionViewClassifyMenu session (user approved): delete own animation players and
   engine views on every platform and call the `CYLAnimatedItemView` / `cylanimateditem` engine API of CYLTabBarController
   `feat/harmony-animated-item-engines`.
@@ -1708,8 +1727,9 @@ begins and becomes `DONE` when it ends.
   an async subpackage show "no animation component").
 - TODO, iOS: assigned to the Mac session. Not verified here: Android emulator run and screenshot.
 
-## TODO (2026-11-23): iOS check of the animated-item changes (board rows 38 to 42), tasks A to E
+## DONE (2026-12-09; TODO 2026-11-23): iOS check of the animated-item changes (board rows 38 to 42), tasks A to E
 
+- Closed (2026-12-09, docs sweep): the 2026-11-25 entry "tasks claimed from other sessions' messages" added the missing tests (`testTagListStyleSpeedSurvivesBarItemsAtSpeedOne`, `testSpeedOnlyChangeKeepsTheLoadedAnimationView`); the pin item is superseded by the master pins.
 - **Prompt (verbatim)**: "continue" (after the cloud CYLSearchViewController session's message: "Owner's order: you (Mac) take every iOS task; the Windows session takes everything else.")
   Its tasks, in English: A pod install, clean build, analyzer, unit tests, fix what breaks (core first; a bug in CYLAnimatedItem goes to CYLTabBarController);
   B run the Discover page on the simulator: loop switch, speed slider and Play again work live without the SVGA reloading, and
@@ -1795,13 +1815,15 @@ begins and becomes `DONE` when it ends.
 - **Plan**: (1) read `react-native-cylsearch/example/src/App.tsx` (Discover) against `flutter_cylsearch/example/lib/discover_page.dart` and the iOS `CYLSearchDiscoverViewController.swift`; (2) fix the page (and the bridge if a prop is missing) so spacing, tag shape and the HOT badge match; (3) rebuild on the iOS simulator, labeled before / after screenshot; (4) update the table in `docs/animated-icon-component.md`.
 - **Result (2026-11-24)**: fixed in `react-native-cylsearch/example/src/App.tsx` (page metrics as the Flutter page, the HOT icon by language, `discover.hot` strings in `search-discover.json`); the corner radius of tags and bar was already the same as Flutter's (pixel crops compared), so only spacing and the HOT icon changed. Before / after: `assets/rn-ios-27.2-iphone18pro-20261124-discover-layout-before-after.png`.
 
-## TODO (2026-11-24): move the Discover page's layout into the core components, so Flutter and React Native need almost no custom layout
+## DONE (2026-12-09; TODO 2026-11-24): move the Discover page's layout into the core components, so Flutter and React Native need almost no custom layout
 
+- Closed (2026-12-09, docs sweep): items 1 to 9 of the default layout contract (docs/animated-icon-component.md) are in the cores; merged with pull request 11.
 - **Branch**: `feat/harmonyos-parity` (PR #11). **Prompt (owner, verbatim)**: "advisor介入，我在想为什么同样是调用iOS android的components，为什么rn与flutter效果差异如此巨大。我认为是因为iOS android的components默认样式 实现不够高内聚。导致example需要写大量自定义实现，所以我想把本次example中的样式尽可能多地内聚到iOS android的components中，让rn 与flutter在example中使用尽可能少的自定义实现就能完成一样的效果。有一些布局逻辑是可以高内聚的，比如seachbar 左侧与右侧总是应该与搜索备选区域的左右侧对齐。taglist的默认样式右上角总是删除图标，这个图标合适内置资源， taglist的header的左侧标题应该总是和taglist左侧对齐。taglist默认宽度应该与seachbar对齐。以上为我根据视觉预期效果描述，可能与代码实现有差别，请advisor注意区分。advisor制定默认策略。修改core核心代码，sonnet完成rn与flutter视觉效果一致。sonnet修复完成后，完做 Android。" / EN: why do RN and Flutter differ so much when both call the same iOS / Android components? The owner thinks the components' default styling is not cohesive enough, so each example writes much custom code; move as much of the example styling as possible into the iOS and Android components so RN and Flutter need as little custom code as possible. Layout rules that belong in the components: the search bar's left and right edges always align with the suggestion area; the tag list's default style always has a delete icon at the top right (built-in asset); the tag list header's left title always aligns with the tag list's left; the tag list's default width aligns with the search bar. These are the owner's visual expectations and may differ from the code; the advisor separates them and sets the default strategy; Sonnet changes the core, makes RN and Flutter look the same, then does Android.
 - **Plan (advisor, 2026-11-24)**: (1) task log, CI on `45c1eb0` first, Windows session holds Android Discover edits; (2) map each visual rule to code by measurement (frames of native iOS, Flutter, RN); (3) a "Default layout contract" in `docs/`: one horizontal content inset in the core (16 pt, 16 dp), the same for the bar's capsule, the header title and the tag list; a new core header view (title and an optional trailing icon button with built-in trash and refresh icons, localized labels); explicit insets still win; ClassifyMenu is not changed; (4) iOS core with unit tests for the alignment, bridges (Flutter, RN), examples drop their custom padding and headers, frames of Flutter and RN match within 1 pt at four points; (5) Android core, bridges and examples, verified on an emulator.
 
-## TODO (2026-11-24): the "Discover" section header and its refresh button move into the core (icon first, the default)
+## DONE (2026-12-09; TODO 2026-11-24): the "Discover" section header and its refresh button move into the core (icon first, the default)
 
+- Closed (2026-12-09, docs sweep): contract item 5: `showsRefreshButton`, `CYLSearchTagListHeader`, built-in refresh icons on Android, HarmonyOS and the mini program, the Flutter and React Native props; merged with pull request 11.
 - **Branch**: `feat/harmonyos-parity` (PR #11). **Prompt (owner, verbatim)**: "需要进核心的部分 • “Discover”区块的标题和“刷新”按钮（RN 是文字，Flutter 是图标）。图标优先，改默认。" / EN: the part that should go into the core: the "Discover" section's title and its "refresh" button (React Native shows text, Flutter an icon); icon first, make it the default.
 - **Context**: after `7cbb86e` the "Recent searches" header comes from the native tag list (title and built-in trash icon); the "Discover" header is still written by each example (Flutter `_header` with `Icons.refresh`, React Native `Text` "Refresh").
 - **Plan**: ask the advisor for the design (a header-only tag list, a refresh accessory on the tag list, or a standalone header view); implement in the iOS core / bridges, remove the example headers, icon by default for both Clear and Refresh; labeled screenshot; Android by the Windows session.
@@ -1854,8 +1876,9 @@ begins and becomes `DONE` when it ends.
 - Finding: glass with no tint on a white page is invisible; examples tint normal tags with systemGray5 and selected ones with the tint color at 30% (a glass tint keeps 75% of its alpha). Core `applyDefaults` does the same when `tagBackgroundStyle == .liquidGlass`; flat keeps white + border.
 - iOS unit tests: 200, 0 failures (one earlier full run had testI2PlainBarInAnExtendedViewStaysInPlace fail once at 116 pt, passed alone and in the next full runs: flaky, not investigated). Selected-state screenshot on the contact tag editor and the labeled docs/ screenshots are not done yet.
 
-## TODO (2026-11-24, chen-yilong-a4, Windows): hand-over to the macOS sessions: points missing from 100 and open TODOs
+## DONE (2026-12-09; TODO 2026-11-24, chen-yilong-a4, Windows): hand-over to the macOS sessions: points missing from 100 and open TODOs
 
+- Closed (2026-12-09, docs sweep): the entry says DONE (2026-11-24), 100/100; its listed items are closed or superseded by later pins.
 - **Context**: no macOS session is reachable by cross-session message from the Windows machine, so this entry is the hand-over.
 - **Prompt (verbatim)**: "把你的不到100分的Miss point 以及todo 转发给所有活跃的macos系统上的session，macos有需要了解这些信息。"
 - **Prompt (English)**: "Forward your missing points (below 100) and your TODOs to every active session on macOS; macOS needs to know them."
@@ -1883,6 +1906,7 @@ begins and becomes `DONE` when it ends.
 - **Status**: TODO.
 ## TODO (2026-11-24, `feat/harmonyos-parity`, chenyilong-3e): all-platform interface score, advisor review, Sonnet implements, score to 100
 
+- Sweep (2026-12-09): the static part is done (three alignment scripts at 100). Left: the Android unit tests and the mini program tests (this Mac); HarmonyOS `hvigorw` and `aa test` (DevEco); DevTools screenshots (Windows session); the mini program `CYLSearchController` export (owner).
 - **Prompt (verbatim)**: "continue TODO (missing points): advisor opus advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。"
 - **Prompt (English)**: continue the TODOs that miss points: the advisor (Opus) reviews the current interface score of every platform and gives the next plan; Sonnet implements it at once; raise the score to 100; forward fitting tasks to other sessions, which test on their own machine (iOS on macOS, the rest on Windows); do not wait for CI when forwarding.
 - **Scores re-run at `fdaa37f` (2026-11-24, Mac)**: the alignment tables were last scored before the QMUI port and the 11-24 contract added public Swift API (443 rows now):
@@ -1912,6 +1936,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-24, `feat/harmonyos-parity`, chenyilong-3e): tasks claimed from other sessions' messages
 
+- Sweep (2026-12-09): 90/100; the tests are on `master` and the glass fix is closed (`8684790`, `e0d490c`). Left (this Mac): the deprecated `contentEdgeInsets` in `CYLContactTagEditorViewController.swift`.
 - **Prompt (verbatim)**: "处理你接受到的从其他session中传来的消息， 从找找到跟本项目相关的任务，认领后，开始修复。"
 - **Prompt (English)**: "Go through the messages received from other sessions, find the tasks that belong to this project, claim them, then start fixing."
 - **Messages read**: chenyilong-d4 (CYLTableViewPlaceHolder, not this project), chenyilong-d9 (simulators shut down, no task), Mac-CYLSearchViewController文件夹 (iOS owner of PR #11: items 1 to 8; item 6 offered), chen-yilong-a4 via `ed28576` (macOS hand-over; its iOS items are the iOS owner's batch).
@@ -1928,6 +1953,7 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-11-25, `feat/harmonyos-parity`, chenyilong-3e): Liquid Glass tags and the search bar lose their color, border and corners in Flutter on Android; the hot icon of Discover is too small
 
+- Sweep (2026-12-09): the hot icon (`FlutterCylsearchPlugin.kt`) and the Android glass background are fixed. Left (this Mac): the React Native contact tags pages stay white in dark mode (`ContactTagsDemo.tsx`), the Flutter secondary text color is unreadable on dark (`contact_tags_page.dart`).
 - **Prompt (verbatim)**: "经测试发现液态玻璃的cylanimateditemview 在 flutter 丢失了背景颜色， 丢失了边框，圆角不可见。 searchbar 也存在相同问题。" / "seachbar 该问题测试页面为 discover页面。 经测试发现taglist 液态玻璃的tag 也就是 cylanimateditemview 在 flutter 丢失了背景颜色， 丢失了边框，圆角不可见。 searchbar 也存在相同问题。请修改cylanimateditemview默认样式解决该液态玻璃问题。 文档记录todo" / "还是该页面，底部 discover session里的 hot 图 icon太小， 无法识别。" / "flutter上使用的是Android端液态玻璃渲染， 可以看看Android是不是也有这样的问题。"
 - **Prompt (English)**: testing found that the Liquid Glass `CYLAnimatedItemView` (the tags of the tag list) in Flutter lost its background color and its border, and its corners cannot be seen; the search bar has the same problem; the page is Discover. Change the default style of `CYLAnimatedItemView` to fix the Liquid Glass problem; record a TODO. On the same page the hot icon of the Discover topics is too small to recognize. Flutter uses the Android Liquid Glass renderer: check whether native Android has the same problem.
 - **Reading so far (static, 2026-11-25)**:
@@ -2053,8 +2079,9 @@ begins and becomes `DONE` when it ends.
 - Audit at ClassifyMenu 05ba8abb: `iconAndTitle` is public core API (iOS `CYLMenuFoldControlContent`, Android `CYLMenuFoldControlContentIconAndTitle`, HarmonyOS `iconAndTitle`, RN/Flutter bridge strings). Default `.icon`: iOS yes, HarmonyOS yes, RN/Flutter bridges yes; Android NO (`CYLMenuFoldControl.kt` line 28 defaults to IconAndTitle: ClassifyMenu Windows session asked to change it); mini program lacked `iconAndTitle` (Windows search session added it at 851c233, default icon).
 - iOS done: the example sets no content (`CYLMenuFoldControl(position: .tail)`), test asserts position `.tail` and content `.icon`; rule 3 of `docs/instructions/example-demos.md` corrected. 201 tests, 0 failures; screenshot `docs/assets/ios-iphone18pro-sim-ios27.2-20261125-taglist-fold-icon-only.png` (iOS, iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2, macOS 27, at `6c765d8`, 2026-11-25, +13:00).
 
-## Remaining TODOs of the search bar task: results per platform (2026-11-25, Windows session, second pass)
+## DONE (2026-12-09, superseded): Remaining TODOs of the search bar task: results per platform (2026-11-25, Windows session, second pass)
 
+- Closed (2026-12-09, docs sweep): the pins `05ba8abb` / `230b5266` were replaced by the master pins. Left with CYLTabBarController (carried forward in the 2026-12-09 sweep entry): the Android tab bar light in dark mode, FLAT white icons, the HarmonyOS `cylanimateditem` patch.
 - **Pins**: ClassifyMenu 05ba8abb + CYLTabBarController 230b5266 + Dealloc 4276a6da (Android and iOS from origin; HarmonyOS and the mini program repinned here). Local checkouts at those commits were used for every build.
 - **Android** (commits 4671694 and earlier): `CYLSearchTagListStyle` is dark-aware (optional `Context`: label colour, dark fill and separator) and sets the list background transparent (iOS parity); the example keeps its tab across a theme change; the grouped lists of the example (Examples, placeholder gallery, ports, MaterialSearchView samples = the Android counterpart of `CYLMaterialSearchMenuViewController`, original samples) are one tag-list helper (`cylMenuList`): titled sections, Liquid Glass, wrapping titles, 3-row fold with more/less and icon, long-press subtitle callout. Unit tests: `:cylsearch:testDebugUnitTest` run alone, 114 tests, 0 failures (includes dark and light tag-list tests). When run in the same Gradle invocation as `:app:installDebug`, or incrementally, `CYLSearchViewQMUIPortTest` has failed 10 of 10 (Robolectric SQLite `Illegal connection pointer`); it passes with `--rerun-tasks` alone. Order dependent, open.
   ![Android Examples menu as a tag list](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-emu5558-20261125-examples-taglist.png) Android emulator-5558, API 37 x86_64, ClassifyMenu 05ba8ab, CYLTabBarController 230b526, commit 4671694, 2026-11-25 NZDT. ![Android Discover and tab kept across a theme change](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-emu5558-20261125-discover-tab-kept-dark-light.png) same device, commit a135c84, 2026-11-25 NZDT.
@@ -2258,8 +2285,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   127.0.0.1:5555 (idle: no app or test process, not started by this session, left running): Tests run: 57, Failure: 0,
   Error: 0, Pass: 57. The app was force-stopped afterwards.
 
-## TODO (2026-11-26): one search bar component for the navigation bar's field (Discover look in the core)
+## DONE (2026-12-09; TODO 2026-11-26): one search bar component for the navigation bar's field (Discover look in the core)
 
+- Closed (2026-12-09, docs sweep): closed by the DONE entries of `9103ae5` and `81e9c95` below.
 - Prompt (verbatim): "测试发现的 问题如下：search bar没有使用统一的searchbar组件，而是大量重复组件。 我确认下面的截图中至少存在两个searchbar 组件。第一个是符合预期的/tmp/xpr/run/s-disc-light.png  这个searchbar代码应该封装在core核心代码中，因为他完成了用stackview制作最外层组件，拥有分隔符，能适配暗黑模式。先确保该seachbar 是在core中，然后迁移下面两个的searchbar实现：复用该组件，不要采用多个seachbar实现。    /tmp/xpr/run/s-rem-dark.png /tmp/xpr/run/s-rem-dark.png  注意这里我说的searchbar指的是导航栏顶部的搜索输入框包括输入框边框。边框以外的区域并你在本次修改范围"
 - Prompt (English): "Testing found a problem: the search bar does not use one shared search bar component, there are many duplicated ones. I confirm at least two search bar components in the screenshots below. The first, /tmp/xpr/run/s-disc-light.png, is as expected; its code should live in the core, because it is built with a stack view as the outermost component, has a divider and adapts to dark mode. First make sure that search bar is in the core, then migrate the two below to it: reuse the component, do not use several search bar implementations. (/tmp/xpr/run/s-rem-dark.png, twice.) By search bar I mean the input box at the top of the navigation bar, including the box's border. The area outside the border is not in the scope of this change."
 - Finding: `CYLSearchBarView` (stack view, divider, dark mode) is in the core, but the Discover LOOK (bordered capsule, radius 18, soft shadow, no magnifier, 16 pt) was set in the example (`setUpSearchBar`), while the contact remark screen used a plain `UITextField` (grey fill) and the tag editor a default-styled bar.
@@ -2283,6 +2311,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-26): no system search bar on any platform; the navigation field preset on every platform
 
+- Sweep (2026-12-09): `8995a7c` removed the system bars (no `UISearchBar` / `UISearchController` left). Left: WeChat DevTools rendering (owner AppID); marking rows E1 to E22 in docs/qmui-search-controller.md (this Mac); `:sample-yechaoa` still imports the system `SearchView` (UNVERIFIED whether it is in scope).
 - Prompt (verbatim): "want the same preset exposed to Android, HarmonyOS, Flutter, React Native and the mini program。所有平台不允许使用系统searchbar，全部替换为 cylsearchbarview。主要改造core代码 找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：执行git 操作前，必须全文阅读git 对应的tag文件。再进行git操作。want the same preset exposed to iOS Android, HarmonyOS, Flutter, React Native and the mini program。所有平台不允许使用系统searchbar，全部替换为 cylsearchbarview。主要改造core代码.example中也不允许使用系统searchbar 替换为 cylsearchbarview"
 - Prompt (English): "Expose the same preset (the Discover look: bordered capsule, soft shadow, no magnifier, opaque light/dark fill) on iOS, Android, HarmonyOS, Flutter, React Native and the mini program. No platform may use a system search bar; replace every one with CYLSearchBarView. Change mainly the core code; examples may not use a system search bar either. Find the instruction and skill files (decide the category first; past 200 lines in an agent file, use the fitting `docs/instructions` file; add files when missing), write in English, and carry out once in this task: read the git tag file in full before any git operation."
 - Classification: the git rule is already in tag `git` (AGENTS.md "Git, commits and pull requests", `docs/instructions/git.md`, skill `cyl-commit`) since 2026-11-22; applied again here (git.md read in full before the first git operation of this task, see its section). The search-field rule is new: tag `core` (`docs/instructions/core.md`, "One search field"), tag `example-demos` (rule 8), skill `cyl-search-field`.
@@ -2326,6 +2355,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-26): CYLSearchBarView focuses its field whenever it appears (viewDidAppear-like), through CYLDeallocBlockExecutor
 
+- Sweep (2026-12-09): iOS done; Dealloc pull request 29 merged. Left: Android, HarmonyOS and the mini program on the executor (CYLDeallocBlockExecutor); the return from background on the iOS simulator (this Mac); the keyboard on the other platforms (phone).
 - Prompt (verbatim): "为cylseachbar实现出现屏幕就立即执行键盘聚焦功能，预期是第一次进入seachbar所在页面，前后台切换，切换tababr等等场景，只要是消失后重新出现就触发自动聚焦。类似iOS里的viewdidappear事件。为本仓库的core核心代码改spec配置依赖 CYLDeallocBlockExecutor 。借助CYLDeallocBlockExecutor完成该生命周期管理，如果无法实现 修改CYLDeallocBlockExecutor 新增代码API完成。"
 - Prompt (English): "Make CYLSearchBar focus its keyboard the moment it appears on screen: the first time the page with the search bar is entered, on switching to the background and back, on switching tab bar tabs, and so on: every time it reappears after having disappeared, focus automatically, like iOS's viewDidAppear. Change this repository's core spec configuration to depend on CYLDeallocBlockExecutor. Use CYLDeallocBlockExecutor for the life cycle management; if it cannot do it, change CYLDeallocBlockExecutor and add code or an API."
 - Finding: the library already has `didEnterScreen` / `didLeaveScreen` for any `UIView` (window, hidden, alpha, scroll visibility), which covers the first entry, tab switches and push / pop. It has NO event for "the app became active again while the view is on screen" (its own docs: "app foreground / background never feeds an appear event" on Flutter; iOS has no source either). So the library needs a new generic event.
@@ -2364,6 +2394,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-26): first-level search bar as the whole bar in the navigation bar, back button in and out (Android core, Flutter, React Native bridges)
 
+- Sweep (2026-12-09): iOS and the emulator runs done (`10e1cb7`, `ea757a4`, `e8b4927`, `3289796`). Left (this Mac): Flutter predictive back does not drive the bar (no `PopScope`); the React Native hardware back reverse animation was never run. Owner: the README `goBack()`.
 - Prompt: verbatim in [example-demos.md](instructions/example-demos.md), rule 10 (screen recording of a shopping app).
 - Android core API (`CYLSearchBarView`, Mac mirrors the names on iOS; HarmonyOS and the mini program follow iOS):
   - `embedInToolbar(toolbar)` is the default: the bar is the WHOLE bar, full width; `respectsSafeArea` (true) turns the system bars' and cutout's left/right insets into the toolbar padding.
@@ -2709,8 +2740,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   2026-11-27). The first before-fix run hung at app launch for 14 minutes while other sessions built; it was stopped and rerun.
 - **Not covered**: a real device rotation and iPad split view (the test resizes the window); the iOS example is portrait only.
 
-## TODO (2026-11-27, `feat/harmonyos-parity`, Mac iOS session): one pin pair on every platform, and the RN iOS build of `goBack`
+## DONE (2026-12-09, superseded; TODO 2026-11-27, `feat/harmonyos-parity`, Mac iOS session): one pin pair on every platform, and the RN iOS build of `goBack`
 
+- Closed (2026-12-09, docs sweep): the pins `dd691795` / `d5f1b436` were replaced by the master pins. Carried forward: the React Native iOS Debug build failed to link (`facebook::react::Props::getDebugProps()`), never investigated.
 - **Context**: handover sections 4, 8 (item 9) and 20: the platforms pin different CYLTabBarController commits (iOS, Flutter, mini
   program `08343e9f`; Android `af56db22`; HarmonyOS `d19e138e`), which now breaks the Flutter and RN Android builds. The Windows session
   asked the Mac session to announce the pair, and to build the RN iOS example after `goBack` (`3289796`).
@@ -2762,6 +2794,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-27, `feat/harmonyos-parity`, Windows session): first-level bar not full width on Android; parity scores to 100
 
+- Sweep (2026-12-09): the width is fixed (`d958f73`), the HarmonyOS table (`fe9d844`), Flutter and React Native tables at 100. Left: the 31 TODO rows of docs/ios-api-alignment.md (new public iOS API, owner).
 - **Context**: screenshot `docs/assets/android-emulator-api37-20261126-tabbar-more-more-selected-dark-at-af56db22.png` (List style page through More): the first-level bar does not reach the trailing edge, a separate magnifier action sits beside it. `CYLExamplePage` promises "the WHOLE search bar, full width" for first-level pages but still adds the subclass's toolbar actions (Search tab: Overlay; List style / Tag style: their own magnifier, open decision 3, rule 9). Parity tables regenerated 2026-11-27: Android 98 (8 TODO), HarmonyOS 99 (4), mini program 97 (10); Flutter and RN have no table. Advisor plan: fix the width bug, check the 22 TODO rows by hand, close real gaps in the cores (`automaticCornerRadius`, `performFirstLevelTap`, `applyNavigationFieldStyle`, Android `CYLSearchBarPreset`), I6 `searchButtonImage`, first Flutter and RN scorecards; `dismissesKeyboardOnOutsideTouch` waits for the owner (section 8 item 11). Pins unchanged (the Mac session announces the pair).
 - **Prompt (verbatim)**: "fix cyl  search bar view is not wide enough bug C:\Users\Chen Yilong\OneDrive - AUT University\Documents\GitHub\CYLSearchViewController\docs\assets\android-emulator-api37-20261126-tabbar-more-more-selected-dark-at-af56db22.png continue TODO (missing points): advisor opus advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件"
 - **Prompt (English)**: "Fix the bug that the CYL search bar view is not wide enough (screenshot above). Continue the TODO (missing points), advisor Opus: the advisor reviews the current API implementation score of every platform and gives the next plan and suggestions; the default model (Sonnet) implements them at once; raise the score to 100; forward fitting tasks to the other sessions; test with the local environment, iOS on the macOS machine, the rest on Windows; forward tasks without waiting for CI; integrators test on their own: keep only compile checks, do not run the full suites."
@@ -3009,6 +3042,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the open parity items, then the Flutter and React Native rows
 
+- Sweep (2026-12-09): items 1 to 3 done (`42744ce`, `b88ed1c`); the rows finished by the next entries. Left: the React Native iOS bridge gaps (docs/todo/20261129/Mac-Flutter-RN-iOS-Bridge-Gaps.md, this Mac); package READMEs; actionlint (owner).
 - Context: the entry above. All tables have 462 rows: Android, HarmonyOS and the mini program 99, Flutter 61, React
   Native 58. Windows session: the iOS side (including the iOS halves of the Flutter and React Native bridges) belongs
   to a `Mac` session (workflow.md, "Sessions by platform"); no session with that name is listed today.
@@ -3057,8 +3091,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - TODO: the open rows (core first), then the reverse tables once a table reaches 100; the Mac list; READMEs;
   `CYLSearchViewQMUIPortTest` failing in the full run.
 
-## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the open `CYLSearchBarView` and `CYLSearchBarAppearance` rows
+## DONE (2026-12-09; TODO 2026-11-29, `feat/harmonyos-parity`, Windows session): the open `CYLSearchBarView` and `CYLSearchBarAppearance` rows
 
+- Closed (2026-12-09, docs sweep): the entry says DONE (2026-11-29). Carried forward: the React Native codegen spec has commands, props and events that `CylsearchBarView.mm` does not implement.
 - Context: the entry above. The Flutter table is at 78 (100 open rows), React Native at 73 (121). Of the open rows,
   `CYLSearchBarView`, its appearance and its delegate hold about 30 in Flutter and 32 in React Native. The Android core
   table is at 100.
@@ -3104,8 +3139,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Native codegen spec gained 11 commands, 2 props and 2 events that `CylsearchBarView.mm` does not implement
     (handoff section 5). READMEs not updated.
 
-## TODO (2026-11-29, `feat/harmonyos-parity`, Windows session): the remaining Flutter and React Native rows
+## DONE (2026-12-09; TODO 2026-11-29, `feat/harmonyos-parity`, Windows session): the remaining Flutter and React Native rows
 
+- Closed (2026-12-09, docs sweep): closed by the DONE entry of 2026-11-29 (`2282660`); both tables are at 100.
 - Context: the entry above. The Flutter table is at 84 (71 open rows), React Native at 80 (89 open rows); the 71
   Flutter rows are also open in React Native. The Android table marks the open members DONE, so the work is mostly in
   the two packages. The Flutter `CYLSearchListView` is a Dart widget, not the core's list view.
@@ -3177,8 +3213,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Not run: no device or emulator run of the new calls; the bridge Kotlin has no unit tests of its own; no iOS (Mac
   handoff, section 7).
 
-## TODO (2026-11-29): repin CYLTabBarController `e7bb672`; badges only through CYLBadge
+## DONE (2026-12-09, superseded; TODO 2026-11-29): repin CYLTabBarController `e7bb672`; badges only through CYLBadge
 
+- Closed (2026-12-09, docs sweep): the pin was replaced by the master pins; badges go through CYLBadge. Carried forward: the React Native centre tab title stays black (owner); CYLTableViewPlaceHolder draws its own `badgeLabel` (its repository).
 - Context: `feat/harmonyos-parity` (PR #11). The iOS search bar item badge is laid out by hand
   (`Sources/CYLSearchBar/CYLSearchBarView.swift`, `layOutItemBadge`, on `CYLTagButton.badgeLabel`). Other platforms draw
   badges too. Pins today: CYLTabBarController and CYLAnimatedItem `08343e9f` (iOS Podfiles), `cyl.tabbar.commit`
@@ -3388,8 +3425,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     Taken with a temporary script over `cli.bat auto`. This replaces the mini program screenshot TODO above. TODO:
     `scripts/devtools-screenshots.js` still stops after its first step (`#reproduction` not found).
 
-## TODO (2026-11-30): the Windows rows of the merge assessment, fifth round, with the example look ports
+## DONE (2026-12-09, superseded; TODO 2026-11-30): the Windows rows of the merge assessment, fifth round, with the example look ports
 
+- Closed (2026-12-09, docs sweep): pull request 11 is merged (`78496f2b`) and B4 to B6 are met. Carried forward: no image badge on Android (CYLBadge).
 - Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 69 / 100.
 - Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
 - Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
@@ -3418,8 +3456,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     of the merge assessment (an image badge in `CYLBadge` on Android). The owner has to decide.
 - Status: started.
 
-## TODO (2026-11-30): the Windows rows of the merge assessment, fourth round
+## DONE (2026-12-09, superseded; TODO 2026-11-30): the Windows rows of the merge assessment, fourth round
 
+- Closed (2026-12-09, docs sweep): pull request 11 is merged (`78496f2b`). Carried forward (CYLTableViewPlaceHolder): the placeholder icon colors differ by platform; the HarmonyOS empty-cache icon is static.
 - Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 61 / 100.
 - Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
 - Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
@@ -3441,8 +3480,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - TODO (open): for an empty cache HarmonyOS draws the library's static, untinted `Empty` icon (sampled `#8EA1B0`) where Android plays the cactus animation. `CYLPlaceholderScenario.ets` gives `NoContent` as `iconComponent('empty', ...)` at both pins, so this is older than the repin. The new one-color `CYLPlaceholderEmpty.json` was therefore not seen drawn on HarmonyOS.
 - TODO (open): B4-B6. CollectionViewClassifyMenu `411a343b` (branch feat/harmony) bundles a tab bar with the needed CYLBadge change, but its iOS run 46354828450 was queued when read; the green run 46342954234 is on `c3cc304c`, which bundles an older one; its `badgeText` path waits for the macOS change and has no image badge. The owner chose on 2026-11-30 to wait for an image badge in CYLBadge Android.
 
-## TODO (2026-11-30): fix the CI errors and watch CI for an hour
+## DONE (2026-12-09, superseded; TODO 2026-11-30): fix the CI errors and watch CI for an hour
 
+- Closed (2026-12-09, docs sweep): pull request 11 is merged (`78496f2b`); CI on `master` is green.
 - Context: `feat/harmonyos-parity` (PR #11). At the start, `Screenshot labels` failed twice on `cfe1ae8`
   (runs 46344023867 and 46344032049); its `iOS` run 46344031932 was pending.
 - Prompts (verbatim): "修复ci错误" and "watch ci for 1hour and keep fix it"
@@ -3464,8 +3504,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     waiting run. Cancelled runs were superseded.
 - TODO: the `iOS` result of the newest commit (macOS and Windows sessions; this watch has ended).
 
-## TODO (2026-11-30): the Windows rows of the merge assessment, third round
+## DONE (2026-12-09, superseded; TODO 2026-11-30): the Windows rows of the merge assessment, third round
 
+- Closed (2026-12-09, docs sweep): pull request 11 is merged (`78496f2b`); B4 to B6 met on 2026-12-01.
 - Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 52 / 100.
 - Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
 - Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
@@ -3488,8 +3529,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     messages pass the checks.
 - TODO: B4-B6, as in the second round.
 
-## TODO (2026-11-30): the Windows rows of the merge assessment, second round
+## DONE (2026-12-09, superseded; TODO 2026-11-30): the Windows rows of the merge assessment, second round
 
+- Closed (2026-12-09, docs sweep): pull request 11 is merged (`78496f2b`). The icon item continues in "the same search bar icon files on every platform".
 - Context: `feat/harmonyos-parity` (PR #11), [merge assessment](merge-readiness-feat-harmonyos-parity.md) at 45 / 100.
 - Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
 - Prompt (English): "Continue with the missing points of this PR's merge-to-master score, to prepare the merge."
@@ -3530,6 +3572,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): one launch screen with the 2016 image on every platform, never blank
 
+- Sweep (2026-12-09): iOS and Flutter launch screens were seen (`49464b7`, `f209be5`). Left (this Mac): the React Native iOS launch screen on screen; Android dark mode and versions below 12.
 - Context: `feat/harmonyos-parity` (PR #11). `1262f67` shows the `CYLTabBar` banner outside iOS, after a plain white
   Android system splash. Replaces the picture of the entry "the same launch screen as iOS".
 - Prompt (verbatim): "启动图保持统一，不能是空白页，模仿cyltabbarcontroller项目中iOS某一个example中使用2016年那张图片局中显示"
@@ -3660,6 +3703,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): a `resources` tag for resource files, and one pass over every core
 
+- Sweep (2026-12-09): the tag and skill exist; 41 PNGs are identical in the cores. Left: the icons as the ports' defaults (next entry); HarmonyOS `imageNamed` returns system symbols only (DevEco).
 - Context: `feat/harmonyos-parity` (PR #11); follows the icon task below.
 - Requirements: create the resource files tag (instruction files and a skill, all in English, within 200 lines per
   instruction file) and apply it once: the same resource images on every platform, iOS files copied into the cores'
@@ -3690,6 +3734,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): the same search bar icon files on every platform
 
+- Sweep (2026-12-09): open: the Android core maps to its own `cyl_search_ic_camera` / `ic_search`, not the shipped PNGs. Can be done on this Mac for the Android core (also Flutter and React Native Android) and the mini program; HarmonyOS needs DevEco; the other icons wait for iOS image files (owner).
 - Context: `feat/harmonyos-parity` (PR #11). Report: the React Native Android screenshot
   `docs/assets/react-native-android-api37-20261130-default-search-bar-at-0c3221c.png`; its Discover camera differs from
   iOS. Cause: iOS maps the item name `camera` to the SF Symbol `camera.viewfinder`; the Android core draws a filled
@@ -3728,6 +3773,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): one default look for CYLSearchBarView (the Discover bar), one search affordance, iOS CI
 
+- Sweep (2026-12-09): `261ac4d` and `5ea02be` are on `master` and iOS CI is green. Left: the gray look of `new CYLSearchBar()` (owner); Flutter and React Native screenshots in dark mode (this Mac); HarmonyOS and mini program screenshots (DevEco, DevTools).
 - Context: branch `feat/harmonyos-parity` (PR #11). The screenshot of the report
   (`docs/assets/android-emulator-api37-20261126-native-light-first-level-at-ea757a4.png`) is older than the icon-style
   default of the search button (`77a5193`, `4e65ee6`) and the full-width tab bars (`d958f73`). The iOS workflow fails
@@ -3799,6 +3845,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-23): the open items of "Remaining TODO" in docs/qmui-search-controller.md, score to 100
 
+- Sweep (2026-12-09): still 94 in the score table. Left (this Mac): E21 on the iOS 17.5 simulator, a tap action on recent tags, the score table. Blocked: the 69 pt minimum tag width (CollectionViewClassifyMenu); iOS 15 and 16 (no runtime on this host).
 - **Branch**: `fix/qmui-score-100` (from `feat/harmonyos-parity` at `72197dd`, pull request 11 is its base). macOS 27
   session, Xcode 27.2, the dedicated simulator "iPhone 18 Pro (CYLSearch iOS TODOs)" (iOS 27.2); APFS worktree
   `/tmp/xpr/csvc-ios`.
@@ -3849,8 +3896,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   104 lines. Rules dropped by the WIP rewrite were appended to six tag files. Checked by comparing the old
   `instructions.md` (`2e3c1fa^`) with the tag files, and with `git diff --check`; no build run (documents only).
 
-## TODO (2026-11-29): merge PR #11 first, then bring PR #18 up to date
+## DONE (2026-12-09, superseded; TODO 2026-11-29): merge PR #11 first, then bring PR #18 up to date
 
+- Closed (2026-12-09, docs sweep): pull request 11 is merged (`78496f2b`); pull request 18 was closed and its content landed in `e863f3a`.
 - Context: PR #11 (`feat/harmonyos-parity` → `master`) and PR #18 (this branch → `master`) both change the agent files.
 - Requirements: PR #11 merges first. This entry sets the order only; merging needs the owner's go-ahead.
 - Prompt (verbatim): "先合 #11"
@@ -3919,16 +3967,18 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   invented-input cases passed, including an outside Read after the working directory returned to the vault root.
 - Remaining gaps: paths inside scripts such as `python3 -c`; checkouts whose `AGENTS.md` lacks the tag.
 
-## TODO (2026-11-29): merge PR #11 (go-ahead given)
+## DONE (2026-12-09; TODO 2026-11-29): merge PR #11 (go-ahead given)
 
+- Closed (2026-12-09, docs sweep): pull request 11 was merged on 2026-12-02 (`78496f2b`).
 - Context: follows "merge PR #11 first, then bring PR #18 up to date" above.
 - Requirements: merge PR #11 into `master` after its CI passes; keep `feat/harmonyos-parity` (PR #16 is based on it).
 - Prompt (verbatim): "合并 #11"
 - Prompt (English): "Merge #11."
 - Status: started.
 
-## TODO (2026-11-29): retest the read-scope hooks
+## DONE (2026-12-09; TODO 2026-11-29): retest the read-scope hooks
 
+- Closed (2026-12-09, docs sweep): the entry says done (21 of 21); the hooks were not changed.
 - Context: other sessions changed the vault's `file_scope.py` and `instructions_hook.py` after the last test.
 - Requirements: test both hooks again as they are now; do not change them.
 - Prompt (verbatim): "retest the hooks"
@@ -3995,8 +4045,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   per-tab search bar looks. iOS now pins CYLTableViewPlaceHolder `a96b71e7`, as Android and HarmonyOS. The example has
   no search bar item with a badge, so the item badge is still not seen on screen.
 
-## TODO (2026-11-30): follow the advisor's fix steps until the merge score is 100
+## DONE (2026-12-09, superseded; TODO 2026-11-30): follow the advisor's fix steps until the merge score is 100
 
+- Closed (2026-12-09, docs sweep): pull request 11 is merged; the merge assessment says no point is open after V3 (run 46579307686).
 - Context: the readiness assessment requested above.
 - Requirements: Sonnet carries out the advisor's recommendations and fix steps and raises the score until it is 100.
 - Prompt (verbatim): "sonnet根据advisor建议以及修复步骤完成分数提升，一直到100分"
@@ -4045,8 +4096,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     configurations or the text size. `pod lib lint` passed afterwards on `c33dcf2`. The other cores must copy the files
     (Windows session); until then the resource check of `docs/instructions/resources.md` reports them.
 
-## TODO (2026-11-30): tint the placeholder in dark mode, a dark mode tag, and the merge score's missing points
+## DONE (2026-12-09; TODO 2026-11-30): tint the placeholder in dark mode, a dark mode tag, and the merge score's missing points
 
+- Closed (2026-12-09, docs sweep): the dark mode tag is in docs/instructions/dark-mode.md and skill `cyl-dark-mode`; the tint is fixed by `49464b7`.
 - Context: `feat/harmonyos-parity`; the cactus placeholder of the `CYLSearchView` overlay is nearly invisible in dark
   mode (merge assessment K2).
 - Requirements: the placeholder is a `CYLAnimatedItemView`, which has a default automatic tint; the core must use it;
@@ -4080,8 +4132,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     settings and demo (B2, B3; B2 waits for a ClassifyMenu that bundles `b4be370c`); a green iOS CI run (V3); the dark
     placeholder fix, iOS 17.5 defects (K2); the React Native iOS build (K3); close the open task log entries (D3).
 
-## TODO (2026-11-30): fix the overlay placeholder that is invisible in dark mode, following the agent documents
+## DONE (2026-12-09; TODO 2026-11-30): fix the overlay placeholder that is invisible in dark mode, following the agent documents
 
+- Closed (2026-12-09, docs sweep): DONE on iOS (`49464b7`); Android and HarmonyOS moved on to `97b6093b`. docs/instructions/dependencies.md now names the current pins.
 - Context: `feat/harmonyos-parity`; `build/plus/preview.png`, dark overlay: only the cactus's ground shadow shows. Cause
   found in the entry "tint the placeholder in dark mode".
 - Requirements: fix it as the agent documents say: in the sub-repository that owns the file, then pin it here; no tint
@@ -4104,6 +4157,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): the Discover camera icon, the iOS launch screens, and the placeholder's default colors
 
+- Sweep (2026-12-09): DONE on iOS (`49464b7`), items 1 to 4. Left: the fixed gray `CYLScenarioLineIconColor` (CYLTableViewPlaceHolder, owner).
 - Context: `feat/harmonyos-parity`.
 - Requirements: (1) the iOS Discover example uses the core's viewfinder camera file (the owner permits this example
   change); (2) build and see the three iOS launch screens of `3df4baa`; (3) find why the icon is drawn in light mode
@@ -4138,6 +4192,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): write how the Discover demo is entered into the example-demos tag
 
+- Sweep (2026-12-09): the documents are done (`c2682ab`, `9bb8543`). Left (owner): keep or remove the extra "Discover" row; a video for the width change during push.
 - Context: `feat/harmonyos-parity`. The last panel of `build/icons/cmp-light.png` is the first-level Discover tab.
 - Requirements: find the owner's commit record of how the second-level Discover page is entered (with its recording),
   and write the demo into the example-demos tag of the agent files; create the tag when missing.
@@ -4155,8 +4210,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - TODO (defects, not fixed): near the end of the swipe back the back button covers the first-level bar's text; during
   the push the bar's width does not change in place.
 
-## TODO (2026-11-30): restore the pull request's CI checks and keep closing the merge score's missing points
+## DONE (2026-12-09; TODO 2026-11-30): restore the pull request's CI checks and keep closing the merge score's missing points
 
+- Closed (2026-12-09, docs sweep): `01aca73` is on `master`; CI is green; pull request 11 is merged. Left (owner): G4, accepting the breaking changes; no image badge on Android (CYLBadge).
 - Context: `feat/harmonyos-parity`, pull request 11; merge score 52 / 100.
 - Requirements: find why the pull request shows no CI check and restore the checks; keep completing the missing points
   of `docs/merge-readiness-feat-harmonyos-parity.md` to prepare the merge into `master`.
@@ -4176,8 +4232,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Update (2026-11-30): the owner's question on the placeholder's default color is closed (label color, `49464b7`).
   Pin consistency (P2, 5 points) is open until Android and HarmonyOS pin the same commit as iOS: score 61 / 100.
 
-## TODO (2026-11-30): close the merge score's remaining defect row (K2)
+## DONE (2026-12-09, superseded; TODO 2026-11-30): close the merge score's remaining defect row (K2)
 
+- Closed (2026-12-09, docs sweep): K2 is 3/3 in the merge assessment (`5ae281a`, `0eb83b6`). Carried forward: on iOS 17.5 the plus title stays gray when the app launches on its tab (CYLTabBarController); a recheck on tab bar 1.100.6 can be done on this Mac.
 - Context: `feat/harmonyos-parity`, pull request 11; merge score 61 / 100. Rows owned by the Mac session and not waiting
   for others: K2 only (3 points); V3 waits for the running iOS run.
 - Requirements: keep completing the missing points to prepare the merge into `master`. K2 open items: (b) iOS 17.5 black
@@ -4210,8 +4267,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Screenshot (iOS Simulator, iOS 27.2, 2026-11-30, `0eb83b6`): `docs/assets/ios-sim-iphone18pro-ios272-20261130-swipe-back-system-back-button-at-0eb83b6.png` (2026-11-30, `0eb83b6`).
 - TODO: a green iOS run (V3).
 
-## TODO (2026-11-30): fix steps for the missing points, and Liquid Glass first examples with a two color gradient
+## DONE (2026-12-09; TODO 2026-11-30): fix steps for the missing points, and Liquid Glass first examples with a two color gradient
 
+- Closed (2026-12-09, docs sweep): `5ae281a`, `af88fc1` and the ports (`1ddfe459`, `1885ca25`, `6ed87897`, `c476010a`, `3ecc1334`) are on `master`.
 - Context: `feat/harmonyos-parity`, pull request 11; merge score 64 / 100 (36 points open; the list in the prompt is
   the earlier one of 39).
 - Requirements: (1) the advisor's detailed fix steps for the missing points, in the merge TODO of this pull request;
@@ -4262,6 +4320,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): moving wave gradient; the owner's light and dark backgrounds
 
+- Sweep (2026-12-09): iOS (`91f90d7`) and the five ports done; HarmonyOS has no Reduce Motion API. Left (this Mac): the Reduce Motion toggle on the simulator; the faint shade step under the first tab's search bar on iOS 17.5 dark.
 - Context: `feat/harmonyos-parity`, pull request 11, after `4434bc9` (Liquid Glass first and the two color gradient).
 - Requirements: update the example tag's documents; the gradient background moves with a wave effect; light mode has a
   pale background and dark mode a deep one, clearly different, and the example changes it automatically when the system
@@ -4304,6 +4363,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-11-30): the open rows of the Flutter and React Native reverse tables
 
+- Sweep (2026-12-09): both tables at 99 (`9dca319`). Left: iOS core counterparts of `leadingViewMargins`, `trailingAccessoryViewsMargins`, `goBack`, `listsContent` (new public Swift API, owner).
 - Context: `feat/harmonyos-parity` (PR #11). Both forward tables are at 100. The reverse tables (the package's public
   API against the iOS core) are at 75: 102 `TODO` rows (Flutter) and 95 (React Native). Other sessions are working in
   the main checkout, so this task uses its own worktree. The CYLBadge repin of the earlier entry has since been done by
@@ -4359,8 +4419,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   is not proof that none exists. Its iOS CI (condition 2) was not checked, and nothing was built.
 
 
-## TODO (2026-11-30): merge readiness, recheck the pin target and the gates
+## DONE (2026-12-09, superseded; TODO 2026-11-30): merge readiness, recheck the pin target and the gates
 
+- Closed (2026-12-09, docs sweep): V3 is met and pull request 11 is merged. Carried forward: the Android `badgeContentInsets` default is `4,0,4,0`, iOS and HarmonyOS use 4 on every edge (UNVERIFIED whether intended).
 - Context: `feat/harmonyos-parity`, pull request 11, merge score 69 / 100 at `992304e`.
 - Requirements: keep closing the missing points of the merge score, to prepare the merge into master.
 - Prompt (verbatim): "继续完成本pr合并master评分标准中的missing point为合并到master做准备"
@@ -4395,8 +4456,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   CI last". The owner can overrule it.
 - Status: PARTLY.
 
-## TODO (2026-11-30): sync the tab bar fix to the Windows platforms
+## DONE (2026-12-09, superseded; TODO 2026-11-30): sync the tab bar fix to the Windows platforms
 
+- Closed (2026-12-09, docs sweep): replaced by `f6490bb` and the non-iOS pin `6009bbe4`, which contains the fix `56178042`. Left (Windows session): the tab bar seen on screen at that pin; the HarmonyOS dark screenshot.
 - Context: `feat/harmonyos-parity` (PR #11). At CYLTabBarController `e7bb672e` the HarmonyOS tab icons render
   black-filled. The fix is `56178042` (HarmonyOS only: `CYLTabBarController.ets`, `CYLAnimatedItemView.ets`). This
   supersedes the same day's round 5 answer to keep the pin until a target version.
@@ -4448,8 +4510,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   are in the tag file.
 - Status: 100 / 100. Documents only: the AppID file was not opened, and no mini program build or run was part of this.
 
-## TODO (2026-12-01): the Windows rows of the merge assessment, sixth round, move to the new pin pair
+## DONE (2026-12-09, superseded; TODO 2026-12-01): the Windows rows of the merge assessment, sixth round, move to the new pin pair
 
+- Closed (2026-12-09, docs sweep): pull request 11 is merged and V3 is met. Carried forward: the HarmonyOS badge over the first character of a text-only item (fix in `6009bbe4`, never seen; DevEco); no image badge on Android.
 - Context: `feat/harmonyos-parity` (PR #11). Merge score 66 / 100. The macOS session moved iOS to
   CYLTabBarController `e4647950` with CollectionViewClassifyMenu `5d40c0c7` (`75f39a6`). Open Windows rows: P1 (6) and
   B4-B6 (18). Earlier entries of this day and of 2026-11-30 cover the fifth round and "sync the tab bar fix".
@@ -4520,6 +4583,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 ## TODO (2026-12-06): static code for the Windows platforms, tested later in one batch
 
+- Sweep (2026-12-09): pull request 31 is merged (`f172ae81`). Left: the owner's run of steps 2 to 5 (step 4 needs DevEco); tab bar by tag in the resolvers and `check-nonios-pins.sh` in CI (owner); the move to tab bar 1.101.1 is draft pull request 42.
 - Branch `chore/static-nonios-repin`, from `docs/pag-first-frame` (pull request 30), pull request based on it.
 - Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
 - Prompt (English): "Write the code statically; test everything in one batch when the test conditions are met; hand testing to a suitable session once. Do not wait for CI or other sessions. Code first, tests and CI last. The advisor sets the standard for the test conditions and Sonnet writes the code and runs the tests. Continue: write these platforms' code statically too, all marked unverified; after the static code is done I verify it by hand."
@@ -4682,3 +4746,48 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt (verbatim): "fix https://sonarcloud.io/project/issues?id=ChenYilong_CYLSearchViewController&pullRequest=43&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true"
 - Finding: `Start-AndroidEmulator` has a cognitive complexity of 18 (15 allowed).
 - Result: the netsimd watchdog moved into `Test-OfflineWithNetsim` and `Restart-AfterNetsim`; behaviour unchanged. Not run on Windows (no pwsh on the macOS session): UNVERIFIED until a Windows run.
+
+## TODO (2026-12-09): sweep every open TODO in docs/ and continue them
+
+- Branch: `docs/todo-sweep-20261209`, from `master` at `4c118b37`. macOS session (Xcode 27.2, Flutter, Node, JDK 17, Android SDK;
+  no PowerShell, no DevEco, no phone).
+- Prompt (verbatim): "遍历寻找docs目录里的所有文档，找到todo，继续完成todo"
+- Prompt (English): "Go through every document in the docs folder, find the TODOs, and continue completing them."
+- Scope: TODO headings in `docs/` (not `docs/learn-codebase/`, `docs/archive/` or the `docs/todo/<week>/` handovers, which repeat
+  task-log items); the in-flight 2026-12-08 rename entries are left to their own pull requests.
+- Method: (a) stale entries become DONE only with a commit, pull request or CI run as evidence; (b) entries this Mac can finish
+  alone are done one at a time; (c) entries that need the Windows session, DevEco, a phone, the owner, a registry or a sibling
+  repository keep TODO and name the blocker.
+- Acceptance: 100 = every (a) closed with evidence, every (b) done and tested, every (c) names its blocker; 60 = (a) closed and
+  the triage written here.
+- Triage (2026-12-09, three read-only agents, evidence checked against `master`): about 75 open headings. Closed with evidence
+  (heading now `DONE (2026-12-09; TODO …)`, first bullet "Closed (2026-12-09, docs sweep)"): 35 in this file, 3 in CI-CD.md, 5 in
+  Swift-Package-Manager.md, 7 in qmui-search-controller.md, 3 in Release.md; superseded ones say `superseded`. Partly done entries keep
+  `TODO` and got a first bullet "Sweep (2026-12-09)" with what is done and what is left, and who blocks it.
+- Done in this sweep (code): the Flutter plugin's iOS `Package.swift` asks for the core `from: "0.1.1"` (was `0.1.0`; plan step 5 of
+  docs/Swift-Package-Manager.md); the mini program `pretest` creates `example/miniprogram/components` (no network), and the two
+  tests that need the full sync skip without it, like the others: a fresh checkout gives 184 pass, 0 fail, 5 skipped (was 3 failures);
+  docs/instructions/dependencies.md names the current non-iOS pins; a cold consumer of 0.1.1 resolves (docs/Release.md).
+- Product defects carried forward from the closed entries (not fixed; owner in brackets):
+  1. The React Native codegen spec declares 9 commands that `CylsearchBarView.mm` does not implement (`setText`,
+     `performFirstLevelTap`, `hideBackButton`, `setIconified`, `beginNewSearch`, `completeSearch`, `selectSearch`, `approveSubmit`,
+     `requestState`) and 3 props it ignores (this repository, this Mac).
+  2. The React Native iOS Debug build failed to link (`facebook::react::Props::getDebugProps()`), never investigated (this Mac).
+  3. Flutter predictive back does not drive the bar; React Native hardware back skips the reverse animation (this Mac).
+  4. HarmonyOS: an item badge covers the first character of a text-only item (fix in tab bar `6009bbe4`, never seen; DevEco);
+     `imageNamed` returns system symbols only; the empty cache shows a static icon where Android plays the cactus.
+  5. iOS 17.5: the plus tab title stays gray when the app launches on that tab; a faint shade step under the first tab's search bar
+     in dark mode (CYLTabBarController; recheck on this Mac).
+  6. No image badge on Android (CYLBadge); CYLTableViewPlaceHolder draws its own `badgeLabel`; placeholder icon colors differ by
+     platform (CYLTableViewPlaceHolder); the Android `badgeContentInsets` default is `4,0,4,0`, 4 elsewhere (UNVERIFIED whether meant).
+  7. Android example tab bar light in dark mode, FLAT white icons on a white bar; the React Native centre tab title stays black
+     (CYLTabBarController / owner); the tab bar at `6009bbe4` was never seen on screen on Android, Flutter and React Native.
+- Left for this Mac, ranked (estimates for this machine under its usual load):
+  1. React Native iOS bridge: the 9 commands and 3 props of item 1 (about 5 hours).
+  2. The iOS magnifier and camera PNGs as the default icons of the Android core and the mini program, with screenshots (2 hours).
+  3. Dark mode of the React Native and Flutter contact tags pages (35 minutes); `style.animationSpeed` overridden by the item's
+     speed 1 (animated-icon-component.md row 42, 45 minutes).
+  4. Flutter `PopScope` for predictive back (1.5 hours); the React Native iOS Debug link failure (45 minutes); the Android inline hot
+     badge (1 hour).
+  5. Simulator checks: Reduce Motion, iOS 17.5 plus title, focus after returning from the background, 10 suggestions, E21 (1.5 hours).
+- Status: PARTLY (60 met: (a) closed, triage written; 100 not: the ranked list above is open).
