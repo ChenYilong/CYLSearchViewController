@@ -15,7 +15,7 @@
 //      of its package, as cyl-tag-list-miniprogram, including cyl-animated-item (CYLTabBarController's shared animated
 //      icon + title component, vendored there by commit, see its COMMIT file) and cyl-animation-placeholder (the default
 //      engine); CYL_CLASSIFYMENU_DIR=<checkout> uses a local checkout instead.
-// Runs from `npm run sync-example` and from the DevTools beforeCompile / beforePreview / beforeUpload hooks of
+// Runs from `npm run sync-example`, from `npm test` (`pretest`, step 1 only) and from the DevTools beforeCompile / beforePreview / beforeUpload hooks of
 // project.config.json. The outputs are git-ignored.
 'use strict';
 const fs = require('fs');
@@ -75,6 +75,8 @@ function copyLicenses(fromDirs, to) {
 }
 
 sync(path.join(root, 'src'), path.join(miniprogram, 'components'));
+// `--components-only` (the `pretest` script): step 1 only, no network; the example tests load these components.
+if (process.argv.includes('--components-only')) process.exit(0);
 
 // CYLTabBarController: the tab bar, the Lottie player and the SVGA player (SVGA tab icons, docs/svga-tab-icons.md).
 const tabBarRoot = process.env.CYL_TABBAR_DIR || checkout('CYLTabBarController', pkg.cylTabBarControllerCommit,
