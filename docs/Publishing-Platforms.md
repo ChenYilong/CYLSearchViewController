@@ -9,8 +9,8 @@ iOS is published by the git tag: the SwiftPM source mirror `CYLSearchViewControl
 | Platform | Registry | Package (source folder) | Secrets |
 | --- | --- | --- | --- |
 | Android | Maven Central (Central Portal) | `io.github.chenyilong:cyl-search-view-controller` (`android/merged/cylsearch`) | 4, below |
-| React Native | npm | `react-native-cylsearch` (`CrossPlatform/react-native-cylsearch`) | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
-| Mini Program | npm | `cyl-search-miniprogram` (`CrossPlatform/wechat-miniprogram-cylsearch`) | same as above |
+| React Native | npm | `cyl-search-view-controller-react-native` (`CrossPlatform/react-native-cylsearch`) | none after the first publish (OIDC); `NPM_TOKEN` for the first one |
+| Mini Program | npm | `cyl-search-view-controller-miniprogram` (`CrossPlatform/wechat-miniprogram-cylsearch`) | same as above |
 | Flutter | pub.dev | `flutter_cylsearch` (`CrossPlatform/flutter_cylsearch`) | none (OIDC); the first version by hand |
 | HarmonyOS | OpenHarmony third-party library center (ohpm) | HAR `cylsearch` (`harmonyos/cylsearch`) | none in CI: by hand (below) |
 | iOS | SwiftPM tag and mirror | `CYLSearchViewController-Swift` | `SWIFT_MIRROR_TOKEN` (exists) |
@@ -19,11 +19,11 @@ iOS is published by the git tag: the SwiftPM source mirror `CYLSearchViewControl
 
 **Coordinates (DONE 2026-12-07).** `android/merged/cylsearch/build.gradle.kts` publishes `io.github.chenyilong:cyl-search-view-controller` (renamed from `cylsearch` on 2026-12-08, see "Renaming the artifactIds"), version from `-PcylVersion` (the tag; default the podspec's `s.version`). With `-PcylPublish=true` (only `scripts/publish-android.sh` sets it) the three sibling modules become their Maven Central coordinates, at the versions of `android/merged/gradle.properties` (`cyl.classifymenu.maven`, `cyl.placeholder.maven`), so the POM and the Gradle module metadata name downloadable artifacts; development and CI keep the pinned source checkouts. Kotlin packages (`com.cyl.search`) stay. The Flutter plugin and the React Native module ask for `io.github.chenyilong:cyl-search-view-controller:0.1.3` (the next Android release; their examples substitute it with `android/merged`).
 
-Names checked on 2026-12-07 (free means the registry answered 404): npm `react-native-cylsearch` and `cyl-search-miniprogram` free; pub.dev `flutter_cylsearch` free; Maven Central path `io/github/chenyilong/cylsearch/` free. The ohpm name `cylsearch` is UNVERIFIED (no public API). Repeat the check right before registering:
+Names checked on 2026-12-07 (free means the registry answered 404): npm `cyl-search-view-controller-react-native` and `cyl-search-view-controller-miniprogram` free; pub.dev `flutter_cylsearch` free; Maven Central path `io/github/chenyilong/cylsearch/` free. The ohpm name `cylsearch` is UNVERIFIED (no public API). Repeat the check right before registering:
 
 ```
 curl -s -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/react-native-cylsearch
-curl -s -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/cyl-search-miniprogram
+curl -s -o /dev/null -w '%{http_code}\n' https://registry.npmjs.org/cyl-search-view-controller-miniprogram
 curl -s -o /dev/null -w '%{http_code}\n' https://pub.dev/api/packages/flutter_cylsearch
 curl -s -o /dev/null -w '%{http_code}\n' https://repo1.maven.org/maven2/io/github/chenyilong/cylsearch/
 ```
@@ -35,7 +35,7 @@ publishing). Only the strings that are the package name changed: `pubspec.yaml` 
 the SwiftPM folder, package, product (`cyl-search-view-controller`) and target, `release.yml` (`PACKAGE`). The folder
 `CrossPlatform/flutter_cylsearch`, the Kotlin package, the plugin classes, the channels and the example ids keep their names.
 
-Names can be taken by anyone before you register: do it first. Note that the Mini Program package is named `cyl-search-miniprogram` in its `package.json`, not `cyl-search…-wechat`; keep it.
+Names can be taken by anyone before you register: do it first. Note that the Mini Program package is named `cyl-search-view-controller-miniprogram` in its `package.json`, not `cyl-search…-wechat`; keep it.
 
 ## Dependencies that block the first publish
 
@@ -55,7 +55,7 @@ This is the owner decision 3 below.
 | CYLTableViewPlaceHolder (PR 54) | npm `cyl-placeholder-miniprogram` 0.2.0 | Not live; needs no unpublished package (dry run 191 files, `npm test` 106/106). Waits for the owner to move `docs/todo/20261207/publish-platforms.yml` into `.github/workflows/` and create the environment `release`. |
 | CollectionViewClassifyMenu (PR 60) | npm `cyl-tag-list-miniprogram` 1.0.2; Maven `io.github.chenyilong:classifymenu` 1.0.2 | npm: not live, needs no tab bar (dry run passes); same workflow and environment step as PlaceHolder, then tag `1.0.2`. Maven: blocked by the tab bar. |
 
-So the mini program is the one platform that can ship before the tab bar: PlaceHolder 0.2.0 and ClassifyMenu 1.0.2 on npm, then `cyl-search-miniprogram`. Its peer ranges are `^0.2.0` and `^1.0.2` (they were `^0.1.0`, which matches neither).
+So the mini program is the one platform that can ship before the tab bar: PlaceHolder 0.2.0 and ClassifyMenu 1.0.2 on npm, then `cyl-search-view-controller-miniprogram`. Its peer ranges are `^0.2.0` and `^1.0.2` (they were `^0.1.0`, which matches neither).
 
 ## Secrets to create in GitHub
 
@@ -137,7 +137,7 @@ Nothing was run for this document (2026-12-07): it is written from the files on 
 
 ## Owner decisions
 
-1. The names above (`react-native-cylsearch`, `cyl-search-miniprogram`, `flutter_cylsearch`, `cylsearch`, Maven group `io.github.chenyilong`). Changing one after the first publish is impossible.
+1. The names above (`cyl-search-view-controller-react-native`, `cyl-search-view-controller-miniprogram`, `flutter_cylsearch`, `cylsearch`, Maven group `io.github.chenyilong`). Changing one after the first publish is impossible.
 2. The version number of the first publish (`CHANGELOG.md` is at 0.1.1; every platform package still says 0.1.0: they must follow the tag).
 3. Which platforms are published now and which are declared unpublished until their sibling libraries (CYLTabBarController, CollectionViewClassifyMenu, CYLTableViewPlaceHolder) are on the registries.
 4. Default, unless you overrule it: the non-iOS packages are published without a device check (emulator and simulator only, see `docs/todo/20261201/...`, R9); the tag, the merge and the `release` approval are the gate.
@@ -152,7 +152,7 @@ The Android package can only go out after its siblings, in this order. Each Cent
 | 2. CollectionViewClassifyMenu `classifymenu` 1.0.4 (owner's choice; 1.0.3 keeps the 1.100.6 pin and stays off Central) | its session: pin `cyltabbarcontroller-animateditem` to 1.101.0 in a pull request, tag 1.0.4, publish | blocked on step 1 |
 | 3. CYLTableViewPlaceHolder `cyltableviewplaceholder`, `-refresh` 0.1.0 | its session: Central upload wired (its pull request 57, `scripts/publish-android.sh`, staging bundle 50 files); move the tab bar pin (1.100.6 at `538de076`) to 1.101.0, owner approves the release | blocked on step 1 |
 | 4. This repository `cyl-search-view-controller` (was `cylsearch`) | set `cyl.*.maven` to the versions of steps 2 and 3, bump the Flutter and React Native references, `gh variable set MAVEN_CENTRAL_ENABLED --body true`, release the next tag | wired, waiting for steps 1 to 3 |
-| 5. Flutter `cyl_search_view_controller` (was `flutter_cylsearch`), React Native `react-native-cylsearch` | this repository | wait for step 4 (owner's decision for Flutter, 2026-12-07) |
+| 5. Flutter `cyl_search_view_controller` (was `flutter_cylsearch`), React Native `cyl-search-view-controller-react-native` | this repository | wait for step 4 (owner's decision for Flutter, 2026-12-07) |
 
 
 **JitPack, a transitive repository (checked 2026-12-07).** `cyltabbarcontroller-utils` 1.101.0 depends on `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0` (CYLTabBarController `Example-Android/gradle/libs.versions.toml`), which is only on JitPack (repo1 404 for `io.github.chenyilong:cyldeallocblockexecutor`). Until CYLDeallocBlockExecutor is on Maven Central, an app that uses `io.github.chenyilong:cylsearch` (through `classifymenu` and `cyltableviewplaceholder`, which pull in the tab bar artifacts) also needs `maven("https://jitpack.io")` in its repositories. Say so in the Android install notes of the release.

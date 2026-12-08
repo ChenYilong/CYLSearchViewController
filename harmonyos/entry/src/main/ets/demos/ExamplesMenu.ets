@@ -1,7 +1,7 @@
 import { cylDemoUsesLiquidGlass, cylSetDemoFlatStyle } from '../common/DemoAppearance';
 import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
-import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
+import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cyl-search-view-controller';
 import { cylFirstLevelBar } from './FirstLevel';
 import { CYLPlaceholderMessage, CYLPlaceholderStyle, CYLPlaceholderViewModel } from 'cylplaceholder';
 import {

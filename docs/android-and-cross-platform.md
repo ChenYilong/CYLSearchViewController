@@ -95,7 +95,7 @@ Score: 5/5 = 100.
   cross-platform (React Native, Flutter; Flutter first, adapt React Native after Flutter passes its tests)
   support, adapted for Android and the HarmonyOS NEXT system."
 - Status: logged, not started; waits for the search API parity task and the Swift migration.
-- Mini programs (2026-11-14, first increment): `CrossPlatform/wechat-miniprogram-cylsearch` (npm `cyl-search-miniprogram`):
+- Mini programs (2026-11-14, first increment): `CrossPlatform/wechat-miniprogram-cylsearch` (npm `cyl-search-view-controller-miniprogram`):
   the `cyl-search-bar` component with appended items and the bordered style, the `cyl-search` page component, and
   view-free logic (`CYLSearchSuggestionStore` with the four policies on `wx` storage, `CYLSearchBarItem` /
   `CYLSearchBarItems`, `CYLSearchViewModel` with the cache-first list, `focusesSearchFieldOnShow`, the empty-cache and
@@ -112,15 +112,15 @@ Score: 5/5 = 100.
     ![WeChat Mini Program in DevTools](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-search-devtools.png) (commit 918a194, 2026-11-15)
   - TODO (2026-11-15): publish the mini program library to npm. Prompt (verbatim): "在跨端相关文档中标记TODO：小程序封装成库
     cyl- 开头的小程序库，用 npm 打包加「构建 npm」实际验证过。提醒我的话先运行 ! npm login。 然后继续你未完成的任务。"
-    - Done: the mini program is packaged as the library `cyl-search-miniprogram` (`cyl-` like CYLTableViewPlaceHolder's
+    - Done: the mini program is packaged as the library `cyl-search-view-controller-miniprogram` (`cyl-` like CYLTableViewPlaceHolder's
       `cyl-placeholder-miniprogram` and CYLTabBarController's `cyl-tabbar-miniprogram`), checked as a library: `npm pack`,
       the tarball installed into a new mini program, WeChat DevTools' Build npm, the components rendered and
-      `require('cyl-search-miniprogram')` resolved (`docs/miniprogram-api-alignment.md`, "cyl-search-miniprogram as a mini
+      `require('cyl-search-view-controller-miniprogram')` resolved (`docs/miniprogram-api-alignment.md`, "cyl-search-view-controller-miniprogram as a mini
       program library"). The example is consistent with iOS first, as the user asked (same document, "the example as on
       iOS, before publishing to npm").
     - Left: `npm publish` from `CrossPlatform/wechat-miniprogram-cylsearch`. Reminder for the user: run `! npm login`
       first (in the Claude Code prompt), then ask for the publish. Check before publishing: the name is free on npm
-      (2026-11-15: `npm view cyl-search-miniprogram` gives 404, so are `cyl-placeholder-miniprogram` and
+      (2026-11-15: `npm view cyl-search-view-controller-miniprogram` gives 404, so are `cyl-placeholder-miniprogram` and
       `cyl-tabbar-miniprogram`), the version (`0.1.0`), `npm pack --dry-run` lists only `src/`, `README.md` and `LICENSE`.
     - Also open: the dark appearance is configured but not seen (switch the DevTools simulator to dark mode); DevTools
       asks once in its own window before running the project's sync hooks.
@@ -271,7 +271,7 @@ Score: 5/5 = 100.
     first. Then React Native, then HarmonyOS NEXT (the emulator image is
     downloaded; a device still has to be created in DevEco's Device Manager).
 
-## DONE (2026-11-14; TODO 2026-11-13): React Native: `react-native-cylsearch`, wrapping the native core
+## DONE (2026-11-14; TODO 2026-11-13): React Native: `cyl-search-view-controller-react-native`, wrapping the native core
 
 - Context: the third cross-platform step after Android and Flutter (first TODO of this document), with the same
   requirements as Flutter: the tag style, the Discover page and the empty placeholders, by wrapping the native core.

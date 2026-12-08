@@ -20,7 +20,7 @@ PLATFORM="${1:-}"; VERSION="${2:-}"; MODE="${3:-dry-run}"
 REPO_URL="https://github.com/ChenYilong/CYLSearchViewController"
 MIRROR_URL="https://github.com/ChenYilong/CYLSearchViewController-Swift.git"
 MAVEN="https://repo1.maven.org/maven2/io/github/chenyilong"
-NPM_MP="cyl-search-miniprogram"
+NPM_MP="cyl-search-view-controller-miniprogram"
 MP_DIR="CrossPlatform/wechat-miniprogram-cylsearch"
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-publish.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
@@ -146,11 +146,11 @@ publish_android() {
   fi
 }
 publish_react_native() {
-  echo "== npm react-native-cylsearch@$VERSION"
+  echo "== npm cyl-search-view-controller-react-native@$VERSION"
   android_prerequisites
   need_on "Maven io.github.chenyilong:cyl-search-view-controller:$VERSION" "$MAVEN/cyl-search-view-controller/$VERSION/cyl-search-view-controller-$VERSION.pom"
   need_on "npm react-native-cyltabbar" "https://registry.npmjs.org/react-native-cyltabbar"
-  stop_if_missing "react-native-cylsearch"
+  stop_if_missing "cyl-search-view-controller-react-native"
   $PUBLISH || { echo "dry run: the React Native upload is not wired yet"; return 0; }
   echo "error: the React Native upload is not wired yet (bob build, Android Maven version, iOS podspec dependencies)" >&2
   exit 1

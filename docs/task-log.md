@@ -4637,4 +4637,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   mavenLocal consumer is clean; npm: `npm pack` into a fresh RN app that builds Android and iOS; mini program `npm test`; HarmonyOS
   build or forwarded to the Windows session (UNVERIFIED until it reports); local CI cheap checks before every push. (60): the renames
   pushed, mini program tests and the Flutter and Maven checks pass, the RN and HarmonyOS builds listed as UNVERIFIED.
-- Status: started.
+- Status: in progress. npm and ohpm names renamed (mini program `cyl-search-view-controller-miniprogram`, React Native
+  `cyl-search-view-controller-react-native`, ohpm `cyl-search-view-controller`; `.ets` imports, `oh-package.json5` keys, RN
+  exports conditions, tsconfig paths, Metro and Vite conditions, yarn.lock workspace key, publish-platforms.sh, docs, migration
+  notes). Checks: mini program `npm test` 160 pass, 8 fail (the same 8 fail on the base: example tests that need the vendor
+  checkout); `npm pack --dry-run` names the new package; HarmonyOS host logic test 108 pass, 5 fail (same on the base); cheap
+  checks (shellcheck, actionlint, licenses, API comments, podspec parity, screenshot labels, alignment generators) pass.
+  UNVERIFIED: RN fresh-app build (needs Maven `cyl-search-view-controller:0.1.3` live), HarmonyOS build (Windows session),
+  Maven staging POM and mavenLocal consumer. Old names left on purpose: folder names (`react-native-cylsearch`,
+  `wechat-miniprogram-cylsearch`, `flutter_cylsearch`, `harmonyos/cylsearch`), HarmonyOS module name and `module.json5`, the
+  example project name, dated DONE records in `docs/miniprogram-api-alignment.md`, upstream names until their gates answer 200.

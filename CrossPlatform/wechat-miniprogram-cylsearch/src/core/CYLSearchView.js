@@ -1,4 +1,4 @@
-// The search view module of cyl-search-miniprogram (iOS `CYLSearchView.swift`): `CYLSearchView` (the search page:
+// The search view module of cyl-search-view-controller-miniprogram (iOS `CYLSearchView.swift`): `CYLSearchView` (the search page:
 // the bar, the suggestions or the results of `resultsDataSource`, the empty placeholders, the pull-to-refresh of the
 // results), its delegate and data source, `CYLSearchSuggestionStyle`, the fold control of the tag suggestions, and
 // the playback strategy of the animated placeholders. The `<cyl-search>` component draws a `CYLSearchView`. Merged

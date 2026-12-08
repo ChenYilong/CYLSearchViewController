@@ -6,7 +6,7 @@ import {
   CYLColor, CYLTagListState, CYLTagListView
 } from '@cyl/classifymenu';
 import { CYLPlaceholderStyle, CYLPlaceholderView, CYLPlaceholderViewModel } from 'cylplaceholder';
-import { CYLSearchBarComponent, CYLSearchBarSearchButtonStyle, CYLSearchBarView } from 'cylsearch';
+import { CYLSearchBarComponent, CYLSearchBarSearchButtonStyle, CYLSearchBarView } from 'cyl-search-view-controller';
 import { CYLDemoNavBar, CYLDemoRoute } from '../../common/DemoCommon';
 import {
   CYL_CONTACT_TAGS_MINE,

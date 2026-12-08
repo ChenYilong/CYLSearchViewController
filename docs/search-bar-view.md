@@ -243,7 +243,7 @@ text size.
     Dart sends other ones and report taps as `didSelectItem` (index, selected). The example's Discover page now puts
     the camera, divider and Search inside the bordered bar (the reported bug: they sat loose outside the field). Dart
     tests 8/8, `flutter analyze` clean.
-  - React Native (`react-native-cylsearch`): `<CYLSearchBarView searchBarStyle="bordered" showsSearchIcon={false}
+  - React Native (`cyl-search-view-controller-react-native`): `<CYLSearchBarView searchBarStyle="bordered" showsSearchIcon={false}
     items={[{ style: 'icon', image: 'camera', ... }, { style: 'divider' }, { style: 'text', ... }]} onItemSelect>`;
     the Fabric prop is `itemsJSON` (one string, the same on both platforms), the event `onItemSelect`. The example's
     Discover demo uses it. `tsc` clean.

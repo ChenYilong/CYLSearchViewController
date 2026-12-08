@@ -1,4 +1,4 @@
-// The package entry of cyl-search-miniprogram: require('cyl-search-miniprogram') resolves to the index.js of the built
+// The package entry of cyl-search-view-controller-miniprogram: require('cyl-search-view-controller-miniprogram') resolves to the index.js of the built
 // miniprogram_npm folder (the "miniprogram" folder, src/), and Node loads it through package.json "main". It exports
 // the three core modules, which keep the iOS names (CYLSearchBarView.swift, CYLSearchView.swift,
 // CYLSearchResources.swift). The two components, <cyl-search-bar> and <cyl-search>, are used from WXML

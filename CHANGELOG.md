@@ -17,6 +17,14 @@ No public API changed; package names only. UNVERIFIED (static, 2026-12-08): not 
   the pod name). pub.dev cannot rename, so 0.1.3 is the first version of the new package and `flutter_cylsearch` (last version 0.1.2)
   is discontinued with that replacement. Only the package name changed (`pubspec.yaml`, `package:` imports, the iOS podspec and Swift
   package); the folder `CrossPlatform/flutter_cylsearch` and the code keep their names. Migration note in the package's CHANGELOG.md.
+- npm, migration: the mini program package `cyl-search-miniprogram` (last version 0.1.2, deprecated) is now
+  `cyl-search-view-controller-miniprogram`: `npm i cyl-search-view-controller-miniprogram`, `usingComponents` paths
+  `cyl-search-view-controller-miniprogram/<component>/index`, `require('cyl-search-view-controller-miniprogram')`. The React Native
+  package (never published as `react-native-cylsearch`) is `cyl-search-view-controller-react-native`; its iOS pod stays `Cylsearch`.
+- ohpm: the HarmonyOS library (never published as `cylsearch`) is `cyl-search-view-controller`; imports are
+  `from 'cyl-search-view-controller'`. The module folder and `module.json5` keep the name `cylsearch`.
+- Upstream names (`cyl-collection-view-classify-menu`, `cyl-table-view-place-holder`, the tab bar's `cyl-*` artifacts and their
+  `-miniprogram` npm packages) are used only once each is live; until then the old names stay, never a mix.
 
 ## 0.1.2 (2026-12-08), compared with `0.1.1`
 

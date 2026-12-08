@@ -9,7 +9,7 @@ import {
   CYLSearchSuggestionCachePolicy,
   CYLSearchView,
   CYLSearchViewDataSource
-} from 'cylsearch';
+} from 'cyl-search-view-controller';
 import { cylFirstLevelBar } from './FirstLevel';
 import { cylDemoText, CYLDemoNavBar, CYLDemoPlaceholderStack, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
 

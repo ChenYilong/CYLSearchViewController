@@ -10,7 +10,7 @@ import {
   CYLSearchTableView,
   CYLSearchView,
   CYLSearchViewDataSource
-} from 'cylsearch';
+} from 'cyl-search-view-controller';
 import { CYLDemoNavBar, cylDemoText, cylFormat } from '../common/DemoCommon';
 
 /**

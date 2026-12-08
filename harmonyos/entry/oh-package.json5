@@ -6,7 +6,7 @@
   "author": "ChenYilong",
   "license": "MIT",
   "dependencies": {
-    "cylsearch": "file:../cylsearch",
+    "cyl-search-view-controller": "file:../cylsearch",
     "cyltabbar": "file:../vendor/cyltabbar",
     "cylanimateditem": "file:../vendor/cylanimateditem",
     "cylanimateditem_lottie": "file:../vendor/cylanimateditem_lottie",

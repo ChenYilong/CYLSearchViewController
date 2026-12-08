@@ -4,7 +4,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { cylDemoTagListStyle } from './demoAppearance';
-import { CYLPlaceholderView, CYLSearchBarView, CYLTagListView } from 'react-native-cylsearch';
+import { CYLPlaceholderView, CYLSearchBarView, CYLTagListView } from 'cyl-search-view-controller-react-native';
 import data from './contact-tags.json';
 
 /**

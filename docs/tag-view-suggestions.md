@@ -180,7 +180,7 @@ CollectionViewClassifyMenu).
   plugin's `CYLSearchView` takes `suggestionStyle: CYLSearchSuggestionStyle.tags`, and its new `CYLTagListView` widget
   is CollectionViewClassifyMenu's native tag list; the example has a Tag style tab and a Discover tab built on it (same
   data as iOS and Android). Details and screenshots: [android-and-cross-platform.md](android-and-cross-platform.md).
-- React Native: DONE (2026-11-14). `react-native-cylsearch` has `suggestionStyle="tags"` on `CYLSearchView` and the
+- React Native: DONE (2026-11-14). `cyl-search-view-controller-react-native` has `suggestionStyle="tags"` on `CYLSearchView` and the
   `CYLTagListView` component (CollectionViewClassifyMenu's native tag list, folded to two rows behind the inline
   chevron); the example has a Tag style tab and a Discover tab on the same data. Screenshots (Android and iOS):
   [android-and-cross-platform.md](android-and-cross-platform.md).
@@ -412,7 +412,7 @@ CollectionViewClassifyMenu).
   plugin's `CYLSearchView` takes `suggestionStyle: CYLSearchSuggestionStyle.tags`, and its new `CYLTagListView` widget
   is CollectionViewClassifyMenu's native tag list; the example has a Tag style tab and a Discover tab built on it (same
   data as iOS and Android). Details and screenshots: [android-and-cross-platform.md](android-and-cross-platform.md).
-- React Native: DONE (2026-11-14). `react-native-cylsearch` has `suggestionStyle="tags"` on `CYLSearchView` and the
+- React Native: DONE (2026-11-14). `cyl-search-view-controller-react-native` has `suggestionStyle="tags"` on `CYLSearchView` and the
   `CYLTagListView` component (CollectionViewClassifyMenu's native tag list, folded to two rows behind the inline
   chevron); the example has a Tag style tab and a Discover tab on the same data. Screenshots (Android and iOS):
   [android-and-cross-platform.md](android-and-cross-platform.md).
