@@ -213,3 +213,6 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   while the script still exited 0 (`git archive | tar` without pipefail). Now one shallow fetch of the whole pinned commit per repository
   (no blob filter) and the archive goes through a file: 288 s, all 11 folders, caches 44 MB (tab bar), 24 MB (PlaceHolder), 19 MB
   (ClassifyMenu). The HarmonyOS build itself is the Windows session's and was not run here.
+- Android (`android/merged`, cold `.cyl-deps`, JDK 17, Gradle 9.4.1, 2026-12-09): `./gradlew help` checked out the three pins in 71 s, 1 commit
+  each (CYLTabBarController 14 MB, CYLTableViewPlaceHolder 7.6 MB, ClassifyMenu 6.3 MB); `:cylsearch:testDebugUnitTest` then passed (99 s).
+  No cold time of the old clone was taken on this Mac.

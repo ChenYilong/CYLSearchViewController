@@ -4711,8 +4711,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `pinnedCheckout`. The React Native `fetch-cyltabbar.sh` already fetched one commit (`--depth 1`); its whole tree stays because the
   React Native iOS `Podfile` builds pods from it.
 - Result: mini program sync cold, more than 900 s before, 78 s after, 189 tests pass; HarmonyOS sync cold, 2596 s with one silent
-  failure before, 288 s with all 11 folders after (dependencies.md). Android: below. HarmonyOS build: Windows session (UNVERIFIED here).
+  failure before, 288 s with all 11 folders after; Android checkout cold 71 s, 1 commit per repository, `:cylsearch:testDebugUnitTest`
+  passes (dependencies.md). HarmonyOS build: Windows session (UNVERIFIED here).
 - Not done, with the reason: the React Native iOS `Podfile` still takes the main ClassifyMenu and PlaceHolder repositories (`:git`);
   moving it to the mirrors is its own step (rule 19). The Flutter example's tab bar is a pub `git:` dependency, which pub clones whole
   (it failed on 2026-12-09 with `curl 18`); the hosted pub.dev package replaces it in pull request 42.
-- Status: PARTLY (60 met; 100 waits for the HarmonyOS and Android measurements and the React Native iOS step).
+- Status: PARTLY (60 met; 100 waits for the React Native iOS step, rule 19).
