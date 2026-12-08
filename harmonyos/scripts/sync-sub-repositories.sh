@@ -42,7 +42,7 @@ sync() {
   if [ -n "$local_dir" ] && git -C "$local_dir" cat-file -e "$commit^{commit}" 2>/dev/null; then
     repo=$local_dir
   else
-    repo="${TMPDIR:-/tmp}/cyl-harmony-$(basename "$url" .git | tr 'A-Z' 'a-z')-shallow.git"  # -shallow: older caches were partial (blob:none)
+    repo="${TMPDIR:-/tmp}/cyl-harmony-$(basename "$url" .git | tr '[:upper:]' '[:lower:]')-shallow.git"  # -shallow: older caches were partial (blob:none)
     # A cache that is no longer a repository (a temp-folder cleanup can remove its objects and refs) is made again.
     if [ -d "$repo" ] && ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then rm -rf "$repo"; fi
     [ -d "$repo" ] || git init --bare -q "$repo"
