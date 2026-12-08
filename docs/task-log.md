@@ -4668,3 +4668,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance (100): no `flutter_cylsearch.dart` outside history; analyze and tests pass; `dart pub publish --dry-run` 0
   warnings; 0.1.4 tagged and published on pub.dev with the owner's approval. (60): merged, not yet published.
 - Status: DONE (100). PR #40 merged (5e189f8f), tag 0.1.4; pub.dev `cyl_search_view_controller` 0.1.4 published by the Release workflow (automated publishing on); npm mini program 0.1.4 published; Maven 0.1.4 deployment 1ede4915 validated, waiting for the owner's Publish.
+
+## Windows: cause of the failed Android emulator-5558 start (2026-12-08, follow-up of the release RAM run)
+
+- Branch: `fix/release-ram-stale-netsimd`.
+- Prompt (English): "Keep investigating the Android cause and update the script; the cause is still unknown; not yet tried: reboot, cold boot with wiped data, another emulator version."
+- Acceptance: 100 = cause shown by an experiment, script fixed and tested on the failing case, document updated; 60 = cause only.
+- Result (100 for the cause and the fix, the without-`-Force` warning branch untested): a hung `netsimd` from `emulator-5556` blocks every later emulator; see `docs/Release-RAM.md`, "Cause of the failed `emulator-5558` start". `restart-emulators.ps1` now probes it and has a 45 s watchdog. `emulator-5558` boots. Not done: the other Release RAM items (baidu, OneDrive, Copilot, JetBrains, llama-server); `C:` has 6.7 GB free.
+- TODO: tell the Windows and macOS sessions that the emulators were restarted.
