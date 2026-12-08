@@ -3,7 +3,7 @@ import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_cylsearch/flutter_cylsearch.dart';
+import 'package:cyl_search_view_controller/flutter_cylsearch.dart';
 import 'tab_search_bar.dart';
 import 'demo_appearance.dart';
 

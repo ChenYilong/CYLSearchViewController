@@ -1,7 +1,7 @@
 {
   "appid": "touristappid",
   "projectname": "cyl-search-miniprogram-example",
-  "description": "The example of cyl-search-miniprogram (CYLSearchViewController for WeChat Mini Program), a 1:1 copy of the iOS example",
+  "description": "The example of cyl-search-view-controller-miniprogram (CYLSearchViewController for WeChat Mini Program), a 1:1 copy of the iOS example",
   "compileType": "miniprogram",
   "miniprogramRoot": "example/miniprogram/",
   "libVersion": "3.6.6",

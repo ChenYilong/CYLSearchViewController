@@ -17,7 +17,7 @@ LIB = os.path.join(PACKAGE, 'lib', 'src')
 DOC = os.path.join(wrapper.ROOT, 'docs', 'flutter-api-alignment.md')
 # Each platform's bridge files, read together.
 BRIDGES = {
-    'iOS': os.path.join(PACKAGE, 'ios', 'flutter_cylsearch', 'Sources', 'flutter_cylsearch', 'FlutterCylsearchPlugin.swift'),
+    'iOS': os.path.join(PACKAGE, 'ios', 'cyl_search_view_controller', 'Sources', 'cyl_search_view_controller', 'FlutterCylsearchPlugin.swift'),
     'Android': os.path.join(PACKAGE, 'android', 'src', 'main', 'kotlin', 'com', 'cyl', 'search', 'flutter_cylsearch',
                             'FlutterCylsearchPlugin.kt'),
 }

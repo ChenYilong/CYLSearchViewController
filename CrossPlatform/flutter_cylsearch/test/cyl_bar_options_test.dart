@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_cylsearch/flutter_cylsearch.dart';
+import 'package:cyl_search_view_controller/flutter_cylsearch.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, Object?> options(CYLSearchBarView bar) => cylSearchBarViewParameters(bar)['options']! as Map<String, Object?>;

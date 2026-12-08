@@ -1,6 +1,6 @@
 import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
-import { CYLSearchBarComponent, CYLSearchBarItem, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
+import { CYLSearchBarComponent, CYLSearchBarItem, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cyl-search-view-controller';
 import { cylFirstLevelBar } from './FirstLevel';
 import { CYLDemoNavBar, cylDemoText, CYLDemoRoute, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
 import { CYLDemoTagMenuView, CYLDemoTagRow, CYLDemoTagSection } from '../common/DemoTagMenu';

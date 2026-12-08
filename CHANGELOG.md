@@ -1,12 +1,48 @@
 # Changelog
 
+## 0.1.3 (unreleased), compared with `0.1.2`
+
+No public API changed; package names only. UNVERIFIED (static, 2026-12-08): not built on this change yet.
+
+- Android, migration: the Maven Central artifactId `cylsearch` is now `cyl-search-view-controller` (rule: the kebab-case of the iOS
+  pod name, `cyl-` prepended when the pod name lacks CYL). Central cannot rename or delete a component, so
+  `io.github.chenyilong:cylsearch:0.1.2` stays on Central, is not updated and has no relocation POM. Replace
+  `io.github.chenyilong:cylsearch:0.1.2` with `io.github.chenyilong:cyl-search-view-controller:0.1.3`. The groupId, the Kotlin
+  packages and the classes are the same.
+- Flutter and React Native: the Android side depends on `io.github.chenyilong:cyl-search-view-controller:0.1.3`.
+- The POM still names its siblings `classifymenu`, `cyltableviewplaceholder` and `cyltableviewplaceholder-refresh` until
+  `cyl-collection-view-classify-menu`, `cyl-table-view-place-holder` and `cyl-table-view-place-holder-refresh` are on Central
+  (`sh scripts/check-maven-gate.sh`); the dependencies switch together, never a mix of old and new names.
+- Flutter: the pub.dev package is renamed `flutter_cylsearch` -> `cyl_search_view_controller` (owner, 2026-12-08: the snake_case of
+  the pod name). pub.dev cannot rename, so 0.1.3 is the first version of the new package and `flutter_cylsearch` (last version 0.1.2)
+  is discontinued with that replacement. Only the package name changed (`pubspec.yaml`, `package:` imports, the iOS podspec and Swift
+  package); the folder `CrossPlatform/flutter_cylsearch` and the code keep their names. Migration note in the package's CHANGELOG.md.
+- npm, migration: the mini program package `cyl-search-miniprogram` (last version 0.1.2, deprecated) is now
+  `cyl-search-view-controller-miniprogram`: `npm i cyl-search-view-controller-miniprogram`, `usingComponents` paths
+  `cyl-search-view-controller-miniprogram/<component>/index`, `require('cyl-search-view-controller-miniprogram')`. The React Native
+  package (never published as `react-native-cylsearch`) is `cyl-search-view-controller-react-native`; its iOS pod stays `Cylsearch`.
+- ohpm: the HarmonyOS library (never published as `cylsearch`) is `cyl-search-view-controller`; imports are
+  `from 'cyl-search-view-controller'`. The module folder and `module.json5` keep the name `cylsearch`.
+- Upstream names (`cyl-collection-view-classify-menu`, `cyl-table-view-place-holder`, the tab bar's `cyl-*` artifacts and their
+  `-miniprogram` npm packages) are used only once each is live; until then the old names stay, never a mix.
+
+## 0.1.2 (2026-12-08), compared with `0.1.1`
+
+No public API changed.
+
+- Android: the library is published to Maven Central as `io.github.chenyilong:cylsearch` (`scripts/publish-android.sh`, the
+  `Maven Central (Android)` job of `publish-platforms.yml`, pull request 36). Its POM names the sibling libraries by their Maven
+  Central coordinates: `classifymenu` `1.0.4`, `cyltableviewplaceholder` and `cyltableviewplaceholder-refresh` `0.1.0`.
+- Flutter and React Native: the Android side depends on `io.github.chenyilong:cylsearch:0.1.2`.
+
 ## 0.1.1 (2026-12-04), compared with `0.1.0`
 
 No public API changed.
 
 - SwiftPM: `Package.swift` requires the tab bar mirror `CYLTabBarController-Swift` from `1.100.2` (was `1.100.1`), which fixes the
   `CYLUtilsObjC` module resolution (pull request 22).
-- Example (SwiftPM): the tab bar mirror from `1.100.5` with the `SVGA` trait, so the SVGA tab icons draw (pull request 29).
+- Example (SwiftPM): the tab bar mirror from `1.100.6` with the `SVGA` trait, so the SVGA tab icons draw (pull request 29; `1.100.6` UNVERIFIED (static, 2026-12-06)).
+- Example (Flutter, iOS): Swift Package Manager instead of CocoaPods (no `Podfile`; `ios/CYLTabBarTraits` enables the `Rive` and `SVGA` traits); iOS simulator and debug APK builds pass, not launched (2026-12-06).
 - CocoaPods: the Podfiles of the examples name the dependencies by release tag where one exists (pull request 20).
 - Release: `scripts/release.sh <version> --apply` tags both repositories in one run, the SwiftPM mirror first and this
   repository second, and checks both tags; `--no-mirror` is gone (pull request 29).

@@ -4517,3 +4517,141 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 100 = the apps closed, the explorer restarted, both emulators restarted, the other sessions told; 60 = HarmonyOS restarted and the others told what failed.
 - Result (60): explorer and HarmonyOS done; `emulator-5558` does not boot (record in `docs/Release-RAM.md`, "Test record (2026-12-08, Windows)"). Other sessions were told it is partial.
 - TODO: find why a second Android emulator does not start; then tell the sessions.
+
+## TODO (2026-12-06): static code for the Windows platforms, tested later in one batch
+
+- Branch `chore/static-nonios-repin`, from `docs/pag-first-frame` (pull request 30), pull request based on it.
+- Prompt (verbatim): "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
+- Prompt (English): "Write the code statically; test everything in one batch when the test conditions are met; hand testing to a suitable session once. Do not wait for CI or other sessions. Code first, tests and CI last. The advisor sets the standard for the test conditions and Sonnet writes the code and runs the tests. Continue: write these platforms' code statically too, all marked unverified; after the static code is done I verify it by hand."
+- Acceptance: 100 = the code is written, the static gates are met and the owner's run passes; 60 = code written and static gates met, owner's run listed.
+- Status: CODE WRITTEN, UNVERIFIED (static). Score 60. The advisor was rate-limited: the standard is Sonnet's. Details and the owner's run: section 11 of docs/todo/20261201/Next-Green-CI-Release-0.1.1-NonIOS-Pins-By-Tag-Publish-Decision.md.
+- TODO: the owner's run; the by-tag resolvers (owner decision); `1.100.6` once ClassifyMenu bundles it.
+
+## TODO (2026-12-08): rename the pub.dev package flutter_cylsearch to cyl_search_view_controller (package name only)
+
+- Context: branch `feat/rename-cyl-search-view-controller` (pull request 39), from `master` `c6b00dd1` (release 0.1.2).
+  `flutter_cylsearch` 0.1.2 is on pub.dev (first version, by hand, 2026-12-08). pub.dev cannot rename, so a new package is published
+  and the old one is discontinued. Next tag `0.1.3` (pub.dev version = tag). The package depends on no cyl Dart package; the example
+  keeps its `flutter_cyltabbar` git dependency until `cyl_tab_bar_controller` answers 200 on pub.dev.
+- History: a first prompt asked for a full rename (folder, Kotlin package, plugin classes, channels, example ids); the owner then
+  narrowed it ("this time change only the package name, not the code"). The full rename was discarded before any commit.
+- Requirements (second prompt, the one that applies):
+  1. Change only strings that ARE the package name: `pubspec.yaml` `name:`; `package:flutter_cylsearch/` imports (lib, test, example)
+     and asset lookups `package: 'flutter_cylsearch'` (none exist); iOS `ios/cyl_search_view_controller.podspec` (file name, `s.name`,
+     `source_files`), SwiftPM folder `ios/cyl_search_view_controller/`, package name, product `cyl-search-view-controller`, target and
+     `Sources/cyl_search_view_controller/` (Flutter's GeneratedPluginRegistrant.m does `@import <package name>;`); release.yml and
+     publish scripts (pub.dev URLs), README install line, CHANGELOG migration note, docs.
+  2. Do NOT change: Kotlin package and folders, Gradle namespace, plugin class names, pubspec `package:`/`pluginClass:`, channel and
+     view-type strings, Dart file names, the repository folder `CrossPlatform/flutter_cylsearch`, example app ids.
+  3. Publish (owner approves each outward step): after the merge, first version by hand (`dart pub publish`); owner turns on automated
+     publishing at https://pub.dev/packages/cyl_search_view_controller/admin (repository ChenYilong/CYLSearchViewController, tag
+     pattern `{{version}}`, require environment off); tag the same version (release.yml skips a version already live); owner marks
+     `flutter_cylsearch` discontinued, suggested replacement `cyl_search_view_controller`. Then message mac/CYLTableViewPlaceHolder
+     with the version and commit.
+- Prompt (verbatim, Chinese line first): "命名一致性，本次，只改包名，不改代码。" (English: "Naming consistency; this time, change only
+  the package name, not the code.") followed by the English order "Rename the pub.dev package flutter_cylsearch to
+  cyl_search_view_controller. [...] When https://pub.dev/api/packages/cyl_search_view_controller returns 200, message
+  mac/CYLTableViewPlaceHolder with the version and commit." (full text in the session; the requirements above list every item).
+- Acceptance (100): a copy of only the package folder in a fresh app (path dependency): `flutter clean && flutter build apk --debug`
+  and `flutter build ios --simulator --no-codesign` build; the app on this session's own simulator renders the search page; `flutter
+  pub deps` shows no `flutter_cylsearch`; `flutter pub publish --dry-run` 0 warnings; local CI cheap checks before every push; then
+  the publish steps and the message. (60): the builds, the simulator run and the dry run pass, the pull request is green.
+- Decision (agent, 2026-12-08): pub's validator warns when no `lib/<package name>.dart` exists, which the order's "0 warnings" needs
+  while "do not change Dart file names" forbids renaming `lib/flutter_cylsearch.dart`. Added `lib/cyl_search_view_controller.dart`,
+  a one-line re-export; the old file is unchanged and still importable.
+- Status (2026-12-08): edits done. Fresh app (`$TMPDIR/rename-check`, package folder copied without example): APK built, iOS
+  simulator app built; on this session's simulator "CYLSearch rename-check" (iPhone 17 Pro, iOS 27.2) the native search page renders
+  and `controller.history()` returned `[Swift]` through the view channel (no MissingPluginException); simulator stopped after the
+  run. `flutter pub deps`: `cyl_search_view_controller 0.1.3`, no `flutter_cylsearch`. Package tests 70 passed, example tests 13
+  passed, analyze clean (package and example). Local checks: shellcheck, actionlint, licenses, public API comments, podspec parity,
+  API alignment generators (no table drift), screenshot labels: pass. TODO: the screenshot is local only (not stitched into the image
+  repository yet); dry run 0 warnings after the commit; CI; the publish steps.
+
+## TODO (2026-12-08): rename the Maven Central artifactId cylsearch to cyl-search-view-controller
+
+- Context: same branch, pull request and tag as the Flutter rename above (one release, next tag `0.1.3`). Central cannot rename or
+  delete a component, so `io.github.chenyilong:cyl-search-view-controller` is published as a new coordinate; `cylsearch` 0.1.2 stays
+  there; no relocation POM. groupId, Gradle module names (`:cylsearch`, `:classifymenu`, `:placeholder`), Kotlin packages,
+  namespaces and all code stay unchanged: package names only.
+- Requirements (owner's order 2026-12-08, naming consistency): artifactId = kebab-case of the iOS pod name, `cyl-` prepended when the
+  pod name lacks CYL. Table: `cyltabbarcontroller-utils|-badge|-animateditem` -> `cyl-utils|cyl-badge|cyl-animated-item`;
+  `cyltabbarcontroller(-pages)` -> `cyl-tab-bar-controller(-pages)`; `classifymenu` -> `cyl-collection-view-classify-menu`;
+  `cyltableviewplaceholder(-refresh)` -> `cyl-table-view-place-holder(-refresh)`; `cylsearch` -> `cyl-search-view-controller` (this
+  repository, last); `cyl-dealloc-block-executor-*` unchanged.
+  1. `artifactId =` in `android/merged/cylsearch/build.gradle.kts`.
+  2. Every `io.github.chenyilong:<old>` dependency string: Gradle, the Flutter and React Native Android halves, examples.
+  3. Dependency substitution rules (a stale rule fails silently).
+  4. Publish scripts (Central gates: sibling checks, skip URLs, bundle checks), README install lines, docs, CHANGELOG migration note.
+- GATE: the dependencies on `classifymenu`, `cyltableviewplaceholder(-refresh)` (and the tab bar artifacts under them) switch to
+  the new names only when `https://repo1.maven.org/maven2/io/github/chenyilong/<new>/maven-metadata.xml` returns 200 for each, never a
+  mix of old and new (duplicate classes). Checked 2026-12-08: every new name is 404; the old ones `classifymenu`,
+  `cyltableviewplaceholder`, `cyltabbarcontroller-animateditem` and `cylsearch` are 200. `sh scripts/check-maven-gate.sh` prints the
+  state.
+- Prompt (verbatim, English): "Rename the Maven Central artifactId cylsearch to cyl-search-view-controller. Owner's order 2026-12-08:
+  naming consistency, same rule as the Flutter rename; THIS TIME change only package names, not code. [...] When
+  https://repo1.maven.org/maven2/io/github/chenyilong/cyl-search-view-controller/maven-metadata.xml returns 200, message
+  mac/CYLTableViewPlaceHolder with the version and commit." (the requirements above list every item.)
+- Acceptance (100): (1) `git grep -nE 'cylsearch[":]|classifymenu[":]|cyltableviewplaceholder|cyltabbarcontroller-'` finds only
+  CHANGELOG history and the migration note (Gradle module paths such as `:cylsearch` are module names, not artifacts, and stay: the
+  pattern cannot be met literally, so the check is on Maven coordinates, `io.github.chenyilong:<old>`); (2) the staging bundle,
+  unzipped: no POM names an old artifactId and the POM's own artifactId is `cyl-search-view-controller`; (3) a fresh consumer Gradle
+  project on the new coordinates through mavenLocal: `./gradlew :app:dependencies` shows no old coordinate and the build passes; unit
+  tests pass; local CI cheap checks pass before every push. Then, with the owner's approval of each outward step: tag after the merge,
+  USER_MANAGED upload, the owner presses Publish; message mac/CYLTableViewPlaceHolder when the metadata URL answers 200.
+  (60): the own artifactId, Flutter and React Native dependency strings, the substitution rules for it and the scripts and docs are
+  changed, the bundle check (2) passes; the gated names wait for the gate.
+- Status: started 2026-12-08.
+- Result (2026-12-08, Windows, JDK 17, Gradle 9.4.1; step 1 of the gate only, 60 of 100): `./gradlew -PcylPublish=true
+  -PcylVersion=0.1.3 :cylsearch:publishReleasePublicationToStagingRepository :cylsearch:publishReleasePublicationToMavenLocal` passes
+  (3 min); the POM's own artifactId is `cyl-search-view-controller`, the `.module` file has no `cylsearch` module, the only `cylsearch`
+  text left is the resource path `META-INF/cylsearch/LICENSE.material-design-icons`. A fresh consumer project (AGP 9.2.1, only
+  `implementation("io.github.chenyilong:cyl-search-view-controller:0.1.3")`, mavenLocal limited to that module) builds
+  (`:app:assembleDebug`) and `:app:dependencies` shows no `cylsearch`; it shows the siblings under their old names
+  (`classifymenu`, `cyltableviewplaceholder(-refresh)`, `cyltabbarcontroller-*`), as the gate says, so acceptance (3) "no old
+  coordinate" is NOT met yet. The consumer needs `https://jitpack.io` for `cyl-dealloc-block-executor-core:1.4.0` (known, see
+  docs/Publishing-Platforms.md). `:cylsearch:testDebugUnitTest`: 166 tests, 0 failures. The bundle zip step of
+  `scripts/publish-android.sh` was not run (it needs python3, not installed on this machine); the new POM checks in the script were
+  not run either, only their patterns were read against the POM.
+- TODO: (a) when `sh scripts/check-maven-gate.sh` prints `live` for every line: switch the sibling dependencies, the
+  `cyltabbarcontroller-*` substitution rules, `android_prerequisites` and the README line in one commit, rerun the bundle and the
+  consumer checks; (b) run `scripts/publish-android.sh staging --version 0.1.3` on a machine with python3; (c) after the merge: tag
+  `0.1.3` (owner approves), USER_MANAGED upload, the owner presses Publish; (d) message mac/CYLTableViewPlaceHolder when
+  `.../cyl-search-view-controller/maven-metadata.xml` answers 200.
+
+## TODO (2026-12-08): package names consistent across all registries (npm, ohpm; with the pub.dev and Maven entries above)
+
+- Context: same branch `feat/rename-cyl-search-view-controller`, pull request 39, one tag `0.1.3`. This prompt replaces the
+  Flutter-only and Maven-only prompts: the pub.dev rename (entry above, done on this branch) and the Maven rename (entry above,
+  commits 078b6667 and 596dd05b) stay; npm and ohpm are added here. Gate state 2026-12-08: every new upstream name answers 404
+  (Maven cyl-collection-view-classify-menu, cyl-table-view-place-holder(-refresh), cyl-animated-item, cyl-badge, cyl-utils,
+  cyl-tab-bar-controller(-pages); npm cyl-table-view-place-holder-miniprogram, cyl-collection-view-classify-menu-miniprogram), so
+  every upstream dependency keeps its old name until each answers 200 (never a mix).
+- Requirements: rule = the iOS pod name with "cyl" prepended if missing; pub.dev snake_case, Maven and ohpm kebab-case, npm kebab-case
+  plus `-react-native` | `-miniprogram` | `-harmonyos`. This repository: pub `cyl_search_view_controller`, Maven
+  `cyl-search-view-controller`, npm `cyl-search-view-controller-miniprogram` (was `cyl-search-miniprogram`) and
+  `cyl-search-view-controller-react-native` (was `react-native-cylsearch`, unpublished), ohpm `cyl-search-view-controller` (was
+  `cylsearch`, unpublished). Change only strings that are a package name (manifests, imports, dependency keys, usingComponents
+  paths, autolinking, workflows, README, docs, CHANGELOG migration note); no code. Out of scope: RN podspec/SwiftPM names
+  (Cylsearch), HarmonyOS module folders and module.json5, the Swift mirror, example names. Publish with the owner's approval of each
+  step; old names: pub.dev discontinued, npm deprecated (`npm deprecate cyl-search-miniprogram "Renamed to
+  cyl-search-view-controller-miniprogram"`), Maven no new versions. Then message mac/CYLTableViewPlaceHolder with every new name,
+  version and the commit.
+- Prompt (verbatim, English): "Package-name consistency across ALL registries, owner's order 2026-12-08: THIS TIME change only
+  package names, not code; uniformity ranks above compatibility. This prompt REPLACES the earlier Flutter-only and Maven-only
+  prompts; [...] When done, message mac/CYLTableViewPlaceHolder with every new name, version and the commit." (full text in the
+  session; the requirements above list every item).
+- Acceptance (100): git grep for every old name of this repository finds only CHANGELOG history and the migration note (upstream old
+  names stay until their gates open); Flutter fresh app (done, entry above); Maven staging POMs name no old artifactId and a fresh
+  mavenLocal consumer is clean; npm: `npm pack` into a fresh RN app that builds Android and iOS; mini program `npm test`; HarmonyOS
+  build or forwarded to the Windows session (UNVERIFIED until it reports); local CI cheap checks before every push. (60): the renames
+  pushed, mini program tests and the Flutter and Maven checks pass, the RN and HarmonyOS builds listed as UNVERIFIED.
+- Status: in progress. npm and ohpm names renamed (mini program `cyl-search-view-controller-miniprogram`, React Native
+  `cyl-search-view-controller-react-native`, ohpm `cyl-search-view-controller`; `.ets` imports, `oh-package.json5` keys, RN
+  exports conditions, tsconfig paths, Metro and Vite conditions, yarn.lock workspace key, publish-platforms.sh, docs, migration
+  notes). Checks: mini program `npm test` 160 pass, 8 fail (the same 8 fail on the base: example tests that need the vendor
+  checkout); `npm pack --dry-run` names the new package; HarmonyOS host logic test 108 pass, 5 fail (same on the base); cheap
+  checks (shellcheck, actionlint, licenses, API comments, podspec parity, screenshot labels, alignment generators) pass.
+  UNVERIFIED: RN fresh-app build (needs Maven `cyl-search-view-controller:0.1.3` live), HarmonyOS build (Windows session),
+  Maven staging POM and mavenLocal consumer. Old names left on purpose: folder names (`react-native-cylsearch`,
+  `wechat-miniprogram-cylsearch`, `flutter_cylsearch`, `harmonyos/cylsearch`), HarmonyOS module name and `module.json5`, the
+  example project name, dated DONE records in `docs/miniprogram-api-alignment.md`, upstream names until their gates answer 200.

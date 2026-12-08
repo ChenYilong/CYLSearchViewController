@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
-import { CYLSearchResources } from 'cylsearch';
+import { CYLSearchResources } from 'cyl-search-view-controller';
 import { cyl_plusButtonOverhang } from 'cyltabbar';
 import {
   CYLPlaceholderScenario,

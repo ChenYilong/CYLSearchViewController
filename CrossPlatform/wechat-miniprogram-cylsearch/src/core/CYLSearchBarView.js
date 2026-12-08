@@ -1,4 +1,4 @@
-// The search bar module of cyl-search-miniprogram (iOS `CYLSearchBarView.swift`): `CYLSearchBarView` (one search, or
+// The search bar module of cyl-search-view-controller-miniprogram (iOS `CYLSearchBarView.swift`): `CYLSearchBarView` (one search, or
 // several searches side by side with `mode` "multiple", which was `CYLMultiSearchView`), `CYLSearchBarItem` (the
 // appended items, which `<cyl-search-bar>` draws itself; was `CYLSearchBarItemView`), the delegate and the enums.
 // The `<cyl-search-bar>` component draws a `CYLSearchBarView`. Merged from CYLSearchBarView.js, CYLSearchBarItem.js,

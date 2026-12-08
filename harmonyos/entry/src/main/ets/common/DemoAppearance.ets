@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { CYLTagBackgroundStyle } from '@cyl/classifymenu';
-import { CYLSearchTagListStyle } from 'cylsearch';
+import { CYLSearchTagListStyle } from 'cyl-search-view-controller';
 
 /**
  * The example's look (docs/instructions/example-demos.md, "Liquid Glass first", iOS `CYLDemoAppearance`): Liquid Glass

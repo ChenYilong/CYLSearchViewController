@@ -9773,9 +9773,9 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"react-native-cylsearch@workspace:.":
+"cyl-search-view-controller-react-native@workspace:.":
   version: 0.0.0-use.local
-  resolution: "react-native-cylsearch@workspace:."
+  resolution: "cyl-search-view-controller-react-native@workspace:."
   dependencies:
     "@commitlint/config-conventional": "npm:^21.2.4"
     "@eslint/compat": "npm:^2.1.1"

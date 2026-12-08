@@ -10,8 +10,8 @@ const { cylAbsoluteImagePath } = require('../src/core/CYLSearchResources');
 
 test('a relative package image becomes an absolute path from the component path', () => {
   assert.equal(cylAbsoluteImagePath('components/cyl-search-bar/index', '../images/search.svg'), '/components/images/search.svg');
-  assert.equal(cylAbsoluteImagePath('miniprogram_npm/cyl-search-miniprogram/cyl-search-bar/index', '../images/search.svg'),
-    '/miniprogram_npm/cyl-search-miniprogram/images/search.svg');
+  assert.equal(cylAbsoluteImagePath('miniprogram_npm/cyl-search-view-controller-miniprogram/cyl-search-bar/index', '../images/search.svg'),
+    '/miniprogram_npm/cyl-search-view-controller-miniprogram/images/search.svg');
   assert.equal(cylAbsoluteImagePath('components/cyl-search-bar/index', './a.svg'), '/components/cyl-search-bar/a.svg');
 });
 

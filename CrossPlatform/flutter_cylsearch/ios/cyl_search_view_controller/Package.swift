@@ -5,12 +5,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "flutter_cylsearch",
+    name: "cyl_search_view_controller",
     platforms: [
         .iOS("15.0")
     ],
     products: [
-        .library(name: "flutter-cylsearch", targets: ["flutter_cylsearch"])
+        .library(name: "cyl-search-view-controller", targets: ["cyl_search_view_controller"])
     ],
     dependencies: [
         .package(name: "FlutterFramework", path: "../FlutterFramework"),
@@ -20,7 +20,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "flutter_cylsearch",
+            name: "cyl_search_view_controller",
             dependencies: [
                 .product(name: "FlutterFramework", package: "FlutterFramework"),
                 .product(name: "CYLSearchViewController", package: "CYLSearchViewController-Swift"),

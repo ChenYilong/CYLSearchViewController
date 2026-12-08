@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, Settings, StatusBar, StyleSheet, Switch, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { CYLSearchBarView, CYLSearchView, CYLTagListView, type CYLSearchBarHandle } from 'react-native-cylsearch';
+import { CYLSearchBarView, CYLSearchView, CYLTagListView, type CYLSearchBarHandle } from 'cyl-search-view-controller-react-native';
 import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'react-native-cyltabbar';
 import discoverData from './search-discover.json';
 import { ContactTagsDemo } from './ContactTagsDemo';

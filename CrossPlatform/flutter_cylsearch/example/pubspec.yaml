@@ -1,5 +1,5 @@
 name: flutter_cylsearch_example
-description: "Demonstrates how to use the flutter_cylsearch plugin."
+description: "Demonstrates how to use the cyl_search_view_controller plugin."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -20,12 +20,12 @@ dependencies:
   flutter_cyltabbar:
     git:
       url: https://github.com/ChenYilong/CYLTabBarController.git
-      ref: 09e923ae40b684ad41b21622d07c9f3ace01a705
+      ref: 6009bbe4a06dac0c1a91845c8f566e5aa28ae74d
       path: CrossPlatform/flutter_cyltabbar
 
-  flutter_cylsearch:
+  cyl_search_view_controller:
     # When depending on this package from a real application you should use:
-    #   flutter_cylsearch: ^x.y.z
+    #   cyl_search_view_controller: ^x.y.z
     # See https://dart.dev/tools/pub/dependencies#version-constraints
     # The example app is bundled with the plugin so we use a path dependency on
     # the parent directory to use the current plugin's version.
@@ -53,9 +53,10 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # CocoaPods, not Swift Package Manager: the plugin depends on the CYLSearchViewController pod (ios/Podfile).
+  # Swift Package Manager, no Podfile: the plugins come through Flutter's generated package, and the tab bar animation
+  # engines (Rive, SVGA) through ios/CYLTabBarTraits. UNVERIFIED (static, 2026-12-06).
   config:
-    enable-swift-package-manager: false
+    enable-swift-package-manager: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

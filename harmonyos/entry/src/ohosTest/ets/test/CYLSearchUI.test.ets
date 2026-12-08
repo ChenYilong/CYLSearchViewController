@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from '@ohos/hypium';
 import { abilityDelegatorRegistry, Component, Driver, ON } from '@kit.TestKit';
 import { common, Want } from '@kit.AbilityKit';
-import { CYLSearchResources } from 'cylsearch';
+import { CYLSearchResources } from 'cyl-search-view-controller';
 
 const BUNDLE = 'com.cyl.search.harmonyos';
 

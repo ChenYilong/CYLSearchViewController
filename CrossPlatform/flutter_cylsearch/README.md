@@ -1,4 +1,14 @@
-# flutter_cylsearch
+# cyl_search_view_controller
+
+```sh
+flutter pub add cyl_search_view_controller
+```
+
+```dart
+import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
+```
+
+Named `flutter_cylsearch` up to 0.1.2 (discontinued); see CHANGELOG.md, 0.1.3, for the migration.
 
 CYLSearchViewController for Flutter: the native search page and search bar of the CYLSearchBar core (iOS
 `Sources/CYLSearchBar`, Android `cylsearch`), shown as platform views (`UiKitView` on iOS, hybrid composition on
@@ -58,7 +68,7 @@ The native views use the app's theme brightness (`Theme.of(context)`), whatever 
 
 ## Building
 
-- Android: the plugin depends on `com.cyl.search:cylsearch`; an app in this repository includes `../../android/merged`
+- Android: the plugin depends on `io.github.chenyilong:cyl-search-view-controller`; an app in this repository includes `../../android/merged`
   as a composite build that substitutes it (`example/android/settings.gradle.kts`). A composite build allows one
   Android Gradle plugin version, so `android/merged` and the app use AGP 8.11.1 and Kotlin 2.2.20 (Flutter 3.47's
   minimums).

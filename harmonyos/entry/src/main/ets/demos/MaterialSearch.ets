@@ -1,7 +1,7 @@
 import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cylsearch';
+import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cyl-search-view-controller';
 import { cylFirstLevelBar } from './FirstLevel';
 import {
   CYLMenuFoldControl,
@@ -11,7 +11,7 @@ import {
   CYLSearchSuggestionCachePolicy,
   CYLSearchSuggestionStyle,
   CYLSearchView
-} from 'cylsearch';
+} from 'cyl-search-view-controller';
 import {
   CYLDemoNavBar,
   cylDemoText,

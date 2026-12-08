@@ -10,7 +10,7 @@ export default defineConfig((env) =>
       alias: {
         [pack.name]: path.resolve(import.meta.dirname, '..'),
       },
-      conditions: ['react-native-cylsearch-source'],
+      conditions: ['cyl-search-view-controller-react-native-source'],
       dedupe: Object.keys(pack.peerDependencies),
     },
   })

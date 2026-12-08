@@ -14,7 +14,7 @@ const config = withMetroConfig(getDefaultConfig(__dirname), {
   root,
   dirname: __dirname,
   // The libraries' TypeScript sources: this package, and CYLTabBarController's tab bar (vendor/, scripts/fetch-cyltabbar.sh).
-  conditions: ['react-native-cylsearch-source', 'react-native-cyltabbar-source'],
+  conditions: ['cyl-search-view-controller-react-native-source', 'react-native-cyltabbar-source'],
 });
 
 // CYLTabBarController's tab bar is not part of this monorepo (vendor/, scripts/fetch-cyltabbar.sh): Metro reads its
