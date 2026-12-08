@@ -274,6 +274,7 @@ committed in a vendored copy.
 
 ## Task log entries still headed TODO (row D3)
 
+- Superseded (2026-12-09): pull request 11 was merged on 2026-12-02 (`78496f2b`). The product defects still open from this list are carried forward in the task log entry "sweep every open TODO in docs/ and continue them" (2026-12-09).
 What each entry of [task-log.md](task-log.md) still leaves open. Column 3 is the entry's last status line (an
 excerpt; rows 29 to 31 were rewritten). Column 4 was written on 2026-11-30 from the whole entry or from all of its
 `TODO` lines. It states **what the entry records, not the state of the code today**, except where it cites a later

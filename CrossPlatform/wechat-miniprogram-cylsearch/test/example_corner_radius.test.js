@@ -22,7 +22,7 @@ function sources(directory, found = []) {
   return found;
 }
 
-test('the capsule constant comes from the library (cyl-animated-item, synced at the pin) and is 1000', () => {
+test('the capsule constant comes from the library (cyl-animated-item, synced at the pin) and is 1000', { skip: !fs.existsSync(path.join(root, ...modelPath)) && 'run scripts/sync-example.js first' }, () => {
   const { cylAnimatedItemCornerRadiusCapsule } = require(path.join(root, ...modelPath));
   assert.strictEqual(cylAnimatedItemCornerRadiusCapsule, 1000);
   assert.strictEqual(fs.existsSync(path.join(exampleRoot, 'utils', 'cyl_corner_radius.js')), false);

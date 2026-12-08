@@ -44,6 +44,8 @@ this repository. The document is about the animated component.")
 
 ### TODO
 
+- Sweep (2026-12-09): rows 19 to 22 and 31 to 38 are done; rows 39 to 41 are superseded by the repins to tab bar 1.100.6. Left: row 23 (CYLTabBarController's owner), row 31 (arm64 device), row 42 (this Mac: an item always passes speed 1, `CYLSearchBarView.swift`, so `style.animationSpeed` is overridden).
+
 | # | Item | Platform | Why it is open | Next step |
 |:--|:---|:---|:---|:---|
 | 19 | A complete iOS CI run of the current tip | iOS | DONE (2026-11-17 11:10 UTC): [run 44060850353](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/44060850353) on `1169228` is fully green: shellcheck, public API comments, licenses, `pod lib lint`, example build and analyze, unit tests 28 of 28. The fixes on the way: the SVGA animator import (`7ee53de`), the SVGA demo button through the runtime (`b2ac3b2`), `CYLMenuFoldControl` `@objcMembers` in ClassifyMenu's core (`bdf2587`), two example test counts (`e258afd`), and `cancel-in-progress: false` so a started run finishes (`f21a314`) | keep it green |

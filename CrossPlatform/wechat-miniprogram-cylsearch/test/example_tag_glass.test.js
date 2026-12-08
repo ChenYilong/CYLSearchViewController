@@ -7,7 +7,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { cylDiscoverCloudStyle } = require('../example/miniprogram/utils/cyl_discover_logic');
 const { cylContactTagStyle } = require('../example/miniprogram/utils/cyl_contact_tags');
-const { cylAnimatedItemGlassTint } = require('../example/miniprogram/miniprogram_npm/cyl-tag-list-miniprogram/cyl-animated-item/cyl_animated_item_model');
+// Synced from CollectionViewClassifyMenu by scripts/sync-example.js (network); the test that needs it skips without it.
+const syncedModel = path.join(__dirname, '..', 'example', 'miniprogram', 'miniprogram_npm', 'cyl-tag-list-miniprogram', 'cyl-animated-item', 'cyl_animated_item_model.js');
+const notSynced = !fs.existsSync(syncedModel) && 'run scripts/sync-example.js first';
 
 const pages = path.join(__dirname, '..', 'example', 'miniprogram', 'pages');
 const read = (...parts) => fs.readFileSync(path.join(pages, ...parts), 'utf8');
@@ -26,7 +28,8 @@ test('the Discover topics grid carries backgroundStyle liquidGlass and no fill o
   }
 });
 
-test('the contact tags carry backgroundStyle liquidGlass, no own fill or border, and a SELECTED green tint that survives the glass', () => {
+test('the contact tags carry backgroundStyle liquidGlass, no own fill or border, and a SELECTED green tint that survives the glass', { skip: notSynced }, () => {
+  const { cylAnimatedItemGlassTint } = require(syncedModel);
   const style = cylContactTagStyle(base());
   assert.equal(style.backgroundStyle, 'liquidGlass');
   assert.equal(style.normal.backgroundColor, '');
