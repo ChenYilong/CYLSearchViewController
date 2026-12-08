@@ -9,7 +9,7 @@ import {
   CYLTabBarController,
   CYLTabBarItemAttributes,
   CYLTabBarStyleType
-} from 'cyltabbar';
+} from 'cyl-tab-bar-controller';
 import {
   cylAppText,
   CYLDemoRoute,

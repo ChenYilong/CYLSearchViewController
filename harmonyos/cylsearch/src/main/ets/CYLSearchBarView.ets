@@ -5,7 +5,7 @@ import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize, CYLTagButton,
   CYLTagButtonHost
 } from '@cyl/classifymenu';
-import { CYLBadgeAppearance } from 'cylbadge';
+import { CYLBadgeAppearance } from 'cyl-badge';
 import { CYLSearchResources } from './CYLSearchResources';
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.

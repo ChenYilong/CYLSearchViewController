@@ -5,7 +5,7 @@ import { window } from '@kit.ArkUI';
 import { CYL_TAB_ICON_SOURCE_KEY, cylStoredTabIconSource } from '../common/DemoCommon';
 import { cylRegisterExampleAnimationEngines } from '../animation/CYLExampleAnimationViews';
 import { CYLMenuGestureState } from '@cyl/classifymenu';
-import { cyl_updateColorMode } from 'cyltabbar';
+import { cyl_updateColorMode } from 'cyl-tab-bar-controller';
 
 const DOMAIN = 0x0000;
 

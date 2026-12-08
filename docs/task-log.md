@@ -4668,3 +4668,20 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance (100): no `flutter_cylsearch.dart` outside history; analyze and tests pass; `dart pub publish --dry-run` 0
   warnings; 0.1.4 tagged and published on pub.dev with the owner's approval. (60): merged, not yet published.
 - Status: started.
+
+## TODO (2026-12-08): depend on CYLTabBarController 1.101.1 under its new package names
+
+- Context: CYLTabBarController 1.101.1 (tag, `ca4caa27`) renamed its packages (pub `cyl_tab_bar_controller`, Maven `cyl-*`, npm
+  `cyl-tab-bar-controller-*` and `cyl-animated-item-*-miniprogram`, ohpm `cyl-*`); the examples here switch to them.
+- Requirements: package-name strings and the tab bar pins only (commit `ca4caa27`, tags 1.101.1): Flutter example dependency and
+  import, the Gradle substitutes (`cyl-animated-item`, `cyl-badge`), the React Native example package (the export condition
+  `react-native-cyltabbar-source` is unchanged upstream), the mini program usingComponents and synced package names, the HarmonyOS
+  dependency keys and import specifiers; folders, Gradle project paths, HarmonyOS module names and SwiftPM identities unchanged.
+- Prompt (verbatim, from mac/CYLTabBarController, forwarded by the owner): "CYLTabBarController 1.101.1 renamed its packages; switch
+  your dependencies to the new names (owner's naming order, 2026-12-08). [...] no mixing of old and new names in one build. [...]"
+  Owner's choice (2026-12-08): "Prepare now, finish later": a draft PR now; the builds after CollectionViewClassifyMenu (PR #72) and
+  CYLTableViewPlaceHolder move to tab bar 1.101.1, whose pins then move here too.
+- Acceptance (100): no old tab bar package name outside history; `scripts/check-nonios-pins.sh` passes; Flutter, Android, React
+  Native, mini program and HarmonyOS example builds from a clean state; tests. (60): renames pushed as a draft, builds UNVERIFIED.
+- Status: in progress. Renames done; `check-nonios-pins.sh` fails as expected (ClassifyMenu `0baebe25` bundles tab bar `6009bbe4`).
+  Waiting for the sibling releases.

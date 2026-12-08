@@ -17,10 +17,10 @@ dependencies:
   flutter:
     sdk: flutter
   # CYLTabBarController's Flutter tab bar (the default example integration), at its newest commit.
-  flutter_cyltabbar:
+  cyl_tab_bar_controller:
     git:
       url: https://github.com/ChenYilong/CYLTabBarController.git
-      ref: 6009bbe4a06dac0c1a91845c8f566e5aa28ae74d
+      ref: ca4caa27e03347702916fb1f684b21394d123c52
       path: CrossPlatform/flutter_cyltabbar
 
   cyl_search_view_controller:

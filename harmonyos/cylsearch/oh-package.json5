@@ -8,6 +8,6 @@
   "dependencies": {
     "cylplaceholder": "file:../vendor/cylplaceholder",
     "@cyl/classifymenu": "file:../vendor/classifymenu",
-    "cylbadge": "file:../vendor/cylbadge"
+    "cyl-badge": "file:../vendor/cylbadge"
   }
 }

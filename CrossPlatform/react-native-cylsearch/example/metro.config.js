@@ -23,7 +23,7 @@ const tabBar = path.resolve(__dirname, 'vendor/CYLTabBarController/CrossPlatform
 config.watchFolders = [...(config.watchFolders || []), tabBar];
 const resolveRequest = config.resolver.resolveRequest;
 config.resolver.resolveRequest = (context, moduleName, platform) =>
-  moduleName === 'react-native-cyltabbar'
+  moduleName === 'cyl-tab-bar-controller-react-native'
     ? { type: 'sourceFile', filePath: path.join(tabBar, 'src', 'index.tsx') }
     : (resolveRequest || context.resolveRequest)(context, moduleName, platform);
 

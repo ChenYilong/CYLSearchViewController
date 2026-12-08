@@ -16,7 +16,7 @@ allprojects {
 }
 
 // CYLDeallocBlockExecutor (group com.github.ChenYilong.CYLDeallocBlockExecutor) is only on JitPack:
-// cyltabbarcontroller-utils, under cylsearch's ClassifyMenu and PlaceHolder, depends on it. rootProject.allprojects, not
+// cyl-utils, under cylsearch's ClassifyMenu and PlaceHolder, depends on it. rootProject.allprojects, not
 // allprojects: the app project (:app) resolves the runtime classpath, and a plugin's allprojects covers only the plugin.
 // The regex matches the subgroup (includeGroup is an exact match). As cyl_tag_list 1.0.5 (CollectionViewClassifyMenu PR 66).
 rootProject.allprojects {

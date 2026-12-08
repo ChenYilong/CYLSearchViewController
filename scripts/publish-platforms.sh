@@ -149,7 +149,7 @@ publish_react_native() {
   echo "== npm cyl-search-view-controller-react-native@$VERSION"
   android_prerequisites
   need_on "Maven io.github.chenyilong:cyl-search-view-controller:$VERSION" "$MAVEN/cyl-search-view-controller/$VERSION/cyl-search-view-controller-$VERSION.pom"
-  need_on "npm react-native-cyltabbar" "https://registry.npmjs.org/react-native-cyltabbar"
+  need_on "npm cyl-tab-bar-controller-react-native" "https://registry.npmjs.org/cyl-tab-bar-controller-react-native"
   stop_if_missing "cyl-search-view-controller-react-native"
   $PUBLISH || { echo "dry run: the React Native upload is not wired yet"; return 0; }
   echo "error: the React Native upload is not wired yet (bob build, Android Maven version, iOS podspec dependencies)" >&2

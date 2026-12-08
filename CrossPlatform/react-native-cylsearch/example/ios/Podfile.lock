@@ -1947,7 +1947,7 @@ DEPENDENCIES:
   - CYLDeallocBlockExecutor
   - Cylsearch (from `../..`)
   - CYLSearchViewController (from `../../../..`)
-  - Cyltabbar (from `../node_modules/react-native-cyltabbar`)
+  - Cyltabbar (from `../node_modules/cyl-tab-bar-controller-react-native`)
   - CYLTabBarController (from `../vendor/CYLTabBarController`)
   - CYLTabBarController/Rive (from `../vendor/CYLTabBarController`)
   - CYLTabBarController/SVGA (from `../vendor/CYLTabBarController`)
@@ -2067,7 +2067,7 @@ EXTERNAL SOURCES:
   CYLSearchViewController:
     :path: "../../../.."
   Cyltabbar:
-    :path: "../node_modules/react-native-cyltabbar"
+    :path: "../node_modules/cyl-tab-bar-controller-react-native"
   CYLTabBarController:
     :path: "../vendor/CYLTabBarController"
   CYLTableViewPlaceHolder:
