@@ -4685,3 +4685,25 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Native, mini program and HarmonyOS example builds from a clean state; tests. (60): renames pushed as a draft, builds UNVERIFIED.
 - Status: in progress. Renames done; `check-nonios-pins.sh` fails as expected (ClassifyMenu `0baebe25` bundles tab bar `6009bbe4`).
   Waiting for the sibling releases.
+
+## TODO (2026-12-08): depend on CYLTableViewPlaceHolder under its new package names (gated)
+
+- Context: CYLTableViewPlaceHolder renamed its packages (pod name: snake_case on pub.dev, kebab-case on Maven and ohpm,
+  kebab-case plus platform suffix on npm); only package names changed.
+- Requirements: switch each row only when its new name answers 200; until then keep the old name (no mix). Gate check 2026-12-08:
+
+  | Registry | Old name (used here) | New name | First version | State here |
+  | --- | --- | --- | --- | --- |
+  | pub.dev | flutter_cylplaceholder | cyl_table_view_place_holder | 2.0.3 | live; not used by this repository (no change) |
+  | Maven Central | cyltableviewplaceholder | cyl-table-view-place-holder | 0.1.1 | 404, gated (`android/merged/cylsearch/build.gradle.kts`, `scripts/publish-platforms.sh`) |
+  | Maven Central | cyltableviewplaceholder-refresh | cyl-table-view-place-holder-refresh | 0.1.1 | 404, gated |
+  | npm | cyl-placeholder-miniprogram | cyl-table-view-place-holder-miniprogram | 0.2.1 | 404, gated (package.json, usingComponents, sync-example.js, tests, README) |
+  | npm | react-native-cylplaceholder | cyl-table-view-place-holder-react-native | 0.0.1 | 404; not used by this repository |
+  | ohpm | cylplaceholder | cyl-table-view-place-holder | - | gated (waits for ClassifyMenu's tab bar 1.101.1 re-import); keys and `.ets` imports |
+
+- Prompt (verbatim, first line): "CYLTableViewPlaceHolder renamed its packages (naming consistency: iOS pod name, snake_case on
+  pub.dev, kebab-case on Maven/ohpm, kebab-case + platform suffix on npm). [...] On 404, keep the old name and leave a TODO in your
+  Task-Log with this table."
+- Acceptance (100): every gated row switched once live, on the branch of the tab bar 1.101.1 switch (PR #42), the leftovers search
+  clean except folder paths and history, the examples built. (60): this TODO logged.
+- Status: gated. No row switched (pub.dev not used; the rest 404).
