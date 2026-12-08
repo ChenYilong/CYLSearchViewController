@@ -23,6 +23,7 @@
 #
 # Usage: sh harmonyos/scripts/sync-sub-repositories.sh
 set -eu
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1  # docs/instructions/git.md: network git over HTTP/1.1
 HARMONY=$(cd "$(dirname "$0")/.." && pwd)
 VENDOR="$HARMONY/vendor"
 PINS="$HARMONY/oh-package.json5"
