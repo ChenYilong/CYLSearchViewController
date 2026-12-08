@@ -5,7 +5,7 @@
 #   3. The source mirror is normally published by scripts/release.sh itself (same run, same tag). When the secret SWIFT_MIRROR_TOKEN (a token
 #      that can push to ChenYilong/CYLSearchViewController-Swift) exists, this job syncs and tags it too; a mirror that already has the tag is a no-op.
 #   4. pub.dev (job pub-dev), only when the repository variable PUB_DEV_ENABLED is `true` (owner, 2026-12-07; docs/instructions/ci-cd.md):
-#      the Flutter plugin flutter_cylsearch is staged from the tag (git archive), its version set to the tag, checked with a dry run (no warning
+#      the Flutter plugin cyl_search_view_controller (folder CrossPlatform/flutter_cylsearch; pub.dev name since 0.1.3, was flutter_cylsearch) is staged from the tag (git archive), its version set to the tag, checked with a dry run (no warning
 #      allowed) and published through pub.dev's automated publishing (GitHub OIDC, no secret; tag pattern {{version}}, no environment).
 #      pub.dev only accepts that for a package that exists: the first version is published by hand (dart pub publish).
 name: Release
@@ -84,7 +84,8 @@ jobs:
       id-token: write   # pub.dev automated publishing (OIDC)
     env:
       TAG: ${{ github.ref_name }}
-      PACKAGE: flutter_cylsearch
+      PACKAGE: cyl_search_view_controller   # the pub.dev name (pubspec name:)
+      PACKAGE_DIR: CrossPlatform/flutter_cylsearch   # the folder keeps its name (owner, 2026-12-08: only the package name changed)
     steps:
       - uses: actions/checkout@v4
       - name: The package exists on pub.dev and lacks this version
@@ -92,7 +93,7 @@ jobs:
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/$PACKAGE")
           if [ "$code" = 404 ]; then
-            echo "::error::$PACKAGE is not on pub.dev. pub.dev accepts automated publishing only for an existing package: publish the first version by hand (cd CrossPlatform/$PACKAGE && dart pub publish), then turn on automated publishing (docs/instructions/ci-cd.md)."
+            echo "::error::$PACKAGE is not on pub.dev. pub.dev accepts automated publishing only for an existing package: publish the first version by hand (cd $PACKAGE_DIR && dart pub publish), then turn on automated publishing (docs/instructions/ci-cd.md)."
             exit 1
           fi
           if [ "$(curl -s -o /dev/null -w '%{http_code}' "https://pub.dev/api/packages/$PACKAGE/versions/$TAG")" = 200 ]; then
@@ -110,8 +111,8 @@ jobs:
         if: steps.state.outputs.skip != 'true'
         run: |
           mkdir -p "$RUNNER_TEMP/stage"
-          git archive HEAD "CrossPlatform/$PACKAGE" | tar -x -C "$RUNNER_TEMP/stage"
-          cd "$RUNNER_TEMP/stage/CrossPlatform/$PACKAGE"
+          git archive HEAD "$PACKAGE_DIR" | tar -x -C "$RUNNER_TEMP/stage"
+          cd "$RUNNER_TEMP/stage/$PACKAGE_DIR"
           sed -i "s/^version: .*/version: $TAG/" pubspec.yaml
           if ! grep -q "^## $TAG" CHANGELOG.md; then
             { printf '## %s\n\n- Released with CYLSearchViewController %s (see the repository CHANGELOG.md).\n\n' "$TAG" "$TAG"; cat CHANGELOG.md; } > CHANGELOG.new
@@ -120,5 +121,5 @@ jobs:
           flutter pub publish --dry-run
       - name: Publish to pub.dev
         if: steps.state.outputs.skip != 'true'
-        working-directory: ${{ runner.temp }}/stage/CrossPlatform/${{ env.PACKAGE }}
+        working-directory: ${{ runner.temp }}/stage/${{ env.PACKAGE_DIR }}
         run: flutter pub publish --force

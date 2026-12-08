@@ -1,4 +1,14 @@
-# flutter_cylsearch
+# cyl_search_view_controller
+
+```sh
+flutter pub add cyl_search_view_controller
+```
+
+```dart
+import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
+```
+
+Named `flutter_cylsearch` up to 0.1.2 (discontinued); see CHANGELOG.md, 0.1.3, for the migration.
 
 CYLSearchViewController for Flutter: the native search page and search bar of the CYLSearchBar core (iOS
 `Sources/CYLSearchBar`, Android `cylsearch`), shown as platform views (`UiKitView` on iOS, hybrid composition on

@@ -49,6 +49,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.9"
+  cyl_search_view_controller:
+    dependency: "direct main"
+    description:
+      path: ".."
+      relative: true
+    source: path
+    version: "0.1.3"
   fake_async:
     dependency: transitive
     description:
@@ -70,19 +77,12 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_cylsearch:
-    dependency: "direct main"
-    description:
-      path: ".."
-      relative: true
-    source: path
-    version: "0.1.0"
   flutter_cyltabbar:
     dependency: "direct main"
     description:
       path: "CrossPlatform/flutter_cyltabbar"
-      ref: 6009bbe4a06dac0c1a91845c8f566e5aa28ae74d
-      resolved-ref: 6009bbe4a06dac0c1a91845c8f566e5aa28ae74d
+      ref: "6009bbe4a06dac0c1a91845c8f566e5aa28ae74d"
+      resolved-ref: "6009bbe4a06dac0c1a91845c8f566e5aa28ae74d"
       url: "https://github.com/ChenYilong/CYLTabBarController.git"
     source: git
     version: "0.0.1"
@@ -146,14 +146,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.1.0"
-  listen:
-    dependency: transitive
-    description:
-      name: listen
-      sha256: "47501a08016a43fcad79252439d723f50f14f88fa7bfd8a177e0a417e5c9e1f2"
-      url: "https://pub.dev"
-    source: hosted
-    version: "1.0.1"
   matcher:
     dependency: transitive
     description:
@@ -267,10 +259,10 @@ packages:
     dependency: transitive
     description:
       name: test_api
-      sha256: "0a10344e901e5b2e63819567951cb6a06673ed6b84f40462188ff5a0c41f371f"
+      sha256: "2a122cbe059f8b610d3a5415f42e255b6c17b1f21eee1d960f31080237fb4f11"
       url: "https://pub.dev"
     source: hosted
-    version: "0.7.14"
+    version: "0.7.12"
   vector_math:
     dependency: transitive
     description:

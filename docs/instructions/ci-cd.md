@@ -287,7 +287,7 @@ never tested, so a later search can accept it. Any green pull request run has th
      only accepts automated publishing for a package that already exists. For this repository:
      1. `cd CrossPlatform/flutter_cylsearch && dart pub publish --dry-run`, then `dart pub publish` (the owner's Google account; the
         command asks for the login once on this machine).
-     2. On https://pub.dev/packages/flutter_cylsearch/admin > Automated publishing: enable publishing from GitHub Actions, repository
+     2. On https://pub.dev/packages/cyl_search_view_controller/admin > Automated publishing: enable publishing from GitHub Actions, repository
         `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`; "require environment" off (superseded, see the next section).
      3. Later versions are published by the workflow on a release tag (OIDC, no secret).
      Prerequisite (2026-12-07): the plugin's Android side depends on `io.github.chenyilong:cyl-search-view-controller` (was `cylsearch`, renamed 2026-12-08) (`com.cyl.search:cylsearch:0.1.0` until pull request 36), which is not on Maven Central yet, and
@@ -313,11 +313,11 @@ never tested, so a later search can accept it. Any green pull request run has th
   1. The repository variable `PUB_DEV_ENABLED` is `true` (set 2026-12-07; `gh variable list --repo ChenYilong/CYLSearchViewController`
      shows `PUB_DEV_ENABLED true`). Set it with `gh variable set PUB_DEV_ENABLED --body true` and confirm with `gh variable list`.
   2. `.github/workflows/release.yml`, job `pub-dev` (after `publish`, only when `vars.PUB_DEV_ENABLED == 'true'`, `id-token: write`, no
-     environment): stops with an error when `flutter_cylsearch` is not on pub.dev yet; skips when the tag's version is already there;
+     environment): stops with an error when `cyl_search_view_controller` (named `flutter_cylsearch` until 0.1.2) is not on pub.dev yet; skips when the tag's version is already there;
      otherwise stages `CrossPlatform/flutter_cylsearch` from the tag (`git archive`), sets `version:` to the tag, adds a `## <tag>`
      heading to the staged `CHANGELOG.md` when missing, runs `flutter pub publish --dry-run` (a warning fails it) and publishes with
      `flutter pub publish --force` (OIDC from `dart-lang/setup-dart`). The repository's own `pubspec.yaml` is not changed.
-  3. pub.dev settings (owner, on https://pub.dev/packages/flutter_cylsearch/admin > Automated publishing): enable GitHub Actions,
+  3. pub.dev settings (owner, on https://pub.dev/packages/cyl_search_view_controller/admin > Automated publishing): enable GitHub Actions,
      repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`, "require environment" **off**. The page exists only
      after the first version was published by hand (`cd CrossPlatform/flutter_cylsearch && dart pub publish`).
 - Status (2026-12-07): `flutter_cylsearch` is not on pub.dev (API answer 404), so the job stops with that error on the next tag until the

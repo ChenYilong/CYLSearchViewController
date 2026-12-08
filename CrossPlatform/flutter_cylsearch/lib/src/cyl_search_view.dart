@@ -783,7 +783,7 @@ class _CYLSearchViewState extends State<CYLSearchView> {
         await _channel?.invokeMethod<void>('setCachedQueries', queries);
       }
     }).catchError((Object error, StackTrace stack) {
-      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'flutter_cylsearch'));
+      FlutterError.reportError(FlutterErrorDetails(exception: error, stack: stack, library: 'cyl_search_view_controller'));
     });
   }
 

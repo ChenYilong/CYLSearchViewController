@@ -13,6 +13,10 @@ No public API changed; package names only. UNVERIFIED (static, 2026-12-08): not 
 - The POM still names its siblings `classifymenu`, `cyltableviewplaceholder` and `cyltableviewplaceholder-refresh` until
   `cyl-collection-view-classify-menu`, `cyl-table-view-place-holder` and `cyl-table-view-place-holder-refresh` are on Central
   (`sh scripts/check-maven-gate.sh`); the dependencies switch together, never a mix of old and new names.
+- Flutter: the pub.dev package is renamed `flutter_cylsearch` -> `cyl_search_view_controller` (owner, 2026-12-08: the snake_case of
+  the pod name). pub.dev cannot rename, so 0.1.3 is the first version of the new package and `flutter_cylsearch` (last version 0.1.2)
+  is discontinued with that replacement. Only the package name changed (`pubspec.yaml`, `package:` imports, the iOS podspec and Swift
+  package); the folder `CrossPlatform/flutter_cylsearch` and the code keep their names. Migration note in the package's CHANGELOG.md.
 
 ## 0.1.2 (2026-12-08), compared with `0.1.1`
 

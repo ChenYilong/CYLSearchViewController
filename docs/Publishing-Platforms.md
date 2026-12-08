@@ -28,6 +28,13 @@ curl -s -o /dev/null -w '%{http_code}\n' https://pub.dev/api/packages/flutter_cy
 curl -s -o /dev/null -w '%{http_code}\n' https://repo1.maven.org/maven2/io/github/chenyilong/cylsearch/
 ```
 
+**Flutter package renamed (owner, 2026-12-08):** every ChenYilong Flutter package is the snake_case of its pod name, so the Flutter
+package is `cyl_search_view_controller` from 0.1.3. pub.dev cannot rename: `flutter_cylsearch` (0.1.2 is its only version) is
+discontinued with that replacement, and `cyl_search_view_controller` 0.1.3 is a new package (first version by hand, then automated
+publishing). Only the strings that are the package name changed: `pubspec.yaml` `name:`, the `package:` imports, the iOS podspec and
+the SwiftPM folder, package, product (`cyl-search-view-controller`) and target, `release.yml` (`PACKAGE`). The folder
+`CrossPlatform/flutter_cylsearch`, the Kotlin package, the plugin classes, the channels and the example ids keep their names.
+
 Names can be taken by anyone before you register: do it first. Note that the Mini Program package is named `cyl-search-miniprogram` in its `package.json`, not `cyl-search…-wechat`; keep it.
 
 ## Dependencies that block the first publish
@@ -91,7 +98,7 @@ CYLTabBarController already publishes under `io.github.chenyilong` with the same
 ### pub.dev (Flutter)
 1. pub.dev only accepts automated publishing for a package that already exists, so the first version is published by hand, as CYLTabBarController does for `flutter_cyltabbar`: `cd CrossPlatform/flutter_cylsearch && dart pub publish --dry-run`, then `dart pub publish` (signs in with the owner's Google account). Rule: docs/instructions/ci-cd.md, 2026-12-07.
 2. On the package page > Admin > Automated publishing: enable GitHub Actions, repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}` (our tags are bare `x.y.z`), and leave "require environment" off (owner, 2026-12-07). `release.yml` publishes on the next version tag (job `pub-dev`, variable `PUB_DEV_ENABLED=true`). Source: https://dart.dev/go/automated-publishing. Anyone who can push a matching tag can publish: keep the tag ruleset.
-3. **Not plain Dart:** unlike CYLDeallocBlockExecutor's package, `flutter_cylsearch` has `ios/` and `android/` code, and its `ios/flutter_cylsearch.podspec` uses a local pod (`:path`) while the example pins commits. The published tarball must resolve `CYLSearchViewController` from the tag (`CYLSearchViewController-Swift`), and the Android side from Maven Central. `pubspec.yaml` has no `repository`, `license` or `publish_to` check yet: `flutter pub publish --dry-run` shows what is missing.
+3. **Not plain Dart:** unlike CYLDeallocBlockExecutor's package, `cyl_search_view_controller` (folder `CrossPlatform/flutter_cylsearch`) has `ios/` and `android/` code, and its `ios/cyl_search_view_controller.podspec` uses a local pod (`:path`) while the example pins commits. The published tarball must resolve `CYLSearchViewController` from the tag (`CYLSearchViewController-Swift`), and the Android side from Maven Central. `pubspec.yaml` has no `repository`, `license` or `publish_to` check yet: `flutter pub publish --dry-run` shows what is missing.
 
 ### HarmonyOS (ohpm)
 No CI step: the HAR is built with DevEco Studio and `ohpm publish` asks for the private key's passphrase interactively, and no non-interactive way is documented. By hand, once per release: register at the OpenHarmony third-party library center, `ssh-keygen -m PEM -t RSA -b 4096` (the passphrase must not be empty), upload the public key in the personal center, `ohpm config set key_path <private key>`, `ohpm config set publish_id <id>`, build the HAR from `harmonyos/cylsearch`, set its version, `ohpm publish <har>`; a manual review follows. UNVERIFIED here: no DevEco or ohpm on this machine.
@@ -145,7 +152,7 @@ The Android package can only go out after its siblings, in this order. Each Cent
 | 2. CollectionViewClassifyMenu `classifymenu` 1.0.4 (owner's choice; 1.0.3 keeps the 1.100.6 pin and stays off Central) | its session: pin `cyltabbarcontroller-animateditem` to 1.101.0 in a pull request, tag 1.0.4, publish | blocked on step 1 |
 | 3. CYLTableViewPlaceHolder `cyltableviewplaceholder`, `-refresh` 0.1.0 | its session: Central upload wired (its pull request 57, `scripts/publish-android.sh`, staging bundle 50 files); move the tab bar pin (1.100.6 at `538de076`) to 1.101.0, owner approves the release | blocked on step 1 |
 | 4. This repository `cyl-search-view-controller` (was `cylsearch`) | set `cyl.*.maven` to the versions of steps 2 and 3, bump the Flutter and React Native references, `gh variable set MAVEN_CENTRAL_ENABLED --body true`, release the next tag | wired, waiting for steps 1 to 3 |
-| 5. Flutter `flutter_cylsearch`, React Native `react-native-cylsearch` | this repository | wait for step 4 (owner's decision for Flutter, 2026-12-07) |
+| 5. Flutter `cyl_search_view_controller` (was `flutter_cylsearch`), React Native `react-native-cylsearch` | this repository | wait for step 4 (owner's decision for Flutter, 2026-12-07) |
 
 
 **JitPack, a transitive repository (checked 2026-12-07).** `cyltabbarcontroller-utils` 1.101.0 depends on `com.github.ChenYilong.CYLDeallocBlockExecutor:cyl-dealloc-block-executor-core:1.4.0` (CYLTabBarController `Example-Android/gradle/libs.versions.toml`), which is only on JitPack (repo1 404 for `io.github.chenyilong:cyldeallocblockexecutor`). Until CYLDeallocBlockExecutor is on Maven Central, an app that uses `io.github.chenyilong:cylsearch` (through `classifymenu` and `cyltableviewplaceholder`, which pull in the tab bar artifacts) also needs `maven("https://jitpack.io")` in its repositories. Say so in the Android install notes of the release.

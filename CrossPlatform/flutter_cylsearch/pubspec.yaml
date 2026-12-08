@@ -1,6 +1,6 @@
-name: flutter_cylsearch
+name: cyl_search_view_controller
 description: "CYLSearchViewController (iOS) and its Android version as Flutter widgets: the native search page and search bar."
-version: 0.1.2
+version: 0.1.3
 homepage: https://github.com/ChenYilong/CYLSearchViewController
 
 environment:

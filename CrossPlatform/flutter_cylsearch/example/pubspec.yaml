@@ -1,5 +1,5 @@
 name: flutter_cylsearch_example
-description: "Demonstrates how to use the flutter_cylsearch plugin."
+description: "Demonstrates how to use the cyl_search_view_controller plugin."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -23,9 +23,9 @@ dependencies:
       ref: 6009bbe4a06dac0c1a91845c8f566e5aa28ae74d
       path: CrossPlatform/flutter_cyltabbar
 
-  flutter_cylsearch:
+  cyl_search_view_controller:
     # When depending on this package from a real application you should use:
-    #   flutter_cylsearch: ^x.y.z
+    #   cyl_search_view_controller: ^x.y.z
     # See https://dart.dev/tools/pub/dependencies#version-constraints
     # The example app is bundled with the plugin so we use a path dependency on
     # the parent directory to use the current plugin's version.
