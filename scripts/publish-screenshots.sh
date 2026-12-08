@@ -6,6 +6,7 @@
 #      job summary as images. Artifacts are served from changing storage hosts; files on a branch can always be read
 #      through the GitHub API and git, so every build run's screenshots stay reachable (AGENTS.md).
 set -eu
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1  # docs/instructions/git.md: network git over HTTP/1.1
 cd "$(dirname "$0")/.."
 : "${GITHUB_REPOSITORY:?run in GitHub Actions}" "${GITHUB_SHA:?}"
 # The branch of a pull request, else the pushed ref.

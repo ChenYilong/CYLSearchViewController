@@ -49,12 +49,16 @@ function sync(from, to, filter = () => true) {
 // keeps Windows below its path length limit, which full checkouts (deep Xcode folders) exceed with "Filename too long".
 function checkout(name, commit, folders) {
   const dir = path.join(root, 'example', 'vendor', name);
-  const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
+  // Network git over HTTP/1.1 (docs/instructions/git.md): over HTTP/2 a clone hung with no output (2026-12-09).
+  // A developer tool: git comes from the developer's PATH on purpose, its folder differs per machine (Sonar S4036).
+  const runGit = (args, options) => execFileSync('git', ['-c', 'http.version=HTTP/1.1', ...args], options); // NOSONAR
+  const git = (...args) => runGit(args, { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
   if (!fs.existsSync(path.join(dir, '.git'))) {
     fs.mkdirSync(path.dirname(dir), { recursive: true });
-    execFileSync('git', ['clone', '--filter=blob:none', '--no-checkout', `https://github.com/ChenYilong/${name}.git`, dir], { stdio: 'inherit' });
+    runGit(['clone', '--filter=blob:none', '--no-checkout', `https://github.com/ChenYilong/${name}.git`, dir], { stdio: 'inherit' });
   }
   git('config', 'core.longpaths', 'true');
+  git('config', 'http.version', 'HTTP/1.1');
   git('sparse-checkout', 'set', ...folders);
   let head = '';
   try { head = git('rev-parse', 'HEAD'); } catch (error) { head = ''; }

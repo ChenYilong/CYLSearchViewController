@@ -29,7 +29,9 @@ class CYLSearchBarDemoFragment : CYLExamplePage(), CYLSearchBarViewDelegate {
             fieldShadowOpacity = 0.12f
             delegate = this@CYLSearchBarDemoFragment
             trailingAccessoryViews = listOf(ImageButton(context).apply {
-                setImageResource(android.R.drawable.ic_menu_camera)
+                // The core's viewfinder camera, the same file as iOS (CYLSearchCameraViewfinder).
+                setImageResource(com.cyl.search.R.drawable.cyl_search_ic_camera)
+                imageTintList = android.content.res.ColorStateList.valueOf(0xFF8E8E93.toInt())
                 background = null
                 contentDescription = context.cylDemoText("demo.searchBar.camera")
             })
