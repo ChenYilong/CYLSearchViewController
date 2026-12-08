@@ -80,13 +80,17 @@ def main():
         else:
             # One cache per repository: cyltabbar, cylanimateditem, cylanimateditem_lottie and cylanimateditemrive share one.
             cache = os.path.basename(url)[:-len('.git')].lower()
-            repo_dir = os.path.join(tempfile.gettempdir(), 'cyl-harmony-' + cache + '.git')
+            repo_dir = os.path.join(tempfile.gettempdir(), 'cyl-harmony-' + cache + '-shallow.git')  # older caches were partial
             if not os.path.isdir(repo_dir):
                 subprocess.run(['git', 'init', '--bare', '-q', repo_dir], check=True)
-            # Only the pinned commit, shallow (docs/instructions/dependencies.md, "Sub-dependencies come from the `-Swift`
-            # mirrors"): no mirror carries the HarmonyOS files; without --depth 1 the fetch takes every commit and tree.
-            subprocess.run(['git', '-c', 'http.version=HTTP/1.1', '-C', repo_dir, 'fetch', '-q', '--depth', '1',
-                            '--filter=blob:none', url, commit], check=True)
+            # Only the pinned commit, shallow and whole (docs/instructions/dependencies.md, "Sub-dependencies come from the
+            # `-Swift` mirrors"): no mirror carries the HarmonyOS files; without --depth 1 the fetch takes every commit and tree,
+            # and with --filter=blob:none each archive fetched its blobs lazily (2596 s cold, 2026-12-09).
+            have = subprocess.run(['git', '-C', repo_dir, 'cat-file', '-e', commit + '^{commit}'],
+                                  capture_output=True).returncode == 0
+            if not have:
+                subprocess.run(['git', '-c', 'http.version=HTTP/1.1', '-C', repo_dir, 'fetch', '-q', '--depth', '1',
+                                url, commit], check=True)
         target = os.path.join(VENDOR, name)
         shutil.rmtree(target, ignore_errors=True)
         with archive(repo_dir, commit, [path] + extras) as tar:

@@ -208,3 +208,8 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   `git clone --filter=blob:none` (two runs; the first was stopped while cloning ClassifyMenu); with the pinned commit fetched shallow it
   took 78 s, 1 commit per repository, `example/vendor` 11.8 MB (CYLTabBarController 5.6 MB, CYLTableViewPlaceHolder 4.1 MB,
   CollectionViewClassifyMenu 2.1 MB); `npm test` 189 pass, 0 fail.
+- HarmonyOS (`sh harmonyos/scripts/sync-sub-repositories.sh`, cold `$TMPDIR`, 2026-12-09): with the blob filter every `git archive` fetched its
+  blobs lazily, one request each; the run took 2596 s and the `cyltabbar` archive failed (`could not fetch ... from promisor remote`)
+  while the script still exited 0 (`git archive | tar` without pipefail). Now one shallow fetch of the whole pinned commit per repository
+  (no blob filter) and the archive goes through a file: 288 s, all 11 folders, caches 44 MB (tab bar), 24 MB (PlaceHolder), 19 MB
+  (ClassifyMenu). The HarmonyOS build itself is the Windows session's and was not run here.
