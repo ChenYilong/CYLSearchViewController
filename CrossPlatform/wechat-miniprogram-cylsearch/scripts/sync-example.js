@@ -47,20 +47,25 @@ function sync(from, to, filter = () => true) {
 
 // A sparse checkout of `folders` of a GitHub repository at `commit`, in example/vendor/<name>. A sparse checkout also
 // keeps Windows below its path length limit, which full checkouts (deep Xcode folders) exceed with "Filename too long".
+// Only the pinned commit is fetched, shallow (docs/instructions/dependencies.md, "Sub-dependencies come from the `-Swift`
+// mirrors"): no mirror carries the mini program files, and `git clone --filter=blob:none` still downloads every commit and
+// tree of the repository's history, which took more than 15 minutes for CYLTabBarController (2026-12-09).
 function checkout(name, commit, folders) {
   const dir = path.join(root, 'example', 'vendor', name);
   const git = (...args) => execFileSync('git', args, { cwd: dir, stdio: ['ignore', 'pipe', 'inherit'] }).toString().trim();
   if (!fs.existsSync(path.join(dir, '.git'))) {
-    fs.mkdirSync(path.dirname(dir), { recursive: true });
-    execFileSync('git', ['clone', '--filter=blob:none', '--no-checkout', `https://github.com/ChenYilong/${name}.git`, dir], { stdio: 'inherit' });
+    fs.mkdirSync(dir, { recursive: true });
+    git('init', '-q');
+    git('remote', 'add', 'origin', `https://github.com/ChenYilong/${name}.git`);
   }
   git('config', 'core.longpaths', 'true');
+  git('config', 'http.version', 'HTTP/1.1');
   git('sparse-checkout', 'set', ...folders);
   let head = '';
   try { head = git('rev-parse', 'HEAD'); } catch (error) { head = ''; }
   if (head !== commit || !folders.every((folder) => fs.existsSync(path.join(dir, folder)))) {
-    git('fetch', '--filter=blob:none', 'origin', commit);
-    git('checkout', '--force', commit);
+    git('fetch', '--depth', '1', '--filter=blob:none', 'origin', commit);
+    git('checkout', '--force', 'FETCH_HEAD');
   }
   return dir;
 }

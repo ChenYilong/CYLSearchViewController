@@ -45,7 +45,10 @@ sync() {
     # A cache that is no longer a repository (a temp-folder cleanup can remove its objects and refs) is made again.
     if [ -d "$repo" ] && ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then rm -rf "$repo"; fi
     [ -d "$repo" ] || git init --bare -q "$repo"
-    git -C "$repo" cat-file -e "$commit^{commit}" 2>/dev/null || git -C "$repo" fetch -q --filter=blob:none "$url" "$commit"
+    # Only the pinned commit, shallow (docs/instructions/dependencies.md, "Sub-dependencies come from the `-Swift` mirrors"):
+    # no mirror carries the HarmonyOS files; without --depth 1 the fetch takes every commit and tree of the history.
+    git -C "$repo" cat-file -e "$commit^{commit}" 2>/dev/null \
+      || git -c http.version=HTTP/1.1 -C "$repo" fetch -q --depth 1 --filter=blob:none "$url" "$commit"
   fi
   target="$VENDOR/$name"
   rm -rf "$target"

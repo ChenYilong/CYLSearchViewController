@@ -175,3 +175,36 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
 
 > 2026-12-04: "Depend on the latest commit" and the Podfile steps no longer apply to the iOS example. It takes released versions through
 > Swift Package Manager ([example-demos.md](example-demos.md), "The iOS example and CI use SwiftPM"); `scripts/pod-lint.sh` holds the lint pins.
+
+## Sub-dependencies come from the `-Swift` mirrors (added 2026-12-09)
+
+- Prompt (verbatim and English): `docs/task-log.md`, "examples and sub-dependencies take the thin `-Swift` mirrors; slim the sync
+  scripts" (2026-12-09). Reference: CYLTabBarController issue 826.
+- iOS (the core and every example): a sibling library comes from its mirror `<Library>-Swift` by version, never from the main
+  repository. The mirrors: CYLTabBarController-Swift, CollectionViewClassifyMenu-Swift, CYLTableViewPlaceHolder-Swift,
+  CYLDeallocBlockExecutor-Swift, CYLSearchViewController-Swift (`https://github.com/ChenYilong/<name>.git`). Each holds
+  `Package.swift`, the iOS sources, LICENSE and README, so a cold SwiftPM download is a few MB instead of a full clone.
+- Checked 2026-12-09 on `master` (`4c118b37`), every `.package(url:)` of the repository is a mirror:
+  - `Package.swift` (the core): ClassifyMenu-Swift `from: "1.0.1"`, CYLTabBarController-Swift `from: "1.100.2"` (`traits: []`),
+    CYLTableViewPlaceHolder-Swift `from: "2.0.0"`, CYLDeallocBlockExecutor-Swift `from: "1.4.0"`.
+  - `CYLSearchExample/Packages/ExampleDependencies/Package.swift`: CYLTabBarController-Swift `from: "1.100.6"`.
+  - `CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller/Package.swift`: CYLSearchViewController-Swift,
+    CollectionViewClassifyMenu-Swift, CYLTableViewPlaceHolder-Swift.
+  - `CrossPlatform/flutter_cylsearch/example/ios/CYLTabBarTraits/Package.swift`: CYLTabBarController-Swift `from: "1.100.6"`.
+  - Not yet: the React Native iOS example's `Podfile` (`:git` to the main ClassifyMenu and PlaceHolder repositories; TODO in
+    example-demos.md, rule 19).
+- Other platforms (Android, HarmonyOS, the mini program, React Native JS, Flutter Dart): no mirror carries their files. Their sync
+  scripts fetch only the pinned commit: `git init`, the sparse folders they read, `git fetch --depth 1 --filter=blob:none origin
+  <commit>`, checkout. Never `git clone` of the whole repository, never its history (`--filter=blob:none` alone still downloads
+  every commit and tree). Scripts: `CrossPlatform/wechat-miniprogram-cylsearch/scripts/sync-example.js`,
+  `harmonyos/scripts/sync-sub-repositories.sh`, `android/merged/settings.gradle.kts` (`pinnedCheckout`),
+  `CrossPlatform/react-native-cylsearch/example/scripts/fetch-cyltabbar.sh`.
+- Package registries (npm, pub.dev, Maven Central, ohpm) are the thin path for those platforms, but they replace the commit pins
+  only together with the package rename (draft pull request 42): old and new names are never mixed.
+- Known full clone: the Flutter example's tab bar is a pub `git:` dependency (`CrossPlatform/flutter_cylsearch/example/pubspec.yaml`);
+  pub always clones the whole repository, and on 2026-12-09 that clone failed (`curl 18 ... early EOF`, `exit code: 128`). Its thin
+  replacement is the hosted pub.dev package, in pull request 42.
+- Measured 2026-12-09 (this Mac, HTTP/1.1, a cold `example/vendor`): the mini program `npm run sync-example` took more than 900 s with
+  `git clone --filter=blob:none` (two runs; the first was stopped while cloning ClassifyMenu); with the pinned commit fetched shallow it
+  took 78 s, 1 commit per repository, `example/vendor` 11.8 MB (CYLTabBarController 5.6 MB, CYLTableViewPlaceHolder 4.1 MB,
+  CollectionViewClassifyMenu 2.1 MB); `npm test` 189 pass, 0 fail.

@@ -4682,3 +4682,36 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt (verbatim): "fix https://sonarcloud.io/project/issues?id=ChenYilong_CYLSearchViewController&pullRequest=43&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true"
 - Finding: `Start-AndroidEmulator` has a cognitive complexity of 18 (15 allowed).
 - Result: the netsimd watchdog moved into `Test-OfflineWithNetsim` and `Restart-AfterNetsim`; behaviour unchanged. Not run on Windows (no pwsh on the macOS session): UNVERIFIED until a Windows run.
+
+## TODO (2026-12-09): examples and sub-dependencies take the thin `-Swift` mirrors; slim the sync scripts
+
+- Branch: `chore/slim-dependency-fetch`, from `master` at `4c118b37`. macOS session.
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：执行example 操作前，必须全文阅读example 对应的tag文件。再进行example操作。修复同步脚本：使用镜像 瘦身spm替换cocoapods：否则可能出现以下问题: 同步脚本正在拉取 CYLTabBarController 的源码，仓库大，比较慢，已经跑了十几分钟。我等它完成，脚本结束时会收到通知。你应当在编写example过程中，以及core依赖的子组件中，依赖镜像而非直接使用库本身。在本项目中 镜像库的格式为 库名-Swift ，请在 https://github.com/repos?q=contributed-by%3A%40me++visibility%3Apublic+-Swift  所在仓库中寻找相关镜像库。具体参考评论https://github.com/ChenYilong/CYLTabBarController/issues/826"
+- Prompt (English): "Find this project's instruction files (the root agent, Claude and instructions files; first decide where the text below
+  belongs; when an agent or Claude file would pass 200 lines, put it into a fitting file in docs/instructions) and the skill files
+  (add files when missing, make sure the write succeeds), write in English, and carry this out once in this task: before any
+  example operation, read the example's tag file in full, then do the example operation. Fix the sync scripts: use the mirrors,
+  slim SwiftPM instead of CocoaPods; otherwise this happens: 'the sync script is fetching CYLTabBarController's source; the
+  repository is large and slow, it has run for more than ten minutes; I wait for it and get a notice when it ends.' When writing
+  examples, and in the sub-components the core depends on, depend on the mirrors, not on the libraries themselves. In this
+  project a mirror is named `<library>-Swift`; find them among the public repositories at the link. See the comment in
+  CYLTabBarController issue 826."
+- Classification: tags `example-demos` (read the tag file first; examples use mirrors) and `dependencies` (sub-dependencies use
+  mirrors); AGENTS.md and instructions.md are at 199 lines, so the rule lives in docs/instructions with a pointer there.
+- Found: the mirrors are CYLTabBarController-Swift, CollectionViewClassifyMenu-Swift, CYLTableViewPlaceHolder-Swift,
+  CYLDeallocBlockExecutor-Swift and CYLSearchViewController-Swift. Each carries `Package.swift`, the iOS sources, LICENSE and
+  README only: no Android, HarmonyOS, mini program, Flutter or React Native files.
+- Acceptance: 100 = rule written (tag files, AGENTS.md and instructions.md pointers, skills); every iOS SwiftPM dependency is a
+  mirror (listed as evidence); every non-iOS sync fetches only the pinned commit (shallow, sparse), measured cold before and
+  after, with the tests passing; what cannot use a mirror is named with its reason. 60 = rule written and the scripts changed.
+- Done: rules 17 to 20 in docs/instructions/example-demos.md, "Sub-dependencies come from the `-Swift` mirrors" in
+  docs/instructions/dependencies.md (with the list of every SwiftPM dependency: all mirrors), pointers in AGENTS.md and
+  instructions.md (still 199 lines), skills `cyl-spm-example` and `cyl-sub-repositories`. Scripts fetch only the pinned commit
+  (`--depth 1 --filter=blob:none`): the mini program `sync-example.js`, both HarmonyOS `sync-sub-repositories` scripts, Android
+  `pinnedCheckout`. The React Native `fetch-cyltabbar.sh` already fetched one commit (`--depth 1`); its whole tree stays because the
+  React Native iOS `Podfile` builds pods from it.
+- Result: mini program sync cold, more than 900 s before, 78 s after, 189 tests pass (dependencies.md). HarmonyOS and Android: below.
+- Not done, with the reason: the React Native iOS `Podfile` still takes the main ClassifyMenu and PlaceHolder repositories (`:git`);
+  moving it to the mirrors is its own step (rule 19). The Flutter example's tab bar is a pub `git:` dependency, which pub clones whole
+  (it failed on 2026-12-09 with `curl 18`); the hosted pub.dev package replaces it in pull request 42.
+- Status: PARTLY (60 met; 100 waits for the HarmonyOS and Android measurements and the React Native iOS step).

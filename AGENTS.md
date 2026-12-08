@@ -97,7 +97,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder): pinned by commit on every platform; missing
   interfaces are added there first, then pinned. Skills: `cyl-tabbar-integration`, `cyl-plus-button`,
   `cyl-sub-repositories`.
-- Details: [docs/instructions/dependencies.md](docs/instructions/dependencies.md) (CYLTabBarController; Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder)).
+- Details: [docs/instructions/dependencies.md](docs/instructions/dependencies.md) (CYLTabBarController; Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder); sub-dependencies come from the `-Swift` mirrors, other platforms fetch only the pinned commit).
 
 ## Example demos (tag: `example-demos`)
 
@@ -105,7 +105,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - Liquid Glass first (rules 11-13): tag lists and the CYLTabBarController tab bar prefer Liquid Glass, one example switch makes both flat, and the pages behind the tab bar use a moving wave gradient, pale in light mode and deep in dark mode (rules 13, 14).
 - Discover demo entry: tap the first-level search bar; it is a push (back button in, bar narrower, the core's layout), and swipe back or the back button returns.
 - WeChat mini program (rules 15, 16): Windows sessions complete its development, and macOS sessions forward that work to them. Use the AppID in the Windows host file named in rule 16; never print or commit it.
-- Details: [docs/instructions/example-demos.md](docs/instructions/example-demos.md) (Grouped demo lists use the tag list; Discover demo).
+- Details: [docs/instructions/example-demos.md](docs/instructions/example-demos.md) (read it IN FULL before any example operation; examples take the `-Swift` mirrors; Grouped demo lists use the tag list; Discover demo).
 
 ## Animated components (tag: `animation`)
 
