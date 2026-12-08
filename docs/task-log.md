@@ -4709,3 +4709,24 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   HarmonyOS on the renamed ohpm package; wire the copied magnifier and camera images in as the default icons on Android,
   HarmonyOS and the mini program (`docs/instructions/resources.md`), with screenshots; compare the 2026-11-17 iOS table patch
   with `docs/ios-api-alignment.md`; check the Android SVGA tab icons on the emulator.
+- Second round (2026-12-09, prompt "参照todo事项，逐个完成并更新文档", English: "Go through the TODO items one by one, finish
+  them and update the documents"):
+  - Android unit tests three times (the handover's SQLite flake of `CYLSearchViewQMUIPortTest`): 166 tests, 0 failures, 0
+    errors in each of three runs (JDK 17, `--rerun-tasks`). The flake did not show; closed until it shows again.
+  - Found on the way: the first run hung 12 minutes in `settings.gradle.kts` (`git clone` of CYLTableViewPlaceHolder, no output,
+    no CPU) and the next one failed in the checkout. Network git there ran over HTTP/2. Fixed: `pinnedCheckout` passes
+    `-c http.version=HTTP/1.1` and sets it in each clone; the same rule now holds in `scripts/sync-example.js` (mini program),
+    `harmonyos/scripts/sync-sub-repositories.{py,sh}`, `scripts/latest-cyl-commit.sh` and `scripts/publish-screenshots.sh`
+    (`docs/instructions/git.md`, rule 3). After the fix the test runs passed.
+  - Default icons (`docs/instructions/resources.md`): Android draws the copied `CYLSearchMagnifier` and
+    `CYLSearchCameraViewfinder` PNGs (`cyl_search_ic_search`, `cyl_search_ic_camera` are `<bitmap>` drawables of them; the
+    example's search bar page uses the core's camera instead of `android.R.drawable.ic_menu_camera`). Seen on emulator-5558:
+    the default search button draws the new magnifier and the search bar page the viewfinder camera. Mini program: `search.svg`, `camera.svg` and the `.cyl-mask-search` mask
+    use the drawings the PNGs come from; package tests 181 of 186 pass, the 2 failures (`cyl-animated-item` capsule constant,
+    `example_tag_glass`) need `example/vendor/CYLTabBarController`, whose clone ended twice with `fatal: early EOF` over HTTP/1.1
+    too (same failures without this change). Not seen in DevTools. HarmonyOS: not done, it needs an API change (`SymbolGlyph`
+    takes no media PNG).
+  - `restart-emulators.ps1` after the S3776 refactor of pull request 43: parses with no error; `-DryRun` stopped at
+    `C:/w/heavy.lock` (held by another Windows session), which is the intended behavior. A full run on Windows is still open.
+  - Still open: React Native app on the published packages and HarmonyOS on the renamed ohpm package; the Android SVGA tab
+    icons on the emulator; the 2026-11-17 iOS table patch against `docs/ios-api-alignment.md` (iOS, macOS session).
