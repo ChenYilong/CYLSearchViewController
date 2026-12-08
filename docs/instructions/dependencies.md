@@ -158,6 +158,14 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   be fetched. Since later that day CollectionViewClassifyMenu `f92e79e1f2917b294e83c6a8ffc38eebb52a487f` (its `feat/harmony`, which
   names `09e923ae`; 20 commits after `f862e740`, none in its iOS library) replaces `f862e740` in every manifest.
 
+- Current (checked 2026-12-09 on `master`; the bullets above are history): Android, HarmonyOS, the mini program and the Flutter
+  and React Native Android hosts pin CYLTabBarController `6009bbe4a06dac0c1a91845c8f566e5aa28ae74d` and
+  CollectionViewClassifyMenu `0baebe2523a586a1c3674c499822ec348bf197dd` (it bundles that tab bar commit;
+  `scripts/check-nonios-pins.sh` compares them). CYLTableViewPlaceHolder: Android and HarmonyOS
+  `97b6093b59ca12749696f5cdc84a003628ecf4e0`, the mini program `8af9bfccd0df55bb14269a1c329a9b9b6ccc110e`. iOS takes released
+  versions through Swift Package Manager (CYLTabBarController 1.100.6). Sources: `android/merged/gradle.properties`,
+  `harmonyos/oh-package.json5`, `CrossPlatform/wechat-miniprogram-cylsearch/package.json`.
+
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 
 - A sibling project in the same local folder used by this library is a sub-repository. The requirements set for

@@ -5,8 +5,9 @@ SPM-only app `Examples/CYLTabBarSPM`. English only. The size and rubric method f
 [Swift-Package-Slimming.md](https://github.com/ChenYilong/CYLTabBarController/blob/feat/harmony-animated-item-engines/docs/Swift-Package-Slimming.md)
 of CYLTabBarController (read in full on 2026-12-02; rows 4e and 3a of its rubric name this repository).
 
-## TODO (2026-12-05): macOS test batch of the static SPM handoff
+## DONE (2026-12-09; TODO 2026-12-05): macOS test batch of the static SPM handoff
 
+- Closed (2026-12-09, docs sweep): Result 8 and the handoff say "Closed 2026-12-05: H1 (26.6 waived), H2, H3, H6, H4 (not applicable)"; pull requests 27 and 28 are merged.
 - Context: branch `feat/spm-static-handoff` with `feat/example-spm` (`00042d4`) merged; items H1 to H6 of [the handoff](todo/20261204/SPM-Static-Handoff.md). Host: macOS 27.3, Xcode 27.2.
 - Requirements: run H1, H2, H3, H6, and H4 only when both upstream tags exist; record command, output, PASS/FAIL and versions here and in the handoff; commit and push; no waiting for CI or other sessions.
 - Prompt (verbatim, English original, no translation needed):
@@ -690,8 +691,9 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - TODO (macOS session): tap each SVGA tab and check that the icon plays.
 - TODO (macOS session): `Examples/CYLTabBarSPM` and `Examples/CYLSearchSPM/generate.rb` still name 1.100.2.
 
-## TODO (2026-12-06): use tab bar 1.100.5, merge, and collect the 1.100.6 asks
+## DONE (2026-12-09; TODO 2026-12-06): use tab bar 1.100.5, merge, and collect the 1.100.6 asks
 
+- Closed (2026-12-09, docs sweep): merged (`16acc37`); the 1.100.6 asks were sent; Flutter on SwiftPM was done in "Flutter example on SwiftPM". PAG stays with the owner.
 - Context: pull request 29 (`fix/spm-todo-followup`) is open at `85db4b5` with tab bar `1.100.3`. Tab bar `1.100.5` was tagged on 2026-12-06 in the main repository (`6009bbe4`); its mirror tag did not exist when this task started. Host: macOS 27.3, Xcode 27.2.
 - Requirements: move the tab bar pins to `1.100.5`, merge the pull request (this prompt is the owner's go-ahead), keep testing for places that need the tab bar to cooperate, and hand the owner a prompt for the tab bar session, which expects to release `1.100.6` today. Pins that must match a CollectionViewClassifyMenu commit move only with such a commit.
 - Prompt (verbatim): "cyltabbar 升版本 tag换 1.100.5合并 继续测试寻找需要cyltabbar配合的地方，今天预计发布1.100.6，测试完给我prompt 我让他在1.100.6 中支持你的需求"
@@ -725,8 +727,9 @@ Update 2026-12-06 (tab bar mirror 1.100.3 is published; the other rows are not r
 - Trial with tab bar `6009bbe4` and ClassifyMenu `5a813f78` (2026-12-06, this Mac; not committed): mini program `sync-example` and `npm test` 189/189; HarmonyOS dependency sync and `assembleHap` BUILD SUCCESSFUL; Android `android/merged` `assembleDebug` BUILD SUCCESSFUL; Flutter example iOS simulator build and debug APK built. No app was run; no device.
 - Historical (the patch was removed; the pins were written by hand): notes that still hold: commit only the `flutter_cyltabbar` part of `pubspec.lock` (Flutter 3.47.9 here also rewrites unrelated entries); keep the Flutter `ref:` a 40-digit commit (`example/android/app/build.gradle.kts` matches `ref: ([0-9a-f]{40})` for `icons.riv`).
 
-## TODO (2026-12-06): repin to tab bar 1.100.6, static code only
+## DONE (2026-12-09; TODO 2026-12-06): repin to tab bar 1.100.6, static code only
 
+- Closed (2026-12-09, docs sweep): pull request 30 is merged; steps 2 to 6 were verified in the next two entries. Left (owner): a `.pag` file whose frame 0 is visible.
 - Context: tab bar `1.100.6` is released on both repositories (main `538de076`, mirror `f72ee86`, Release asset repaired); CollectionViewClassifyMenu pull request 55 is merged (`0baebe25`) and bundles tab bar `6009bbe4` (`1.100.5`).
 - Prompt (verbatim): "升级repin cyltabbar 以下版本继续完成你的todo：macOS/CYLTabBarController: 1.100.6 发布完成，缺框架的资产已补传好。" and "静态编写代码，等符合测试条件时一次性测试。一次性交付合适session进行测试任务。无须等待ci结果，无须等待其他session处理。代码编写优先，测试 CI放最后统一处理。请advisor制定测试条件满足的标准，并请sonnet执行代码编写与测试任务。继续:能做的是把这些平台的代码也静态写出来,但全是标记未验证 静态编写代码完成我手动验证"
 - Prompt (English): "Upgrade and repin the tab bar to the version below and finish your TODOs (1.100.6 is released, the missing framework asset is uploaded)." and "Write the code statically and test once, in one batch, when the test conditions are met; hand testing to a suitable session in one go. Do not wait for CI or other sessions. Code first, tests and CI last. Have the advisor define when the test conditions are met, and have Sonnet do the coding and testing. Continue: statically write these platforms' code too, but mark all of it unverified; when the static code is done I verify it by hand."
@@ -772,8 +775,9 @@ xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme C
 - Acceptance: 100 = the section reads as superseded and points to the repin section; 60 = status line only.
 - Status: DONE (100). The section is headed SUPERSEDED and points to the repin section; its patch instructions are marked historical. Documents only.
 
-## TODO (2026-12-06): verify the repin, checklist steps 2 to 6
+## DONE (2026-12-09; TODO 2026-12-06): verify the repin, checklist steps 2 to 6
 
+- Closed (2026-12-09, docs sweep): the entry says DONE at 60 for builds; pull request 30 is merged (`8b97d6c3`). Device runs are left (phone, DevEco).
 - Prompt (verbatim): "验证：非 iOS 的 pin（Android、鸿蒙、小程序、Flutter）和清单第 2–6 步，仍标记 UNVERIFIED；PR #30 验证前别合并。"
 - Prompt (English): "Verify the non-iOS pins (Android, HarmonyOS, mini program, Flutter) and checklist steps 2 to 6, which are still marked UNVERIFIED; do not merge pull request 30 before they are verified."
 - Acceptance: 100 = steps 2 to 6 pass at `496b630` or later and the results are recorded; 60 = those that pass are recorded, failures listed with the first error.
@@ -785,8 +789,9 @@ xcodebuild build -project Examples/CYLTabBarSPM/CYLTabBarSPM.xcodeproj -scheme C
   - Step 2 Flutter: `flutter pub get` kept the `6009bbe4` refs of `flutter_cyltabbar` (the other `pubspec.lock` changes are this Flutter's drift and were reverted); `pod install` produced no output for over 30 minutes and was stopped. The example is still on CocoaPods (`enable-swift-package-manager: false`); it moves to SwiftPM in the next section.
 - Status: DONE at 60 for builds (iOS launch check recorded in the Flutter section below): steps 2 to 6 pass (step 2 after the move to SwiftPM, see the next section). Builds only: no app is run, no device.
 
-## TODO (2026-12-06): Flutter example on SwiftPM (checklist step 2, TODO 2)
+## DONE (2026-12-09; TODO 2026-12-06): Flutter example on SwiftPM (checklist step 2, TODO 2)
 
+- Closed (2026-12-09, docs sweep): the entry says DONE (100) for builds and the iOS launch check (`9b35f6df`). Its "Not done" list stays.
 - Context: the Flutter example was the only iOS example still on CocoaPods (`enable-swift-package-manager: false`, 12 `pod` lines), which is why step 2 ran `pod install`. React Native iOS stays on CocoaPods: React itself installs through it. Why SwiftPM is now possible: `flutter_cyltabbar` at `6009bbe4` resolves the tab bar by URL (`from: "1.100.4"`, so SwiftPM takes `1.100.6`); the `../../../..` path bug was fixed in 1.100.5.
 - Prompt (verbatim): "advisor分析我们已经完成了 spm替换cocoapods的任务为什么还会出现pod install 命令" (the analysis and the advisor's order: finish TODO 2 now).
 - Prompt (English): "Have the advisor analyze why a `pod install` command still appears although the SwiftPM replacement of CocoaPods is done."
