@@ -223,6 +223,23 @@ function Repair-StaleNetsim {
     Start-Sleep -Seconds 2
 }
 
+# True when a netsimd runs and adb lists $serial as offline.
+function Test-OfflineWithNetsim($adb) {
+    if (-not (Get-Process -Name netsimd -ErrorAction SilentlyContinue)) { return $false }
+    $state = (Invoke-Limited $adb @('devices') 6)  # get-state prints its answer to stderr when offline
+    return (-not $state.TimedOut -and $state.Output -match "$([regex]::Escape($serial))\s+offline")
+}
+
+# Ends every netsimd and the emulator $launched, removes the AVD locks and starts the emulator again; returns the new process.
+function Restart-AfterNetsim($emulator, $arguments, $launched) {
+    Write-Step "[retry] $serial offline for 45 s: ending netsimd and starting the emulator again"
+    Get-Process -Name netsimd -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    & taskkill.exe /PID $launched.Id /T /F 2>&1 | Out-Null
+    Start-Sleep -Seconds 3
+    Get-ChildItem (Join-Path $env:USERPROFILE ".android\avd\$Avd.avd") -Filter '*.lock' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    return Start-Process -FilePath $emulator -ArgumentList $arguments -WindowStyle Hidden -PassThru
+}
+
 function Start-AndroidEmulator($adb) {
     $emulator = Find-AndroidTool 'emulator\emulator.exe' 'emulator'
     if (-not $emulator) { Write-Error 'emulator.exe not found (set ANDROID_SDK_ROOT)'; return $false }
@@ -243,19 +260,11 @@ function Start-AndroidEmulator($adb) {
         if (-not $boot.TimedOut -and $boot.Output -match '1') { Write-Step "[ok] $serial finished booting"; return $true }
         # Watchdog for a hung netsimd that the probe did not recognise: the emulator process runs, but adb has shown
         # "offline" for 45 s (a healthy start answers within about 30 s) while a netsimd exists.
-        if (-not $netsimRetried -and ((Get-Date) - $started).TotalSeconds -gt 45 -and (Get-Process -Name netsimd -ErrorAction SilentlyContinue)) {
-            $state = (Invoke-Limited $adb @('devices') 6)  # get-state prints its answer to stderr when offline
-            if (-not $state.TimedOut -and $state.Output -match "$([regex]::Escape($serial))\s+offline") {
-                if (-not $Force) { Write-Warning "$serial is still offline after 45 s and netsimd is running; if netsimd is hung, run again with -Force (it ends netsimd and starts the emulator again)."; $netsimRetried = $true; continue }
-                Write-Step "[retry] $serial offline for 45 s: ending netsimd and starting the emulator again"
-                Get-Process -Name netsimd -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                & taskkill.exe /PID $launched.Id /T /F 2>&1 | Out-Null
-                Start-Sleep -Seconds 3
-                Get-ChildItem (Join-Path $env:USERPROFILE ".android\avd\$Avd.avd") -Filter '*.lock' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-                $launched = Start-Process -FilePath $emulator -ArgumentList $arguments -WindowStyle Hidden -PassThru
-                $netsimRetried = $true
-                $deadline = (Get-Date).AddSeconds($BootSeconds)
-            }
+        if (-not $netsimRetried -and ((Get-Date) - $started).TotalSeconds -gt 45 -and (Test-OfflineWithNetsim $adb)) {
+            $netsimRetried = $true
+            if (-not $Force) { Write-Warning "$serial is still offline after 45 s and netsimd is running; if netsimd is hung, run again with -Force (it ends netsimd and starts the emulator again)."; continue }
+            $launched = Restart-AfterNetsim $emulator $arguments $launched
+            $deadline = (Get-Date).AddSeconds($BootSeconds)
         }
     }
     Write-Error "$serial did not finish booting in $BootSeconds s"

@@ -4680,6 +4680,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   expired (not delivered), the other three gave no notice (not confirmed read). macOS sessions not told (macOS ran its own
   free-RAM run that day).
 
+## DONE (2026-12-08): SonarCloud S3776 in `restart-emulators.ps1` (pull request 43)
+
+- Prompt (verbatim): "fix https://sonarcloud.io/project/issues?id=ChenYilong_CYLSearchViewController&pullRequest=43&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true"
+- Finding: `Start-AndroidEmulator` has a cognitive complexity of 18 (15 allowed).
+- Result: the netsimd watchdog moved into `Test-OfflineWithNetsim` and `Restart-AfterNetsim`; behaviour unchanged. Not run on Windows (no pwsh on the macOS session): UNVERIFIED until a Windows run.
+
 ## TODO review of docs/ (2026-12-09, Windows)
 
 - Prompt (English): "Go through every document in docs, find the TODOs and keep finishing them."
