@@ -4727,6 +4727,6 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     too (same failures without this change). Not seen in DevTools. HarmonyOS: not done, it needs an API change (`SymbolGlyph`
     takes no media PNG).
   - `restart-emulators.ps1` after the S3776 refactor of pull request 43: parses with no error; `-DryRun` stopped at
-    `C:/w/heavy.lock` (held by another Windows session), which is the intended behavior. A full run on Windows is still open.
+    `C:/w/heavy.lock` (held by another Windows session), which is the intended behavior. Full run on Windows after another session stopped both emulators (lock free): `[start] CYL_Second_API_37 on port 5558`, `[ok] emulator-5558 finished booting` in 29 s. netsimd was healthy, so the watchdog branch (`Test-OfflineWithNetsim`, `Restart-AfterNetsim`) did not run; it is checked only by reading.
   - Still open: React Native app on the published packages and HarmonyOS on the renamed ohpm package; the Android SVGA tab
     icons on the emulator; the 2026-11-17 iOS table patch against `docs/ios-api-alignment.md` (iOS, macOS session).
