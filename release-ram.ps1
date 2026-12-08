@@ -6,7 +6,7 @@
   The entry point of the "Release RAM" task. The manual is docs/Release-RAM.md (Windows section). The steps live in
   scripts/release-ram/; this file only runs them in order, so each step can also be run alone.
 
-    1. scripts/release-ram/stop-apps.ps1              Obsidian, Android Studio, Chrome, Edge
+    1. scripts/release-ram/stop-apps.ps1              Obsidian, Android Studio, Chrome, Edge, llama-server, baidu/Copilot/JetBrains apps
     2. scripts/release-ram/close-explorer-windows.ps1 every File Explorer window; -RestartShell restarts explorer.exe
     3. scripts/release-ram/restart-emulators.ps1      stop (also a busy or hung one) and start the emulators this task needs
     4. scripts/release-ram/set-brightness.ps1         optional, -DimDisplay: built-in display to near black (-Restore undoes it)

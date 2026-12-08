@@ -4510,13 +4510,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Result: section 10 of the handover; three patches in `docs/archive/20261201/`. Binary `.svga` files and the screenshot are not
   committed. TODOs are in section 10.
 
-## Windows: release RAM run of 2026-12-08, Android emulator-5558 not restarted (TODO)
+## Windows: release RAM run of 2026-12-08, Android emulator-5558 not restarted (DONE 2026-12-08, see the netsimd entry below)
 
 - Branch: `docs/release-ram-windows-2026-12-08`.
 - Prompt (English): "Run the Windows chapter of the Release RAM document: close Obsidian, Android Studio, Chrome and Edge, restart the file browser, close the inactive emulators, restart the emulators this task needs."
 - Acceptance: 100 = the apps closed, the explorer restarted, both emulators restarted, the other sessions told; 60 = HarmonyOS restarted and the others told what failed.
 - Result (60): explorer and HarmonyOS done; `emulator-5558` does not boot (record in `docs/Release-RAM.md`, "Test record (2026-12-08, Windows)"). Other sessions were told it is partial.
-- TODO: find why a second Android emulator does not start; then tell the sessions.
+- DONE: the cause was a hung `netsimd` (fixed in pull request 43, `cf6b18b3`); the sessions were told (see below).
 
 ## TODO (2026-12-06): static code for the Windows platforms, tested later in one batch
 
@@ -4614,9 +4614,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   not run either, only their patterns were read against the POM.
 - TODO: (a) when `sh scripts/check-maven-gate.sh` prints `live` for every line: switch the sibling dependencies, the
   `cyltabbarcontroller-*` substitution rules, `android_prerequisites` and the README line in one commit, rerun the bundle and the
-  consumer checks; (b) run `scripts/publish-android.sh staging --version 0.1.3` on a machine with python3; (c) after the merge: tag
-  `0.1.3` (owner approves), USER_MANAGED upload, the owner presses Publish; (d) message mac/CYLTableViewPlaceHolder when
-  `.../cyl-search-view-controller/maven-metadata.xml` answers 200.
+  consumer checks (2026-12-09: `cyl-animated-item`, `cyl-badge`, `cyl-utils` answer 200; `cyl-collection-view-classify-menu`
+  and `cyl-table-view-place-holder(-refresh)` still 404, so still gated); (b) moot: 0.1.3 and 0.1.4 are on Central (DONE);
+  (c) DONE: tags `0.1.3` (1fe4124d) and `0.1.4` (5e189f8f), Central metadata lists both (2026-12-09); (d) DONE 2026-12-09: sent
+  to mac/placeholder (the name mac/CYLTableViewPlaceHolder is not listed), not confirmed read.
 
 ## TODO (2026-12-08): package names consistent across all registries (npm, ohpm; with the pub.dev and Maven entries above)
 
@@ -4675,4 +4676,30 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt (English): "Keep investigating the Android cause and update the script; the cause is still unknown; not yet tried: reboot, cold boot with wiped data, another emulator version."
 - Acceptance: 100 = cause shown by an experiment, script fixed and tested on the failing case, document updated; 60 = cause only.
 - Result (100 for the cause and the fix, the without-`-Force` warning branch untested): a hung `netsimd` from `emulator-5556` blocks every later emulator; see `docs/Release-RAM.md`, "Cause of the failed `emulator-5558` start". `restart-emulators.ps1` now probes it and has a 45 s watchdog. `emulator-5558` boots. Not done: the other Release RAM items (baidu, OneDrive, Copilot, JetBrains, llama-server); `C:` has 6.7 GB free.
-- TODO: tell the Windows and macOS sessions that the emulators were restarted.
+- Sessions told (2026-12-08): sent to four Windows sessions; `windows/CollectionViewClassifyMenu` held the message until it
+  expired (not delivered), the other three gave no notice (not confirmed read). macOS sessions not told (macOS ran its own
+  free-RAM run that day).
+
+## TODO review of docs/ (2026-12-09, Windows)
+
+- Prompt (English): "Go through every document in docs, find the TODOs and keep finishing them."
+- Method: every TODO under `docs/` except `docs/learn-codebase/**`, `docs/archive/**` and patches, checked against the current
+  scripts, registries and tags (master `ab257951`). Classes: done now, gated, already done.
+- Done in this change: the Windows Release RAM additions (`stop-apps.ps1`: keywords baidu, Copilot, JetBrains, `llama-server`,
+  opt-in OneDrive; `docs/Release-RAM.md`); the warning branch of the `netsimd` watchdog tested; the HTTP/1.1 rule applied to
+  `scripts/ci-checkout-dependencies.sh` and `scripts/ci-spm.sh` (`docs/instructions/ci-cd.md`, `git.md`; `pod-lint.sh` is
+  deleted); the Maven notice sent to mac/placeholder; this file's own Maven and release RAM TODO lines updated.
+- Already done, the lines stay as history: tags `0.1.0` to `0.1.4` exist (`docs/Release.md` lines about the first tags); pub.dev
+  `cyl_search_view_controller` 0.1.4 and npm `cyl-search-view-controller-miniprogram` are published
+  (`docs/android-and-cross-platform.md`, npm publish TODO); the documents-only CI skip was seen in runs 46845000137,
+  46850890361 and 47475606981; `consumer link ok` in run 47472224197 (`docs/CI-CD.md`); the HarmonyOS badge entry was closed on
+  screen at `09e923ae`.
+- Gated (not done): the Maven sibling switch (`cyl-collection-view-classify-menu`, `cyl-table-view-place-holder(-refresh)` 404);
+  npm `cyl-table-view-place-holder-miniprogram` and `cyl-collection-view-classify-menu-miniprogram` 404; the tab bar repin to
+  1.101.x and the Flutter example on pub.dev `cyl_tab_bar_controller` (pull request 42, owner); `check-nonios-pins.sh` in CI and
+  `restore-keys` in `ios.yml` (workflow edits, owner); the SwiftPM `from:` bumps (`docs/todo/20261204/SPM-Static-Handoff.md`,
+  iOS, macOS); the mini program keyboard check (owner's phone); SonarCloud import and deleting the archive patches (owner).
+- Open and doable on Windows, not done in this change: build a fresh React Native app on the published packages (Android) and
+  HarmonyOS on the renamed ohpm package; wire the copied magnifier and camera images in as the default icons on Android,
+  HarmonyOS and the mini program (`docs/instructions/resources.md`), with screenshots; compare the 2026-11-17 iOS table patch
+  with `docs/ios-api-alignment.md`; check the Android SVGA tab icons on the emulator.

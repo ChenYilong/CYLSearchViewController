@@ -21,6 +21,8 @@
 #   --max-core-mb N      with --core remote: fail when this repository's mirror clone is larger than N MB (default 50).
 # Folders (fresh each run): $CYL_SPM_WORK (default /private/tmp/xpr/ci-spm) holds derived data, the clone folder and the cache.
 set -u
+# SwiftPM (inside xcodebuild) clones the large tab bar mirror itself: HTTP/1.1, docs/instructions/git.md.
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1
 CORE=local; UDID=""; VER=""; GRAPH=""; DEALLOC=""; TABBAR=""; PLACEHOLDER=""; MAX=50
 while [ "$#" -gt 0 ]; do
   case "$1" in
