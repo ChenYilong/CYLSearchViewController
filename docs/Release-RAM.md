@@ -176,6 +176,28 @@ another session had taken the build lock). The script now always starts with `-r
 The cause of the two disappearances is not proven. Not retested with these flags: another instance of the AVD
 starting beside it, and a windowed start.
 
+### Test record (2026-12-08, Windows)
+
+Real run on the owner's order: `pwsh -File ./release-ram.ps1 -Apply -Force -RestartShell`. The owner said that no
+emulator was being debugged. Obsidian, Android Studio, Chrome and Edge were not running. Other sessions' `emulator-5556`
+(`Medium_Phone_API_37.0`) was never touched.
+
+| Case | Result |
+|:---|:---|
+| Dry run: the HarmonyOS emulator looked busy (an `hdc` shell ran `aa test`, `hilog` or `uitest`) | refused without `-Force`, as designed |
+| File Explorer: close the window, restart `explorer.exe` | pass |
+| HarmonyOS `Mate 70 Pro` with `-Force` (busy) | stopped and started again, twice (about 1 min to boot; not confirmed with `hdc`, which is not on `PATH`) |
+| Android `emulator-5558`, AVD `CYL_Second_API_37`, headless, `swiftshader_indirect` | **fail**: the process exits within 40 s with code -1073741819 (0xC0000005); the script waits 240 s and reports "did not finish booting" |
+| Same, `-gpu off` | the same crash |
+| Same, `-gpu angle_indirect` and `swangle_indirect`, headless, and a windowed start with `swiftshader_indirect` | the process stays up, but adb shows `offline` for more than 8 min; `adb reconnect offline` does not help |
+| HarmonyOS emulator stopped, then Android started again | the same: not the cause |
+| AVD `Medium_Phone_API_37.0` on port 5560 beside the running 5556 | did not appear in `adb devices` within 3 min |
+
+State at the end: `emulator-5558` is not running, the stuck process tree was ended with `taskkill /T /F`. The cause is not
+found. Not tried: a reboot of the machine (this ends the other sessions' emulators and tools), a cold boot of the AVD with
+its data wiped, and a different emulator version. Until then a second Android emulator cannot be started on this machine
+while `emulator-5556` (running since 2026-12-02) is up. Not changed: the script and its flags.
+
 ## macOS
 
 Scripts (POSIX `sh`; run them from the repository root; every script is a dry run unless you pass `--apply`):
