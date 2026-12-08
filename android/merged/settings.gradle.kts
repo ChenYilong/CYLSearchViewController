@@ -32,9 +32,10 @@ fun pinnedCheckout(name: String, url: String, commitProperty: String, dirPropert
     val dir = File(settingsDir, ".cyl-deps/$name")
     // Each step has a time limit and one retry: a checkout of the partial clone downloads its blobs lazily and once hung
     // for 28 minutes on Windows (2026-11-19, OneDrive syncing the folder); long paths are on for deep example folders.
+    // Network git uses HTTP/1.1 (docs/instructions/git.md): over HTTP/2 a clone hung with no output for 12 minutes (2026-12-09).
     fun git(vararg args: String) {
         repeat(2) { attempt ->
-            val process = ProcessBuilder(listOf("git", "-c", "core.longpaths=true") + args).directory(dir.parentFile).inheritIO().start()
+            val process = ProcessBuilder(listOf("git", "-c", "core.longpaths=true", "-c", "http.version=HTTP/1.1") + args).directory(dir.parentFile).inheritIO().start()
             if (process.waitFor(10, java.util.concurrent.TimeUnit.MINUTES)) {
                 check(process.exitValue() == 0) { "git ${args.joinToString(" ")} failed" }
                 return
@@ -48,6 +49,8 @@ fun pinnedCheckout(name: String, url: String, commitProperty: String, dirPropert
     if (!File(dir, ".git").exists()) {
         git("clone", "--filter=blob:none", "--no-checkout", url, dir.name)
     }
+    // The lazy blob downloads of later checkouts read the repository's own setting.
+    git("-C", dir.name, "config", "http.version", "HTTP/1.1")
     val head = ProcessBuilder("git", "rev-parse", "HEAD").directory(dir).start().inputStream.bufferedReader().readText().trim()
     if (head != commit) {
         // Only the folders the build reads (and the root files): a full checkout downloads hundreds of MB of docs

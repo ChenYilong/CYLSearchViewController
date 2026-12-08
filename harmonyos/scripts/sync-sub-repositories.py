@@ -83,7 +83,7 @@ def main():
             repo_dir = os.path.join(tempfile.gettempdir(), 'cyl-harmony-' + cache + '.git')
             if not os.path.isdir(repo_dir):
                 subprocess.run(['git', 'init', '--bare', '-q', repo_dir], check=True)
-            subprocess.run(['git', '-C', repo_dir, 'fetch', '-q', '--filter=blob:none', url, commit], check=True)
+            subprocess.run(['git', '-c', 'http.version=HTTP/1.1', '-C', repo_dir, 'fetch', '-q', '--filter=blob:none', url, commit], check=True)
         target = os.path.join(VENDOR, name)
         shutil.rmtree(target, ignore_errors=True)
         with archive(repo_dir, commit, [path] + extras) as tar:

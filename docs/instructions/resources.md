@@ -75,9 +75,12 @@ when a task adds, changes or compares an image, an icon or another file of a cor
 |:---|:---|:---|:---|:---|
 | The 41 images of the iOS bundle | source | identical | identical | identical (added 2026-11-30) |
 | Found by name (`imageNamed`) | yes | yes | TODO: system symbols only | yes (added 2026-11-30) |
-| Magnifier and viewfinder camera | `CYLSearchMagnifier`, `CYLSearchCameraViewfinder` (added 2026-11-30) | files copied (2026-11-30); TODO: default icons | files copied; TODO: default icons | files copied; TODO: default icons |
+| Magnifier and viewfinder camera | `CYLSearchMagnifier`, `CYLSearchCameraViewfinder` (added 2026-11-30) | default icons since 2026-12-09: `cyl_search_ic_search` and `cyl_search_ic_camera` are `<bitmap>` drawables of the copied PNGs (both seen on emulator-5558) | files copied; TODO: default icons (needs an API change, see below) | default icons since 2026-12-09: `images/search.svg`, `images/camera.svg` and the `.cyl-mask-search` mask use the paths of `scripts/search-icons/*.svg`, the drawings the PNGs come from (not seen in DevTools yet) |
 | Mic, back and the other bar icons | SF Symbols (TODO: no artwork yet) | own or Material drawings | system symbols | own SVG drawings |
 
-TODO: the other cores hold the six new files but still draw their own magnifier and camera; use the files, then
-compare screenshots. TODO: the remaining search bar icons stay different until the iOS bundle has image files for them (rules 2 and 3; task log, "the
+Done 2026-12-09 for Android and the mini program (the line "the other cores still draw their own magnifier and camera").
+TODO (HarmonyOS): the core draws every icon with `SymbolGlyph`, and its public properties (`searchIcon`, `newSearchImage`,
+`suggestionImage`, the named item images) are `sys.symbol` resources; a media PNG cannot go through `SymbolGlyph`. Using
+the files needs an `Image` path beside the symbol path and properties that take either kind: an API change of its own,
+then screenshots. TODO: the remaining search bar icons stay different until the iOS bundle has image files for them (rules 2 and 3; task log, "the
 same search bar icon files on every platform"). HarmonyOS `imageNamed` does not return the bundle images it ships.

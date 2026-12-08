@@ -30,7 +30,9 @@ English translation of the owner's order. The steps for the whole task:
 6. The newer wording of the same order (2026-12-02) adds to the generic task (steps 1 and 2): close the apps whose name
    contains the keyword baidu, close OneDrive, close the apps whose name contains Copilot, close the apps whose name contains
    JetBrains, reset the emulator locks, and close llama-server. The macOS scripts do all of it (see the macOS section). The
-   Windows script does not have these additions yet; the Windows session adds them (not done on 2026-12-02).
+   Windows script does it since 2026-12-09: `stop-apps.ps1` matches the keywords baidu, Copilot and JetBrains and closes
+   llama-server; OneDrive only with `-IncludeOneDrive` (repositories live in OneDrive here, closing it pauses their sync);
+   `restart-emulators.ps1` removes the stale emulator locks.
 
 ## Windows
 
@@ -39,7 +41,7 @@ Scripts (all PowerShell 7, `pwsh`; run them from the repository root):
 | Script | What it does |
 |:---|:---|
 | [release-ram.ps1](../release-ram.ps1) | Entry point: runs the four steps below in order. A plain run is a dry run. |
-| [scripts/release-ram/stop-apps.ps1](../scripts/release-ram/stop-apps.ps1) | Closes Obsidian, Android Studio (`studio64`), Chrome and Edge: asks them to close first, kills what is still alive after 8 s (with the helper processes). |
+| [scripts/release-ram/stop-apps.ps1](../scripts/release-ram/stop-apps.ps1) | Closes Obsidian, Android Studio (`studio64`), Chrome, Edge, `llama-server` and every app whose name, product, company or description contains baidu, Copilot or JetBrains (`-Keywords`); OneDrive only with `-IncludeOneDrive`. Asks them to close first, kills what is still alive after 8 s (with the helper processes). Never closes its own process tree, the shell, services or programs under the Windows folder. |
 | [scripts/release-ram/close-explorer-windows.ps1](../scripts/release-ram/close-explorer-windows.ps1) | Closes every File Explorer window; `-RestartShell` also restarts `explorer.exe`. |
 | [scripts/release-ram/restart-emulators.ps1](../scripts/release-ram/restart-emulators.ps1) | Stops the Android emulator and/or the HarmonyOS emulator, even a busy or hung one, and starts it again. |
 | [scripts/release-ram/set-brightness.ps1](../scripts/release-ram/set-brightness.ps1) | Optional: built-in display to near black; `-Restore` puts it back. |
@@ -341,5 +343,15 @@ cannot start. It did not cause this failure (freeing 4 GB changed nothing) but k
 | Healthy daemon, `-Force -Headless` | probe says "answers", emulator booted |
 | Daemon suspended (`NtSuspendProcess`), probe | the probe still exits at once (it only reads the config): not detected |
 | Same, watchdog with `-Force` | offline 45 s, `netsimd` ended, emulator started again and booted (about 3 min in total) |
-| Same, without `-Force` | not run: the warning branch is untested |
+| Same, without `-Force` (2026-12-09) | after 45 s it warned "emulator-5558 is still offline after 45 s and netsimd is running ... run again with -Force" and ended nothing; a run with `-Force` then brought the emulator back (booted) |
 | Real hung `netsimd` (PID 39704), probe by hand | printed the timeout; ended by hand, then booted in about 30 s |
+
+### Test record (2026-12-09, Windows): `stop-apps.ps1` keywords
+
+| Case | Result |
+|:---|:---|
+| Dry run with the defaults | nothing matched: no Baidu, Copilot, JetBrains or llama-server process was running |
+| `-Apps @() -Keywords notepad`, Notepad open | closed (117 MB) |
+| `-Keywords PowerShell -DryRun` (the script's own shell) | nothing listed: protected |
+| `-Keywords 'Microsoft Corporation' -DryRun` | at first it listed `lsass`, `winlogon`, `dwm` and `svchost`; after the guard (session 0 and the Windows folder skipped) only user apps such as `Widgets` and `msedgewebview2`. Use narrow keywords |
+| Closing a real Baidu, Copilot or JetBrains app | not exercised: none was running |

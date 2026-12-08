@@ -17,7 +17,8 @@ REF="${CYL_PLACEHOLDER_REF:-}"
 if [ -e "$DEST/CYLTableViewPlaceHolder.podspec" ]; then
   echo "Keeping existing $DEST"
 else
-  git clone --quiet "$URL" "$DEST"
+  git -c http.version=HTTP/1.1 clone --quiet "$URL" "$DEST"  # docs/instructions/git.md: network git over HTTP/1.1
+  git -C "$DEST" config http.version HTTP/1.1
   if [ -n "$REF" ]; then
     git -C "$DEST" checkout --quiet "$REF"
   fi
