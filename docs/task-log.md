@@ -26,14 +26,14 @@ begins and becomes `DONE` when it ends.
 
 ## TODO (2026-12-04): bring the SPM migration branch to 100 (feature parity)
 
-- Sweep (2026-12-09): green CI, release 0.1.1 (and 0.1.2 to 0.1.4) and the tab bar plugin are done; the Flutter plugin manifest floor moved to `from: "0.1.1"` in this sweep. Left: the PAG demo (needs a `.pag` file, owner) and seeing the tab icons move under SwiftPM (this Mac).
+- Sweep (2026-12-09): green CI, release 0.1.1 (and 0.1.2 to 0.1.4) and the tab bar plugin are done. Pending: the Flutter plugin manifest floor `from: "0.1.1"` (the Flutter example's iOS build failed while updating packages, exit 128; under investigation in this sweep). Left: the PAG demo (needs a `.pag` file, owner) and seeing the tab icons move under SwiftPM (this Mac).
 - Prompt (verbatim): "sonnet即可执行advisor计划，将spm迁移分支执行到100分"
 - Prompt (English): Sonnet carries out the advisor's plan and brings the SPM migration branch to 100.
 - Done: 87/100 (docs/Swift-Package-Manager.md, "Round 2"). Left: green CI (+3); SVGA/PAG, release 0.1.1, flutter_cyltabbar (+10).
 
 ## TODO (2026-12-04): feature parity of the podspecs and the Swift package manifests
 
-- Sweep (2026-12-09): plan steps 2, 3, 4, 6 and 7 are done (green run 47249119054, SVGA through the tab bar mirror 1.100.3, the Flutter example on SwiftPM); step 5, the Flutter manifest `from: "0.1.1"`, is done in this sweep. Left: PAG (owner, a `.pag` file).
+- Sweep (2026-12-09): plan steps 2, 3, 4, 6 and 7 are done (green run 47249119054, SVGA through the tab bar mirror 1.100.3, the Flutter example on SwiftPM). Pending: step 5, the Flutter manifest `from: "0.1.1"` (see the entry above). Left: PAG (owner, a `.pag` file).
 - Prompt (verbatim): "advisor制作表格，写入spm瘦身文档，对比项目根目录中Package.swift 与项目中所有的podspce文件做表格，评估spm迁移后功能保留的完整性评分。制作评分标准，打分，并执定下一步计划与建议交给sonnet执行"
 - Prompt (English): The advisor makes comparison tables of Package.swift and all podspecs in the SPM slimming document, scores how complete
   the features are after the SPM migration with a rubric, and sets the next plan for Sonnet to execute.
@@ -4720,8 +4720,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `wechat-miniprogram-cylsearch`, `flutter_cylsearch`, `harmonyos/cylsearch`), HarmonyOS module name and `module.json5`, the
   example project name, dated DONE records in `docs/miniprogram-api-alignment.md`, upstream names until their gates answer 200.
 
-## TODO (2026-12-08): the Flutter main library follows the package name (0.1.4)
+## DONE (2026-12-09; TODO 2026-12-08): the Flutter main library follows the package name (0.1.4)
 
+- Closed (2026-12-09, docs sweep): Maven Central serves `io.github.chenyilong:cyl-search-view-controller:0.1.4` (the POM answers 200,
+  checked 2026-12-09), so the owner published deployment 1ede4915; every registry of 0.1.4 is live.
 - Context: 0.1.3 published `cyl_search_view_controller` with the main library still at `lib/flutter_cylsearch.dart` plus a
   re-export `lib/cyl_search_view_controller.dart`; the owner's correction to the rename prompt removes that.
 - Requirements: rename `lib/flutter_cylsearch.dart` to `lib/cyl_search_view_controller.dart`, update its imports (tests,
@@ -4761,17 +4763,17 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 100 = every (a) closed with evidence, every (b) done and tested, every (c) names its blocker; 60 = (a) closed and
   the triage written here.
 - Triage (2026-12-09, three read-only agents, evidence checked against `master`): about 75 open headings. Closed with evidence
-  (heading now `DONE (2026-12-09; TODO …)`, first bullet "Closed (2026-12-09, docs sweep)"): 35 in this file, 3 in CI-CD.md, 5 in
+  (heading now `DONE (2026-12-09; TODO …)`, first bullet "Closed (2026-12-09, docs sweep)"): 36 in this file, 3 in CI-CD.md, 5 in
   Swift-Package-Manager.md, 7 in qmui-search-controller.md, 3 in Release.md; superseded ones say `superseded`. Partly done entries keep
   `TODO` and got a first bullet "Sweep (2026-12-09)" with what is done and what is left, and who blocks it.
-- Done in this sweep (code): the Flutter plugin's iOS `Package.swift` asks for the core `from: "0.1.1"` (was `0.1.0`; plan step 5 of
-  docs/Swift-Package-Manager.md); the mini program `pretest` creates `example/miniprogram/components` (no network), and the two
+- Done in this sweep (code): the mini program `pretest` creates `example/miniprogram/components` (no network), and the two
   tests that need the full sync skip without it, like the others: a fresh checkout gives 184 pass, 0 fail, 5 skipped (was 3 failures);
   docs/instructions/dependencies.md names the current non-iOS pins; a cold consumer of 0.1.1 resolves (docs/Release.md).
 - Product defects carried forward from the closed entries (not fixed; owner in brackets):
-  1. The React Native codegen spec declares 9 commands that `CylsearchBarView.mm` does not implement (`setText`,
-     `performFirstLevelTap`, `hideBackButton`, `setIconified`, `beginNewSearch`, `completeSearch`, `selectSearch`, `approveSubmit`,
-     `requestState`) and 3 props it ignores (this repository, this Mac).
+  1. (Correction, 2026-12-09: not a defect.) The React Native codegen spec declares 11 bar commands that iOS does not implement
+     (`setText`, `submit`, `performFirstLevelTap`, `hideBackButton`, `hideKeyboard`, `setIconified`, `beginNewSearch`, `completeSearch`,
+     `selectSearch`, `approveSubmit`, `requestState`); the spec documents them as "Android only so far" and the JS handle drops them on
+     iOS (`supported = Platform.OS === 'android'`). A parity gap; the iOS core has every method.
   2. The React Native iOS Debug build failed to link (`facebook::react::Props::getDebugProps()`), never investigated (this Mac).
   3. Flutter predictive back does not drive the bar; React Native hardware back skips the reverse animation (this Mac).
   4. HarmonyOS: an item badge covers the first character of a text-only item (fix in tab bar `6009bbe4`, never seen; DevEco);
@@ -4783,7 +4785,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   7. Android example tab bar light in dark mode, FLAT white icons on a white bar; the React Native centre tab title stays black
      (CYLTabBarController / owner); the tab bar at `6009bbe4` was never seen on screen on Android, Flutter and React Native.
 - Left for this Mac, ranked (estimates for this machine under its usual load):
-  1. React Native iOS bridge: the 9 commands and 3 props of item 1 (about 5 hours).
+  1. The React Native iOS Debug link failure of item 2 (45 minutes; a working React Native iOS build is needed for item 1 anyway),
+     then the 11 bar commands of item 1 on iOS (about 4 hours, own pull request).
   2. The iOS magnifier and camera PNGs as the default icons of the Android core and the mini program, with screenshots (2 hours).
   3. Dark mode of the React Native and Flutter contact tags pages (35 minutes); `style.animationSpeed` overridden by the item's
      speed 1 (animated-icon-component.md row 42, 45 minutes).
