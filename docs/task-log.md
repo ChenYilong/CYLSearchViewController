@@ -4667,4 +4667,4 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   re-export file." (Also relayed by mac/placeholder, reference CYLTableViewPlaceHolder PR #62.)
 - Acceptance (100): no `flutter_cylsearch.dart` outside history; analyze and tests pass; `dart pub publish --dry-run` 0
   warnings; 0.1.4 tagged and published on pub.dev with the owner's approval. (60): merged, not yet published.
-- Status: started.
+- Status: DONE (100). PR #40 merged (5e189f8f), tag 0.1.4; pub.dev `cyl_search_view_controller` 0.1.4 published by the Release workflow (automated publishing on); npm mini program 0.1.4 published; Maven 0.1.4 deployment 1ede4915 validated, waiting for the owner's Publish.
