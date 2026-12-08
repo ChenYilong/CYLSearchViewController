@@ -1,4 +1,4 @@
-// The resources module of cyl-search-miniprogram (iOS `CYLSearchResources.swift`): the package's images and localized
+// The resources module of cyl-search-view-controller-miniprogram (iOS `CYLSearchResources.swift`): the package's images and localized
 // strings, the suggestion cache (the `CYLSearchSuggestionCache` protocol, `CYLSearchSuggestionCachePolicy` and the
 // private default store), the format of the core's strings, the navigation bar metrics of a "navigationStyle":
 // "custom" page, and the few platform names the models were written against (ported from the HarmonyOS models).

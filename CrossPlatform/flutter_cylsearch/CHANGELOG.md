@@ -1,3 +1,13 @@
+## 0.1.3
+
+* Renamed on pub.dev: this package was `flutter_cylsearch` (0.1.2 and earlier, discontinued); from 0.1.3 it is
+  `cyl_search_view_controller`, the snake_case of the pod name CYLSearchViewController, as every ChenYilong Flutter package.
+  Migration: in `pubspec.yaml` replace `flutter_cylsearch: ^0.1.2` with `cyl_search_view_controller: ^0.1.3`, and
+  `import 'package:flutter_cylsearch/flutter_cylsearch.dart';` with
+  `import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';` (`.../flutter_cylsearch.dart` still works). Nothing else changes: the Dart API, the channels, the
+  Android package and the plugin classes are the same. On iOS the Swift package, module and product are now
+  `cyl_search_view_controller` / `cyl-search-view-controller`. Do not depend on both packages: they register the same native classes.
+
 ## 0.1.2
 
 * Android: the plugin depends on `io.github.chenyilong:cylsearch:0.1.2` from Maven Central (was the source module), so an app

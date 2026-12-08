@@ -227,7 +227,7 @@ project code draws or animates it.
 
 ### Flutter on SwiftPM: plugin done, example blocked (2026-12-04)
 
-- Plugin: `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift` (releases by URL; the podspec stays). Verified with a
+- Plugin: `CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller/Package.swift` (releases by URL; the podspec stays). Verified with a
   throwaway app (Flutter 3.47.9, `flutter: config: enable-swift-package-manager: true` in its pubspec, never the global flag): no Podfile,
   `flutter build ios --simulator` succeeds, the app shows `CYLSearchView` with its placeholder image and text on an iOS 27.2 simulator.
 - Decision (agent, owner may overrule): the plugin takes the published core mirror (`from: "0.1.0"`), not the working tree, because a

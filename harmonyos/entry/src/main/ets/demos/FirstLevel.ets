@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { LengthMetrics } from '@kit.ArkUI';
-import { CYLSearchBarSearchButtonStyle, CYLSearchBarView, CYLSearchNavigationPage } from 'cylsearch';
+import { CYLSearchBarSearchButtonStyle, CYLSearchBarView, CYLSearchNavigationPage } from 'cyl-search-view-controller';
 import { cylAppText, CYLDemoRoute, CYLSearchSecondLevelParam } from '../common/DemoCommon';
 import { CYLDiscoverTopic, cylLoadDiscoverData } from './Discover';
 

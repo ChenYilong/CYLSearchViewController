@@ -13,7 +13,7 @@ import {
   type CYLSearchBarAccessory,
   type CYLSearchBarHandle,
   type CYLEdgeInsets,
-} from 'react-native-cylsearch';
+} from 'cyl-search-view-controller-react-native';
 
 const COLORS = [
   '#FF3B30',

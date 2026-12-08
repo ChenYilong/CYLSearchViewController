@@ -4,7 +4,7 @@ import {
   CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLTagListState,
   CYLTagListView, CYLTagLongPressActions, CYLTagTitleMaxLines
 } from '@cyl/classifymenu';
-import { CYLSearchTagListStyle } from 'cylsearch';
+import { CYLSearchTagListStyle } from 'cyl-search-view-controller';
 
 /**
  * One row of a grouped demo list: the tag's main title and icon, and the subtitle a long press shows in a callout.

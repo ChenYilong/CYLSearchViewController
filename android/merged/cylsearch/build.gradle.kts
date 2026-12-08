@@ -93,7 +93,7 @@ afterEvaluate {
             create<MavenPublication>("release") {
                 from(components["release"])
                 groupId = project.group.toString()
-                artifactId = "cylsearch"
+                artifactId = "cyl-search-view-controller"
                 version = project.version.toString()
                 artifact(javadocJar)
                 // The AAR carries META-INF/cylsearch/LICENSE (MIT) and the notices of the icons it ships

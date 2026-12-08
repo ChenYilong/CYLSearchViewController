@@ -9,7 +9,7 @@ import {
   CYLSearchBarView,
   CYLSearchComponent,
   CYLSearchView
-} from 'cylsearch';
+} from 'cyl-search-view-controller';
 import { CYLDemoNavBar, cylDemoText, CYLSnackbar, CYLSnackbarView, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
 
 /**

@@ -14,7 +14,7 @@ import {
   CYLSearchNavigationPage,
   CYLSearchNavigationTitleBar,
   CYLSearchRefreshButton
-} from 'cylsearch';
+} from 'cyl-search-view-controller';
 import { cylAppText, CYLDemoRoute, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
 
 /**

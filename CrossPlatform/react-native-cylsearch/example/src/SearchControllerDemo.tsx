@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CYLSearchListView } from 'react-native-cylsearch';
+import { CYLSearchListView } from 'cyl-search-view-controller-react-native';
 
 /**
  * The keywords of QDSearchViewController (QMUIDemo_iOS), as in the iOS and Android examples.

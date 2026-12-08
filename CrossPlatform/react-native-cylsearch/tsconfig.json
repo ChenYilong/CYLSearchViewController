@@ -2,12 +2,12 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "react-native-cylsearch": ["./src/index"]
+      "cyl-search-view-controller-react-native": ["./src/index"]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,
     "customConditions": [
-      "react-native-cylsearch-source",
+      "cyl-search-view-controller-react-native-source",
       "react-native-cyltabbar-source",
       "react-native-strict-api"
     ],

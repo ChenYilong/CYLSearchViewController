@@ -1,4 +1,7 @@
-# cyl-search-miniprogram
+# cyl-search-view-controller-miniprogram
+
+Named `cyl-search-miniprogram` up to 0.1.2 (deprecated): replace it with `cyl-search-view-controller-miniprogram` in
+`package.json`, the `usingComponents` paths and `require(...)`; nothing else changes.
 
 CYLSearchViewController for WeChat Mini Program, with the iOS API names: two components and three core modules, as
 the iOS core's `Sources/CYLSearchBar` (`CYLSearchBarView.swift`, `CYLSearchView.swift`, `CYLSearchResources.swift`):
@@ -18,7 +21,7 @@ CYLTableViewPlaceHolder's mini program package, `cyl-placeholder-miniprogram` (p
 
 ## Install
 
-1. `npm i cyl-search-miniprogram` in your mini program's folder.
+1. `npm i cyl-search-view-controller-miniprogram` in your mini program's folder.
 2. Install the sub-dependency at the pinned commit: the folders `src/cyl-placeholder` and `src/cyl-refresh` of
    `CrossPlatform/wechat-miniprogram-cylplaceholder` in
    [CYLTableViewPlaceHolder](https://github.com/ChenYilong/CYLTableViewPlaceHolder) go into
@@ -41,19 +44,19 @@ CYLTableViewPlaceHolder's mini program package, `cyl-placeholder-miniprogram` (p
    shows its `image`. A GIF item can also give `gifFirstFrame` and `gifLastFrame` (still images shown before and
    after it plays) and `gifDuration` (one pass in ms; 0: the registered GIF's, else 1000); any animated item can give
    `animationAutoplay` (default false: it rests until tapped or played; true plays it once when it appears) and `animationEmbedded` (default false).
-3. DevTools > Tools > Build npm (构建 npm). The components are then `cyl-search-miniprogram/<component>/index`:
+3. DevTools > Tools > Build npm (构建 npm). The components are then `cyl-search-view-controller-miniprogram/<component>/index`:
 
 ```json
 {
   "usingComponents": {
-    "cyl-search-bar": "cyl-search-miniprogram/cyl-search-bar/index",
-    "cyl-search": "cyl-search-miniprogram/cyl-search/index"
+    "cyl-search-bar": "cyl-search-view-controller-miniprogram/cyl-search-bar/index",
+    "cyl-search": "cyl-search-view-controller-miniprogram/cyl-search/index"
   }
 }
 ```
 
 Without npm: copy `src/` into your mini program (for example as `components/`) and use
-`/components/cyl-search-bar/index`. The JavaScript API is `require('cyl-search-miniprogram')` (or
+`/components/cyl-search-bar/index`. The JavaScript API is `require('cyl-search-view-controller-miniprogram')` (or
 `require('/components/index')` in a copy): `CYLSearchBarView`, `CYLSearchBarItem`, `CYLSearchBarMode`, `CYLSearchView`,
 `CYLSearchViewDelegate`, `CYLSearchViewDataSource`, `CYLSearchSuggestionStyle`, `CYLSearchResources`,
 `CYLSearchSuggestionCache`, `CYLSearchSuggestionCachePolicy` and the helpers `cylFoldTags`, `cylNavigationMetrics`,

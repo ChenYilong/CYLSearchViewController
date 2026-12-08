@@ -1,5 +1,5 @@
 {
-  "name": "cyl-search-miniprogram",
+  "name": "cyl-search-view-controller-miniprogram",
   "version": "0.1.0",
   "description": "CYLSearchViewController for WeChat Mini Program: the cyl-search-bar (one search, or several with mode \"multiple\") and cyl-search (suggestions, results, pull-to-refresh, overlay or inline) components with the iOS API and the resources module (strings, suggestion cache), localized in 4 languages; placeholders and refresh from CYLTableViewPlaceHolder, bar items drawn by CollectionViewClassifyMenu's cyl-tag-button",
   "license": "MIT",

@@ -233,7 +233,7 @@ Toolchain: the official `swift:6.1-noble` image layers, unpacked by hand into a 
 
 | Check | Result |
 |:---|:---|
-| `swift package dump-package` and `describe`: root `Package.swift`, `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift`, `CYLSearchExample/Packages/ExampleDependencies/Package.swift` | All three parse (tools 6.1.0); ranges as documented above |
+| `swift package dump-package` and `describe`: root `Package.swift`, `CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller/Package.swift`, `CYLSearchExample/Packages/ExampleDependencies/Package.swift` | All three parse (tools 6.1.0); ranges as documented above |
 | `swift package resolve` of the root manifest, empty scratch path | Resolves: ClassifyMenu-Swift 1.0.1, tab bar mirror 1.100.2, PlaceHolder-Swift 2.0.0, Dealloc-Swift 1.4.0, plus `lottie-spm` 4.6.1 and `rive-ios` 6.31.0; binary artifacts download (Lottie 208 MB, Rive 505 MB extracted) once the proxy CA is in the toolchain's certificate file |
 | README consumer (`CYLSearchViewController-Swift` `from: "0.1.0"`, a new empty package) | Resolves the same set at 0.1.0; `repositories/`: this mirror 268 KB, PlaceHolder-Swift 1104 KB, tab bar mirror 2692 KB, ClassifyMenu-Swift 5120 KB, `rive-ios` 26300 KB, `lottie-spm` 93388 KB |
 
@@ -514,7 +514,7 @@ Order: step 1, step 3, step 4 and 5 (they do not need the tab bar's decision for
 | Podspec | Manifest |
 |:---|:---|
 | `CYLSearchViewController.podspec` (core) | root `Package.swift` |
-| `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch.podspec` | `CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift` |
+| `CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller.podspec` | `CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller/Package.swift` |
 | `CrossPlatform/react-native-cylsearch/Cylsearch.podspec` | none: N/A (owner: "leave React Native as is (RN has no SwiftPM path yet)") |
 
 The other two manifests (`CYLSearchExample/Packages/ExampleDependencies/Package.swift` and the throwaway consumer of

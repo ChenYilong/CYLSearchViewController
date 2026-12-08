@@ -95,7 +95,7 @@ Score: 5/5 = 100.
   cross-platform (React Native, Flutter; Flutter first, adapt React Native after Flutter passes its tests)
   support, adapted for Android and the HarmonyOS NEXT system."
 - Status: logged, not started; waits for the search API parity task and the Swift migration.
-- Mini programs (2026-11-14, first increment): `CrossPlatform/wechat-miniprogram-cylsearch` (npm `cyl-search-miniprogram`):
+- Mini programs (2026-11-14, first increment): `CrossPlatform/wechat-miniprogram-cylsearch` (npm `cyl-search-view-controller-miniprogram`):
   the `cyl-search-bar` component with appended items and the bordered style, the `cyl-search` page component, and
   view-free logic (`CYLSearchSuggestionStore` with the four policies on `wx` storage, `CYLSearchBarItem` /
   `CYLSearchBarItems`, `CYLSearchViewModel` with the cache-first list, `focusesSearchFieldOnShow`, the empty-cache and
@@ -112,15 +112,15 @@ Score: 5/5 = 100.
     ![WeChat Mini Program in DevTools](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/miniprogram-search-devtools.png) (commit 918a194, 2026-11-15)
   - TODO (2026-11-15): publish the mini program library to npm. Prompt (verbatim): "在跨端相关文档中标记TODO：小程序封装成库
     cyl- 开头的小程序库，用 npm 打包加「构建 npm」实际验证过。提醒我的话先运行 ! npm login。 然后继续你未完成的任务。"
-    - Done: the mini program is packaged as the library `cyl-search-miniprogram` (`cyl-` like CYLTableViewPlaceHolder's
+    - Done: the mini program is packaged as the library `cyl-search-view-controller-miniprogram` (`cyl-` like CYLTableViewPlaceHolder's
       `cyl-placeholder-miniprogram` and CYLTabBarController's `cyl-tabbar-miniprogram`), checked as a library: `npm pack`,
       the tarball installed into a new mini program, WeChat DevTools' Build npm, the components rendered and
-      `require('cyl-search-miniprogram')` resolved (`docs/miniprogram-api-alignment.md`, "cyl-search-miniprogram as a mini
+      `require('cyl-search-view-controller-miniprogram')` resolved (`docs/miniprogram-api-alignment.md`, "cyl-search-view-controller-miniprogram as a mini
       program library"). The example is consistent with iOS first, as the user asked (same document, "the example as on
       iOS, before publishing to npm").
     - Left: `npm publish` from `CrossPlatform/wechat-miniprogram-cylsearch`. Reminder for the user: run `! npm login`
       first (in the Claude Code prompt), then ask for the publish. Check before publishing: the name is free on npm
-      (2026-11-15: `npm view cyl-search-miniprogram` gives 404, so are `cyl-placeholder-miniprogram` and
+      (2026-11-15: `npm view cyl-search-view-controller-miniprogram` gives 404, so are `cyl-placeholder-miniprogram` and
       `cyl-tabbar-miniprogram`), the version (`0.1.0`), `npm pack --dry-run` lists only `src/`, `README.md` and `LICENSE`.
     - Also open: the dark appearance is configured but not seen (switch the DevTools simulator to dark mode); DevTools
       asks once in its own window before running the project's sync hooks.
@@ -143,7 +143,7 @@ Score: 5/5 = 100.
     (`onTextChanged`, `onSubmitted`, `onSuggestionSelected`, `onClose`, `onCancel`). The native views use the Flutter
     app's theme brightness: on a dark-mode system with a light app the first Android run showed a black page and
     white text, now fixed (AppCompat Light / Dark theme on Android, `overrideUserInterfaceStyle` on iOS).
-  - Android: the plugin depends on `io.github.chenyilong:cylsearch`; the example includes `android/merged` as a composite
+  - Android: the plugin depends on `io.github.chenyilong:cyl-search-view-controller`; the example includes `android/merged` as a composite
     build. A composite build allows one Android Gradle plugin, and Flutter 3.47 needs AGP 8.11.1 and Kotlin 2.2.20,
     so `android/merged` moved from AGP 8.7.3 / Kotlin 2.0.21 to those (it builds and its tests pass).
   - iOS: CocoaPods with the local core pod and the sub-repositories pinned by commit, static frameworks. Swift
@@ -271,7 +271,7 @@ Score: 5/5 = 100.
     first. Then React Native, then HarmonyOS NEXT (the emulator image is
     downloaded; a device still has to be created in DevEco's Device Manager).
 
-## DONE (2026-11-14; TODO 2026-11-13): React Native: `react-native-cylsearch`, wrapping the native core
+## DONE (2026-11-14; TODO 2026-11-13): React Native: `cyl-search-view-controller-react-native`, wrapping the native core
 
 - Context: the third cross-platform step after Android and Flutter (first TODO of this document), with the same
   requirements as Flutter: the tag style, the Discover page and the empty placeholders, by wrapping the native core.
@@ -286,7 +286,7 @@ Score: 5/5 = 100.
     `CYLSearchView`, `CYLSearchBarView`, `CYLTagListView` pass the color scheme.
   - iOS: the podspec depends on CYLSearchViewController (static frameworks); the `.mm` views import
     CYLTableViewPlaceHolder's header before the generated Swift header (it uses `CYLPlaceholderScenario`).
-  - Android: the module depends on `io.github.chenyilong:cylsearch:0.1.2`; the example substitutes it with `android/merged`
+  - Android: the module depends on `io.github.chenyilong:cyl-search-view-controller:0.1.3` (was `cylsearch:0.1.2`, renamed 2026-12-08); the example substitutes it with `android/merged`
     (`includeBuild`, as the Flutter example), which needed one AGP version: `android/merged` and the Flutter example
     moved to React Native 0.88's AGP 9.2.1 and Gradle 9.4.1 (`06865a5`). `CYLSearchBarView` is final, so the
     component wraps it in a `FrameLayout`.

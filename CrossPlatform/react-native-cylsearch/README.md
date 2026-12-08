@@ -1,4 +1,6 @@
-# react-native-cylsearch
+# cyl-search-view-controller-react-native
+
+The npm name follows the iOS pod name (2026-12-08); the package was never published as `react-native-cylsearch`.
 
 CYLSearchViewController (iOS) and its Android port as React Native Fabric components
 
@@ -6,7 +8,7 @@ CYLSearchViewController (iOS) and its Android port as React Native Fabric compon
 
 
 ```sh
-npm install react-native-cylsearch
+npm install cyl-search-view-controller-react-native
 ```
 
 
@@ -22,7 +24,7 @@ The components follow the classes of the native search core (`CYLSearchBar`: iOS
 | `CYLTagListView` | CollectionViewClassifyMenu `CYLTagListView` | `tags`, `foldControlPosition`, `onTagSelect` |
 
 ```tsx
-import { CYLSearchBarView, CYLSearchView } from 'react-native-cylsearch';
+import { CYLSearchBarView, CYLSearchView } from 'cyl-search-view-controller-react-native';
 
 <CYLSearchBarView style={{ height: 52 }} mode="multiple" searches={['Swift']} onCompleteSearch={(e) => {}} />
 
@@ -45,7 +47,8 @@ package depends on no other search library.
 
 ## Building the example on Windows
 
-- Clone to a short path (for example `C:s`) or enable long paths (`LongPathsEnabled`): the Android build
+- Clone to a short path (for example `C:
+s`) or enable long paths (`LongPathsEnabled`): the Android build
   compiles native code under `node_modules` with CMake and ninja, whose object paths pass 260 characters from a deep
   folder (`Filename longer than 260 characters`). A junction does not help, it resolves to the long path.
 - The Android SDK path must have no spaces (CMake would call the short `CLANG_~1.EXE`), and `JAVA_HOME` must be a JDK 17

@@ -16,7 +16,7 @@ import {
   CYLSearchSuggestionStyle,
   CYLSearchView,
   CYLSearchViewDataSource
-} from 'cylsearch';
+} from 'cyl-search-view-controller';
 
 function context(): common.Context {
   return abilityDelegatorRegistry.getAbilityDelegator().getAppContext();

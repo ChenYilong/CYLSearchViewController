@@ -35,8 +35,8 @@ need $CORE "s.resources = 'Resources/CYLSearchViewController.bundle'" "the resou
 need Package.swift '.copy("Resources/CYLSearchViewController.bundle")' "the resources"
 same_deps $CORE Package.swift none none
 
-FSPEC=CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch.podspec
-FPKG=CrossPlatform/flutter_cylsearch/ios/flutter_cylsearch/Package.swift
+FSPEC=CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller.podspec
+FPKG=CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller/Package.swift
 need $FSPEC "s.platform = :ios, '15.0'" "the iOS version"
 need $FPKG '.iOS("15.0")' "the iOS version"
 need $FSPEC "s.swift_version = '5.0'" "the Swift version"
@@ -49,7 +49,7 @@ same_deps $FSPEC $FPKG Flutter FlutterFramework
 # Flutter example fails (../FlutterFramework does not exist there; 2026-12-04). Only an example that still has a Podfile
 # builds with CocoaPods; the example moved to SwiftPM on 2026-12-06 (no Podfile) and may reference the folder.
 FPROJ=CrossPlatform/flutter_cylsearch/example/ios/Runner.xcodeproj/project.pbxproj
-if [ -f CrossPlatform/flutter_cylsearch/example/ios/Podfile ] && grep -q 'path = ../../ios/flutter_cylsearch;' $FPROJ; then
+if [ -f CrossPlatform/flutter_cylsearch/example/ios/Podfile ] && grep -q 'path = ../../ios/cyl_search_view_controller;' $FPROJ; then
   echo "parity: $FPROJ references the plugin's Swift package folder" >&2; fail=1
 fi
 

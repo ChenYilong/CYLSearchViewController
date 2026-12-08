@@ -1,7 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_cylsearch/flutter_cylsearch.dart';
+import 'package:cyl_search_view_controller/flutter_cylsearch.dart';
 
 import 'qmui_strings.dart';
 
