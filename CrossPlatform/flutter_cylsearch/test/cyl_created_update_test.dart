@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:cyl_search_view_controller/flutter_cylsearch.dart';
+import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A widget changed before its native view reported its creation (the native view still has the first creation

@@ -4655,3 +4655,16 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Maven staging POM and mavenLocal consumer. Old names left on purpose: folder names (`react-native-cylsearch`,
   `wechat-miniprogram-cylsearch`, `flutter_cylsearch`, `harmonyos/cylsearch`), HarmonyOS module name and `module.json5`, the
   example project name, dated DONE records in `docs/miniprogram-api-alignment.md`, upstream names until their gates answer 200.
+
+## TODO (2026-12-08): the Flutter main library follows the package name (0.1.4)
+
+- Context: 0.1.3 published `cyl_search_view_controller` with the main library still at `lib/flutter_cylsearch.dart` plus a
+  re-export `lib/cyl_search_view_controller.dart`; the owner's correction to the rename prompt removes that.
+- Requirements: rename `lib/flutter_cylsearch.dart` to `lib/cyl_search_view_controller.dart`, update its imports (tests,
+  example), no re-export file; version 0.1.4 (podspec, pubspec), CHANGELOG migration notes. The Maven pins stay at 0.1.3 (live).
+- Prompt (verbatim): "fix 包名还没改flutter_cylsearch: ^0.1.2 Correction to the rename prompt: also rename the main library
+  lib/<old>.dart to lib/<new>.dart and update its imports; flutter pub publish --dry-run warns otherwise. Do not add a
+  re-export file." (Also relayed by mac/placeholder, reference CYLTableViewPlaceHolder PR #62.)
+- Acceptance (100): no `flutter_cylsearch.dart` outside history; analyze and tests pass; `dart pub publish --dry-run` 0
+  warnings; 0.1.4 tagged and published on pub.dev with the owner's approval. (60): merged, not yet published.
+- Status: started.

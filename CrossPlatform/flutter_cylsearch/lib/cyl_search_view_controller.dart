@@ -1,5 +1,9 @@
-/// The library named after the package (pub.dev expects `lib/<package name>.dart`): the same API as
-/// `flutter_cylsearch.dart`, which keeps its name (renamed package, 0.1.3; only the package name changed).
+/// CYLSearchViewController for Flutter: the native search page and search bar of the CYLSearchBar core (iOS Swift,
+/// Android `cylsearch`) as widgets: `CYLSearchView` (suggestions, results, pull-to-refresh, the empty results
+/// placeholder) with `CYLSearchViewWidgetController`, `CYLSearchBarView` (single or multiple searches) with
+/// `CYLSearchBarWidgetController`, and CollectionViewClassifyMenu's `CYLTagListView`.
 library;
 
-export 'flutter_cylsearch.dart';
+export 'src/cyl_search_resources.dart';
+export 'src/cyl_search_view.dart';
+export 'src/cyl_search_list_view.dart';

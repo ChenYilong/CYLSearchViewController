@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:cyl_search_view_controller/flutter_cylsearch.dart';
+import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
 
 import 'discover_page.dart';
 import 'example_texts.dart';
