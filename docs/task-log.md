@@ -4518,3 +4518,34 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 100 = the code is written, the static gates are met and the owner's run passes; 60 = code written and static gates met, owner's run listed.
 - Status: CODE WRITTEN, UNVERIFIED (static). Score 60. The advisor was rate-limited: the standard is Sonnet's. Details and the owner's run: section 11 of docs/todo/20261201/Next-Green-CI-Release-0.1.1-NonIOS-Pins-By-Tag-Publish-Decision.md.
 - TODO: the owner's run; the by-tag resolvers (owner decision); `1.100.6` once ClassifyMenu bundles it.
+
+## TODO (2026-12-08): rename the Flutter package flutter_cylsearch to cyl_search_view_controller
+
+- Context: branch `feat/rename-cyl-search-view-controller`, from `master` `c6b00dd1` (release 0.1.2). `flutter_cylsearch` 0.1.2 is on
+  pub.dev (first version, uploaded by hand on 2026-12-08). pub.dev cannot rename a package, so a new package is published and the old
+  one is discontinued. Next tag: `0.1.3` (pub.dev version = tag, pattern `{{version}}`). `flutter_cylsearch` depends on no cyl Dart
+  package. The example depends on `flutter_cyltabbar` (CYLTabBarController, git ref): it keeps that name until
+  `cyl_tab_bar_controller` answers 200 on pub.dev (never mix old and new names).
+- Requirements:
+  1. Naming rule for every ChenYilong Flutter package: snake_case of the repository's pod name, `cyl_` prepended when the pod name does
+     not start with CYL (CYLSearchViewController -> `cyl_search_view_controller`).
+  2. Rename every Flutter identifier with the old name, shaped after `flutter create --template=plugin --org com.cyl
+     --platforms=android,ios cyl_search_view_controller`: folder, pubspec name, `lib/cyl_search_view_controller.dart`, imports; Android
+     package and namespace `com.cyl.cyl_search_view_controller`, plugin class `CylSearchViewControllerPlugin`, `rootProject.name`;
+     iOS podspec and `Package.swift` (package and target `cyl_search_view_controller`, product `cyl-search-view-controller`); channel
+     names and platform view types `cyl_search_view_controller[/<suffix>]`; example ids `com.cyl.cyl_search_view_controller_example`
+     and `com.cyl.cylSearchViewControllerExample`; release.yml, publish scripts, sonar config, README, docs, AGENTS.md; CHANGELOG
+     migration note. Native core classes keep their names. JitPack repository in `rootProject.allprojects {}`.
+  3. Publish (owner approves each outward step): first version by hand after the merge, owner turns on automated publishing, tag the
+     same version (release.yml skips a version already live), owner discontinues `flutter_cylsearch` with the replacement. Then message
+     mac/CYLTableViewPlaceHolder with the version and commit.
+- Prompt (verbatim, English): "Rename the Flutter package flutter_cylsearch to cyl_search_view_controller (owner's order 2026-12-08:
+  naming uniformity ranks ABOVE compatibility; pub.dev cannot rename, so publish a NEW package and discontinue the old one). [...]
+  When https://pub.dev/api/packages/cyl_search_view_controller returns 200, message mac/CYLTableViewPlaceHolder with the version and
+  commit." (full text in the session; the requirements above list every item).
+- Acceptance (100): (1) `git grep -niE 'flutter_?cylsearch'` finds only CHANGELOG history and the migration note; (2) a copy of only
+  the package folder builds in a fresh app: `flutter build apk --debug` and `flutter build ios --simulator --no-codesign`; (3) that app
+  on this session's own simulator and emulator shows the native search page and one channel call returns (screenshot); (4) `flutter
+  pub deps` shows no `flutter_cyl*` package of this repository, `flutter pub publish --dry-run` 0 warnings, local CI cheap checks pass;
+  then the publish steps. (60): (1), (2) and (4) pass and the PR is green.
+- Status: started; nothing renamed yet.
