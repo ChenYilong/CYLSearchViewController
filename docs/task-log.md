@@ -4584,3 +4584,19 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   (60): the own artifactId, Flutter and React Native dependency strings, the substitution rules for it and the scripts and docs are
   changed, the bundle check (2) passes; the gated names wait for the gate.
 - Status: started 2026-12-08.
+- Result (2026-12-08, Windows, JDK 17, Gradle 9.4.1; step 1 of the gate only, 60 of 100): `./gradlew -PcylPublish=true
+  -PcylVersion=0.1.3 :cylsearch:publishReleasePublicationToStagingRepository :cylsearch:publishReleasePublicationToMavenLocal` passes
+  (3 min); the POM's own artifactId is `cyl-search-view-controller`, the `.module` file has no `cylsearch` module, the only `cylsearch`
+  text left is the resource path `META-INF/cylsearch/LICENSE.material-design-icons`. A fresh consumer project (AGP 9.2.1, only
+  `implementation("io.github.chenyilong:cyl-search-view-controller:0.1.3")`, mavenLocal limited to that module) builds
+  (`:app:assembleDebug`) and `:app:dependencies` shows no `cylsearch`; it shows the siblings under their old names
+  (`classifymenu`, `cyltableviewplaceholder(-refresh)`, `cyltabbarcontroller-*`), as the gate says, so acceptance (3) "no old
+  coordinate" is NOT met yet. The consumer needs `https://jitpack.io` for `cyl-dealloc-block-executor-core:1.4.0` (known, see
+  docs/Publishing-Platforms.md). `:cylsearch:testDebugUnitTest`: 166 tests, 0 failures. The bundle zip step of
+  `scripts/publish-android.sh` was not run (it needs python3, not installed on this machine); the new POM checks in the script were
+  not run either, only their patterns were read against the POM.
+- TODO: (a) when `sh scripts/check-maven-gate.sh` prints `live` for every line: switch the sibling dependencies, the
+  `cyltabbarcontroller-*` substitution rules, `android_prerequisites` and the README line in one commit, rerun the bundle and the
+  consumer checks; (b) run `scripts/publish-android.sh staging --version 0.1.3` on a machine with python3; (c) after the merge: tag
+  `0.1.3` (owner approves), USER_MANAGED upload, the owner presses Publish; (d) message mac/CYLTableViewPlaceHolder when
+  `.../cyl-search-view-controller/maven-metadata.xml` answers 200.
