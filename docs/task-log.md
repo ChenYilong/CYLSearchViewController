@@ -4676,3 +4676,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance: 100 = cause shown by an experiment, script fixed and tested on the failing case, document updated; 60 = cause only.
 - Result (100 for the cause and the fix, the without-`-Force` warning branch untested): a hung `netsimd` from `emulator-5556` blocks every later emulator; see `docs/Release-RAM.md`, "Cause of the failed `emulator-5558` start". `restart-emulators.ps1` now probes it and has a 45 s watchdog. `emulator-5558` boots. Not done: the other Release RAM items (baidu, OneDrive, Copilot, JetBrains, llama-server); `C:` has 6.7 GB free.
 - TODO: tell the Windows and macOS sessions that the emulators were restarted.
+
+## DONE (2026-12-08): SonarCloud S3776 in `restart-emulators.ps1` (pull request 43)
+
+- Prompt (verbatim): "fix https://sonarcloud.io/project/issues?id=ChenYilong_CYLSearchViewController&pullRequest=43&issueStatuses=OPEN,CONFIRMED&sinceLeakPeriod=true"
+- Finding: `Start-AndroidEmulator` has a cognitive complexity of 18 (15 allowed).
+- Result: the netsimd watchdog moved into `Test-OfflineWithNetsim` and `Restart-AfterNetsim`; behaviour unchanged. Not run on Windows (no pwsh on the macOS session): UNVERIFIED until a Windows run.
