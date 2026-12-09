@@ -4843,3 +4843,46 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     `C:/w/heavy.lock` (held by another Windows session), which is the intended behavior. Full run on Windows after another session stopped both emulators (lock free): `[start] CYL_Second_API_37 on port 5558`, `[ok] emulator-5558 finished booting` in 29 s. netsimd was healthy, so the watchdog branch (`Test-OfflineWithNetsim`, `Restart-AfterNetsim`) did not run; it is checked only by reading.
   - Still open: React Native app on the published packages and HarmonyOS on the renamed ohpm package; the Android SVGA tab
     icons on the emulator; the 2026-11-17 iOS table patch against `docs/ios-api-alignment.md` (iOS, macOS session).
+
+## TODO (2026-12-09, Windows): static analysis and CI errors, checked locally first
+
+- Prompt (verbatim): "修复静态分析与ci错误，同步进行local ci验证修复GitHub ci"
+- Prompt (English): "Fix the static analysis and CI errors; verify locally at the same time, and fix GitHub CI."
+- GitHub CI before the change: nothing red. `master` `fb4e58c6`: every check passed, SonarCloud quality gate `OK`. Open pull
+  requests 47 and 48 green; 42 has a merge conflict (another session's). The two "failed" iOS runs of 2026-12-08 (48068835600,
+  48065239675) had only cancelled macOS jobs, and later runs of the same branches passed: no defect behind them.
+- SonarCloud on `master`: 845 open issues: 802 code smells (`swift:S1172` 317, `kotlin:S1186` 45, `swift:S1186` 38, `shell:S7688`
+  31, …), 39 vulnerabilities, 4 bugs, 0 security hotspots. This change fixes the bugs and vulnerabilities that sit in non-iOS code
+  this machine can run:
+  - Blocker `pythonsecurity:S6096` (Zip Slip), `harmonyos/scripts/sync-sub-repositories.py`: an archive entry that resolves
+    outside the vendor folder stops the script. Tested with crafted archives (`py -3`): normal entries are written, `p/../../evil.txt`
+    and an absolute entry stop it before anything is written.
+  - `jssecurity:S8707` (path traversal), `harmonyos/scripts/import-cyltabbar-localizations.mjs`: the CYLTabBarController checkout must
+    sit in the folder that holds this repository (the default does), and language folder names must be plain. A path outside is
+    refused; the default run writes the same 58 files as the original script.
+  - `javascript:S2871` and `S4036`, `android/merged/scripts/ios-alignment.mjs`: an explicit code-unit compare function (the same
+    order as before: the generated table is byte-identical) and the PATH note used in `sync-example.js`.
+  - `Web:PageWithoutTitleCheck`: a `<title>` in the React Native example's `index.html`.
+  - `rubydre:S7865`: `ENV.fetch(name, '')` in `Examples/CYLSearchSPM/generate.rb` (same behavior; Ruby not run here).
+  - `xml:S6358` / `xml:S5332`: `allowBackup="false"` and `usesCleartextTraffic="false"` on the Android example app, its four
+    sample modules and the Flutter example app (nothing in them uses http or backup). The first local Gradle run failed:
+    `Manifest merger failed : Attribute application@allowBackup value=(false) ... is also present at
+    [com.github.yyued:SVGAPlayer-Android:2.6.1] ... value=(true)`; both apps now list `android:allowBackup` in `tools:replace`
+    next to `android:label`, which they already replaced for the same library. No GitHub job builds Android, so only a local
+    build finds this.
+- Local CI (Windows): API alignment workflow (7 generators, tables unchanged apart from line endings, wrapper tests 9 OK), screenshot
+  labels ok, `node --check`, `py_compile`, the Gradle manifest merge of the Android example (see the pull request). Not run here:
+  the macOS jobs of `ios.yml` (no iOS file changed apart from the Ruby generator).
+- TODO (owner or Mac session, not changed here):
+  - `swift:S1764` in `CYLSearchExampleTests/CYLSearchAPIFenceTests.swift:91`: `root[keyPath:] = root[keyPath:]` is the test's purpose
+    (it writes a property back through its key path); mark it as a false positive in SonarCloud.
+  - `swift:S7694` (root `Package.swift` without `Package.resolved`) and `text:S8569` (7 Gradle builds without a lock file): committing
+    lock files is a dependency-policy decision.
+  - `kotlin:S7204` (no obfuscation in the release builds of the two example apps), `githubactions:S6505` / `S8547` in the React Native
+    package's own CI (Yarn lifecycle scripts, a non-locked install).
+  - The unbuilt upstream copies `android/lapism-search`, `android/MiguelCatalan-MaterialSearchView`, `android/iammert-MultiSearchView`
+    (S6358, S5332, S7207): third-party originals kept as they were translated; fix them or exclude them from the analysis.
+  - The 802 code smells; `shell:S7688` (`[[`) does not apply to the POSIX `sh` scripts.
+- Verify after the push: the pull request's SonarCloud issues
+  (`/api/issues/search?componentKeys=ChenYilong_CYLSearchViewController&pullRequest=<n>&resolved=false`) and, after the merge, the
+  `master` counts.

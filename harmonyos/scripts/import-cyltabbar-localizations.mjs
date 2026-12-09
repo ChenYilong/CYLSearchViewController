@@ -9,11 +9,18 @@
 // Usage: node harmonyos/scripts/import-cyltabbar-localizations.mjs [path to CYLTabBarController]
 //        (default: the sibling folder ../CYLTabBarController)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repository = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const tabBar = process.argv[2] ?? join(repository, '..', 'CYLTabBarController');
+// The checkout must sit in the folder that holds this repository, as the default does (Sonar S8707: a mistyped or
+// generated argument must not make the script read files elsewhere).
+const workspace = resolve(repository, '..');
+const tabBar = resolve(process.argv[2] ?? join(workspace, 'CYLTabBarController'));
+if (relative(workspace, tabBar).startsWith('..') || isAbsolute(relative(workspace, tabBar))) {
+  console.error(`The CYLTabBarController checkout must be inside ${workspace}: ${tabBar}`);
+  process.exit(1);
+}
 const bundle = join(tabBar, 'CYLTabBarController', 'Resources', 'CYLTabBarController.bundle');
 const modules = ['cylsearch', 'entry'];
 const curated = new Set(['en', 'ja', 'zh-Hans', 'zh-Hant']);
@@ -43,7 +50,7 @@ for (const [key, value] of english) {
 const languages = readdirSync(bundle)
   .filter((name) => name.endsWith('.lproj'))
   .map((name) => name.slice(0, -'.lproj'.length))
-  .filter((language) => !curated.has(language))
+  .filter((language) => /^[A-Za-z0-9_-]+$/.test(language) && !curated.has(language))
   .sort();
 
 let written = 0;

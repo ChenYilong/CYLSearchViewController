@@ -96,7 +96,10 @@ def main():
                     continue
                 if not relative or member.isdir():
                     continue
-                out = os.path.join(target, relative)
+                out = os.path.realpath(os.path.join(target, relative))
+                # An entry name with `..` or an absolute path would write outside the vendor folder (Zip Slip, Sonar S6096).
+                if os.path.commonpath([out, os.path.realpath(target)]) != os.path.realpath(target):
+                    raise SystemExit('archive entry outside ' + target + ': ' + member.name)
                 os.makedirs(os.path.dirname(out), exist_ok=True)
                 with tar.extractfile(member) as source, open(out, 'wb') as sink:
                     shutil.copyfileobj(source, sink)

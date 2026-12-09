@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- SVGAPlayer-Android declares its own application label: keep the app's. -->
+    <!-- SVGAPlayer-Android declares its own application label and allowBackup="true": keep the app's. -->
     <application
-        tools:replace="android:label"
-        android:allowBackup="true"
+        tools:replace="android:label,android:allowBackup"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false"
         android:enableOnBackInvokedCallback="true"
         android:label="CYLSearch"
         android:supportsRtl="true"

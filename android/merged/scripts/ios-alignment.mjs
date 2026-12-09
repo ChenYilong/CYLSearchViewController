@@ -26,7 +26,8 @@ const MENU = join(ROOT, 'android', 'merged', '.cyl-deps', 'CollectionViewClassif
 // The commit of the CollectionViewClassifyMenu checkout the table was measured against (it may differ from the pin).
 let MENU_COMMIT = 'unknown commit';
 try {
-  MENU_COMMIT = execFileSync('git', ['-C', MENU, 'log', '-1', '--format=%h %cs'], { encoding: 'utf8' }).trim();
+  // A developer tool: git comes from the developer's PATH on purpose, its folder differs per machine (Sonar S4036).
+  MENU_COMMIT = execFileSync('git', ['-C', MENU, 'log', '-1', '--format=%h %cs'], { encoding: 'utf8' }).trim(); // NOSONAR
 } catch { /* no checkout */ }
 
 const SECTIONS = [
@@ -132,7 +133,13 @@ function files(dir, exts) {
     if (statSync(p).isDirectory()) out.push(...files(p, exts));
     else if (exts.some((e) => name.endsWith(e))) out.push(p);
   }
-  return out.sort();
+  return out.sort(byCodeUnit);
+}
+
+// The default sort order (UTF-16 code units), written out (Sonar S2871); localeCompare would reorder the table.
+function byCodeUnit(a, b) {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
 }
 
 // The first sentence of the KDoc right above line i.
