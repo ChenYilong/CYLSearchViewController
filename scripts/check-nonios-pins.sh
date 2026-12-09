@@ -36,7 +36,10 @@ done
 
 if [ "$OFFLINE" = 0 ]; then
   export GIT_TERMINAL_PROMPT=0
-  tag_commit() { git -c http.version=HTTP/1.1 ls-remote https://github.com/ChenYilong/CYLTabBarController.git "refs/tags/$1^{}" | cut -f1; }
+  tag_commit() {
+    ref="refs/tags/$1^{}"
+    git -c http.version=HTTP/1.1 ls-remote https://github.com/ChenYilong/CYLTabBarController.git "$ref" | cut -f1
+  }
   remote=$(tag_commit "$tag")
   [ -n "$remote" ] || bad "tag $tag not found on CYLTabBarController"
   [ "$remote" = "$android" ] || bad "tag $tag is $remote, the pin is $android"
