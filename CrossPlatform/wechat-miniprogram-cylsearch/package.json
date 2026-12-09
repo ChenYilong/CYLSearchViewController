@@ -17,6 +17,7 @@
   "scripts": {
     "import-ios": "node scripts/import-ios-resources.js",
     "sync-example": "node scripts/sync-example.js",
+    "pretest": "node scripts/sync-example.js --components-only",
     "test": "node --test \"test/*.test.js\""
   },
   "peerDependencies": {

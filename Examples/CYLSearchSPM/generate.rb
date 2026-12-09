@@ -42,7 +42,7 @@ else
 end
 proj.root_object.package_references << ref
 ['CYL_DEALLOC_LOCAL', 'CYL_TABBAR_LOCAL', 'CYL_PLACEHOLDER_LOCAL'].each do |name|
-  next if (path = ENV[name]).to_s.empty?
+  next if (path = ENV.fetch(name, '')).empty?
   local = proj.new(Xcodeproj::Project::Object::XCLocalSwiftPackageReference)
   local.relative_path = path
   proj.root_object.package_references << local

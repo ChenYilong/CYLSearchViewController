@@ -30,7 +30,9 @@ English translation of the owner's order. The steps for the whole task:
 6. The newer wording of the same order (2026-12-02) adds to the generic task (steps 1 and 2): close the apps whose name
    contains the keyword baidu, close OneDrive, close the apps whose name contains Copilot, close the apps whose name contains
    JetBrains, reset the emulator locks, and close llama-server. The macOS scripts do all of it (see the macOS section). The
-   Windows script does not have these additions yet; the Windows session adds them (not done on 2026-12-02).
+   Windows script does it since 2026-12-09: `stop-apps.ps1` matches the keywords baidu, Copilot and JetBrains and closes
+   llama-server; OneDrive only with `-IncludeOneDrive` (repositories live in OneDrive here, closing it pauses their sync);
+   `restart-emulators.ps1` removes the stale emulator locks.
 
 ## Windows
 
@@ -39,7 +41,7 @@ Scripts (all PowerShell 7, `pwsh`; run them from the repository root):
 | Script | What it does |
 |:---|:---|
 | [release-ram.ps1](../release-ram.ps1) | Entry point: runs the four steps below in order. A plain run is a dry run. |
-| [scripts/release-ram/stop-apps.ps1](../scripts/release-ram/stop-apps.ps1) | Closes Obsidian, Android Studio (`studio64`), Chrome and Edge: asks them to close first, kills what is still alive after 8 s (with the helper processes). |
+| [scripts/release-ram/stop-apps.ps1](../scripts/release-ram/stop-apps.ps1) | Closes Obsidian, Android Studio (`studio64`), Chrome, Edge, `llama-server` and every app whose name, product, company or description contains baidu, Copilot or JetBrains (`-Keywords`); OneDrive only with `-IncludeOneDrive`. Asks them to close first, kills what is still alive after 8 s (with the helper processes). Never closes its own process tree, the shell, services or programs under the Windows folder. |
 | [scripts/release-ram/close-explorer-windows.ps1](../scripts/release-ram/close-explorer-windows.ps1) | Closes every File Explorer window; `-RestartShell` also restarts `explorer.exe`. |
 | [scripts/release-ram/restart-emulators.ps1](../scripts/release-ram/restart-emulators.ps1) | Stops the Android emulator and/or the HarmonyOS emulator, even a busy or hung one, and starts it again. |
 | [scripts/release-ram/set-brightness.ps1](../scripts/release-ram/set-brightness.ps1) | Optional: built-in display to near black; `-Restore` puts it back. |
@@ -305,3 +307,51 @@ folder; the HarmonyOS pattern matched processes of the iOS simulator runtime (no
 that only mentioned the app, and `tell application ... to quit` started the app when it was not running (now the command line
 must start with the app path, and the quit runs in the background); an app list override still stopped watchman and opencode
 (now it limits the run to the named apps).
+
+### Cause of the failed `emulator-5558` start (found 2026-12-08, Windows, fixed in the script)
+
+Symptom: `emulator-5558` (AVD `CYL_Second_API_37`) never boots while another Android emulator runs. The `qemu` process
+stays up, uses no CPU (0.0 s in 5 s, 275 MB of 4096 MB resident), prints no kernel line with `-show-kernel`, and `adb
+devices` shows `offline` for ever. Earlier runs ended with exit code -1073741819 (0xC0000005) or with `offline`; the GPU
+flags, a windowed start and stopping the HarmonyOS emulator did not matter.
+
+Cause: a `netsimd.exe` (the emulator's Wi-Fi and Bluetooth simulator, one daemon shared by all Android emulators of the
+user) started by `emulator-5556` on 2026-12-02 had hung. Every new emulator starts its own `netsimd`, which finds the old
+one holding the lock and prints `Timed out waiting for daemon to initialize`; the emulator keeps retrying (6 to 8 starts in
+80 s) and the guest never runs. Evidence: the same emulator command booted in about 30 s right after ending only that
+`netsimd` process (PID 39704); `emulator-5556` kept running (`sys.boot_completed` 1 before and after). A cloned fresh AVD,
+removing the 4 GB `snapshots/default_boot/ram.img`, `-feature -QuickbootFileBacked`, a private `TEMP` and
+`-netsim-args "-i 2 ..."` did not help.
+
+Fix in [scripts/release-ram/restart-emulators.ps1](../scripts/release-ram/restart-emulators.ps1):
+
+1. `Repair-StaleNetsim` runs before an Android start. It starts a probe `netsimd -l`: a healthy daemon lets it exit at once
+   (measured 0.0 s); a hung one makes it print the timeout or wait. A hung daemon is ended only with `-Force` (without it
+   the script warns). An emulator that uses it keeps running but loses its simulated Wi-Fi and Bluetooth until it restarts.
+2. Watchdog: when `adb devices` shows the emulator `offline` for 45 s while a `netsimd` runs, with `-Force` the script ends
+   `netsimd` and the launched emulator, removes the AVD locks and starts it once more; without `-Force` it warns.
+
+Manual check without the script: `Get-Process netsimd` (note the start time), then `C:\Android\Sdk\emulator\netsimd.exe -l`
+in a console; `Timed out waiting for daemon to initialize` means the daemon is hung, end it with `Stop-Process -Id <pid>`.
+
+Disk space: this machine's `C:` had only 6.9 GB free (of about 930 GB; `C:\w` alone is 133 GB of worktrees). The emulator
+refuses to create a userdata partition below its need (`Not enough space to create userdata partition`), so a fresh AVD
+cannot start. It did not cause this failure (freeing 4 GB changed nothing) but keep at least 15 GB free.
+
+| Case (2026-12-08, `emulator-5556` of another session running) | Result |
+|:---|:---|
+| Healthy daemon, `-Force -Headless` | probe says "answers", emulator booted |
+| Daemon suspended (`NtSuspendProcess`), probe | the probe still exits at once (it only reads the config): not detected |
+| Same, watchdog with `-Force` | offline 45 s, `netsimd` ended, emulator started again and booted (about 3 min in total) |
+| Same, without `-Force` (2026-12-09) | after 45 s it warned "emulator-5558 is still offline after 45 s and netsimd is running ... run again with -Force" and ended nothing; a run with `-Force` then brought the emulator back (booted) |
+| Real hung `netsimd` (PID 39704), probe by hand | printed the timeout; ended by hand, then booted in about 30 s |
+
+### Test record (2026-12-09, Windows): `stop-apps.ps1` keywords
+
+| Case | Result |
+|:---|:---|
+| Dry run with the defaults | nothing matched: no Baidu, Copilot, JetBrains or llama-server process was running |
+| `-Apps @() -Keywords notepad`, Notepad open | closed (117 MB) |
+| `-Keywords PowerShell -DryRun` (the script's own shell) | nothing listed: protected |
+| `-Keywords 'Microsoft Corporation' -DryRun` | at first it listed `lsass`, `winlogon`, `dwm` and `svchost`; after the guard (session 0 and the Windows folder skipped) only user apps such as `Widgets` and `msedgewebview2`. Use narrow keywords |
+| Closing a real Baidu, Copilot or JetBrains app | not exercised: none was running |

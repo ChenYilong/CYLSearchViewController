@@ -11,6 +11,7 @@
 # clone (commits only, no file contents) in $CYL_COMMIT_CACHE (default: $TMPDIR/cyl-latest-commit.git) and fetches every
 # branch of $CYL_REPO_URL (default: https://github.com/ChenYilong/CYLTabBarController.git) into it first.
 set -eu
+export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1  # docs/instructions/git.md: network git over HTTP/1.1
 
 REPO="${CYL_REPO_URL:-https://github.com/ChenYilong/CYLTabBarController.git}"
 CACHE="${CYL_COMMIT_CACHE:-${TMPDIR:-/tmp}/cyl-latest-commit.git}"

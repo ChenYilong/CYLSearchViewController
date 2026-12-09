@@ -195,6 +195,51 @@ function Stop-AndroidEmulator($adb) {
     return $true
 }
 
+# A netsimd (the emulator's Wi-Fi and Bluetooth simulator, shared by all Android emulators of the user) that has run for
+# days can hang. A new emulator then waits for it before the guest runs: qemu uses no CPU, adb stays "offline" for ever and
+# netsimd's own log says "Timed out waiting for daemon to initialize". Found on 2026-12-08: a netsimd started by
+# emulator-5556 on 2026-12-02 blocked emulator-5558; ending only that process fixed it (emulator-5556 kept running).
+# The probe starts a second netsimd: a healthy daemon lets it join or become the owner (it is ended again), a hung one makes
+# it print the timeout and exit, or wait for ever (a suspended daemon); a healthy daemon lets the probe exit at once.
+function Repair-StaleNetsim {
+    $netsim = Find-AndroidTool 'emulator\netsimd.exe' 'netsimd'
+    if (-not $netsim) { return }
+    $running = @(Get-Process -Name netsimd -ErrorAction SilentlyContinue)
+    if ($running.Count -eq 0) { return }
+    if ($DryRun) { Write-Step "[dry-run] would probe the running netsimd ($($running.Id -join ', ')) and end it when it is hung"; return }
+    $err = "$env:TEMP\cyl-ram-netsim-err.txt"
+    $probe = Start-Process -FilePath $netsim -ArgumentList @('-l') -NoNewWindow -PassThru -RedirectStandardOutput "$env:TEMP\cyl-ram-netsim-out.txt" -RedirectStandardError $err
+    $exited = $probe.WaitForExit(10000)  # a healthy daemon answers at once (measured: 0.0 s)
+    if (-not $exited) { & taskkill.exe /PID $probe.Id /T /F 2>&1 | Out-Null }
+    $text = Get-Content $err -Raw -ErrorAction SilentlyContinue
+    if ($exited -and $text -notmatch 'Timed out waiting for daemon') { Write-Step "[ok] netsimd answers ($($running.Id -join ', '))"; return }
+    $others = @(Get-Process -Name netsimd -ErrorAction SilentlyContinue | Where-Object { $_.Id -ne $probe.Id })
+    $ids = $others.Id -join ', '
+    if (-not $Force) {
+        Write-Warning "netsimd ($ids) is hung: a new emulator would wait for it and never boot. Run again with -Force to end it (an emulator that uses it loses its simulated Wi-Fi and Bluetooth until it restarts, it keeps running)."
+        return
+    }
+    foreach ($process in $others) { Write-Step "[stop] hung netsimd $($process.Id) (running since $($process.StartTime))"; Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
+    Start-Sleep -Seconds 2
+}
+
+# True when a netsimd runs and adb lists $serial as offline.
+function Test-OfflineWithNetsim($adb) {
+    if (-not (Get-Process -Name netsimd -ErrorAction SilentlyContinue)) { return $false }
+    $state = (Invoke-Limited $adb @('devices') 6)  # get-state prints its answer to stderr when offline
+    return (-not $state.TimedOut -and $state.Output -match "$([regex]::Escape($serial))\s+offline")
+}
+
+# Ends every netsimd and the emulator $launched, removes the AVD locks and starts the emulator again; returns the new process.
+function Restart-AfterNetsim($emulator, $arguments, $launched) {
+    Write-Step "[retry] $serial offline for 45 s: ending netsimd and starting the emulator again"
+    Get-Process -Name netsimd -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    & taskkill.exe /PID $launched.Id /T /F 2>&1 | Out-Null
+    Start-Sleep -Seconds 3
+    Get-ChildItem (Join-Path $env:USERPROFILE ".android\avd\$Avd.avd") -Filter '*.lock' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+    return Start-Process -FilePath $emulator -ArgumentList $arguments -WindowStyle Hidden -PassThru
+}
+
 function Start-AndroidEmulator($adb) {
     $emulator = Find-AndroidTool 'emulator\emulator.exe' 'emulator'
     if (-not $emulator) { Write-Error 'emulator.exe not found (set ANDROID_SDK_ROOT)'; return $false }
@@ -203,13 +248,24 @@ function Start-AndroidEmulator($adb) {
     $arguments = @('-avd', $Avd, '-port', "$Port", '-read-only', '-no-snapshot', '-gpu', 'swiftshader_indirect', '-no-metrics', '-no-audio')
     if ($Headless) { $arguments += '-no-window' }
     if ($DryRun) { Write-Step "[dry-run] would start: $emulator $($arguments -join ' ')"; return $true }
+    Repair-StaleNetsim
     Write-Step "[start] $Avd on port $Port"
-    [void](Start-Process -FilePath $emulator -ArgumentList $arguments -WindowStyle Hidden -PassThru)
+    $launched = Start-Process -FilePath $emulator -ArgumentList $arguments -WindowStyle Hidden -PassThru
     $deadline = (Get-Date).AddSeconds($BootSeconds)
+    $started = Get-Date
+    $netsimRetried = $false
     while ((Get-Date) -lt $deadline) {
         Start-Sleep -Seconds 3
         $boot = (Invoke-Limited $adb @('-s', $serial, 'shell', 'getprop', 'sys.boot_completed') 6)
         if (-not $boot.TimedOut -and $boot.Output -match '1') { Write-Step "[ok] $serial finished booting"; return $true }
+        # Watchdog for a hung netsimd that the probe did not recognise: the emulator process runs, but adb has shown
+        # "offline" for 45 s (a healthy start answers within about 30 s) while a netsimd exists.
+        if (-not $netsimRetried -and ((Get-Date) - $started).TotalSeconds -gt 45 -and (Test-OfflineWithNetsim $adb)) {
+            $netsimRetried = $true
+            if (-not $Force) { Write-Warning "$serial is still offline after 45 s and netsimd is running; if netsimd is hung, run again with -Force (it ends netsimd and starts the emulator again)."; continue }
+            $launched = Restart-AfterNetsim $emulator $arguments $launched
+            $deadline = (Get-Date).AddSeconds($BootSeconds)
+        }
     }
     Write-Error "$serial did not finish booting in $BootSeconds s"
     return $false
