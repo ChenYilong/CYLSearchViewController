@@ -88,7 +88,8 @@ final class CYLSearchAPIFenceTests: XCTestCase {
 
     /// Writes a property's own value back through its key path (Swift refuses `x.p = x.p`).
     private func touch<Root, Value>(_ root: Root, _ keyPath: ReferenceWritableKeyPath<Root, Value>) {
-        root[keyPath: keyPath] = root[keyPath: keyPath]
+        let value = root[keyPath: keyPath]
+        root[keyPath: keyPath] = value
     }
 
     // MARK: Enums
