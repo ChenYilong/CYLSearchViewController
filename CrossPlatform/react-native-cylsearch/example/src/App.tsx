@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, Image, Platform, Pressable, ScrollView, Settings, StatusBar, StyleSheet, Switch, Text, useColorScheme, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CYLSearchBarView, CYLSearchView, CYLTagListView, type CYLSearchBarHandle } from 'cyl-search-view-controller-react-native';
-import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'react-native-cyltabbar';
+import { CYLTabBar, type CYLTabBarItem, type CYLTabBarPlusButton } from 'cyl-tab-bar-controller-react-native';
 import discoverData from './search-discover.json';
 import { ContactTagsDemo } from './ContactTagsDemo';
 import { CYLDemoBackdrop } from './CYLDemoBackdrop';
@@ -257,7 +257,7 @@ function Screens() {
           </>
         )}
       </View>
-      {/* CYLTabBarController's tab bar (react-native-cyltabbar): four tabs and a raised plus button for the search bar. */}
+      {/* CYLTabBarController's tab bar (cyl-tab-bar-controller-react-native): four tabs and a raised plus button for the search bar. */}
       <CYLTabBar
         // The native bar reads its style when it is created.
         key={`${iconSource}-${cylDemoTabBarStyle(flat)}`}

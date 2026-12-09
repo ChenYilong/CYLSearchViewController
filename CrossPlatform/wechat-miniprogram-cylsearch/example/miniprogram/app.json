@@ -64,8 +64,8 @@
   "usingComponents": {
     "cyl-search-bar": "/components/cyl-search-bar/index",
     "cyl-search": "/components/cyl-search/index",
-    "cyl-lottie": "cyl-lottie-miniprogram/cyl-lottie/index",
-    "cyl-svga": "cyl-svga-miniprogram/cyl-svga/index",
+    "cyl-lottie": "cyl-animated-item-lottie-miniprogram/cyl-lottie/index",
+    "cyl-svga": "cyl-animated-item-svga-miniprogram/cyl-svga/index",
     "cyl-animation-placeholder": "cyl-tag-list-miniprogram/cyl-animation-placeholder/index",
     "cyl-demo-nav": "/demo-components/cyl-demo-nav/index",
     "cyl-demo-backdrop": "/demo-components/cyl-demo-backdrop/index",

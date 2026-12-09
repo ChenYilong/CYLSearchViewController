@@ -1,13 +1,13 @@
 // The SVGA tab icons of the example (docs/svga-tab-icons.md): every CYLTabBarSVGAFilePath of the tab configuration is
 // a package copy (*.svga.bin) that exists and that cyl-svga's decoder reads as an SVGA 2.x movie with frames and
-// sprites. Run after `node scripts/sync-example.js` (which installs cyl-svga-miniprogram).
+// sprites. Run after `node scripts/sync-example.js` (which installs cyl-animated-item-svga-miniprogram).
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
 const miniprogram = path.join(__dirname, '..', 'example', 'miniprogram');
-const decoder = path.join(miniprogram, 'miniprogram_npm', 'cyl-svga-miniprogram', 'svga', 'cyl_svga_movie.js');
+const decoder = path.join(miniprogram, 'miniprogram_npm', 'cyl-animated-item-svga-miniprogram', 'svga', 'cyl_svga_movie.js');
 
 // cyl_search_tabs.js requires cyl_demo_text, which reads wx; a stand-in is enough to read the configuration.
 global.wx = global.wx || { getSystemInfoSync: () => ({ language: 'en' }), getAppBaseInfo: () => ({ language: 'en' }) };

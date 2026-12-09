@@ -4939,3 +4939,48 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `master` counts.
 - Merged with pull request 49 (macOS session, same day, merged first): it fixed the same six files, plus `swift:S1764`;
   this branch now takes its versions of those files and adds the four sample-module manifests and this entry.
+
+## TODO (2026-12-08): depend on CYLTabBarController 1.101.1 under its new package names
+
+- Context: CYLTabBarController 1.101.1 (tag, `ca4caa27`) renamed its packages (pub `cyl_tab_bar_controller`, Maven `cyl-*`, npm
+  `cyl-tab-bar-controller-*` and `cyl-animated-item-*-miniprogram`, ohpm `cyl-*`); the examples here switch to them.
+- Requirements: package-name strings and the tab bar pins only (commit `ca4caa27`, tags 1.101.1): Flutter example dependency and
+  import, the Gradle substitutes (`cyl-animated-item`, `cyl-badge`), the React Native example package (the export condition
+  `react-native-cyltabbar-source` is unchanged upstream), the mini program usingComponents and synced package names, the HarmonyOS
+  dependency keys and import specifiers; folders, Gradle project paths, HarmonyOS module names and SwiftPM identities unchanged.
+- Prompt (verbatim, from mac/CYLTabBarController, forwarded by the owner): "CYLTabBarController 1.101.1 renamed its packages; switch
+  your dependencies to the new names (owner's naming order, 2026-12-08). [...] no mixing of old and new names in one build. [...]"
+  Owner's choice (2026-12-08): "Prepare now, finish later": a draft PR now; the builds after CollectionViewClassifyMenu (PR #72) and
+  CYLTableViewPlaceHolder move to tab bar 1.101.1, whose pins then move here too.
+- Acceptance (100): no old tab bar package name outside history; `scripts/check-nonios-pins.sh` passes; Flutter, Android, React
+  Native, mini program and HarmonyOS example builds from a clean state; tests. (60): renames pushed as a draft, builds UNVERIFIED.
+- Status: in progress. Renames done; `check-nonios-pins.sh` fails as expected (ClassifyMenu `0baebe25` bundles tab bar `6009bbe4`).
+  Waiting for the sibling releases.
+
+## TODO (2026-12-08): depend on CYLTableViewPlaceHolder under its new package names (gated)
+
+- Context: CYLTableViewPlaceHolder renamed its packages (pod name: snake_case on pub.dev, kebab-case on Maven and ohpm,
+  kebab-case plus platform suffix on npm); only package names changed.
+- Requirements: switch each row only when its new name answers 200; until then keep the old name (no mix). Gate check 2026-12-08:
+
+  | Registry | Old name (used here) | New name | First version | State here |
+  | --- | --- | --- | --- | --- |
+  | pub.dev | flutter_cylplaceholder | cyl_table_view_place_holder | 2.0.3 | live; not used by this repository (no change) |
+  | Maven Central | cyltableviewplaceholder | cyl-table-view-place-holder | 0.1.1 | 404, gated (`android/merged/cylsearch/build.gradle.kts`, `scripts/publish-platforms.sh`) |
+  | Maven Central | cyltableviewplaceholder-refresh | cyl-table-view-place-holder-refresh | 0.1.1 | 404, gated |
+  | npm | cyl-placeholder-miniprogram | cyl-table-view-place-holder-miniprogram | 0.2.1 | 404, gated (package.json, usingComponents, sync-example.js, tests, README) |
+  | npm | react-native-cylplaceholder | cyl-table-view-place-holder-react-native | 0.0.1 | 404; not used by this repository |
+  | ohpm | cylplaceholder | cyl-table-view-place-holder | - | gated (waits for ClassifyMenu's tab bar 1.101.1 re-import); keys and `.ets` imports |
+
+- Prompt (verbatim, first line): "CYLTableViewPlaceHolder renamed its packages (naming consistency: iOS pod name, snake_case on
+  pub.dev, kebab-case on Maven/ohpm, kebab-case + platform suffix on npm). [...] On 404, keep the old name and leave a TODO in your
+  Task-Log with this table."
+- Acceptance (100): every gated row switched once live, on the branch of the tab bar 1.101.1 switch (PR #42), the leftovers search
+  clean except folder paths and history, the examples built. (60): this TODO logged.
+- Status: gated. No row switched (pub.dev not used; the rest 404).
+- Repinned (2026-12-09, macOS session, on "修复合并冲突 并合并" (fix the merge conflict and merge)): CollectionViewClassifyMenu
+  `c8e913ff` (its `master` after pull request 73, bundles tab bar `ca4caa27`; no tag bundles 1.101.1 yet) for Android,
+  HarmonyOS and the mini program; CYLTableViewPlaceHolder `7ec0a0a6` (its `master`) for Android and HarmonyOS, because `97b6093b`
+  asks for `cyltabbarcontroller-animateditem:1.101.1`, which does not exist. Local: `check-nonios-pins.sh` ok; mini program
+  `sync-example` + `npm test` 189/189 (188/189 before the repin: test 149); Android `assembleDebug` and
+  `:cylsearch:testDebugUnitTest` pass; shellcheck clean. Not run here: HarmonyOS build (Windows), Flutter and React Native apps.

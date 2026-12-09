@@ -44,7 +44,7 @@ dependencies {
     // CYLTabBarController plays SVGA tab icons through SVGAPlayer-Android, found by reflection.
     implementation(libs.svgaplayer)
     // The animation libraries the example plays, never in the core (docs/animated-icon-component.md): the shared
-    // animated icon + title engine (cyltabbarcontroller-animateditem, under CYLTagButton and CYLTableViewPlaceHolder's
+    // animated icon + title engine (cyl-animated-item, under CYLTagButton and CYLTableViewPlaceHolder's
     // placeholders) reaches Lottie and SVGAPlayer above by reflection (iOS: the CYLAnimatedItem/LottieSwift and /SVGA
     // subspecs).
     implementation(libs.lottie)

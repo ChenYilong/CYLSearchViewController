@@ -76,7 +76,7 @@ project(":cylutils").projectDir = File(cylTabBarDir, "Example-Android/cylutils")
 project(":cylbadge").projectDir = File(cylTabBarDir, "Example-Android/cylbadge")
 // The shared animated icon + title component (CYLAnimatedItemView and the animation engine, no animation library):
 // :cyltabbar depends on it, and CollectionViewClassifyMenu's CYLTagButton (the search bar items) subclasses it through
-// the Maven coordinate io.github.chenyilong:cyltabbarcontroller-animateditem, substituted by this project in
+// the Maven coordinate io.github.chenyilong:cyl-animated-item, substituted by this project in
 // build.gradle.kts. Guide: https://github.com/ChenYilong/CYLTabBarController/blob/feat/cross-platform-components/docs/Animated-Item.md
 project(":cylanimateditem").projectDir = File(cylTabBarDir, "Example-Android/cylanimateditem")
 project(":cyltabbar").projectDir = File(cylTabBarDir, "Example-Android/cyltabbar")

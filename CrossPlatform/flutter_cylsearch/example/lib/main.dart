@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_cyltabbar/flutter_cyltabbar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
 
 import 'contact_tags_page.dart';

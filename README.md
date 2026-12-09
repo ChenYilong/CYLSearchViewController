@@ -147,7 +147,7 @@ An Xcode project cannot name a trait on its package reference: add a small local
 SVGA through Swift Package Manager needs the tab bar mirror `1.100.3` or newer and its trait `SVGA` (off by default), as
 the example's `ExampleDependencies` names it.
 
-On Android the core gets `io.github.chenyilong:cyltabbarcontroller-animateditem` through CollectionViewClassifyMenu;
+On Android the core gets `io.github.chenyilong:cyl-animated-item` through CollectionViewClassifyMenu;
 the app adds the animation libraries (SVGAPlayer, Lottie, libpag, rive-android) and CYLTableViewPlaceHolder's
 `placeholder-lottie`. What an item (`CYLSearchBarItem`) shows, by the component's rules:
 

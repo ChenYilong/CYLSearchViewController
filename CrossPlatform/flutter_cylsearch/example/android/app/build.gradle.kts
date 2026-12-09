@@ -4,11 +4,11 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// Rive tab icons: CYLTabBarController's icons.riv, fetched at build time from the commit flutter_cyltabbar is pinned to in
+// Rive tab icons: CYLTabBarController's icons.riv, fetched at build time from the commit cyl_tab_bar_controller is pinned to in
 // pubspec.yaml (not committed here: the file has no licence of its own; see CYLTabBarController
 // Example-SwiftUI-Rive/README.md, "Source and license"). It goes to generated assets, read by name ("icons.riv").
 val cylTabBarCommit: String = Regex("ref: ([0-9a-f]{40})").find(file("../../pubspec.yaml").readText())?.groupValues?.get(1)
-    ?: error("flutter_cyltabbar ref not found in pubspec.yaml")
+    ?: error("cyl_tab_bar_controller ref not found in pubspec.yaml")
 val cylRiveAssets = layout.buildDirectory.dir("generated/cyl-rive-assets")
 val fetchCylRiveIcons by tasks.registering {
     val output = cylRiveAssets.map { it.file("icons.riv") }

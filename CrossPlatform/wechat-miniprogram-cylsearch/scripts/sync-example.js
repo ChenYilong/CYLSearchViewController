@@ -3,8 +3,8 @@
 // 2. installs the sub-repositories the example uses, as the iOS example does through CocoaPods, into
 //    example/miniprogram/miniprogram_npm/, each with its licenses, from a sparse checkout at the commit pinned in
 //    package.json, cloned into example/vendor/:
-//    - CYLTabBarController (`cylTabBarControllerCommit`): its tab bar (cyl-tabbar-miniprogram), Lottie player
-//      (cyl-lottie-miniprogram) and SVGA player (cyl-svga-miniprogram, the SVGA tab icons); CYL_TABBAR_DIR=<checkout> uses a local checkout instead;
+//    - CYLTabBarController (`cylTabBarControllerCommit`): its tab bar (cyl-tab-bar-controller-miniprogram), Lottie player
+//      (cyl-animated-item-lottie-miniprogram) and SVGA player (cyl-animated-item-svga-miniprogram, the SVGA tab icons); CYL_TABBAR_DIR=<checkout> uses a local checkout instead;
 //    - CYLTableViewPlaceHolder (`cylTableViewPlaceHolderCommit`), the sub-dependency of the core: cyl-placeholder (the
 //      empty placeholders of cyl-search, the default of its cyl-empty-view node) and cyl-refresh (the pull-to-refresh of
 //      its results, CYLRefreshNormalHeader), as cyl-placeholder-miniprogram; an app that installs the package from
@@ -90,9 +90,9 @@ if (process.argv.includes('--components-only')) process.exit(0);
 const tabBarRoot = process.env.CYL_TABBAR_DIR || checkout('CYLTabBarController', pkg.cylTabBarControllerCommit,
   ['CrossPlatform/wechat-miniprogram-cyltabbar', 'CrossPlatform/lottie-miniprogram', 'CrossPlatform/svga-miniprogram']);
 for (const library of [
-  { name: 'cyl-tabbar-miniprogram', from: 'CrossPlatform/wechat-miniprogram-cyltabbar', dist: 'src' },
-  { name: 'cyl-lottie-miniprogram', from: 'CrossPlatform/lottie-miniprogram', dist: 'miniprogram_dist' },
-  { name: 'cyl-svga-miniprogram', from: 'CrossPlatform/svga-miniprogram', dist: 'miniprogram_dist' },
+  { name: 'cyl-tab-bar-controller-miniprogram', from: 'CrossPlatform/wechat-miniprogram-cyltabbar', dist: 'src' },
+  { name: 'cyl-animated-item-lottie-miniprogram', from: 'CrossPlatform/lottie-miniprogram', dist: 'miniprogram_dist' },
+  { name: 'cyl-animated-item-svga-miniprogram', from: 'CrossPlatform/svga-miniprogram', dist: 'miniprogram_dist' },
 ]) {
   const libraryRoot = path.join(tabBarRoot, library.from);
   const to = path.join(miniprogram, 'miniprogram_npm', library.name);

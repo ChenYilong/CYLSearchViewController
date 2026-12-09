@@ -56,6 +56,15 @@ packages:
       relative: true
     source: path
     version: "0.1.4"
+  cyl_tab_bar_controller:
+    dependency: "direct main"
+    description:
+      path: "CrossPlatform/flutter_cyltabbar"
+      ref: ca4caa27e03347702916fb1f684b21394d123c52
+      resolved-ref: ca4caa27e03347702916fb1f684b21394d123c52
+      url: "https://github.com/ChenYilong/CYLTabBarController.git"
+    source: git
+    version: "1.101.1"
   fake_async:
     dependency: transitive
     description:
@@ -77,15 +86,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_cyltabbar:
-    dependency: "direct main"
-    description:
-      path: "CrossPlatform/flutter_cyltabbar"
-      ref: "6009bbe4a06dac0c1a91845c8f566e5aa28ae74d"
-      resolved-ref: "6009bbe4a06dac0c1a91845c8f566e5aa28ae74d"
-      url: "https://github.com/ChenYilong/CYLTabBarController.git"
-    source: git
-    version: "0.0.1"
   flutter_driver:
     dependency: transitive
     description: flutter

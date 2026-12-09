@@ -6,10 +6,10 @@
  * CollectionViewClassifyMenu's example (`harmony/entry/src/main/ets/animation`, the pinned
  * `collectionViewClassifyMenuCommit`). Example layer only; `cylsearch` depends on no animation library.
  */
-import { CYLAnimatedItemEngines, CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cylanimateditem';
-import { CYLAnimatedItemLottie } from 'cylanimateditem_lottie';
-import { CYLAnimatedItemPAG } from 'cylanimateditem_pag';
-import { CYLAnimatedItemRive } from 'cylanimateditem_rive';
+import { CYLAnimatedItemEngines, CYLAnimatedItemGIF, CYLAnimatedItemSVGA } from 'cyl-animated-item';
+import { CYLAnimatedItemLottie } from 'cyl-animated-item-lottie';
+import { CYLAnimatedItemPAG } from 'cyl-animated-item-pag';
+import { CYLAnimatedItemRive } from 'cyl-animated-item-rive';
 
 /**
  * Registers the engines the example plays (Lottie, PAG, Rive, GIF, SVGA). Called once, before any item is shown
