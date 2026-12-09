@@ -37,7 +37,12 @@ function names(module, qualifier) {
 // 1 and 2: the library's UI code. A key given to the example's text lookups (cylDemoText, cylAppText) is not a text.
 const lookup = /cyl(?:Demo|App)Text\([^)]*\)/g;
 const literal = /(?:\bText|\.accessibilityText|\.accessibilityDescription)\(\s*(?:[^)]*\?\s*)?'([^']*[A-Za-z][^']*)'/;
-const titleDefault = /(\w*(?:Title|Label|title|label))\s*:\s*string\s*=\s*'([^']*[A-Za-z][^']*)'/;
+const stringDefault = /\b(\w+)\s*:\s*string\s*=\s*'([^']+)'/;
+// The [name, text] of a title's or label's default that holds a letter, or null.
+const titleDefault = (line) => {
+  const [, name, text] = stringDefault.exec(line) ?? ['', '', ''];
+  return /(?:title|label)$/i.test(name) && /[A-Za-z]/.test(text) ? [name, text] : null;
+};
 let clicks = 0;
 // The whole HarmonyOS code: the library and the example (AGENTS.md, "HarmonyOS: screen readers and localization").
 for (const file of [...etsFiles(join(library, 'ets')), ...etsFiles(join(example, 'ets'))]) {
@@ -48,10 +53,10 @@ for (const file of [...etsFiles(join(library, 'ets')), ...etsFiles(join(example,
     if (/^\s*(\*|\/\/)/.test(line)) {
       return;
     }
-    const title = titleDefault.exec(line);
+    const title = titleDefault(line);
     // A default that the component replaces with a string resource is only the fallback of a missing resource.
-    const localized = title !== null && new RegExp(String.raw`\.${title[1]} = [^\n]*\$r\('app\.string\.`).test(source);
-    const text = literal.exec(line.replace(lookup, 'lookup'))?.[1] ?? (localized ? undefined : title?.[2]);
+    const localized = title !== null && new RegExp(String.raw`\.${title[0]} = [^\n]*\$r\('app\.string\.`).test(source);
+    const text = literal.exec(line.replace(lookup, 'lookup'))?.[1] ?? (localized ? undefined : title?.[1]);
     if (text !== undefined) {
       problems.push(`${short}:${i + 1}: English text "${text}" in the UI; use a string resource`);
     }
