@@ -4887,8 +4887,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   requests 47 and 48 green; 42 has a merge conflict (another session's). The two "failed" iOS runs of 2026-12-08 (48068835600,
   48065239675) had only cancelled macOS jobs, and later runs of the same branches passed: no defect behind them.
 - SonarCloud on `master`: 845 open issues: 802 code smells (`swift:S1172` 317, `kotlin:S1186` 45, `swift:S1186` 38, `shell:S7688`
-  31, …), 39 vulnerabilities, 4 bugs, 0 security hotspots. This change fixes the bugs and vulnerabilities that sit in non-iOS code
-  this machine can run:
+  31, …), 39 vulnerabilities, 4 bugs, 0 security hotspots. Pull request 50 fixed the bugs and vulnerabilities that sit in non-iOS
+  code this machine can run. Another session's pull request 49 fixed the same set at the same time (plus `swift:S1764`) and was
+  merged first (`1de36595`); master was then merged into pull request 50 with 49's version of every shared file, so 50 now adds
+  only `allowBackup="false"` / `usesCleartextTraffic="false"` on the four sample modules and this entry. What was done and tested
+  in pull request 50 (the same fixes as 49, in other words):
   - Blocker `pythonsecurity:S6096` (Zip Slip), `harmonyos/scripts/sync-sub-repositories.py`: an archive entry that resolves
     outside the vendor folder stops the script. Tested with crafted archives (`py -3`): normal entries are written, `p/../../evil.txt`
     and an absolute entry stop it before anything is written.
@@ -4909,8 +4912,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   labels ok, `node --check`, `py_compile`, the Gradle manifest merge of the Android example (see the pull request). Not run here:
   the macOS jobs of `ios.yml` (no iOS file changed apart from the Ruby generator).
 - TODO (owner or Mac session, not changed here):
-  - `swift:S1764` in `CYLSearchExampleTests/CYLSearchAPIFenceTests.swift:91`: `root[keyPath:] = root[keyPath:]` is the test's purpose
-    (it writes a property back through its key path); mark it as a false positive in SonarCloud.
+  - Done by pull request 49: `swift:S1764` in `CYLSearchExampleTests/CYLSearchAPIFenceTests.swift:91` (the value goes through a
+    local constant).
   - `swift:S7694` (root `Package.swift` without `Package.resolved`) and `text:S8569` (7 Gradle builds without a lock file): committing
     lock files is a dependency-policy decision.
   - `kotlin:S7204` (no obfuscation in the release builds of the two example apps), `githubactions:S6505` / `S8547` in the React Native
@@ -4918,6 +4921,8 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   - The unbuilt upstream copies `android/lapism-search`, `android/MiguelCatalan-MaterialSearchView`, `android/iammert-MultiSearchView`
     (S6358, S5332, S7207): third-party originals kept as they were translated; fix them or exclude them from the analysis.
   - The 802 code smells; `shell:S7688` (`[[`) does not apply to the POSIX `sh` scripts.
+- After the merge of pull request 49 (master `1de36595`): its Zip Slip guard and path check pass the same crafted tests (normal
+  entries written; `p/../../evil.txt` and an absolute entry stop the script; `C:/Windows` refused by the localization import).
 - Verify after the push: the pull request's SonarCloud issues
   (`/api/issues/search?componentKeys=ChenYilong_CYLSearchViewController&pullRequest=<n>&resolved=false`) and, after the merge, the
   `master` counts.
