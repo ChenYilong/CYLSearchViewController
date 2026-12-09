@@ -4798,6 +4798,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
      badge (1 hour).
   5. Simulator checks: Reduce Motion, iOS 17.5 plus title, focus after returning from the background, 10 suggestions, E21 (1.5 hours).
 - Status: PARTLY (60 met: (a) closed, triage written; 100 not: the ranked list above is open).
+- Merged (2026-12-09): pull request 46 as `fb4e58c6`, on local results. The GitHub macOS jobs "Unit tests" and "Example
+  screenshots" waited about 5 hours for a runner and were cancelled without running; on this Mac at `dfbcaf1e`: unit tests 163
+  of 163, screenshots 10 of 10 (0 failed), the alignment scripts, `git diff --exit-code -- docs`, shellcheck and the other light
+  checks pass. Master was merged in first (`c263a015`, conflict in this file only); the pull request then touches only `docs/`
+  and the mini program, whose 189 tests pass.
 
 ## TODO review of docs/ (2026-12-09, Windows)
 
@@ -4843,6 +4848,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     `C:/w/heavy.lock` (held by another Windows session), which is the intended behavior. Full run on Windows after another session stopped both emulators (lock free): `[start] CYL_Second_API_37 on port 5558`, `[ok] emulator-5558 finished booting` in 29 s. netsimd was healthy, so the watchdog branch (`Test-OfflineWithNetsim`, `Restart-AfterNetsim`) did not run; it is checked only by reading.
   - Still open: React Native app on the published packages and HarmonyOS on the renamed ohpm package; the Android SVGA tab
     icons on the emulator; the 2026-11-17 iOS table patch against `docs/ios-api-alignment.md` (iOS, macOS session).
+- Merged (2026-12-09): pull request 45 as `02e101b2`. Its GitHub "Unit tests" job never ran (attempt 3 cancelled after 8
+  minutes with no macOS runner); run on the macOS session at its head `e14312ad` (`scripts/unit-tests.sh`, iPhone 17, iOS 26.5,
+  clean build): 163 tests, 0 failures. The other 9 checks passed on GitHub.
+- Queue (2026-12-09): six runs of `feat/harmonyos-parity` (pull request 11, merged 2026-12-02), created 2026-11-29, list as
+  `queued` with 0 jobs; cancel answers "completed", force-cancel "not queued yet", delete 403. They hold no runner; left for
+  GitHub Support (run ids 46220488130, 46220488140, 46220488209, 46220505692, 46220505709, 46220505790).
 
 ## TODO (2026-12-09): examples and sub-dependencies take the thin `-Swift` mirrors; slim the sync scripts
 
