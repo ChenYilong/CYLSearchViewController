@@ -101,9 +101,14 @@ def main():
                     relative = member.name
                 else:
                     continue
-                if not relative or member.isdir():
+                # Regular files only, and only inside the target folder: an entry name with `..` or a link must not
+                # write elsewhere (Zip Slip, SonarCloud S6096).
+                if not relative or not member.isfile():
                     continue
-                out = os.path.join(target, relative)
+                root = os.path.realpath(target)
+                out = os.path.realpath(os.path.join(root, relative))
+                if not out.startswith(root + os.sep):
+                    raise SystemExit(f'{name}: archive entry {member.name} leaves {target}')
                 os.makedirs(os.path.dirname(out), exist_ok=True)
                 with tar.extractfile(member) as source, open(out, 'wb') as sink:
                     shutil.copyfileobj(source, sink)
