@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
-import { CYLPlaceholderSharedHUD } from 'cylplaceholder';
+import { CYLPlaceholderSharedHUD } from 'cyl-table-view-place-holder';
 import {
   CYL_CONTACT_TAGS_MINE,
   CYL_CONTACT_TAGS_SERVER,

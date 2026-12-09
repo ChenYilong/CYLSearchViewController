@@ -4,8 +4,8 @@ import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldControl,
   CYLMenuFoldControlContent, CYLMenuFoldControlPosition, CYLMenuItemType, CYLMenuSelectionMode, CYLMenuStyle,
   CYLColor, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
-import { CYLPlaceholderStyle, CYLPlaceholderView, CYLPlaceholderViewModel } from 'cylplaceholder';
+} from 'cyl-collection-view-classify-menu';
+import { CYLPlaceholderStyle, CYLPlaceholderView, CYLPlaceholderViewModel } from 'cyl-table-view-place-holder';
 import { CYLSearchBarComponent, CYLSearchBarSearchButtonStyle, CYLSearchBarView } from 'cyl-search-view-controller';
 import { CYLDemoNavBar, CYLDemoRoute } from '../../common/DemoCommon';
 import {

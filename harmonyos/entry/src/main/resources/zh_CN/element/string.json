@@ -73,6 +73,34 @@
       "value": "关闭"
     },
     {
+      "name": "demo_searchBar_messages",
+      "value": "消息"
+    },
+    {
+      "name": "demo_searchBar_updates",
+      "value": "更新"
+    },
+    {
+      "name": "demo_searchBar_updates_voice",
+      "value": "12 条更新待查看"
+    },
+    {
+      "name": "demo_style",
+      "value": "样式：%s"
+    },
+    {
+      "name": "demo_style_liquid",
+      "value": "液态玻璃"
+    },
+    {
+      "name": "demo_style_flat",
+      "value": "扁平"
+    },
+    {
+      "name": "demo_style_hint",
+      "value": "在液态玻璃与扁平之间切换标签栏和标签列表"
+    },
+    {
       "name": "discover_recent",
       "value": "最近搜索"
     },

@@ -4,7 +4,7 @@ import { common, ApplicationStateChangeCallback } from '@kit.AbilityKit';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize, CYLTagButton,
   CYLTagButtonHost
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLBadgeAppearance } from 'cyl-badge';
 import { CYLSearchResources } from './CYLSearchResources';
 

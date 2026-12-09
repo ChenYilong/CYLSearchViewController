@@ -4940,6 +4940,46 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Merged with pull request 49 (macOS session, same day, merged first): it fixed the same six files, plus `swift:S1764`;
   this branch now takes its versions of those files and adds the four sample-module manifests and this entry.
 
+## TODO (2026-12-10, Windows): local CI run on `master`, HarmonyOS build repaired
+
+- Prompt (verbatim): "dry run Local ci and watch GitHub ci for 3 hours and keep fix it."
+- Base: `master` `2ba719b9`, whose GitHub CI was green. GitHub CI builds only iOS, so none of the failures below showed there.
+- Found and fixed:
+  - **The HarmonyOS example did not build** since pull request 42 (which recorded its HarmonyOS build as not run):
+    1. `ohpm install` stopped with `00604006 Inconsistent Dep Names`: CollectionViewClassifyMenu `c8e913ff` names its package
+       `cyl-collection-view-classify-menu` (was `@cyl/classifymenu`) and CYLTableViewPlaceHolder `7ec0a0a6` still asked for the old tab bar names.
+       Keys and imports now use the new names; CYLTableViewPlaceHolder moved to `7dbe5e1f` (`cyl-table-view-place-holder`).
+    2. CYLTabBarController 1.101.1 imports `cylanimateditem`, its own old name. HarmonyOS moved to 1.101.2 (`b10d4702`), whose only code
+       change is that import. The other platforms stay on 1.101.1, which ClassifyMenu `c8e913ff` bundles for them.
+       `scripts/check-nonios-pins.sh` reads the new key `cyl.tabbar.harmony.tag` and still fails on a wrong commit.
+  - HarmonyOS lacked seven strings of the iOS example in four languages; the search bar demo asked for one of them (`demo.searchBar.messages`).
+    `import-ios-resources.py` was not used: it would drop four names the ArkTS code still reads (`discover_style*`, `discover_animationItem`).
+  - The HarmonyOS look switch has a screen reader label and the iOS hint.
+  - Checks that expected older code: `host-logic-test.mjs` (5 tests), `check-accessibility-i18n.mjs` (a text key and a localized default were
+    reported as English text) and `check-example-taglist.sh` (glass style through the look switch). Each still fails on a seeded error.
+  - React Native: `yarn install --immutable` refused `yarn.lock` (entries renamed, not sorted again); ESLint walked into `example/vendor`
+    and crashed after 14 minutes.
+- Local results:
+
+  | Check | Before | After |
+  |:---|:---|:---|
+  | `ios.yml` ubuntu jobs, `api-alignment.yml`, `screenshot-labels.yml` | pass | pass |
+  | HarmonyOS `ohpm install`, `assembleHap` (entry), ohosTest package | install failed | pass |
+  | HarmonyOS host logic tests | 108 of 113 | 113 of 113 |
+  | HarmonyOS accessibility check, iOS string parity | 3 problems, 28 problems | 0, 0 |
+  | Example tag list check | failed | pass |
+  | Android `assembleDebug`, `:app` and `:cylsearch` unit tests | pass | pass (HarmonyOS pin key added to `gradle.properties` later) |
+  | Flutter package and example tests | 70 and 13 pass | not affected |
+  | Mini program `npm test` | 189 pass | 189 pass |
+  | React Native immutable install, `tsc`, Jest, `bob build` | install failed | pass, 48 tests |
+  | React Native ESLint | crashed | runs; 227 formatting errors left |
+  | macOS jobs | not run here (Windows) | GitHub CI |
+
+- TODO (owner): run the HarmonyOS, Android, Flutter, React Native and mini program checks in GitHub CI too; this break passed it unseen.
+- TODO: the 227 formatting errors (and 2 style warnings) ESLint reports in the React Native package; a separate, formatting-only change.
+- TODO: `sh scripts/check-maven-gate.sh` still reports three artifacts missing on Maven Central (known gate, entry of 2026-12-08).
+- TODO: the HarmonyOS app was built, not run on an emulator.
+
 ## TODO (2026-12-08): depend on CYLTabBarController 1.101.1 under its new package names
 
 - Context: CYLTabBarController 1.101.1 (tag, `ca4caa27`) renamed its packages (pub `cyl_tab_bar_controller`, Maven `cyl-*`, npm

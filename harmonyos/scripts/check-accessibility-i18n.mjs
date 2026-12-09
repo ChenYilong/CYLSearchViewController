@@ -34,21 +34,25 @@ function names(module, qualifier) {
   return existsSync(path) ? new Set(JSON.parse(readFileSync(path, 'utf8')).string.map((s) => s.name)) : new Set();
 }
 
-// 1 and 2: the library's UI code.
-const literal = /(?:\bText|\.accessibilityText|\.accessibilityDescription)\(\s*(?:[^)]*\?\s*)?'([^']*[A-Za-z][^']*)'/;
-const titleDefault = /(?:Title|Label|title|label)\s*:\s*string\s*=\s*'([^']*[A-Za-z][^']*)'/;
+// 1 and 2: the library's UI code. A key given to the example's text lookups (cylDemoText, cylAppText) is not a text.
+const literal = /(?:\bText|\.accessibilityText|\.accessibilityDescription)\(\s*(?:(?:(?!cylDemoText|cylAppText)[^)])*\?\s*)?'([^']*[A-Za-z][^']*)'/;
+const titleDefault = /(\w*(?:Title|Label|title|label))\s*:\s*string\s*=\s*'([^']*[A-Za-z][^']*)'/;
 let clicks = 0;
 // The whole HarmonyOS code: the library and the example (AGENTS.md, "HarmonyOS: screen readers and localization").
 for (const file of [...etsFiles(join(library, 'ets')), ...etsFiles(join(example, 'ets'))]) {
-  const lines = readFileSync(file, 'utf8').split('\n');
+  const source = readFileSync(file, 'utf8');
+  const lines = source.split('\n');
   const short = file.slice(harmonyos.length + 1).replaceAll('\\', '/');
   lines.forEach((line, i) => {
     if (/^\s*(\*|\/\/)/.test(line)) {
       return;
     }
-    const text = literal.exec(line) ?? titleDefault.exec(line);
-    if (text) {
-      problems.push(`${short}:${i + 1}: English text "${text[1]}" in the UI; use a string resource`);
+    const title = titleDefault.exec(line);
+    // A default that the component replaces with a string resource is only the fallback of a missing resource.
+    const localized = title !== null && new RegExp(`\\.${title[1]} = [^\\n]*\\$r\\('app\\.string\\.`).test(source);
+    const text = literal.exec(line)?.[1] ?? (localized ? undefined : title?.[2]);
+    if (text !== undefined) {
+      problems.push(`${short}:${i + 1}: English text "${text}" in the UI; use a string resource`);
     }
     // A container (Row, Column, Stack …) with a label: without accessibilityGroup(true) the screen reader and uitest do
     // not see the label (found on the emulator, 2026-11-17: "No control labelled 打开搜索").

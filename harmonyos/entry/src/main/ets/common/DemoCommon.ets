@@ -8,7 +8,7 @@ import {
   CYLPlaceholderStackViewModel,
   CYLPlaceholderView,
   CYLPlaceholderViewModel
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 
 /**
  * Fills `%s`, `%d` and positional `%1$d` / `%1$s` in `format` with `args`, in order.

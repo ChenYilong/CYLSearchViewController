@@ -3,7 +3,7 @@ import {
   CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuFoldControl, CYLMenuFoldControlContent,
   CYLMenuFoldControlPosition, CYLMenuSelectionMode, CYLMenuStyle, CYLTagListState,
   CYLTagListView, CYLTagLongPressActions, CYLTagTitleMaxLines
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLSearchTagListStyle } from 'cyl-search-view-controller';
 
 /**

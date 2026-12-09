@@ -73,6 +73,34 @@
       "value": "Close"
     },
     {
+      "name": "demo_searchBar_messages",
+      "value": "Messages"
+    },
+    {
+      "name": "demo_searchBar_updates",
+      "value": "Updates"
+    },
+    {
+      "name": "demo_searchBar_updates_voice",
+      "value": "12 updates waiting"
+    },
+    {
+      "name": "demo_style",
+      "value": "Style: %s"
+    },
+    {
+      "name": "demo_style_liquid",
+      "value": "Liquid Glass"
+    },
+    {
+      "name": "demo_style_flat",
+      "value": "Flat"
+    },
+    {
+      "name": "demo_style_hint",
+      "value": "Switches the tab bar and the tag lists between Liquid Glass and flat"
+    },
+    {
       "name": "discover_recent",
       "value": "Recent searches"
     },

@@ -1,8 +1,8 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { common } from '@kit.AbilityKit';
-import { CYLPlaceholderScenario } from 'cylplaceholder';
-import { CYLColorKey, CYLControlState, CYLImageIsSymbol, CYLTagButton } from '@cyl/classifymenu';
+import { CYLPlaceholderScenario } from 'cyl-table-view-place-holder';
+import { CYLColorKey, CYLControlState, CYLImageIsSymbol, CYLTagButton } from 'cyl-collection-view-classify-menu';
 import {
   CYLMenuFoldControl,
   CYLMenuFoldControlContent,

@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
-import { CYLTagBackgroundStyle } from '@cyl/classifymenu';
+import { CYLTagBackgroundStyle } from 'cyl-collection-view-classify-menu';
 import { CYLSearchTagListStyle } from 'cyl-search-view-controller';
 
 /**

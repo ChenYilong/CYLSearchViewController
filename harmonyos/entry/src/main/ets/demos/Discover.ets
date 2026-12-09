@@ -6,7 +6,7 @@ import { util } from '@kit.ArkTS';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLIndexPath, CYLMenuDataSource, CYLMenuDelegate, CYLMenuSelectionMode,
   CYLMenuStyle, CYLSize, CYLTagListState, CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import {
   CYLSearchBarItem,
   CYLSearchBarPreset,
