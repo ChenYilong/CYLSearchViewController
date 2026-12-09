@@ -251,3 +251,21 @@ project code draws or animates it.
   checkouts and the local packages): the CYL mirrors, `Lottie`, `RiveRuntime`, `ExampleDependencies`, `flutter_cylsearch`: none equal.
   Not covered: packages only React Native or `Examples/CYLTabBarSPM` resolve beyond those checkouts, and Flutter's generated packages.
 - CI run 47249119054 (Xcode 26.6) passed all jobs; no `Multiple commands produce` in its log.
+
+## Read this file first; examples depend on the thin `-Swift` mirrors (added 2026-12-09)
+
+- Prompt (verbatim and English): `docs/task-log.md`, "examples and sub-dependencies take the thin `-Swift` mirrors; slim the sync
+  scripts" (2026-12-09). Reference: CYLTabBarController issue 826 (SwiftPM through the mirror: 2.8 MB instead of a 703 MB clone).
+- Rules (every platform's example):
+  17. Before any example operation (code, build, run, screenshots, a dependency change of an example) read this file in full,
+      then do the operation.
+  18. iOS: an example takes every sibling library from its thin mirror `<Library>-Swift` by version (`from:`), never from the
+      main repository: CYLTabBarController-Swift, CollectionViewClassifyMenu-Swift, CYLTableViewPlaceHolder-Swift,
+      CYLDeallocBlockExecutor-Swift, CYLSearchViewController-Swift. A mirror holds `Package.swift`, the iOS sources, LICENSE and
+      README only. Full rule and the list of current SwiftPM dependencies: [dependencies.md](dependencies.md), "Sub-dependencies
+      come from the `-Swift` mirrors".
+  19. This prompt overrides rule 8 ("the React Native iOS example stays as it is (CocoaPods)"): its `Podfile` still fetches the main
+      CollectionViewClassifyMenu and CYLTableViewPlaceHolder repositories with `:git`; it moves to the mirrors (React Native 0.88
+      has `spm_dependency`) in its own step. TODO until then.
+  20. The other platforms have no mirror (the mirrors carry none of their files). Their sync scripts fetch only the pinned commit,
+      shallow and sparse ([dependencies.md](dependencies.md)); a script never clones a whole repository or its history.

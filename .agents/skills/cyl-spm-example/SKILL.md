@@ -15,3 +15,7 @@ Full rule: [docs/instructions/example-demos.md](../../../docs/instructions/examp
    a new repository if needed (docs/instructions/example-demos.md, rules 7 to 9).
 5. 2026-12-04: the podspec lint is no longer part of CI or releases; CI checks the core with `scripts/ci-build-core.sh`
    (docs/instructions/ci-cd.md). This replaces "podspec lint" in rule 3.
+6. 2026-12-09: read docs/instructions/example-demos.md IN FULL before any example operation. Every sibling library comes from its
+   `<Library>-Swift` mirror by version, never the main repository URL; this also moves the React Native iOS example off its `:git`
+   pods (rules 17 to 20 there; dependencies.md, "Sub-dependencies come from the `-Swift` mirrors"). This replaces "leave React
+   Native on CocoaPods" in step 4.

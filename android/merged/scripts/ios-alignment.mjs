@@ -133,13 +133,8 @@ function files(dir, exts) {
     if (statSync(p).isDirectory()) out.push(...files(p, exts));
     else if (exts.some((e) => name.endsWith(e))) out.push(p);
   }
-  return out.sort(byCodeUnit);
-}
-
-// The default sort order (UTF-16 code units), written out (Sonar S2871); localeCompare would reorder the table.
-function byCodeUnit(a, b) {
-  if (a < b) return -1;
-  return a > b ? 1 : 0;
+  // Code-unit order, as the default sort, but explicit (SonarCloud S2871).
+  return out.sort((a, b) => (a < b ? -1 : Number(a > b)));
 }
 
 // The first sentence of the KDoc right above line i.

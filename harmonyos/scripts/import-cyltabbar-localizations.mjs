@@ -7,18 +7,17 @@
 // The four languages curated from iOS (en, ja, zh-Hans, zh-Hant) are never overwritten.
 //
 // Usage: node harmonyos/scripts/import-cyltabbar-localizations.mjs [path to CYLTabBarController]
-//        (default: the sibling folder ../CYLTabBarController)
+//        (default: the sibling folder ../CYLTabBarController; the path must be inside the folder that holds this repository)
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repository = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-// The checkout must sit in the folder that holds this repository, as the default does (Sonar S8707: a mistyped or
-// generated argument must not make the script read files elsewhere).
+// Only a folder next to this repository: a command-line path never reads outside it (SonarCloud S8707).
 const workspace = resolve(repository, '..');
-const tabBar = resolve(process.argv[2] ?? join(workspace, 'CYLTabBarController'));
-if (relative(workspace, tabBar).startsWith('..') || isAbsolute(relative(workspace, tabBar))) {
-  console.error(`The CYLTabBarController checkout must be inside ${workspace}: ${tabBar}`);
+const tabBar = resolve(workspace, process.argv[2] ?? 'CYLTabBarController');
+if (!tabBar.startsWith(workspace + sep)) {
+  console.error(`${tabBar} is not inside ${workspace}`);
   process.exit(1);
 }
 const bundle = join(tabBar, 'CYLTabBarController', 'Resources', 'CYLTabBarController.bundle');
@@ -50,7 +49,7 @@ for (const [key, value] of english) {
 const languages = readdirSync(bundle)
   .filter((name) => name.endsWith('.lproj'))
   .map((name) => name.slice(0, -'.lproj'.length))
-  .filter((language) => /^[A-Za-z0-9_-]+$/.test(language) && !curated.has(language))
+  .filter((language) => !curated.has(language))
   .sort();
 
 let written = 0;

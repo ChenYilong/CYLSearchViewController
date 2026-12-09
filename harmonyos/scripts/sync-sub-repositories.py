@@ -80,10 +80,17 @@ def main():
         else:
             # One cache per repository: cyltabbar, cylanimateditem, cylanimateditem_lottie and cylanimateditemrive share one.
             cache = os.path.basename(url)[:-len('.git')].lower()
-            repo_dir = os.path.join(tempfile.gettempdir(), 'cyl-harmony-' + cache + '.git')
+            repo_dir = os.path.join(tempfile.gettempdir(), 'cyl-harmony-' + cache + '-shallow.git')  # older caches were partial
             if not os.path.isdir(repo_dir):
                 subprocess.run(['git', 'init', '--bare', '-q', repo_dir], check=True)
-            subprocess.run(['git', '-c', 'http.version=HTTP/1.1', '-C', repo_dir, 'fetch', '-q', '--filter=blob:none', url, commit], check=True)
+            # Only the pinned commit, shallow and whole (docs/instructions/dependencies.md, "Sub-dependencies come from the
+            # `-Swift` mirrors"): no mirror carries the HarmonyOS files; without --depth 1 the fetch takes every commit and tree,
+            # and with --filter=blob:none each archive fetched its blobs lazily (2596 s cold, 2026-12-09).
+            have = subprocess.run(['git', '-C', repo_dir, 'cat-file', '-e', commit + '^{commit}'],
+                                  capture_output=True).returncode == 0
+            if not have:
+                subprocess.run(['git', '-c', 'http.version=HTTP/1.1', '-C', repo_dir, 'fetch', '-q', '--depth', '1',
+                                url, commit], check=True)
         target = os.path.join(VENDOR, name)
         shutil.rmtree(target, ignore_errors=True)
         with archive(repo_dir, commit, [path] + extras) as tar:
@@ -94,12 +101,14 @@ def main():
                     relative = member.name
                 else:
                     continue
-                if not relative or member.isdir():
+                # Regular files only, and only inside the target folder: an entry name with `..` or a link must not
+                # write elsewhere (Zip Slip, SonarCloud S6096).
+                if not relative or not member.isfile():
                     continue
-                out = os.path.realpath(os.path.join(target, relative))
-                # An entry name with `..` or an absolute path would write outside the vendor folder (Zip Slip, Sonar S6096).
-                if os.path.commonpath([out, os.path.realpath(target)]) != os.path.realpath(target):
-                    raise SystemExit('archive entry outside ' + target + ': ' + member.name)
+                root = os.path.realpath(target)
+                out = os.path.realpath(os.path.join(root, relative))
+                if not out.startswith(root + os.sep):
+                    raise SystemExit(f'{name}: archive entry {member.name} leaves {target}')
                 os.makedirs(os.path.dirname(out), exist_ok=True)
                 with tar.extractfile(member) as source, open(out, 'wb') as sink:
                     shutil.copyfileobj(source, sink)

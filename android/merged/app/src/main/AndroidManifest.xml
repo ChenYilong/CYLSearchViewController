@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- SVGAPlayer-Android declares its own application label and allowBackup="true": keep the app's. -->
+    <!-- SVGAPlayer-Android declares its own application label and allowBackup="true": keep the app's. No backup of the
+         search history, no clear-text traffic (SonarCloud S6358, S5332). -->
     <application
         tools:replace="android:label,android:allowBackup"
         android:allowBackup="false"
