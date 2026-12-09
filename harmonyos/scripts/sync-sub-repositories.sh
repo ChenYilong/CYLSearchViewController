@@ -42,17 +42,26 @@ sync() {
   if [ -n "$local_dir" ] && git -C "$local_dir" cat-file -e "$commit^{commit}" 2>/dev/null; then
     repo=$local_dir
   else
-    repo="${TMPDIR:-/tmp}/cyl-harmony-$(basename "$url" .git | tr 'A-Z' 'a-z').git"
+    repo="${TMPDIR:-/tmp}/cyl-harmony-$(basename "$url" .git | tr '[:upper:]' '[:lower:]')-shallow.git"  # -shallow: older caches were partial (blob:none)
     # A cache that is no longer a repository (a temp-folder cleanup can remove its objects and refs) is made again.
     if [ -d "$repo" ] && ! git -C "$repo" rev-parse --git-dir >/dev/null 2>&1; then rm -rf "$repo"; fi
     [ -d "$repo" ] || git init --bare -q "$repo"
-    git -C "$repo" cat-file -e "$commit^{commit}" 2>/dev/null || git -C "$repo" fetch -q --filter=blob:none "$url" "$commit"
+    # Only the pinned commit, shallow and whole (docs/instructions/dependencies.md, "Sub-dependencies come from the `-Swift`
+    # mirrors"): no mirror carries the HarmonyOS files. Without --depth 1 the fetch takes every commit and tree of the history;
+    # with --filter=blob:none every `git archive` below fetched its blobs lazily, one request each (2596 s cold, one failed,
+    # 2026-12-09), so one pack with the commit's files is fetched instead.
+    git -C "$repo" cat-file -e "$commit^{commit}" 2>/dev/null \
+      || git -c http.version=HTTP/1.1 -C "$repo" fetch -q --depth 1 "$url" "$commit"
   fi
   target="$VENDOR/$name"
   rm -rf "$target"
   mkdir -p "$target"
   depth=$(printf '%s' "$path" | awk -F/ '{print NF}')
-  git -C "$repo" archive --format=tar "$commit" "$path" | tar -x -C "$target" --strip-components="$depth"
+  # Through a file, not a pipe: sh has no pipefail, so a failed `git archive` used to leave an empty folder and exit 0.
+  tarball="$target.tar"
+  git -C "$repo" archive --format=tar -o "$tarball" "$commit" "$path"
+  tar -x -C "$target" --strip-components="$depth" -f "$tarball"
+  rm -f "$tarball"
   for extra in "$@"; do
     git -C "$repo" show "$commit:$extra" > "$target/$extra"
   done
