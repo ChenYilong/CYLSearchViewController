@@ -4917,3 +4917,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance (100): every gated row switched once live, on the branch of the tab bar 1.101.1 switch (PR #42), the leftovers search
   clean except folder paths and history, the examples built. (60): this TODO logged.
 - Status: gated. No row switched (pub.dev not used; the rest 404).
+- Repinned (2026-12-09, macOS session, on "修复合并冲突 并合并" (fix the merge conflict and merge)): CollectionViewClassifyMenu
+  `c8e913ff` (its `master` after pull request 73, bundles tab bar `ca4caa27`; no tag bundles 1.101.1 yet) for Android,
+  HarmonyOS and the mini program; CYLTableViewPlaceHolder `7ec0a0a6` (its `master`) for Android and HarmonyOS, because `97b6093b`
+  asks for `cyltabbarcontroller-animateditem:1.101.1`, which does not exist. Local: `check-nonios-pins.sh` ok; mini program
+  `sync-example` + `npm test` 189/189 (188/189 before the repin: test 149); Android `assembleDebug` and
+  `:cylsearch:testDebugUnitTest` pass; shellcheck clean. Not run here: HarmonyOS build (Windows), Flutter and React Native apps.

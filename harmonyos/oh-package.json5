@@ -3,8 +3,8 @@
   "description": "CYLSearchViewController for HarmonyOS NEXT (ArkTS): the cylsearch library.",
   "dependencies": {},
   "cylTabBarControllerCommit": "ca4caa27e03347702916fb1f684b21394d123c52",
-  "cylTableViewPlaceHolderCommit": "97b6093b59ca12749696f5cdc84a003628ecf4e0",
-  "collectionViewClassifyMenuCommit": "0baebe2523a586a1c3674c499822ec348bf197dd",
+  "cylTableViewPlaceHolderCommit": "7ec0a0a6e633357b46342aa4404ec25fddea8089",
+  "collectionViewClassifyMenuCommit": "c8e913ff57d8039f0d9ef1aac4b5f38bb0609f8d",
   "overrides": {
     "@ohos/lottie": "2.0.38",
     "@tencent/libpag": "4.5.102",
