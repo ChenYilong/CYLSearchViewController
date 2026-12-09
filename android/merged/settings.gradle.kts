@@ -46,8 +46,12 @@ fun pinnedCheckout(name: String, url: String, commitProperty: String, dirPropert
         }
     }
     dir.parentFile.mkdirs()
+    // Only the pinned commit, shallow (docs/instructions/dependencies.md, "Sub-dependencies come from the `-Swift` mirrors"):
+    // no mirror carries the Android modules, and a clone downloads every commit and tree of the history.
     if (!File(dir, ".git").exists()) {
-        git("clone", "--filter=blob:none", "--no-checkout", url, dir.name)
+        dir.mkdirs()
+        git("-C", dir.name, "init", "-q")
+        git("-C", dir.name, "remote", "add", "origin", url)
     }
     // The lazy blob downloads of later checkouts read the repository's own setting.
     git("-C", dir.name, "config", "http.version", "HTTP/1.1")
@@ -56,8 +60,8 @@ fun pinnedCheckout(name: String, url: String, commitProperty: String, dirPropert
         // Only the folders the build reads (and the root files): a full checkout downloads hundreds of MB of docs
         // and screenshots, which passed the time limit on a slow network (2026-11-30).
         git("-C", dir.name, "sparse-checkout", "set", *folders)
-        git("-C", dir.name, "fetch", "--filter=blob:none", "origin", commit)
-        git("-C", dir.name, "checkout", "--force", commit)
+        git("-C", dir.name, "fetch", "--depth", "1", "--filter=blob:none", "origin", commit)
+        git("-C", dir.name, "checkout", "--force", "FETCH_HEAD")
     }
     return dir
 }

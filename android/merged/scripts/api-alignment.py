@@ -144,10 +144,17 @@ UPSTREAM = re.compile(r'\((?:[^()]*?)(lapism|MiguelCatalan|MaterialSearchView|Mu
                       r'cjj|MaterialSearchBar|NavigationIconCompat)[^()]*\)')
 
 
+def read(path):
+    # Closed at once: an open file left to the garbage collector prints a ResourceWarning, which fails
+    # scripts/test_wrapper_api_alignment.py when it lands on standard error (2026-12-09).
+    with open(path, encoding='utf-8') as handle:
+        return handle.read()
+
+
 def kotlin_sources():
     # --only=A,B counts only those Kotlin files (to replay the score after each added class).
     only = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--only=')), None)
-    return {name[:-3]: open(os.path.join(KOTLIN, name), encoding='utf-8').read() for name in os.listdir(KOTLIN)
+    return {name[:-3]: read(os.path.join(KOTLIN, name)) for name in os.listdir(KOTLIN)
             if name.endswith('.kt') and (only is None or name[:-3] in only)}
 
 
@@ -166,7 +173,7 @@ def parse_swift():
     for file in sorted(os.listdir(SWIFT)):
         if not file.endswith('.swift'):
             continue
-        lines = open(os.path.join(SWIFT, file), encoding='utf-8').read().split('\n')
+        lines = read(os.path.join(SWIFT, file)).split('\n')
         owner, kind, comment, objc = None, None, [], None
         for number, line in enumerate(lines):
             stripped = line.strip()
@@ -312,10 +319,11 @@ def main():
     score = (done + na) * 100 // total if total else 0
     summary = f'Rows: {total}; DONE {done}, N/A {na}, TODO {todo}; score {score}/100.'
     block = BEGIN + '\n' + summary + '\n\n' + '\n'.join(table) + '\n' + END
-    doc = open(DOC, encoding='utf-8').read()
+    doc = read(DOC)
     doc = re.sub(re.escape(BEGIN) + '.*?' + re.escape(END), lambda _: block, doc, flags=re.S)
     if '--check' not in sys.argv:
-        open(DOC, 'w', encoding='utf-8', newline='\n').write(doc)
+        with open(DOC, 'w', encoding='utf-8', newline='\n') as handle:
+            handle.write(doc)
     print(summary)
 
 
