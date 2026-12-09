@@ -24,6 +24,7 @@ export default defineConfig([
     },
   },
   {
-    ignores: ['node_modules/', 'lib/', 'example/dist/'],
+    // example/vendor holds the CYLTabBarController checkout (example/scripts/fetch-cyltabbar.sh), not this package's code.
+    ignores: ['node_modules/', 'lib/', 'example/dist/', 'example/vendor/'],
   },
 ]);

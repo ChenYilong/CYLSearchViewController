@@ -5035,6 +5035,52 @@ __metadata:
   languageName: node
   linkType: hard
 
+"cyl-search-view-controller-react-native@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "cyl-search-view-controller-react-native@workspace:."
+  dependencies:
+    "@commitlint/config-conventional": "npm:^21.2.4"
+    "@eslint/compat": "npm:^2.1.1"
+    "@eslint/eslintrc": "npm:^3.3.7"
+    "@eslint/js": "npm:^9.39.5"
+    "@jest/globals": "npm:^29.7.0"
+    "@react-native/babel-preset": "npm:0.88.0"
+    "@react-native/eslint-config": "npm:0.88.0"
+    "@react-native/jest-preset": "npm:0.88.0"
+    "@release-it/conventional-changelog": "npm:^12.0.2"
+    "@types/react": "npm:^19.2.0"
+    commitlint: "npm:^21.2.4"
+    del-cli: "npm:^8.0.1"
+    eslint: "npm:^9.39.5"
+    eslint-config-prettier: "npm:^10.1.8"
+    eslint-plugin-ft-flow: "npm:^3.0.11"
+    eslint-plugin-prettier: "npm:^5.5.7"
+    jest: "npm:^29.7.0"
+    prettier: "npm:^3.9.10"
+    react: "npm:19.3.0"
+    react-native: "npm:0.88.0"
+    react-native-builder-bob: "npm:^0.43.2"
+    release-it: "npm:^21.1.1"
+    turbo: "npm:^2.11.10"
+    typescript: "npm:^6.0.3"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  dependenciesMeta:
+    lefthook:
+      built: true
+  languageName: unknown
+  linkType: soft
+
+"cyl-tab-bar-controller-react-native@portal:./vendor/CYLTabBarController/CrossPlatform/react-native-cyltabbar::locator=react-native-cylsearch-example%40workspace%3Aexample":
+  version: 0.0.0-use.local
+  resolution: "cyl-tab-bar-controller-react-native@portal:./vendor/CYLTabBarController/CrossPlatform/react-native-cyltabbar::locator=react-native-cylsearch-example%40workspace%3Aexample"
+  peerDependencies:
+    react: "*"
+    react-native: "*"
+  languageName: node
+  linkType: soft
+
 "data-uri-to-buffer@npm:8.0.0":
   version: 8.0.0
   resolution: "data-uri-to-buffer@npm:8.0.0"
@@ -9760,63 +9806,17 @@ __metadata:
     "@react-native/typescript-config": "npm:0.88.0"
     "@types/react": "npm:^19.2.0"
     "@vitejs/plugin-react": "npm:^6.1.2"
+    cyl-tab-bar-controller-react-native: "portal:./vendor/CYLTabBarController/CrossPlatform/react-native-cyltabbar"
     react: "npm:19.3.0"
     react-dom: "npm:19.3.0"
     react-native: "npm:0.88.0"
     react-native-builder-bob: "npm:^0.43.2"
-    cyl-tab-bar-controller-react-native: "portal:./vendor/CYLTabBarController/CrossPlatform/react-native-cyltabbar"
     react-native-monorepo-config: "npm:^0.4.0"
     react-native-safe-area-context: "npm:^5.11.1"
     react-native-web: "npm:~0.21.4"
     vite: "npm:^8.3.5"
     vite-plugin-commonjs: "npm:^0.10.4"
   languageName: unknown
-  linkType: soft
-
-"cyl-search-view-controller-react-native@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "cyl-search-view-controller-react-native@workspace:."
-  dependencies:
-    "@commitlint/config-conventional": "npm:^21.2.4"
-    "@eslint/compat": "npm:^2.1.1"
-    "@eslint/eslintrc": "npm:^3.3.7"
-    "@eslint/js": "npm:^9.39.5"
-    "@jest/globals": "npm:^29.7.0"
-    "@react-native/babel-preset": "npm:0.88.0"
-    "@react-native/eslint-config": "npm:0.88.0"
-    "@react-native/jest-preset": "npm:0.88.0"
-    "@release-it/conventional-changelog": "npm:^12.0.2"
-    "@types/react": "npm:^19.2.0"
-    commitlint: "npm:^21.2.4"
-    del-cli: "npm:^8.0.1"
-    eslint: "npm:^9.39.5"
-    eslint-config-prettier: "npm:^10.1.8"
-    eslint-plugin-ft-flow: "npm:^3.0.11"
-    eslint-plugin-prettier: "npm:^5.5.7"
-    jest: "npm:^29.7.0"
-    prettier: "npm:^3.9.10"
-    react: "npm:19.3.0"
-    react-native: "npm:0.88.0"
-    react-native-builder-bob: "npm:^0.43.2"
-    release-it: "npm:^21.1.1"
-    turbo: "npm:^2.11.10"
-    typescript: "npm:^6.0.3"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  dependenciesMeta:
-    lefthook:
-      built: true
-  languageName: unknown
-  linkType: soft
-
-"cyl-tab-bar-controller-react-native@portal:./vendor/CYLTabBarController/CrossPlatform/react-native-cyltabbar::locator=react-native-cylsearch-example%40workspace%3Aexample":
-  version: 0.0.0-use.local
-  resolution: "cyl-tab-bar-controller-react-native@portal:./vendor/CYLTabBarController/CrossPlatform/react-native-cyltabbar::locator=react-native-cylsearch-example%40workspace%3Aexample"
-  peerDependencies:
-    react: "*"
-    react-native: "*"
-  languageName: node
   linkType: soft
 
 "react-native-monorepo-config@npm:^0.4.0":
