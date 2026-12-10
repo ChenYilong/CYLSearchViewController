@@ -56,3 +56,22 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
   |:---|:---|
   | Local CI | 16 passed, 1 failed on the network (Example-Rive), Example-PAG running, spm-products and android not started |
   | GitHub CI on 3f6ae278d | Still running; it is the gate for the merge |
+
+## Local CI before GitHub CI, posted on the pull request (2026-12-10)
+
+1. Read [ci-cd.md](../../../docs/instructions/ci-cd.md) in full before any CI operation.
+2. With every push for CI, run `bash scripts/local-ci.sh` in the background (`--quick`: Ubuntu jobs only, when there is no Xcode).
+3. Fix every local failure and rerun until local CI is all green, before GitHub CI reports; push the fixes in one batch.
+4. Post the table: `gh pr comment <n> --body-file build/local-ci/summary.md` (a new comment per pushed head).
+5. GitHub fails a job that passed locally: write down why local missed it, then make both sides check the same thing (add the step to
+   `local-ci.sh`, or change the workflow YAML; `NOT_LOCAL` for GitHub-only steps). The script's first step fails when a workflow runs a
+   script it does not run.
+
+## Review after an all-green local run (2026-12-10)
+
+1. When `bash scripts/local-ci.sh` is all green, ask the advisor to review the pull request (no advisor: the default model reviews
+   `gh pr diff <n>` as a reviewer).
+2. Post the review on the pull request: inline comments through `gh api .../pulls/<n>/reviews` (`event: COMMENT`), named "Review by the
+   advisor" or "Review by the default model".
+3. Fix every accepted point, push once, rerun local CI until green, post the new summary.
+4. Reply in every review thread (`.../pulls/<n>/comments/<id>/replies`): the fix commit, or why not.

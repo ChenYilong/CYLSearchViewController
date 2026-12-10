@@ -32,6 +32,7 @@ Every time a task has to wait for a CI result (a pushed commit, a pull request c
 | Example build and analyzer | `sh scripts/ci-build-example.sh build` and `analyze` (unsandboxed) |
 | Unit tests | `sh scripts/unit-tests.sh "<your own simulator name>"` |
 | SPM consumer | `sh scripts/ci-spm.sh --udid <your own simulator>` |
+| Every job (dry run of GitHub CI, 2026-12-10) | `bash scripts/local-ci.sh` (`--quick`: Ubuntu jobs only); table in `build/local-ci/summary.md` |
 | Platforms (`platforms.yml`, five jobs) | `bash scripts/ci-platforms.sh harmonyos`, `android`, `flutter`, `react-native`, `miniprogram` |
 
 Use your own simulator or emulator only, never `simctl shutdown all`, and stop what you started (tags `testing`, `macos`).
@@ -326,6 +327,65 @@ never tested, so a later search can accept it. Any green pull request run has th
   Maven Central; chain in docs/Publishing-Platforms.md). Checked locally: `actionlint` passes; the staging step with tag `0.1.2` gives `flutter pub publish --dry-run`
   "Package has 0 warnings". Not verified: a run on GitHub.
 - Applied once in this task: this file was read in full (305 lines) before the CI/CD operations of the task.
+
+## Local CI before GitHub CI: dry run, fix until green, post it on the pull request, close the gaps (added 2026-12-10)
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+- Prompt (English): "Find the instruction and skill files (as in the requests above), write in English, and carry this out once in this task: before any CI operation, read the ci-cd tag file in full, then do the CI operation. Before CI, run a dry run of local CI on this machine at the same time, and keep fixing the local CI result until it is all green, before GitHub CI reports. Post the dry-run result in the pull request's comments. If GitHub CI shows an error, check why local CI did not detect it; if necessary, change the CI YAML files so that local CI and GitHub CI check the same things."
+- Classification: tag `ci-cd`. `AGENTS.md` and `instructions.md` are at 199 lines, so the text is here; their `ci-cd` summary line names it and the skill `cyl-ci-wait` repeats it.
+- Rules:
+  1. **Read this file in full before any CI operation** (push for CI, opening or updating a pull request, re-running, cancelling,
+     changing a workflow). Same rule as the 2026-12-07 section, item 1.
+  2. **Dry run local CI with every push for CI:** `bash scripts/local-ci.sh` (macOS session: every job; `--quick` runs only the
+     Ubuntu jobs, for a session without Xcode, which then forwards the macOS jobs to the macOS session). Start it before or right after
+     the push, in the background, while GitHub CI runs.
+  3. **Fix until local CI is all green, before GitHub CI reports.** A local failure is a real failure: fix it, rerun the failed step, then
+     the whole script once more on the final commit. Push the fixes in one batch (tag `git`).
+  4. **Post the result on the pull request:** `gh pr comment <n> --body-file build/local-ci/summary.md` (the "Item | State" table, the
+     head commit, the date and the machine). A new comment for each head that was pushed; never edit an older one to look newer. A head
+     whose only change since the last full green run is documents needs only `bash scripts/local-ci.sh --quick`; its comment links the
+     earlier full run. The report in the chat still gives local CI before GitHub CI (2026-12-07 section, item 4).
+  5. **When GitHub CI fails, find why local CI missed it**, and write the reason into the task's log entry: (a) the step is not in
+     `scripts/local-ci.sh` (add it); (b) the same command behaves differently (runner image, Xcode, cache, network, simulator): record
+     the difference and make the command independent of it; (c) only GitHub can run it (publishing, secrets, the runner queue): list it
+     in `NOT_LOCAL` with the reason. A job that never got a runner is not a CI error.
+  6. **Keep local CI and GitHub CI the same.** `scripts/local-ci.sh` runs the commands of the CI workflows. Its first step ("Parity
+     with the workflows") reads every file under `.github/workflows` and fails when a workflow calls a script with a first argument (for
+     example `scripts/ci-build-example.sh analyze`) that no `step` command of `local-ci.sh` calls; publishing scripts are listed in
+     `NOT_LOCAL` with the reason. Inline `run:` commands that call no script are not checked: keep them in `local-ci.sh` by hand (as
+     "Example: no warnings in Sources/"). When a check exists on one side only, add it to the other: to `local-ci.sh`, or to the
+     workflow YAML (a commit under tag `git`, run through `actionlint`).
+  7. **The run leaves nothing behind and posts nothing private:** it deletes its simulator and a root `Package.resolved` it created,
+     never falls back to another simulator when its own cannot be created (those steps fail), and a failed row names only its log file.
+  8. **Platform jobs** (`platforms.yml`, added after pull request 53): `local-ci.sh` runs `bash scripts/ci-platforms.sh harmonyos`,
+     `android`, `flutter`, `react-native` and `miniprogram`, also with `--quick`. A job whose tools are missing on this machine (JDK 17
+     through `JAVA_HOME`, the Android SDK through `ANDROID_HOME`, Flutter, Yarn, Node) is reported as "not run" with the reason and
+     counted apart; it never counts as passed, and another session with the tools runs it.
+- Table row: "Every job (dry run of GitHub CI)" -> `bash scripts/local-ci.sh`; the table at the top of this file stays for single jobs.
+- Gap found while writing it (2026-12-10): `ios.yml`, job `example`, step "Fail on warnings in Sources/" fails on any compiler warning in
+  `Sources/CYLSearchBar`; the earlier manual local runs never checked it. `local-ci.sh` runs it as "Example: no warnings in Sources/".
+- Applied once in this task: this file was read in full (327 lines) before the CI operations of the task; result on the task's pull request.
+
+## Review after a green local dry run, then fix and reply (added 2026-12-10, second request)
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review 本pr，如果没有advisor 就让默认模型进行comments Comments 0 No comments available No comments yet Comments and review threads will appear here. 之后再让默认模型基于review feedback 进行代码修改并回复review"
+- Prompt (English): "Find the instruction and skill files (as in the requests above), write in English, and carry this out once in this task: before any CI operation, read the ci-cd tag file in full, then do the CI operation. When the local dry run has finished all green, ask the advisor to review this pull request; when there is no advisor, the default model writes the review comments (the pull request's Comments tab: 'No comments yet; comments and review threads will appear here'). Then the default model changes the code based on the review feedback and replies to the review."
+- Classification: tag `ci-cd` (it is the step after the local dry run of the section above). Same placement: summary sentence in
+  `AGENTS.md` and `instructions.md`, steps in skill `cyl-ci-wait`.
+- Rules:
+  1. **Read this file in full before any CI operation** (as above).
+  2. **Only after the local dry run is all green** (`bash scripts/local-ci.sh`, every step `pass`), review the pull request.
+  3. **Reviewer:** the advisor tool when the session has one (it sees the whole change and the conversation). Without an advisor, the
+     default model reviews the diff itself (`gh pr diff <n>`), reading it as a reviewer, not as its author.
+  4. **The review goes on the pull request**, not only into the chat: one review with inline comments on the lines concerned
+     (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event: COMMENT` and `comments[]` of `path`, `line`, `body`), or one PR
+     comment headed "Review" when a point has no line. Each comment states the problem, why it matters and the expected fix.
+     Mark which reviewer wrote it ("Review by the advisor" or "Review by the default model").
+  5. **Then the default model fixes the code** for every comment it accepts, commits and pushes in one batch (tag `git`), runs the local dry
+     run again until green, and posts the new summary (section above, item 4).
+  6. **Reply to every review comment** in its thread (`gh api repos/<owner>/<repo>/pulls/<n>/comments/<id>/replies`): the fix commit, or
+     why the point is not taken. No comment is left without a reply.
+- Applied once in this task: pull request 54 (its own change), after its first all-green local run.
 
 ## Linux jobs for the other platforms (added 2026-12-10)
 
