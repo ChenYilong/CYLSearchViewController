@@ -156,6 +156,9 @@ jobs:
 
       - name: Install cocoapods
         if: env.turbo_cache_hit != 1
+        env:
+          # The committed example/Gemfile.lock is the only source of versions: a Gemfile that no longer matches it fails here.
+          BUNDLE_FROZEN: "true"
         run: |
           cd example
           bundle install
