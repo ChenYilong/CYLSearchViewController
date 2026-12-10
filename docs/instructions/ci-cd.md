@@ -33,6 +33,7 @@ Every time a task has to wait for a CI result (a pushed commit, a pull request c
 | Unit tests | `sh scripts/unit-tests.sh "<your own simulator name>"` |
 | SPM consumer | `sh scripts/ci-spm.sh --udid <your own simulator>` |
 | Every job (dry run of GitHub CI, 2026-12-10) | `bash scripts/local-ci.sh` (`--quick`: Ubuntu jobs only); table in `build/local-ci/summary.md` |
+| Platforms (`platforms.yml`, five jobs) | `bash scripts/ci-platforms.sh harmonyos`, `android`, `flutter`, `react-native`, `miniprogram` |
 
 Use your own simulator or emulator only, never `simctl shutdown all`, and stop what you started (tags `testing`, `macos`).
 A workflow that has no local equivalent yet gets one: add the script under `scripts/` (it must pass `shellcheck`), then list it here.
@@ -381,3 +382,16 @@ never tested, so a later search can accept it. Any green pull request run has th
   6. **Reply to every review comment** in its thread (`gh api repos/<owner>/<repo>/pulls/<n>/comments/<id>/replies`): the fix commit, or
      why the point is not taken. No comment is left without a reply.
 - Applied once in this task: pull request 54 (its own change), after its first all-green local run.
+
+## Linux jobs for the other platforms (added 2026-12-10)
+
+- Owner's decision (verbatim): "Yes: add Linux jobs now (HarmonyOS logic + text checks, Android, Flutter, React Native, mini program
+  tests). Fetch the vendored tab bar from the -Swift mirrors or shallow. Full HarmonyOS build later."
+- Why: pull request 42 broke the HarmonyOS build and the React Native install while every check was green; only iOS was checked.
+- `.github/workflows/platforms.yml` (ubuntu): one job per platform, each runs `bash scripts/ci-platforms.sh <platform>`. The job
+  `Platform changes` skips them for documents-only pushes as in `ios.yml`; the reference is a green run of `platforms.yml` itself.
+- The `-Swift` mirrors hold no file of these platforms, so the pinned commit is fetched shallow. The Flutter example's tab bar is a pub git
+  dependency, which pub clones with its full history; the script overrides it with a shallow checkout for the run and restores the files.
+- React Native: an immutable install without lifecycle scripts; ESLint errors fail the job, warnings do not.
+- TODO: the HarmonyOS app build (`ohpm install`, `assembleHap`). It needs Huawei's command line tools on the runner, not checked yet.
+  Until then a wrong ohpm package name or pin is found only by a local build.

@@ -4940,6 +4940,23 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Merged with pull request 49 (macOS session, same day, merged first): it fixed the same six files, plus `swift:S1764`;
   this branch now takes its versions of those files and adds the four sample-module manifests and this entry.
 
+## TODO (2026-12-10, Windows): Linux CI for the other platforms, React Native formatting, SonarCloud decisions
+
+- Prompt (owner's answers, verbatim): "2. Yes: add Linux jobs now (HarmonyOS logic + text checks, Android, Flutter, React Native, mini
+  program tests). Fetch the vendored tab bar from the -Swift mirrors or shallow. Full HarmonyOS build later. 3. Yes: React Native lint
+  auto-fix in its own formatting-only PR, merged before lint becomes a GitHub check. Do 3 first, then 2. SonarCloud: Mark the 2 path
+  warnings in the HarmonyOS localization script as false positives. Exclude android/lapism-search, android/MiguelCatalan-*,
+  android/iammert-* from analysis (sonar.exclusions) instead of leaving the 12 findings open. Project settings: only tighten the React
+  Native package's CI file (immutable install, no lifecycle scripts). Mark lock files (Package.resolved, Gradle) and example-app
+  obfuscation as won't-fix. Decision 1 (HarmonyOS on 1.101.2) stays until ClassifyMenu bundles 1.101.2+."
+- Done: pull request 52 (formatting only); `platforms.yml` and `scripts/ci-platforms.sh` (rules: docs/instructions/ci-cd.md, "Linux jobs for
+  the other platforms"); the three upstream copies in `sonar.exclusions`; `enableScripts: false` and `--mode=skip-build` in the React
+  Native package.
+- TODO (owner, SonarCloud login needed): mark as false positive the two `jssecurity:S8707` of `import-cyltabbar-localizations.mjs`; mark as
+  won't fix `swift:S7694` (1), `text:S8569` (5) and `kotlin:S7204` (2).
+- TODO: `githubactions:S8547` (`bundle install` in the React Native package's own `ci.yml`) needs a `Gemfile.lock`, which needs Ruby (macOS).
+- TODO: the HarmonyOS app build on a Linux runner.
+
 ## TODO (2026-12-10, Windows): local CI run on `master`, HarmonyOS build repaired
 
 - Prompt (verbatim): "dry run Local ci and watch GitHub ci for 3 hours and keep fix it."

@@ -804,7 +804,7 @@ describe('the examples use the core for the first-level bar', () => {
     }
   });
   it('the core exports the title bar and the preset', () => {
-    const index = readFileSync(join(here, '..', 'cylsearch', 'index.ets'), 'utf8');
+    const index = readFileSync(join(here, '..', 'cylsearch', 'Index.ets'), 'utf8');
     assert.match(index, /CYLSearchNavigationTitleBar/);
     assert.match(index, /CYLSearchBarPreset/);
   });
@@ -861,7 +861,7 @@ describe('default search button: core and examples', () => {
     }
     assert.match(core, /export enum CYLSearchBarSearchButtonStyle/);
     assert.match(core, /bar\.showsSearchButton = false/); // the editing bar
-    const index = readFileSync(join(here, '..', 'cylsearch', 'index.ets'), 'utf8');
+    const index = readFileSync(join(here, '..', 'cylsearch', 'Index.ets'), 'utf8');
     assert.match(index, /CYLSearchBarSearchButtonStyle/);
   });
   it('the localized "Search" exists in en, zh-Hans, zh-Hant and ja', () => {

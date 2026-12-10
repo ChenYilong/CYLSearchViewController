@@ -1,0 +1,110 @@
+# The platforms other than iOS on Linux runners (owner, 2026-12-10): HarmonyOS logic and text checks, Android, Flutter, React
+# Native and mini program tests. Each job runs scripts/ci-platforms.sh, the same command as a local run.
+# Not here yet: the HarmonyOS app build, which needs Huawei's command line tools on the runner.
+# Rule: docs/instructions/ci-cd.md, "Linux jobs for the other platforms".
+name: Platforms
+
+on:
+  pull_request:
+  push:
+    branches: [ master, 'claude/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The documents-only gate of ios.yml, with this workflow's own green runs as the reference.
+  changes:
+    name: Platform changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Code changed?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh platforms.yml >> "$GITHUB_OUTPUT"
+
+  harmonyos:
+    name: HarmonyOS logic and text checks
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bash scripts/ci-platforms.sh harmonyos
+
+  android:
+    name: Android build and unit tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            android/merged/**/*.gradle.kts
+            android/merged/gradle.properties
+            android/merged/gradle/**
+      - run: bash scripts/ci-platforms.sh android
+
+  flutter:
+    name: Flutter analyze and tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          channel: stable
+          cache: true
+      - run: bash scripts/ci-platforms.sh flutter
+
+  react-native:
+    name: React Native lint and tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: CrossPlatform/react-native-cylsearch/.nvmrc
+      - run: bash scripts/ci-platforms.sh react-native
+
+  miniprogram:
+    name: Mini program tests
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: bash scripts/ci-platforms.sh miniprogram

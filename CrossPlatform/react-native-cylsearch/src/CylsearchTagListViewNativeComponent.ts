@@ -180,4 +180,6 @@ export interface NativeProps extends ViewProps {
   onSmearingChange?: CodegenTypes.DirectEventHandler<SmearingChangeEvent>;
 }
 
-export default codegenNativeComponent<NativeProps>('CylsearchTagListView') as HostComponent<NativeProps>;
+export default codegenNativeComponent<NativeProps>(
+  'CylsearchTagListView'
+) as HostComponent<NativeProps>;
