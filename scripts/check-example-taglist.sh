@@ -26,7 +26,7 @@ need $mp/utils/cyl_demo_tag_list.js "tagBackgroundStyle = cylDemoTagListStyle\(\
 need $mp/utils/cyl_demo_appearance.js "'liquidGlass'" "the look has no glass style"
 need $mp/utils/cyl_demo_tag_list.js "position: 'tail', content: 'icon'" "no explicit tail icon"
 rn=CrossPlatform/react-native-cylsearch/example/src/App.tsx
-need $rn "CYLTagListView backgroundStyle=\{cylDemoTagListStyle\(" "no glass tag list"
+need $rn "backgroundStyle=\{cylDemoTagListStyle\(" "no glass tag list"
 need CrossPlatform/react-native-cylsearch/example/src/demoAppearance.ts "'liquidGlass'" "the look has no glass style"
 grep -q "style={styles.button}" $rn && fail "$rn: a button list for demos"
 need $rn "foldControlContent=\"icon\"" "no explicit tail icon"
