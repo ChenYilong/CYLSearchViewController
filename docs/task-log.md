@@ -4954,7 +4954,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   Native package.
 - TODO (owner, SonarCloud login needed): mark as false positive the two `jssecurity:S8707` of `import-cyltabbar-localizations.mjs`; mark as
   won't fix `swift:S7694` (1), `text:S8569` (5) and `kotlin:S7204` (2).
-- TODO: `githubactions:S8547` (`bundle install` in the React Native package's own `ci.yml`) needs a `Gemfile.lock`, which needs Ruby (macOS).
+- Done (2026-12-10, macOS session, branch `chore/rn-gemfile-lock`): `githubactions:S8547`. `example/Gemfile.lock` committed (`bundle lock`,
+  Ruby 3.3.6, Bundler 2.5.22, platforms `ruby`, darwin and linux); the React Native package's `ci.yml` installs with `BUNDLE_FROZEN=true`;
+  `example/Gemfile` left `sonar.exclusions`. Checked locally: a frozen install from the lock passes, and with one gem added to the Gemfile it
+  stops ("the lockfile can't be updated because frozen mode is set"). Not run: the package's own `ci.yml` (it runs only in the package's
+  own repository layout, not from this repository's `.github/workflows`).
+- Merged (2026-12-10, macOS session): pull request 52 as `91a6841c`, pull request 53 as `d64c0257` (merge commits; 53 after its 16 checks
+  passed, base moved to `master` by hand).
+- TODO (owner): the SonarCloud marks above; this session has no SonarCloud login or token. Open vulnerabilities on `master` were 24 before
+  the new analysis; expected after the marks and this change: 0. List what is left when the number differs.
 - TODO: the HarmonyOS app build on a Linux runner.
 
 ## TODO (2026-12-10, Windows): local CI run on `master`, HarmonyOS build repaired
