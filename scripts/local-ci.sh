@@ -1,15 +1,16 @@
 #!/bin/bash
-# Dry run of GitHub CI on this machine: the same commands, in the same order, as the jobs of
-# .github/workflows/ios.yml, api-alignment.yml and screenshot-labels.yml (docs/instructions/ci-cd.md, "Local CI before GitHub CI").
+# Dry run of GitHub CI on this machine: the same commands, in the same order, as the jobs of the workflows under
+# .github/workflows (docs/instructions/ci-cd.md, "Local CI before GitHub CI").
 #
 # Usage: bash scripts/local-ci.sh [--quick] [--base <commit>]
 #   --quick        only the Ubuntu jobs (no Xcode build, no simulator)
-#   --base <c>     base commit for the screenshot labels (default: merge base with origin/master)
+#   --base <c>     base commit for the screenshot labels (default: merge base with origin/master; on master, the first parent)
 #
 # Writes one log per step and build/local-ci/summary.md (an "Item | State" table that can be pasted into the pull request).
 # The macOS jobs use a simulator this script creates and deletes; it never touches another simulator.
-# Parity: the script fails when a workflow runs a script that this file does not run (list below), so a new CI step
-# cannot be missed locally. Steps with no local equivalent are listed in NOT_LOCAL with the reason.
+# Parity: the first step fails when a workflow under .github/workflows calls a script, with its first argument, that no `step`
+# command below calls, so a new CI step cannot be missed locally. Scripts with no local equivalent are listed in NOT_LOCAL with the
+# reason. Inline `run:` commands that call no script are not checked; keep them in this file by hand.
 set -u
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 cd "$ROOT" || exit 1
@@ -27,7 +28,24 @@ OUT=build/local-ci
 rm -rf "$OUT"
 mkdir -p "$OUT"
 HEAD_SHA=$(git rev-parse HEAD)
-[ -n "$BASE" ] || BASE=$(git merge-base origin/master HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -n 1)
+# The summary names HEAD; say so when the working tree differs from it.
+DIRTY=""
+[ -z "$(git status --porcelain --untracked-files=no)" ] || DIRTY=", uncommitted changes on top"
+if [ -z "$BASE" ]; then
+  BASE=$(git merge-base origin/master HEAD 2>/dev/null || git rev-list --max-parents=0 HEAD | tail -n 1)
+  # On master the merge base is HEAD itself, which would check nothing: take the first parent, as a push run does.
+  [ "$BASE" != "$HEAD_SHA" ] || BASE=$(git rev-parse HEAD^ 2>/dev/null || echo "$HEAD_SHA")
+fi
+# SwiftPM writes a root Package.resolved during the build; a leftover lock would pin versions on the next local run while
+# GitHub resolves fresh. Remove it at exit when it was not there at the start.
+HAD_RESOLVED=0
+[ ! -e Package.resolved ] || HAD_RESOLVED=1
+SIM=""
+cleanup() {
+  [ -z "$SIM" ] || xcrun simctl delete "$SIM" 2>/dev/null
+  [ "$HAD_RESOLVED" = 1 ] || rm -f Package.resolved
+}
+trap cleanup EXIT
 ROWS=""
 FAILED=0
 PASSED=0
@@ -41,22 +59,28 @@ step() { # step <job name> <command...>: runs the command, logs it, records the 
     echo pass; PASSED=$((PASSED + 1)); ROWS="$ROWS| $name | pass |"$'\n'
   else
     echo "FAIL (log: $log)"; FAILED=$((FAILED + 1))
-    ROWS="$ROWS| $name | **fail**: $(grep -v '^[[:space:]]*$' "$log" | tail -n 1 | cut -c1-120 | tr '|' '/') |"$'\n'
+    # Only the log name: the summary is posted on a public pull request, and log lines carry local paths or private values.
+    ROWS="$ROWS| $name | **fail** (\`$log\`) |"$'\n'
   fi
 }
 
 # Workflow scripts with no local equivalent, and why (the parity check accepts them).
-NOT_LOCAL="scripts/publish-screenshots.sh" # pushes the screenshots to the screenshots branch; GitHub only
+# publish-screenshots.sh pushes to the screenshots branch; publish-platforms.sh uploads packages; sync-spm-mirror.sh pushes the mirror.
+NOT_LOCAL="scripts/publish-screenshots.sh scripts/publish-platforms.sh scripts/sync-spm-mirror.sh"
 
-parity() { # every script a workflow runs is run here or listed in NOT_LOCAL
-  local missing=0 s
-  while read -r s; do
-    case " $NOT_LOCAL " in *" $s "*) continue ;; esac
-    grep -q "step .*$s" "$ROOT/scripts/local-ci.sh" || { echo "$s is run by a workflow but not by scripts/local-ci.sh"; missing=1; }
-  done < <(grep -hoE '(android/merged/)?scripts/[A-Za-z0-9_.-]+\.(sh|py|mjs)' .github/workflows/ios.yml \
-      .github/workflows/api-alignment.yml .github/workflows/screenshot-labels.yml | sort -u)
+parity() { # every script call (script and first argument) of every workflow is a step command here, or in NOT_LOCAL
+  local missing=0 call commands
+  commands=$(sed -n 's/^ *step "[^"]*" //p' "$ROOT/scripts/local-ci.sh")
+  while read -r call; do
+    case " $NOT_LOCAL " in *" ${call%% *} "*) continue ;; esac
+    printf '%s\n' "$commands" | grep -qF -- "$call" \
+      || { echo "a workflow runs '$call', no step of scripts/local-ci.sh does"; missing=1; }
+  done < <(grep -vhE '^[[:space:]]*#' .github/workflows/*.yml \
+      | grep -oE '(android/merged/)?scripts/[A-Za-z0-9_.-]+\.(sh|py|mjs)( [a-z][a-z0-9.-]*)?' | sort -u)
   return $missing
 }
+
+no_simulator() { echo "simulator $SIM could not be created; the step did not run"; return 1; }
 
 source_warnings() { # ios.yml, job example, step "Fail on warnings in Sources/"
   local found
@@ -90,23 +114,29 @@ step "tables: scripts/test_wrapper_api_alignment.py" python3 -B scripts/test_wra
 # screenshot-labels.yml, job labels
 step "labels: scripts/check-screenshot-labels.sh" sh scripts/check-screenshot-labels.sh "$BASE" "$HEAD_SHA"
 
-SIM=""
 if [ "$QUICK" = 0 ]; then
   SIM="cyl-local-ci-$$"
+  SIM_OK=1
   xcrun simctl create "$SIM" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5 > /dev/null \
-    || { echo "cannot create simulator $SIM"; SIM=""; }
-  trap '[ -z "$SIM" ] || xcrun simctl delete "$SIM" 2>/dev/null' EXIT
+    || SIM_OK=0
   # ios.yml, jobs core, example, unit-tests, screenshots (macOS)
   step "Swift package core: scripts/ci-build-core.sh" scripts/ci-build-core.sh
   step "Example build: scripts/ci-build-example.sh build" scripts/ci-build-example.sh build
   step "Example analyze: scripts/ci-build-example.sh analyze" scripts/ci-build-example.sh analyze
   step "Example: no warnings in Sources/" source_warnings
-  step "Unit tests: scripts/unit-tests.sh" scripts/unit-tests.sh "$SIM"
-  step "Example screenshots: scripts/example-screenshots.sh" bash scripts/example-screenshots.sh "$SIM"
+  if [ "$SIM_OK" = 1 ]; then
+    step "Unit tests: scripts/unit-tests.sh" scripts/unit-tests.sh "$SIM"
+    step "Example screenshots: scripts/example-screenshots.sh" bash scripts/example-screenshots.sh "$SIM"
+  else
+    # Never fall back to an empty name: unit-tests.sh would then take any iPhone, possibly another session's.
+    SIM=""
+    step "Unit tests (no simulator)" no_simulator
+    step "Example screenshots (no simulator)" no_simulator
+  fi
 fi
 
 {
-  echo "Local CI on \`${HEAD_SHA:0:8}\` ($(date '+%Y-%m-%d %H:%M %Z'), $(uname -s)$([ "$QUICK" = 1 ] && echo ', --quick: macOS jobs not run')): $PASSED passed, $FAILED failed."
+  echo "Local CI on \`${HEAD_SHA:0:8}\` ($(date '+%Y-%m-%d %H:%M %Z'), $(uname -s)$DIRTY$([ "$QUICK" = 1 ] && echo ', --quick: macOS jobs not run')): $PASSED passed, $FAILED failed."
   echo
   echo "| Item | State |"
   echo "|:---|:---|"

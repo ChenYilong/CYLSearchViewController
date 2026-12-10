@@ -341,16 +341,21 @@ never tested, so a later search can accept it. Any green pull request run has th
   3. **Fix until local CI is all green, before GitHub CI reports.** A local failure is a real failure: fix it, rerun the failed step, then
      the whole script once more on the final commit. Push the fixes in one batch (tag `git`).
   4. **Post the result on the pull request:** `gh pr comment <n> --body-file build/local-ci/summary.md` (the "Item | State" table, the
-     head commit, the date and the machine). A new comment for each head that was pushed; never edit an older one to look newer. The
-     report in the chat still gives local CI before GitHub CI (2026-12-07 section, item 4).
+     head commit, the date and the machine). A new comment for each head that was pushed; never edit an older one to look newer. A head
+     whose only change since the last full green run is documents needs only `bash scripts/local-ci.sh --quick`; its comment links the
+     earlier full run. The report in the chat still gives local CI before GitHub CI (2026-12-07 section, item 4).
   5. **When GitHub CI fails, find why local CI missed it**, and write the reason into the task's log entry: (a) the step is not in
      `scripts/local-ci.sh` (add it); (b) the same command behaves differently (runner image, Xcode, cache, network, simulator): record
      the difference and make the command independent of it; (c) only GitHub can run it (publishing, secrets, the runner queue): list it
      in `NOT_LOCAL` with the reason. A job that never got a runner is not a CI error.
-  6. **Keep local CI and GitHub CI the same.** `scripts/local-ci.sh` runs the commands of `ios.yml`, `api-alignment.yml` and
-     `screenshot-labels.yml` exactly, and its first step ("Parity with the workflows") fails when a workflow runs a script that the local
-     script neither runs nor lists in `NOT_LOCAL`. When a check exists on one side only, add it to the other: to `local-ci.sh`, or to the
+  6. **Keep local CI and GitHub CI the same.** `scripts/local-ci.sh` runs the commands of the CI workflows. Its first step ("Parity
+     with the workflows") reads every file under `.github/workflows` and fails when a workflow calls a script with a first argument (for
+     example `scripts/ci-build-example.sh analyze`) that no `step` command of `local-ci.sh` calls; publishing scripts are listed in
+     `NOT_LOCAL` with the reason. Inline `run:` commands that call no script are not checked: keep them in `local-ci.sh` by hand (as
+     "Example: no warnings in Sources/"). When a check exists on one side only, add it to the other: to `local-ci.sh`, or to the
      workflow YAML (a commit under tag `git`, run through `actionlint`).
+  7. **The run leaves nothing behind and posts nothing private:** it deletes its simulator and a root `Package.resolved` it created,
+     never falls back to another simulator when its own cannot be created (those steps fail), and a failed row names only its log file.
 - Table row: "Every job (dry run of GitHub CI)" -> `bash scripts/local-ci.sh`; the table at the top of this file stays for single jobs.
 - Gap found while writing it (2026-12-10): `ios.yml`, job `example`, step "Fail on warnings in Sources/" fails on any compiler warning in
   `Sources/CYLSearchBar`; the earlier manual local runs never checked it. `local-ci.sh` runs it as "Example: no warnings in Sources/".
