@@ -32,6 +32,7 @@ Every time a task has to wait for a CI result (a pushed commit, a pull request c
 | Example build and analyzer | `sh scripts/ci-build-example.sh build` and `analyze` (unsandboxed) |
 | Unit tests | `sh scripts/unit-tests.sh "<your own simulator name>"` |
 | SPM consumer | `sh scripts/ci-spm.sh --udid <your own simulator>` |
+| Every job (dry run of GitHub CI, 2026-12-10) | `bash scripts/local-ci.sh` (`--quick`: Ubuntu jobs only); table in `build/local-ci/summary.md` |
 
 Use your own simulator or emulator only, never `simctl shutdown all`, and stop what you started (tags `testing`, `macos`).
 A workflow that has no local equivalent yet gets one: add the script under `scripts/` (it must pass `shellcheck`), then list it here.
@@ -325,3 +326,32 @@ never tested, so a later search can accept it. Any green pull request run has th
   Maven Central; chain in docs/Publishing-Platforms.md). Checked locally: `actionlint` passes; the staging step with tag `0.1.2` gives `flutter pub publish --dry-run`
   "Package has 0 warnings". Not verified: a run on GitHub.
 - Applied once in this task: this file was read in full (305 lines) before the CI/CD operations of the task.
+
+## Local CI before GitHub CI: dry run, fix until green, post it on the pull request, close the gaps (added 2026-12-10)
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci 操作前，必须全文阅读ci cd对应的tag文件。再进行ci操作。 进行ci 前 同步进行dry run local ci on local machine并等GitHub ci出来前反复修复local ci结果，以达到local ci全绿。并将dry run ci 结果贴在pr评论区。如果GitHub ci出现错误，需要检查为什么local ci没有检测出来，如有必要修改 ci yaml文件确保local ci和GitHub ci 检查内容一致。"
+- Prompt (English): "Find the instruction and skill files (as in the requests above), write in English, and carry this out once in this task: before any CI operation, read the ci-cd tag file in full, then do the CI operation. Before CI, run a dry run of local CI on this machine at the same time, and keep fixing the local CI result until it is all green, before GitHub CI reports. Post the dry-run result in the pull request's comments. If GitHub CI shows an error, check why local CI did not detect it; if necessary, change the CI YAML files so that local CI and GitHub CI check the same things."
+- Classification: tag `ci-cd`. `AGENTS.md` and `instructions.md` are at 199 lines, so the text is here; their `ci-cd` summary line names it and the skill `cyl-ci-wait` repeats it.
+- Rules:
+  1. **Read this file in full before any CI operation** (push for CI, opening or updating a pull request, re-running, cancelling,
+     changing a workflow). Same rule as the 2026-12-07 section, item 1.
+  2. **Dry run local CI with every push for CI:** `bash scripts/local-ci.sh` (macOS session: every job; `--quick` runs only the
+     Ubuntu jobs, for a session without Xcode, which then forwards the macOS jobs to the macOS session). Start it before or right after
+     the push, in the background, while GitHub CI runs.
+  3. **Fix until local CI is all green, before GitHub CI reports.** A local failure is a real failure: fix it, rerun the failed step, then
+     the whole script once more on the final commit. Push the fixes in one batch (tag `git`).
+  4. **Post the result on the pull request:** `gh pr comment <n> --body-file build/local-ci/summary.md` (the "Item | State" table, the
+     head commit, the date and the machine). A new comment for each head that was pushed; never edit an older one to look newer. The
+     report in the chat still gives local CI before GitHub CI (2026-12-07 section, item 4).
+  5. **When GitHub CI fails, find why local CI missed it**, and write the reason into the task's log entry: (a) the step is not in
+     `scripts/local-ci.sh` (add it); (b) the same command behaves differently (runner image, Xcode, cache, network, simulator): record
+     the difference and make the command independent of it; (c) only GitHub can run it (publishing, secrets, the runner queue): list it
+     in `NOT_LOCAL` with the reason. A job that never got a runner is not a CI error.
+  6. **Keep local CI and GitHub CI the same.** `scripts/local-ci.sh` runs the commands of `ios.yml`, `api-alignment.yml` and
+     `screenshot-labels.yml` exactly, and its first step ("Parity with the workflows") fails when a workflow runs a script that the local
+     script neither runs nor lists in `NOT_LOCAL`. When a check exists on one side only, add it to the other: to `local-ci.sh`, or to the
+     workflow YAML (a commit under tag `git`, run through `actionlint`).
+- Table row: "Every job (dry run of GitHub CI)" -> `bash scripts/local-ci.sh`; the table at the top of this file stays for single jobs.
+- Gap found while writing it (2026-12-10): `ios.yml`, job `example`, step "Fail on warnings in Sources/" fails on any compiler warning in
+  `Sources/CYLSearchBar`; the earlier manual local runs never checked it. `local-ci.sh` runs it as "Example: no warnings in Sources/".
+- Applied once in this task: this file was read in full (327 lines) before the CI operations of the task; result on the task's pull request.

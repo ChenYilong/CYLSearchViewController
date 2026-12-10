@@ -5024,3 +5024,17 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   asks for `cyltabbarcontroller-animateditem:1.101.1`, which does not exist. Local: `check-nonios-pins.sh` ok; mini program
   `sync-example` + `npm test` 189/189 (188/189 before the repin: test 149); Android `assembleDebug` and
   `:cylsearch:testDebugUnitTest` pass; shellcheck clean. Not run here: HarmonyOS build (Windows), Flutter and React Native apps.
+
+## TODO (2026-12-10): local CI before GitHub CI, posted on the pull request; local and GitHub CI check the same things
+
+- Branch: `docs/local-ci-before-github-ci`, from `master` at `eab5a480`. macOS session.
+- Prompt: verbatim and in English in docs/instructions/ci-cd.md, section "Local CI before GitHub CI" (2026-12-10).
+- Classification: tag `ci-cd`; `AGENTS.md` and `instructions.md` at 199 lines, so one sentence added to their `ci-cd` line (still 199 lines),
+  the rule in docs/instructions/ci-cd.md, the steps in skill `cyl-ci-wait`.
+- Acceptance: 100 = rule written in the three places; `scripts/local-ci.sh` runs every command of the three CI workflows and fails on a
+  workflow script it does not run; the full local run is green on this branch and posted on its pull request; GitHub CI green, or every
+  GitHub failure explained and aligned. 60 = rule written and the script added.
+- Done: `scripts/local-ci.sh` (Ubuntu and macOS jobs, own simulator created and deleted, `build/local-ci/summary.md`); parity step tested
+  with a throwaway `run: scripts/new-check.sh` line in `ios.yml` (fails, names the script) and on the clean tree (passes). Gap found and
+  closed: the `example` job's "Fail on warnings in Sources/" step was not part of the manual local runs.
+- Read before the CI operations of this task: docs/instructions/ci-cd.md in full (327 lines).
