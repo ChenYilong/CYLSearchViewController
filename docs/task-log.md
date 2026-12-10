@@ -5058,3 +5058,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Second request (2026-12-10, prompt verbatim and in English in ci-cd.md, "Review after a green local dry run"): after the all-green local
   run, the advisor reviews the pull request (the default model when there is none), the review is posted on it, the default model fixes
   the accepted points and replies in every thread. Applied once on pull request 54.
+- After pull request 53 (2026-12-10): `master` merged in (ci-cd.md keeps both table rows and the three new sections); `local-ci.sh`
+  runs the `platforms.yml` jobs too (`ci-changes.sh platforms.yml` and the five `ci-platforms.sh` jobs, in both modes). A platform job
+  whose tools are missing is "not run" with the reason and counted apart, never as passed (seen: Android without `JAVA_HOME`).
+- Advisor review on pull request 54: 7 inline comments, all fixed in `72671c47`, every thread answered.

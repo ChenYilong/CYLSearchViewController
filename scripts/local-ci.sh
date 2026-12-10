@@ -3,7 +3,9 @@
 # .github/workflows (docs/instructions/ci-cd.md, "Local CI before GitHub CI").
 #
 # Usage: bash scripts/local-ci.sh [--quick] [--base <commit>]
-#   --quick        only the Ubuntu jobs (no Xcode build, no simulator)
+#   --quick        only the Ubuntu jobs (no Xcode build, no simulator); the platform jobs of platforms.yml run in both modes
+# A platform job whose tools are missing on this machine (JDK 17, Android SDK, Flutter, Yarn, Node) is reported as "not run"
+# with the reason; it never counts as passed. Set JAVA_HOME and ANDROID_HOME to point at them.
 #   --base <c>     base commit for the screenshot labels (default: merge base with origin/master; on master, the first parent)
 #
 # Writes one log per step and build/local-ci/summary.md (an "Item | State" table that can be pasted into the pull request).
@@ -49,6 +51,7 @@ trap cleanup EXIT
 ROWS=""
 FAILED=0
 PASSED=0
+NOT_RUN=0
 
 step() { # step <job name> <command...>: runs the command, logs it, records the row
   local name=$1 log
@@ -64,13 +67,40 @@ step() { # step <job name> <command...>: runs the command, logs it, records the 
   fi
 }
 
+platform_step() { # platform_step <job name> <missing tools, empty when none> <command...>
+  local name=$1 missing=$2
+  shift 2
+  if [ -n "$missing" ]; then
+    printf '%-45s not run (%s)\n' "$name" "$missing"
+    NOT_RUN=$((NOT_RUN + 1)); ROWS="$ROWS| $name | not run: $missing |"$'\n'
+  else
+    step "$name" "$@"
+  fi
+}
+
+need() { # need <tool>...: prints the tools that are not on PATH
+  local t out=""
+  for t in "$@"; do command -v "$t" > /dev/null 2>&1 || out="$out${out:+, }no $t"; done
+  printf '%s' "$out"
+}
+
+android_missing() { # JDK 17 and an Android SDK, from the environment or the usual macOS places
+  local out=""
+  [ -n "${JAVA_HOME:-}" ] || JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null || true)
+  if [ -z "${JAVA_HOME:-}" ] || ! "$JAVA_HOME/bin/java" -version 2>&1 | grep -q 'version "17'; then out="no JDK 17 (set JAVA_HOME)"; fi
+  [ -n "${ANDROID_HOME:-}" ] || { [ ! -d "$HOME/Library/Android/sdk" ] || ANDROID_HOME="$HOME/Library/Android/sdk"; }
+  [ -n "${ANDROID_HOME:-}" ] && [ -d "$ANDROID_HOME/platforms" ] || out="$out${out:+, }no Android SDK (set ANDROID_HOME)"
+  export JAVA_HOME ANDROID_HOME
+  printf '%s' "$out"
+}
+
 # Workflow scripts with no local equivalent, and why (the parity check accepts them).
 # publish-screenshots.sh pushes to the screenshots branch; publish-platforms.sh uploads packages; sync-spm-mirror.sh pushes the mirror.
 NOT_LOCAL="scripts/publish-screenshots.sh scripts/publish-platforms.sh scripts/sync-spm-mirror.sh"
 
 parity() { # every script call (script and first argument) of every workflow is a step command here, or in NOT_LOCAL
   local missing=0 call commands
-  commands=$(sed -n 's/^ *step "[^"]*" //p' "$ROOT/scripts/local-ci.sh")
+  commands=$(sed -n -E 's/^ *(platform_)?step "[^"]*" //p' "$ROOT/scripts/local-ci.sh")
   while read -r call; do
     case " $NOT_LOCAL " in *" ${call%% *} "*) continue ;; esac
     printf '%s\n' "$commands" | grep -qF -- "$call" \
@@ -114,6 +144,18 @@ step "tables: scripts/test_wrapper_api_alignment.py" python3 -B scripts/test_wra
 # screenshot-labels.yml, job labels
 step "labels: scripts/check-screenshot-labels.sh" sh scripts/check-screenshot-labels.sh "$BASE" "$HEAD_SHA"
 
+# platforms.yml: job platform-changes, then one job per platform (the same command as the workflow)
+step "Platform changes (scripts/ci-changes.sh)" env HEAD_SHA="$HEAD_SHA" bash scripts/ci-changes.sh platforms.yml
+platform_step "HarmonyOS logic and text checks" "$(need node)" bash scripts/ci-platforms.sh harmonyos
+ANDROID_MISSING=$(android_missing)
+[ -n "${JAVA_HOME:-}" ] || JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null || true)
+[ -n "${ANDROID_HOME:-}" ] || { [ ! -d "$HOME/Library/Android/sdk" ] || ANDROID_HOME="$HOME/Library/Android/sdk"; }
+export JAVA_HOME ANDROID_HOME
+platform_step "Android build and unit tests" "$ANDROID_MISSING" bash scripts/ci-platforms.sh android
+platform_step "Flutter analyze and tests" "$(need flutter)" bash scripts/ci-platforms.sh flutter
+platform_step "React Native lint and tests" "$(need node yarn)" bash scripts/ci-platforms.sh react-native
+platform_step "Mini program tests" "$(need node npm)" bash scripts/ci-platforms.sh miniprogram
+
 if [ "$QUICK" = 0 ]; then
   SIM="cyl-local-ci-$$"
   SIM_OK=1
@@ -136,7 +178,7 @@ if [ "$QUICK" = 0 ]; then
 fi
 
 {
-  echo "Local CI on \`${HEAD_SHA:0:8}\` ($(date '+%Y-%m-%d %H:%M %Z'), $(uname -s)$DIRTY$([ "$QUICK" = 1 ] && echo ', --quick: macOS jobs not run')): $PASSED passed, $FAILED failed."
+  echo "Local CI on \`${HEAD_SHA:0:8}\` ($(date '+%Y-%m-%d %H:%M %Z'), $(uname -s)$DIRTY$([ "$QUICK" = 1 ] && echo ', --quick: macOS jobs not run')): $PASSED passed, $FAILED failed, $NOT_RUN not run."
   echo
   echo "| Item | State |"
   echo "|:---|:---|"

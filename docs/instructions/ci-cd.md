@@ -357,6 +357,10 @@ never tested, so a later search can accept it. Any green pull request run has th
      workflow YAML (a commit under tag `git`, run through `actionlint`).
   7. **The run leaves nothing behind and posts nothing private:** it deletes its simulator and a root `Package.resolved` it created,
      never falls back to another simulator when its own cannot be created (those steps fail), and a failed row names only its log file.
+  8. **Platform jobs** (`platforms.yml`, added after pull request 53): `local-ci.sh` runs `bash scripts/ci-platforms.sh harmonyos`,
+     `android`, `flutter`, `react-native` and `miniprogram`, also with `--quick`. A job whose tools are missing on this machine (JDK 17
+     through `JAVA_HOME`, the Android SDK through `ANDROID_HOME`, Flutter, Yarn, Node) is reported as "not run" with the reason and
+     counted apart; it never counts as passed, and another session with the tools runs it.
 - Table row: "Every job (dry run of GitHub CI)" -> `bash scripts/local-ci.sh`; the table at the top of this file stays for single jobs.
 - Gap found while writing it (2026-12-10): `ios.yml`, job `example`, step "Fail on warnings in Sources/" fails on any compiler warning in
   `Sources/CYLSearchBar`; the earlier manual local runs never checked it. `local-ci.sh` runs it as "Example: no warnings in Sources/".
