@@ -40,9 +40,9 @@ flutter_checks() {
   cd example
   local commit vendor=build/ci-vendor/CYLTabBarController overrides=pubspec_overrides.yaml
   commit="$(sed -n 's/^[[:space:]]*ref:[[:space:]]*\([0-9a-f]\{40\}\).*/\1/p' pubspec.yaml)"
-  [ -n "$commit" ] || { echo "no 40-digit tab bar commit in $PWD/pubspec.yaml" >&2; exit 1; }
-  [ ! -e "$overrides" ] || { echo "$PWD/$overrides exists; remove it first" >&2; exit 1; }
-  if [ "$(git -C "$vendor" rev-parse HEAD 2> /dev/null)" != "$commit" ]; then
+  [[ -n "$commit" ]] || { echo "no 40-digit tab bar commit in $PWD/pubspec.yaml" >&2; exit 1; }
+  [[ ! -e "$overrides" ]] || { echo "$PWD/$overrides exists; remove it first" >&2; exit 1; }
+  if [[ "$(git -C "$vendor" rev-parse HEAD 2> /dev/null)" != "$commit" ]]; then
     rm -rf "$vendor"
     git init -q "$vendor"
     git -C "$vendor" remote add origin https://github.com/ChenYilong/CYLTabBarController.git
