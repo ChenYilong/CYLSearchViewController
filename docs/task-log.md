@@ -5038,3 +5038,6 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   with a throwaway `run: scripts/new-check.sh` line in `ios.yml` (fails, names the script) and on the clean tree (passes). Gap found and
   closed: the `example` job's "Fail on warnings in Sources/" step was not part of the manual local runs.
 - Read before the CI operations of this task: docs/instructions/ci-cd.md in full (327 lines).
+- Second request (2026-12-10, prompt verbatim and in English in ci-cd.md, "Review after a green local dry run"): after the all-green local
+  run, the advisor reviews the pull request (the default model when there is none), the review is posted on it, the default model fixes
+  the accepted points and replies in every thread. Applied once on pull request 54.

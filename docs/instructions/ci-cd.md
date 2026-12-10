@@ -355,3 +355,24 @@ never tested, so a later search can accept it. Any green pull request run has th
 - Gap found while writing it (2026-12-10): `ios.yml`, job `example`, step "Fail on warnings in Sources/" fails on any compiler warning in
   `Sources/CYLSearchBar`; the earlier manual local runs never checked it. `local-ci.sh` runs it as "Example: no warnings in Sources/".
 - Applied once in this task: this file was read in full (327 lines) before the CI operations of the task; result on the task's pull request.
+
+## Review after a green local dry run, then fix and reply (added 2026-12-10, second request)
+
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行ci 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci 操作。 dry run local 结束全绿后，请advisor 进行review 本pr，如果没有advisor 就让默认模型进行comments Comments 0 No comments available No comments yet Comments and review threads will appear here. 之后再让默认模型基于review feedback 进行代码修改并回复review"
+- Prompt (English): "Find the instruction and skill files (as in the requests above), write in English, and carry this out once in this task: before any CI operation, read the ci-cd tag file in full, then do the CI operation. When the local dry run has finished all green, ask the advisor to review this pull request; when there is no advisor, the default model writes the review comments (the pull request's Comments tab: 'No comments yet; comments and review threads will appear here'). Then the default model changes the code based on the review feedback and replies to the review."
+- Classification: tag `ci-cd` (it is the step after the local dry run of the section above). Same placement: summary sentence in
+  `AGENTS.md` and `instructions.md`, steps in skill `cyl-ci-wait`.
+- Rules:
+  1. **Read this file in full before any CI operation** (as above).
+  2. **Only after the local dry run is all green** (`bash scripts/local-ci.sh`, every step `pass`), review the pull request.
+  3. **Reviewer:** the advisor tool when the session has one (it sees the whole change and the conversation). Without an advisor, the
+     default model reviews the diff itself (`gh pr diff <n>`), reading it as a reviewer, not as its author.
+  4. **The review goes on the pull request**, not only into the chat: one review with inline comments on the lines concerned
+     (`gh api repos/<owner>/<repo>/pulls/<n>/reviews` with `event: COMMENT` and `comments[]` of `path`, `line`, `body`), or one PR
+     comment headed "Review" when a point has no line. Each comment states the problem, why it matters and the expected fix.
+     Mark which reviewer wrote it ("Review by the advisor" or "Review by the default model").
+  5. **Then the default model fixes the code** for every comment it accepts, commits and pushes in one batch (tag `git`), runs the local dry
+     run again until green, and posts the new summary (section above, item 4).
+  6. **Reply to every review comment** in its thread (`gh api repos/<owner>/<repo>/pulls/<n>/comments/<id>/replies`): the fix commit, or
+     why the point is not taken. No comment is left without a reply.
+- Applied once in this task: pull request 54 (its own change), after its first all-green local run.

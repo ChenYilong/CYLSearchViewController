@@ -66,3 +66,12 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
 5. GitHub fails a job that passed locally: write down why local missed it, then make both sides check the same thing (add the step to
    `local-ci.sh`, or change the workflow YAML; `NOT_LOCAL` for GitHub-only steps). The script's first step fails when a workflow runs a
    script it does not run.
+
+## Review after an all-green local run (2026-12-10)
+
+1. When `bash scripts/local-ci.sh` is all green, ask the advisor to review the pull request (no advisor: the default model reviews
+   `gh pr diff <n>` as a reviewer).
+2. Post the review on the pull request: inline comments through `gh api .../pulls/<n>/reviews` (`event: COMMENT`), named "Review by the
+   advisor" or "Review by the default model".
+3. Fix every accepted point, push once, rerun local CI until green, post the new summary.
+4. Reply in every review thread (`.../pulls/<n>/comments/<id>/replies`): the fix commit, or why not.
