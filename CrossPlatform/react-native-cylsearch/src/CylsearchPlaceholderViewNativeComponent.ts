@@ -19,4 +19,6 @@ export interface NativeProps extends ViewProps {
   colorScheme?: string;
 }
 
-export default codegenNativeComponent<NativeProps>('CylsearchPlaceholderView') as HostComponent<NativeProps>;
+export default codegenNativeComponent<NativeProps>(
+  'CylsearchPlaceholderView'
+) as HostComponent<NativeProps>;

@@ -899,5 +899,8 @@ export function cylTagSubtitles(
   count: number,
   subtitles?: ReadonlyArray<string | undefined>
 ): string[] {
-  return Array.from({ length: Math.max(0, count) }, (_, index) => subtitles?.[index] ?? '');
+  return Array.from(
+    { length: Math.max(0, count) },
+    (_, index) => subtitles?.[index] ?? ''
+  );
 }

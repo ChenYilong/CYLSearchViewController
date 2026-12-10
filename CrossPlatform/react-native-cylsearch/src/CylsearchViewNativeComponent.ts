@@ -202,7 +202,9 @@ export interface NativeProps extends ViewProps {
   onNavigationButtonTap?: CodegenTypes.DirectEventHandler<PlainEvent>;
 }
 
-export default codegenNativeComponent<NativeProps>('CylsearchView') as HostComponent<NativeProps>;
+export default codegenNativeComponent<NativeProps>(
+  'CylsearchView'
+) as HostComponent<NativeProps>;
 
 interface NativeCommands {
   /**
