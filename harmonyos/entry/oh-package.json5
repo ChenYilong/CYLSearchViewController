@@ -1,7 +1,7 @@
 {
   "name": "entry",
   "version": "1.0.0",
-  "description": "The CYLSearchViewController example for HarmonyOS: a 1:1 copy of the iOS example, on cyl-search-view-controller, CYLTabBarController's cyl-tab-bar-controller, CYLTableViewPlaceHolder's cylplaceholder and CollectionViewClassifyMenu's classifymenu (on CYLTabBarController's cyl-animated-item, which it re-exports); every animation plays through CYLTabBarController's engine views (cyl-animated-item GIF and SVGA, cyl-animated-item-lottie, cyl-animated-item-pag, cyl-animated-item-rive), registered in entry/src/main/ets/animation.",
+  "description": "The CYLSearchViewController example for HarmonyOS: a 1:1 copy of the iOS example, on cyl-search-view-controller, CYLTabBarController's cyl-tab-bar-controller, CYLTableViewPlaceHolder's cyl-table-view-place-holder and CollectionViewClassifyMenu's cyl-collection-view-classify-menu (on CYLTabBarController's cyl-animated-item, which it re-exports); every animation plays through CYLTabBarController's engine views (cyl-animated-item GIF and SVGA, cyl-animated-item-lottie, cyl-animated-item-pag, cyl-animated-item-rive), registered in entry/src/main/ets/animation.",
   "main": "",
   "author": "ChenYilong",
   "license": "MIT",
@@ -12,8 +12,8 @@
     "cyl-animated-item-lottie": "file:../vendor/cylanimateditem_lottie",
     "cyl-animated-item-pag": "file:../vendor/cylanimateditem_pag",
     "cyl-animated-item-rive": "file:../vendor/cylanimateditem_rive",
-    "cylplaceholder": "file:../vendor/cylplaceholder",
-    "@cyl/classifymenu": "file:../vendor/classifymenu",
+    "cyl-table-view-place-holder": "file:../vendor/cylplaceholder",
+    "cyl-collection-view-classify-menu": "file:../vendor/classifymenu",
     "@ohos/lottie": "2.0.38",
     "@tencent/libpag": "4.5.102",
     "@ohos/rive": "1.0.4"

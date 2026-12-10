@@ -13,7 +13,7 @@ import {
   CYLRefreshNormalHeaderModel,
   CYLRefreshScrollViewModel,
   CYLPlaceholderStyle
-} from 'cylplaceholder';
+} from 'cyl-table-view-place-holder';
 import {
   CYLMenuFoldControl as CYLTagFoldControl,
   CYLMenuFoldControlContent as CYLTagFoldContent,
@@ -24,7 +24,7 @@ import {
   CYLTag,
   CYLTagListState,
   CYLTagListView
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import {
   CYLSearchBarComponent,
   CYLSearchBarNavigationIcon,

@@ -491,8 +491,8 @@ describe('corner radius capsule constant', () => {
   });
 });
 
-// Every example tag list is Liquid Glass with ONE parameter, `style.backgroundStyle = CYLTagBackgroundStyle.liquidGlass`
-// (CollectionViewClassifyMenu 551072a); the glass is the background, so the glass tags have no fill and no border of
+// Every example tag list takes its look from ONE parameter, `style.backgroundStyle = cylDemoTagStyle()`: Liquid Glass unless
+// the look switch of the Examples menu chose flat (common/DemoAppearance.ets); the glass is the background, so the glass tags have no fill and no border of
 // their own. The Discover "recent" tags stay opaque white (plain Text, not a tag list). Source checks: the styles import
 // kit code and run only on a device.
 describe('Liquid Glass tag lists', () => {
@@ -505,25 +505,30 @@ describe('Liquid Glass tag lists', () => {
     const end = source.indexOf('\n}\n', start);
     return source.slice(start, end);
   };
-  const glass = /style\.backgroundStyle = CYLTagBackgroundStyle\.liquidGlass;/;
-  it('sets the one parameter on the Discover topics grid and the contact tags, and imports the enum', () => {
+  const glass = /style\.backgroundStyle = cylDemoTagStyle\(\);/;
+  it('sets the one parameter on the Discover topics grid and the contact tags, Liquid Glass by default', () => {
     assert.match(functionBody(discoverSource, 'cylDiscoverStyle'), glass);
     assert.match(functionBody(contactSource, 'cylContactTagStyle'), glass);
-    assert.match(discoverSource, /import \{[^}]*\bCYLTagBackgroundStyle\b[^}]*\} from '@cyl\/classifymenu';/);
-    assert.match(contactSource, /import \{[^}]*\bCYLTagBackgroundStyle\b[^}]*\} from '@cyl\/classifymenu';/);
+    const look = readFileSync(join(demos, '..', 'common', 'DemoAppearance.ets'), 'utf8');
+    assert.match(functionBody(look, 'cylDemoUsesLiquidGlass'), /return !\(AppStorage\.get<boolean>\(CYL_DEMO_FLAT_STYLE_KEY\) \?\? false\);/);
+    assert.match(functionBody(look, 'cylDemoTagStyle'),
+      /cylDemoUsesLiquidGlass\(\) \? CYLTagBackgroundStyle\.liquidGlass : CYLTagBackgroundStyle\.flat;/);
   });
   it('gives the glass tags no fill and no border of their own; the selected tint keeps visible after the glass', () => {
     const contact = functionBody(contactSource, 'cylContactTagStyle');
-    assert.match(contact, /normalAppearance\.backgroundColor = CYLColor\.CLEAR;/);
+    assert.match(contact, /normalAppearance\.backgroundColor = cylDemoUsesLiquidGlass\(\) \? CYLColor\.CLEAR : CYL_GRAY6;/);
     assert.match(contact, /appearance\.borderWidth = 0;/);
-    assert.doesNotMatch(contact, /CYL_GRAY6|borderColor/);
+    assert.doesNotMatch(contact, /borderColor/);
     // The glass keeps 75% of the tint's alpha (CYLLiquidGlass.GLASS_TINT_ALPHA): the selected tint is 20%, 15% on the glass.
     const selected = /selectedAppearance\.backgroundColor = '#([0-9A-F]{2})07C160';/.exec(contact);
     assert.ok(selected, 'the selected tint is an #AARRGGBB green');
     const alpha = parseInt(selected[1], 16) / 255 * 0.75;
     assert.ok(alpha >= 0.1 && alpha <= 0.3, `selected tint alpha on the glass is ${alpha}`);
     const discover = functionBody(discoverSource, 'cylDiscoverStyle');
-    assert.doesNotMatch(discover, /backgroundColor|borderColor|borderWidth/);
+    // The only fill is the flat look's card.
+    const flatFill = /if \(!cylDemoUsesLiquidGlass\(\)\) \{[^}]*\}/;
+    assert.match(discover, flatFill);
+    assert.doesNotMatch(discover.replace(flatFill, ''), /backgroundColor|borderColor|borderWidth/);
   });
   it('keeps the Discover recent tags opaque white and flat (no glass in recentTag)', () => {
     const text = discoverSource.replace(/\r\n/g, '\n');
@@ -531,7 +536,7 @@ describe('Liquid Glass tag lists', () => {
     const recent = text.slice(start, text.indexOf('\n  }\n', start));
     assert.match(recent, /\.backgroundColor\(\$r\('sys\.color\.background_primary'\)\)/);
     assert.doesNotMatch(recent, /liquidGlass|backgroundEffect/);
-    assert.equal((discoverSource.match(/liquidGlass/g) || []).length, 1);
+    assert.doesNotMatch(discoverSource, /CYLTagBackgroundStyle\.liquidGlass/); // only through cylDemoTagStyle()
   });
 });
 
@@ -779,14 +784,14 @@ describe('first-level navigation bar (back button state machine)', () => {
 describe('the examples use the core for the first-level bar', () => {
   const demos = join(here, '..', 'entry', 'src', 'main', 'ets', 'demos');
   const read = (file) => readFileSync(join(demos, file), 'utf8');
-  it('every tab root shows its own preset in the title bar and pushes on tap', () => {
-    const presets = new Map([['SearchExample.ets', 'pill'], ['ExamplesMenu.ets', 'rounded'], ['SearchBarDemo.ets', 'outlined'],
-      ['MaterialSearch.ets', 'centeredCapsule'], ['Discover.ets', 'navigationField']]);
-    for (const [file, preset] of presets) {
+  it('every tab root shows the one default look in the title bar and pushes on tap (owner, 2026-11-30)', () => {
+    for (const file of ['SearchExample.ets', 'ExamplesMenu.ets', 'SearchBarDemo.ets', 'MaterialSearch.ets', 'Discover.ets']) {
       const text = read(file);
-      assert.ok(new RegExp("CYLSearchBarPreset[.]" + preset + "[,)]").test(text), `${file} preset ${preset}`);
+      // navigationField is the core's default look, so naming it changes nothing.
+      assert.doesNotMatch(text, /CYLSearchBarPreset\.(?!navigationField\b)/, `${file} sets a look of its own`);
       assert.match(text, /CYLSearchNavigationTitleBar\(/, file);
     }
+    assert.doesNotMatch(read('FirstLevel.ets'), /CYLSearchBarPreset/);
     assert.match(read('FirstLevel.ets'), /pushesOnTap = true/);
     assert.match(read('FirstLevel.ets'), /onFirstLevelTap = /);
     assert.match(read('Discover.ets'), /pushesOnTap = true/);
@@ -871,7 +876,7 @@ describe('default search button: core and examples', () => {
     for (const file of readdirSync(demos, { recursive: true })) {
       if (!String(file).endsWith('.ets')) continue;
       const text = readFileSync(join(demos, String(file)), 'utf8');
-      assert.doesNotMatch(text, /textItem\([^)]*(search|Search)/, `${file} adds its own Search text item`);
+      assert.doesNotMatch(text, /textItem\([^)]*(search|Search)(?!Bar)/, `${file} adds its own Search text item`);
       assert.doesNotMatch(text, /showsSearchButton\s*=\s*false/, `${file} hides the default search button`);
     }
   });

@@ -3,10 +3,10 @@ import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
 import { CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cyl-search-view-controller';
 import { cylFirstLevelBar } from './FirstLevel';
-import { CYLPlaceholderMessage, CYLPlaceholderStyle, CYLPlaceholderViewModel } from 'cylplaceholder';
+import { CYLPlaceholderMessage, CYLPlaceholderStyle, CYLPlaceholderViewModel } from 'cyl-table-view-place-holder';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuStyle, CYLSize, CYLTagButton, CYLTagButtonHost, CYLTagContentAlignment
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import {
   cylAppText,
   CYLDemoNavBar,
@@ -154,18 +154,23 @@ export struct ExamplesMenuView {
     return key.startsWith('contactTags_') ? cylAppText(this.context, key) : cylDemoText(this.context, key);
   }
 
+  private styleTitle(): string {
+    return cylAppText(this.context, 'discover_styleLabel').replace('%s',
+      cylAppText(this.context, cylDemoUsesLiquidGlass() ? 'discover_styleGlass' : 'discover_styleFlat'));
+  }
+
   // The one switch of the example's look (iOS `CYLDemoStyleButton`): the tab bar and every tag list; the choice is kept.
   @Builder
   styleButton() {
-    Button(cylAppText(this.context, 'discover_styleLabel').replace('%s',
-      cylAppText(this.context, cylDemoUsesLiquidGlass() ? 'discover_styleGlass' : 'discover_styleFlat')),
-      { type: ButtonType.Normal })
+    Button(this.styleTitle(), { type: ButtonType.Normal })
       .backgroundColor(Color.Transparent)
       .fontColor($r('sys.color.font_primary'))
       .fontSize(17)
       .width('100%')
       .constraintSize({ minHeight: 44 })
       .id('CYLDemoStyleButton')
+      .accessibilityText(this.styleTitle())
+      .accessibilityDescription(cylAppText(this.context, 'demo_style_hint'))
       .onClick(() => cylSetDemoFlatStyle(this.context, cylDemoUsesLiquidGlass()))
   }
 

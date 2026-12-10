@@ -6,7 +6,7 @@ import {
   CYLSize,
   CYLTagBackgroundStyle,
   CYLTagListState
-} from '@cyl/classifymenu';
+} from 'cyl-collection-view-classify-menu';
 import { CYLSearchResources } from './CYLSearchResources';
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.

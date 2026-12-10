@@ -137,7 +137,7 @@ Install `outputs\emulator\entry-emulator-unsigned.hap` and `outputs\ohosTest\ent
    emulator, and say so in the report and the screenshot footer.
 4. A new app module or test target with arm64-only native dependencies gets the same option, target and build mode.
 5. After a sub-repository sync, delete the mirror's `build`, `.hvigor` and `oh_modules` first: robocopy `/XD` keeps them,
-   and a stale incremental build once missed a new `@cyl/classifymenu` export ("App died" in the UI tests).
+   and a stale incremental build once missed a new `cyl-collection-view-classify-menu` export ("App died" in the UI tests).
 
    From Git Bash, robocopy needs `MSYS2_ARG_CONV_EXCL='*'` (set it for robocopy only: hvigor fails silently with it) (or Git Bash turns `/MIR` and `/XD` into paths) and quoted
    Windows paths (an unquoted `C:\cylbuild\harmonyos` loses its backslashes and lands in `C:cylbuildharmonyos` under the

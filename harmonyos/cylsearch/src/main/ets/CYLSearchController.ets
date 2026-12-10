@@ -1,5 +1,5 @@
 import { common } from '@kit.AbilityKit';
-import { CYLPlaceholderScenario } from 'cylplaceholder';
+import { CYLPlaceholderScenario } from 'cyl-table-view-place-holder';
 import { CYLSearchBar } from './CYLSearchBar';
 import { CYLSearchSuggestionCache } from './CYLSearchResources';
 import {

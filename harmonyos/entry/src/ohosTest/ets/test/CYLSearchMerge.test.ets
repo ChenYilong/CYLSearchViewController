@@ -6,8 +6,8 @@ import {
   CYLMenuFoldControlPosition as CYLTagFoldPosition,
   CYLMenuSelectionMode,
   CYLTagListState
-} from '@cyl/classifymenu';
-import { CYLPlaceholderActions, CYLPlaceholderStackViewModel } from 'cylplaceholder';
+} from 'cyl-collection-view-classify-menu';
+import { CYLPlaceholderActions, CYLPlaceholderStackViewModel } from 'cyl-table-view-place-holder';
 import {
   CYLMenuFoldControl,
   CYLMenuFoldControlContent,

@@ -73,6 +73,34 @@
       "value": "閉じる"
     },
     {
+      "name": "demo_searchBar_messages",
+      "value": "メッセージ"
+    },
+    {
+      "name": "demo_searchBar_updates",
+      "value": "更新"
+    },
+    {
+      "name": "demo_searchBar_updates_voice",
+      "value": "未読の更新が12件あります"
+    },
+    {
+      "name": "demo_style",
+      "value": "スタイル: %s"
+    },
+    {
+      "name": "demo_style_liquid",
+      "value": "Liquid Glass"
+    },
+    {
+      "name": "demo_style_flat",
+      "value": "フラット"
+    },
+    {
+      "name": "demo_style_hint",
+      "value": "タブバーとタグ一覧を Liquid Glass とフラットで切り替えます"
+    },
+    {
       "name": "discover_recent",
       "value": "最近の検索"
     },

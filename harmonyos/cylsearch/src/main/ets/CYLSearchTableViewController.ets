@@ -1,4 +1,4 @@
-import { CYLPlaceholderScenario } from 'cylplaceholder';
+import { CYLPlaceholderScenario } from 'cyl-table-view-place-holder';
 import { CYLSearchBar } from './CYLSearchBar';
 import { CYLSearchController, CYLSearchControllerDelegate } from './CYLSearchController';
 import { CYLSearchTableView } from './CYLSearchView';

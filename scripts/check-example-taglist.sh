@@ -12,7 +12,9 @@ for f in $har/demos/ExamplesMenu.ets $har/demos/SearchBarDemo.ets $har/demos/Mat
   grep -q "CYLDemoCell" "$f" && fail "$f: a plain cell list (CYLDemoCell) in a demo menu"
   need "$f" "CYLDemoTagMenuView" "demo menu is not the tag list"
 done
-need $har/common/DemoTagMenu.ets "applyBackgroundStyle\('liquidGlass'" "no glass style"
+# The glass style comes from the example's one look switch (cylDemoTagStyleName and its siblings), glass unless flat was chosen.
+need $har/common/DemoTagMenu.ets "applyBackgroundStyle\(cylDemoTagStyleName\(\)" "no glass style"
+need $har/common/DemoAppearance.ets "cylDemoUsesLiquidGlass\(\) \? 'liquidGlass' : 'flat'" "the look is not glass by default"
 need $har/common/DemoTagMenu.ets "CYLMenuFoldControlPosition\.tail, CYLMenuFoldControlContent\.icon" "no explicit tail icon"
 need $har/common/DemoTagMenu.ets "defaultVisibleRows = 3" "no 3-row fold"
 mp=CrossPlatform/wechat-miniprogram-cylsearch/example/miniprogram
@@ -20,20 +22,24 @@ for f in $mp/pages/examples/index.wxml $mp/pages/ports/index.wxml $mp/pages/styl
   grep -q 'class="cell' "$f" && fail "$f: a plain cell list in a demo menu"
   need "$f" "cyl-tag-list" "demo menu is not the tag list"
 done
-need $mp/utils/cyl_demo_tag_list.js "tagBackgroundStyle = 'liquidGlass'" "no glass style"
+need $mp/utils/cyl_demo_tag_list.js "tagBackgroundStyle = cylDemoTagListStyle\(\)" "no glass style"
+need $mp/utils/cyl_demo_appearance.js "'liquidGlass'" "the look has no glass style"
 need $mp/utils/cyl_demo_tag_list.js "position: 'tail', content: 'icon'" "no explicit tail icon"
 rn=CrossPlatform/react-native-cylsearch/example/src/App.tsx
-need $rn "CYLTagListView backgroundStyle=\"liquidGlass\"" "no glass tag list"
+need $rn "CYLTagListView backgroundStyle=\{cylDemoTagListStyle\(" "no glass tag list"
+need CrossPlatform/react-native-cylsearch/example/src/demoAppearance.ts "'liquidGlass'" "the look has no glass style"
 grep -q "style={styles.button}" $rn && fail "$rn: a button list for demos"
 need $rn "foldControlContent=\"icon\"" "no explicit tail icon"
 fl=CrossPlatform/flutter_cylsearch/example/lib
 for f in $fl/main.dart $fl/discover_page.dart; do
-  need "$f" "backgroundStyle: 'liquidGlass'" "no glass style"
+  need "$f" "backgroundStyle: cylDemoTagListStyle" "no glass style"
   need "$f" "foldControlContent: CYLTagFoldControlContent.icon" "no explicit tail icon"
 done
+need $fl/demo_appearance.dart "\? 'flat' : 'liquidGlass'" "the look is not glass by default"
 grep -q "ListTile" $fl/discover_page.dart && fail "$fl/discover_page.dart: a ListTile entry list"
 an=android/merged/app/src/main/kotlin/com/cyl/search/example
-need $an/CYLSearchDemoMenuFragment.kt "applyBackgroundStyle\(\"liquidGlass\"" "no glass style"
+need $an/CYLSearchDemoMenuFragment.kt "applyBackgroundStyle\(CYLDemoAppearance\.tagListStyle" "no glass style"
+need $an/CYLDemoAppearance.kt "if \(usesLiquidGlass\) \"liquidGlass\" else \"flat\"" "the look is not glass by default"
 need $an/CYLSearchDemoMenuFragment.kt "CYLMenuFoldControlContentIcon" "no explicit tail icon"
 [ "$bad" = 0 ] && echo "example taglist: ok"
 exit "$bad"
