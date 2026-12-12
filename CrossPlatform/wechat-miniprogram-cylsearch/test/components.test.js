@@ -363,3 +363,42 @@ test('cyl-search-bar appearance: its cancelTitle and clearIconImage are drawn, t
   assert.match(wxml, /\{\{cancelButtonTitle \|\| appearanceCancelTitle \|\| labels\.cancel\}\}/);
   assert.match(wxml, /<image wx:if="\{\{clearIcon\}\}"[^>]*src="\{\{clearIcon\}\}"/);
 });
+
+test('cyl-search: the launch view with two sections holds the address until the text changes; a tag is a suggestion', () => {
+  const search = load('cyl-search')({
+    results: ['r'], suggestions: ['x', 'y'], cacheName: 'address-page-launch', showsHistoryAndSuggestionsLaunchView: true,
+    showsLaunchViewUntilTextChanges: true, urlFieldInput: true, suggestionsSectionTitle: 'Top sites',
+  });
+  assert.equal(search.model.searchBarView.isURLField, true, 'the preset marks the page\'s bar as an address field');
+  // A submitted address is recorded completed.
+  search.showSearch(false);
+  search.onTextChange({ detail: { text: 'a.com' } });
+  search.onSubmit({ detail: { text: 'a.com' } });
+  assert.deepEqual(search.model.history, ['https://a.com']);
+  // The page opens with the current address in the field: the launch view stays over it.
+  search.model.setQuery('https://example.com');
+  search.showSearch(false);
+  assert.deepEqual(search.data.launchSections.map((section) => [section.title, section.isHistory]),
+    [['Recent searches', true], ['Top sites', false]]);
+  assert.deepEqual(search.data.launchSections[0].configuration.sections[0].items, [{ title: 'https://a.com' }]);
+  assert.equal(search.data.showsResults, false);
+  assert.equal(search.data.showsLaunch, false);
+  // The person changes the text: the results take the place.
+  search.onTextChange({ detail: { text: 'https://example.co' } });
+  assert.deepEqual(search.data.launchSections, []);
+  assert.equal(search.data.showsResults, true);
+  // An empty field shows the sections again.
+  search.onTextChange({ detail: { text: '' } });
+  assert.equal(search.data.launchSections.length, 2);
+  // A tag: a selected suggestion, its index counted through the sections.
+  search.onLaunchTagTap({ currentTarget: { dataset: { section: 1 } }, detail: { item: 1 } });
+  assert.deepEqual(search.events.find((event) => event[0] === 'suggestionselect'), ['suggestionselect', { suggestion: 'y', index: 2 }]);
+  assert.equal(search.model.query, 'y');
+  // The clear button of the history: its section goes.
+  search.onTextChange({ detail: { text: '' } });
+  search.onClear();
+  assert.deepEqual(search.data.launchSections.map((section) => section.title), ['Top sites']);
+  // The stop button of the bar is passed on.
+  search.onStopButtonClicked();
+  assert.equal(search.events.at(-1)[0], 'stopbuttonclicked');
+});

@@ -42,8 +42,8 @@ pull to refresh together while a page loads. Android core only in this task; the
     is pushed, and the documents say exactly what is missing.
 - Status (2026-12-13): HarmonyOS and the mini program are done and pushed first (requirement 6). Ran: `node harmonyos/scripts/host-logic-test.mjs`
   175 of 175 (three new suites with the Android case names); hvigor `assembleHap` of `entry@emulator` (`emulatorTest`): BUILD SUCCESSFUL in
-  21 s 922 ms; `bash scripts/ci-platforms.sh harmonyos` and `miniprogram` pass; the mini program's node tests 252 of 252 with Node 22.23.5 (18 new, in
-  `test/url_field_launch_view.test.js`); the HarmonyOS and mini program alignment tables regenerated (508 rows, 100). Not run: any device
+  21 s 922 ms; `bash scripts/ci-platforms.sh harmonyos` and `miniprogram` pass; the mini program's node tests 253 of 253 with Node 22.23.5 (19 new: 18 in
+  `test/url_field_launch_view.test.js`, and one in `test/components.test.js` that runs the `cyl-search` component with the two sections on); the HarmonyOS and mini program alignment tables regenerated (508 rows, 100). Not run: any device
   (the HarmonyOS example has no page with a URL field yet), WeChat DevTools. Deviations: on HarmonyOS the default look of
   `suggestionsTagView` is unchanged and `selectsAllOnFocus` works in the single mode only; the bar's reset uses its visible area, so a
   second-level page drawn as an overlay of the same page does not trigger it; the mini program has no `launchTagView` and no URL keyboard
@@ -62,6 +62,14 @@ pull to refresh together while a page loads. Android core only in this task; the
 - Status (2026-12-13, third part): the two Kotlin bridges compile. React Native: `./gradlew :cyl-search-view-controller-react-native:compileDebugKotlin`
   in `example/android`, BUILD SUCCESSFUL in 48 s. Flutter: `flutter build apk --debug` of the example, built in 73.5 s. Neither app was
   started. Score by the rubric above (self-scored): 15 + 20 + 5 + 10 + 0 (no device) + 15 + 8 + 8 + 4 + 3 + 4 + 3 = 95 of 100.
+- CI (2026-12-13): Platforms, 6 of 6 jobs green on `e0a11948` and on `4d1cc210` (Android build and unit tests, HarmonyOS logic and text
+  checks, mini program tests, Flutter analyze and tests, React Native lint and tests, Platform changes); API alignment and Screenshot
+  labels green; iOS green on `e0a11948`, still running on the later commits when the wait ended. SonarCloud fails on one condition,
+  the Security Rating of new code (B): four open S5332 findings, all in `harmonyos/scripts/host-logic-test.mjs` lines 1076 to 1084, the
+  `http://` and `ftp://` test vectors of commit `e7705292` (2026-12-12); this round added none and did not touch them (owner's rule).
+- The HarmonyOS emulator (`127.0.0.1:5555`) was up, but the CYLWebViewController example of another session was in the foreground, so
+  this library's example was not started: nothing of this round was seen on a device, the back button reset of `FirstLevel` and
+  `Discover` included.
 - TODO: see the URL field, the stop button and the two sections on the HarmonyOS emulator (the example needs a page for them) and in
   WeChat DevTools; the glass default of `suggestionsTagView` on HarmonyOS and the mini program; `selectsAllOnFocus` in the multiple mode
   on HarmonyOS; the stop button of a search page in the wrappers; example rows for Flutter and React Native; every iOS row (Mac session).
