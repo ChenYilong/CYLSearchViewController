@@ -1322,3 +1322,189 @@ describe('web view support (CYLSearchURLCompletion, CYLSearchPageLoadState)', ()
     assert.equal(state.url, "https://example.com/#section");
   });
 });
+
+// The URL field of the bar and the launch view of an address page (docs/web-view-support.md, round 4), ported from the
+// Android tests CYLSearchBarURLFieldTest and CYLSearchLaunchSectionsTest: the same cases on the pure logic.
+describe('URL field (applyURLFieldInput, selectsAllOnFocus, isLoading)', () => {
+  const source = readFileSync(join(core, 'CYLSearchBarView.ets'), 'utf8');
+  it('aNewBarIsNoURLField', () => {
+    assert.match(source, /@Trace isLoading: boolean = false;/);
+    assert.match(source, /selectsAllOnFocus: boolean = false;/);
+    assert.match(source, /isURLField: boolean = false;/);
+    assert.match(source, /@Trace keyboardType: InputType = InputType\.Normal;/);
+    assert.match(source, /@Trace returnKeyType: EnterKeyType = EnterKeyType\.Search;/);
+    assert.match(source, /@Trace showsCancelButtonWhenEditing: boolean = false;/);
+  });
+  it('theURLFieldPresetSetsTheInputBehaviour', () => {
+    assert.deepEqual(logic.cylSearchURLFieldInput(), { keyboardType: 'url', returnKeyType: 'go', selectsAllOnFocus: true,
+      showsCancelButtonWhenEditing: true, isURLField: true });
+    const preset = source.slice(source.indexOf('applyURLFieldInput(): void {'));
+    const body = preset.slice(0, preset.indexOf('\n  }'));
+    assert.match(body, /this\.keyboardType = InputType\.URL;/);
+    assert.match(body, /this\.returnKeyType = EnterKeyType\.Go;/);
+    assert.match(body, /this\.selectsAllOnFocus = input\.selectsAllOnFocus;/);
+    assert.match(body, /this\.showsCancelButtonWhenEditing = input\.showsCancelButtonWhenEditing;/);
+    assert.match(body, /this\.isURLField = input\.isURLField;/);
+  });
+  it('theURLFieldPresetKeepsTheLook', () => {
+    const preset = source.slice(source.indexOf('applyURLFieldInput(): void {'));
+    const body = preset.slice(0, preset.indexOf('\n  }'));
+    assert.doesNotMatch(body, /fieldCornerRadius|searchBarStyle|searchIcon|fieldBackgroundColor|applyPreset/);
+  });
+  it('focusSelectsTheWholeAddress', () => {
+    assert.deepEqual(logic.cylSearchSelectionOnFocus(true, 'https://example.com/'.length), [0, 20]);
+    assert.equal(logic.cylSearchSelectionOnFocus(false, 20), undefined, 'off by default');
+    assert.equal(logic.cylSearchSelectionOnFocus(true, 0), undefined, 'nothing to select');
+    assert.match(source, /this\.textField\.setTextSelection\(range\[0\], range\[1\]/);
+  });
+  it('loadingTurnsTheSearchButtonIntoAStopButton', () => {
+    const search = logic.cylSearchButtonLook(1, undefined, 'Search', false);
+    const stop = logic.cylSearchStopButtonLook(1, 'Stop');
+    assert.equal(stop.title, 'Stop', 'the screen reader label');
+    assert.equal(stop.itemStyle, search.itemStyle, 'the icon style stays');
+    assert.equal(stop.usesBuiltInImage, true, 'the built-in image: the clear icon while loading');
+    assert.equal(stop.filled, search.filled);
+    assert.equal(stop.itemHeight, search.itemHeight, 'one button, in the same place');
+    assert.match(source, /const builtInImage = this\.isLoading \? this\.clearImage : \$r\('sys\.symbol\.magnifyingglass'\);/);
+    assert.match(source, /\$\{this\.isLoading \? this\.defaultStopButtonTitle : ''\}/, 'the cached item is built again');
+    assert.match(source, /item\.itemAccessibilityIdentifier = 'CYLSearchBarSearchButton';/, 'the identifier survives');
+  });
+  it('theTextStyleSaysStop', () => {
+    const stop = logic.cylSearchStopButtonLook(0, 'Stop');
+    assert.equal(stop.itemStyle, 2, 'a text item');
+    assert.equal(stop.title, 'Stop', 'not searchButtonTitle');
+    assert.equal(logic.cylSearchButtonLook(0, 'Go', 'Search', false).title, 'Go', 'back to the title when loading ends');
+  });
+  it('aTapWhileLoadingReportsStopAndNothingElse', () => {
+    assert.equal(logic.cylSearchStopButtonTapAction(true, 'https://example.com/'), 2);
+    assert.equal(logic.cylSearchStopButtonTapAction(true, ''), 2);
+    assert.equal(logic.cylSearchStopButtonTapAction(false, 'https://example.com/'), 1, 'a submit again');
+    assert.equal(logic.cylSearchStopButtonTapAction(false, ' '), 0);
+    const tapped = source.slice(source.indexOf('  searchButtonTapped(): void {'));
+    const body = tapped.slice(0, tapped.indexOf('\n  }'));
+    assert.ok(body.indexOf('searchBarViewStopButtonClicked') < body.indexOf('this.submit()'), 'stop is decided first');
+    assert.match(body, /searchBarViewStopButtonClicked\?\.\(this\);\s+return;/, 'no search, no searchButtonHandler');
+  });
+  it('aBarWithoutTheSearchButtonShowsNoStopButton', () => {
+    assert.equal(logic.cylSearchButtonVisible(false, false, false), false);
+    assert.equal(logic.cylSearchButtonVisible(true, true, false), false, 'an editing bar');
+    assert.equal(logic.cylSearchButtonVisible(true, false, true), false, 'multiple mode');
+  });
+  it('the localized Stop and Popular searches are in the four string tables', () => {
+    const resources = join(here, '..', 'cylsearch', 'src', 'main', 'resources');
+    const expected = { base: ['Stop', 'Popular searches'], ja_JP: ['中止', '人気の検索'], zh_CN: ['停止', '热门搜索'], zh_TW: ['停止', '熱門搜尋'] };
+    for (const [folder, values] of Object.entries(expected)) {
+      const strings = JSON.parse(readFileSync(join(resources, folder, 'element', 'string.json'), 'utf8')).string;
+      const value = (name) => strings.find((entry) => entry.name === name)?.value;
+      assert.deepEqual([value('cyl_search_stop'), value('cyl_search_popular')], values, folder);
+    }
+  });
+});
+
+describe('first-level bar: the back button resets when the bar shows again', () => {
+  it('a bar that pushed on tap and still shows its back button resets', () => {
+    assert.equal(logic.cylSearchBackButtonResetsOnReappear(true, true, false), true);
+  });
+  it('a bar whose NavPathStack drives the button does not', () => {
+    assert.equal(logic.cylSearchBackButtonResetsOnReappear(true, true, true), false);
+  });
+  it('a bar that does not push on tap, or has no back button, does not', () => {
+    assert.equal(logic.cylSearchBackButtonResetsOnReappear(false, true, false), false, 'a second-level bar keeps its back button');
+    assert.equal(logic.cylSearchBackButtonResetsOnReappear(true, false, false), false);
+  });
+  it('after the reset a tap pushes again', () => {
+    assert.equal(logic.cylSearchFirstLevelTapAction(true, true), 2, 'dead while the button is in');
+    assert.equal(logic.cylSearchFirstLevelTapAction(true, false), 1);
+  });
+  it('the component and barDidAppear call the reset, the title bar marks a stack', () => {
+    const source = readFileSync(join(core, 'CYLSearchBarView.ets'), 'utf8');
+    assert.match(source, /if \(appeared\) \{[^}]*this\.searchBarView\.resetBackButtonOnReappear\(\);/s);
+    assert.match(source, /barDidAppear\(\): void \{\s+this\.resetBackButtonOnReappear\(\);/);
+    assert.match(source, /bar\.backButtonFollowsStack = this\.stack !== undefined;/);
+  });
+});
+
+describe('launch view of an address page (CYLSearchLaunchSectionsTest)', () => {
+  const sections = (cached, suggestions, recent = 'Recent searches', popular = 'Popular searches') =>
+    logic.cylSearchLaunchSections(recent, cached, popular, suggestions).map((section) => [section.title, section.tags]);
+  it('theLaunchViewListsTheHistoryAndTheSuggestionsAsTwoSections', () => {
+    const all = ['Android', 'Kotlin', 'Swift'];
+    assert.deepEqual(sections([], all), [['Popular searches', all]], 'no history yet: the suggestions alone');
+    assert.equal(logic.cylSearchLaunchSections('R', [], 'P', all)[0].isHistory, false);
+    assert.deepEqual(sections(['Kotlin', 'Flutter'], all),
+      [['Recent searches', ['Kotlin', 'Flutter']], ['Popular searches', all]], 'the history, newest first, then every suggestion');
+    const both = logic.cylSearchLaunchSections('R', ['Kotlin'], 'P', all);
+    assert.deepEqual(both.map((section) => section.isHistory), [true, false], 'the history has the clear button');
+    assert.deepEqual(sections(['Kotlin'], all, 'Recent', 'Popular').map((section) => section[0]), ['Recent', 'Popular']);
+    assert.deepEqual(sections([], []), [], 'nothing to list: no launch view');
+    assert.equal(logic.cylSearchLaunchViewShown(sections([], []).length > 0, ''), false);
+  });
+  it('aTappedTagOfTheLaunchViewIsASelectedSuggestion', () => {
+    const both = logic.cylSearchLaunchSections('R', ['Swift'], 'P', ['Android', 'Kotlin']);
+    assert.equal(logic.cylSearchLaunchTagIndex(both, 1, 1), 2, 'the index counts through the sections');
+    assert.equal(logic.cylSearchLaunchTagIndex(both, 0, 0), 0);
+    assert.equal(logic.cylSearchLaunchTagIndex(both, 2, 0), -1);
+    assert.equal(logic.cylSearchLaunchTagIndex(both, 0, 1), -1);
+  });
+  it('anotherLaunchViewTurnsTheSectionsOff', () => {
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    const launch = source.slice(source.indexOf('  set launchView('), source.indexOf('  get showsSuggestionsLaunchView'));
+    assert.match(launch, /this\.listsHistoryAndSuggestions = false;/, 'a launch view of the app replaces it');
+    const one = source.slice(source.indexOf('  set showsSuggestionsLaunchView('), source.indexOf('  get showsHistoryAndSuggestionsLaunchView'));
+    assert.match(one, /this\.listsHistoryAndSuggestions = false;/, 'the launch view of one list replaces it');
+    const two = source.slice(source.indexOf('  set showsHistoryAndSuggestionsLaunchView('), source.indexOf('  get launchTagView'));
+    assert.match(two, /this\.launchViewStorage = undefined;\s+this\.suggestionsLaunch = false;/, 'and it replaces both');
+    assert.match(source, /private listsHistoryAndSuggestions: boolean = false;/, 'off by default');
+  });
+  it('theLaunchViewStaysOverATextUntilThePersonChangesIt', () => {
+    const text = 'https://github.com';
+    const shown = (query, until, changed) => logic.cylSearchLaunchViewShown(true, query,
+      logic.cylSearchLaunchHoldsText(true, query, until, changed));
+    assert.equal(shown(text, false, false), false, 'by default a text hides the launch view');
+    assert.equal(shown(text, true, false), true, 'the text is in the field and the launch view shows');
+    assert.equal(shown('https://g', true, true), false, 'typing ends it');
+    assert.equal(shown('', true, true), true, 'an empty field shows it, as always');
+    assert.equal(shown(text, true, true), false, 'the same text typed is still a change');
+    assert.equal(shown(text, true, false), true, 'each opening starts again');
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    assert.match(source, /private untilTextChanges: boolean = false;/, 'off by default');
+    const show = source.slice(source.indexOf('  showSearch(animated: boolean = true): void {'));
+    assert.ok(show.indexOf('this.textChangedSinceShow = false;') > show.indexOf('return;') &&
+      show.indexOf('this.textChangedSinceShow = false;') < show.indexOf('searchViewWillShow'), 'reset only where it really opens');
+  });
+  it('aLaunchViewOfTheAppStaysOverATextTooAndKeepsTheResultsAway', () => {
+    assert.equal(logic.cylSearchLaunchHoldsText(true, 'row', true, false), true);
+    assert.equal(logic.cylSearchLaunchHoldsText(true, 'ro', true, true), false);
+    assert.equal(logic.cylSearchLaunchHoldsText(false, 'row', true, false), false, 'no launch view: nothing holds');
+    assert.equal(logic.cylSearchLaunchHoldsText(true, '  ', true, false), false, 'an empty query is the usual launch view');
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    assert.match(source, /this\.query\.trim\(\)\.length > 0 && !this\.launchHoldsText;/, 'no results under the launch view');
+  });
+  it('theNoResultsTextWaitsForTheLaunchViewToGo', () => {
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    const update = source.slice(source.indexOf('  private updateNoResultsText(): void {'));
+    assert.match(update.slice(0, update.indexOf('\n  }')), /if \(this\.showsResults && this\.results\.length === 0\)/,
+      'the empty view follows showsResults, which the held launch view turns off');
+    assert.match(source, /this\.query\.trim\(\)\.length === 0 \|\| this\.launchHoldsText\) \{\s+return false;/, 'no empty results placeholder either');
+  });
+  it('aURLFieldRecordsTheCompletedAddress', () => {
+    assert.equal(logic.cylSearchRecordedQuery('localhost:8765/tall.html', false), 'localhost:8765/tall.html', 'a search field records the text as typed');
+    let history = [];
+    for (const text of ['localhost:8765/tall.html', ' example.com ', 'https://example.com']) {
+      history = logic.cylQueriesAdding(history, logic.cylSearchRecordedQuery(text, true), 20);
+    }
+    assert.deepEqual(history, ['https://example.com', 'http://localhost:8765/tall.html'], 'the completed address, once');
+    assert.equal(logic.cylSearchRecordedQuery('cats', false), 'cats');
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    assert.match(source, /addQuery\(cylSearchRecordedQuery\(text, this\.searchBarView\.isURLField\)\);/);
+    assert.match(source, /searchViewDidSubmitText\?\.\(this, text\)/, 'the delegate gets the text as typed');
+  });
+  it('theLaunchTagListStartsWithTheDefaultStyleAndLiquidGlass', () => {
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    const list = source.slice(source.indexOf('  get launchTagView(): CYLTagListState {'), source.indexOf('  get suggestionsSectionTitle'));
+    assert.match(list, /style\.backgroundStyle = CYLTagBackgroundStyle\.liquidGlass;/);
+    assert.match(list, /style\.sectionBackgroundStyle = CYLTagBackgroundStyle\.liquidGlass;/);
+    assert.match(list, /style\.backgroundColor = '#00000000';/, 'the page draws the background');
+    assert.match(list, /if \(list === undefined\)/, 'made once: a style of the app stays');
+  });
+});

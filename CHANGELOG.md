@@ -50,6 +50,14 @@ the other platforms (`TODO`): docs/web-view-support.md.
 - Changed default: the tags of `CYLSearchView.suggestionsTagView` start with CollectionViewClassifyMenu's default style with Liquid
   Glass tags and section boards and a clear list background (the flat default on a grouped background before). A style the app sets
   stays; `suggestionsTagView.style = CYLMenuStyle.defaultStyle()` gives the earlier look.
+- HarmonyOS and mini program (2026-12-13), the same names as Android: `applyURLFieldInput()`, `selectsAllOnFocus`, `isURLField`,
+  `isLoading` with the stop button and `searchBarViewStopButtonClicked`, and on `CYLSearchView`
+  `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges` and the completed address in the
+  history. HarmonyOS: `launchTagView` (a `CYLTagListState`); a first-level bar with `pushesOnTap` outside
+  `CYLSearchNavigationTitleBar` resets its back button when it shows again (`resetBackButtonOnReappear()`). Mini program: the
+  properties `urlFieldInput` (the Go key; WeChat's input has no URL keyboard), `selectsAllOnFocus`, `isURLField`, `isLoading` and
+  the event `stopbuttonclicked` on `cyl-search-bar` and `cyl-search`; no `launchTagView` (each section is a `cyl-tag-list`). The
+  default look of `suggestionsTagView` is unchanged on both. Host and node tests only; not seen on a device.
 
 ## 0.1.4, compared with `0.1.3`
 

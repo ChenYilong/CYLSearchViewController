@@ -40,7 +40,14 @@ pull to refresh together while a page loads. Android core only in this task; the
     and the CI results reported (3).
   - Pass (60): the HarmonyOS core and the mini program have the API with green host and node tests, the HarmonyOS build passes, the work
     is pushed, and the documents say exactly what is missing.
-- Status (2026-12-13): started; this entry is committed before the code.
+- Status (2026-12-13): HarmonyOS and the mini program are done and pushed first (requirement 6). Ran: `node harmonyos/scripts/host-logic-test.mjs`
+  175 of 175 (three new suites with the Android case names); hvigor `assembleHap` of `entry@emulator` (`emulatorTest`): BUILD SUCCESSFUL in
+  21 s 922 ms; `bash scripts/ci-platforms.sh harmonyos` and `miniprogram` pass; the mini program's node tests 252 of 252 with Node 22.23.5 (18 new, in
+  `test/url_field_launch_view.test.js`); the HarmonyOS and mini program alignment tables regenerated (508 rows, 100). Not run: any device
+  (the HarmonyOS example has no page with a URL field yet), WeChat DevTools. Deviations: on HarmonyOS the default look of
+  `suggestionsTagView` is unchanged and `selectsAllOnFocus` works in the single mode only; the bar's reset uses its visible area, so a
+  second-level page drawn as an overlay of the same page does not trigger it; the mini program has no `launchTagView` and no URL keyboard
+  (WeChat). Flutter, React Native, the alignment check and the Android unit tests follow below.
 
 ## DONE (2026-12-13): the four defects of the built-in launch view the web view's address page met (Android core)
 
@@ -318,19 +325,19 @@ Ported on 2026-12-12 (written on Linux): the pure logic, `CYLSearchURLCompletion
 
 | Android API | iOS | HarmonyOS | Flutter | React Native | Mini program |
 |:---|:---|:---|:---|:---|:---|
-| `applyURLFieldInput()` | TODO (Mac session) | TODO | TODO | TODO | TODO |
-| `selectsAllOnFocus` | TODO (Mac session) | TODO | TODO | TODO | TODO |
-| `isLoading`, `searchBarViewStopButtonClicked` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `applyURLFieldInput()` | TODO (Mac session) | DONE 2026-12-13 (`InputType.URL`, `EnterKeyType.Go`; host test, hvigor build; not seen on a device) | TODO | TODO | DONE 2026-12-13 (property `urlFieldInput` and method `applyURLFieldInput()`; `confirm-type="go"`, WeChat has no URL keyboard; node test, DevTools not run) |
+| `selectsAllOnFocus` | TODO (Mac session) | DONE 2026-12-13 (`setTextSelection` 50 ms after the focus; single mode only; not seen on a device) | TODO | TODO | DONE 2026-12-13 (`selection-start` / `selection-end`; node test, DevTools not run) |
+| `isLoading`, `searchBarViewStopButtonClicked` | TODO (Mac session) | DONE 2026-12-13 (host test, hvigor build) | TODO | TODO | DONE 2026-12-13 (event `stopbuttonclicked`; node test) |
 | `CYLSearchURLCompletion` | DONE 2026-12-12 (pull request 61, `CYLSearchURLCompletion.swift`; 25 XCTest cases run on Linux, Xcode not run) | DONE (`CYLSearchPageLoad.ets`, host test) | DONE, UNVERIFIED (`cyl_search_web_support.dart`, no Dart toolchain here) | DONE (`CYLSearchWebSupport.ts`, jest) | DONE (`core/CYLSearchURLCompletion.js`, node test) |
 | `CYLSearchPageLoadState`, `CYLSearchPageLoadPhase` (the state machine, no views) | DONE 2026-12-12 (pull request 61, `CYLSearchPageLoadState.swift`) | DONE (host test) | DONE, UNVERIFIED | DONE (jest) | DONE (node test) |
 | `CYLSearchPageLoadCoordinator` (field, HUD, error page, refresh, history) | TODO (Mac session) | TODO | TODO | TODO | TODO |
 | `setRefreshHandler(handler, scrollView, triggerMode)` | TODO (Mac session) | TODO | TODO | TODO | TODO |
-| The text "Stop" in the shared string table (`search.stop`) | TODO (the iOS bundle first, then the import scripts) | TODO | TODO | TODO | TODO |
-| `showsHistoryAndSuggestionsLaunchView`, `launchTagView`, `suggestionsSectionTitle` (2026-12-13) | TODO (Mac session) | TODO | TODO | TODO | TODO |
-| `showsLaunchViewUntilTextChanges` (2026-12-13) | TODO (Mac session) | TODO | TODO | TODO | TODO |
-| `isURLField`: the completed address in the history (2026-12-13) | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| The text "Stop" in the shared string table (`search.stop`) | TODO (the iOS bundle first, then the import scripts) | DONE 2026-12-13 (`cyl_search_stop`, 4 languages, copied from Android) | TODO | TODO | DONE 2026-12-13 (copied by hand into `CYLSearchResources.js`: no generator in the repository) |
+| `showsHistoryAndSuggestionsLaunchView`, `launchTagView`, `suggestionsSectionTitle` (2026-12-13) | TODO (Mac session) | DONE 2026-12-13 (`launchTagView` is a `CYLTagListState`; host test, hvigor build; not seen on a device) | TODO | TODO | DONE 2026-12-13, without `launchTagView` (a component has no tag list object: one `cyl-tag-list` per section, title and clear button drawn by `cyl-search`; node test, DevTools not run) |
+| `showsLaunchViewUntilTextChanges` (2026-12-13) | TODO (Mac session) | DONE 2026-12-13 (host test) | TODO | TODO | DONE 2026-12-13 (node test) |
+| `isURLField`: the completed address in the history (2026-12-13) | TODO (Mac session) | DONE 2026-12-13 (host test) | TODO | TODO | DONE 2026-12-13 (node test) |
 | The default look of `suggestionsTagView`: the tag list's default style with Liquid Glass (2026-12-13) | TODO (Mac session) | TODO | TODO (Android host: by the core) | TODO (Android host: by the core) | TODO |
-| The text "Popular searches" in the shared string table (`search.popular`) | TODO (the iOS bundle first, then the import scripts) | TODO | TODO | TODO | TODO |
+| The text "Popular searches" in the shared string table (`search.popular`) | TODO (the iOS bundle first, then the import scripts) | DONE 2026-12-13 (`cyl_search_popular`) | TODO | TODO | DONE 2026-12-13 (copied by hand) |
 
 The Flutter reverse table (`docs/flutter-reverse-api-alignment.md`) lists the 21 new Flutter names as `TODO` (score 93) until pull request 61 is merged into the base: the iOS sources of these names live on that branch, and the table reads the iOS core of this checkout.
 
