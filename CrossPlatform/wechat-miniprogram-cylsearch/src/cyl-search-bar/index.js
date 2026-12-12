@@ -22,7 +22,7 @@ function defaultItemTint() {
  * typed, and the new-search button at the end.
  *
  * Events: `textchange` `{ text }` (`{ text, index }` in the "multiple" mode), `submit` `{ text }`, `focuschange`
- * `{ focused }`, `cancel`, `itemselect` `{ item, index, selected }`, `navigationtap`, `voicetap`,
+ * `{ focused }`, `cancel`, `itemselect` `{ item, index, selected }`, `navigationtap`, `voicetap`, `backbuttonclicked` / `forwardbuttonclicked` (`showsBackForwardButtons`, not while `canGoBack` / `canGoForward` is false),
  * `tapwhilenoteditable` (with `editable` false), `iconifiedchange` `{ iconified }`, `scopechange` `{ index, title }`
  * (`scopeButtonTitles`); "multiple" mode:
  * `completesearch` `{ text, index }`, `removesearch` `{ index }`, `selectsearch` `{ text, index }`.
@@ -114,6 +114,13 @@ Component({
     searchIconTintColor: { type: String, value: '' },
     // The buttons inside the field (iOS showsVoiceButton: while the text is empty; showsSubmitButton: while there is text).
     showsVoiceButton: { type: Boolean, value: false },
+    // The back and forward buttons on the left and right of the bar (a web view's goBack / goForward): each its own event
+    // (backbuttonclicked, forwardbuttonclicked) and enabled state (canGoBack, canGoForward); backForwardButtonStyle is
+    // "flat" or "liquidGlass" (CYLSearchBarBackForwardButtonStyle).
+    showsBackForwardButtons: { type: Boolean, value: false },
+    canGoBack: { type: Boolean, value: true },
+    canGoForward: { type: Boolean, value: true },
+    backForwardButtonStyle: { type: String, value: 'flat' },
     showsSubmitButton: { type: Boolean, value: false },
     showsClearButton: { type: Boolean, value: true },
     // The keyboard (iOS isSecureTextEntry, maximumTextLength, returnKeyType: "search", "done", "go", "next", "send").
@@ -194,6 +201,8 @@ Component({
         searchBarViewShouldSubmitText: () => true,
         searchBarViewNavigationButtonClicked: () => this.triggerEvent('navigationtap'),
         searchBarViewVoiceButtonClicked: () => this.triggerEvent('voicetap'),
+        searchBarViewBackButtonClicked: () => this.triggerEvent('backbuttonclicked'),
+        searchBarViewForwardButtonClicked: () => this.triggerEvent('forwardbuttonclicked'),
         searchBarViewDidChangeIconified: (_, iconified) => this.triggerEvent('iconifiedchange', { iconified }),
         searchBarViewDidSelectItem: (bar, item) => this.triggerEvent('itemselect', {
           item: item.itemDictionary(), index: item.index, selected: item.isSelected,
@@ -705,6 +714,14 @@ Component({
     },
     onNavigationTap() {
       this.model.navigationTapped();
+    },
+    onBackTap() {
+      this.model.canGoBack = this.properties.canGoBack !== false;
+      this.model.backButtonTapped();
+    },
+    onForwardTap() {
+      this.model.canGoForward = this.properties.canGoForward !== false;
+      this.model.forwardButtonTapped();
     },
     onVoiceTap() {
       this.model.voiceTapped();

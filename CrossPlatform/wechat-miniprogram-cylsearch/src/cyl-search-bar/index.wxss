@@ -31,6 +31,12 @@
 .cyl-item-hug::after { content: ''; z-index: 1; position: absolute; top: 0; bottom: 0; left: 50%; width: 36px; margin-left: -18px; }
 /* The built-in divider: 1 x 20, secondary label strength (60%); the gaps beside it are the group's spacing: `.cyl-gap` gives the 8 before it, no margin of its own here (a `margin: 0` here overrode it: DevTools measured 0 before the divider). */
 .cyl-divider { width: 1px; height: 20px; background: rgba(60, 60, 67, 0.6); }
+.cyl-bf { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 18px; box-sizing: border-box; font-size: 26px; line-height: 30px; color: #000; }
+.cyl-bf-back { margin-right: 8px; }
+.cyl-bf-forward { margin-left: 8px; }
+.cyl-bf-flat { background: #f2f2f7; }
+.cyl-bf-glass { background: rgba(255, 255, 255, 0.45); border: 1px solid rgba(255, 255, 255, 0.6); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); }
+.cyl-bf-disabled { opacity: 0.35; }
 
 /* mode "multiple" (was cyl-multi-search): the searches in a row, the selected one underlined, the new-search button. */
 .cyl-multi { display: flex; align-items: center; height: 48px; }
@@ -99,4 +105,7 @@
   .cyl-scope-bar { background: rgba(118, 118, 128, 0.24); }
   .cyl-scope-segment { color: #fff; }
   .cyl-scope-selected { background: #636366; }
+  .cyl-bf { color: #fff; }
+  .cyl-bf-flat { background: #2c2c2e; }
+  .cyl-bf-glass { background: rgba(255, 255, 255, 0.25); border-color: rgba(255, 255, 255, 0.3); }
 }

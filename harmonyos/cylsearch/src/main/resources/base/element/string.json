@@ -237,6 +237,10 @@
       "value": "Cancel"
     },
     {
+      "name": "cyl_search_forward",
+      "value": "Forward"
+    },
+    {
       "name": "cyl_search_clear",
       "value": "Clear text"
     },

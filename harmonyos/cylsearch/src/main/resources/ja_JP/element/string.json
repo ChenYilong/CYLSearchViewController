@@ -237,6 +237,10 @@
       "value": "キャンセル"
     },
     {
+      "name": "cyl_search_forward",
+      "value": "進む"
+    },
+    {
       "name": "cyl_search_clear",
       "value": "テキストを消去"
     },

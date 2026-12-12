@@ -57,6 +57,36 @@ export interface NativeProps extends ViewProps {
    */
   preset?: string;
   /**
+   * The URL (navigation field) style of a web view's address bar: the back button on the left and the forward button on the
+   * right of the bar (`showsBackForwardButtons`, Android core). Each reports its own tap (`onBackButtonClicked`,
+   * `onForwardButtonClicked`) and has its own enabled state (`canGoBack`, `canGoForward`). Default false. Android only so far;
+   * iOS needs the native side.
+   */
+  showsBackForwardButtons?: CodegenTypes.WithDefault<boolean, false>;
+  /**
+   * Whether the back button is enabled (a web view's `canGoBack`): a disabled button is dimmed and ignores taps. Default true.
+   */
+  canGoBack?: CodegenTypes.WithDefault<boolean, true>;
+  /**
+   * Whether the forward button is enabled (a web view's `canGoForward`). Default true.
+   */
+  canGoForward?: CodegenTypes.WithDefault<boolean, true>;
+  /**
+   * The look of both buttons (`backForwardButtonStyle`): "flat" (default, a solid circle) or "liquidGlass" (a translucent,
+   * lightly bordered circle). Can be switched at any time.
+   */
+  backForwardButtonStyle?: CodegenTypes.WithDefault<string, 'flat'>;
+  /**
+   * The back button was tapped (`searchBarViewBackButtonClicked`): the host calls its web view's `goBack`. Not sent while
+   * `canGoBack` is false.
+   */
+  onBackButtonClicked?: CodegenTypes.DirectEventHandler<CancelEvent>;
+  /**
+   * The forward button was tapped (`searchBarViewForwardButtonClicked`): the host calls `goForward`. Not sent while
+   * `canGoForward` is false.
+   */
+  onForwardButtonClicked?: CodegenTypes.DirectEventHandler<CancelEvent>;
+  /**
    * The placeholder.
    */
   placeholder?: string;

@@ -5228,3 +5228,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   reviews fixed) was relayed to the Windows sessions of CYLTableViewPlaceHolder (77), CYLTabBarController (845, 844, 813, 836) and
   CollectionViewClassifyMenu (74). CYLWebViewController 1 (draft) has no session known here.
 - Status: 100 / 100.
+
+## DONE (2026-12-12): URL style back and forward buttons on every non-iOS platform
+
+- Prompts: "update cylsearch url style add left and right button to action go back and go forward action to webview", then "... those button should support liquidglass style and flatdesign switch" (owner, relayed by session github-07), approved by the owner in this session as "do the URL back/forward buttons".
+- Result: `showsBackForwardButtons`, `canGoBack`, `canGoForward`, `backForwardButtonStyle` (Flat or LiquidGlass) and the callbacks `searchBarViewBackButtonClicked` / `searchBarViewForwardButtonClicked` on Android, HarmonyOS, Flutter (`onBackButtonClicked`, `onForwardButtonClicked`), React Native (same events) and the mini program (`backbuttonclicked`, `forwardbuttonclicked`). The library had no glass/flat switch for the field, only for the tag lists (`tagBackgroundStyle`), so the buttons got a switch of the same two values.
+- Local: HarmonyOS check and 128 host tests, Flutter, mini program (209 tests), alignment tests (9): pass. React Native: jest and tsc pass, `lint` fails only on CRLF (`core.autocrlf`). Android: compile passes; Robolectric tests cannot run under JDK 25 (188 `ClassReader` failures, the existing ones too), so the new `CYLSearchBarBackForwardButtonsTest` is verified by GitHub CI only.
+- TODO: iOS counterparts (Mac session): the Flutter and React Native reverse tables are 97 and 98 until iOS has the same API; the pasted API names are in docs/flutter-reverse-api-alignment.md and docs/react-native-reverse-api-alignment.md. Not run: DevTools, an emulator screenshot of the two looks.
