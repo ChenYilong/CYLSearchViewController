@@ -23,6 +23,24 @@ iOS core only: the counterparts of Android and wrapper APIs that iOS lacked (doc
 - Changed: `CYLSearchBarView.backButtonProgress` between 0 and 1 now slides the back arrow part of the way (it showed the
   arrow fully before); 0 and 1 are unchanged.
 
+## Web view support (unreleased, Android core), on top of `0.1.5`
+
+Android core only (`io.github.chenyilong:cyl-search-view-controller`); additive, nothing existing changes. Details and the rows of
+the other platforms (`TODO`): docs/web-view-support.md.
+
+- `CYLSearchBarView`: `applyURLFieldInput()` (the URL field preset: URL keyboard, no capitalization, no correction, Go, select all
+  on focus, Cancel while editing), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) and the
+  delegate callback `searchBarViewStopButtonClicked`.
+- `CYLSearchURLCompletion.completedURL(text)` and `hasScheme(text)`: scheme completion (`https://`; `http://` for `localhost` and
+  IP literals).
+- `CYLSearchPageLoadCoordinator` with `CYLSearchPageLoadState` and `CYLSearchPageLoadPhase`: one object that drives the field, the
+  progress HUD (top bar), the error page with Retry and pull to refresh while a page loads.
+- `CYLSearchView.setRefreshHandler(handler, scrollView, triggerMode)`: pull to refresh that starts at the edge only
+  (`CYLRefreshTriggerMode.OnEdge`).
+- CYLTableViewPlaceHolder is pinned at `1b728942` on Android (HUD top bar, `PageLoadFailed`, `OnEdge` for any content view).
+- HarmonyOS: `cyl-search-view-controller` re-exports the placeholder HUD, the placeholder stack view with its scenario and action
+  types, and the lifecycle registry of CYLDeallocBlockExecutor (new dependency `cyl-utils`). Not built yet.
+
 ## 0.1.4, compared with `0.1.3`
 
 No public API changed; file name only.

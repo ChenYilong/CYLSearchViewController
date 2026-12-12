@@ -169,6 +169,13 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   artifact names at 1.101.1, which do not exist), the mini program `8af9bfccd0df55bb14269a1c329a9b9b6ccc110e`. iOS takes released
   versions through Swift Package Manager (CYLTabBarController 1.100.6). Sources: `android/merged/gradle.properties`,
   `harmonyos/oh-package.json5`, `CrossPlatform/wechat-miniprogram-cylsearch/package.json`.
+- 2026-12-12, Android only (docs/web-view-support.md): CYLTableViewPlaceHolder `1b728942a143e0671ae7b54c73c11efd0fce9b40` replaces
+  `7ec0a0a6` in `android/merged/gradle.properties` (its branch `feat/webview-support`, draft pull request 82, not on its `master`
+  yet: the HUD top bar, the `PageLoadFailed` scenario, `OnEdge` for any content view). Built: `:cylsearch:testDebugUnitTest`.
+  The Flutter and React Native Android hosts were not built against it. HarmonyOS (`7dbe5e1f`) and the mini program (`8af9bfcc`) keep
+  their pins: the new styles exist on Android only. TODO: move the pin to the merge commit once pull request 82 is merged;
+  `cyl.placeholder.maven=0.1.0` on Maven Central lacks the new API, so a published `cyl-search-view-controller` with the coordinator
+  needs a new CYLTableViewPlaceHolder release first.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 

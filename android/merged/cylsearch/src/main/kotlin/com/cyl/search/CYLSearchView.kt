@@ -44,6 +44,7 @@ import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.placeholder.CYLPlaceholderStyle
 import com.cyl.placeholder.CYLPlaceholderStackView
 import com.cyl.refresh.CYLRefreshNormalHeader
+import com.cyl.refresh.CYLRefreshTriggerMode
 import com.cyl.refresh.cyl_header
 import com.cyl.refresh.layout.CYLRefreshLayout
 
@@ -1882,7 +1883,17 @@ class CYLSearchView @JvmOverloads constructor(
                     cyl_header = null
                 } else if (cyl_header == null) {
                     cyl_header = CYLRefreshNormalHeader(context).apply { refreshingBlock = { refreshAction?.invoke() } }
+                    cyl_header?.triggerMode = headerTriggerMode
                 }
+            }
+
+        /**
+         * Where a pull may start; kept for the header made when an action is set again.
+         */
+        var headerTriggerMode: CYLRefreshTriggerMode = CYLRefreshTriggerMode.Anywhere
+            set(value) {
+                field = value
+                cyl_header?.triggerMode = value
             }
 
         /**
@@ -1953,7 +1964,7 @@ class CYLSearchView @JvmOverloads constructor(
         private fun fold(text: String): String = CYLSearchResultHighlight.fold(text)
 
         /**
-         * Adds pull-to-refresh to `scrollView` (a `RecyclerView`, `ScrollView`, `ListView` or `NestedScrollView` that
+         * Adds pull-to-refresh to `scrollView` (a `RecyclerView`, `ScrollView`, `ListView`, `NestedScrollView` or `WebView` that
          * already has a parent), calling `handler` on each pull; null removes it. The view moves into a
          * CYLTableViewPlaceHolder `CYLRefreshLayout` (with a `CYLRefreshNormalHeader`) that takes its place and layout
          * parameters in its parent.
@@ -1988,6 +1999,17 @@ class CYLSearchView @JvmOverloads constructor(
             container.setRefreshContent(scrollView)
             host.addView(container, index, params)
             container.refreshAction = handler
+        }
+
+        /**
+         * `setRefreshHandler(handler, scrollView)` with the place where a pull may start: `CYLRefreshTriggerMode.OnEdge`
+         * lets only a drag that started at the top become a pull, which a page that scrolls far (a `WebView`) wants;
+         * `Anywhere` is the look of the two-parameter form. The mode stays until this form is called again.
+         */
+        @JvmStatic
+        fun setRefreshHandler(handler: (() -> Unit)?, scrollView: View, triggerMode: CYLRefreshTriggerMode) {
+            setRefreshHandler(handler, scrollView)
+            (scrollView.parent as? CYLRefreshContainer)?.headerTriggerMode = triggerMode
         }
 
         /**
