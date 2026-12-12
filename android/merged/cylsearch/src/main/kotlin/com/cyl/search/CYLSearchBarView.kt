@@ -2157,12 +2157,14 @@ class CYLSearchBarView @JvmOverloads constructor(
             }
         })
         textField.setOnEditorActionListener { _, actionId, event ->
-            val enter = event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
-            if (actionId == returnKeyType || actionId == EditorInfo.IME_ACTION_SEARCH || enter) {
-                if (isEditingBar) submitEditing() else submit()
-                true
-            } else {
-                false
+            val isEnter = event?.keyCode == KeyEvent.KEYCODE_ENTER
+            when (cylSearchEditorAction(actionId, returnKeyType, event != null, isEnter, event?.action == KeyEvent.ACTION_DOWN)) {
+                CYL_SEARCH_EDITOR_ACTION_SUBMIT -> {
+                    if (isEditingBar) submitEditing() else submit()
+                    true
+                }
+                CYL_SEARCH_EDITOR_ACTION_CONSUME -> true
+                else -> false
             }
         }
         textField.setOnTouchListener { _, event ->
@@ -4261,4 +4263,23 @@ internal class CYLFieldLayout(context: Context) : LinearLayout(context) {
         copy.recycle()
         return handled
     }
+}
+
+internal const val CYL_SEARCH_EDITOR_ACTION_IGNORE = 0
+internal const val CYL_SEARCH_EDITOR_ACTION_SUBMIT = 1
+internal const val CYL_SEARCH_EDITOR_ACTION_CONSUME = 2
+
+/**
+ * What an editor action of the text field does. The keyboard's action key comes without a key event and submits when
+ * its action is `returnKeyType` or Search. A hardware Enter comes twice, as a key down and as a key up, both with the
+ * action `IME_NULL` (0, also the value of `IME_ACTION_UNSPECIFIED`): the key down submits, the key up is consumed
+ * without a second submit, and any other key is ignored.
+ */
+internal fun cylSearchEditorAction(actionId: Int, returnKeyType: Int, hasKeyEvent: Boolean, isEnterKey: Boolean, isKeyDown: Boolean): Int {
+    if (hasKeyEvent) {
+        if (!isEnterKey) return CYL_SEARCH_EDITOR_ACTION_IGNORE
+        return if (isKeyDown) CYL_SEARCH_EDITOR_ACTION_SUBMIT else CYL_SEARCH_EDITOR_ACTION_CONSUME
+    }
+    return if (actionId == returnKeyType || actionId == EditorInfo.IME_ACTION_SEARCH) CYL_SEARCH_EDITOR_ACTION_SUBMIT
+    else CYL_SEARCH_EDITOR_ACTION_IGNORE
 }

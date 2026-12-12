@@ -225,10 +225,8 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     post(measureAndLayout)
   }
 
-  private val measureAndLayout = Runnable {
-    measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
-    layout(left, top, right, bottom)
-  }
+  // Layout requests made inside during the pass are honoured by further passes (`cylMeasureAndLayout`).
+  private val measureAndLayout = Runnable { cylMeasureAndLayout() }
 
   /** The default search button was tapped while the host handles it (`onSearchButtonTap`). */
   fun sendSearchButtonTap(text: String) = emit("topSearchButtonTap", "text" to text)

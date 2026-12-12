@@ -70,9 +70,19 @@ pull to refresh together while a page loads. Android core only in this task; the
 - The HarmonyOS emulator (`127.0.0.1:5555`) was up, but the CYLWebViewController example of another session was in the foreground, so
   this library's example was not started: nothing of this round was seen on a device, the back button reset of `FirstLevel` and
   `Discover` included.
+- Two defects reported by the CYLWebViewController React Native example at `5c071776` (coordinator, 2026-12-13), fixed after the ports:
+  1. Android core: one hardware Enter submitted twice when `returnKeyType` was `IME_ACTION_UNSPECIFIED`. Key down and key up both reach
+     the editor action listener with the action `IME_NULL` (0, the same value), so the key up matched `returnKeyType`. Now
+     `cylSearchEditorAction` decides: with a key event only Enter key down submits, Enter key up is consumed. New
+     `CYLSearchBarHardwareEnterTest` (5 cases); `:cylsearch:testDebugUnitTest`: 230 tests, 0 failures. Not repeated with `adb`.
+  2. React Native package: a layout request made inside `CylsearchView` (or `CylsearchBarView`) during the manual measure and layout pass
+     stopped at an ancestor that was still marked as requested, so no new pass was posted and the view kept its request (a list at
+     0,0-0,0 until a host layout). `cylMeasureAndLayout()` (`CylsearchSupport.kt`) now repeats the pass, at most 4 times, while a
+     visible view inside still waits, after `forceLayout()` on the views above it. Compiled (`compileDebugKotlin`); the package has no
+     Android unit test setup, so there is no test, and it was not run on a device.
 - TODO: see the URL field, the stop button and the two sections on the HarmonyOS emulator (the example needs a page for them) and in
   WeChat DevTools; the glass default of `suggestionsTagView` on HarmonyOS and the mini program; `selectsAllOnFocus` in the multiple mode
-  on HarmonyOS; the stop button of a search page in the wrappers; example rows for Flutter and React Native; every iOS row (Mac session).
+  on HarmonyOS; the stop button of a search page in the wrappers; the React Native layout fix on a device, with a test; example rows for Flutter and React Native; every iOS row (Mac session).
 
 ## DONE (2026-12-13): the four defects of the built-in launch view the web view's address page met (Android core)
 

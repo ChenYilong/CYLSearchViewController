@@ -267,10 +267,8 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
     post(measureAndLayout)
   }
 
-  private val measureAndLayout = Runnable {
-    measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
-    layout(left, top, right, bottom)
-  }
+  // Layout requests made inside during the pass are honoured by further passes (`cylMeasureAndLayout`).
+  private val measureAndLayout = Runnable { cylMeasureAndLayout() }
 
   private fun emit(name: String, vararg pairs: Pair<String, Any>) {
     UIManagerHelper.getEventDispatcher(reactContext)?.dispatchEvent(

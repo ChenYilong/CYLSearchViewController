@@ -58,6 +58,9 @@ the other platforms (`TODO`): docs/web-view-support.md.
   properties `urlFieldInput` (the Go key; WeChat's input has no URL keyboard), `selectsAllOnFocus`, `isURLField`, `isLoading` and
   the event `stopbuttonclicked` on `cyl-search-bar` and `cyl-search`; no `launchTagView` (each section is a `cyl-tag-list`). The
   default look of `suggestionsTagView` is unchanged on both. Host and node tests only; not seen on a device.
+- Fixed (Android core): one hardware Enter submitted twice when `returnKeyType` was `IME_ACTION_UNSPECIFIED`; it submits once.
+- Fixed (React Native, Android host): a list that asked for a layout during the view's own layout pass stayed without a size until the
+  host laid the view out again; the pass now repeats while views inside still wait (compiled, not seen on a device).
 - Flutter and React Native (2026-12-13, Android host; the iOS host follows from the Mac session): on `CYLSearchBarView`
   `urlFieldInput` (the preset `applyURLFieldInput()`), `selectsAllOnFocus`, `isURLField`, `isLoading` and `onStopButtonClicked`; on
   `CYLSearchView` (React Native: `CYLSearchViewSettings`) `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`,

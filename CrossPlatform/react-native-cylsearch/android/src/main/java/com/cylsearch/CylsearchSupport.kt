@@ -3,6 +3,8 @@ package com.cylsearch
 import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
+import android.view.View
+import android.view.ViewGroup
 import com.cyl.classifymenu.CYLMenuFoldControl
 import com.cyl.classifymenu.CYLMenuFoldControlContent
 import com.cyl.classifymenu.CYLMenuFoldControlPosition
@@ -215,4 +217,38 @@ fun cylLoadImage(context: android.content.Context, location: String, onLoaded: (
       finish(if (id != 0) androidx.core.content.ContextCompat.getDrawable(context, id) else bitmapDrawable(android.graphics.BitmapFactory.decodeFile(location)))
     }
   }
+}
+
+/** The most passes one `cylMeasureAndLayout` runs: the first, and three more for layout requests made during a pass. */
+internal const val CYL_LAYOUT_PASSES = 4
+
+/**
+ * Whether a view of this tree still waits for a layout, forcing the layout of every view on the way down to it. A
+ * layout request made while an ancestor is being measured or laid out stops at that ancestor (it still counts as
+ * requested), so it never reaches the React Native host view; afterwards the view keeps its request, its ancestors do
+ * not, and a plain measure would skip it. `GONE` views are left out: a layout pass does not reach them.
+ */
+internal fun View.cylForcePendingLayouts(): Boolean {
+  if (visibility == View.GONE) return false
+  var pending = isLayoutRequested
+  if (this is ViewGroup) {
+    for (index in 0 until childCount) if (getChildAt(index).cylForcePendingLayouts()) pending = true
+  }
+  if (pending) forceLayout()
+  return pending
+}
+
+/**
+ * Measures and lays out a native view React Native placed, at its current frame, and again while views inside asked
+ * for a layout during the pass (a list that fills while it is laid out), at most `CYL_LAYOUT_PASSES` times. Returns the
+ * number of passes.
+ */
+internal fun View.cylMeasureAndLayout(): Int {
+  var passes = 0
+  do {
+    measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY))
+    layout(left, top, right, bottom)
+    passes++
+  } while (passes < CYL_LAYOUT_PASSES && cylForcePendingLayouts())
+  return passes
 }
