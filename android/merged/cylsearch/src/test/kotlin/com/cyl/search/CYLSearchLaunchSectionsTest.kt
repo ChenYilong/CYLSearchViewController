@@ -203,6 +203,22 @@ class CYLSearchLaunchSectionsTest {
         assertTrue(view.resultsTableView.isShown)
     }
 
+    @Test
+    fun theNoResultsTextWaitsForTheLaunchViewToGo() {
+        val view = searchView("CYLTestLaunchNoResults")
+        val own = View(activity)
+        view.launchView = own
+        view.showsLaunchViewUntilTextChanges = true
+        view.noResultsText = "Nothing found"
+        view.setQuery("https://github.com", false)
+        view.showSearch(false)
+        assertEquals(View.VISIBLE, own.visibility)
+        assertFalse("no empty view over the launch view", view.isEmptyViewShowing)
+        view.searchBarView.textField.setText("https://g")
+        assertEquals(View.GONE, own.visibility)
+        assertTrue("typed and nothing matches: the empty view", view.isEmptyViewShowing)
+    }
+
     // 3. The history of a URL field
 
     @Test

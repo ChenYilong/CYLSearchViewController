@@ -1728,7 +1728,8 @@ class CYLSearchView @JvmOverloads constructor(
         }
         noResultsText?.let {
             val rows = if (resultsVisible) searchResults.size else filteredSuggestions.size
-            if (trimmed.isNotEmpty() && rows == 0) showEmptyView(it) else hideEmptyView()
+            // Not over a launch view that still holds the text: one of the two shows.
+            if (trimmed.isNotEmpty() && rows == 0 && !launchVisible) showEmptyView(it) else hideEmptyView()
             // One empty view: the text's placeholder replaces the one of `showsEmptyResultsPlaceholder`, never stacks on it.
             emptyResultsVisible = false
         }
