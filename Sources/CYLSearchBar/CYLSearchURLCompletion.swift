@@ -22,8 +22,11 @@ public final class CYLSearchURLCompletion: NSObject {
 
     private static func makeRegex(_ pattern: String, dotAll: Bool = false) -> NSRegularExpression {
         // The patterns are constants of this file: a failure here is a programming error.
-        // swiftlint:disable:next force_try
-        try! NSRegularExpression(pattern: pattern, options: dotAll ? [.dotMatchesLineSeparators] : [])
+        do {
+            return try NSRegularExpression(pattern: pattern, options: dotAll ? [.dotMatchesLineSeparators] : [])
+        } catch {
+            preconditionFailure("Invalid regular expression \(pattern): \(error)")
+        }
     }
 
     private static func range(of expression: NSRegularExpression, in text: String) -> NSRange? {

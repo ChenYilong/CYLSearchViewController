@@ -719,11 +719,11 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         channel.invokeMethod("didCancel", arguments: nil)
     }
 
-    func searchBarViewBackButtonClicked(_ searchBarView: CYLSearchBarView) {
+    func searchBarViewBackButtonClicked(_ _: CYLSearchBarView) {
         channel.invokeMethod("didClickBackButton", arguments: nil)
     }
 
-    func searchBarViewForwardButtonClicked(_ searchBarView: CYLSearchBarView) {
+    func searchBarViewForwardButtonClicked(_ _: CYLSearchBarView) {
         channel.invokeMethod("didClickForwardButton", arguments: nil)
     }
 
