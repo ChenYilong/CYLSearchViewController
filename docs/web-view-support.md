@@ -4,6 +4,44 @@ What CYLWebViewController needs from this library so that its core can depend on
 completion, a loading state with a stop button, and one object that drives the field, the progress HUD, the error page and
 pull to refresh together while a page loads. Android core only in this task; the other platforms are `TODO` rows below.
 
+## TODO (2026-12-13, round 4): the URL field and the address page's launch view on HarmonyOS, the mini program, Flutter and React Native
+
+- Branch: `feat/webview-support` (worktree `C:/w/cylsearch-webview`), pull request 60 (draft, base `feat/url-back-forward-buttons`). Before the
+  work: fetched over HTTP/1.1; the branch equals its remote (`5c071776`), the base (`cb16d029`) is already merged, the tree is clean.
+- Context: the URL field API (`applyURLFieldInput()`, `selectsAllOnFocus`, `isLoading` with the stop button and
+  `searchBarViewStopButtonClicked`, `isURLField`) and the built-in launch view of the address page
+  (`showsHistoryAndSuggestionsLaunchView`, `launchTagView`, `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges`) exist on the
+  Android core only (the two entries below). CYLWebViewController's examples work around the gaps on the other platforms; the rule is that
+  a missing capability goes into this library's core. `CYLSearchURLCompletion` and `CYLSearchPageLoadState` are already on every platform.
+- Prompt of the owner (verbatim, 2026-12-13, the fourth time): "continue fix TODO". (The prompt is English; no translation needed.)
+- Requirements (from the session that coordinates the web view work, 2026-12-13), core first, the same public names as Android wherever
+  the platform's naming rules allow:
+  1. HarmonyOS core (`harmonyos/cylsearch`): `applyURLFieldInput()` (`keyboardType = InputType.URL`, `returnKeyType = EnterKeyType.Go`
+     and what else the platform offers), `selectsAllOnFocus`, `isLoading` with the stop button and its callback, the history and
+     suggestions launch view of the second-level page with the same property names, `showsLaunchViewUntilTextChanges` (read whether the
+     launch view is replaced correctly while the field holds text), the completed address in the history of a URL field; and a
+     first-level bar with `pushesOnTap` that is not inside `CYLSearchNavigationTitleBar` resets its back button by itself when the
+     second-level page closes (today the host must call `hideBackButton(false)`).
+  2. Mini program (`cyl-search-bar`, `cyl-search`): a Go key through a URL field property, URL completion, select all on focus
+     (`selection-start` / `selection-end`), the loading state with stop, the history and suggestions sections of the launch view. Node tests.
+  3. Flutter and React Native packages: the Android core's URL field and launch view API through the wrappers, with the packages' tests;
+     the iOS sides stay `TODO` for the Mac session and must keep compiling.
+  4. Find why `node android/merged/scripts/ios-alignment.mjs --check` fails on this branch; record or report.
+  5. Verify: the HarmonyOS build (hvigor) and, if quick, one run of this library's HarmonyOS example on the emulator; the Android unit
+     tests still pass; the React Native and Flutter package tests pass; the pull request's CI after the push.
+  6. Order when the work is too large for one pass: HarmonyOS and the mini program first (they unblock CYLWebViewController), then Flutter
+     and React Native; say exactly what is left.
+- Acceptance:
+  - Full marks (100): HarmonyOS URL field, select all, loading state with stop, with host tests (15); HarmonyOS two-section launch view,
+    the launch view over a text, the completed address in the history, with host tests (20); the first-level bar resets its back button,
+    with a host test (5); the HarmonyOS library and example built with hvigor (10) and the URL field seen on the HarmonyOS emulator (5);
+    the mini program bar and page with node tests (15); Flutter (8) and React Native (8) with their package tests; the alignment check
+    explained (4); the Android unit tests still green (3); documents, parity rows, CHANGELOG, the pull request body (4); commits pushed
+    and the CI results reported (3).
+  - Pass (60): the HarmonyOS core and the mini program have the API with green host and node tests, the HarmonyOS build passes, the work
+    is pushed, and the documents say exactly what is missing.
+- Status (2026-12-13): started; this entry is committed before the code.
+
 ## DONE (2026-12-13): the four defects of the built-in launch view the web view's address page met (Android core)
 
 - Branch: `feat/webview-support` (worktree `C:/w/cylsearch-webview`), pull request 60 (draft, base `feat/url-back-forward-buttons`). Before the
