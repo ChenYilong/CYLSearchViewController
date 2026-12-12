@@ -62,17 +62,22 @@ export {
 
 // Web view support (docs/web-view-support.md): re-exports of this library's own dependencies, so that a module which declares
 // cyl-search-view-controller only (CYLWebViewController's cylwebview) can name them. Only public symbols that exist at the
-// pinned commits (harmonyos/oh-package.json5). UNVERIFIED (static, 2026-12-12): not built with hvigor.
-// The loading HUD, and the placeholder with actions for a page that failed to load (cyl-table-view-place-holder).
+// pinned commits (harmonyos/oh-package.json5). Built with hvigor through CYLWebViewController's HarmonyOS package (2026-12-13).
+// The loading HUD (the box, and the thin top bar a container draws with CYLPlaceholderHUDTopBarView in its own Stack), and the
+// placeholder with actions for a page that failed to load: CYLPlaceholderScenario.PageLoadFailed, or with the address and the
+// error as detail CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail) (cyl-table-view-place-holder).
 export {
   CYLPlaceholderHUD,
   CYLPlaceholderHUDStyle,
   CYLPlaceholderHUDMaskType,
+  CYLPlaceholderHUDProgressStyle,
   CYLPlaceholderHUDState,
   CYLPlaceholderHUDDismissCompletion,
   CYLPlaceholderHUDView,
+  CYLPlaceholderHUDTopBarView,
   CYLPlaceholderHUDInstallOverlayPresenter,
   CYLPlaceholderScenario,
+  CYLPlaceholderScenarioCatalog,
   CYLPlaceholderAction,
   CYLPlaceholderActions,
   CYLPlaceholderComponent,

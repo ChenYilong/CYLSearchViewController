@@ -158,26 +158,36 @@ Not ported in this task. `TODO` by default (rule `cyl-api-parity`); the Android 
 | `setRefreshHandler(handler, scrollView, triggerMode)` | TODO (Mac session) | TODO | TODO | TODO | TODO |
 | The text "Stop" in the shared string table (`search.stop`) | TODO (the iOS bundle first, then the import scripts) | TODO | TODO | TODO | TODO |
 
-## HarmonyOS: re-exports (not built)
+## HarmonyOS: re-exports
 
 `harmonyos/cylsearch/Index.ets` re-exports, in a block of its own at the end, public symbols of the library's dependencies, so a module
 that declares `cyl-search-view-controller` only can name them. Checked against the `Index.ets` of each module at the pinned commits
-(`harmonyos/oh-package.json5`: CYLTableViewPlaceHolder `7dbe5e1f`, CYLTabBarController `b10d4702`).
+(`harmonyos/oh-package.json5`; since 2026-12-13: CYLTableViewPlaceHolder `5a3224d1`, its pull request 82 with the HarmonyOS port of the top bar
+and of `PageLoadFailed`; CollectionViewClassifyMenu `d2fd13be`, its pull request 78: the list title is drawn, close to its board;
+CYLTabBarController `b10d4702`, unchanged. Both new pins are commits of unmerged branches. Before: `7dbe5e1f` and `c8e913ff`.)
 
 - From `cyl-table-view-place-holder`: `CYLPlaceholderHUD`, `CYLPlaceholderHUDStyle`, `CYLPlaceholderHUDMaskType`, `CYLPlaceholderHUDState`,
-  `CYLPlaceholderHUDDismissCompletion`, `CYLPlaceholderHUDView`, `CYLPlaceholderHUDInstallOverlayPresenter`; and for an error page with
-  Retry: `CYLPlaceholderScenario`, `CYLPlaceholderAction`, `CYLPlaceholderActions`, `CYLPlaceholderComponent`, `CYLPlaceholderStackView`,
+  `CYLPlaceholderHUDDismissCompletion`, `CYLPlaceholderHUDView`, `CYLPlaceholderHUDInstallOverlayPresenter`; since 2026-12-13 the top
+  bar: `CYLPlaceholderHUDProgressStyle` (`Box`, `TopBar`; `progressStyle` and `topBarHeight` are members of the HUD) and
+  `CYLPlaceholderHUDTopBarView` (a container puts it in its own `Stack`, after the content it covers); and for an error page with
+  Retry: `CYLPlaceholderScenario` (with `PageLoadFailed`), `CYLPlaceholderScenarioCatalog` (since 2026-12-13, for
+  `componentsForPageLoadFailed(detail)`), `CYLPlaceholderAction`, `CYLPlaceholderActions`, `CYLPlaceholderComponent`, `CYLPlaceholderStackView`,
   `CYLPlaceholderStackViewModel`, `CYLPlaceholderActionHandler`.
 - From `cyl-utils` (which re-exports `cyl-dealloc-block-executor`): `LifecycleRegistry`, `LifecycleController`, `LifecycleCenter`,
   `LifecycleEvent`, `LifecycleTiming`, `CYLLifecycleBridge`, and the types `LifecycleCallback`, `LifecycleInfo`. For this,
   `harmonyos/cylsearch/oh-package.json5` declares `cyl-utils` (`file:../vendor/cylutils`, already synced by
   `harmonyos/scripts/sync-sub-repositories.sh`): `cyl-badge`, the declared way to it, does not re-export it.
-- Do not exist on HarmonyOS at those commits, so nothing is re-exported for them: a top bar progress style
-  (`CYLPlaceholderHUDProgressStyle`), the `PageLoadFailed` scenario and `componentsForPageLoadFailed` (also absent from the HarmonyOS
-  folder of CYLTableViewPlaceHolder `1b728942`), a refresh for content without a `Scroller`, event names for a web page in
-  CYLDeallocBlockExecutor.
-- TODO: build with hvigor (`C:\cylbuild\harmonyos`, after `sync-sub-repositories`); check the ohpm publishing form of the new `cyl-utils`
-  dependency (docs/Publishing-Platforms.md); a HarmonyOS port of the coordinator.
+- Do not exist on HarmonyOS at those commits, so nothing is re-exported for them: a refresh for content without a `Scroller`, event
+  names for a web page in CYLDeallocBlockExecutor.
+- Built and run 2026-12-13 through CYLWebViewController's HarmonyOS package (its `CrossPlatform/harmonyos-cylwebview`, which compiles
+  this library's sources from the pins of this file): `hvigorw assembleHap` `BUILD SUCCESSFUL`; on the HarmonyOS emulator (API 21) its
+  container showed the top bar over a `Web` component during a slow load and the `PageLoadFailed` page with the address, the error and
+  Retry, and its check list (a `CYLTagListView`) drew its title. Details: that repository's `docs/Lifecycle.md`, "HarmonyOS".
+  This repository's own example was built at the new pins too (`hvigorw assembleHap --mode module -p module=entry@emulator -p product=default
+  -p buildMode=emulatorTest`, in the worktree after `sync-sub-repositories.sh`: `BUILD SUCCESSFUL`); it was not run on the emulator.
+- TODO: run this repository's HarmonyOS example on the emulator at the new pins (its tag lists and placeholders come from the two moved
+  libraries); check the ohpm publishing form of the new `cyl-utils` dependency (docs/Publishing-Platforms.md); a HarmonyOS port of
+  the coordinator (the container of CYLWebViewController drives the HUD and the error page itself).
 
 ## Shared files touched (for the rebase onto pull request 59's branch)
 

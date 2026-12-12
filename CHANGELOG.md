@@ -39,7 +39,10 @@ the other platforms (`TODO`): docs/web-view-support.md.
   (`CYLRefreshTriggerMode.OnEdge`).
 - CYLTableViewPlaceHolder is pinned at `1b728942` on Android (HUD top bar, `PageLoadFailed`, `OnEdge` for any content view).
 - HarmonyOS: `cyl-search-view-controller` re-exports the placeholder HUD, the placeholder stack view with its scenario and action
-  types, and the lifecycle registry of CYLDeallocBlockExecutor (new dependency `cyl-utils`). Not built yet.
+  types, and the lifecycle registry of CYLDeallocBlockExecutor (new dependency `cyl-utils`). Since 2026-12-13 also
+  `CYLPlaceholderHUDProgressStyle`, `CYLPlaceholderHUDTopBarView` and `CYLPlaceholderScenarioCatalog` (the thin top bar and the
+  `PageLoadFailed` page), with the HarmonyOS pins CYLTableViewPlaceHolder `5a3224d1` and CollectionViewClassifyMenu `d2fd13be`. Built
+  with hvigor through CYLWebViewController's HarmonyOS package.
 
 ## 0.1.4, compared with `0.1.3`
 

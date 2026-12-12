@@ -176,6 +176,11 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   their pins: the new styles exist on Android only. TODO: move the pin to the merge commit once pull request 82 is merged;
   `cyl.placeholder.maven=0.1.0` on Maven Central lacks the new API, so a published `cyl-search-view-controller` with the coordinator
   needs a new CYLTableViewPlaceHolder release first.
+- 2026-12-13, HarmonyOS only (docs/web-view-support.md, "HarmonyOS: re-exports"): `harmonyos/oh-package.json5` names CYLTableViewPlaceHolder
+  `5a3224d1d1c7b64ef69945d0d09a1d055668334f` (replaces `7dbe5e1f`; the same branch and pull request 82 as Android's `1b728942`, with the HarmonyOS
+  port of the HUD top bar and of `PageLoadFailed`) and CollectionViewClassifyMenu `d2fd13bee3471e157421bbfa9630274a6887fd95` (replaces `c8e913ff`;
+  its draft pull request 78: the list title is drawn, close to its board). CYLTabBarController stays `b10d4702`. Android, the mini program
+  and the Flutter and React Native hosts keep their pins. TODO: move both to the merge commits once the pull requests are merged.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 
