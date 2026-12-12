@@ -36,16 +36,20 @@ void main() {
   Widget list(GlobalKey<CYLSearchListViewState> key, ScrollController controller, {required int rows, bool snaps = true}) =>
       Directionality(
         textDirection: TextDirection.ltr,
-        child: SizedBox(
-          height: 400,
-          child: CYLSearchListView(
-            key: key,
-            controller: controller,
-            searchBar: const SizedBox.expand(),
-            searchBarHeight: 50,
-            snapsHeaderSearchBar: snaps,
-            itemCount: rows,
-            itemBuilder: (context, index) => const SizedBox(height: 40),
+        // Aligned, so the 400 holds: the root widget of a test is forced to the size of the test surface (600 high).
+        child: Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            height: 400,
+            child: CYLSearchListView(
+              key: key,
+              controller: controller,
+              searchBar: const SizedBox.expand(),
+              searchBarHeight: 50,
+              snapsHeaderSearchBar: snaps,
+              itemCount: rows,
+              itemBuilder: (context, index) => const SizedBox(height: 40),
+            ),
           ),
         ),
       );
