@@ -597,11 +597,9 @@ open class CYLSearchController: UIViewController, CYLSearchBarViewDelegate {
                                  .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
 
-    /**
-     * Whether editing the field activates the search (its page opens over the contents). YES by default; NO edits the field in
-     * place, with the page closed (`CYLSearchTableViewController.opensSearchViewOnTap`).
-     */
-    @objc public var activatesOnEditing = true
+    // Whether editing the field activates the search (its page opens over the contents). true by default; false edits the field in
+    // place, with the page closed (`CYLSearchTableViewController.opensSearchViewOnTap` sets it).
+    var activatesOnEditing = true
 
     /**
      * Whether a header search field settles fully shown or fully hidden when a drag ends. YES by default.

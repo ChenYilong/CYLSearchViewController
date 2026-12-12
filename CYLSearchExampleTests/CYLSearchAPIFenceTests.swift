@@ -14,6 +14,7 @@ import UIKit
 import XCTest
 import CYLSearchViewController
 import CYLTableViewPlaceHolder
+import CollectionViewClassifyMenu
 
 // MARK: - Dummies that conform to every protocol with every optional method
 
@@ -198,6 +199,31 @@ final class CYLSearchAPIFenceTests: XCTestCase {
         touch(bar, \.newSearchImage)
         touch(bar, \.removeSearchImage)
         _ = bar.intrinsicContentSize
+        // The reverse parity table (Android names).
+        touch(bar, \.textFieldMargins)
+        touch(bar, \.trailingAccessoryViewsMargins)
+        touch(bar, \.trailingAccessoryView)
+        touch(bar, \.showsTrailingAccessoryView)
+        touch(bar, \.trailingAccessoryViewMargins)
+        touch(bar, \.leadingViewMargins)
+        touch(bar, \.leadingAccessoryViewMargins)
+        touch(bar, \.leadingAccessoryView)
+        touch(bar, \.showsLeadingAccessoryView)
+        touch(bar, \.showsCancelButtonWhenEditing)
+        touch(bar, \.alwaysEnablesCancelButton)
+        touch(bar, \.usedAsTableHeaderView)
+        touch(bar, \.scopeButtonTitles)
+        touch(bar, \.keyboardOverlapHandler)
+        touch(bar, \.backButtonProgress)
+        _ = bar.backgroundView
+        _ = bar.segmentedControl
+        let _: (Bool, Bool) -> Void = bar.setShowsTrailingAccessoryView
+        let _: (Bool, Bool) -> Void = bar.setShowsLeadingAccessoryView
+        let _: ([String: Any]) -> Void = bar.setSearchButtonLook
+        let _: () -> () -> Void = bar.saveFieldLook
+        let _: () -> Void = bar.submitFromKeyboard
+        let _: (Bool, (() -> Void)?) -> Void = bar.hideBackButton(animated:completion:)
+        let _: () -> Void = bar.goBack
         // Methods.
         let item = CYLSearchBarItem(title: "A", image: nil)
         let _: (CYLSearchBarItem) -> Void = bar.addItem
@@ -328,6 +354,10 @@ final class CYLSearchAPIFenceTests: XCTestCase {
         _ = view.searchResults
         touch(view, \.highlightsResultMatches)
         touch(view, \.resultMatchHighlightColor)
+        touch(view, \.clearsQueryOnClose)
+        touch(view, \.hidesNavigationBarDuringPresentation)
+        _ = view.listsContent
+        let _: (CYLSearchMirroredSuggestionCache?) -> Void = view.useMirroredSuggestionCache
         touch(view, \.resultsHeaderTitleProvider)
         touch(view, \.resultsHeaderTextColor)
         touch(view, \.suggestionCacheFooterTitle)
@@ -521,6 +551,10 @@ final class CYLSearchAPIFenceTests: XCTestCase {
         let _: (String?, String?) -> Void = base.showEmptyView(text:detailText:)
         let _: (CYLPlaceholderScenario) -> Void = base.showEmptyView(scenario:)
         let _: () -> Void = base.hideEmptyView
+        touch(base, \.opensSearchViewOnTap)
+        _ = base.footerHeight
+        _ = base.searchBarHiddenHeight
+        let _: () -> Void = base.settleSearchBar
         base.loadViewIfNeeded()
         base.showsSearchBar = true
         base.showEmptyView(text: "None", detailText: nil)
@@ -528,5 +562,36 @@ final class CYLSearchAPIFenceTests: XCTestCase {
         base.hideEmptyView()
         // The screen is its own delegate (CYLSearchControllerDelegate).
         let _: CYLSearchControllerDelegate = base
+    }
+
+    // MARK: Reverse parity: the mirrored cache, the settings, the resources and the tag list style
+
+    func testMirroredSuggestionCacheMembers() {
+        let _: (@escaping (String, String?) -> Void) -> CYLSearchMirroredSuggestionCache = CYLSearchMirroredSuggestionCache.init(onChange:)
+        let cache = CYLSearchMirroredSuggestionCache { _, _ in }
+        let _: () -> [String] = cache.cachedQueries
+        let _: (String) -> Void = cache.addQuery
+        let _: (String) -> Void = cache.removeQuery
+        let _: () -> Void = cache.removeAllQueries
+        let _: ([String]) -> Void = cache.replace
+        let store: CYLSearchSuggestionCache = cache
+        store.addQuery("a")
+        XCTAssertEqual(store.cachedQueries(), ["a"])
+    }
+
+    func testSearchViewSettingsMembers() {
+        let view = CYLSearchView(frame: .zero)
+        let _: (CYLSearchView, @escaping (String, @escaping (UIImage?) -> Void) -> Void) -> CYLSearchViewSettings = CYLSearchViewSettings.init(view:loadImage:)
+        let settings = CYLSearchViewSettings(view: view) { _, done in done(nil) }
+        let _: ([String: Any]) -> Void = settings.apply
+        let _: () -> [String: Any] = settings.state
+        settings.apply([:])
+        XCTAssertNotNil(settings.state()["searchOpen"])
+    }
+
+    func testSearchResourcesAndTagListStyleAdditions() {
+        let _: (String) -> Data? = CYLSearchResources.imagePNGData(named:)
+        let _: CGFloat = CYLSearchTagListStyle.tagContentHorizontalInset
+        let _: (String) -> CYLTagBackgroundStyle = CYLSearchTagListStyle.backgroundStyle(named:)
     }
 }

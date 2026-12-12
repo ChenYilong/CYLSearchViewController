@@ -363,7 +363,6 @@ Rows: 508; DONE 468, N/A 32, TODO 8; score 98/100.
 | `CYLSearchController.closeSearch(animated:)` | — | `CYLSearchView.closeSearch` | DONE |
 | `CYLSearchController.installSearchBar(asHeaderOf:)` | QMUI `qmui_usedAsTableHeaderView` | `CYLSearchView.installSearchBar` | DONE |
 | `CYLSearchController.install(in:)` | — | `CYLSearchView.installInView` | DONE |
-| `CYLSearchController.activatesOnEditing` | `CYLSearchTableViewController.opensSearchViewOnTap` | `CYLSearchView.activatesOnEditing` | TODO |
 | `CYLSearchController.snapsHeaderSearchBar` | — | `CYLSearchView.snapsHeaderSearchBar` | DONE |
 | `CYLSearchController.showEmptyView(text:detailText:buttonTitle:buttonAction:)` | QMUI `showEmptyViewWithText:detailText:buttonTitle:buttonAction:` | `CYLSearchView.showEmptyView` | DONE |
 | `CYLSearchController.showEmptyView(scenario:)` | — | `CYLSearchView.showEmptyView` | DONE |
@@ -538,6 +537,7 @@ Rows: 508; DONE 468, N/A 32, TODO 8; score 98/100.
 | `CYLSearchView.showSearch(in:animated:)` | was `-[CYLSearchController showInViewController:]` | `CYLSearchView.showSearch` | DONE |
 | `CYLSearchView.clearsQueryOnClose` | — | `CYLSearchView.clearsQueryOnClose` | DONE |
 | `CYLSearchView.hidesNavigationBarDuringPresentation` | `UISearchController.hidesNavigationBarDuringPresentation` | `CYLSearchView.hidesNavigationBarDuringPresentation` | DONE |
+| `CYLSearchView.willMove(toWindow:)` | — | `CYLSearchView.willMove` | TODO |
 | `CYLSearchView.closeSearch()` | `closeSearch` | `CYLSearchView.closeSearch` | DONE |
 | `CYLSearchView.closeSearch(animated:)` | — | `CYLSearchView.closeSearch` | DONE |
 | `CYLSearchView.closeSearch(animated:completion:)` | was `-[CYLSearchController hide:]` | `CYLSearchView.closeSearch` | DONE |

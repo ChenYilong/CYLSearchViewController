@@ -139,6 +139,10 @@ final class CYLSearchKeyboardOverlap: NSObject {
                                                name: UIResponder.keyboardWillHideNotification, object: nil)
     }
 
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
     @objc private func keyboardChanged(_ notification: Notification) {
         keyboardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
         changed()

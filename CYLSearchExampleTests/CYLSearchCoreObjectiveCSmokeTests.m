@@ -746,6 +746,76 @@
     XCTAssertTrue([dummy conformsToProtocol:@protocol(CYLSearchControllerDelegate)]);
 }
 
+- (void)testReverseParityObjectiveCMembersAreFenced
+{
+    Class barClass = [CYLSearchBarView class];
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(textFieldMargins)], @"CYLSearchBarView textFieldMargins");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setTextFieldMargins:)], @"CYLSearchBarView setTextFieldMargins:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(trailingAccessoryViewsMargins)], @"CYLSearchBarView trailingAccessoryViewsMargins");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setTrailingAccessoryViewsMargins:)], @"CYLSearchBarView setTrailingAccessoryViewsMargins:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(trailingAccessoryView)], @"CYLSearchBarView trailingAccessoryView");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setTrailingAccessoryView:)], @"CYLSearchBarView setTrailingAccessoryView:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(showsTrailingAccessoryView)], @"CYLSearchBarView showsTrailingAccessoryView");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setShowsTrailingAccessoryView:)], @"CYLSearchBarView setShowsTrailingAccessoryView:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(trailingAccessoryViewMargins)], @"CYLSearchBarView trailingAccessoryViewMargins");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setTrailingAccessoryViewMargins:)], @"CYLSearchBarView setTrailingAccessoryViewMargins:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(leadingViewMargins)], @"CYLSearchBarView leadingViewMargins");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setLeadingViewMargins:)], @"CYLSearchBarView setLeadingViewMargins:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(leadingAccessoryViewMargins)], @"CYLSearchBarView leadingAccessoryViewMargins");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setLeadingAccessoryViewMargins:)], @"CYLSearchBarView setLeadingAccessoryViewMargins:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(leadingAccessoryView)], @"CYLSearchBarView leadingAccessoryView");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setLeadingAccessoryView:)], @"CYLSearchBarView setLeadingAccessoryView:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(showsLeadingAccessoryView)], @"CYLSearchBarView showsLeadingAccessoryView");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setShowsLeadingAccessoryView:)], @"CYLSearchBarView setShowsLeadingAccessoryView:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(showsCancelButtonWhenEditing)], @"CYLSearchBarView showsCancelButtonWhenEditing");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setShowsCancelButtonWhenEditing:)], @"CYLSearchBarView setShowsCancelButtonWhenEditing:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(alwaysEnablesCancelButton)], @"CYLSearchBarView alwaysEnablesCancelButton");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setAlwaysEnablesCancelButton:)], @"CYLSearchBarView setAlwaysEnablesCancelButton:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(usedAsTableHeaderView)], @"CYLSearchBarView usedAsTableHeaderView");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setUsedAsTableHeaderView:)], @"CYLSearchBarView setUsedAsTableHeaderView:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(scopeButtonTitles)], @"CYLSearchBarView scopeButtonTitles");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setScopeButtonTitles:)], @"CYLSearchBarView setScopeButtonTitles:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(keyboardOverlapHandler)], @"CYLSearchBarView keyboardOverlapHandler");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setKeyboardOverlapHandler:)], @"CYLSearchBarView setKeyboardOverlapHandler:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(backButtonProgress)], @"CYLSearchBarView backButtonProgress");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setBackButtonProgress:)], @"CYLSearchBarView setBackButtonProgress:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(backgroundView)], @"CYLSearchBarView backgroundView");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(segmentedControl)], @"CYLSearchBarView segmentedControl");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setShowsTrailingAccessoryView:animated:)], @"CYLSearchBarView setShowsTrailingAccessoryView:animated:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setShowsLeadingAccessoryView:animated:)], @"CYLSearchBarView setShowsLeadingAccessoryView:animated:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(setSearchButtonLook:)], @"CYLSearchBarView setSearchButtonLook:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(saveFieldLook)], @"CYLSearchBarView saveFieldLook");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(submitFromKeyboard)], @"CYLSearchBarView submitFromKeyboard");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(hideBackButtonAnimated:completion:)], @"CYLSearchBarView hideBackButtonAnimated:completion:");
+    XCTAssertTrue([barClass instancesRespondToSelector:@selector(goBack)], @"CYLSearchBarView goBack");
+    Class viewClass = [CYLSearchView class];
+    XCTAssertTrue([viewClass instancesRespondToSelector:@selector(clearsQueryOnClose)], @"CYLSearchView clearsQueryOnClose");
+    XCTAssertTrue([viewClass instancesRespondToSelector:@selector(setClearsQueryOnClose:)], @"CYLSearchView setClearsQueryOnClose:");
+    XCTAssertTrue([viewClass instancesRespondToSelector:@selector(hidesNavigationBarDuringPresentation)], @"CYLSearchView hidesNavigationBarDuringPresentation");
+    XCTAssertTrue([viewClass instancesRespondToSelector:@selector(setHidesNavigationBarDuringPresentation:)], @"CYLSearchView setHidesNavigationBarDuringPresentation:");
+    XCTAssertTrue([viewClass instancesRespondToSelector:@selector(listsContent)], @"CYLSearchView listsContent");
+    XCTAssertTrue([viewClass instancesRespondToSelector:@selector(useMirroredSuggestionCache:)], @"CYLSearchView useMirroredSuggestionCache:");
+    Class tvcClass = [CYLSearchTableViewController class];
+    XCTAssertTrue([tvcClass instancesRespondToSelector:@selector(opensSearchViewOnTap)], @"CYLSearchTableViewController opensSearchViewOnTap");
+    XCTAssertTrue([tvcClass instancesRespondToSelector:@selector(setOpensSearchViewOnTap:)], @"CYLSearchTableViewController setOpensSearchViewOnTap:");
+    XCTAssertTrue([tvcClass instancesRespondToSelector:@selector(footerHeight)], @"CYLSearchTableViewController footerHeight");
+    XCTAssertTrue([tvcClass instancesRespondToSelector:@selector(searchBarHiddenHeight)], @"CYLSearchTableViewController searchBarHiddenHeight");
+    XCTAssertTrue([tvcClass instancesRespondToSelector:@selector(settleSearchBar)], @"CYLSearchTableViewController settleSearchBar");
+    Class mirrored = [CYLSearchMirroredSuggestionCache class];
+    XCTAssertTrue([mirrored conformsToProtocol:@protocol(CYLSearchSuggestionCache)]);
+    XCTAssertTrue([mirrored instancesRespondToSelector:@selector(initOnChange:)], @"CYLSearchMirroredSuggestionCache initOnChange:");
+    XCTAssertTrue([mirrored instancesRespondToSelector:@selector(replace:)], @"CYLSearchMirroredSuggestionCache replace:");
+    XCTAssertTrue([mirrored instancesRespondToSelector:@selector(cachedQueries)], @"CYLSearchMirroredSuggestionCache cachedQueries");
+    Class settings = [CYLSearchViewSettings class];
+    XCTAssertTrue([settings instancesRespondToSelector:@selector(initWithView:loadImage:)], @"CYLSearchViewSettings initWithView:loadImage:");
+    XCTAssertTrue([settings instancesRespondToSelector:@selector(apply:)], @"CYLSearchViewSettings apply:");
+    XCTAssertTrue([settings instancesRespondToSelector:@selector(state)], @"CYLSearchViewSettings state");
+    XCTAssertTrue([CYLSearchResources respondsToSelector:@selector(imagePNGDataNamed:)], @"CYLSearchResources +imagePNGDataNamed:");
+    XCTAssertTrue([CYLSearchTagListStyle respondsToSelector:@selector(backgroundStyleNamed:)], @"CYLSearchTagListStyle +backgroundStyleNamed:");
+    XCTAssertTrue([CYLSearchTagListStyle respondsToSelector:@selector(tagContentHorizontalInset)], @"CYLSearchTagListStyle +tagContentHorizontalInset");
+    XCTAssertEqual(CYLSearchTagListStyle.tagContentHorizontalInset, 14.0);
+}
+
 #pragma clang diagnostic pop
 
 @end

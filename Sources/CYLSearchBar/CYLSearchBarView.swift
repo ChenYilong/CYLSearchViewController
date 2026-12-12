@@ -1249,7 +1249,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     /**
      * The scope bar, a segmented control under the field (QMUI `qmui_segmentedControl`); nil without `scopeButtonTitles`. One
-     * segment per title; `selectedSegmentIndex` and the value-changed event read the selection.
+     * segment per title. The bar has no selection callback of its own: the host reads `selectedSegmentIndex` and adds its
+     * target for `.valueChanged` on the returned `UISegmentedControl`.
      */
     @objc public private(set) var segmentedControl: UISegmentedControl?
 

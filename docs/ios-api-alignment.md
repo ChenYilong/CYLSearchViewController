@@ -92,6 +92,12 @@ Score = rows whose iOS column is not `TODO` / rows × 100 (no `TODO` = 100, all 
 | 2026-11-17 | Review: sub-repository table names checked against the Swift sources (38 missing, 15 after adding `TagCollectionView/`) | 98 (908 of 924) |
 | 2026-11-17 | Step 3: 9 Swift replacements mapped; 2 wrong name matches corrected; 7 rows left that need the sub-repository | 99 (917 of 924) |
 | 2026-11-17 | Measured at CollectionViewClassifyMenu `652e084`: `CYLTag.resetColors()` and the filter state object exist on iOS | 100 (924 of 924) |
+| 2026-12-12 | Regenerated after weeks without a run (no workflow runs this script): section A had 404 rows and 39 `TODO` (90); the iOS core got the counterparts (36 implemented, 2 existing names, 5 N/A with a reason): A 100. Section B measured at the pin `c8e913f`: 8 `TODO` (closed in CollectionViewClassifyMenu pull request 74, not merged) | 99 (1182 of 1190) |
+
+To regenerate: section B needs the tag library's iOS sources and its own table, which the Gradle checkout (sparse, `android` only) does
+not hold. In `android/merged/.cyl-deps/CollectionViewClassifyMenu` run
+`git -c http.version=HTTP/1.1 sparse-checkout set android CollectionViewClassifyMenu TagCollectionView docs`, then
+`node android/merged/scripts/ios-alignment.mjs`. Without that checkout the script writes section B with 0 rows: do not commit that.
 
 ## Table
 
@@ -210,10 +216,10 @@ Rows: 404; matched 404, TODO 0; score 100/100.
 | `CYLSearchBarView.searchButtonImage` | The icon of the default search button in the `Icon` style; null is the core's built-in magnifier. | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | Called instead of the default action when the default search button is tapped. | `CYLSearchBarView.searchButtonHandler` |
 | `CYLSearchBarView.searchButtonItem` | The default search button as an item, for its tint, badge or accessibility identifier. | `CYLSearchBarView.searchButtonItem` |
-| `CYLSearchBarView.setSearchButtonLook` | The look of the default search button from plain values, for the cross-platform wrappers: the keys of `CYLSearchBarItem.fromMap` for the look, `badgeValue` and `accessibilityIdenti | `CYLSearchBarView.setSearchButtonLook` |
+| `CYLSearchBarView.setSearchButtonLook` | The look of the default search button from plain values, for the cross-platform wrappers: the keys of `CYLSearchBarItem.fromMap` for the look, `badgeValue` and `accessibilityIdenti | `CYLSearchBarView.setSearchButtonLook(_:)` |
 | `CYLSearchBarView.applyNavigationFieldStyle` | The navigation field preset (the Discover look), the one look of every search or text field in a navigation bar or page header on every platform (iOS `applyNavigationFieldStyle()`) | `CYLSearchBarView.applyNavigationFieldStyle()` |
 | `CYLSearchBarView.applyPreset` | Applies one of the core's looks (iOS `applyPreset(_:)`). | `CYLSearchBarView.applyPreset(_:)` |
-| `CYLSearchBarView.saveFieldLook` | Takes the values a preset changes as they are now; calling the result puts them back (for a host whose preset can be taken back: the plain preset is not the look of a new bar, whic | `CYLSearchBarView.saveFieldLook` |
+| `CYLSearchBarView.saveFieldLook` | Takes the values a preset changes as they are now; calling the result puts them back (for a host whose preset can be taken back: the plain preset is not the look of a new bar, whic | `CYLSearchBarView.saveFieldLook()` |
 | `CYLSearchBarView.leadingView` | A view of yours before the field (a back button); it wins over the navigation button. | `CYLSearchBarView.leadingView` |
 | `CYLSearchBarView.showsCancelButton` | Shows the Cancel button after the field. | `CYLSearchBarView.showsCancelButton` |
 | `CYLSearchBarView.cancelButtonTitle` | The Cancel title. | `CYLSearchBarView.cancelButtonTitle` |
@@ -293,12 +299,12 @@ Rows: 404; matched 404, TODO 0; score 100/100.
 | `CYLSearchBarView.applyDefaultAppearance` | Applies `CYLSearchBarAppearance.defaultAppearance` (iOS `applyDefaultAppearance`). | `CYLSearchBarView.applyDefaultAppearance()` |
 | `CYLSearchBarView.setShowsLeadingView` | Shows or hides the view before the field, with an animation when `animated` is true (iOS `setShowsLeadingView(_:animated:)`). | `CYLSearchBarView.setShowsLeadingView(_:animated:)` |
 | `CYLSearchBarView.setShowsTrailingAccessoryViews` | Shows or hides `trailingAccessoryViews`, with an animation when `animated` is true (iOS `setShowsTrailingAccessoryViews(_:animated:)`). | `CYLSearchBarView.setShowsTrailingAccessoryViews(_:animated:)` |
-| `CYLSearchBarView.setShowsLeadingAccessoryView` | The same as `setShowsLeadingView`. | `CYLSearchBarView.setShowsLeadingAccessoryView` |
-| `CYLSearchBarView.setShowsTrailingAccessoryView` | The same as `setShowsTrailingAccessoryViews`. | `CYLSearchBarView.setShowsTrailingAccessoryView` |
+| `CYLSearchBarView.setShowsLeadingAccessoryView` | The same as `setShowsLeadingView`. | `CYLSearchBarView.setShowsLeadingAccessoryView(_:animated:)` |
+| `CYLSearchBarView.setShowsTrailingAccessoryView` | The same as `setShowsTrailingAccessoryViews`. | `CYLSearchBarView.setShowsTrailingAccessoryView(_:animated:)` |
 | `CYLSearchBarView.setShowsCancelButton` | Shows or hides Cancel, with an animation when `animated` is true (iOS `setShowsCancelButton(_:animated:)`). | `CYLSearchBarView.setShowsCancelButton(_:animated:)` |
 | `CYLSearchBarView.setText` | Sets the text and, when `submit` is true and the text is not empty, submits it as if the search key were tapped (MaterialSearchView `setQuery`, lapism `setTextQuery`). | `CYLSearchBarView.setText(_:submit:)` |
 | `CYLSearchBarView.submit` | Submits the current text: asks `searchBarViewShouldSubmitText`, then calls `searchBarViewSearchButtonClicked`. | `CYLSearchBarView.submit()` |
-| `CYLSearchBarView.submitFromKeyboard` | What the keyboard's search key does: `submit()`, and on an editing bar also `editingSubmitHandler` with the trimmed text. | `CYLSearchBarView.submitFromKeyboard` |
+| `CYLSearchBarView.submitFromKeyboard` | What the keyboard's search key does: `submit()`, and on an editing bar also `editingSubmitHandler` with the trimmed text. | `CYLSearchBarView.submitFromKeyboard()` |
 | `CYLSearchBarView.showKeyboard` | Starts editing and shows the keyboard. | `CYLSearchBarView.showKeyboard()` |
 | `CYLSearchBarView.hideKeyboard` | Ends editing and hides the keyboard. | `CYLSearchBarView.hideKeyboard()` |
 | `CYLSearchBarView.setIconified` | Opens or closes the field, with `expansionAnimation` when `animated` is true. | `CYLSearchBarView.setIconified(_:animated:)` |
@@ -357,7 +363,7 @@ Rows: 404; matched 404, TODO 0; score 100/100.
 | `CYLSearchResources.resourceBundle` | The resources that hold the images and strings (iOS `resourceBundle`): the app's resources, which include this library's. | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.observeHistoryDidChange` | Calls `listener` after the history of `cache` changed (iOS `historyDidChangeNotification`): a query was added or removed, or the history cleared, whoever changed it. | `CYLSearchResources.historyDidChangeNotification` |
 | `CYLSearchResources.suggestionCache` | The built-in store of submitted queries (database, `SharedPreferences` or file, newest first, no duplicates) that `CYLSearchView` uses, for other screens; null for the policy none  | `CYLSearchResources.suggestionCache(policy:name:)` |
-| `CYLSearchResources.imagePNGData` | The image of [imageNamed] drawn at its own size and encoded as PNG, for a host that sends plain values (the Flutter and React Native packages); null when the image is missing or ha | `CYLSearchResources.imagePNGData` |
+| `CYLSearchResources.imagePNGData` | The image of [imageNamed] drawn at its own size and encoded as PNG, for a host that sends plain values (the Flutter and React Native packages); null when the image is missing or ha | `CYLSearchResources.imagePNGData(named:)` |
 | `CYLSearchResources.imageNamed` | An image of this library by its iOS name ("CYLSearchNoResults"), or null (logged) when it is missing. | `CYLSearchResources.image(named:)` |
 | `CYLSearchResources.localizedString` | The text of `key` in the language the app shows, English when the key has no translation, or the key itself (logged) when it is missing everywhere. | `CYLSearchResources.localizedString(forKey:)` |
 | **enum `CYLSearchSuggestionCachePolicy`** | Where the suggestion cache keeps the submitted queries (iOS `CYLSearchSuggestionCachePolicy`). | **enum `CYLSearchSuggestionCachePolicy`** |
@@ -365,8 +371,8 @@ Rows: 404; matched 404, TODO 0; score 100/100.
 | `CYLSearchSuggestionCachePolicy.Database` | A SQLite database in the app's database folder (the local cache, the default). | `CYLSearchSuggestionCachePolicy.database` |
 | `CYLSearchSuggestionCachePolicy.UserDefaults` | `SharedPreferences` (iOS `NSUserDefaults`). | `CYLSearchSuggestionCachePolicy.userDefaults` |
 | `CYLSearchSuggestionCachePolicy.SandboxFile` | A JSON file in the app's files folder (the sandbox). | `CYLSearchSuggestionCachePolicy.sandboxFile` |
-| **class `CYLSearchMirroredSuggestionCache`** | A [CYLSearchSuggestionCache] for a store that cannot answer at once, such as one written in Dart or JavaScript: it keeps a copy of the queries, which the list reads, and reports ev | `CYLSearchMirroredSuggestionCache` |
-| `CYLSearchMirroredSuggestionCache.replace` | Takes the list of the store behind this one, newest first, and tells the screens that show it to list it again, also when it equals the copy (a change made through this cache reach | `CYLSearchMirroredSuggestionCache.replace` |
+| **class `CYLSearchMirroredSuggestionCache`** | A [CYLSearchSuggestionCache] for a store that cannot answer at once, such as one written in Dart or JavaScript: it keeps a copy of the queries, which the list reads, and reports ev | **class `CYLSearchMirroredSuggestionCache`** |
+| `CYLSearchMirroredSuggestionCache.replace` | Takes the list of the store behind this one, newest first, and tells the screens that show it to list it again, also when it equals the copy (a change made through this cache reach | `CYLSearchMirroredSuggestionCache.replace(_:)` |
 | **interface `CYLSearchSuggestionCache`** | A store of submitted queries, newest first (iOS `CYLSearchSuggestionCache`). | **protocol `CYLSearchSuggestionCache`** |
 | `CYLSearchSuggestionCache.cachedQueries` | The cached queries, newest first. | `CYLSearchSuggestionCache.cachedQueries` |
 | `CYLSearchSuggestionCache.addQuery` | Adds `query` at the front; an equal query already cached moves to the front instead of being repeated. | `CYLSearchSuggestionCache.addQuery` |
@@ -433,7 +439,7 @@ Rows: 404; matched 404, TODO 0; score 100/100.
 | `CYLSearchView.suggestionCachePolicy` | Where submitted queries are cached for the suggestion list (iOS `suggestionCachePolicy`): `Database`, a local SQLite database, by default. | `CYLSearchView.suggestionCachePolicy` |
 | `CYLSearchView.suggestionCacheName` | Separates the caches of different search screens. | `CYLSearchView.suggestionCacheName` |
 | `CYLSearchView.suggestionCache` | The cache in use: the built-in store of `suggestionCachePolicy`, or a store of yours (set it after the policy). | `CYLSearchController.historyStore` |
-| `CYLSearchView.useMirroredSuggestionCache` | Makes `cache` the store of this view, or with null gives the view the built-in store of `suggestionCachePolicy` back. | `CYLSearchView.useMirroredSuggestionCache` |
+| `CYLSearchView.useMirroredSuggestionCache` | Makes `cache` the store of this view, or with null gives the view the built-in store of `suggestionCachePolicy` back. | `CYLSearchView.useMirroredSuggestionCache(_:)` |
 | `CYLSearchView.suggestionCacheHeaderView` | The header above the cached queries: a title and, at its end, `clearSuggestionCacheButton`. | `CYLSearchView.suggestionCacheHeaderView` |
 | `CYLSearchView.suggestionCacheTitleLabel` | The title of `suggestionCacheHeaderView` ("Recent searches"). | `CYLSearchView.suggestionCacheTitleLabel` |
 | `CYLSearchView.clearSuggestionCacheButton` | Clears the whole cache (a delete icon at the top right of the suggestion list). | `CYLSearchView.clearSuggestionCacheButton` |
@@ -477,8 +483,8 @@ Rows: 404; matched 404, TODO 0; score 100/100.
 | `CYLSearchView.showsSuggestionsLaunchView` | Whether the built-in launch view is the launch view: the suggestion area (the tags folded to `suggestionsFoldedRowCount` rows with the fold control as the last tag, and, over the s | `CYLSearchController.showsSuggestionsLaunchView` |
 | `CYLSearchView.hidesNavigationBarDuringPresentation` | Whether the activity's action bar is hidden while the search is open (iOS `hidesNavigationBarDuringPresentation`); it comes back when the search closes. | `CYLSearchView.hidesNavigationBarDuringPresentation` |
 | `CYLSearchView.alwaysShowsSearchResultsController` | Whether the results are listed even while the query is empty (iOS `alwaysShowsSearchResultsController`). | `CYLSearchController.alwaysShowsSearchResultsController` |
-| `CYLSearchView.prefersStatusBarHiddenProvider` | Returns whether the status bar is hidden while the search is open (iOS `prefersStatusBarHiddenProvider`); null (the default) leaves the status bar alone. | N/A: UIKit asks view controllers for the status bar, and `CYLSearchView` is a view inside the host's controller; the host overrides `prefersStatusBarHidden` |
-| `CYLSearchView.preferredStatusBarStyleProvider` | Returns whether the status bar icons are dark while the search is open, for a light status bar background (iOS `preferredStatusBarStyleProvider`, `darkContent`); null (the default) | N/A: UIKit asks view controllers for the status bar, and `CYLSearchView` is a view inside the host's controller; the host overrides `preferredStatusBarStyle` |
+| `CYLSearchView.prefersStatusBarHiddenProvider` | Returns whether the status bar is hidden while the search is open (iOS `prefersStatusBarHiddenProvider`); null (the default) leaves the status bar alone. | N/A: UIKit asks the controller that owns the screen; the search page is a view in the host's view (`CYLSearchController` is neither a child nor a presented controller), so the host overrides `prefersStatusBarHidden` and reads `isActive` |
+| `CYLSearchView.preferredStatusBarStyleProvider` | Returns whether the status bar icons are dark while the search is open, for a light status bar background (iOS `preferredStatusBarStyleProvider`, `darkContent`); null (the default) | N/A: UIKit asks the controller that owns the screen; the search page is a view in the host's view (`CYLSearchController` is neither a child nor a presented controller), so the host overrides `preferredStatusBarStyle` and reads `isActive` |
 | `CYLSearchView.snapsHeaderSearchBar` | Whether a header search bar of `installSearchBar` is kept scrollable out of sight, even above a short list, and settles fully shown or fully hidden when scrolling ends (iOS `snapsH | `CYLSearchController.snapsHeaderSearchBar` |
 | `CYLSearchView.resultsHeaderTitleProvider` | Titles the results: while results show, a header above the first row says what this function returns for the query (a footnote in `resultsHeaderTextColor`, a heading for TalkBack); | `CYLSearchView.resultsHeaderTitleProvider` |
 | `CYLSearchView.resultsHeaderTextColor` | The color of the results header text. | `CYLSearchView.resultsHeaderTextColor` |
@@ -504,9 +510,9 @@ Rows: 404; matched 404, TODO 0; score 100/100.
 | `CYLSearchView.showSuggestions` | Lists the suggestions that match the current query (`showSuggestions`). | `CYLSearchView.showSuggestions()` |
 | `CYLSearchView.dismissSuggestions` | Hides the suggestions (`dismissSuggestions`). | `CYLSearchView.dismissSuggestions()` |
 | `CYLSearchView.clearSuggestionCache` | Removes every cached query (the delete button of `suggestionCacheHeaderView`) and shows the list again (iOS `clearSuggestionCache`). | `CYLSearchView.clearSuggestionCache()` |
-| **class `CYLSearchViewSettings`** | The optional settings of a `CYLSearchView` as one map, for a host that sends plain values (the Flutter and React Native packages): a key that is left out gives the view back what i | `CYLSearchViewSettings` |
-| `CYLSearchViewSettings.apply` | Applies the map. | `CYLSearchViewSettings.apply` |
-| `CYLSearchViewSettings.state` | What the view shows now, as plain values: `isActive`, `searchOpen`, `isRefreshing`, `isEmptyViewShowing`, `searchBarMaxY` (dp), `filteredSuggestions` and `listsContent` (false whil | `CYLSearchViewSettings.state` |
+| **class `CYLSearchViewSettings`** | The optional settings of a `CYLSearchView` as one map, for a host that sends plain values (the Flutter and React Native packages): a key that is left out gives the view back what i | **class `CYLSearchViewSettings`** |
+| `CYLSearchViewSettings.apply` | Applies the map. | `CYLSearchViewSettings.apply(_:)` |
+| `CYLSearchViewSettings.state` | What the view shows now, as plain values: `isActive`, `searchOpen`, `isRefreshing`, `isEmptyViewShowing`, `searchBarMaxY` (dp), `filteredSuggestions` and `listsContent` (false whil | `CYLSearchViewSettings.state()` |
 | `CYLSearchViewSettings.showEmptyView` | `showEmptyView` from plain values: `scenario` (a `CYLPlaceholderScenario` name) shows that placeholder, else `text`, `detailText` and `buttonTitle` do; `buttonAction` runs on a tap | `CYLSearchViewSettings.showEmptyView` |
 
 ### B. CollectionViewClassifyMenu (tag views): `com.cyl.classifymenu` → its iOS library (measured at `c8e913f 2026-12-09`)

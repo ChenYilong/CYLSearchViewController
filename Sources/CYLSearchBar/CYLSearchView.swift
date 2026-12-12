@@ -897,6 +897,15 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         return nil
     }
 
+    /**
+     * Gives the navigation bar back, without animation, when the view leaves its window while the search is open (the screen
+     * was popped or the view removed), so the bar never stays hidden.
+     */
+    override public func willMove(toWindow newWindow: UIWindow?) {
+        super.willMove(toWindow: newWindow)
+        if newWindow == nil { restoreNavigationBarAfterSearch(animated: false) }
+    }
+
     private func hideNavigationBarForSearch(animated: Bool) {
         guard hidesNavigationBarDuringPresentation, hiddenNavigationController == nil,
               let navigation = hostNavigationController, !navigation.isNavigationBarHidden else { return }
@@ -1377,7 +1386,9 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
 
 /**
  * The optional settings of a `CYLSearchView` as one dictionary, for a host that sends plain values (the Flutter and React
- * Native packages): a key that is left out gives the view back what it had before the key was first set.
+ * Native packages): a key that is left out gives the view back what it had before the key was first set. The Android keys
+ * `showsSuggestionsLaunchView` and `alwaysShowsSearchResultsController` are ignored on iOS: `CYLSearchView` has no such
+ * option here, they are options of `CYLSearchController`.
  */
 @MainActor
 @objc(CYLSearchViewSettings)

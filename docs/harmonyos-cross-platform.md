@@ -544,7 +544,6 @@ Score: 93/100 (498 of 533 rows; API 473/508, demos 25/25; TODO left 35).
 | `CYLSearchController.closeSearch(animated:)` | `CYLSearchController.closeSearch` |
 | `CYLSearchController.installSearchBar(asHeaderOf:)` | `CYLSearchController.installSearchBar` |
 | `CYLSearchController.install(in:)` | `CYLSearchController.installInView` |
-| `CYLSearchController.activatesOnEditing` | TODO |
 | `CYLSearchController.snapsHeaderSearchBar` | `CYLSearchController.snapsHeaderSearchBar` |
 | `CYLSearchController.showEmptyView(text:detailText:buttonTitle:buttonAction:)` | `CYLSearchController.showEmptyView` |
 | `CYLSearchController.showEmptyView(scenario:)` | `CYLSearchController.showEmptyViewScenario` |
@@ -719,6 +718,7 @@ Score: 93/100 (498 of 533 rows; API 473/508, demos 25/25; TODO left 35).
 | `CYLSearchView.showSearch(in:animated:)` | `CYLSearchView.showSearch` (ArkUI is declarative: the page places `CYLSearchComponent`; nothing is installed into another controller at run time) |
 | `CYLSearchView.clearsQueryOnClose` | TODO |
 | `CYLSearchView.hidesNavigationBarDuringPresentation` | TODO |
+| `CYLSearchView.willMove(toWindow:)` | TODO |
 | `CYLSearchView.closeSearch()` | `CYLSearchView.closeSearch` |
 | `CYLSearchView.closeSearch(animated:)` | `CYLSearchView.closeSearch` |
 | `CYLSearchView.closeSearch(animated:completion:)` | `CYLSearchView.closeSearch` |

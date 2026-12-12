@@ -332,8 +332,31 @@ final class CYLSearchReverseParityTests: CYLSearchExampleTestCase {
         window.isHidden = true
     }
 
+    func testNavigationBarComesBackWhenTheViewLeavesItsWindow() {
+        let window = testWindow(CGRect(x: 0, y: 0, width: 375, height: 600))
+        let root = UIViewController()
+        let navigation = UINavigationController(rootViewController: root)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        let view = CYLSearchView(frame: .zero)
+        view.suggestionCachePolicy = .none
+        view.install(in: root.view)
+        // The root's view enters the window with the navigation controller's first layout; the hook under test needs a window.
+        navigation.view.layoutIfNeeded()
+        XCTAssertNotNil(view.window)
+        view.hidesNavigationBarDuringPresentation = true
+        view.showSearch(animated: false)
+        XCTAssertTrue(navigation.isNavigationBarHidden)
+        view.removeFromSuperview()
+        XCTAssertFalse(navigation.isNavigationBarHidden, "restored without the search being closed")
+        XCTAssertTrue(view.searchOpen)
+        window.isHidden = true
+    }
+
     func testSettingsApplyAndTakeKeysBack() {
         let view = CYLSearchView(frame: .zero)
+        // The default built-in cache lists its history, or the empty-suggestions placeholder, from the first layout of the view.
+        view.suggestionCachePolicy = .none
         let settings = CYLSearchViewSettings(view: view) { _, done in done(nil) }
         XCTAssertTrue(view.closesOnSubmit)
         settings.apply(["closesOnSubmit": false, "dividerColor": "#FF0000", "suggestionLineBreakMode": "truncatingTail"])
@@ -344,8 +367,7 @@ final class CYLSearchReverseParityTests: CYLSearchExampleTestCase {
         XCTAssertTrue(view.closesOnSubmit)
         XCTAssertEqual(view.suggestionLineBreakMode, .byWordWrapping)
         XCTAssertEqual(view.dividerColor, .separator)
-        // The stored history of other tests may be listed here, so the state is compared with the view, not with a constant.
-        XCTAssertEqual(settings.state()["listsContent"] as? Bool, view.listsContent)
+        XCTAssertEqual(settings.state()["listsContent"] as? Bool, false)
         XCTAssertEqual(settings.state()["searchOpen"] as? Bool, false)
     }
 
@@ -359,11 +381,13 @@ final class CYLSearchReverseParityTests: CYLSearchExampleTestCase {
         XCTAssertNotNil(bar)
         XCTAssertEqual(bar?.usedAsTableHeaderView, true)
         XCTAssertTrue(screen.opensSearchViewOnTap)
-        XCTAssertEqual(screen.searchController?.activatesOnEditing, true)
         XCTAssertEqual(screen.searchBarHiddenHeight, 0)
         screen.settleSearchBar()
         screen.opensSearchViewOnTap = false
-        XCTAssertEqual(screen.searchController?.activatesOnEditing, false)
+        if let bar, let controller = screen.searchController {
+            controller.searchBarViewDidBeginEditing(bar)
+            XCTAssertFalse(controller.isActive, "editing in place opens no page")
+        }
         XCTAssertEqual(bar?.showsCancelButtonWhenEditing, true)
         XCTAssertEqual(bar?.clearsTextOnCancel, true)
         screen.opensSearchViewOnTap = true
