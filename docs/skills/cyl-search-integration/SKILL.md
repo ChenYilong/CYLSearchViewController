@@ -6,7 +6,7 @@ description: Use when an iOS app (Swift, UIKit, iOS 15+) should integrate CYLSea
 # Integrating CYLSearchViewController and its sibling libraries (third-party guide)
 
 Status: written on Linux on 2026-12-12 from the repository files and `git ls-remote`.
-**Nothing here was built or run on a simulator.** Every step marked UNVERIFIED must be checked by the integrator.
+**Nothing here was built or run on a simulator.** Checked on Linux with Swift 6.1.3: the section 2 snippet and a `CYLTabBarController-Swift` 1.101.2 consumer with `traits: ["Lottie","Rive","SVGA"]` both pass `swift package resolve` (product and trait names are valid). The `CYLPlaceholderView`, `CYLTagListStore`, `CYLTagListCacheItem`, `CYLPlaceholderHUD` and `CYLTagButton` names come from the example's and the core's own use; UIKit code was not compiled. Steps marked UNVERIFIED must be checked by the integrator.
 The working reference is the example app in this repository (`CYLSearchExample/`).
 
 ## 0. Install this skill
@@ -34,7 +34,7 @@ Use the mirror URLs `https://github.com/ChenYilong/<name>.git`, never the main r
 
 ## 2. Add the packages
 
-Find the newest tag first; do not copy a version from this file:
+Find the newest tag first; do not copy a version from this file (the README snippet uses `from: "0.1.0"`, a floor that also resolves to the newest 0.x):
 
 ```sh
 git ls-remote --tags https://github.com/ChenYilong/CYLSearchViewController-Swift.git
@@ -44,7 +44,7 @@ git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git
 On 2026-12-12 the newest tags were: CYLSearchViewController-Swift 0.1.4, CYLTabBarController-Swift 1.101.2,
 CollectionViewClassifyMenu-Swift 1.0.5, CYLTableViewPlaceHolder-Swift 2.0.3.
 
-Requirements: iOS 15.0 or later; the core manifest uses swift-tools 6.1 (Xcode 26 or later; UNVERIFIED for older Xcode).
+Requirements: iOS 15.0 or later; the core manifest uses swift-tools 6.1, so your toolchain must be Swift 6.1 or newer (check your Xcode's `swift --version`).
 
 ```swift
 // Package.swift of a local package or an app that uses a manifest
@@ -69,8 +69,8 @@ Use the trait names exactly; they must match the mirror's `Package.swift`.
 - An Xcode project cannot name traits on a package reference. Put the dependency in a small local package and add that package to the app. The example does this in `CYLSearchExample/Packages/ExampleDependencies/Package.swift`:
   `.package(url: ".../CYLTabBarController-Swift.git", from: "1.100.6", traits: ["Lottie", "Rive", "SVGA"])`, exposing the product `CYLTabBarController`.
 - Engines register only if the app links the `CYLTabBarController` product. `CYLAnimatedItem` alone shows static images.
-- For a lean build use `traits: []`. Measured on Linux: Swift 6.1.x prunes nothing, 6.2.3 skips binary artifacts but still clones lottie-spm, 6.3.1 and Xcode 27.2 are clean. The download size therefore depends on the toolchain.
-- Xcode 26.6 cold resolve with Rive and Lottie traits failed once ("binary target 'Lottie' could not be mapped to an artifact") and succeeded on the second try. Run the resolve twice (retry loop in `scripts/unit-tests.sh`). Cause unknown.
+- For a lean build use `traits: []`. Measured on Linux (Swift 6.1.3, 6.2.3): 6.1.x prunes nothing, 6.2.3 skips binary artifacts but still clones lottie-spm. Reported by the CYLTabBarController session, not measured here: 6.3.1 and Xcode 27.2 are clean. The download size therefore depends on the toolchain.
+- Xcode 26.6 cold resolve with Rive and Lottie traits failed once ("binary target 'Lottie' could not be mapped to an artifact") and succeeded on the second try. If the first resolve fails with that error, resolve again (File > Packages > Resolve Package Versions, or `xcodebuild -resolvePackageDependencies` twice). Cause unknown.
 
 ## 4. The search page
 
@@ -80,10 +80,10 @@ Use `CYLSearchBarView` (navigation field preset) for any search field, never a s
 
 Main API (read `Sources/CYLSearchBar/CYLSearchView.swift` for the exact signatures):
 
-- `suggestionStyle` (`.tags` default or `.list`), `suggestions`, `suggestionCachePolicy`, `suggestionsTagView`
+- `suggestionStyle` (`.tags` default or `.list`), `suggestions`, `suggestionCachePolicy`, `suggestionsTagView`, `suggestionsFoldControl`
 - `resultsDataSource`, `showsEmptyResultsPlaceholder`, `emptyResultsScenario`, `emptySuggestionsScenario`
 - pull-to-refresh: `refreshHandler`, `beginRefreshing()`, `endRefreshing()`, `isRefreshing`
-  (static forms: `setRefreshHandler(_:for:)`, `beginRefreshing(in:)`, `endRefreshing(in:)`)
+  (static form: `setRefreshHandler(_:for:)` for any `UIScrollView`)
 - presentation: `showSearch(in:animated:)`, `focusesSearchFieldOnShow`
 
 The README section "The iOS core" has a complete snippet. Main thread only.
@@ -101,6 +101,7 @@ The README section "The iOS core" has a complete snippet. Main thread only.
 CYLTabBarPageRegistry.shared.register({ _, _ in
     UINavigationController(rootViewController: MySearchViewController())
 }, forPageIdentifier: "search")
+// the initializer throws: call it in a throwing context or wrap it in do/catch
 window.rootViewController = try CYLTabBarController(configurationFile: "CYLTabBarConfiguration.json")
 ```
 
@@ -110,14 +111,14 @@ Style names: `liquidGlass` or `flatDesign` (the example switches in `CYLDemoAppe
 
 ## 6. Tag lists and tag suggestions
 
-- Search suggestions are tags by default; tune them through `suggestionsTagView` and `CYLSearchTagListStyle` (`tagBackgroundStyle` `.flat` or `.liquidGlass`, `tagCornerRadius`, `styleCustomizer`).
+- Search suggestions are tags by default; tune them through `suggestionsTagView` and `CYLSearchTagListStyle` (static `tagBackgroundStyle` `.flat` or `.liquidGlass`, static `tagCornerRadius`, static `styleCustomizer`).
 - A grouped list elsewhere: `CYLTagListView(foldControl: CYLMenuFoldControl(position: .tail, content: .icon))`, tags as `CYLTagButton`, persistence with `CYLTagListStore(policy:name:)` and `CYLTagListCacheItem`, look from `CYLMenuStyle.backgroundStyle`.
   Fold control is the last tag, icon only; long press shows a subtitle bubble.
 
 ## 7. Placeholders
 
-`CYLPlaceholderView(style:message:)`, `CYLPlaceholderView(image:text:)`, `CYLPlaceholderStackView(components:actions:)`,
-`CYLPlaceholderScenario`, `CYLPlaceholderHUD`. The core already shows `emptyResultsScenario` (`.noSearchResults`) and
+`CYLPlaceholderView(style:text:)` (e.g. `.empty`, `.personOff`), `CYLPlaceholderView(style:message:)`,
+`CYLPlaceholderStackView` (what the core shows for empty states), `CYLPlaceholderScenario`, `CYLPlaceholderHUD.show(status:)`. The core already shows `emptyResultsScenario` (`.noSearchResults`) and
 `emptySuggestionsScenario` (`.noContent`) when `showsEmptyResultsPlaceholder` is on. Art is tinted automatically in dark mode;
 do not override its colors.
 

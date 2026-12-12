@@ -302,6 +302,8 @@ tab bar configuration file, tag lists and placeholders.
 
 1. Copy the folder `docs/skills/cyl-search-integration` into your app as `.claude/skills/cyl-search-integration/`
    (or `.agents/skills/cyl-search-integration/`).
+   Without a clone: `mkdir -p .claude/skills/cyl-search-integration && curl -fsSL -o .claude/skills/cyl-search-integration/SKILL.md https://raw.githubusercontent.com/ChenYilong/CYLSearchViewController/master/docs/skills/cyl-search-integration/SKILL.md`
+   (the `master` URL works after this branch is merged; before that use the branch name `docs/third-party-skill`).
 2. Ask your agent: "Use the cyl-search-integration skill to add the search page and the tab bar."
 3. Check the result yourself: the skill was written statically and is marked unverified until it has been run in an app.
 
