@@ -5100,7 +5100,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   3. Owner: `hidesNavigationBarDuringPresentation` is false by default on iOS (true on Android); `opensSearchViewOnTap` is true by
      default on iOS; `CYLSearchViewSettings` has no `showsSuggestionsLaunchView` / `alwaysShowsSearchResultsController` keys on iOS.
   4. `android/merged/scripts/ios-alignment.mjs` is still run by no workflow (it needs the tag library's iOS sources, which the
-     Gradle checkout does not hold); the API fence tests have no lines for the new members.
-- Local check: `bash scripts/local-ci.sh`, result on the pull request. Not seen on screen: the scope bar, the keyboard overlap, the
+     Gradle checkout does not hold; steps in docs/ios-api-alignment.md), and it does not check its hand entries against the sources.
+  5. Owner, N/A rows to confirm: the two status bar providers (`CYLSearchController` is never a child or presented controller, so
+     UIKit does not ask it; the host overrides `prefersStatusBarHidden`), `respectsSafeArea`, `backPressedCallback`, `adapter`.
+- Advisor review on pull request 58 (10 inline comments, all answered): fixed in `9ebe4d78` (fence and Objective-C smoke lines,
+  `activatesOnEditing` internal, the navigation bar restored when the view leaves its window, the settings test, the ignored settings
+  keys documented, the observer removed on deinit); not taken with a reason: scope bar API (Android has no more), status bar providers.
+- Local check: `bash scripts/local-ci.sh` on `9ebe4d78`: 29 passed, 0 failed, 0 not run (unit tests 190 of 190), posted on the
+  pull request. Not seen on screen: the scope bar, the keyboard overlap, the
   partial back arrow, hiding the navigation bar.
 - Status: PARTLY (60 met; 100 needs items 1 and 2).
