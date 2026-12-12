@@ -437,6 +437,67 @@ class CYLSearchSuggestionDefaultStore extends CYLSearchSuggestionCache {
   }
 }
 
+/**
+ * A suggestion cache for a store that cannot answer at once, such as one behind `wx.request`, a cloud database or an
+ * asynchronous storage call (iOS `CYLSearchMirroredSuggestionCache`): it keeps a copy of the queries, which the list
+ * reads, and reports every change to `onChange(name, query)` (the call name `addQuery`, `removeQuery` or
+ * `removeAllQueries`, and the query, undefined for the last). The store then sends its own list back with `replace()`.
+ * Give it to `CYLSearchView.useMirroredSuggestionCache`.
+ */
+class CYLSearchMirroredSuggestionCache extends CYLSearchSuggestionCache {
+  /**
+   * Makes an empty copy that reports each change to `onChange`.
+   */
+  constructor(onChange) {
+    super();
+    this.queries = [];
+    this.onChange = typeof onChange === 'function' ? onChange : () => {};
+  }
+
+  /**
+   * The copy of the queries, newest first.
+   */
+  cachedQueries() {
+    return this.queries.slice();
+  }
+
+  /**
+   * Adds the trimmed `query` at the front, without repeating it, and reports `addQuery`; empty text is ignored.
+   */
+  addQuery(query) {
+    const trimmed = String(query === null || query === undefined ? '' : query).trim();
+    if (!trimmed) return;
+    this.queries = [trimmed].concat(this.queries.filter((item) => item !== trimmed));
+    this.onChange('addQuery', trimmed);
+  }
+
+  /**
+   * Removes `query` from the copy and reports `removeQuery`.
+   */
+  removeQuery(query) {
+    this.queries = this.queries.filter((item) => item !== query);
+    this.onChange('removeQuery', query);
+  }
+
+  /**
+   * Empties the copy and reports `removeAllQueries`.
+   */
+  removeAllQueries() {
+    this.queries = [];
+    this.onChange('removeAllQueries', undefined);
+  }
+
+  /**
+   * Takes the list of the store behind this one, newest first, and tells the screens that show it to list it again
+   * (the observers of `CYLSearchResources.observeHistory`), also when it equals the copy (a change made through this
+   * cache reaches them only this way).
+   */
+  replace(queries) {
+    this.queries = Array.isArray(queries) ? queries.filter((item) => typeof item === 'string') : [];
+    historyObservers.forEach((handler) => handler(this));
+  }
+}
+
 // A stored list: an array, or the JSON text earlier versions wrote; only strings are kept.
 function parseQueries(value) {
   let values = value;
@@ -491,6 +552,7 @@ module.exports = {
   CYLSearchResources,
   CYLSearchSuggestionCachePolicy,
   CYLSearchSuggestionCache,
+  CYLSearchMirroredSuggestionCache,
   cylSuggestionCache,
   cylFormatString,
   cylAbsoluteImagePath,

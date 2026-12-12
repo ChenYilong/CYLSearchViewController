@@ -1,4 +1,4 @@
-const { CYLSearchView, cylSearchViewIgnoresEmptySubmit, cylClampAnimationSpeed, cylSnapHeaderOffset, cylSwipeShouldDismiss, cylEdgeSwipeBegins } = require('../core/CYLSearchView');
+const { CYLSearchView, cylSearchViewIgnoresEmptySubmit, cylClampAnimationSpeed, cylSnapHeaderOffset, cylSearchBarHiddenHeight, cylSwipeShouldDismiss, cylEdgeSwipeBegins } = require('../core/CYLSearchView');
 const { CYLSearchResources, cylNavigationMetrics } = require('../core/CYLSearchResources');
 
 const text = (key) => CYLSearchResources.localizedString(undefined, key);
@@ -107,6 +107,13 @@ Component({
     // A header bar half scrolled out settles fully shown or fully hidden when the scrolling ends, and a short list can
     // scroll it out (iOS snapsHeaderSearchBar, QMUI #1160).
     snapsHeaderSearchBar: { type: Boolean, value: true },
+    // Focusing the header bar opens the search (iOS CYLSearchController.activatesOnEditing,
+    // CYLSearchTableViewController.opensSearchViewOnTap). False edits the bar in place: Cancel while it is being edited,
+    // which clears the text, and no search page.
+    activatesOnEditing: { type: Boolean, value: true },
+    // Closing the search clears the query and reports the empty text (iOS clearsQueryOnClose, as UISearchController's
+    // Cancel). False by default.
+    clearsQueryOnClose: { type: Boolean, value: false },
     // The launch view under the bar while the query is empty (iOS showsSuggestionsLaunchView): the suggestion area itself,
     // CollectionViewClassifyMenu's tag list with the history (newest first, with the header and its trash button) or,
     // without one, `suggestions`; a tapped tag sets the query and submits it. It wins over `showsLaunchView`.
@@ -172,7 +179,11 @@ Component({
       model.delegate = {
         searchViewDidShow: () => this.onModelShown(),
         searchViewDidClose: () => this.onModelClosed(),
-        searchViewTextDidChange: (_, query) => this.triggerEvent('textchange', { text: query }),
+        searchViewTextDidChange: (_, query) => {
+          this.triggerEvent('textchange', { text: query });
+          // A query cleared after the search closed (clearsQueryOnClose) reaches the field only through sync().
+          if (!model.isSearchOpen && this.data.query !== query) this.sync();
+        },
         searchViewDidSubmitText: (_, query) => {
           this.triggerEvent('submit', { text: query });
           return false;
@@ -261,6 +272,8 @@ Component({
       model.hidesSearchBarInitially = p.hidesSearchBarInitially;
       model.hidesSearchBarWhenEmptyViewShowing = p.hidesSearchBarWhenEmptyViewShowing;
       model.snapsHeaderSearchBar = p.snapsHeaderSearchBar;
+      model.activatesOnEditing = p.activatesOnEditing;
+      model.clearsQueryOnClose = p.clearsQueryOnClose;
       model.supportsSwipeToDismissSearch = p.supportsSwipeToDismissSearch;
     },
     /**
@@ -488,7 +501,10 @@ Component({
     onFocusChange(event) {
       this.model.focusChanged(event.detail.focused);
       // The list screen: focusing the header bar starts the search (UIKit activates on a tap in the bar).
-      if (event.detail.focused && this.properties.showsSearchBar && !this.model.isSearchOpen) this.beginHeaderSearch(false);
+      // With activatesOnEditing false the bar edits in place (iOS CYLSearchController.activatesOnEditing).
+      if (event.detail.focused && this.properties.showsSearchBar && !this.model.isSearchOpen && this.model.activatesOnEditing) {
+        this.beginHeaderSearch(false);
+      }
     },
     onBarClose() {
       // Cancel clears the text (UIKit) and ends the search.
@@ -669,6 +685,33 @@ Component({
       this.setData({ scrollTop: offset, scrollAnimated: false });
       wx.nextTick(() => this.setData({ scrollTop: target, scrollAnimated: true }));
       return target;
+    },
+    /**
+     * Settles the header bar by hand (iOS `CYLSearchTableViewController.settleSearchBar()`, QMUI #1160): half scrolled out,
+     * the list scrolls until it is fully shown, or fully hidden once more than half of it is out. The list does it by
+     * itself when the scrolling ends. Returns the offset it moved to, or undefined.
+     */
+    settleSearchBar() {
+      clearTimeout(this.settleTimer);
+      return this.settleHeader();
+    },
+    /**
+     * The part of the header bar that is out of sight above the list, in px: 0 fully shown, the bar's height fully hidden
+     * (iOS `CYLSearchTableViewController.searchBarHiddenHeight`); 0 without a header bar.
+     */
+    searchBarHiddenHeight() {
+      if (!this.properties.showsSearchBar || this.data.headerHidden) return 0;
+      return cylSearchBarHiddenHeight(this.scrollTopNow || 0, this.data.headerHeight);
+    },
+    /**
+     * The room the list reserves below its rows so that a short list can still scroll the header bar out, in px (iOS
+     * `CYLSearchTableViewController.footerHeight`). The content is at least the page plus the bar high (CSS min-height,
+     * not a measured footer as on iOS), so this is the most a short list gets: the bar's height. 0 without a header bar or
+     * with `snapsHeaderSearchBar` off.
+     */
+    footerHeight() {
+      const p = this.properties;
+      return p.showsSearchBar && p.snapsHeaderSearchBar && !this.data.headerHidden ? this.data.headerHeight : 0;
     },
     // A swipe from the left edge ends the search (iOS supportsSwipeToDismissSearch): the page follows the finger.
     onPageTouchStart(event) {

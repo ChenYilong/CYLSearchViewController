@@ -12,11 +12,6 @@ export class CYLSearchBar {
    * The bar's model: pass it to `CYLSearchBarComponent`.
    */
   readonly searchBarView: CYLSearchBarView;
-  /**
-   * Whether the bar is a list's header (iOS `usedAsTableHeaderView`, QMUI `qmui_usedAsTableHeaderView`). Set by the
-   * screens that install the bar as a header; false by default.
-   */
-  usedAsTableHeaderView: boolean = false;
   private marginsProvider: ((active: boolean) => CYLSearchEdgeInsets) | undefined = undefined;
   private cancelMarginsProvider: ((active: boolean) => CYLSearchEdgeInsets) | undefined = undefined;
 
@@ -28,6 +23,18 @@ export class CYLSearchBar {
     if (searchBarView === undefined) {
       this.applyDefaultAppearance();
     }
+  }
+
+  /**
+   * Whether the bar is a list's header (iOS `usedAsTableHeaderView`, QMUI `qmui_usedAsTableHeaderView`): the bar's
+   * `CYLSearchBarView.usedAsTableHeaderView`. Set by the screens that install the bar as a header; false by default.
+   */
+  get usedAsTableHeaderView(): boolean {
+    return this.searchBarView.usedAsTableHeaderView;
+  }
+
+  set usedAsTableHeaderView(value: boolean) {
+    this.searchBarView.usedAsTableHeaderView = value;
   }
 
   /**

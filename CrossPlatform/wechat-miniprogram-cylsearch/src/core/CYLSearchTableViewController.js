@@ -61,6 +61,28 @@ class CYLSearchTableViewController {
   }
 
   /**
+   * Whether a tap on the bar opens the search page over the list (iOS `opensSearchViewOnTap`, Android the same). True by
+   * default; false edits the bar in place, with Cancel while it is being edited and the text cleared by it, and no page
+   * (the controller's `activatesOnEditing`, `<cyl-search activatesOnEditing>`).
+   */
+  get opensSearchViewOnTap() {
+    return this.opensOnTap !== false;
+  }
+
+  set opensSearchViewOnTap(value) {
+    this.opensOnTap = !!value;
+    this.applyOpensSearchViewOnTap();
+  }
+
+  applyOpensSearchViewOnTap() {
+    if (!this.controller) return;
+    const opens = this.opensSearchViewOnTap;
+    this.controller.activatesOnEditing = opens;
+    this.controller.searchView.searchBarView.showsCancelButtonWhenEditing = !opens;
+    this.controller.searchView.searchBarView.clearsTextOnCancel = !opens;
+  }
+
+  /**
    * Whether the empty view is on screen.
    */
   get isEmptyViewShowing() {
@@ -80,6 +102,7 @@ class CYLSearchTableViewController {
       this.controller = controller;
       controller.searchView.hidesSearchBarWhenEmptyViewShowing = !!this.hidesWhenEmpty;
       controller.searchView.hidesSearchBarInitially = !!this.hidesInitially;
+      this.applyOpensSearchViewOnTap();
       this.setUpSearchBar();
       controller.installSearchBar();
     } else if (!this.showsSearchBar && this.controller) {

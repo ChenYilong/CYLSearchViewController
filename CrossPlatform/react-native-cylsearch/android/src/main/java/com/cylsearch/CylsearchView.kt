@@ -55,6 +55,9 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
 
   private val settings = CYLSearchViewSettings(searchView) { location, completion -> cylLoadImage(reactContext, location, completion) }
   private var appliedSettingsJSON = ""
+  // The core's own values of the settings handled here (iOS `clearsQueryOnClose`, `hidesNavigationBarDuringPresentation`).
+  private val coreClearsQueryOnClose = searchView.clearsQueryOnClose
+  private val coreHidesNavigationBar = searchView.hidesNavigationBarDuringPresentation
 
   /** The `settingsJSON` prop. */
   var settingsJSON: String? = null
@@ -81,6 +84,10 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
     if (json != appliedSettingsJSON) {
       appliedSettingsJSON = json
       settings.apply(values)
+      // Two settings the core's dictionary does not read: a key left out gives the core's own value back.
+      searchView.clearsQueryOnClose = values["clearsQueryOnClose"] as? Boolean ?: coreClearsQueryOnClose
+      searchView.hidesNavigationBarDuringPresentation =
+        values["hidesNavigationBarDuringPresentation"] as? Boolean ?: coreHidesNavigationBar
     }
     reportPage()
   }

@@ -1,5 +1,5 @@
 import { KeyboardAvoidMode } from '@kit.ArkUI';
-import { FrameNode, UIContext, uiObserver } from '@kit.ArkUI';
+import { FrameNode, UIContext, uiObserver, window } from '@kit.ArkUI';
 import { common, ApplicationStateChangeCallback } from '@kit.AbilityKit';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize, CYLTagButton,
@@ -542,7 +542,51 @@ function cylSearchButtonTapAction(text: string | undefined): number {
   return text !== undefined && text.trim().length > 0 ? 1 : 0;
 }
 
+/**
+ * A color of a plain-value look (iOS `CYLSearchBarItem.look(color:)`): an ARGB number, or "#RRGGBB" / "#AARRGGBB", as
+ * an ArkUI "#AARRGGBB" / "#RRGGBB" string; undefined for anything else.
+ */
+export function cylSearchLookColor(value: Object | undefined): string | undefined {
+  if (typeof value === 'number') {
+    const argb = (value as number) >>> 0;
+    return '#' + argb.toString(16).toUpperCase().padStart(8, '0');
+  }
+  if (typeof value === 'string') {
+    const text = value as string;
+    return new RegExp('^#([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$').test(text) ? text : undefined;
+  }
+  return undefined;
+}
+
+/**
+ * Exactly `count` numbers of a plain-value look (insets `[left, top, right, bottom]`, adjustments `[x, y]`), or
+ * undefined (iOS `CYLSearchBarItem.look(numbers:count:)`).
+ */
+function cylSearchLookNumbers(value: Object | undefined, count: number): number[] | undefined {
+  if (value === undefined || !Array.isArray(value)) {
+    return undefined;
+  }
+  const items = value as Object[];
+  if (items.length !== count || items.some((item: Object) => typeof item !== 'number')) {
+    return undefined;
+  }
+  return items.map((item: Object) => item as number);
+}
+
+/**
+ * The scope button that stays selected when the scope titles change: the first one (iOS: a new segmented control
+ * selects segment 0), or -1 without titles.
+ */
+function cylSearchScopeSelectionAfterTitles(count: number): number {
+  return count > 0 ? 0 : -1;
+}
+
 // MARK: - Pure logic (end)
+
+/**
+ * The height the scope bar adds under the field when `scopeButtonTitles` is set, in vp (iOS `scopeBarHeight`, 36 pt).
+ */
+export const CYL_SEARCH_SCOPE_BAR_HEIGHT: number = 36;
 
 /**
  * Animates `change` with the UI context of the component that draws the model (`UIContext.animateTo`). Before any
@@ -1646,12 +1690,133 @@ export class CYLSearchBarView {
    */
   get searchButtonItem(): CYLSearchBarItem {
     const signature = `${this.searchButtonStyle}|${this.searchButtonTitle ?? ''}|${this.defaultSearchButtonTitle}|` +
-      `${this.searchButtonImage === undefined ? 0 : 1}`;
+      `${this.searchButtonImage === undefined ? 0 : 1}|${this.searchButtonLookRevision}`;
     if (this.searchButtonModel === undefined || signature !== this.searchButtonSignature) {
       this.searchButtonSignature = signature;
-      this.searchButtonModel = this.makeSearchButtonItem();
+      const item = this.makeSearchButtonItem();
+      CYLSearchBarView.applyLook(item, this.searchButtonLook);
+      this.searchButtonModel = item;
     }
     return this.searchButtonModel;
+  }
+
+  // The plain-value look of the search button (`setSearchButtonLook`); the revision rebuilds the button when it changes.
+  private searchButtonLook: Record<string, Object> = {};
+  @Trace private searchButtonLookRevision: number = 0;
+
+  /**
+   * The look of the default search button from plain values, for the cross-platform wrappers (iOS
+   * `setSearchButtonLook(_:)`): `selectedImage` (a built-in image name), `itemAccessibilityLabel`, `tintColor`,
+   * `backgroundColor`, `selectedBackgroundColor`, `borderColor`, `badgeColor` (colors as an ARGB number or "#RRGGBB" /
+   * "#AARRGGBB"), `cornerRadius`, `borderWidth`, `itemHeight`, `badgeSize`, `imageSize` (`[width, height]`, the larger
+   * side), `contentInsets` and `badgeContentInsets` (`[left, top, right, bottom]`, the horizontal inset),
+   * `imagePositionAdjustment`, `titlePositionAdjustment`, `badgePositionAdjustment` (`[x, y]`), `titleTextAttributes`
+   * and `badgeTextAttributes` (`{normal|selected|disabled: {color, fontSize, weight}}`), `badgeValue` and
+   * `accessibilityIdentifier`. It stays when the button is rebuilt; a key that is left out has the button's own value,
+   * so an empty dictionary takes the look back.
+   */
+  setSearchButtonLook(look: Record<string, Object>): void {
+    if (JSON.stringify(look) === JSON.stringify(this.searchButtonLook)) {
+      return;
+    }
+    this.searchButtonLook = look;
+    this.searchButtonLookRevision += 1;
+  }
+
+  // Applies a plain-value look to an item (iOS `CYLSearchBarItem.applyLook`).
+  private static applyLook(item: CYLSearchBarItem, look: Record<string, Object>): void {
+    const selectedImage = CYLSearchResources.imageNamed((look['selectedImage'] as string | undefined) ?? '');
+    if (selectedImage !== undefined) {
+      item.selectedImage = selectedImage;
+    }
+    const label = look['itemAccessibilityLabel'];
+    if (typeof label === 'string') {
+      item.itemAccessibilityLabel = label as string;
+    }
+    item.tintColor = cylSearchLookColor(look['tintColor']) ?? item.tintColor;
+    item.backgroundColor = cylSearchLookColor(look['backgroundColor']) ?? item.backgroundColor;
+    item.selectedBackgroundColor = cylSearchLookColor(look['selectedBackgroundColor']) ?? item.selectedBackgroundColor;
+    item.borderColor = cylSearchLookColor(look['borderColor']) ?? item.borderColor;
+    item.badgeColor = cylSearchLookColor(look['badgeColor']) ?? item.badgeColor;
+    item.cornerRadius = CYLSearchBarView.lookNumber(look['cornerRadius']) ?? item.cornerRadius;
+    item.borderWidth = CYLSearchBarView.lookNumber(look['borderWidth']) ?? item.borderWidth;
+    item.itemHeight = CYLSearchBarView.lookNumber(look['itemHeight']) ?? item.itemHeight;
+    item.badgeSize = CYLSearchBarView.lookNumber(look['badgeSize']) ?? item.badgeSize;
+    const imageSize = cylSearchLookNumbers(look['imageSize'], 2);
+    if (imageSize !== undefined) {
+      item.imageSize = Math.max(imageSize[0], imageSize[1]);
+    }
+    const contentInsets = cylSearchLookNumbers(look['contentInsets'], 4);
+    if (contentInsets !== undefined) {
+      item.contentInsets = contentInsets[0];
+    }
+    const badgeContentInsets = cylSearchLookNumbers(look['badgeContentInsets'], 4);
+    if (badgeContentInsets !== undefined) {
+      item.badgeContentInsets = badgeContentInsets[0];
+    }
+    item.imagePositionAdjustment = CYLSearchBarView.lookOffset(look['imagePositionAdjustment']) ??
+      item.imagePositionAdjustment;
+    item.titlePositionAdjustment = CYLSearchBarView.lookOffset(look['titlePositionAdjustment']) ??
+      item.titlePositionAdjustment;
+    item.badgePositionAdjustment = CYLSearchBarView.lookOffset(look['badgePositionAdjustment']) ??
+      item.badgePositionAdjustment;
+    CYLSearchBarView.applyLookAttributes(look['titleTextAttributes'],
+      (attributes: CYLSearchBarItemTextAttributes, state: CYLSearchBarItemState) => {
+        item.setTitleTextAttributes(attributes, state);
+      });
+    CYLSearchBarView.applyLookAttributes(look['badgeTextAttributes'],
+      (attributes: CYLSearchBarItemTextAttributes, state: CYLSearchBarItemState) => {
+        item.setBadgeTextAttributes(attributes, state);
+      });
+    const badge = look['badgeValue'];
+    if (typeof badge === 'string') {
+      item.badgeValue = badge as string;
+    }
+    const identifier = look['accessibilityIdentifier'];
+    if (typeof identifier === 'string') {
+      item.itemAccessibilityIdentifier = identifier as string;
+    }
+  }
+
+  private static lookNumber(value: Object | undefined): number | undefined {
+    return typeof value === 'number' ? value as number : undefined;
+  }
+
+  private static lookOffset(value: Object | undefined): Position | undefined {
+    const numbers = cylSearchLookNumbers(value, 2);
+    if (numbers === undefined) {
+      return undefined;
+    }
+    const offset: Position = { x: numbers[0], y: numbers[1] };
+    return offset;
+  }
+
+  // {"normal": {"color", "fontSize", "weight"}, "selected": …, "disabled": …}, weight a number from 100 to 900.
+  private static applyLookAttributes(value: Object | undefined,
+    assign: (attributes: CYLSearchBarItemTextAttributes, state: CYLSearchBarItemState) => void): void {
+    if (value === undefined || typeof value !== 'object' || Array.isArray(value)) {
+      return;
+    }
+    const states = value as Record<string, Object>;
+    const names: string[] = ['normal', 'selected', 'disabled'];
+    const values: CYLSearchBarItemState[] = [CYLSearchBarItemState.normal, CYLSearchBarItemState.selected,
+      CYLSearchBarItemState.disabled];
+    Object.keys(states).forEach((key: string) => {
+      const index = names.indexOf(key.toLowerCase());
+      const map = states[key];
+      if (index < 0 || map === undefined || typeof map !== 'object') {
+        return;
+      }
+      const entry = map as Record<string, Object>;
+      const attributes = new CYLSearchBarItemTextAttributes();
+      attributes.color = cylSearchLookColor(entry['color']);
+      attributes.size = CYLSearchBarView.lookNumber(entry['fontSize']);
+      const weight = CYLSearchBarView.lookNumber(entry['weight']);
+      if (weight !== undefined) {
+        attributes.weight = weight >= 600 ? FontWeight.Bold : (weight >= 500 ? FontWeight.Medium : FontWeight.Normal);
+      }
+      assign(attributes, values[index]);
+    });
   }
 
   private makeSearchButtonItem(): CYLSearchBarItem {
@@ -1770,6 +1935,57 @@ export class CYLSearchBarView {
    * True by default.
    */
   @Trace alwaysEnablesCancelButton: boolean = true;
+  /**
+   * Shows Cancel while the bar is being edited, as a `UISearchBar` does in a search (also when `showsCancelButton` is
+   * false). False by default (iOS `showsCancelButtonWhenEditing`).
+   */
+  @Trace showsCancelButtonWhenEditing: boolean = false;
+  /**
+   * Whether the bar is a list's header item (iOS `usedAsTableHeaderView`, QMUI `qmui_usedAsTableHeaderView`). The screens
+   * that install the bar as a list header (`CYLSearchController.installSearchBar`, `CYLSearchTableViewController`,
+   * `CYLSearchTableView`) set it; false by default.
+   */
+  usedAsTableHeaderView: boolean = false;
+  @Trace private scopeTitles: string[] = [];
+  /**
+   * The selected button of the scope bar (iOS `segmentedControl.selectedSegmentIndex`): 0 once `scopeButtonTitles` is
+   * set, -1 without titles. A tap on a scope button changes it and calls `scopeButtonHandler`.
+   */
+  @Trace selectedScopeButtonIndex: number = -1;
+  /**
+   * Called with the bar and the new index when a scope button is tapped (iOS: the segmented control's value-changed
+   * event).
+   */
+  scopeButtonHandler: ((searchBarView: CYLSearchBarView, index: number) => void) | undefined = undefined;
+
+  /**
+   * The titles of the scope bar under the field (iOS `scopeButtonTitles`, `UISearchBar.scopeButtonTitles`); empty (the
+   * default) has none. The bar grows by the scope bar's height (`CYL_SEARCH_SCOPE_BAR_HEIGHT`). Setting other titles
+   * selects the first one; read the selection from `selectedScopeButtonIndex`.
+   */
+  get scopeButtonTitles(): string[] {
+    return this.scopeTitles;
+  }
+
+  set scopeButtonTitles(value: string[]) {
+    if (JSON.stringify(value) === JSON.stringify(this.scopeTitles)) {
+      return;
+    }
+    this.scopeTitles = value.slice();
+    this.selectedScopeButtonIndex = cylSearchScopeSelectionAfterTitles(value.length);
+  }
+
+  /**
+   * A scope button was tapped (the component calls it): selects it and calls `scopeButtonHandler` when the selection
+   * changed.
+   */
+  scopeButtonTapped(index: number): void {
+    if (index < 0 || index >= this.scopeTitles.length || index === this.selectedScopeButtonIndex) {
+      return;
+    }
+    this.selectedScopeButtonIndex = index;
+    this.scopeButtonHandler?.(this, index);
+  }
   // The shapes of the items of the last `setItems` call; undefined once an item was added or removed in another way.
   private itemShapes: string[] | undefined = undefined;
 
@@ -1852,7 +2068,8 @@ export class CYLSearchBarView {
   private isInsideBar(node?: FrameNode): boolean {
     let current: FrameNode | null = node ?? null;
     while (current !== null) {
-      if (current.getId() === this.barId) {
+      // The bar's row, or the column that adds the scope bar under it.
+      if (current.getId() === this.barId || current.getId() === `${this.barId}Scope`) {
         return true;
       }
       current = current.getParent();
@@ -1921,10 +2138,12 @@ export class CYLSearchBarView {
   }
 
   /**
-   * Whether Cancel is drawn (`showsCancelButton`, or `automaticallyShowsCancelButton` while active).
+   * Whether Cancel is drawn (`showsCancelButton`, or `automaticallyShowsCancelButton` or `showsCancelButtonWhenEditing`
+   * while active).
    */
   get cancelButtonVisible(): boolean {
-    return cylSearchCancelVisible(this.showsCancelButton, this.automaticallyShowsCancelButton, this.isActive);
+    return cylSearchCancelVisible(this.showsCancelButton,
+      this.automaticallyShowsCancelButton || this.showsCancelButtonWhenEditing, this.isActive);
   }
 
   /**
@@ -2288,6 +2507,56 @@ export class CYLSearchBarView {
    */
   pinToKeyboard(context: UIContext): void {
     context.setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
+    this.pinnedContext = context;
+    this.observeKeyboard();
+  }
+
+  /**
+   * After `pinToKeyboard`: how far the keyboard covers the bottom of the page, in vp (0 while it is down), on every
+   * change of the keyboard; a host uses it to keep its own content above the keyboard (iOS `keyboardOverlapHandler`).
+   * The bar observes the keyboard while its component is on screen.
+   */
+  keyboardOverlapHandler: ((overlap: number) => void) | undefined = undefined;
+  private pinnedContext: UIContext | undefined = undefined;
+  private keyboardWindow: window.Window | undefined = undefined;
+  private keyboardListener: ((height: number) => void) | undefined = undefined;
+  // Counts the starts and stops: a window found after a later stop is not observed.
+  private keyboardGeneration: number = 0;
+
+  private observeKeyboard(): void {
+    const context = this.pinnedContext;
+    const host = context?.getHostContext();
+    if (context === undefined || host === undefined) {
+      return;
+    }
+    this.stopObservingKeyboard();
+    const generation = this.keyboardGeneration;
+    window.getLastWindow(host).then((win: window.Window) => {
+      if (generation !== this.keyboardGeneration) {
+        return;
+      }
+      const listener = (height: number): void => {
+        this.keyboardOverlapHandler?.(Math.max(0, context.px2vp(height)));
+      };
+      win.on('keyboardHeightChange', listener);
+      this.keyboardWindow = win;
+      this.keyboardListener = listener;
+    }).catch(() => {
+      // No window: nothing reports the keyboard.
+    });
+  }
+
+  private stopObservingKeyboard(): void {
+    this.keyboardGeneration += 1;
+    if (this.keyboardWindow !== undefined && this.keyboardListener !== undefined) {
+      try {
+        this.keyboardWindow.off('keyboardHeightChange', this.keyboardListener);
+      } catch (error) {
+        // Already gone with its window.
+      }
+    }
+    this.keyboardWindow = undefined;
+    this.keyboardListener = undefined;
   }
 
   /**
@@ -2401,13 +2670,14 @@ export class CYLSearchBarView {
   /**
    * Takes the back button out; the bar grows back to its full width. The reverse of `showBackButton`.
    */
-  hideBackButton(animated: boolean = true): void {
-    this.setBackButton(false, animated);
+  hideBackButton(animated: boolean = true, completion?: () => void): void {
+    this.setBackButton(false, animated, completion);
   }
 
-  private setBackButton(shown: boolean, animated: boolean): void {
+  private setBackButton(shown: boolean, animated: boolean, completion?: () => void): void {
     const request = cylSearchBackButtonRequest(this.showsBackButton, shown, animated);
     if (request === 0) {
+      completion?.();
       return;
     }
     this.showsBackButton = shown;
@@ -2416,10 +2686,68 @@ export class CYLSearchBarView {
     };
     if (request === 2) {
       const seconds = this.animationDuration > 0 ? this.animationDuration : 0.25;
-      cylAnimate(this.uiContext, { duration: seconds * 1000, curve: Curve.EaseInOut }, apply);
+      cylAnimate(this.uiContext, { duration: seconds * 1000, curve: Curve.EaseInOut, onFinish: () => {
+        completion?.();
+      } }, apply);
     } else {
       apply();
+      completion?.();
     }
+  }
+
+  /**
+   * Set by the navigation bar that holds the bar with a back button (`CYLSearchNavigationBar`, `CYLSearchNavigationTitleBar`):
+   * runs that bar's back-button tap and returns true, or false when it has no back callback. `goBack()` calls it.
+   */
+  backButtonTapHandler: (() => boolean) | undefined = undefined;
+
+  /**
+   * Does what a tap on the back arrow does (iOS `goBack()`, the React Native `goBack` command): while the arrow is shown
+   * it slides out first, then the back-button tap callback fires; without an arrow it fires at once. The callback is the
+   * back callback of the navigation bar that holds the bar (`CYLSearchNavigationBar.backHandler`, the `onBack` of
+   * `CYLSearchNavigationTitleBar`), else the navigation button's own tap (`searchBarViewNavigationButtonClicked`, then
+   * `navigationHandler`).
+   */
+  goBack(): void {
+    const tap = () => {
+      if (!(this.backButtonTapHandler?.() ?? false)) {
+        this.navigationTapped();
+      }
+    };
+    if (this.isBackButtonShown) {
+      this.hideBackButton(true, tap);
+    } else {
+      tap();
+    }
+  }
+
+  /**
+   * Takes the values a preset changes as they are now; calling the result puts them back (iOS `saveFieldLook()`), for a
+   * host whose preset can be taken back: the plain preset is not the look of a new bar, which has the navigation field
+   * look.
+   */
+  saveFieldLook(): () => void {
+    const style = this.style;
+    const borderColor = this.fieldBorderColor;
+    const borderWidth = this.fieldBorderWidth;
+    const fill = this.fieldBackgroundColor;
+    const radius = this.fieldCornerRadius;
+    const shadow = this.fieldShadowOpacity;
+    const centers = this.centersPlaceholder;
+    const icon = this.searchIcon;
+    const font = this.font;
+    return () => {
+      // The style first: setting it rewrites the border, the fill and the radius.
+      this.searchBarStyle = style;
+      this.fieldBorderColor = borderColor;
+      this.fieldBorderWidth = borderWidth;
+      this.fieldBackgroundColor = fill;
+      this.fieldCornerRadius = radius;
+      this.fieldShadowOpacity = shadow;
+      this.centersPlaceholder = centers;
+      this.searchIcon = icon;
+      this.font = font;
+    };
   }
 
   /**
@@ -2676,7 +3004,8 @@ export class CYLSearchBarView {
     if (this.mode === CYLSearchBarMode.multiple) {
       return 48;
     }
-    return this.fieldHeight + Number(this.contentInsets.top ?? 0) + Number(this.contentInsets.bottom ?? 0);
+    const scopeBar = this.scopeTitles.length > 0 ? CYL_SEARCH_SCOPE_BAR_HEIGHT : 0;
+    return this.fieldHeight + Number(this.contentInsets.top ?? 0) + Number(this.contentInsets.bottom ?? 0) + scopeBar;
   }
 
   /**
@@ -2701,14 +3030,19 @@ export class CYLSearchBarView {
    */
   componentWillDisappear(): void {
     this.stopObservingOutsideTouches();
+    this.stopObservingKeyboard();
   }
 
   /**
-   * The component is on screen: a bar that is still editing observes outside touches again.
+   * The component is on screen: a bar that is still editing observes outside touches again, and a bar pinned to the
+   * keyboard (`pinToKeyboard`) observes the keyboard again.
    */
   componentWillAppear(): void {
     if (this.isEditing) {
       this.startObservingOutsideTouches();
+    }
+    if (this.pinnedContext !== undefined) {
+      this.observeKeyboard();
     }
   }
 
@@ -3269,9 +3603,54 @@ export struct CYLSearchBarComponent {
   build() {
     if (this.searchBarView.mode === CYLSearchBarMode.multiple) {
       CYLSearchBarSearchesView({ searchBarView: this.searchBarView })
+    } else if (this.searchBarView.scopeButtonTitles.length > 0 && !this.searchBarView.isIconified) {
+      // The scope bar under the field (iOS `scopeButtonTitles`): the bar grows by its height.
+      Column() {
+        this.singleBar()
+        this.scopeBar()
+      }
+      .width('100%')
+      .id(`${this.searchBarView.barId}Scope`)
+      .backgroundColor(this.searchBarView.barBackgroundColor ?? Color.Transparent)
     } else {
       this.singleBar()
     }
+  }
+
+  // One button per scope title, the selected one raised (iOS `UISegmentedControl`).
+  @Builder
+  scopeBar() {
+    Column() {
+      Row() {
+        ForEach(this.searchBarView.scopeButtonTitles, (title: string, index: number) => {
+          Text(title)
+            .fontSize(13)
+            .fontWeight(index === this.searchBarView.selectedScopeButtonIndex ? FontWeight.Medium : FontWeight.Normal)
+            .fontColor($r('sys.color.font_primary'))
+            .textAlign(TextAlign.Center)
+            .maxLines(1)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
+            .layoutWeight(1)
+            .height('100%')
+            .borderRadius(7)
+            .backgroundColor(index === this.searchBarView.selectedScopeButtonIndex ?
+              $r('sys.color.comp_background_primary') : Color.Transparent)
+            .accessibilityText(title)
+            .id(`CYLSearchBarScopeButton${index}`)
+            .onClick(() => {
+              this.searchBarView.scopeButtonTapped(index);
+            })
+        }, (title: string, index: number) => `${index}-${title}`)
+      }
+      .width('100%')
+      .height('100%')
+      .padding(2)
+      .borderRadius(9)
+      .backgroundColor($r('sys.color.comp_background_tertiary'))
+    }
+    .width('100%')
+    .height(CYL_SEARCH_SCOPE_BAR_HEIGHT)
+    .padding({ left: 8, right: 8, bottom: 8 })
   }
 
   @Builder
@@ -3432,6 +3811,11 @@ export struct CYLSearchNavigationTitleBar {
     this.searchBarView.isEmbeddedInNavigationBar = true;
     this.searchBarView.uiContext = this.getUIContext();
     const bar = this.searchBarView;
+    // `goBack()` runs what a tap on this back button runs.
+    bar.backButtonTapHandler = (): boolean => {
+      this.onBack();
+      return true;
+    };
     this.stack?.setInterception({
       willShow: (from: NavDestinationContext | NavBar, to: NavDestinationContext | NavBar,
         operation: NavigationOperation, isAnimated: boolean) => {

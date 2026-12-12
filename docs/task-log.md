@@ -5110,3 +5110,40 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   pull request. Not seen on screen: the scope bar, the keyboard overlap, the
   partial back arrow, hiding the navigation bar.
 - Status: PARTLY (60 met; 100 needs items 1 and 2).
+
+## TODO (2026-12-12, Windows): the forward tables back to 100 after the iOS reverse parity (pull request 58)
+
+- Branch: `feat/platform-api-parity-for-ios`, from `feat/ios-reverse-api-parity` at `b03e1778` (pull request 58). Windows session.
+- Request (forwarded by the macOS session): the iOS core took over the Android, Flutter and React Native names, so the five forward
+  tables (iOS -> platform, 508 rows) had TODO rows: Android 8, HarmonyOS 35, mini program 40, Flutter 42, React Native 44. Map what a
+  platform has under another name, implement what is missing, mark N/A with a reason per row. Compile checks only. The defaults of
+  `hidesNavigationBarDuringPresentation` and `opensSearchViewOnTap` stay as they are for the owner.
+- Acceptance: 100 = every forward and reverse table at 100 with the generators, compile checks reported per platform. 60 = mappings only.
+- Result (generators, 2026-12-12): Android 100 (DONE 476, N/A 32), HarmonyOS 100 (scorecard 533 / 533), mini program 100, Flutter
+  100 (N/A 85), React Native 100 (N/A 91); reverse Flutter 100 (421 rows), React Native 100 (391 rows); `test_wrapper_api_alignment.py` OK.
+- Android: `CYLSearchBarView.goBack()` added (iOS behaviour: the arrow slides out, then `backHandler` of the `CYLSearchNavigationBar`,
+  else the navigation tap); seven rows mapped (`leadingAccessoryViewMargins`, `trailingAccessoryViewMargins`, `opensSearchViewOnTap`,
+  `TAG_CONTENT_HORIZONTAL_INSET`, `backgroundStyleNamed`, the two constructors).
+- HarmonyOS, mini program, Flutter, React Native: new members on each core or package (scope bar from `scopeButtonTitles`,
+  `showsCancelButtonWhenEditing`, `alwaysEnablesCancelButton`, `goBack`, `submitFromKeyboard`, `clearsQueryOnClose`, `listsContent`,
+  the list's `opensSearchViewOnTap` / `footerHeight` / `searchBarHiddenHeight` / `settleSearchBar`, `CYLSearchMirroredSuggestionCache`,
+  `CYLSearchViewSettings` on HarmonyOS, ...); the rest mapped. The N/A rows and their reasons are in each script and table.
+- Decisions to confirm (owner): the mini program marks `imagePNGData` and the four `CYLSearchViewSettings` rows N/A (a bridge for a host in
+  another language; a page sets `<cyl-search>` properties), although Android has them. Flutter marks `hidesNavigationBarDuringPresentation`
+  N/A (the app bar is a widget of the route).
+- Left (for the macOS session): the Flutter and React Native iOS bridges do not pass the new bar options, page settings and the scope
+  event yet ("Android only" in the tables). Not seen on screen anywhere (scope bars, `goBack`, in-place editing).
+- Reverse script: three hand entries became redundant (a forward row now names them) and were removed; `CYLSearchListViewState`
+  (new public Flutter class) maps to `CYLSearchTableViewController`.
+- Compile checks (2026-12-12, this machine): HarmonyOS `assembleHap` (emulator target) pass, host tests 119 / 119; Android
+  `:app:assembleDebug` pass; Flutter `flutter analyze` 0 errors and `flutter build apk --debug` of the example pass (the plugin's
+  Kotlin); React Native `typecheck` pass, jest 48 / 48, `:cyl-search-view-controller-react-native:compileDebugKotlin` pass (lint: only
+  CRLF prettier errors of this Windows checkout, 0 with `endOfLine: auto`); mini program `npm test` 201 / 201. Not run: screens,
+  device tests, the iOS bridges (macOS).
+- Status: PARTLY (tables at 100 and compiled; the iOS bridge side and on-screen checks are left).
+- After the macOS review commits (`9ebe4d78`, `3e18b5f0`), rebased on them: `CYLSearchController.activatesOnEditing` is internal now,
+  so its three hand mappings were removed; the new `CYLSearchView.willMove(toWindow:)` (gives the navigation bar back when the view
+  leaves its window) is DONE on Android (`onDetachedFromWindow` now calls `applySystemBars(false)`: the same gap existed there) and N/A
+  on HarmonyOS, the mini program, Flutter and React Native (nothing outside the page or native view is hidden). Every table at 100 again.
+- Android unit tests on this machine fail with `ClassReader` errors under JDK 25 (Android Studio's runtime; Robolectric cannot read its
+  classes) and DevEco's JDK 21 has no `jlink`: there is no JDK 17 here. Not run; GitHub's Platforms job runs them on JDK 17.

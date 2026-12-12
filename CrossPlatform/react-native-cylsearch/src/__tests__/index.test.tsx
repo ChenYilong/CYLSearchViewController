@@ -365,6 +365,11 @@ describe('optional settings of the search bar', () => {
       newSearchImage: 'assets/newSearchImage.png',
       removeSearchImage: 'assets/removeSearchImage.png',
       dismissesKeyboardOnOutsideTouch: true,
+      showsCancelButtonWhenEditing: true,
+      alwaysEnablesCancelButton: false,
+      scopeButtonTitles: ['All', 'Songs'],
+      leadingViewMargins: { top: 5, left: 6 },
+      trailingAccessoryViewsMargins: { right: 7 },
     };
     const { optionsJSON, rest } = CYLSearch.cylSearchBarOptions({
       placeholder: 'Song',
@@ -373,6 +378,8 @@ describe('optional settings of the search bar', () => {
     expect(JSON.parse(optionsJSON)).toEqual({
       ...settings,
       contentInsets: [1, 2, 3, 4],
+      leadingViewMargins: [5, 6, 0, 0],
+      trailingAccessoryViewsMargins: [0, 0, 0, 7],
     });
     expect(Object.keys(JSON.parse(optionsJSON)).sort()).toEqual(
       [...CYLSearch.CYL_SEARCH_BAR_OPTION_KEYS].sort()

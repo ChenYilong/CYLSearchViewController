@@ -368,14 +368,21 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     bar.textFieldMarginsProvider = if (fieldMargins.isEmpty() && searchingFieldMargins.isEmpty()) null else { b, active -> if (active && searchingFieldMargins.isNotEmpty()) fieldActive else field }
     bar.cancelButtonMarginsProvider = if (cancelMargins.isEmpty() && searchingCancelMargins.isEmpty()) null else { b, active -> if (active && searchingCancelMargins.isNotEmpty()) cancelActive else cancel }
     bar.applyCancelButtonFont(cancelButtonFontJSON)
-    if (leadingViewJSON != appliedLeading) {
-      appliedLeading = leadingViewJSON
-      bar.leadingView = accessory(leadingViewJSON, start = 8)
+    // The margins of the options (iOS leadingViewMargins / trailingAccessoryViewsMargins) are the views' own margins.
+    val leadingMargins = optionMargins("leadingViewMargins")
+    val trailingMargins = optionMargins("trailingAccessoryViewsMargins")
+    val leading = "$leadingViewJSON|$leadingMargins"
+    if (leading != appliedLeading) {
+      appliedLeading = leading
+      bar.leadingView = accessory(leadingViewJSON, start = 8, margins = leadingMargins)
     }
-    if (trailingAccessoryViewsJSON != appliedTrailing) {
-      appliedTrailing = trailingAccessoryViewsJSON
+    val trailing = "$trailingAccessoryViewsJSON|$trailingMargins"
+    if (trailing != appliedTrailing) {
+      appliedTrailing = trailing
       val specs = runCatching { JSONArray(trailingAccessoryViewsJSON) }.getOrNull()
-      bar.trailingAccessoryViews = (0 until (specs?.length() ?: 0)).mapNotNull { accessory(specs?.optJSONObject(it)?.toString(), end = 8) }
+      bar.trailingAccessoryViews = (0 until (specs?.length() ?: 0)).mapNotNull {
+        accessory(specs?.optJSONObject(it)?.toString(), end = 8, margins = trailingMargins)
+      }
     }
     // Changes of the shown state animate once the first one is on screen (setShows...(_:animated:)).
     if (shownLeading != showsLeadingView) {
@@ -393,6 +400,18 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     if (navigationFieldStyle && !usesPreset) bar.applyNavigationFieldStyle()
     applySearchButtonLook()
     applyOptions()
+    // The scope bar of `scopeButtonTitles` is rebuilt when the titles change, so its listener is set after every update.
+    bar.segmentedControl?.setOnCheckedChangeListener { group, checkedId ->
+      val index = group.indexOfChild(group.findViewById(checkedId))
+      if (index >= 0) emit("topScopeChange", "index" to index)
+    }
+  }
+
+  /** An inset option of `optionsJSON` ([top, left, bottom, right] in dp) as the Rect(left, top, right, bottom) of the core. */
+  private fun optionMargins(key: String): Rect {
+    val json = optionsJSON?.takeIf { it.isNotEmpty() }?.let { runCatching { JSONObject(it) }.getOrNull() } ?: return Rect()
+    val values = json.optJSONArray(key) ?: return Rect()
+    return rect((0 until values.length()).map { values.optDouble(it, 0.0) })
   }
 
   private fun parseColor(value: String?): Int? = cylParseColor(value)
@@ -441,7 +460,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   }
 
   /** The accessory of a JSON spec: a stroked rounded square (QDSearchBarViewController's 30 x 30 view). */
-  private fun accessory(json: String?, start: Int = 0, end: Int = 0): View? {
+  private fun accessory(json: String?, start: Int = 0, end: Int = 0, margins: Rect = Rect()): View? {
     if (json.isNullOrEmpty()) return null
     val spec = runCatching { JSONObject(json) }.getOrNull() ?: return null
     val density = resources.displayMetrics.density
@@ -454,8 +473,10 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     view.contentDescription = spec.optString("label")
     // The gap to the field is the view's own margin (the core's accessory margins are deprecated).
     view.layoutParams = LayoutParams(size, size).apply {
-      marginStart = (start * density).toInt()
-      marginEnd = (end * density).toInt()
+      marginStart = ((start + margins.left) * density).toInt()
+      marginEnd = ((end + margins.right) * density).toInt()
+      topMargin = (margins.top * density).toInt()
+      bottomMargin = (margins.bottom * density).toInt()
     }
     return view
   }

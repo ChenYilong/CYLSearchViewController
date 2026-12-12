@@ -62,6 +62,12 @@ export interface NativeProps extends ViewProps {
    */
   snapsHeaderSearchBar?: CodegenTypes.WithDefault<boolean, true>;
   /**
+   * A tap on the bar opens the search page over the list (iOS `opensSearchViewOnTap` of `CYLSearchTableViewController`,
+   * `CYLSearchController.activatesOnEditing`); false edits the bar in place, with the page closed. Default true. Android
+   * only so far.
+   */
+  opensSearchViewOnTap?: CodegenTypes.WithDefault<boolean, true>;
+  /**
    * The results of `resultsQuery`, listed while the search has that text; the match is drawn in the tint color. Answer
    * `onUpdateResults` with them: results of another text are not shown (a late answer never fills the list of a newer text).
    */

@@ -48,6 +48,12 @@
 .cyl-cancel { flex: none; padding: 0 0 0 12px; color: #007aff; font-size: 17px; max-width: 200px; overflow: hidden; white-space: nowrap; }
 .cyl-cancel-animated, .cyl-accessory-animated { transition: max-width 0.25s ease-out, opacity 0.25s ease-out; }
 .cyl-cancel-hidden { max-width: 0; padding-left: 0; margin: 0 !important; opacity: 0; pointer-events: none; }
+/* Cancel without the focus while alwaysEnablesCancelButton is false (iOS: a disabled UIButton dims its title). */
+.cyl-cancel-disabled { opacity: 0.35; }
+/* The scope bar under the field (iOS scopeButtonTitles): a segmented control, 36 px high (iOS scopeBarHeight). */
+.cyl-scope-bar { display: flex; margin: 0 12px; height: 32px; padding: 2px; border-radius: 9px; background: rgba(118, 118, 128, 0.12); }
+.cyl-scope-segment { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 7px; font-size: 13px; color: #000; overflow: hidden; white-space: nowrap; }
+.cyl-scope-selected { background: #fff; font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
 /* The accessory views beside the field (iOS leadingAccessoryView / trailingAccessoryView): a width that grows from 0. */
 .cyl-accessory { flex: none; display: flex; align-items: center; overflow: hidden; }
 .cyl-accessory-inner { flex: none; display: flex; align-items: center; box-sizing: content-box; }
@@ -90,4 +96,7 @@
   .cyl-divider { background: rgba(235, 235, 245, 0.6); }
   .cyl-center-text { color: rgba(235, 235, 245, 0.6); }
   .cyl-center-icon { background-color: rgba(235, 235, 245, 0.6); }
+  .cyl-scope-bar { background: rgba(118, 118, 128, 0.24); }
+  .cyl-scope-segment { color: #fff; }
+  .cyl-scope-selected { background: #636366; }
 }

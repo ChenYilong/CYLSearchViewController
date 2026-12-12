@@ -14,6 +14,7 @@ const resources = require('./core/CYLSearchResources');
 module.exports.CYLSearchResources = resources.CYLSearchResources;
 module.exports.CYLSearchSuggestionCachePolicy = resources.CYLSearchSuggestionCachePolicy;
 module.exports.CYLSearchSuggestionCache = resources.CYLSearchSuggestionCache;
+module.exports.CYLSearchMirroredSuggestionCache = resources.CYLSearchMirroredSuggestionCache;
 module.exports.cylFormatString = resources.cylFormatString;
 module.exports.cylNavigationMetrics = resources.cylNavigationMetrics;
 module.exports.cylNavigationMetricsFrom = resources.cylNavigationMetricsFrom;

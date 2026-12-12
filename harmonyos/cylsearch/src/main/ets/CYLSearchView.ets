@@ -7,6 +7,7 @@ import {
   CYLPlaceholderButtonStyle,
   CYLPlaceholderComponent,
   CYLPlaceholderScenario,
+  CYLPlaceholderScenarioCatalog,
   CYLPlaceholderStackView,
   CYLPlaceholderStackViewModel,
   CYLRefreshContainer,
@@ -29,9 +30,15 @@ import {
   CYLSearchBarComponent,
   CYLSearchBarNavigationIcon,
   CYLSearchBarView,
-  CYLSearchBarViewDelegate
+  CYLSearchBarViewDelegate,
+  cylSearchLookColor
 } from './CYLSearchBarView';
-import { CYLSearchResources, CYLSearchSuggestionCache, CYLSearchSuggestionCachePolicy } from './CYLSearchResources';
+import {
+  CYLSearchMirroredSuggestionCache,
+  CYLSearchResources,
+  CYLSearchSuggestionCache,
+  CYLSearchSuggestionCachePolicy
+} from './CYLSearchResources';
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.
 
@@ -208,6 +215,28 @@ function cylSearchResultsHeaderTitle(showsResults: boolean, provider: ((query: s
  */
 function cylSearchViewIgnoresEmptySubmit(text: string): boolean {
   return text.trim().length === 0;
+}
+
+/**
+ * A line break mode name of the plain-value settings (iOS `CYLSearchViewSettings.lineBreakMode`, "byTruncatingTail" or
+ * "truncatingTail", any case) as the text overflow it gives: 0 none (word or character wrapping), 1 clip, 2 ellipsis
+ * (truncating head, tail or middle); -1 for an unknown name.
+ */
+function cylSearchLineBreakOverflow(name: string): number {
+  let plain = name.toLowerCase();
+  if (plain.startsWith('by')) {
+    plain = plain.substring(2);
+  }
+  if (plain === 'wordwrapping' || plain === 'charwrapping') {
+    return 0;
+  }
+  if (plain === 'clipping') {
+    return 1;
+  }
+  if (plain === 'truncatinghead' || plain === 'truncatingtail' || plain === 'truncatingmiddle') {
+    return 2;
+  }
+  return -1;
 }
 
 // MARK: - Pure logic (end)
@@ -1285,6 +1314,7 @@ export class CYLSearchView {
       // A show that began since has the last word: the finished close is not reported as a close.
       cylAnimate(this.uiContext, { duration: this.animationDuration * 1000, curve: Curve.EaseIn, onFinish: () => {
         if (generation === this.generation) {
+          this.clearQueryAfterClose();
           this.delegate?.searchViewDidClose?.(this);
         }
         completion?.();
@@ -1293,8 +1323,56 @@ export class CYLSearchView {
       });
     } else {
       this.open = false;
+      this.clearQueryAfterClose();
       this.delegate?.searchViewDidClose?.(this);
       completion?.();
+    }
+  }
+
+  /**
+   * Clears the query when the search view closes and reports the empty text to `searchViewTextDidChange` and
+   * `searchViewUpdateResults`, as `UISearchController` does when Cancel is tapped (iOS `clearsQueryOnClose`). False by
+   * default.
+   */
+  clearsQueryOnClose: boolean = false;
+
+  private clearQueryAfterClose(): void {
+    if (this.clearsQueryOnClose && this.query.length > 0) {
+      this.setQuery('', false);
+    }
+  }
+
+  /**
+   * Whether anything is listed under the bar: results, suggestions, the empty view or an empty-results or
+   * empty-suggestions placeholder (iOS `listsContent`). False while the page is only the search bar (a host may show a
+   * view of its own there).
+   */
+  get listsContent(): boolean {
+    return this.isEmptyViewShowing || this.showsEmptyResults || this.showsResults || this.showsEmptySuggestions ||
+      (this.suggestionsVisible && this.filteredSuggestions.length > 0);
+  }
+
+  /**
+   * The bottom edge of the search bar in the window, in vp, while the search view is open; `CYLSearchComponent` measures
+   * it. 0 before it is drawn.
+   */
+  searchBarBottom: number = 0;
+
+  /**
+   * Makes `cache` the store of this view, or with undefined gives the view the built-in store of
+   * `suggestionCachePolicy` back (iOS `useMirroredSuggestionCache(_:)`). For a host that applies its settings again and
+   * again: call it after the policy and the name, which each replace the store.
+   */
+  useMirroredSuggestionCache(cache: CYLSearchMirroredSuggestionCache | undefined): void {
+    if (cache !== undefined) {
+      if (this.suggestionCache !== cache) {
+        this.suggestionCache = cache;
+        this.historyChanged();
+      }
+    } else if (this.suggestionCache instanceof CYLSearchMirroredSuggestionCache) {
+      this.suggestionCache = undefined;
+      this.rebuildCache();
+      this.historyChanged();
     }
   }
 
@@ -1889,6 +1967,9 @@ export struct CYLSearchComponent {
           }
           .width('100%')
           .backgroundColor(this.searchView.backgroundColor ?? $r('sys.color.background_primary'))
+          .onAreaChange((_: Area, area: Area) => {
+            this.searchView.searchBarBottom = Number(area.globalPosition.y ?? 0) + Number(area.height);
+          })
           Stack({ alignContent: Alignment.Top }) {
             if (this.searchView.showsDimming && this.searchView.scrimColor !== undefined) {
               // The one overlay: a tap on it ends the search (iOS `scrimColor`, which `dimmingColor` forwards to).
@@ -2075,6 +2156,7 @@ export class CYLSearchTableView {
     this.searchBarView.placeholder = $r('app.string.cyl_search_field');
     this.searchBarView.automaticallyShowsCancelButton = true;
     this.searchBarView.clearsTextOnCancel = true;
+    this.searchBarView.usedAsTableHeaderView = true;
   }
 
   /**
@@ -2232,5 +2314,248 @@ export struct CYLSearchTableComponent {
     .onScrollStop(() => {
       this.searchTable.settle();
     })
+  }
+}
+
+/**
+ * The optional settings of a `CYLSearchView` as one dictionary, for a host that sends plain values (iOS
+ * `CYLSearchViewSettings`, the Flutter and React Native packages): a key that is left out gives the view back what it had
+ * before the key was first set.
+ */
+export class CYLSearchViewSettings {
+  private readonly view: CYLSearchView;
+  private readonly loadImage: (location: string, completion: (image: Resource | undefined) => void) => void;
+  private applied: Map<string, Object> = new Map<string, Object>();
+  private restores: Map<string, () => void> = new Map<string, () => void>();
+  private values: Record<string, Object> = {};
+  private suggestionMatches: string[] = [];
+  private headerTitle: string | undefined = undefined;
+  private headerQuery: string = '';
+  private headerProvider: ((query: string) => string | undefined) | undefined = undefined;
+
+  /**
+   * Makes the settings of `view`; `loadImage` loads the image at a location (a name, a path or a URL of the host) and
+   * calls its completion with it, undefined when it cannot (iOS `init(view:loadImage:)`).
+   */
+  constructor(view: CYLSearchView,
+    loadImage: (location: string, completion: (image: Resource | undefined) => void) => void) {
+    this.view = view;
+    this.loadImage = loadImage;
+  }
+
+  /**
+   * Applies the dictionary (iOS `apply(_:)`). Keys are the property names of `CYLSearchView`: `dividerColor`,
+   * `backgroundColor`, `resultsHeaderTextColor`, `suggestionImageTintColor`, `suggestionBackgroundColor`,
+   * `suggestionTextColor` (colors as an ARGB number or "#RRGGBB" / "#AARRGGBB"), `suggestionLineBreakMode` and
+   * `emptySuggestionsScenario` (their names in any case), `suggestionCacheFooterTitle`, `showsEmptySuggestionsPlaceholder`,
+   * `animationDuration` (seconds), `closesOnSubmit`, `showsVoiceButton`, and `suggestionFilter` (true: the suggestions of
+   * `suggestionMatches` match). `resultsHeaderTitle` is what `resultsHeaderTitleProvider` answers for
+   * `resultsHeaderQuery`; an empty `suggestionImage` shows no icon.
+   */
+  apply(map: Record<string, Object>): void {
+    this.values = map;
+    const view = this.view;
+    this.setColor('dividerColor', () => view.dividerColor, (value: ResourceColor | undefined) => {
+      view.dividerColor = value;
+    });
+    this.setColor('backgroundColor', () => view.backgroundColor, (value: ResourceColor | undefined) => {
+      view.backgroundColor = value;
+    });
+    this.setColor('resultsHeaderTextColor', () => view.resultsHeaderTextColor, (value: ResourceColor | undefined) => {
+      view.resultsHeaderTextColor = value;
+    });
+    this.setColor('suggestionImageTintColor', () => view.suggestionImageTintColor,
+      (value: ResourceColor | undefined) => {
+        view.suggestionImageTintColor = value;
+      });
+    this.setColor('suggestionBackgroundColor', () => view.suggestionBackgroundColor,
+      (value: ResourceColor | undefined) => {
+        view.suggestionBackgroundColor = value;
+      });
+    this.setColor('suggestionTextColor', () => view.suggestionTextColor, (value: ResourceColor | undefined) => {
+      view.suggestionTextColor = value;
+    });
+    this.setValue<TextOverflow>('suggestionLineBreakMode', () => view.suggestionLineBreakMode,
+      (value: TextOverflow) => {
+        view.suggestionLineBreakMode = value;
+      }, (raw: Object): TextOverflow | undefined => CYLSearchViewSettings.lineBreakMode(raw));
+    this.setValue<ResourceStr | undefined>('suggestionCacheFooterTitle', () => view.suggestionCacheFooterTitle,
+      (value: ResourceStr | undefined) => {
+        view.suggestionCacheFooterTitle = value;
+      }, (raw: Object): ResourceStr | undefined => typeof raw === 'string' ? raw as string : undefined);
+    this.setValue<boolean>('showsEmptySuggestionsPlaceholder', () => view.showsEmptySuggestionsPlaceholder,
+      (value: boolean) => {
+        view.showsEmptySuggestionsPlaceholder = value;
+        view.showSuggestions();
+      }, (raw: Object): boolean | undefined => CYLSearchViewSettings.bool(raw));
+    this.setValue<CYLPlaceholderScenario>('emptySuggestionsScenario', () => view.emptySuggestionsScenario,
+      (value: CYLPlaceholderScenario) => {
+        view.emptySuggestionsScenario = value;
+        view.showSuggestions();
+      }, (raw: Object): CYLPlaceholderScenario | undefined => typeof raw === 'string' ?
+        (CYLPlaceholderScenarioCatalog.scenarioNamed(raw as string) ?? undefined) : undefined);
+    this.setValue<number>('animationDuration', () => view.animationDuration, (value: number) => {
+      view.animationDuration = value;
+    }, (raw: Object): number | undefined => typeof raw === 'number' ? raw as number : undefined);
+    this.setValue<boolean>('closesOnSubmit', () => view.closesOnSubmit, (value: boolean) => {
+      view.closesOnSubmit = value;
+    }, (raw: Object): boolean | undefined => CYLSearchViewSettings.bool(raw));
+    this.setValue<boolean>('showsVoiceButton', () => view.searchBarView.showsVoiceButton, (value: boolean) => {
+      view.searchBarView.showsVoiceButton = value;
+    }, (raw: Object): boolean | undefined => CYLSearchViewSettings.bool(raw));
+    this.setValue<((suggestion: string, query: string) => boolean) | undefined>('suggestionFilter',
+      () => view.suggestionFilter, (value: ((suggestion: string, query: string) => boolean) | undefined) => {
+        view.suggestionFilter = value;
+      }, (raw: Object): ((suggestion: string, query: string) => boolean) | undefined => {
+        if (CYLSearchViewSettings.bool(raw) !== true) {
+          return undefined;
+        }
+        return (suggestion: string, query: string): boolean => this.suggestionMatches.includes(suggestion);
+      });
+    this.applyMatches();
+    this.applyHeader();
+    this.applyImage();
+  }
+
+  /**
+   * What the view shows now, as plain values (iOS `state()`): `isActive`, `searchOpen`, `isRefreshing`,
+   * `isEmptyViewShowing`, `searchBarMaxY` (vp), `filteredSuggestions`, `listsContent` (false while nothing is listed under
+   * the bar, so a host may show a view of its own there) and `history` (the cached queries).
+   */
+  state(): Record<string, Object> {
+    const view = this.view;
+    const history: string[] = view.suggestionCache?.cachedQueries() ?? [];
+    const state: Record<string, Object> = {
+      'isActive': view.isActive,
+      'searchOpen': view.isSearchOpen,
+      'isRefreshing': view.isRefreshing,
+      'isEmptyViewShowing': view.isEmptyViewShowing || view.showsEmptyResults || view.showsEmptySuggestions,
+      'searchBarMaxY': view.isSearchOpen ? view.searchBarBottom : 0,
+      'filteredSuggestions': view.filteredSuggestions.slice(),
+      'listsContent': view.listsContent,
+      'history': history.slice()
+    };
+    return state;
+  }
+
+  private applyMatches(): void {
+    const raw = this.values['suggestionMatches'];
+    const matches: string[] = raw !== undefined && Array.isArray(raw) ?
+      (raw as Object[]).filter((item: Object) => typeof item === 'string').map((item: Object) => item as string) : [];
+    if (JSON.stringify(matches) === JSON.stringify(this.suggestionMatches)) {
+      return;
+    }
+    this.suggestionMatches = matches;
+    this.view.showSuggestions();
+  }
+
+  private applyHeader(): void {
+    const titleRaw = this.values['resultsHeaderTitle'];
+    const queryRaw = this.values['resultsHeaderQuery'];
+    const title: string | undefined = typeof titleRaw === 'string' ? titleRaw as string : undefined;
+    const query: string = typeof queryRaw === 'string' ? queryRaw as string : '';
+    if (title === this.headerTitle && (title === undefined || query === this.headerQuery)) {
+      return;
+    }
+    this.headerTitle = title;
+    this.headerQuery = query;
+    if (title === undefined) {
+      if (this.view.resultsHeaderTitleProvider === this.headerProvider) {
+        this.view.resultsHeaderTitleProvider = undefined;
+      }
+      this.headerProvider = undefined;
+      return;
+    }
+    const answer: string = title;
+    // Assigned again for each answer: the assignment is what redraws the header.
+    const provider = (asked: string): string | undefined => asked === query ? answer : undefined;
+    this.headerProvider = provider;
+    this.view.resultsHeaderTitleProvider = provider;
+  }
+
+  // An image loads once per location; taking the key back restores the icon the view had.
+  private applyImage(): void {
+    const raw = this.values['suggestionImage'];
+    const location: string | undefined = typeof raw === 'string' ? raw as string : undefined;
+    if (location !== undefined && this.applied.get('suggestionImage') === location) {
+      return;
+    }
+    if (location === undefined) {
+      if (this.applied.has('suggestionImage')) {
+        this.applied.delete('suggestionImage');
+        this.runRestore('suggestionImage');
+      }
+      return;
+    }
+    if (!this.restores.has('suggestionImage')) {
+      const original = this.view.suggestionImage;
+      this.restores.set('suggestionImage', () => {
+        this.view.suggestionImage = original;
+      });
+    }
+    this.applied.set('suggestionImage', location);
+    if (location.length === 0) {
+      this.view.suggestionImage = undefined;
+      return;
+    }
+    this.loadImage(location, (image: Resource | undefined) => {
+      if (this.applied.get('suggestionImage') === location) {
+        this.view.suggestionImage = image;
+      }
+    });
+  }
+
+  private setColor(key: string, current: () => ResourceColor | undefined,
+    assign: (value: ResourceColor | undefined) => void): void {
+    this.setValue<ResourceColor | undefined>(key, current, assign,
+      (raw: Object): ResourceColor | undefined => cylSearchLookColor(raw));
+  }
+
+  // A value is set again only when it changed (several setters redraw the list); a key that is taken back restores what
+  // the view had.
+  private setValue<T>(key: string, current: () => T, assign: (value: T) => void,
+    read: (raw: Object) => T | undefined): void {
+    const raw: Object | undefined = this.values[key];
+    const value: T | undefined = raw === undefined ? undefined : read(raw);
+    if (raw === undefined || value === undefined) {
+      this.applied.delete(key);
+      this.runRestore(key);
+      return;
+    }
+    if (this.applied.get(key) === raw) {
+      return;
+    }
+    if (!this.restores.has(key)) {
+      const original: T = current();
+      this.restores.set(key, () => {
+        assign(original);
+      });
+    }
+    this.applied.set(key, raw);
+    assign(value as T);
+  }
+
+  private runRestore(key: string): void {
+    const restore = this.restores.get(key);
+    this.restores.delete(key);
+    restore?.();
+  }
+
+  private static bool(raw: Object): boolean | undefined {
+    return typeof raw === 'boolean' ? raw as boolean : undefined;
+  }
+
+  private static lineBreakMode(raw: Object): TextOverflow | undefined {
+    if (typeof raw !== 'string') {
+      return undefined;
+    }
+    const overflow = cylSearchLineBreakOverflow(raw as string);
+    if (overflow === 0) {
+      return TextOverflow.None;
+    }
+    if (overflow === 1) {
+      return TextOverflow.Clip;
+    }
+    return overflow === 2 ? TextOverflow.Ellipsis : undefined;
   }
 }

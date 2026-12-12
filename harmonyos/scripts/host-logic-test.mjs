@@ -920,3 +920,55 @@ describe('outside-touch observers follow the component', () => {
     assert.match(method('componentWillAppear'), /if \(this\.isEditing\) \{\s*this\.startObservingOutsideTouches\(\);/);
   });
 });
+
+describe('cylSearchLookColor', () => {
+  it('turns an ARGB number into #AARRGGBB', () => {
+    assert.equal(logic.cylSearchLookColor(0xFF112233), '#FF112233');
+    assert.equal(logic.cylSearchLookColor(0x80000000), '#80000000');
+  });
+  it('keeps #RRGGBB and #AARRGGBB, refuses anything else', () => {
+    assert.equal(logic.cylSearchLookColor('#a0b0c0'), '#a0b0c0');
+    assert.equal(logic.cylSearchLookColor('#FFA0B0C0'), '#FFA0B0C0');
+    assert.equal(logic.cylSearchLookColor('red'), undefined);
+    assert.equal(logic.cylSearchLookColor('#12345'), undefined);
+    assert.equal(logic.cylSearchLookColor(undefined), undefined);
+    assert.equal(logic.cylSearchLookColor(true), undefined);
+  });
+});
+
+describe('cylSearchLookNumbers', () => {
+  it('takes exactly count numbers', () => {
+    assert.deepEqual(logic.cylSearchLookNumbers([1, 2], 2), [1, 2]);
+    assert.equal(logic.cylSearchLookNumbers([1, 2, 3], 2), undefined);
+    assert.equal(logic.cylSearchLookNumbers([1, '2'], 2), undefined);
+    assert.equal(logic.cylSearchLookNumbers(4, 1), undefined);
+  });
+});
+
+describe('cylSearchScopeSelectionAfterTitles', () => {
+  it('selects the first title, none without titles (iOS segment 0)', () => {
+    assert.equal(logic.cylSearchScopeSelectionAfterTitles(3), 0);
+    assert.equal(logic.cylSearchScopeSelectionAfterTitles(0), -1);
+  });
+});
+
+describe('cylSearchLineBreakOverflow', () => {
+  it('reads the iOS names with or without "by", in any case', () => {
+    assert.equal(logic.cylSearchLineBreakOverflow('byWordWrapping'), 0);
+    assert.equal(logic.cylSearchLineBreakOverflow('charwrapping'), 0);
+    assert.equal(logic.cylSearchLineBreakOverflow('ByClipping'), 1);
+    assert.equal(logic.cylSearchLineBreakOverflow('truncatingTail'), 2);
+    assert.equal(logic.cylSearchLineBreakOverflow('byTruncatingMiddle'), 2);
+    assert.equal(logic.cylSearchLineBreakOverflow('marquee'), -1);
+  });
+});
+
+describe('cylSearchMediaName', () => {
+  it('names the media copy of an iOS image as the import does', () => {
+    assert.equal(logic.cylSearchMediaName('CYLSearchMagnifier'), 'cyl_search_magnifier');
+    assert.equal(logic.cylSearchMediaName('CYLSearchNoResults'), 'cyl_search_no_results');
+    assert.equal(logic.cylSearchMediaName('NoInternet'), 'cyl_search_no_internet');
+    assert.equal(logic.cylSearchMediaName('cyl_search_empty'), 'cyl_search_empty');
+    assert.equal(logic.cylSearchMediaName('  '), '');
+  });
+});

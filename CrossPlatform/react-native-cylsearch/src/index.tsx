@@ -514,6 +514,31 @@ export type SearchBarProps = Omit<
    */
   dismissesKeyboardOnOutsideTouch?: boolean;
   /**
+   * Shows Cancel while the bar is being edited, also when `showsCancelButton` is false (iOS
+   * `showsCancelButtonWhenEditing`, as a `UISearchBar` in a search). The core's default is false.
+   */
+  showsCancelButtonWhenEditing?: boolean;
+  /**
+   * Whether Cancel stays enabled while the field is not being edited (iOS `alwaysEnablesCancelButton`, QMUI
+   * `qmui_alwaysEnableCancelButton`); false disables it until the field has the focus. The core's default is true.
+   */
+  alwaysEnablesCancelButton?: boolean;
+  /**
+   * The titles of a scope bar under the field (iOS `scopeButtonTitles`, `UISearchBar.scopeButtonTitles`); empty has none.
+   * The first title is selected; `onScopeChange` reports a new selection (iOS `segmentedControl`).
+   */
+  scopeButtonTitles?: string[];
+  /**
+   * The space around the view before the field, on top of its 8 pt gap (iOS `leadingViewMargins`, Android
+   * `leadingAccessoryViewMargins`).
+   */
+  leadingViewMargins?: CYLEdgeInsets;
+  /**
+   * The space around each of `trailingAccessoryViews`, on top of the 8 pt gap (iOS `trailingAccessoryViewsMargins`,
+   * Android `trailingAccessoryViewMargins`).
+   */
+  trailingAccessoryViewsMargins?: CYLEdgeInsets;
+  /**
    * The view before the field (`leadingView`) and the views after the text (`trailingAccessoryViews`); give the specs to
    * have the views and `showsLeadingView` / `showsTrailingAccessoryViews` to show them, animated unless `animatesChanges`
    * is false (`setShowsLeadingView(_:animated:)`).

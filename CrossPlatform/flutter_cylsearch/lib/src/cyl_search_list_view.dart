@@ -61,11 +61,42 @@ class CYLSearchListView extends StatefulWidget {
   final ScrollController? controller;
 
   @override
-  State<CYLSearchListView> createState() => _CYLSearchListViewState();
+  State<CYLSearchListView> createState() => CYLSearchListViewState();
 }
 
-class _CYLSearchListViewState extends State<CYLSearchListView> {
+/// The state of a [CYLSearchListView]; reach it with a `GlobalKey<CYLSearchListViewState>` to read where the bar is and
+/// to settle it (iOS `CYLSearchTableViewController`, Android `CYLSearchListView`).
+class CYLSearchListViewState extends State<CYLSearchListView> {
   ScrollController? _own;
+  double _footerHeight = 0;
+
+  /// The height of the room below the last row, in logical pixels: the part of the bar that a short list could not
+  /// scroll out (iOS and Android `footerHeight`). 0 while the bar is not shown or [CYLSearchListView.snapsHeaderSearchBar]
+  /// is off; read it after a layout.
+  double get footerHeight => _footerHeight;
+
+  /// The part of the bar that is out of sight above the list, in logical pixels: 0 fully shown, the bar's height fully
+  /// hidden (iOS and Android `searchBarHiddenHeight`).
+  double get searchBarHiddenHeight {
+    if (!_barShown || !_controller.hasClients) return 0;
+    return _controller.offset.clamp(0, widget.searchBarHeight).toDouble();
+  }
+
+  /// Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more
+  /// than half of it is out (iOS `settleSearchBar()`, QMUI #1160). The list does it by itself when a drag ends.
+  void settleSearchBar() {
+    if (!_barShown || !_controller.hasClients) return;
+    final target = _settleTarget(_controller.offset);
+    if (target != null) _controller.animateTo(target, duration: const Duration(milliseconds: 200), curve: Curves.easeOut);
+  }
+
+  // Where a bar scrolled out by `pixels` settles; null when it is fully shown or fully hidden already.
+  double? _settleTarget(double pixels) {
+    final height = widget.searchBarHeight;
+    if (pixels <= 0 || pixels >= height) return null;
+    return pixels > height / 2 ? height : 0.0;
+  }
+
   ScrollController get _controller => widget.controller ?? (_own ??= ScrollController(initialScrollOffset: _initialOffset));
 
   double get _initialOffset => widget.hidesSearchBarInitially ? widget.searchBarHeight : 0;
@@ -93,10 +124,8 @@ class _CYLSearchListViewState extends State<CYLSearchListView> {
     final end = notification is ScrollEndNotification;
     final dragEnd = notification is UserScrollNotification && notification.direction == ScrollDirection.idle;
     if (!end && !dragEnd) return false;
-    final position = notification.metrics;
-    final height = widget.searchBarHeight;
-    if (position.pixels <= 0 || position.pixels >= height) return false;
-    final target = position.pixels > height / 2 ? height : 0.0;
+    final target = _settleTarget(notification.metrics.pixels);
+    if (target == null) return false;
     // After this frame: the settle starts when the scroll has ended.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_controller.hasClients) {
@@ -122,6 +151,7 @@ class _CYLSearchListViewState extends State<CYLSearchListView> {
       final empty = widget.emptyView;
       // A short list: the room below its last row makes the content one viewport plus the bar, so the bar scrolls out.
       final snapRoom = widget.snapsHeaderSearchBar && _barShown;
+      if (!snapRoom || empty != null) _footerHeight = 0;
       return NotificationListener<ScrollNotification>(
         onNotification: _onScroll,
         child: CustomScrollView(
@@ -135,11 +165,10 @@ class _CYLSearchListViewState extends State<CYLSearchListView> {
               SliverList(delegate: SliverChildBuilderDelegate(widget.itemBuilder, childCount: widget.itemCount)),
               // What a short list lacks to scroll the bar out: the viewport minus the rows, the bar included.
               if (snapRoom)
-                SliverLayoutBuilder(
-                  builder: (context, sliver) => SliverToBoxAdapter(
-                    child: SizedBox(height: (sliver.viewportMainAxisExtent + height - sliver.precedingScrollExtent).clamp(0, double.infinity).toDouble()),
-                  ),
-                ),
+                SliverLayoutBuilder(builder: (context, sliver) {
+                  _footerHeight = (sliver.viewportMainAxisExtent + height - sliver.precedingScrollExtent).clamp(0, double.infinity).toDouble();
+                  return SliverToBoxAdapter(child: SizedBox(height: _footerHeight));
+                }),
             ],
           ],
         ),

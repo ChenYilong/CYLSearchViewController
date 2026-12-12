@@ -281,6 +281,7 @@ for name in ('selectedIndex', 'selectedSearchIndex', 'isEditingNewSearch', 'isBa
         to(bar, name, f'CYLSearchBarState.{name}', 'from `getState()`')
 to(bar, 'selectedItem', 'CYLSearchBarState.selectedIndex', 'the item is the one at that index of `items`')
 to(bar, 'addItem(style:title:image:index:handler:)', f'{bar}.items', 'put the item in the list at that index')
+MANUAL[('CYLSearchView', 'willMove(toWindow:)')] = ('N/A: a UIKit override of the embedded native view, which gives the navigation bar back itself; React Navigation owns the header')
 MANUAL[(bar, 'pinToKeyboard(in:)')] = ('N/A: pins the native view with a native constraint, but the framework lays out the '
                                       'embedded view; pad by the keyboard inset (KeyboardAvoidingView)')
 to('CYLSearchBarViewDelegate', '-searchBarView:shouldSubmitText:', f'{bar}.shouldSubmitText',
@@ -462,6 +463,57 @@ to('CYLSearchNavigationBar', 'holding(_:)', f'{bar}.embedsInNavigationBar')
 to('CYLSearchNavigationBar', 'holding(_:showsBackButton:)', f'{bar}.embedsInNavigationBar {bar}.showsBackButton')
 to('CYLSearchTagListStyle', 'applyGrid(columns:to:)', 'CYLTagListView.columns')
 to('CYLSearchTagListStyle', 'applyBackgroundStyle(named:to:)', 'CYLTagListView.backgroundStyle')
+
+# The aliases and additions the iOS core took from Android, Flutter and QMUI.
+to(bar, 'textFieldMargins', f'{bar}.fieldMargins {bar}.searchingFieldMargins', 'the same value for both states')
+to(bar, 'trailingAccessoryViewMargins', f'{bar}.trailingAccessoryViewsMargins')
+to(bar, 'leadingAccessoryViewMargins', f'{bar}.leadingViewMargins')
+to(bar, 'trailingAccessoryView', f'{bar}.trailingAccessoryViews', 'a list of one')
+to(bar, 'showsTrailingAccessoryView', f'{bar}.showsTrailingAccessoryViews')
+to(bar, 'setShowsTrailingAccessoryView(_:animated:)', f'{bar}.showsTrailingAccessoryViews {bar}.animatesChanges')
+to(bar, 'leadingAccessoryView', f'{bar}.leadingView')
+to(bar, 'showsLeadingAccessoryView', f'{bar}.showsLeadingView')
+to(bar, 'setShowsLeadingAccessoryView(_:animated:)', f'{bar}.showsLeadingView {bar}.animatesChanges')
+to(bar, 'setSearchButtonLook(_:)', f'{bar}.searchButtonItem', 'the Android bridge passes it to the core as is')
+to(bar, 'segmentedControl', f'{bar}.scopeButtonTitles {bar}.onScopeChange', 'the selection arrives as an event')
+to(bar, 'submitFromKeyboard()', f'{bar}.shouldSubmitText', 'the Android bridge calls it once the answer allows the submit')
+to(bar, 'saveFieldLook()', f'{bar}.preset', 'the Android bridge puts the look back when `preset` is left out')
+MANUAL[(bar, 'usedAsTableHeaderView')] = ('N/A: set by the native list that installs the bar as its header '
+                                          '(CYLSearchListView.showsSearchBar); a bar component is never a table header')
+MANUAL[(bar, 'backgroundView')] = ('N/A: a native view; no native view handle crosses to TypeScript '
+                                   '(appearanceStyle.barBackgroundColor colors it)')
+MANUAL[(bar, 'keyboardOverlapHandler')] = ('N/A: reports after pinToKeyboard(in:), which is N/A; the framework tracks the '
+                                          'keyboard (Keyboard events, KeyboardAvoidingView)')
+to(table, 'opensSearchViewOnTap', f'{listing}.opensSearchViewOnTap')
+MANUAL[(table, 'footerHeight')] = ('N/A: a length of the native table\'s scroll layout, which the list keeps by itself; '
+                                   'nothing in TypeScript lays out around it')
+MANUAL[(table, 'searchBarHiddenHeight')] = ('N/A: the scroll position of the native table, which TypeScript does not scroll '
+                                            'or lay out around; the list settles the bar by itself')
+MANUAL[(table, 'settleSearchBar()')] = ('N/A: the native list settles the bar by itself when a drag ends '
+                                        '(snapsHeaderSearchBar); TypeScript does not scroll the native table')
+to(page, 'listsContent', 'CYLSearchViewState.listsContent', 'from `getState()`')
+to(page, 'useMirroredSuggestionCache(_:)', f'{page}.suggestionCache', 'the Android bridge makes your store the page\'s store with it')
+to(resources, 'imagePNGData(named:)', f'{resources}.image', 'a data URI of the PNG')
+to(style, 'tagContentHorizontalInset', tag_list, 'its native tag list takes the default inset')
+to(style, 'backgroundStyle(named:)', f'{tag_list}.backgroundStyle', 'a string')
+mirrored = 'CYLSearchMirroredSuggestionCache'
+to(mirrored, mirrored, f'{store} {page}.suggestionCache', 'the Android bridge keeps the native copy of your store with it')
+to(mirrored, 'init(onChange:String?:)', f'{page}.suggestionCache', 'a change calls your store')
+to(mirrored, 'cachedQueries()', f'{store}.cachedQueries')
+to(mirrored, 'addQuery(_:)', f'{store}.addQuery {page}.addQuery')
+to(mirrored, 'removeQuery(_:)', f'{store}.removeQuery {page}.removeQuery')
+to(mirrored, 'removeAllQueries()', f'{store}.removeAllQueries {page}.clearHistory')
+to(mirrored, 'replace(_:)', f'{page}.suggestionCache', 'the package sends the list of your store after each change')
+settings_class = 'CYLSearchViewSettings'
+to(settings_class, settings_class, page, 'the settings props, which the Android bridge applies with it')
+to(settings_class, 'init(view:loadImage:@escaping:)', page, 'the Android bridge makes one per page')
+to(settings_class, 'apply(_:)', ' '.join(f'{page}.{name}' for name in (
+    'dividerColor', 'backgroundColor', 'resultsHeaderTextColor', 'suggestionTextColor', 'clearsQueryOnClose')),
+   'the settings props, applied after each update')
+to(settings_class, 'state()', f'{page}.getState')
+ANDROID_ONLY |= {f'{bar}.{name}' for name in ('onScopeChange',)} | {
+    f'{page}.{name}' for name in ('clearsQueryOnClose', 'hidesNavigationBarDuringPresentation')} | {
+    f'{listing}.opensSearchViewOnTap'}
 
 
 

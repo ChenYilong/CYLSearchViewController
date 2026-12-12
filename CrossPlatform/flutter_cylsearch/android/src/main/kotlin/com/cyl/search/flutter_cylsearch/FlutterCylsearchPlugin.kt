@@ -302,6 +302,7 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         searchView.scrimColor = (arguments["scrimColor"] as? Number)?.toInt()
         searchView.supportsSwipeToDismissSearch = arguments["supportsSwipeToDismissSearch"] as? Boolean ?: false
         searchView.noResultsText = (arguments["noResultsText"] as? String)?.takeIf { it.isNotEmpty() }
+        searchView.clearsQueryOnClose = arguments["clearsQueryOnClose"] as? Boolean ?: false
         handlesNavigationButton = arguments["handlesNavigationButton"] == true
         reportsContent = arguments["reportsContent"] == true
         // Last, so that a value set here wins over the ones above and over the init block.
@@ -561,6 +562,10 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
                 "performFirstLevelTap" -> bar.performFirstLevelTap()
                 "hideKeyboard" -> bar.hideKeyboard()
                 "setIconified" -> bar.setIconified(callArguments["iconified"] == true, callArguments["animated"] as? Boolean ?: true)
+                // The core's goBack(): in a toolbar the back arrow's tap is the bridge's handler (out, then `didTapBackButton`);
+                // without an arrow, the navigation button's tap.
+                "goBack" -> bar.backButtonHandler?.invoke() ?: searchBarViewNavigationButtonClicked(bar)
+                "submitFromKeyboard" -> bar.submitFromKeyboard()
                 "state" -> return@setMethodCallHandler result.success(mapOf(
                     "selectedIndex" to bar.selectedIndex,
                     "selectedSearchIndex" to bar.selectedSearchIndex,
@@ -590,6 +595,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         bar.setSearchButtonLook(arguments["searchButtonLook"] as? Map<String, Any?> ?: emptyMap())
         apply(arguments)
         barOptions.apply(arguments["options"] as? Map<*, *> ?: emptyMap<Any, Any>())
+        // The scope bar is made again when its titles change: listen to the one there is now (Dart `onScopeButtonSelected`).
+        bar.segmentedControl?.setOnCheckedChangeListener { group, id ->
+            val index = group.indexOfChild(group.findViewById<View>(id))
+            if (index >= 0) channel.invokeMethod("scopeButtonSelected", mapOf("index" to index))
+        }
     }
 
     /**

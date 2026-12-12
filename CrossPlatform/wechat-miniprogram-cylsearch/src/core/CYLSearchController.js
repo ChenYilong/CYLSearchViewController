@@ -253,6 +253,19 @@ class CYLSearchController {
   }
 
   /**
+   * Whether editing the field activates the search (its page opens over the contents; iOS `activatesOnEditing`). True by
+   * default; false edits the field in place, with the page closed (`CYLSearchTableViewController.opensSearchViewOnTap`).
+   * The search view's `activatesOnEditing`, which `<cyl-search>` reads.
+   */
+  get activatesOnEditing() {
+    return this.searchView.activatesOnEditing;
+  }
+
+  set activatesOnEditing(value) {
+    this.searchView.activatesOnEditing = !!value;
+  }
+
+  /**
    * Starts or ends the search, with animation when `animated`.
    */
   setActive(active, animated = true) {

@@ -73,6 +73,24 @@ COMPONENT = {
     ('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)'): '`CYLSearchTableViewController.searchControllerUpdateResultsFor`',
     ('CYLSearchTableViewController', 'showEmptyView(scenario:)'): '`CYLSearchTableViewController.showEmptyViewForScenario`',
     ('CYLSearchView', 'suggestionCacheHeaderView'): 'N/A: the mini program has no view objects; `<cyl-search>` draws the cache header',
+    # The iOS APIs that Android, Flutter and React Native had first (accessory aliases, list screen, bridges).
+    ('CYLSearchBarView', 'trailingAccessoryViewsMargins'): '`CYLSearchBarView.trailingAccessoryMargins` (`<cyl-search-bar trailingAccessoryMargins>`)',
+    ('CYLSearchBarView', 'trailingAccessoryViewMargins'): '`CYLSearchBarView.trailingAccessoryMargins` / `CYLSearchBar.trailingAccessoryViewMargins` (`<cyl-search-bar trailingAccessoryMargins>`)',
+    ('CYLSearchBarView', 'leadingViewMargins'): '`CYLSearchBarView.leadingAccessoryMargins` (`<cyl-search-bar leadingAccessoryMargins>`)',
+    ('CYLSearchBarView', 'leadingAccessoryViewMargins'): '`CYLSearchBarView.leadingAccessoryMargins` / `CYLSearchBar.leadingAccessoryViewMargins` (`<cyl-search-bar leadingAccessoryMargins>`)',
+    ('CYLSearchBarView', 'trailingAccessoryView'): '`<cyl-search-bar>` slot `trailing` (multiple slots)',
+    ('CYLSearchBarView', 'leadingAccessoryView'): '`<cyl-search-bar>` slot `leading`',
+    ('CYLSearchBarView', 'backgroundView'): 'N/A: the mini program has no view objects; the bar background is CSS (`CYLSearchBarAppearance.styles(…).bar`)',
+    ('CYLSearchView', 'willMove(toWindow:)'): 'N/A: `<cyl-search coversNavigationBar>` is an overlay inside the component; removing the component removes it, and the WeChat navigation bar is never hidden',
+    ('CYLSearchView', 'hidesNavigationBarDuringPresentation'): '`<cyl-search coversNavigationBar>` (the overlay reaches under the custom navigation bar; false by default, as on iOS)',
+    ('CYLSearchResources', 'imagePNGData(named:)'): 'N/A: a mini program hands images over as paths (`CYLSearchResources.imageNamed`); no host in another language needs encoded PNG bytes',
+    ('CYLSearchTableViewController', 'footerHeight'): '`<cyl-search showsSearchBar>` `footerHeight()` (the component draws the list screen and measures its bar)',
+    ('CYLSearchTableViewController', 'searchBarHiddenHeight'): '`<cyl-search showsSearchBar>` `searchBarHiddenHeight()` (the component knows the scroll offset; `cylSearchBarHiddenHeight`)',
+    ('CYLSearchTableViewController', 'settleSearchBar()'): '`<cyl-search showsSearchBar>` `settleSearchBar()` (the component scrolls the list)',
+    ('CYLSearchViewSettings', None): 'N/A: a bridge for a host written in another language (Flutter, React Native); a mini program page sets the same plain values as `<cyl-search>` properties',
+    ('CYLSearchViewSettings', 'init(view:loadImage:@escaping:)'): 'N/A: no bridge to make (see the class); `<cyl-search>` takes images as paths, which need no loader',
+    ('CYLSearchViewSettings', 'apply(_:)'): 'N/A: no bridge (see the class); the page\'s `setData` on the `<cyl-search>` properties applies the values, and a property left out keeps its default',
+    ('CYLSearchViewSettings', 'state()'): 'N/A: no bridge (see the class); a page reads the same state from `<cyl-search>` methods (`isActive()`, `isRefreshing()`, `isEmptyViewShowing()`) and `CYLSearchView`',
 }
 
 

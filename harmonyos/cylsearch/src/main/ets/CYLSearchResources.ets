@@ -18,6 +18,28 @@ function cylQueriesAdding(queries: string[], query: string, maximumCount: number
   return result.slice(0, Math.max(1, maximumCount));
 }
 
+/**
+ * The media name of a library image: an iOS name ("CYLSearchMagnifier", "NoResults") in snake case with the
+ * `cyl_search_` prefix ("cyl_search_magnifier"), as harmonyos/scripts/import-ios-resources.py names the copies; a
+ * media name ("cyl_search_magnifier") as it is; "" for a blank name.
+ */
+function cylSearchMediaName(name: string): string {
+  const trimmed = name.trim();
+  if (trimmed.startsWith('cyl_')) {
+    return trimmed;
+  }
+  const plain = trimmed.startsWith('CYLSearch') ? trimmed.substring('CYLSearch'.length) : trimmed;
+  let snake = '';
+  for (let i = 0; i < plain.length; i++) {
+    const character = plain.charAt(i);
+    if (i > 0 && character >= 'A' && character <= 'Z') {
+      snake += '_';
+    }
+    snake += character.toLowerCase();
+  }
+  return snake.length === 0 ? '' : 'cyl_search_' + snake;
+}
+
 // MARK: - Pure logic (end)
 
 const CYL_SUGGESTION_DATABASE: string = 'cyl_search_suggestions.db';
@@ -405,6 +427,69 @@ class CYLSearchSuggestionStore implements CYLSearchSuggestionCache {
 }
 
 /**
+ * A `CYLSearchSuggestionCache` for a store that cannot answer at once, such as one written in Dart or JavaScript (iOS
+ * `CYLSearchMirroredSuggestionCache`): it keeps a copy of the queries, which the list reads, and reports every change to
+ * `onChange` (the call name `addQuery`, `removeQuery` or `removeAllQueries`, and the query). The store then sends its own
+ * list back with `replace`. Give it to a view with `CYLSearchView.useMirroredSuggestionCache`.
+ */
+export class CYLSearchMirroredSuggestionCache implements CYLSearchSuggestionCache {
+  private queries: string[] = [];
+  private readonly onChange: (call: string, query: string | undefined) => void;
+
+  /**
+   * Makes an empty copy that reports each change to `onChange` (iOS `init(onChange:)`).
+   */
+  constructor(onChange: (call: string, query: string | undefined) => void) {
+    this.onChange = onChange;
+  }
+
+  /**
+   * The copy of the queries, newest first (iOS `cachedQueries()`).
+   */
+  cachedQueries(): string[] {
+    return this.queries.slice();
+  }
+
+  /**
+   * Adds the trimmed `query` at the front, without repeating it, and reports `addQuery`; empty text is ignored (iOS
+   * `addQuery(_:)`).
+   */
+  addQuery(query: string): void {
+    const trimmed = query.trim();
+    if (trimmed.length === 0) {
+      return;
+    }
+    this.queries = cylQueriesAdding(this.queries, trimmed, Number.MAX_SAFE_INTEGER);
+    this.onChange('addQuery', trimmed);
+  }
+
+  /**
+   * Removes `query` from the copy and reports `removeQuery` (iOS `removeQuery(_:)`).
+   */
+  removeQuery(query: string): void {
+    this.queries = this.queries.filter((value: string) => value !== query);
+    this.onChange('removeQuery', query);
+  }
+
+  /**
+   * Empties the copy and reports `removeAllQueries` (iOS `removeAllQueries()`).
+   */
+  removeAllQueries(): void {
+    this.queries = [];
+    this.onChange('removeAllQueries', undefined);
+  }
+
+  /**
+   * Takes the list of the store behind this one, newest first, and tells the screens that show it to list it again,
+   * also when it equals the copy (a change made through this cache reaches them only this way; iOS `replace(_:)`).
+   */
+  replace(queries: string[]): void {
+    this.queries = queries.slice();
+    cylSearchAnnounceHistory(this);
+  }
+}
+
+/**
  * Images and localized strings of the library's resources (iOS `CYLSearchResources`, the resource bundle of the pod).
  */
 export class CYLSearchResources {
@@ -449,6 +534,25 @@ export class CYLSearchResources {
       return $r('sys.symbol.arrow_clockwise');
     }
     return undefined;
+  }
+
+  /**
+   * The library image `name` as PNG bytes, for a host that sends plain values (iOS `imagePNGData(named:)`, the Flutter and
+   * React Native packages): the iOS name ("CYLSearchMagnifier") or the media name ("cyl_search_magnifier") of an image of
+   * the library's resources, which ship as PNG files, so their bytes are returned as they are; undefined when it is
+   * missing or empty.
+   */
+  static imagePNGData(context: common.Context, name: string): Uint8Array | undefined {
+    const media = cylSearchMediaName(name);
+    if (media.length === 0) {
+      return undefined;
+    }
+    try {
+      const data = context.resourceManager.getMediaByNameSync(media);
+      return data.length > 0 ? data : undefined;
+    } catch (error) {
+      return undefined;
+    }
   }
 
   /**

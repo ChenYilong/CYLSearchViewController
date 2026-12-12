@@ -33,6 +33,7 @@ export class CYLSearchTableViewController {
   private searchBarStore: CYLSearchBar | undefined = undefined;
   private showsBar: boolean = false;
   private loaded: boolean = false;
+  private opensOnTap: boolean = true;
 
   /**
    * Whether the search bar is shown as the list header (QMUI `shouldShowSearchBar`, default false). The controller and
@@ -94,6 +95,49 @@ export class CYLSearchTableViewController {
 
   set hidesSearchBarInitially(value: boolean) {
     this.table.hidesSearchBarInitially = value;
+  }
+
+  /**
+   * Whether a tap on the bar opens the search page over the list (iOS and Android `opensSearchViewOnTap`). True by
+   * default; false edits the bar in place, with Cancel while it is being edited and the text cleared by it, and no page
+   * (the search controller's `activatesOnEditing`); the text still reaches
+   * `searchControllerUpdateResultsForSearchString`.
+   */
+  get opensSearchViewOnTap(): boolean {
+    return this.opensOnTap;
+  }
+
+  set opensSearchViewOnTap(value: boolean) {
+    this.opensOnTap = value;
+    this.applyOpensSearchViewOnTap();
+  }
+
+  /**
+   * The height of the room below the last row, in vp: the part of the bar that a short list could not scroll out (iOS
+   * and Android `footerHeight`). 0 while the bar is not the list header.
+   */
+  get footerHeight(): number {
+    return this.table.showsHeader ? this.table.fillerHeight : 0;
+  }
+
+  /**
+   * The part of the bar that is out of sight above the list, in vp: 0 fully shown, the bar's height fully hidden (iOS
+   * and Android `searchBarHiddenHeight`).
+   */
+  get searchBarHiddenHeight(): number {
+    if (!this.table.showsHeader || this.table.headerHeight <= 0) {
+      return 0;
+    }
+    return Math.min(Math.max(0, this.table.scroller.currentOffset().yOffset), this.table.headerHeight);
+  }
+
+  /**
+   * Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more
+   * than half of it is out (QMUI #1160, iOS `settleSearchBar()`). The list does it by itself when scrolling stops; this
+   * is the same by hand.
+   */
+  settleSearchBar(): void {
+    this.table.settle();
   }
 
   /**
@@ -160,8 +204,20 @@ export class CYLSearchTableViewController {
     controller.searchResultsDelegate = new CYLSearchTableViewControllerDelegate(this);
     this.searchControllerStore = controller;
     this.searchBarStore = controller.searchBar;
+    if (!this.opensOnTap) {
+      this.applyOpensSearchViewOnTap();
+    }
     this.setUpSearchBar();
     controller.installSearchBar(this.table);
+  }
+
+  // The bar in the list edits in place without the page (iOS `applyOpensSearchViewOnTap`); the list bar already clears
+  // its text with Cancel.
+  private applyOpensSearchViewOnTap(): void {
+    this.table.searchBarView.showsCancelButtonWhenEditing = !this.opensOnTap;
+    if (this.searchControllerStore !== undefined) {
+      this.searchControllerStore.activatesOnEditing = this.opensOnTap;
+    }
   }
 
   private removeSearchController(): void {

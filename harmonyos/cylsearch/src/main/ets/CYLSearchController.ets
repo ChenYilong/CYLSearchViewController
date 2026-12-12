@@ -1,6 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { CYLPlaceholderScenario } from 'cyl-table-view-place-holder';
 import { CYLSearchBar } from './CYLSearchBar';
+import { CYLSearchBarView, CYLSearchBarViewDelegate } from './CYLSearchBarView';
 import { CYLSearchSuggestionCache } from './CYLSearchResources';
 import {
   CYLSearchEmptyView,
@@ -222,6 +223,15 @@ export class CYLSearchController {
   private installedTable: CYLSearchTableView | undefined = undefined;
   private reportedSearchBarMaxY: number = 0;
   private historyListeners: ((query: string) => void)[] = [];
+  private activates: boolean = true;
+  // The header bar's events while it edits in place (`activatesOnEditing` false): its text is the search text.
+  private readonly headerBarEvents: CYLSearchBarViewDelegate = {
+    searchBarViewTextDidChange: (_: CYLSearchBarView, text: string) => {
+      if (!this.activates) {
+        this.view.query = text;
+      }
+    }
+  };
 
   /**
    * A controller for `searchView`, or for a new search page (iOS `init(contentsViewController:resultsViewController:)`,
@@ -456,6 +466,23 @@ export class CYLSearchController {
   }
 
   /**
+   * Whether editing the field activates the search, that is a tap on the header bar of `installSearchBar` opens the
+   * search page over the contents (iOS `activatesOnEditing`). True by default; false edits that bar in place, with the
+   * page closed: its text goes to the search as it changes, so `searchControllerUpdateResultsForSearchString` can
+   * filter the list itself (`CYLSearchTableViewController.opensSearchViewOnTap`).
+   */
+  get activatesOnEditing(): boolean {
+    return this.activates;
+  }
+
+  set activatesOnEditing(value: boolean) {
+    this.activates = value;
+    if (this.installedTable !== undefined) {
+      this.installedTable.searchView = value ? this.view : undefined;
+    }
+  }
+
+  /**
    * Enters or leaves the search (QMUI `setActive:animated:`).
    */
   setActive(active: boolean, animated: boolean): void {
@@ -493,7 +520,12 @@ export class CYLSearchController {
     table.searchBarView.appearanceStyle = this.view.searchBarView.appearanceStyle;
     table.searchBarView.centersPlaceholder = this.view.searchBarView.centersPlaceholder;
     table.searchBarView.textFieldMargins = this.view.searchBarView.textFieldMargins;
-    table.searchView = this.view;
+    table.searchBarView.usedAsTableHeaderView = true;
+    if (table.searchBarView.delegate === undefined) {
+      table.searchBarView.delegate = this.headerBarEvents;
+    }
+    // With `activatesOnEditing` off the bar edits in place: no search page opens on a tap.
+    table.searchView = this.activates ? this.view : undefined;
     table.showsSearchBar = true;
     this.installedTable = table;
     this.view.setSnapsHeader(this.snaps, table);
@@ -508,6 +540,9 @@ export class CYLSearchController {
     }
     table.searchView = undefined;
     table.showsSearchBar = false;
+    if (table.searchBarView.delegate === this.headerBarEvents) {
+      table.searchBarView.delegate = undefined;
+    }
     this.searchBar.usedAsTableHeaderView = false;
   }
 

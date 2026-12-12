@@ -64,7 +64,23 @@ class CYLSearchTagListStyle {
   }
 
   static set tagBackgroundStyle(value) {
-    tagBackgroundStyle = String(value).toLowerCase() === 'liquidglass' ? 'liquidGlass' : 'flat';
+    tagBackgroundStyle = CYLSearchTagListStyle.backgroundStyle(value);
+  }
+
+  /**
+   * The default horizontal inner inset of a tag, in px (the 14 of a drawn Liquid Glass tag; iOS
+   * `tagContentHorizontalInset`): the left and right `contentInsets` that `applyDefaults` sets.
+   */
+  static get tagContentHorizontalInset() {
+    return 14;
+  }
+
+  /**
+   * The background style for `name` (iOS `backgroundStyle(named:)`): "liquidGlass" for "liquidGlass" (any case), "flat"
+   * for any other name.
+   */
+  static backgroundStyle(name) {
+    return String(name).toLowerCase() === 'liquidglass' ? 'liquidGlass' : 'flat';
   }
 
   /**
@@ -96,7 +112,8 @@ class CYLSearchTagListStyle {
           borderWidth: 0,
         });
       }
-      Object.assign(appearance, { cornerRadius: tagCornerRadius, contentInsets: { top: 0, left: 14, bottom: 0, right: 14 }, fontSize: 17, textColor: dark ? '#FFFFFF' : '#000000' });
+      const inset = CYLSearchTagListStyle.tagContentHorizontalInset;
+      Object.assign(appearance, { cornerRadius: tagCornerRadius, contentInsets: { top: 0, left: inset, bottom: 0, right: inset }, fontSize: 17, textColor: dark ? '#FFFFFF' : '#000000' });
     });
     Object.assign(style, {
       backgroundStyle: tagBackgroundStyle,
@@ -156,7 +173,8 @@ class CYLSearchTagListStyle {
    * material, anything else, "" or "flat" is flat; the other style values stay.
    */
   static applyBackgroundStyle(name, configuration) {
-    configuration.style = Object.assign({}, configuration.style, { backgroundStyle: String(name).toLowerCase() === 'liquidglass' ? 'liquidGlass' : 'flat', sectionBackgroundStyle: String(name).toLowerCase() === 'liquidglass' ? 'liquidGlass' : 'flat' });
+    const style = CYLSearchTagListStyle.backgroundStyle(name);
+    configuration.style = Object.assign({}, configuration.style, { backgroundStyle: style, sectionBackgroundStyle: style });
     CYLSearchTagListHeader.applyRefreshIcon(configuration);
   }
 }

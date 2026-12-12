@@ -95,7 +95,7 @@ OWNERS = {
     'CYLSearchView': ['CYLSearchView', 'CYLSearchViewWidgetController'],
     'CYLSearchBarView': ['CYLSearchBarView', 'CYLSearchBarWidgetController'],
     'CYLSearchController': ['CYLSearchView', 'CYLSearchViewWidgetController', 'CYLSearchListView'],
-    'CYLSearchTableViewController': ['CYLSearchListView'],
+    'CYLSearchTableViewController': ['CYLSearchListView', 'CYLSearchListViewState'],
 }
 
 # Hand mappings: (iOS type, Swift declaration) -> ([Dart names], note), or 'N/A: reason' / 'TODO: note'.
@@ -354,6 +354,51 @@ to('CYLSearchNavigationBar', 'holding(_:showsBackButton:)', f'{bar}.embedsInNavi
 to('CYLSearchNavigationBar', 'init(frame:)', f'{bar}.embedsInNavigationBar')
 to('CYLSearchTagListStyle', 'applyGrid(columns:to:)', 'CYLTagListView.columns')
 to('CYLSearchTagListStyle', 'applyBackgroundStyle(named:to:)', 'CYLTagListView.backgroundStyle')
+
+# The members the iOS core took from Android, Flutter and React Native.
+# The accessory aliases: the Flutter bar has the plural names only.
+for swift, ref in (('trailingAccessoryView', f'{bar}.trailingAccessoryViews'),
+                   ('showsTrailingAccessoryView', f'{bar}.showsTrailingAccessoryViews'),
+                   ('setShowsTrailingAccessoryView(_:animated:)', f'{calls}.setShowsTrailingAccessoryViews'),
+                   ('trailingAccessoryViewMargins', f'{bar}.trailingAccessoryViewsMargins'),
+                   ('leadingAccessoryView', f'{bar}.leadingView'),
+                   ('showsLeadingAccessoryView', f'{bar}.showsLeadingView'),
+                   ('setShowsLeadingAccessoryView(_:animated:)', f'{calls}.setShowsLeadingView'),
+                   ('leadingAccessoryViewMargins', f'{bar}.leadingViewMargins')):
+    to(bar, swift, ref, 'the same member under its Flutter name')
+to(bar, 'setSearchButtonLook(_:)', f'{bar}.searchButtonItem', 'the look values of an item; the plugin sends them as that map')
+to(bar, 'saveFieldLook()', f'{bar}.preset', 'declarative: a preset set back to null gives the field its look back')
+to(bar, 'segmentedControl', f'{bar}.scopeButtonTitles {bar}.onScopeButtonSelected', 'the selection crosses as an index')
+MANUAL[(bar, 'backgroundView')] = ('N/A: a native view; no native view handle crosses to Dart. Its color is '
+                                   'CYLSearchBarAppearance.barBackgroundColor')
+MANUAL[('CYLSearchView', 'willMove(toWindow:)')] = ('N/A: a UIKit override of the embedded native view, which gives the navigation bar back itself; the Flutter route owns its own app bar')
+MANUAL[(bar, 'keyboardOverlapHandler')] = ('N/A: reports the keyboard over the view of pinToKeyboard(in:), which is N/A; '
+                                           'Flutter reports the keyboard as MediaQuery.viewInsets')
+to(table, 'opensSearchViewOnTap', 'CYLSearchListView.onSearchBarTap',
+   'null edits the bar in place; a callback opens your search page')
+MANUAL[(page, 'hidesNavigationBarDuringPresentation')] = (
+    "N/A: a Flutter app's navigation bar is a widget of its own route (AppBar), which the native search view cannot hide")
+to(page, 'useMirroredSuggestionCache(_:)', f'{page}.suggestionCache', 'a store of yours, or null for the built-in one')
+to('CYLSearchResources', 'imagePNGData(named:)', f'{resources}.image', 'PNG data')
+to('CYLSearchTagListStyle', 'tagContentHorizontalInset', tag_list, 'its native tag list takes the default inset')
+to('CYLSearchTagListStyle', 'backgroundStyle(named:)', f'{tag_list}.backgroundStyle', 'by name')
+# The native copy of a store that answers late: the plugin keeps one for a Dart CYLSearchSuggestionCache.
+mirror = 'CYLSearchMirroredSuggestionCache'
+for swift in (mirror, 'init(onChange:String?:)', 'replace(_:)'):
+    to(mirror, swift, f'{page}.suggestionCache', 'the plugin keeps the native copy of a Dart store and its changes')
+for name in ('cachedQueries', 'addQuery', 'removeQuery', 'removeAllQueries'):
+    to(mirror, f'{name}()' if name in ('cachedQueries', 'removeAllQueries') else f'{name}(_:)', f'{store}.{name}',
+       'the Dart store answers; asynchronous')
+# The plain-value settings of the search view: in Dart each key is a widget parameter.
+settings = 'CYLSearchViewSettings'
+to(settings, settings, page, 'its parameters; the plugin applies them as this dictionary')
+to(settings, 'init(view:loadImage:@escaping:)', f'{page}.new', 'images are asset keys')
+to(settings, 'apply(_:)', f'{page}.new', 'rebuild the widget with other parameters')
+to(settings, 'state()', f'{driver}.isActive {driver}.isRefreshing {driver}.isEmptyViewShowing {driver}.searchBarMaxY '
+   f'{driver}.filteredSuggestions {driver}.listsContent {driver}.history', 'one call per value')
+ANDROID_ONLY |= {f'{bar}.{name}' for name in ('showsCancelButtonWhenEditing', 'alwaysEnablesCancelButton',
+                                               'usedAsTableHeaderView', 'scopeButtonTitles')} | {
+    f'{calls}.goBack', f'{calls}.submitFromKeyboard', f'{driver}.listsContent', f'{page}.clearsQueryOnClose'}
 
 
 def main():
