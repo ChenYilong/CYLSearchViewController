@@ -181,6 +181,10 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   port of the HUD top bar and of `PageLoadFailed`) and CollectionViewClassifyMenu `d2fd13bee3471e157421bbfa9630274a6887fd95` (replaces `c8e913ff`;
   its draft pull request 78: the list title is drawn, close to its board). CYLTabBarController stays `b10d4702`. Android, the mini program
   and the Flutter and React Native hosts keep their pins. TODO: move both to the merge commits once the pull requests are merged.
+- 2026-12-13, HarmonyOS only, second move: CollectionViewClassifyMenu `da21687617f3f5cd7b0156d9941638c9a8abe52f` replaces `d2fd13be`
+  in `harmonyos/oh-package.json5` (a later commit of the same branch, pull request 78, still unmerged). Checked with
+  `bash scripts/ci-platforms.sh harmonyos` (host checks); the HarmonyOS example was not built with hvigor at this pin. Android keeps
+  `c8e913ff`.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 

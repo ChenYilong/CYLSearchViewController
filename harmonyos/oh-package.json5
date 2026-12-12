@@ -4,7 +4,7 @@
   "dependencies": {},
   "cylTabBarControllerCommit": "b10d47028f4a5e19f3ba60a362534cfe3fa86a4b",
   "cylTableViewPlaceHolderCommit": "5a3224d1d1c7b64ef69945d0d09a1d055668334f",
-  "collectionViewClassifyMenuCommit": "d2fd13bee3471e157421bbfa9630274a6887fd95",
+  "collectionViewClassifyMenuCommit": "da21687617f3f5cd7b0156d9941638c9a8abe52f",
   "overrides": {
     "@ohos/lottie": "2.0.38",
     "@tencent/libpag": "4.5.102",
