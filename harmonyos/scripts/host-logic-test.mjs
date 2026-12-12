@@ -972,3 +972,31 @@ describe('cylSearchMediaName', () => {
     assert.equal(logic.cylSearchMediaName('  '), '');
   });
 });
+
+describe('imageNamed: the iOS image names reach the media files', () => {
+  const resources = readFileSync(join(core, 'CYLSearchResources.ets'), 'utf8');
+  // One order for both lists; a bare sort() compares UTF-16 code units (Sonar S2871).
+  const byName = (a, b) => a.localeCompare(b);
+  const listed = [...resources.matchAll(/^ {2}'(cyl_search_[a-z_]+)': \$r\('app\.media\.([a-z_]+)'\),?$/gm)];
+  const files = readdirSync(join(core, '..', 'resources', 'base', 'media')).map((name) => name.replace(/\.png$/, '')).sort(byName);
+  it('every media file has one line, and every line names its own file', () => {
+    assert.deepEqual(listed.map((m) => m[1]).sort(byName), files);
+    for (const m of listed) {
+      assert.equal(m[1], m[2]);
+    }
+  });
+  it('maps an iOS name as Android drawableName does', () => {
+    assert.equal(logic.cylSearchMediaName('CYLSearchNoResults'), 'cyl_search_no_results');
+    assert.equal(logic.cylSearchMediaName('CYLSearchSignalWifiOff'), 'cyl_search_signal_wifi_off');
+    assert.equal(logic.cylSearchMediaName('CYLSearchMagnifier'), 'cyl_search_magnifier');
+    assert.equal(logic.cylSearchMediaName('NoResults'), 'cyl_search_no_results');
+  });
+  it('every iOS bundle image (one per name) has a media file', () => {
+    const bundle = join(here, '..', '..', 'Resources', 'CYLSearchViewController.bundle');
+    const names = new Set(readdirSync(bundle).filter((name) => name.endsWith('.png'))
+      .map((name) => name.replace(/(@[23]x)?\.png$/, '')));
+    for (const name of names) {
+      assert.ok(files.includes(logic.cylSearchMediaName(name)), `${name} has no media file`);
+    }
+  });
+});

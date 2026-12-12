@@ -5160,3 +5160,71 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   on HarmonyOS, the mini program, Flutter and React Native (nothing outside the page or native view is hidden). Every table at 100 again.
 - Android unit tests on this machine fail with `ClassReader` errors under JDK 25 (Android Studio's runtime; Robolectric cannot read its
   classes) and DevEco's JDK 21 has no `jlink`: there is no JDK 17 here. Not run; GitHub's Platforms job runs them on JDK 17.
+
+## TODO (2026-12-12, Windows): platform gaps outside the API score, publish dry run, compile checks only
+
+- Branch: `fix/harmonyos-image-names-and-cactus`, from `master` at `1732df56`. Windows session (DevEco, Android SDK, Flutter, Node).
+- Request (forwarded by the macOS session from the owner): close the platform gaps of items 4, 6 and 7 of the 2026-12-09 entry "sweep
+  every open TODO" where this machine can; dry-run `scripts/publish-android.sh` and `scripts/publish-platforms.sh` for the next version
+  (no upload, no tag); this round each platform gets compile checks only ("集成方自己测试，只保留编译检查", English: "integrators test
+  it themselves; keep only the compile checks"); workflow YAML unchanged; no merge, tag, publish or tab bar version change.
+- Acceptance: 100 = every gap fixed with a compile check or its blocker named, both dry runs reported step by step, the compile check of
+  every platform reported (pass, fail or not run). 60 = the gaps triaged.
+- Done (code):
+  1. HarmonyOS `CYLSearchResources.imageNamed` returned the eight short system symbols only. It now also returns the library's 43 image
+     files by their iOS name (`CYLSearchNoResults`, `CYLSearchMagnifier`; mapped as Android `drawableName` does) and logs a missing name.
+     `$r` takes literals only, so the files are listed once; `host-logic-test.mjs` checks the list against `resources/base/media` and
+     every iOS bundle image against the list (116 / 116).
+  2. HarmonyOS empty cache: the example registered the engine views but no placeholder animator except the core's GIF, so
+     `CYLPlaceholderNoDrafts.json` showed its static icon. `cylRegisterExampleAnimationEngines` now registers the Lottie, PAG, Rive and
+     SVGA placeholder animators (`CYLAnimatedItemEnginePlaceholderAnimator.registerForType`). Not seen on screen (compile check only).
+- Answered without code:
+  - HarmonyOS item badge over the first character of a text item: the upstream fix `6009bbe4` is an ancestor of the HarmonyOS pin
+    1.101.2 (`b10d4702`, GitHub compare: 27 ahead, 0 behind), so the vendored badge has it. Not seen on screen.
+  - Android `badgeContentInsets` default `4,0,4,0`: meant. It is a sentinel: equal to it, nothing is passed to CYLBadge, which keeps
+    its own `badgeMargin` (`CYLSearchBarItem.cylBadgeStyle`; HarmonyOS does the same with `4`). Costs: the reported default differs
+    from iOS (`4,4,4,4`), and an app that sets exactly `4,0,4,0` gets CYLBadge's margin. Changing it is the owner's decision.
+  - Android image badge: blocked upstream (CYLBadge Android has no image badge) and the tab bar version must not change this round.
+  - Item 7 (Android example tab bar light in dark mode, React Native centre title): CYLTabBarController / owner, not this repository.
+- Compile checks (2026-12-12, this machine, tree of this branch):
+
+  | Platform | Command | Result |
+  |:---|:---|:---|
+  | Android | `gradlew :app:assembleDebug` | pass |
+  | HarmonyOS | `hvigorw -p module=entry@emulator assembleHap` (DevEco), plus `ci-platforms.sh harmonyos` | pass |
+  | Flutter | `flutter analyze --no-fatal-infos lib test` | pass (8 infos) |
+  | React Native | `yarn typecheck` (tsc) | pass |
+  | Mini program | `node --check` on 58 JS files, JSON parse | pass; WXML not checked |
+  | Unit and UI test suites | | not run (owner: compile checks only) |
+
+- Publish dry runs for 0.1.5 (nothing uploaded, no tag):
+  - `publish-platforms.sh all 0.1.5`: stops at once, `CHANGELOG.md has no heading "## 0.1.5"`. The steps below ran with a temporary
+    heading that was removed again.
+  - mini-program: package staged and packed (93 files, 122.3 kB); `--publish` would stop: npm has no `cyl-tag-list-miniprogram@^1.0.2`.
+  - react-native: the Maven siblings are there; `--publish` would stop: `cyl-search-view-controller:0.1.5` is not on Maven Central (it
+    is published by the Android step first); the upload is not wired yet (the script says so).
+  - android (`publish-android.sh staging --version 0.1.5`): Gradle staging passed, POM and files checked, bundle of 25 files, unsigned
+    (no `SIGNING_KEY`). Note printed: the POM names the siblings by their old artifactIds. First run failed at the bundle step only
+    because `python3` on this machine is the Microsoft Store stub; passed with `python3` pointing to `py -3`.
+  - harmonyos: prints the manual ohpm steps.
+- Status: PARTLY (the code gaps fixed and compiled; seen on screen: not done, by the owner's scope).
+
+## DONE (2026-12-12; TODO 2026-12-12, Windows): the local CI dry run passes on a Windows host
+
+- Branch: `fix/local-ci-windows-host`, from `master` at `1732df56`. Windows session.
+- Prompt (verbatim, the part this entry answers): "continue TODO (missing points): … 使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。"
+- Prompt (English): "Continue the TODOs (missing points) … Test in the local environment: iOS on the macOS machine, the rest on the
+  Windows machine. Forward tasks to the matching session; do not wait for CI results."
+- Found: `bash scripts/local-ci.sh --quick` on `master` in Git for Windows gave 13 passed, 10 failed. No failure was in the code:
+  `python3` is the Microsoft Store stub there (8 table steps), and the checkout had CRLF line endings (`shellcheck` SC1017; Prettier in
+  the React Native lint).
+- Fix: `local-ci.sh` takes the first of `python3`, `python` and `py -3` that really runs, and sets `PYTHONUTF8`; a new
+  `.gitattributes` keeps `*.sh` and the React Native package's `.js`, `.ts` and `.tsx` files LF on every host.
+- Acceptance: 100 = the quick run passes every step on Windows with no step "not run", and the workflows are unchanged; 60 = the
+  table steps run.
+- Result: 23 passed, 0 failed, 0 not run (Windows 11, Git Bash, `--quick`: the macOS jobs are not part of it). Not run here: the
+  macOS jobs, and the script on macOS or Linux after this change (the Python lookup takes `python3` first there, as before).
+- Also on 2026-12-12: no open pull request in this repository; the owner's request about open pull requests (scores of 90 or more,
+  reviews fixed) was relayed to the Windows sessions of CYLTableViewPlaceHolder (77), CYLTabBarController (845, 844, 813, 836) and
+  CollectionViewClassifyMenu (74). CYLWebViewController 1 (draft) has no session known here.
+- Status: 100 / 100.
