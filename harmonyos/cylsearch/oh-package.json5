@@ -8,6 +8,7 @@
   "dependencies": {
     "cyl-table-view-place-holder": "file:../vendor/cylplaceholder",
     "cyl-collection-view-classify-menu": "file:../vendor/classifymenu",
-    "cyl-badge": "file:../vendor/cylbadge"
+    "cyl-badge": "file:../vendor/cylbadge",
+    "cyl-utils": "file:../vendor/cylutils"
   }
 }

@@ -227,6 +227,11 @@ interface CYLSearchBarViewDelegate {
     fun searchBarViewSearchButtonClicked(searchBarView: CYLSearchBarView) {}
 
     /**
+     * The stop button was tapped: the default search button while `isLoading` is true (a web view's `stopLoading`).
+     */
+    fun searchBarViewStopButtonClicked(searchBarView: CYLSearchBarView) {}
+
+    /**
      * Cancel was tapped.
      */
     fun searchBarViewCancelButtonClicked(searchBarView: CYLSearchBarView) {}
@@ -777,6 +782,46 @@ class CYLSearchBarView @JvmOverloads constructor(
      */
     var searchButtonHandler: ((CYLSearchBarView) -> Unit)? = null
 
+    // URL field (docs/web-view-support.md)
+
+    /**
+     * Whether the page of the field's address is loading: false by default. While true the default search button is a stop
+     * button (the clear icon in the `Icon` style, the localized "Stop" in the `Text` style) and a tap tells the delegate
+     * `searchBarViewStopButtonClicked` instead of searching (`searchButtonHandler` is not called). A bar without the default
+     * search button (`showsSearchButton` false, an editing bar, `Multiple` mode) shows no stop button.
+     */
+    var isLoading: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            rebuildSearchButton()
+        }
+
+    /**
+     * Whether the whole text is selected when the field gets the focus, as a browser's address field does, so typing
+     * replaces the address: false by default.
+     */
+    var selectsAllOnFocus: Boolean = false
+        set(value) {
+            field = value
+            textField.setSelectAllOnFocus(value)
+        }
+
+    /**
+     * The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as
+     * the return key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it
+     * combines with any look of `applyPreset` (a web view's address field: `applyPreset(NavigationField)`, then this).
+     * Complete the typed text with `CYLSearchURLCompletion.completedURL`.
+     */
+    fun applyURLFieldInput() {
+        keyboardType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+        autocapitalizationType = CYLTextAutocapitalizationType.None
+        autocorrectionType = CYLTextAutocorrectionType.No
+        returnKeyType = EditorInfo.IME_ACTION_GO
+        selectsAllOnFocus = true
+        showsCancelButtonWhenEditing = true
+    }
+
     // The fill `applyNavigationFieldStyle()` set last, so a light/dark switch can follow it.
     private var navigationFieldFill: Int? = null
 
@@ -809,12 +854,16 @@ class CYLSearchBarView @JvmOverloads constructor(
         get() = showsSearchButton && !isEditingBar && mode != CYLSearchBarMode.Multiple
 
     private fun makeSearchButtonItem(): CYLSearchBarItem {
-        val title = searchButtonTitle ?: context.getString(R.string.cyl_search_submit)
+        val title = if (isLoading) context.getString(R.string.cyl_search_stop) else searchButtonTitle ?: context.getString(R.string.cyl_search_submit)
         val item = when (searchButtonStyle) {
             CYLSearchBarSearchButtonStyle.Text -> CYLSearchBarItem(CYLSearchBarItemStyle.Text, title, null)
             CYLSearchBarSearchButtonStyle.Icon -> CYLSearchBarItem(
                 CYLSearchBarItemStyle.Icon, title,
-                searchButtonImage ?: ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_search),
+                if (isLoading) {
+                    ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_clear)
+                } else {
+                    searchButtonImage ?: ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_search)
+                },
             ).apply {
                 // A filled capsule with the icon in the inverse color: black with a white magnifier in light mode, white with a black one in dark mode.
                 val dark = isNight(context)
@@ -847,6 +896,7 @@ class CYLSearchBarView @JvmOverloads constructor(
     private fun searchButtonTapped() {
         val handler = searchButtonHandler
         when {
+            isLoading -> delegate?.searchBarViewStopButtonClicked(this)
             handler != null -> handler(this)
             !text.isNullOrBlank() -> submit()
             else -> delegate?.searchBarViewSearchButtonClicked(this)

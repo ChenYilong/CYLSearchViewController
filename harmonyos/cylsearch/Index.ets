@@ -59,3 +59,35 @@ export {
   CYLSearchSuggestionCache,
   CYLSearchSuggestionCachePolicy
 } from './src/main/ets/CYLSearchResources';
+
+// Web view support (docs/web-view-support.md): re-exports of this library's own dependencies, so that a module which declares
+// cyl-search-view-controller only (CYLWebViewController's cylwebview) can name them. Only public symbols that exist at the
+// pinned commits (harmonyos/oh-package.json5). UNVERIFIED (static, 2026-12-12): not built with hvigor.
+// The loading HUD, and the placeholder with actions for a page that failed to load (cyl-table-view-place-holder).
+export {
+  CYLPlaceholderHUD,
+  CYLPlaceholderHUDStyle,
+  CYLPlaceholderHUDMaskType,
+  CYLPlaceholderHUDState,
+  CYLPlaceholderHUDDismissCompletion,
+  CYLPlaceholderHUDView,
+  CYLPlaceholderHUDInstallOverlayPresenter,
+  CYLPlaceholderScenario,
+  CYLPlaceholderAction,
+  CYLPlaceholderActions,
+  CYLPlaceholderComponent,
+  CYLPlaceholderStackView,
+  CYLPlaceholderStackViewModel,
+  CYLPlaceholderActionHandler
+} from 'cyl-table-view-place-holder';
+// The lifecycle registry of CYLDeallocBlockExecutor (cyl-dealloc-block-executor, re-exported by cyl-utils): the scope of a page
+// and its teardown blocks.
+export {
+  LifecycleRegistry,
+  LifecycleController,
+  LifecycleCenter,
+  LifecycleEvent,
+  LifecycleTiming,
+  CYLLifecycleBridge
+} from 'cyl-utils';
+export type { LifecycleCallback, LifecycleInfo } from 'cyl-utils';

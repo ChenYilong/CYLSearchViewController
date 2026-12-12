@@ -51,4 +51,144 @@ pull to refresh together while a page loads. Android core only in this task; the
     commits pushed with a draft pull request (5); emulator screenshot of the field, top bar and error page with labels (5).
   - Pass (60): pin, the URL field, scheme completion and the coordinator exist with green unit tests, and the documents say what is
     missing.
-- Status: 2026-12-12 task record written; nothing implemented yet.
+- Status (2026-12-12): implemented on Android, unit tests green, pushed (draft pull request 60, base `feat/url-back-forward-buttons`).
+  Score 90 of 100: pin moved and built 10; URL field, select all on focus, loading state 20; scheme completion 10; coordinator 30;
+  `:cylsearch:testDebugUnitTest` green 10 (214 tests, 0 failures, JDK 17, Gradle 9.4.1, Windows; 44 of them new); documents, parity rows
+  and CHANGELOG 5; pushed with a draft pull request 5.
+  - TODO (5 points): the HarmonyOS re-exports are not built (no `harmonyos/vendor` in this worktree, hvigor not run). Static checks
+    only: `node harmonyos/scripts/check-ios-parity.mjs` (711 match), `host-logic-test.mjs` (128 pass), `check-accessibility-i18n.mjs`
+    (0 problems).
+  - TODO (5 points): no emulator run and no screenshot of the field, the top bar and the error page (the rules ask for a labelled
+    screenshot of a visible change; not taken in this task).
+
+## What was added (Android core, `com.cyl.search`)
+
+All additive: no existing name, default or behaviour changed.
+
+| API | What it does |
+|:---|:---|
+| `CYLSearchBarView.applyURLFieldInput()` | The URL field preset: URL keyboard, no capitalization, no correction, return key Go, select all on focus, Cancel while editing. Input behaviour only; it keeps the look, so call `applyPreset(CYLSearchBarPreset.NavigationField)` first. |
+| `CYLSearchBarView.selectsAllOnFocus` | The whole text is selected when the field gets the focus. False by default. |
+| `CYLSearchBarView.isLoading` | While true the default search button is a stop button (the clear icon, or the localized "Stop" in the text style). False by default. |
+| `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` | The stop button was tapped. `searchButtonHandler` and the search are not called while loading. |
+| `CYLSearchURLCompletion.completedURL(text)`, `hasScheme(text)` | Scheme completion, a pure function (rule below). |
+| `CYLSearchPageLoadCoordinator(container, scrollView, searchBarView)` | Drives the field, the progress HUD, the error page and pull to refresh together: `pageStarted(url)`, `progressChanged(0..1)`, `pageFinished(url)`, `pageFailed(url, description)`, `pageLeft()`, `addressChanged(url)`, `historyChanged(canGoBack, canGoForward)`, `retry()`, `beginRefreshing()`; `retryHandler`, `refreshHandler`, `progressHUD`, `failureView`, `state`, `searchBarView`. |
+| `CYLSearchPageLoadState`, `CYLSearchPageLoadPhase` | The state machine without views (`phase`, `url`, `progress`, `failureDescription`, `isRefreshing`, `isLoading`, `showsProgress`, `showsFailure`); read only, the coordinator changes it. |
+| `CYLSearchView.setRefreshHandler(handler, scrollView, triggerMode)` | The existing refresh API with `CYLRefreshTriggerMode`; `OnEdge` lets only a drag that started at the top become a pull. The two-parameter form is unchanged (`Anywhere`). |
+
+Why a function and not a new `CYLSearchBarPreset` value: the presets are looks (each starts from `resetFieldLook()` and none touches the
+keyboard), an address field needs a look and the URL input together, and a new enum value would reach every `when` over the presets
+and the Flutter and React Native bridges, which map preset names.
+
+Why the stop button is the default search button: every field keeps one built-in search button and never a second one
+(`docs/instructions/core.md`, rule 5), so the loading state changes that button's look and action. Its icon is the core's existing
+`cyl_search_ic_clear`; no new image was added (tag `resources`). The text "Stop" (en, ja, zh-Hans, zh-Hant) is in
+`res/values*/cyl_search_page_load_strings.xml`, written by hand: the generated `cyl_search_strings.xml` comes from the iOS bundle, which
+has no such key until iOS gets the loading state (TODO below).
+
+### Scheme completion: the rule
+
+`CYLSearchURLCompletion.completedURL(text)`, in order:
+
+1. The text is trimmed. An empty text stays empty.
+2. A text with a scheme is returned as it is: `name://…`, or `name:…` when what follows the colon is not a port number (`about:blank`,
+   `mailto:a@b.c`, `data:…`). `localhost:8080` and `example.com:8080/x` are a host with a port, not a scheme.
+3. A text that starts with `//` gets the scheme of rule 4 and a colon.
+4. Any other text gets `http://` when its host is `localhost`, ends with `.localhost`, or is an IP literal (IPv4 such as `127.0.0.1`,
+   `10.0.2.2`, `192.168.1.20`; IPv6 in brackets such as `[::1]`), with or without a port. Every other text gets `https://`.
+
+It does no search: a text with spaces is completed like any other. Tests: `CYLSearchURLCompletionTest`.
+
+### The coordinator's behaviour
+
+- `pageStarted`: the error page goes away, the field shows the address and the stop button, the top bar starts. A start that follows a
+  failure of the same address reported before it keeps the error page (an HTTP error arrives before the page starts).
+- `progressChanged`: moves the top bar; below 1 before `pageStarted` it starts the loading state too (a slow response). Ignored while the
+  error page shows. No bar during a pull to refresh, which has its own indicator.
+- `pageFinished`: the bar fills and fades, the refresh indicator ends, the search button comes back. After a failure the error page stays.
+- `pageFailed`: CYLTableViewPlaceHolder's `componentsForPageLoadFailed` with the description and the address, on the theme's background,
+  over the container; Retry calls `retry()`, which removes the error page, starts the loading state and calls `retryHandler`.
+- `pageLeft`: everything goes away; the field keeps its text.
+- The field's text follows the address unless the person is editing (`isActive`). The coordinator sets no delegate.
+- It imports nothing of `android.webkit`. The container must be a layout whose children overlap (a `FrameLayout`); the scroll view needs a
+  parent before `refreshHandler` is set.
+- Not done here: the lifecycle of the page through CYLDeallocBlockExecutor (rule 5 of the web view's lifecycle rules) stays in the web
+  view's `CYLWebViewPageLifecycle`; the coordinator only reports `pageLeft`.
+
+### How CYLWebViewController's `CYLWebViewContainer.kt` would use it
+
+Read at its branch state of 2026-12-12 (not changed by this task). Today it builds the HUD, the error view, the refresh guard and the
+address logic by hand; with this API:
+
+- `createAddressBar()`: `applyPreset(NavigationField)`, then `applyURLFieldInput()` (replaces the six lines and
+  `textField.setSelectAllOnFocus(true)`); optionally `showsBackForwardButtons = true`.
+- `addressForInput(text)`: `CYLSearchURLCompletion.completedURL(text)` (replaces the two regular expressions; `10.0.2.2` and every other
+  IP literal get `http://`).
+- `createView()`: `coordinator = CYLSearchPageLoadCoordinator(pageContainer, webView, addressBar)`, `coordinator.retryHandler = { onRetryLoad() }`,
+  `coordinator.refreshHandler = { onPullToRefresh() }`. This replaces `progressHUD`, `errorView`, `failedBeforeStart`, `dragStartedAtTop`,
+  the `FrameLayout` subclass that records `ACTION_DOWN`, the `ScrollBoundaryDecider` and the direct `CYLSearchView.setRefreshHandler` call.
+- `onPageStarted(url)`: `coordinator.pageStarted(url)` after the page lifecycle calls. `onLoadProgressChanged(progress)`:
+  `coordinator.progressChanged(progress / 100f)`. `onPageFinished(url)`: `coordinator.pageFinished(url)`. `onPageLoadFailed(url, description)`:
+  `coordinator.pageFailed(url, description)`. `onAddressChanged(url)` (from `doUpdateVisitedHistory`): `coordinator.addressChanged(url)` and
+  `coordinator.historyChanged(webView.canGoBack(), webView.canGoForward())`. `destroy()`: `coordinator.pageLeft()`.
+- The container stays the field's delegate: Go loads `completedURL`, Cancel and the end of editing put `coordinator.state.url` back, and
+  the new `searchBarViewStopButtonClicked` calls `webView.stopLoading()`; `searchBarViewBackButtonClicked` / `…ForwardButtonClicked` call
+  `goBack()` / `goForward()`.
+- Visible differences from today: a thin bar at the top instead of the box in the centre, the error page names the error and the
+  address, and Retry removes the error page at once.
+
+## Other platforms
+
+Not ported in this task. `TODO` by default (rule `cyl-api-parity`); the Android core → iOS table with these rows is
+`docs/ios-api-alignment.md`, section A (regenerated 2026-12-12).
+
+| Android API | iOS | HarmonyOS | Flutter | React Native | Mini program |
+|:---|:---|:---|:---|:---|:---|
+| `applyURLFieldInput()` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `selectsAllOnFocus` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `isLoading`, `searchBarViewStopButtonClicked` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `CYLSearchURLCompletion` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `CYLSearchPageLoadCoordinator`, `CYLSearchPageLoadState`, `CYLSearchPageLoadPhase` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `setRefreshHandler(handler, scrollView, triggerMode)` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| The text "Stop" in the shared string table (`search.stop`) | TODO (the iOS bundle first, then the import scripts) | TODO | TODO | TODO | TODO |
+
+## HarmonyOS: re-exports (not built)
+
+`harmonyos/cylsearch/Index.ets` re-exports, in a block of its own at the end, public symbols of the library's dependencies, so a module
+that declares `cyl-search-view-controller` only can name them. Checked against the `Index.ets` of each module at the pinned commits
+(`harmonyos/oh-package.json5`: CYLTableViewPlaceHolder `7dbe5e1f`, CYLTabBarController `b10d4702`).
+
+- From `cyl-table-view-place-holder`: `CYLPlaceholderHUD`, `CYLPlaceholderHUDStyle`, `CYLPlaceholderHUDMaskType`, `CYLPlaceholderHUDState`,
+  `CYLPlaceholderHUDDismissCompletion`, `CYLPlaceholderHUDView`, `CYLPlaceholderHUDInstallOverlayPresenter`; and for an error page with
+  Retry: `CYLPlaceholderScenario`, `CYLPlaceholderAction`, `CYLPlaceholderActions`, `CYLPlaceholderComponent`, `CYLPlaceholderStackView`,
+  `CYLPlaceholderStackViewModel`, `CYLPlaceholderActionHandler`.
+- From `cyl-utils` (which re-exports `cyl-dealloc-block-executor`): `LifecycleRegistry`, `LifecycleController`, `LifecycleCenter`,
+  `LifecycleEvent`, `LifecycleTiming`, `CYLLifecycleBridge`, and the types `LifecycleCallback`, `LifecycleInfo`. For this,
+  `harmonyos/cylsearch/oh-package.json5` declares `cyl-utils` (`file:../vendor/cylutils`, already synced by
+  `harmonyos/scripts/sync-sub-repositories.sh`): `cyl-badge`, the declared way to it, does not re-export it.
+- Do not exist on HarmonyOS at those commits, so nothing is re-exported for them: a top bar progress style
+  (`CYLPlaceholderHUDProgressStyle`), the `PageLoadFailed` scenario and `componentsForPageLoadFailed` (also absent from the HarmonyOS
+  folder of CYLTableViewPlaceHolder `1b728942`), a refresh for content without a `Scroller`, event names for a web page in
+  CYLDeallocBlockExecutor.
+- TODO: build with hvigor (`C:\cylbuild\harmonyos`, after `sync-sub-repositories`); check the ohpm publishing form of the new `cyl-utils`
+  dependency (docs/Publishing-Platforms.md); a HarmonyOS port of the coordinator.
+
+## Shared files touched (for the rebase onto pull request 59's branch)
+
+`android/merged/cylsearch/src/main/kotlin/com/cyl/search/CYLSearchBarView.kt` (the delegate method after
+`searchBarViewSearchButtonClicked`; the block "URL field" after `searchButtonHandler`; three lines in `makeSearchButtonItem` and
+`searchButtonTapped`), `CYLSearchView.kt` (the refresh helper and the companion), `harmonyos/cylsearch/Index.ets` (a block at the end),
+`harmonyos/cylsearch/oh-package.json5`, `CHANGELOG.md` (an entry of its own), `docs/ios-api-alignment.md` (generated),
+`docs/instructions/dependencies.md`, `android/merged/gradle.properties`.
+
+## TODO
+
+- TODO: emulator run with a real `WebView` as the scroll view (pull at the top, a drag from the middle, the top bar, the error page),
+  with labelled screenshots. The `OnEdge` gesture itself (CYLTableViewPlaceHolder's code) is not tested here: the tests check only that the header gets the mode.
+- TODO: CYLWebViewController adopts the coordinator (its session), then pins this branch's commit.
+- TODO: after CYLTableViewPlaceHolder pull request 82 is merged, move `cyl.placeholder.commit` to the merge commit; a Maven release of
+  this core with the coordinator needs a CYLTableViewPlaceHolder release that has the new API (`cyl.placeholder.maven`).
+- TODO: the Flutter and React Native Android hosts were not built against the new pin in this task.
+- TODO: the Android strings of the back and forward buttons of pull request 59 (`"back"`, `"forward"`) are written in code, and "Stop"
+  is in a hand-written resource file: both belong in the shared string table once the iOS bundle has the keys.
+- TODO: the other platforms (table above) and the HarmonyOS build.
