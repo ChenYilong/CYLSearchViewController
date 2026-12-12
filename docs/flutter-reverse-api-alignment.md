@@ -13,9 +13,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 100 |
 
-Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / rows).
+Rows: 430; counterpart 426, N/A 4, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -58,9 +58,9 @@ Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / ro
 | `CYLSearchBarAppearance.searchIconImage` | An asset key for the magnifier (iOS `searchIconImage`). | `CYLSearchBarAppearance.searchIconImage` |
 | `CYLSearchBarAppearance.textFieldBackgroundImage` | An asset key for the background of the field (iOS `textFieldBackgroundImage`); it wins over [fieldBackgroundColor]. | `CYLSearchBarAppearance.textFieldBackgroundImage` |
 | `CYLSearchBarAppearance.tintColor` | The color of Cancel and of the cursor (iOS `tintColor`). | `CYLSearchBarAppearance.tintColor` |
-| `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of [CYLSearchBarView.showsBackForwardButtons] (Android `CYLSearchBarBackForwardButtonStyle`, iOS `.liquidGlass`). | TODO |
-| `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle. | TODO |
-| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through. | TODO |
+| `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of [CYLSearchBarView.showsBackForwardButtons] (Android `CYLSearchBarBackForwardButtonStyle`, iOS `.liquidGlass`). | `CYLSearchBarBackForwardButtonStyle` |
+| `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle. | `CYLSearchBarBackForwardButtonStyle.flat` |
+| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through. | `CYLSearchBarBackForwardButtonStyle.liquidGlass` |
 | `CYLSearchBarExpansionAnimation` | How the field of an iconified bar opens and closes (iOS `CYLSearchBarExpansionAnimation`). | `CYLSearchBarExpansionAnimation` |
 | `CYLSearchBarExpansionAnimation.circularReveal` | A circle grows from the icon until it uncovers the field. | `CYLSearchBarExpansionAnimation.circularReveal` |
 | `CYLSearchBarExpansionAnimation.fade` | The field grows from the icon and fades in. | `CYLSearchBarExpansionAnimation.fade` |
@@ -159,9 +159,9 @@ Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / ro
 | `CYLSearchBarView.appearance` | The merged default style (iOS `appearanceStyle`); null keeps the native default. | `CYLSearchBarView.appearanceStyle` |
 | `CYLSearchBarView.autocapitalizationType` | Automatic capitalization (iOS `autocapitalizationType`). | `CYLSearchBarView.autocapitalizationType` |
 | `CYLSearchBarView.autocorrectionType` | Autocorrection (iOS `autocorrectionType`). | `CYLSearchBarView.autocorrectionType` |
-| `CYLSearchBarView.backForwardButtonStyle` | The look of the back and forward buttons: [CYLSearchBarBackForwardButtonStyle.flat] (default) or [CYLSearchBarBackForwardButtonStyle.liquidGlass]. | TODO |
-| `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and sends no click. Default true. | TODO |
-| `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). A disabled button is dimmed and sends no click. Default true. | TODO |
+| `CYLSearchBarView.backForwardButtonStyle` | The look of the back and forward buttons: [CYLSearchBarBackForwardButtonStyle.flat] (default) or [CYLSearchBarBackForwardButtonStyle.liquidGlass]. | `CYLSearchBarView.backForwardButtonStyle` |
+| `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and sends no click. Default true. | `CYLSearchBarView.canGoBack` |
+| `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). A disabled button is dimmed and sends no click. Default true. | `CYLSearchBarView.canGoForward` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.cancelButtonFontSize` | The Cancel button's text size (iOS `cancelButtonFont`); null uses the text's. | `CYLSearchBarView.cancelButtonFont` |
 | `CYLSearchBarView.cancelButtonMargins` | The space around the Cancel button at rest (iOS `cancelButtonMarginsProvider(bar, false)`). A negative left value pulls Cancel toward the field. | `CYLSearchBarView.cancelButtonMarginsProvider` |
@@ -204,7 +204,7 @@ Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / ro
 | `CYLSearchBarView.navigationShadowOpacity` | The shadow of that circle, 0 to 1 (iOS `navigationShadowOpacity`). | `CYLSearchBarView.navigationShadowOpacity` |
 | `CYLSearchBarView.new` | Creates the search bar. | `CYLSearchBarView.init(frame:)` |
 | `CYLSearchBarView.newSearchImage` | [CYLSearchBarMode.multiple]: an asset for the new search button (iOS `newSearchImage`). | `CYLSearchBarView.newSearchImage` |
-| `CYLSearchBarView.onBackButtonClicked` | The back button was tapped (Android `searchBarViewBackButtonClicked`): call the web view's `goBack`. | TODO |
+| `CYLSearchBarView.onBackButtonClicked` | The back button was tapped (Android `searchBarViewBackButtonClicked`): call the web view's `goBack`. | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` |
 | `CYLSearchBarView.onBackPressed` | The back button of the navigation bar was tapped ([showsBackButton]): pop the route. | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:`, `CYLSearchBarView.navigationHandler`, `CYLSearchNavigationBar.backHandler` |
 | `CYLSearchBarView.onBeginEditing` | Editing started (iOS `searchBarViewDidBeginEditing(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewDidBeginEditing:` |
 | `CYLSearchBarView.onCancel` | Cancel was tapped (iOS `searchBarViewCancelButtonClicked(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:`, `CYLSearchBarView.delegate` |
@@ -212,7 +212,7 @@ Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / ro
 | `CYLSearchBarView.onEditingSubmitted` | [editingBar]: the action button or the return key, with the trimmed text; the field is cleared after it and [onSubmitted] is not called. | `CYLSearchBarView.editingSubmitHandler` |
 | `CYLSearchBarView.onEndEditing` | Editing ended (iOS `searchBarViewDidEndEditing(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:` |
 | `CYLSearchBarView.onFirstLevelTap` | The first-level field was tapped ([pushesOnTap]): push the second-level search page. | `CYLSearchBarView.onFirstLevelTap` |
-| `CYLSearchBarView.onForwardButtonClicked` | The forward button was tapped (Android `searchBarViewForwardButtonClicked`): call the web view's `goForward`. | TODO |
+| `CYLSearchBarView.onForwardButtonClicked` | The forward button was tapped (Android `searchBarViewForwardButtonClicked`): call the web view's `goForward`. | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` |
 | `CYLSearchBarView.onIconifiedChanged` | The field opened or closed (iOS `searchBarView(_:didChangeIconified:)`; see [isIconified]). | `CYLSearchBarViewDelegate.-searchBarView:didChangeIconified:` |
 | `CYLSearchBarView.onItemSelected` | An item was tapped, with its index (iOS `searchBarView(_:didSelect:)`), after the item's own `onTap`. | `CYLSearchBarViewDelegate.-searchBarView:didSelectItem:`, `CYLSearchBarView.delegate`, `CYLSearchBarItem.index` |
 | `CYLSearchBarView.onNavigationButtonTap` | The button of [navigationIcon] or [navigationImage] was tapped (iOS `searchBarViewNavigationButtonClicked(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` |
@@ -243,7 +243,7 @@ Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / ro
 | `CYLSearchBarView.searches` | [CYLSearchBarMode.multiple]: the completed searches (iOS and Android `searches`, filled with `addSearch(_:)`). The native bar takes a list that differs from its own completed searches, unless a search is being typed; keep it in sync thro… | `CYLSearchBarView.searches` |
 | `CYLSearchBarView.shouldSubmitText` | Asks whether a text may be submitted, before [onSubmitted] (iOS `searchBarView(_:shouldSubmitText:)`). The native view holds the submit and runs it once the answer is true; a text changed in the meantime is not submitted. Android only so… | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:` |
 | `CYLSearchBarView.showsBackButton` | With [embedsInNavigationBar]: the navigation bar has the back button of a second-level page on its leading side and the search bar takes the width that is left; a tap calls [onBackPressed]. Read when the platform view is created. Default… | `CYLSearchBarView.showBackButton(animated:)`, `CYLSearchNavigationBar.holding(_:showsBackButton:)` |
-| `CYLSearchBarView.showsBackForwardButtons` | Shows a back button before the bar and a forward button after it, for a web view's `goBack` / `goForward` (Android `showsBackForwardButtons`); meant for the [navigationFieldStyle] bar. Default false. | TODO |
+| `CYLSearchBarView.showsBackForwardButtons` | Shows a back button before the bar and a forward button after it, for a web view's `goBack` / `goForward` (Android `showsBackForwardButtons`); meant for the [navigationFieldStyle] bar. Default false. | `CYLSearchBarView.showsBackForwardButtons` |
 | `CYLSearchBarView.showsCancelButton` | Shows Cancel after the field (iOS `showsCancelButton`). | `CYLSearchBarView.showsCancelButton` |
 | `CYLSearchBarView.showsCancelButtonWhenEditing` | Shows Cancel while the bar is being edited, also when [showsCancelButton] is false (iOS and Android `showsCancelButtonWhenEditing`). | `CYLSearchBarView.showsCancelButtonWhenEditing` |
 | `CYLSearchBarView.showsLeadingView` | Whether [leadingView] is shown (iOS `showsLeadingView`); true by default. | `CYLSearchBarView.showsLeadingView`, `CYLSearchBarView.showsLeadingAccessoryView` |

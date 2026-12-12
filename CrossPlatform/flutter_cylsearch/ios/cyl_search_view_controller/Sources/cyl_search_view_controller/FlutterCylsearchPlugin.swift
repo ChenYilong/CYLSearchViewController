@@ -582,6 +582,10 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             bar.fieldShadowOpacity = CGFloat(arguments["fieldShadowOpacity"] as? Double ?? 0.06)
             bar.searchBarStyle = (arguments["searchBarStyle"] as? String) == "plain" ? .plain : .bordered
         }
+        bar.showsBackForwardButtons = arguments["showsBackForwardButtons"] as? Bool ?? false
+        bar.canGoBack = arguments["canGoBack"] as? Bool ?? true
+        bar.canGoForward = arguments["canGoForward"] as? Bool ?? true
+        bar.backForwardButtonStyle = (arguments["backForwardButtonStyle"] as? String) == "liquidGlass" ? .liquidGlass : .flat
         if bar.isEditingBar {
             // The core's own setup stays: no magnifier, its action button always shown.
             if let title = arguments["actionTitle"] as? String, !title.isEmpty { bar.cancelButtonTitle = title }
@@ -713,6 +717,14 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     func searchBarViewCancelButtonClicked(_ searchBarView: CYLSearchBarView) {
         channel.invokeMethod("didCancel", arguments: nil)
+    }
+
+    func searchBarViewBackButtonClicked(_ searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didClickBackButton", arguments: nil)
+    }
+
+    func searchBarViewForwardButtonClicked(_ searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didClickForwardButton", arguments: nil)
     }
 
     func searchBarView(_ searchBarView: CYLSearchBarView, textDidChange text: String, at index: Int) {

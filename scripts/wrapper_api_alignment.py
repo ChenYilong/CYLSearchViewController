@@ -129,7 +129,7 @@ HANDLE = 'N/A: an iOS view object; no native view handle crosses to {language} (
 UIKIT = 'N/A: a UIKit override or conformance; the embedded native view runs it itself'
 # Members that hand out a view or a view controller.
 VIEW_OBJECTS = {
-    'CYLSearchBarView': 'textField fieldView searchIconView cancelButton placeholderLabel navigationButton voiceButton submitButton iconButton itemViews newSearchButton',
+    'CYLSearchBarView': 'textField fieldView searchIconView cancelButton backButton forwardButton placeholderLabel navigationButton voiceButton submitButton iconButton itemViews newSearchButton',
     'CYLSearchBarItem': 'itemView actualBadgeSuperView()',
     'CYLSearchView': 'searchBarView dividerView suggestionsTableView suggestionsTagView emptyResultsView resultsTableView suggestionCacheHeaderView suggestionCacheTitleLabel clearSuggestionCacheButton emptySuggestionsView',
     'CYLSearchController': 'searchBar searchResultsController tableView swipeGestureRecognizer',

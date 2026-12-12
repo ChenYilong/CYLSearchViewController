@@ -14,8 +14,8 @@ iOS core only: the counterparts of Android and wrapper APIs that iOS lacked (doc
 - `CYLSearchTableViewController`: `opensSearchViewOnTap`, `footerHeight`, `searchBarHiddenHeight`, `settleSearchBar()`;
   `CYLSearchController.activatesOnEditing`.
 - `CYLSearchTagListStyle.tagContentHorizontalInset`, `backgroundStyle(named:)`; `CYLSearchResources.imagePNGData(named:)`.
-- URL style: a back button on the left and a forward button on the right of `CYLSearchBarView` (Android, HarmonyOS, Flutter,
-  React Native, mini program; iOS follows from the Mac session). `showsBackForwardButtons` (false by default), `canGoBack` and
+- URL style: a back button on the left and a forward button on the right of `CYLSearchBarView` (iOS, Android, HarmonyOS, Flutter,
+  React Native, mini program; the iOS `CYLSearchBarView` delegate names are `searchBarViewBackButtonClicked:` and `searchBarViewForwardButtonClicked:`, `.liquidGlass` is the glass material on iOS 26 and later and flat below). `showsBackForwardButtons` (false by default), `canGoBack` and
   `canGoForward` (true by default; a disabled button is dimmed and ignores taps), `backForwardButtonStyle` with two looks, `Flat`
   (a solid circle, default) and `LiquidGlass` (a translucent, lightly bordered circle), switchable at any time, and the
   delegate callbacks `searchBarViewBackButtonClicked` and `searchBarViewForwardButtonClicked` (Flutter and React Native:

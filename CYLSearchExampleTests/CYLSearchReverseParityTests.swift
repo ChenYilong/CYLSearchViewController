@@ -402,6 +402,71 @@ final class CYLSearchReverseParityTests: CYLSearchExampleTestCase {
     }
 }
 
+@MainActor
+final class CYLSearchBackForwardButtonsTests: CYLSearchExampleTestCase {
+
+    private func laidOutBar() -> CYLSearchBarView {
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 375, height: 56))
+        bar.layoutIfNeeded()
+        return bar
+    }
+
+    func testButtonsAreHiddenByDefaultAndFlankTheBar() {
+        let bar = laidOutBar()
+        XCTAssertFalse(bar.showsBackForwardButtons)
+        XCTAssertTrue(bar.canGoBack)
+        XCTAssertTrue(bar.canGoForward)
+        XCTAssertEqual(bar.backForwardButtonStyle, .flat)
+        XCTAssertTrue(bar.backButton.isHidden)
+        XCTAssertTrue(bar.forwardButton.isHidden)
+        let plainField = bar.fieldView.frame
+        bar.showsBackForwardButtons = true
+        bar.layoutIfNeeded()
+        XCTAssertFalse(bar.backButton.isHidden)
+        XCTAssertFalse(bar.forwardButton.isHidden)
+        XCTAssertEqual(bar.backButton.frame.size, CGSize(width: 36, height: 36))
+        XCTAssertEqual(bar.forwardButton.frame.size, CGSize(width: 36, height: 36))
+        XCTAssertLessThanOrEqual(bar.backButton.frame.maxX, bar.fieldView.frame.minX)
+        XCTAssertGreaterThanOrEqual(bar.forwardButton.frame.minX, bar.fieldView.frame.maxX)
+        XCTAssertLessThan(bar.fieldView.frame.width, plainField.width)
+    }
+
+    func testTapsReachTheDelegateOnlyWhileEnabled() {
+        let bar = laidOutBar()
+        bar.showsBackForwardButtons = true
+        let recorder = BackForwardRecorder()
+        bar.delegate = recorder
+        bar.backButton.sendActions(for: .touchUpInside)
+        bar.forwardButton.sendActions(for: .touchUpInside)
+        XCTAssertEqual(recorder.events, ["back", "forward"])
+        bar.canGoBack = false
+        bar.canGoForward = false
+        XCTAssertEqual(bar.backButton.alpha, 0.35, accuracy: 0.001)
+        XCTAssertFalse(bar.forwardButton.isEnabled)
+        bar.backButton.sendActions(for: .touchUpInside)
+        bar.forwardButton.sendActions(for: .touchUpInside)
+        XCTAssertEqual(recorder.events, ["back", "forward"])
+        bar.canGoBack = true
+        XCTAssertEqual(bar.backButton.alpha, 1)
+    }
+
+    func testStyleSwitchesAtAnyTime() {
+        let bar = laidOutBar()
+        bar.showsBackForwardButtons = true
+        bar.backForwardButtonStyle = .liquidGlass
+        XCTAssertNotNil(bar.backButton.configuration)
+        bar.backForwardButtonStyle = .flat
+        XCTAssertNotNil(bar.forwardButton.configuration?.image)
+    }
+}
+
+final class BackForwardRecorder: NSObject, CYLSearchBarViewDelegate {
+    var events: [String] = []
+
+    func searchBarViewBackButtonClicked(_: CYLSearchBarView) { events.append("back") }
+    func searchBarViewForwardButtonClicked(_: CYLSearchBarView) { events.append("forward") }
+}
+
 /**
  * Counts the taps on the navigation button the delegate is told about.
  */

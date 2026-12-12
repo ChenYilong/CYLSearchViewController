@@ -359,7 +359,7 @@ export type SearchBarProps = Omit<
   preset?: CYLSearchBarPreset;
   /**
    * The look of the back and forward buttons of `showsBackForwardButtons`: `'flat'` (default) or `'liquidGlass'`; switch it
-   * at any time. Android only so far; iOS needs the native side.
+   * at any time (`'liquidGlass'` is flat below iOS 26).
    */
   backForwardButtonStyle?: CYLSearchBarBackForwardButtonStyle;
   /**
