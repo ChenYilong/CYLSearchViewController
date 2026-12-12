@@ -26,6 +26,17 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+# Python for the table scripts. On Windows `python3` can be the Microsoft Store stub, which only prints a hint and fails:
+# take the first of python3, python and the `py -3` launcher that really runs. PYTHONUTF8 keeps Windows off its ANSI code page.
+PY=(python3)
+for candidate in "python3" "python" "py -3"; do
+  # shellcheck disable=SC2086 # "py -3" is a command with an argument
+  if $candidate -c 'import sys; sys.exit(sys.version_info < (3, 8))' > /dev/null 2>&1; then
+    read -r -a PY <<< "$candidate"
+    break
+  fi
+done
+export PYTHONUTF8=1
 OUT=build/local-ci
 rm -rf "$OUT"
 mkdir -p "$OUT"
@@ -132,15 +143,15 @@ step "shellcheck: scripts/check-podspec-parity.sh" sh scripts/check-podspec-pari
 step "Public API comments: scripts/check-public-api-comments.sh" scripts/check-public-api-comments.sh
 step "Public API comments: scripts/check-licenses.sh" scripts/check-licenses.sh
 # api-alignment.yml, job tables
-step "tables: android/merged/scripts/api-alignment.py" python3 -B android/merged/scripts/api-alignment.py
-step "tables: scripts/harmonyos-api-alignment.py" python3 -B scripts/harmonyos-api-alignment.py
-step "tables: scripts/miniprogram-api-alignment.py" python3 -B scripts/miniprogram-api-alignment.py
-step "tables: scripts/flutter-api-alignment.py" python3 -B scripts/flutter-api-alignment.py
-step "tables: scripts/react-native-api-alignment.py" python3 -B scripts/react-native-api-alignment.py
-step "tables: scripts/wrapper-reverse-alignment.py" python3 -B scripts/wrapper-reverse-alignment.py
-step "tables: scripts/harmonyos-scorecard.py" python3 -B scripts/harmonyos-scorecard.py
+step "tables: android/merged/scripts/api-alignment.py" "${PY[@]}" -B android/merged/scripts/api-alignment.py
+step "tables: scripts/harmonyos-api-alignment.py" "${PY[@]}" -B scripts/harmonyos-api-alignment.py
+step "tables: scripts/miniprogram-api-alignment.py" "${PY[@]}" -B scripts/miniprogram-api-alignment.py
+step "tables: scripts/flutter-api-alignment.py" "${PY[@]}" -B scripts/flutter-api-alignment.py
+step "tables: scripts/react-native-api-alignment.py" "${PY[@]}" -B scripts/react-native-api-alignment.py
+step "tables: scripts/wrapper-reverse-alignment.py" "${PY[@]}" -B scripts/wrapper-reverse-alignment.py
+step "tables: scripts/harmonyos-scorecard.py" "${PY[@]}" -B scripts/harmonyos-scorecard.py
 step "tables: committed tables up to date" docs_unchanged
-step "tables: scripts/test_wrapper_api_alignment.py" python3 -B scripts/test_wrapper_api_alignment.py
+step "tables: scripts/test_wrapper_api_alignment.py" "${PY[@]}" -B scripts/test_wrapper_api_alignment.py
 # screenshot-labels.yml, job labels
 step "labels: scripts/check-screenshot-labels.sh" sh scripts/check-screenshot-labels.sh "$BASE" "$HEAD_SHA"
 
