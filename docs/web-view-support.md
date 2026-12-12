@@ -51,10 +51,15 @@ pull to refresh together while a page loads. Android core only in this task; the
     commits pushed with a draft pull request (5); emulator screenshot of the field, top bar and error page with labels (5).
   - Pass (60): pin, the URL field, scheme completion and the coordinator exist with green unit tests, and the documents say what is
     missing.
-- Status (2026-12-12): implemented on Android, unit tests green, pushed (draft pull request 60, base `feat/url-back-forward-buttons`).
-  Score 90 of 100: pin moved and built 10; URL field, select all on focus, loading state 20; scheme completion 10; coordinator 30;
+- Status (2026-12-12): implemented on Android, unit tests green. Draft pull request 60 (base `feat/url-back-forward-buttons`) was opened with
+  the task record (`2da872a0`); the commits after it (`f809039b`, `ad043829`, the merge `99ea409e` and this one) are NOT pushed: when they were
+  ready, three pull requests were open (59, 60, 61), and the rule "more than two open: ask first" applies. Local CI
+  (`bash scripts/local-ci.sh --quick` on `99ea409e`): 23 passed, 0 failed, 0 not run; the macOS jobs were not run.
+  Score 87 of 100: pin moved and built 10; URL field, select all on focus, loading state 20; scheme completion 10; coordinator 30;
   `:cylsearch:testDebugUnitTest` green 10 (216 tests, 0 failures, JDK 17, Gradle 9.4.1, Windows; 46 of them new); documents, parity rows
-  and CHANGELOG 5; pushed with a draft pull request 5.
+  and CHANGELOG 5; draft pull request opened, code not pushed 2 of 5.
+  - TODO (3 points): push the commits to pull request 60 after the owner's answer, replace its "work in progress" description, post the
+    local CI summary and the review on it.
   - TODO (5 points): the HarmonyOS re-exports are not built (no `harmonyos/vendor` in this worktree, hvigor not run). Static checks
     only: `node harmonyos/scripts/check-ios-parity.mjs` (711 match), `host-logic-test.mjs` (128 pass), `check-accessibility-i18n.mjs`
     (0 problems).
