@@ -175,6 +175,10 @@ void main() {
             'searchBarStyle': 'bordered',
             'showsSearchIcon': false,
             'navigationFieldStyle': false,
+            'showsBackForwardButtons': false,
+            'canGoBack': true,
+            'canGoForward': true,
+            'backForwardButtonStyle': 'flat',
             'showsSearchButton': true,
             'searchButtonStyle': 'icon',
             'searchButtonTitle': null,
@@ -201,6 +205,44 @@ void main() {
       cylSearchBarViewDispatch(bar, const MethodCall('didSubmit', <String, Object?>{'text': 'a'}));
       cylSearchBarViewDispatch(bar, const MethodCall('didCancel'));
       expect(events, <String>['text a', 'submit a', 'cancel']);
+    });
+
+    test('back and forward buttons: defaults, creation params for both looks, and the callbacks', () {
+      const plain = CYLSearchBarView();
+      expect(plain.showsBackForwardButtons, false);
+      expect(plain.canGoBack, true);
+      expect(plain.canGoForward, true);
+      expect(plain.backForwardButtonStyle, CYLSearchBarBackForwardButtonStyle.flat);
+      final defaults = cylSearchBarViewParameters(plain);
+      expect(defaults['showsBackForwardButtons'], false);
+      expect(defaults['canGoBack'], true);
+      expect(defaults['canGoForward'], true);
+      expect(defaults['backForwardButtonStyle'], 'flat');
+
+      final flat = cylSearchBarViewParameters(const CYLSearchBarView(
+          navigationFieldStyle: true, showsBackForwardButtons: true, canGoBack: false, canGoForward: true));
+      expect(flat['showsBackForwardButtons'], true);
+      expect(flat['canGoBack'], false);
+      expect(flat['canGoForward'], true);
+      expect(flat['backForwardButtonStyle'], 'flat');
+      final glass = cylSearchBarViewParameters(const CYLSearchBarView(
+          showsBackForwardButtons: true,
+          canGoForward: false,
+          backForwardButtonStyle: CYLSearchBarBackForwardButtonStyle.liquidGlass));
+      expect(glass['canGoBack'], true);
+      expect(glass['canGoForward'], false);
+      expect(glass['backForwardButtonStyle'], 'liquidGlass');
+
+      final events = <String>[];
+      final bar = CYLSearchBarView(
+        showsBackForwardButtons: true,
+        onBackButtonClicked: () => events.add('back'),
+        onForwardButtonClicked: () => events.add('forward'),
+      );
+      cylSearchBarViewDispatch(bar, const MethodCall('didClickBackButton'));
+      cylSearchBarViewDispatch(bar, const MethodCall('didClickForwardButton'));
+      cylSearchBarViewDispatch(const CYLSearchBarView(), const MethodCall('didClickBackButton'));
+      expect(events, <String>['back', 'forward']);
     });
 
     test('default search button: shown by default, style, title and handler are sent, a tap calls searchButtonHandler', () {

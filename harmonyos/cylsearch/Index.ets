@@ -4,6 +4,7 @@
 // CYLSearchTableViewController, CYLSearchNavigationBar) and the tag list style, with their interfaces and enums.
 export {
   CYLSearchBarAppearance,
+  CYLSearchBarBackForwardButtonStyle,
   CYLSearchBarComponent,
   CYLSearchBarExpansionAnimation,
   CYLSearchBarIconPosition,

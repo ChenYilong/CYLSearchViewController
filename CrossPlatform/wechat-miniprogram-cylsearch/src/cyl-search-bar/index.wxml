@@ -27,6 +27,8 @@
   </view>
 </view>
 <view wx:else class="cyl-bar {{searchBarStyle === 'bordered' ? 'cyl-bar-bordered' : ''}} {{navigationFieldStyle || navigationFill ? 'cyl-bar-navigation' : ''}} cyl-icon-{{iconPosition}} {{pinsToKeyboard ? 'cyl-bar-pinned' : ''}}" style="{{barStyle ? barStyle + ';' : ''}}{{contentInsets ? 'padding: ' + contentInsets + ';' : ''}}{{pinsToKeyboard ? 'bottom: ' + keyboardHeight + 'px' : ''}}">
+  <view wx:if="{{showsBackForwardButtons}}" class="cyl-bf cyl-bf-back cyl-bf-{{backForwardButtonStyle === 'liquidGlass' ? 'glass' : 'flat'}} {{canGoBack ? '' : 'cyl-bf-disabled'}}"
+    role="button" aria-label="{{labels.back}}" aria-disabled="{{!canGoBack}}" bindtap="onBackTap">&#x2039;</view>
   <view wx:if="{{collapsed}}" class="cyl-icon-button" role="button" aria-label="{{labels.search}}" bindtap="onIconTap"
     style="{{iconButtonBackgroundColor ? 'background: ' + iconButtonBackgroundColor + ';' : ''}}">
     <view class="cyl-mask-icon cyl-mask-search" style="{{iconButtonColor ? 'background-color: ' + iconButtonColor : ''}}" aria-hidden="true" />
@@ -116,6 +118,8 @@
     <view class="cyl-cancel {{cancelAnimated ? 'cyl-cancel-animated' : ''}} {{(cancelShown || editingBar) ? '' : 'cyl-cancel-hidden'}} {{(cancelEnabled || editingBar) ? '' : 'cyl-cancel-disabled'}}" role="button"
       aria-hidden="{{!(cancelShown || editingBar)}}" aria-disabled="{{!(cancelEnabled || editingBar)}}" style="{{cancelStyle}}" bindtap="onCancel">{{cancelButtonTitle || appearanceCancelTitle || labels.cancel}}</view>
   </block>
+  <view wx:if="{{showsBackForwardButtons}}" class="cyl-bf cyl-bf-forward cyl-bf-{{backForwardButtonStyle === 'liquidGlass' ? 'glass' : 'flat'}} {{canGoForward ? '' : 'cyl-bf-disabled'}}"
+    role="button" aria-label="Forward" aria-disabled="{{!canGoForward}}" bindtap="onForwardTap">&#x203A;</view>
 </view>
 <!-- The scope bar under the field (iOS scopeButtonTitles / segmentedControl): one segment per title, the selected one filled. -->
 <view wx:if="{{mode !== 'multiple' && !collapsed && scopeTitles.length > 0}}" class="cyl-scope-bar" role="tablist">

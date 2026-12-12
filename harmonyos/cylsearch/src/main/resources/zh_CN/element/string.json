@@ -237,6 +237,10 @@
       "value": "取消"
     },
     {
+      "name": "cyl_search_forward",
+      "value": "前进"
+    },
+    {
       "name": "cyl_search_clear",
       "value": "清除文本"
     },

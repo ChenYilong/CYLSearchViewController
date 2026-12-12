@@ -66,6 +66,15 @@ import kotlin.math.hypot
 import kotlin.math.max
 
 /**
+ * The look of the back and forward buttons (`backForwardButtonStyle`): `Flat` is a solid circle, `LiquidGlass` a translucent,
+ * lightly bordered circle that lets the page behind show through (the glass look of the tag lists, iOS `.liquidGlass`).
+ */
+enum class CYLSearchBarBackForwardButtonStyle {
+    Flat,
+    LiquidGlass,
+}
+
+/**
  * The icon of the navigation button before the field (lapism `NavigationIconCompat`).
  */
 enum class CYLSearchBarNavigationIcon {
@@ -228,6 +237,20 @@ interface CYLSearchBarViewDelegate {
     fun searchBarViewNavigationButtonClicked(searchBarView: CYLSearchBarView) {}
 
     /**
+     * The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false.
+     */
+    fun searchBarViewBackButtonClicked(searchBarView: CYLSearchBarView) {
+        // Optional: the default does nothing.
+    }
+
+    /**
+     * The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false.
+     */
+    fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) {
+        // Optional: the default does nothing.
+    }
+
+    /**
      * The voice button (`showsVoiceButton`). Start speech recognition here and pass the result to `setText(text,
      * submit)`.
      */
@@ -334,6 +357,53 @@ class CYLSearchBarView @JvmOverloads constructor(
      * `leadingView` is null; taps call `searchBarViewNavigationButtonClicked` and `navigationHandler`.
      */
     val navigationButton: ImageButton = iconButton()
+
+    /**
+     * The back button before the bar (`showsBackForwardButtons`); taps call `searchBarViewBackButtonClicked`.
+     */
+    val backButton: TextView = chevronButton("‹", "back")
+
+    /**
+     * The forward button after the bar (`showsBackForwardButtons`); taps call `searchBarViewForwardButtonClicked`.
+     */
+    val forwardButton: TextView = chevronButton("›", "forward")
+
+    /**
+     * Shows the back button on the left and the forward button on the right of the bar (the URL style of a web view's
+     * address bar). Default false.
+     */
+    var showsBackForwardButtons: Boolean = false
+        set(value) {
+            field = value
+            updateBackForwardButtons()
+        }
+
+    /**
+     * Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and ignores taps. Default true.
+     */
+    var canGoBack: Boolean = true
+        set(value) {
+            field = value
+            updateBackForwardButtons()
+        }
+
+    /**
+     * Whether the forward button is enabled (a web view's `canGoForward`). Default true.
+     */
+    var canGoForward: Boolean = true
+        set(value) {
+            field = value
+            updateBackForwardButtons()
+        }
+
+    /**
+     * The look of both buttons: `Flat` (default) or `LiquidGlass`. Switch it at any time.
+     */
+    var backForwardButtonStyle: CYLSearchBarBackForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.Flat
+        set(value) {
+            field = value
+            updateBackForwardButtons()
+        }
 
     /**
      * A microphone inside the field, shown while the text is empty; it calls `searchBarViewVoiceButtonClicked`.
@@ -2007,6 +2077,11 @@ class CYLSearchBarView @JvmOverloads constructor(
         cancelButton.isClickable = true
         cancelButton.isFocusable = true
         row.addView(cancelButton, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
+        row.addView(backButton, 0, backForwardParams(true))
+        row.addView(forwardButton, backForwardParams(false))
+        backButton.setOnClickListener { if (canGoBack) delegate?.searchBarViewBackButtonClicked(this) }
+        forwardButton.setOnClickListener { if (canGoForward) delegate?.searchBarViewForwardButtonClicked(this) }
+        updateBackForwardButtons()
 
         iconButton.visibility = GONE
         iconButton.contentDescription = CYLSearchResources.localizedString(context, "search.field")
@@ -2059,6 +2134,45 @@ class CYLSearchBarView @JvmOverloads constructor(
         textStateChanged()
         // The one default look (the Discover bar): a new bar has it without any call.
         applyNavigationFieldStyle()
+    }
+
+    private fun chevronButton(glyph: String, description: String): TextView = TextView(context).apply {
+        text = glyph
+        textSize = 24f
+        gravity = Gravity.CENTER
+        isClickable = true
+        contentDescription = description
+        visibility = GONE
+    }
+
+    private fun backForwardParams(back: Boolean): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(dp(BACK_FORWARD_BUTTON_SIZE), dp(BACK_FORWARD_BUTTON_SIZE)).apply {
+            if (back) marginEnd = dp(8f) else marginStart = dp(8f)
+        }
+
+    private fun updateBackForwardButtons() {
+        val night = isNightMode()
+        val glass = backForwardButtonStyle == CYLSearchBarBackForwardButtonStyle.LiquidGlass
+        styleBackForwardButton(backButton, canGoBack, glass, night)
+        styleBackForwardButton(forwardButton, canGoForward, glass, night)
+    }
+
+    private fun styleBackForwardButton(button: TextView, enabled: Boolean, glass: Boolean, night: Boolean) {
+        button.visibility = if (showsBackForwardButtons) VISIBLE else GONE
+        button.isEnabled = enabled
+        button.alpha = if (enabled) 1f else 0.35f
+        button.setTextColor(if (night) Color.WHITE else Color.BLACK)
+        button.background = backForwardBackground(glass, night)
+    }
+
+    private fun backForwardBackground(glass: Boolean, night: Boolean): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        if (!glass) {
+            setColor(if (night) Color.rgb(0x2C, 0x2C, 0x2E) else Color.rgb(0xF2, 0xF2, 0xF7))
+            return@apply
+        }
+        setColor(Color.argb(if (night) 0x40 else 0x73, 255, 255, 255))
+        setStroke(dp(1f), Color.argb(if (night) 0x59 else 0xA6, 255, 255, 255))
     }
 
     private fun iconButton(): ImageButton = ImageButton(context).apply {
@@ -3130,6 +3244,7 @@ class CYLSearchBarView @JvmOverloads constructor(
 
         /** The navigation field preset's corner radius in dp. */
         internal const val NAVIGATION_FIELD_CORNER_RADIUS = 18f
+        internal const val BACK_FORWARD_BUTTON_SIZE = 36f
 
         /** The navigation field preset's shadow opacity. */
         internal const val NAVIGATION_FIELD_SHADOW_OPACITY = 0.06f

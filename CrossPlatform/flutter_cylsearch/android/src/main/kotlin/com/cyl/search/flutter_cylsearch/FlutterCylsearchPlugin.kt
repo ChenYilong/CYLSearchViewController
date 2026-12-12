@@ -18,6 +18,7 @@ import com.cyl.placeholder.CYLPlaceholderStyle
 import com.cyl.placeholder.CYLPlaceholderView
 import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.search.CYLSearchBarAppearance
+import com.cyl.search.CYLSearchBarBackForwardButtonStyle
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
 import com.cyl.search.CYLSearchBarStyle
@@ -693,6 +694,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean == true) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
         }
         if (preset == null && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
+        bar.showsBackForwardButtons = arguments["showsBackForwardButtons"] as? Boolean ?: false
+        bar.canGoBack = arguments["canGoBack"] as? Boolean ?: true
+        bar.canGoForward = arguments["canGoForward"] as? Boolean ?: true
+        bar.backForwardButtonStyle =
+            if (arguments["backForwardButtonStyle"] == "liquidGlass") CYLSearchBarBackForwardButtonStyle.LiquidGlass else CYLSearchBarBackForwardButtonStyle.Flat
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`),
         // else the core submits (`didSubmit`).
         bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true
@@ -824,6 +830,14 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         if (searchBarView.isEditingBar) return
         channel.invokeMethod("didSubmit", mapOf("text" to searchBarView.text.orEmpty()))
         searchBarView.hideKeyboard()
+    }
+
+    override fun searchBarViewBackButtonClicked(searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didClickBackButton", null)
+    }
+
+    override fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didClickForwardButton", null)
     }
 
     override fun searchBarViewCancelButtonClicked(searchBarView: CYLSearchBarView) {

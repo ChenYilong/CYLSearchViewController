@@ -1001,6 +1001,16 @@ enum CYLSearchBarSearchButtonStyle {
   icon,
 }
 
+/// The look of the back and forward buttons of [CYLSearchBarView.showsBackForwardButtons] (Android
+/// `CYLSearchBarBackForwardButtonStyle`, iOS `.liquidGlass`).
+enum CYLSearchBarBackForwardButtonStyle {
+  /// A solid circle.
+  flat,
+
+  /// A translucent, lightly bordered circle that lets the page behind show through.
+  liquidGlass,
+}
+
 /// The fixed look of the whole bar (iOS and Android `CYLSearchBarStyle`).
 enum CYLSearchBarStyle {
   /// The field as configured by its own parameters.
@@ -1490,6 +1500,12 @@ class CYLSearchBarView extends StatefulWidget {
     this.searchBarStyle = CYLSearchBarStyle.bordered,
     this.showsSearchIcon = false,
     this.navigationFieldStyle = false,
+    this.showsBackForwardButtons = false,
+    this.canGoBack = true,
+    this.canGoForward = true,
+    this.backForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.flat,
+    this.onBackButtonClicked,
+    this.onForwardButtonClicked,
     this.showsSearchButton = true,
     this.searchButtonStyle = CYLSearchBarSearchButtonStyle.icon,
     this.searchButtonTitle,
@@ -1709,6 +1725,26 @@ class CYLSearchBarView extends StatefulWidget {
   /// magnifier, 16 text that scales, an opaque white (light) or black (dark) fill. It wins over [searchBarStyle],
   /// [fieldShadowOpacity] and [showsSearchIcon].
   final bool navigationFieldStyle;
+
+  /// Shows a back button before the bar and a forward button after it, for a web view's `goBack` / `goForward` (Android
+  /// `showsBackForwardButtons`); meant for the [navigationFieldStyle] bar. Default false.
+  final bool showsBackForwardButtons;
+
+  /// Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and sends no click. Default true.
+  final bool canGoBack;
+
+  /// Whether the forward button is enabled (a web view's `canGoForward`). A disabled button is dimmed and sends no click. Default true.
+  final bool canGoForward;
+
+  /// The look of the back and forward buttons: [CYLSearchBarBackForwardButtonStyle.flat] (default) or
+  /// [CYLSearchBarBackForwardButtonStyle.liquidGlass].
+  final CYLSearchBarBackForwardButtonStyle backForwardButtonStyle;
+
+  /// The back button was tapped (Android `searchBarViewBackButtonClicked`): call the web view's `goBack`.
+  final VoidCallback? onBackButtonClicked;
+
+  /// The forward button was tapped (Android `searchBarViewForwardButtonClicked`): call the web view's `goForward`.
+  final VoidCallback? onForwardButtonClicked;
 
   /// The core's default search button after the field and the items (iOS and Android `showsSearchButton`): true by default; an
   /// editing bar ([editingBar]) and [CYLSearchBarMode.multiple] never show it. A tap submits the text ([onSubmitted]), also when
@@ -2216,6 +2252,10 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget,
       'searchBarStyle': widget.searchBarStyle.name,
       'showsSearchIcon': widget.showsSearchIcon,
       'navigationFieldStyle': widget.navigationFieldStyle,
+      'showsBackForwardButtons': widget.showsBackForwardButtons,
+      'canGoBack': widget.canGoBack,
+      'canGoForward': widget.canGoForward,
+      'backForwardButtonStyle': widget.backForwardButtonStyle.name,
       'showsSearchButton': widget.showsSearchButton,
       'searchButtonStyle': widget.searchButtonStyle.name,
       'searchButtonTitle': widget.searchButtonTitle,
@@ -2332,6 +2372,10 @@ void cylSearchBarViewDispatch(CYLSearchBarView widget, MethodCall call) {
       widget.onFirstLevelTap?.call();
     case 'didTapBackButton':
       widget.onBackPressed?.call();
+    case 'didClickBackButton':
+      widget.onBackButtonClicked?.call();
+    case 'didClickForwardButton':
+      widget.onForwardButtonClicked?.call();
     case 'didSubmitEditing':
       widget.onEditingSubmitted?.call(arguments['text'] as String? ?? '');
     case 'textDidChangeAtIndex':

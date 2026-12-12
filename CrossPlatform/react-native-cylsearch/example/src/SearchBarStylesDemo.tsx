@@ -58,6 +58,11 @@ export function SearchBarStylesDemo({ onClose }: { onClose: () => void }) {
   const [leading, setLeading] = useState(false);
   const [trailing, setTrailing] = useState(false);
   const [active, setActive] = useState(false);
+  const [urlButtons, setUrlButtons] = useState(false);
+  const [glass, setGlass] = useState(false);
+  const [canBack, setCanBack] = useState(true);
+  const [canForward, setCanForward] = useState(true);
+  const [urlTaps, setUrlTaps] = useState('none');
   const toggle = (shown: boolean, name: string) =>
     `${shown ? 'Hide' : 'Show'} ${name}`;
   const rows: {
@@ -105,6 +110,19 @@ export function SearchBarStylesDemo({ onClose }: { onClose: () => void }) {
       title: toggle(trailing, 'trailing accessory'),
       onPress: () => setTrailing(!trailing),
     },
+    {
+      section: 'URL style (back and forward)',
+      title: 'Show back and forward buttons',
+      value: urlButtons,
+      onChange: setUrlButtons,
+    },
+    {
+      title: 'LiquidGlass look',
+      value: glass,
+      onChange: setGlass,
+    },
+    { title: 'Can go back', value: canBack, onChange: setCanBack },
+    { title: 'Can go forward', value: canForward, onChange: setCanForward },
   ];
   return (
     <View style={styles.fill}>
@@ -133,9 +151,15 @@ export function SearchBarStylesDemo({ onClose }: { onClose: () => void }) {
         showsLeadingView={leading}
         showsTrailingAccessoryViews={trailing}
         onActiveChange={(event) => setActive(event.nativeEvent.active)}
+        showsBackForwardButtons={urlButtons}
+        canGoBack={canBack}
+        canGoForward={canForward}
+        backForwardButtonStyle={glass ? 'liquidGlass' : 'flat'}
+        onBackButtonClicked={() => setUrlTaps('back')}
+        onForwardButtonClicked={() => setUrlTaps('forward')}
       />
       <Text accessibilityLabel="Bar state" style={styles.status}>
-        {`Searching: ${active ? 'yes' : 'no'} | field ${fieldMargins ? '32' : '0'} | Cancel while searching ${cancelMargins ? '-16' : '0'}`}
+        {`Searching: ${active ? 'yes' : 'no'} | field ${fieldMargins ? '32' : '0'} | Cancel while searching ${cancelMargins ? '-16' : '0'} | last URL tap ${urlTaps}`}
       </Text>
       <ScrollView style={styles.fill} contentContainerStyle={styles.sections}>
         {rows.map((row) => (
