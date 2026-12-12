@@ -4,9 +4,9 @@
 
 const schemeWithAuthority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//;
 const schemePrefix = /^[A-Za-z][A-Za-z0-9+.-]*:/;
-const port = /^[0-9]{1,5}([/?#].*)?$/s;
-const ipv4 =
-  /^(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])){3}$/;
+const port = /^\d{1,5}([/?#].*)?$/s;
+const ipv4Octet = '(25[0-5]|2[0-4]\\d|1?\\d?\\d)';
+const ipv4 = new RegExp(`^${ipv4Octet}(\\.${ipv4Octet}){3}$`);
 
 // The host of a text without a scheme: up to the path, query or fragment, without user information and port.
 function hostOf(text: string): string {

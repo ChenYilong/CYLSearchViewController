@@ -255,19 +255,21 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         channel.invokeMethod("didLayoutSearchBar", mapOf("bottom" to searchView.searchBarMaxY / density.toDouble()))
     }
 
+    private fun applyResults(results: List<String>?) {
+        if (results == appliedResults) return
+        appliedResults = results
+        resultsDataSource.results = results.orEmpty()
+        when {
+            results == null -> searchView.resultsDataSource = null
+            searchView.resultsDataSource == null -> searchView.resultsDataSource = resultsDataSource
+            else -> searchView.reloadResults()
+        }
+    }
+
     @Suppress("UNCHECKED_CAST")
     private fun apply(arguments: Map<String, Any?>) {
         // Results: a list sets the data source (and reloads the rows when it changed); null removes it.
-        val results = arguments["results"] as? List<String>
-        if (results != appliedResults) {
-            appliedResults = results
-            resultsDataSource.results = results.orEmpty()
-            when {
-                results == null -> searchView.resultsDataSource = null
-                searchView.resultsDataSource == null -> searchView.resultsDataSource = resultsDataSource
-                else -> searchView.reloadResults()
-            }
-        }
+        applyResults(arguments["results"] as? List<String>)
         // Refresh: the handler only reports the pull to Dart, which calls `endRefreshing` when it is done.
         val refreshEnabled = arguments["refreshEnabled"] as? Boolean ?: false
         if (refreshEnabled != (searchView.refreshHandler != null)) {

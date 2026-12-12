@@ -229,7 +229,9 @@ interface CYLSearchBarViewDelegate {
     /**
      * The stop button was tapped: the default search button while `isLoading` is true (a web view's `stopLoading`).
      */
-    fun searchBarViewStopButtonClicked(searchBarView: CYLSearchBarView) {}
+    fun searchBarViewStopButtonClicked(searchBarView: CYLSearchBarView) {
+        // Optional: the default does nothing.
+    }
 
     /**
      * Cancel was tapped.

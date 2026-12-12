@@ -7,13 +7,7 @@ const CYLSearchPageLoadPhase = Object.freeze({ Idle: 'Idle', Loading: 'Loading',
 
 class CYLSearchPageLoadState {
   constructor() {
-    this.phase = CYLSearchPageLoadPhase.Idle;
-    this.url = null;
-    this.progress = 0;
-    this.failureDescription = null;
-    this.isRefreshing = false;
-    this.startReported = false;
-    this.failedBeforeStart = null;
+    this.pageLeft();
   }
 
   /** Whether the field shows its stop button: a page is loading. */
@@ -57,7 +51,7 @@ class CYLSearchPageLoadState {
   }
 
   pageFailed(url, description) {
-    this.failedBeforeStart = this.startReported && (url == null || url === this.url) ? null : (url == null ? null : url);
+    this.failedBeforeStart = this.startReported && (url == null || url === this.url) ? null : url ?? null;
     this.startReported = false;
     this.isRefreshing = false;
     this.phase = CYLSearchPageLoadPhase.Failed;
