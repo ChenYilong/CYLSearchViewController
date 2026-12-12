@@ -1,50 +1,22 @@
 import { describe, expect, it, jest } from '@jest/globals';
 
-jest.mock('react-native', () => ({
-  Platform: { OS: 'android' },
-  useColorScheme: () => 'light',
-  View: 'View',
-  codegenNativeComponent: (name: string) => name,
-  codegenNativeCommands: () => ({}),
-  TurboModuleRegistry: { get: () => null },
-}));
-jest.mock('react', () => {
-  const actual = jest.requireActual<typeof import('react')>('react');
-  return {
-    ...actual,
-    useRef: (value: unknown) => ({ current: value }),
-    useState: (init: unknown) => [
-      typeof init === 'function' ? (init as () => unknown)() : init,
-      () => {},
-    ],
-    useEffect: () => {},
-    useImperativeHandle: () => {},
-  };
-});
-jest.mock('../CylsearchBarViewNativeComponent', () => ({
-  __esModule: true,
-  default: 'CylsearchBarView',
-  Commands: {},
-}));
-jest.mock('../CylsearchViewNativeComponent', () => ({
-  __esModule: true,
-  default: 'CylsearchView',
-  Commands: {},
-}));
-jest.mock('../CylsearchListViewNativeComponent', () => ({
-  __esModule: true,
-  default: 'CylsearchListView',
-  Commands: {},
-}));
-jest.mock('../CylsearchTagListViewNativeComponent', () => ({
-  __esModule: true,
-  default: 'CylsearchTagListView',
-  Commands: {},
-}));
-jest.mock('../CylsearchPlaceholderViewNativeComponent', () => ({
-  __esModule: true,
-  default: 'CylsearchPlaceholderView',
-}));
+jest.mock('react-native', () => require('../testSupport/rnMocks').reactNative);
+jest.mock('react', () => require('../testSupport/rnMocks').react());
+jest.mock('../CylsearchBarViewNativeComponent', () =>
+  require('../testSupport/rnMocks').nativeComponent('CylsearchBarView')
+);
+jest.mock('../CylsearchViewNativeComponent', () =>
+  require('../testSupport/rnMocks').nativeComponent('CylsearchView')
+);
+jest.mock('../CylsearchListViewNativeComponent', () =>
+  require('../testSupport/rnMocks').nativeComponent('CylsearchListView')
+);
+jest.mock('../CylsearchTagListViewNativeComponent', () =>
+  require('../testSupport/rnMocks').nativeComponent('CylsearchTagListView')
+);
+jest.mock('../CylsearchPlaceholderViewNativeComponent', () =>
+  require('../testSupport/rnMocks').nativeComponent('CylsearchPlaceholderView')
+);
 
 import {
   CYLSearchBarBackForwardButtonStyles,
