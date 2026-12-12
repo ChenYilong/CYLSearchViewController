@@ -568,7 +568,7 @@ final class CYLSearchAPIFenceTests: XCTestCase {
 
     func testMirroredSuggestionCacheMembers() {
         let _: (@escaping (String, String?) -> Void) -> CYLSearchMirroredSuggestionCache = CYLSearchMirroredSuggestionCache.init(onChange:)
-        let cache = CYLSearchMirroredSuggestionCache { _, _ in }
+        let cache = CYLSearchMirroredSuggestionCache { _, _ in /* the fence only names the members */ }
         let _: () -> [String] = cache.cachedQueries
         let _: (String) -> Void = cache.addQuery
         let _: (String) -> Void = cache.removeQuery

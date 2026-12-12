@@ -731,6 +731,10 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
 
     override public func layoutSubviews() {
         super.layoutSubviews()
+        if hidesNavigationBarOnReturn, window != nil {
+            hidesNavigationBarOnReturn = false
+            hideNavigationBarForSearch(animated: false)
+        }
         let safe = safeAreaInsets
         let width = bounds.width
         let barHeight = searchBarView.intrinsicContentSize.height
@@ -885,6 +889,8 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
     @objc public var hidesNavigationBarDuringPresentation = false
 
     private weak var hiddenNavigationController: UINavigationController?
+    // True after the bar was given back because the open search left its window (a pushed screen covers it).
+    private var hidesNavigationBarOnReturn = false
 
     // The navigation controller of the screen this view is on, if there is one.
     private var hostNavigationController: UINavigationController? {
@@ -903,7 +909,11 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
      */
     override public func willMove(toWindow newWindow: UIWindow?) {
         super.willMove(toWindow: newWindow)
-        if newWindow == nil { restoreNavigationBarAfterSearch(animated: false) }
+        if newWindow == nil, hiddenNavigationController != nil {
+            restoreNavigationBarAfterSearch(animated: false)
+            // The search is still open: the first layout back in a window hides the bar again (`layoutSubviews`).
+            hidesNavigationBarOnReturn = true
+        }
     }
 
     private func hideNavigationBarForSearch(animated: Bool) {
@@ -945,6 +955,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         }
         presentationState.send(.willDismiss)
         searchBarView.hideKeyboard()
+        hidesNavigationBarOnReturn = false
         restoreNavigationBarAfterSearch(animated: animated)
         let token = presentationState.generation
         let finish: (Bool) -> Void = { _ in

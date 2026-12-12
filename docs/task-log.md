@@ -5093,8 +5093,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   in `ios-alignment.mjs` (`respectsSafeArea`, `backPressedCallback`, `CYLSearchListView.adapter`, the two status bar providers). Reverse tables: Android to
   iOS section A 100 (404 of 404), Flutter to iOS 100, React Native to iOS 100. CHANGELOG has the 0.1.5 section.
 - Open after it, forwarded (2026-12-12):
-  1. The 46 new iOS rows of the five forward tables (508 rows each): Android 98 (8 `TODO`), HarmonyOS 93 (35), mini program 92
-     (40), Flutter 91 (42), React Native 91 (44). Windows session: map what exists, implement or mark N/A with a reason.
+  1. Closed (2026-12-12, Windows session, `138eb431` on this branch): the new iOS rows of the five forward tables (508 rows each;
+     they were Android 98, HarmonyOS 93, mini program 92, Flutter 91, React Native 91) are back at 100; its entry "the forward tables
+     back to 100" lists the new N/A rows for the owner. Left for this Mac: the Flutter and React Native iOS bridges do not pass the new
+     bar options, page settings, scope events and `opensSearchViewOnTap` yet (the tables say "Android only"). Windows session: map what exists, implement or mark N/A with a reason.
   2. Section B (CollectionViewClassifyMenu, measured at the pin `c8e913f`): 98, 8 `TODO`. Closed in that repository's pull request
      74 (its own table 961 of 961), not merged; regenerate here after the pin moves to a commit that has it.
   3. Owner: `hidesNavigationBarDuringPresentation` is false by default on iOS (true on Android); `opensSearchViewOnTap` is true by
@@ -5107,9 +5109,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   `activatesOnEditing` internal, the navigation bar restored when the view leaves its window, the settings test, the ignored settings
   keys documented, the observer removed on deinit); not taken with a reason: scope bar API (Android has no more), status bar providers.
 - Local check: `bash scripts/local-ci.sh` on `9ebe4d78`: 29 passed, 0 failed, 0 not run (unit tests 190 of 190), posted on the
-  pull request. Not seen on screen: the scope bar, the keyboard overlap, the
+  pull request.
+- Second advisor pass (2026-12-12): the navigation bar is hidden again at the first layout after the open search returns to a window
+  (a pushed screen popped); three SonarCloud findings of the pull request fixed (two empty closures, one unused parameter, all in tests); no class or
+  member of the Flutter and React Native iOS bridges has a new name (searched, not compiled); `willMove(toWindow:)` closed as a
+  framework override in the forward tables.
+- Not checked: the release script after its CHANGELOG check (it needs a clean `master`, so after the merge). Pull request 57 (Windows)
+  and this one both add to this file and to generated tables: the second to merge takes `master` in and regenerates. Not seen on screen: the scope bar, the keyboard overlap, the
   partial back arrow, hiding the navigation bar.
-- Status: PARTLY (60 met; 100 needs items 1 and 2).
+- Status: PARTLY (60 met; 100 needs item 2: section B is 98 until the tag library's pull request 74 merges and the pin moves).
 
 ## TODO (2026-12-12, Windows): the forward tables back to 100 after the iOS reverse parity (pull request 58)
 

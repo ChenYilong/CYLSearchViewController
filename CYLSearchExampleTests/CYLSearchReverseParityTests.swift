@@ -277,7 +277,7 @@ final class CYLSearchReverseParityTests: CYLSearchExampleTestCase {
 
     func testUseMirroredSuggestionCacheSetsAndTakesTheStoreBack() {
         let view = CYLSearchView(frame: .zero)
-        let cache = CYLSearchMirroredSuggestionCache { _, _ in }
+        let cache = CYLSearchMirroredSuggestionCache { _, _ in /* the changes are not read in this test */ }
         view.useMirroredSuggestionCache(cache)
         XCTAssertTrue(view.suggestionCache === cache)
         view.useMirroredSuggestionCache(nil)
@@ -350,6 +350,12 @@ final class CYLSearchReverseParityTests: CYLSearchExampleTestCase {
         view.removeFromSuperview()
         XCTAssertFalse(navigation.isNavigationBarHidden, "restored without the search being closed")
         XCTAssertTrue(view.searchOpen)
+        // Back in the window with the search still open, as after popping a pushed screen: hidden again.
+        view.install(in: root.view)
+        view.layoutIfNeeded()
+        XCTAssertTrue(navigation.isNavigationBarHidden, "hidden again when the open search returns to the window")
+        view.closeSearch(animated: false)
+        XCTAssertFalse(navigation.isNavigationBarHidden)
         window.isHidden = true
     }
 
@@ -402,5 +408,5 @@ final class CYLSearchReverseParityTests: CYLSearchExampleTestCase {
 final class CYLSearchBarBackRecorder: NSObject, CYLSearchBarViewDelegate {
     var taps = 0
 
-    func searchBarViewNavigationButtonClicked(_ searchBarView: CYLSearchBarView) { taps += 1 }
+    func searchBarViewNavigationButtonClicked(_: CYLSearchBarView) { taps += 1 }
 }
