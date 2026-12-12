@@ -58,6 +58,10 @@ the other platforms (`TODO`): docs/web-view-support.md.
   properties `urlFieldInput` (the Go key; WeChat's input has no URL keyboard), `selectsAllOnFocus`, `isURLField`, `isLoading` and
   the event `stopbuttonclicked` on `cyl-search-bar` and `cyl-search`; no `launchTagView` (each section is a `cyl-tag-list`). The
   default look of `suggestionsTagView` is unchanged on both. Host and node tests only; not seen on a device.
+- Flutter and React Native (2026-12-13, Android host; the iOS host follows from the Mac session): on `CYLSearchBarView`
+  `urlFieldInput` (the preset `applyURLFieldInput()`), `selectsAllOnFocus`, `isURLField`, `isLoading` and `onStopButtonClicked`; on
+  `CYLSearchView` (React Native: `CYLSearchViewSettings`) `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`,
+  `showsLaunchViewUntilTextChanges`, `urlFieldInput`, `selectsAllOnFocus`, `isURLField`.
 
 ## 0.1.4, compared with `0.1.3`
 

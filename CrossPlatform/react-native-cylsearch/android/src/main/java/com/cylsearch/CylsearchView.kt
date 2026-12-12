@@ -58,6 +58,13 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
   // The core's own values of the settings handled here (iOS `clearsQueryOnClose`, `hidesNavigationBarDuringPresentation`).
   private val coreClearsQueryOnClose = searchView.clearsQueryOnClose
   private val coreHidesNavigationBar = searchView.hidesNavigationBarDuringPresentation
+  // The same for the launch view with two sections and the URL field of the page's bar (docs/web-view-support.md).
+  private val coreShowsHistoryAndSuggestionsLaunchView = searchView.showsHistoryAndSuggestionsLaunchView
+  private val coreShowsLaunchViewUntilTextChanges = searchView.showsLaunchViewUntilTextChanges
+  private val coreSelectsAllOnFocus = searchView.searchBarView.selectsAllOnFocus
+  private val coreIsURLField = searchView.searchBarView.isURLField
+  // What takes the URL field preset of the page's bar back; null while it is not applied.
+  private var restoreURLFieldInput: (() -> Unit)? = null
 
   /** The `settingsJSON` prop. */
   var settingsJSON: String? = null
@@ -88,8 +95,38 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
       searchView.clearsQueryOnClose = values["clearsQueryOnClose"] as? Boolean ?: coreClearsQueryOnClose
       searchView.hidesNavigationBarDuringPresentation =
         values["hidesNavigationBarDuringPresentation"] as? Boolean ?: coreHidesNavigationBar
+      applyLaunchSections(values)
+      applyURLField(values)
     }
     reportPage()
+  }
+
+  // After the core's dictionary: the launch view with two sections and `showsSuggestionsLaunchView` turn each other off,
+  // so the one with two sections wins when both are sent. A null title is the core's localized "Popular searches".
+  private fun applyLaunchSections(values: Map<String, Any?>) {
+    val title = values["suggestionsSectionTitle"] as? String
+    if (title != searchView.suggestionsSectionTitle) searchView.suggestionsSectionTitle = title
+    val untilTextChanges = values["showsLaunchViewUntilTextChanges"] as? Boolean ?: coreShowsLaunchViewUntilTextChanges
+    if (untilTextChanges != searchView.showsLaunchViewUntilTextChanges) searchView.showsLaunchViewUntilTextChanges = untilTextChanges
+    searchView.showsHistoryAndSuggestionsLaunchView =
+      values["showsHistoryAndSuggestionsLaunchView"] as? Boolean ?: coreShowsHistoryAndSuggestionsLaunchView
+  }
+
+  // The URL field of the page's bar: the preset (`applyURLFieldInput()`) first, then `selectsAllOnFocus` and `isURLField`,
+  // so a value that is sent wins over the preset; one left out is the preset's while it is on, else the core's own.
+  private fun applyURLField(values: Map<String, Any?>) {
+    val bar = searchView.searchBarView
+    val urlFieldInput = values["urlFieldInput"] == true
+    if (urlFieldInput != (restoreURLFieldInput != null)) {
+      if (urlFieldInput) {
+        restoreURLFieldInput = bar.cylApplyURLFieldInput()
+      } else {
+        restoreURLFieldInput?.invoke()
+        restoreURLFieldInput = null
+      }
+    }
+    bar.selectsAllOnFocus = values["selectsAllOnFocus"] as? Boolean ?: (urlFieldInput || coreSelectsAllOnFocus)
+    bar.isURLField = values["isURLField"] as? Boolean ?: (urlFieldInput || coreIsURLField)
   }
 
   private fun reportPage() {

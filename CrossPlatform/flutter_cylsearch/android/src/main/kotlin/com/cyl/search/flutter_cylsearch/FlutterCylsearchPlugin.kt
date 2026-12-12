@@ -144,6 +144,7 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
     private var handlesNavigationButton = false
     private var reportsContent = false
     private var reportedListsContent = true
+    private var appliedURLFieldInput = false
     private val contentReporter = ViewTreeObserver.OnGlobalLayoutListener { reportContent() }
 
     init {
@@ -311,6 +312,21 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         // The launch view lists for the empty query; the value above must not take that away on a later update.
         if (pageSettings["showsSuggestionsLaunchView"] == true) searchView.showsSuggestionsForEmptyQuery = true
         settings.apply(pageSettings)
+        // The address page (docs/web-view-support.md). The URL field preset first and once, when Dart turns it on, so
+        // `selectsAllOnFocus` and `isURLField` sent beside it win; without a value they keep what the bar has.
+        val urlFieldInput = arguments["urlFieldInput"] == true
+        if (urlFieldInput && !appliedURLFieldInput) searchView.searchBarView.applyURLFieldInput()
+        appliedURLFieldInput = urlFieldInput
+        (arguments["selectsAllOnFocus"] as? Boolean)?.takeIf { it != searchView.searchBarView.selectsAllOnFocus }
+            ?.let { searchView.searchBarView.selectsAllOnFocus = it }
+        (arguments["isURLField"] as? Boolean)?.let { searchView.searchBarView.isURLField = it }
+        // After the settings: `showsSuggestionsLaunchView` there turns the two sections off. The setters of the title and of
+        // the hold filter the list again, so only a changed value is set.
+        searchView.showsHistoryAndSuggestionsLaunchView = arguments["showsHistoryAndSuggestionsLaunchView"] == true
+        val sectionTitle = arguments["suggestionsSectionTitle"] as? String
+        if (sectionTitle != searchView.suggestionsSectionTitle) searchView.suggestionsSectionTitle = sectionTitle
+        val holdsLaunchView = arguments["showsLaunchViewUntilTextChanges"] == true
+        if (holdsLaunchView != searchView.showsLaunchViewUntilTextChanges) searchView.showsLaunchViewUntilTextChanges = holdsLaunchView
         reportContent()
     }
 
@@ -694,6 +710,12 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean == true) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
         }
         if (preset == null && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
+        // The URL field preset once, when Dart turns it on: the options (`selectsAllOnFocus`, `isURLField`, the keyboard)
+        // are applied after this function and win over it.
+        val urlFieldInput = arguments["urlFieldInput"] == true
+        if (urlFieldInput && !appliedURLFieldInput) bar.applyURLFieldInput()
+        appliedURLFieldInput = urlFieldInput
+        bar.isLoading = arguments["isLoading"] as? Boolean ?: false
         bar.showsBackForwardButtons = arguments["showsBackForwardButtons"] as? Boolean ?: false
         bar.canGoBack = arguments["canGoBack"] as? Boolean ?: true
         bar.canGoForward = arguments["canGoForward"] as? Boolean ?: true
@@ -722,6 +744,7 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
 
     private var appliedItems: List<Map<String, Any?>> = emptyList()
     private var appliedPreset: CYLSearchBarPreset? = null
+    private var appliedURLFieldInput = false
     private var restoreFieldLook: (() -> Unit)? = null
 
     /**
@@ -838,6 +861,10 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
 
     override fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) {
         channel.invokeMethod("didClickForwardButton", null)
+    }
+
+    override fun searchBarViewStopButtonClicked(searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didClickStopButton", null)
     }
 
     override fun searchBarViewCancelButtonClicked(searchBarView: CYLSearchBarView) {

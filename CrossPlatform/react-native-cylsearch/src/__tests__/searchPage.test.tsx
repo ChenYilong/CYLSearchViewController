@@ -62,6 +62,12 @@ describe('the search page settings', () => {
       showsSuggestionsLaunchView: true,
       alwaysShowsSearchResultsController: false,
       showsVoiceButton: true,
+      showsHistoryAndSuggestionsLaunchView: true,
+      suggestionsSectionTitle: 'Popular',
+      showsLaunchViewUntilTextChanges: true,
+      urlFieldInput: true,
+      selectsAllOnFocus: false,
+      isURLField: false,
     };
     expect(JSON.parse(cylSearchViewSettingsJSON(settings, '', [], []))).toEqual(
       settings
@@ -96,7 +102,7 @@ describe('the search page settings', () => {
     } as { dividerColor?: string; placeholder?: string });
     expect(settings).toEqual({ dividerColor: '#000000' });
     expect(rest).toEqual({ placeholder: 'p' });
-    expect(CYL_SEARCH_VIEW_SETTING_KEYS).toHaveLength(20);
+    expect(CYL_SEARCH_VIEW_SETTING_KEYS).toHaveLength(26);
   });
 });
 

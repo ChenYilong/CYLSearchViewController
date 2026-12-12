@@ -6,6 +6,7 @@ import android.os.Build
 import com.cyl.classifymenu.CYLMenuFoldControl
 import com.cyl.classifymenu.CYLMenuFoldControlContent
 import com.cyl.classifymenu.CYLMenuFoldControlPosition
+import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchSuggestionCachePolicy
 import com.cyl.search.CYLSearchSuggestionCell
 import com.cyl.search.CYLSearchView
@@ -14,6 +15,31 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.WritableMap
 import com.facebook.react.uimanager.events.Event
+
+/**
+ * Applies the core's URL field preset (`applyURLFieldInput()`) and answers a function that gives the bar back the seven
+ * input settings it had before; the core has no call that takes the preset back.
+ */
+internal fun CYLSearchBarView.cylApplyURLFieldInput(): () -> Unit {
+  val bar = this
+  val keyboardType = bar.keyboardType
+  val returnKeyType = bar.returnKeyType
+  val autocapitalizationType = bar.autocapitalizationType
+  val autocorrectionType = bar.autocorrectionType
+  val showsCancelButtonWhenEditing = bar.showsCancelButtonWhenEditing
+  val selectsAllOnFocus = bar.selectsAllOnFocus
+  val isURLField = bar.isURLField
+  bar.applyURLFieldInput()
+  return {
+    bar.keyboardType = keyboardType
+    bar.returnKeyType = returnKeyType
+    bar.autocapitalizationType = autocapitalizationType
+    bar.autocorrectionType = autocorrectionType
+    bar.showsCancelButtonWhenEditing = showsCancelButtonWhenEditing
+    bar.selectsAllOnFocus = selectsAllOnFocus
+    bar.isURLField = isURLField
+  }
+}
 
 /**
  * A JSON object as plain values (lists and maps), empty for "" or a text that is no object.

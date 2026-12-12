@@ -527,6 +527,12 @@ class CYLSearchView extends StatefulWidget {
     this.onFocusChanged,
     this.onVoiceButtonTap,
     this.onNavigationButtonTap,
+    this.showsHistoryAndSuggestionsLaunchView = false,
+    this.suggestionsSectionTitle,
+    this.showsLaunchViewUntilTextChanges = false,
+    this.urlFieldInput = false,
+    this.selectsAllOnFocus,
+    this.isURLField,
   });
 
   // The values below are null by default, which keeps the native view's own. The Android view applies them; the iOS view
@@ -613,6 +619,39 @@ class CYLSearchView extends StatefulWidget {
   /// The back arrow was tapped (iOS `searchViewNavigationButtonClicked(_:)`). With it the search stays open: close it
   /// yourself. Without it the tap closes the search.
   final VoidCallback? onNavigationButtonTap;
+
+  /// Whether the built-in launch view lists the history and [suggestions] together, as the two sections of one tag list
+  /// (Android `showsHistoryAndSuggestionsLaunchView`): the submitted queries, newest first, under "Recent searches" with
+  /// the list's clear button, then [suggestions] under [suggestionsSectionTitle]. A section with nothing to list is left
+  /// out; a tapped tag is a selected suggestion ([onSuggestionSelected], [submitsOnSuggestionSelection]). It replaces
+  /// [showsSuggestionsLaunchView], so set only one of the two. False by default. Android only so far.
+  final bool showsHistoryAndSuggestionsLaunchView;
+
+  /// The title of the suggestions section of that launch view (Android `suggestionsSectionTitle`). Null (the default)
+  /// is the localized "Popular searches". Android only so far.
+  final String? suggestionsSectionTitle;
+
+  /// Whether a launch view also shows while the field has text, until the person changes that text (Android
+  /// `showsLaunchViewUntilTextChanges`): the page can open with [query] in the field, selected when [selectsAllOnFocus]
+  /// is on, over the launch view. False by default: a launch view shows only while the query is empty. Android only so
+  /// far.
+  final bool showsLaunchViewUntilTextChanges;
+
+  /// The URL field preset on the page's bar (Android `searchBarView.applyURLFieldInput()`): the URL keyboard, no
+  /// capitalization, no correction, Go as the return key, the whole text selected on focus, Cancel shown while editing
+  /// and [isURLField] on. It is applied once, when it becomes true, before [selectsAllOnFocus] and [isURLField], so a
+  /// value set there wins; false later does not take it back. False by default. Android only so far.
+  final bool urlFieldInput;
+
+  /// Whether the whole text is selected when the page's field gets the focus (Android
+  /// `searchBarView.selectsAllOnFocus`). Null (the default) keeps what the bar has: false, or true with [urlFieldInput].
+  /// Android only so far.
+  final bool? selectsAllOnFocus;
+
+  /// Whether the page's field holds an address (Android `searchBarView.isURLField`): a submitted text is recorded in the
+  /// history as its completed address ([CYLSearchURLCompletion.completedURL]); [onSubmitted] still gets the text as
+  /// typed. Null (the default) keeps what the bar has: false, or true with [urlFieldInput]. Android only so far.
+  final bool? isURLField;
 
   /// A widget of yours under the search bar while the query is empty, in place of the core's launch area. The core
   /// already has a launch area, the ClassifyMenu tag list with the recent searches, their header and the trash button,
@@ -1506,6 +1545,9 @@ class CYLSearchBarView extends StatefulWidget {
     this.backForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.flat,
     this.onBackButtonClicked,
     this.onForwardButtonClicked,
+    this.urlFieldInput = false,
+    this.isLoading = false,
+    this.onStopButtonClicked,
     this.showsSearchButton = true,
     this.searchButtonStyle = CYLSearchBarSearchButtonStyle.icon,
     this.searchButtonTitle,
@@ -1576,6 +1618,8 @@ class CYLSearchBarView extends StatefulWidget {
     this.removeSearchImage,
     this.dismissesKeyboardOnOutsideTouch,
     this.showsCancelButtonWhenEditing,
+    this.selectsAllOnFocus,
+    this.isURLField,
     this.alwaysEnablesCancelButton,
     this.usedAsTableHeaderView,
     this.scopeButtonTitles,
@@ -1745,6 +1789,23 @@ class CYLSearchBarView extends StatefulWidget {
 
   /// The forward button was tapped (Android `searchBarViewForwardButtonClicked`): call the web view's `goForward`.
   final VoidCallback? onForwardButtonClicked;
+
+  /// The URL field preset, for a field that holds an address (Android `applyURLFieldInput()`): the URL keyboard, no
+  /// capitalization, no correction, Go as the return key, the whole text selected on focus, Cancel shown while editing
+  /// and [isURLField] on. It sets input behaviour only, so it combines with any look ([preset], [navigationFieldStyle]).
+  /// It is applied once, when it becomes true, before the optional settings ([selectsAllOnFocus], [isURLField],
+  /// [keyboardType], [returnKeyType], [showsCancelButtonWhenEditing] and the others), so a value set there wins; false
+  /// later does not take it back. False by default. Android only so far.
+  final bool urlFieldInput;
+
+  /// Whether the page of the field's address is loading (Android `isLoading`): while true the default search button is
+  /// a stop button and a tap calls [onStopButtonClicked] instead of searching ([searchButtonHandler] is not called). A
+  /// bar without the default search button shows no stop button. False by default. Android only so far.
+  final bool isLoading;
+
+  /// The stop button was tapped (Android `searchBarViewStopButtonClicked`): the default search button while [isLoading]
+  /// is true; call the web view's `stopLoading`. Android only so far.
+  final VoidCallback? onStopButtonClicked;
 
   /// The core's default search button after the field and the items (iOS and Android `showsSearchButton`): true by default; an
   /// editing bar ([editingBar]) and [CYLSearchBarMode.multiple] never show it. A tap submits the text ([onSubmitted]), also when
@@ -1970,6 +2031,16 @@ class CYLSearchBarView extends StatefulWidget {
   /// `showsCancelButtonWhenEditing`).
   final bool? showsCancelButtonWhenEditing;
 
+  /// Whether the whole text is selected when the field gets the focus, as a browser's address field does (Android
+  /// `selectsAllOnFocus`). Null (the default) keeps the core's value: false, or true with [urlFieldInput]. Android only
+  /// so far.
+  final bool? selectsAllOnFocus;
+
+  /// Whether the field holds an address (Android `isURLField`); a [CYLSearchView] records a submitted text of such a
+  /// field as its completed address. Null (the default) keeps the core's value: false, or true with [urlFieldInput].
+  /// Android only so far.
+  final bool? isURLField;
+
   /// Whether Cancel stays enabled while the field is not being edited (iOS and Android `alwaysEnablesCancelButton`,
   /// QMUI `qmui_alwaysEnableCancelButton`); false disables it until the field has the focus.
   final bool? alwaysEnablesCancelButton;
@@ -2166,6 +2237,12 @@ Map<String, Object?> cylSearchViewParameters(CYLSearchView widget,
       'noResultsText': widget.noResultsText,
       'scrimColor': widget.scrimColor?.toARGB32(),
       'supportsSwipeToDismissSearch': widget.supportsSwipeToDismissSearch,
+      'showsHistoryAndSuggestionsLaunchView': widget.showsHistoryAndSuggestionsLaunchView,
+      'suggestionsSectionTitle': widget.suggestionsSectionTitle,
+      'showsLaunchViewUntilTextChanges': widget.showsLaunchViewUntilTextChanges,
+      'urlFieldInput': widget.urlFieldInput,
+      if (widget.selectsAllOnFocus != null) 'selectsAllOnFocus': widget.selectsAllOnFocus,
+      if (widget.isURLField != null) 'isURLField': widget.isURLField,
     };
 }
 
@@ -2256,6 +2333,8 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget,
       'canGoBack': widget.canGoBack,
       'canGoForward': widget.canGoForward,
       'backForwardButtonStyle': widget.backForwardButtonStyle.name,
+      'urlFieldInput': widget.urlFieldInput,
+      'isLoading': widget.isLoading,
       'showsSearchButton': widget.showsSearchButton,
       'searchButtonStyle': widget.searchButtonStyle.name,
       'searchButtonTitle': widget.searchButtonTitle,
@@ -2329,6 +2408,8 @@ Map<String, Object?> _barOptions(CYLSearchBarView widget) => <String, Object?>{
       if (widget.removeSearchImage != null) 'removeSearchImage': widget.removeSearchImage,
       if (widget.dismissesKeyboardOnOutsideTouch != null) 'dismissesKeyboardOnOutsideTouch': widget.dismissesKeyboardOnOutsideTouch,
       if (widget.showsCancelButtonWhenEditing != null) 'showsCancelButtonWhenEditing': widget.showsCancelButtonWhenEditing,
+      if (widget.selectsAllOnFocus != null) 'selectsAllOnFocus': widget.selectsAllOnFocus,
+      if (widget.isURLField != null) 'isURLField': widget.isURLField,
       if (widget.alwaysEnablesCancelButton != null) 'alwaysEnablesCancelButton': widget.alwaysEnablesCancelButton,
       if (widget.usedAsTableHeaderView != null) 'usedAsTableHeaderView': widget.usedAsTableHeaderView,
       if (widget.scopeButtonTitles != null) 'scopeButtonTitles': widget.scopeButtonTitles,
@@ -2376,6 +2457,8 @@ void cylSearchBarViewDispatch(CYLSearchBarView widget, MethodCall call) {
       widget.onBackButtonClicked?.call();
     case 'didClickForwardButton':
       widget.onForwardButtonClicked?.call();
+    case 'didClickStopButton':
+      widget.onStopButtonClicked?.call();
     case 'didSubmitEditing':
       widget.onEditingSubmitted?.call(arguments['text'] as String? ?? '');
     case 'textDidChangeAtIndex':

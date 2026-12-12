@@ -780,6 +780,10 @@ export function CYLSearchBarView({
   canGoBack = true,
   canGoForward = true,
   backForwardButtonStyle = 'flat',
+  urlFieldInput = false,
+  selectsAllOnFocus,
+  isURLField,
+  isLoading = false,
   ref,
   ...allProps
 }: SearchBarProps) {
@@ -806,6 +810,10 @@ export function CYLSearchBarView({
       canGoBack={canGoBack}
       canGoForward={canGoForward}
       backForwardButtonStyle={backForwardButtonStyle}
+      urlFieldInput={urlFieldInput}
+      selectsAllOnFocus={selectsAllOnFocus ?? urlFieldInput}
+      isURLField={isURLField ?? urlFieldInput}
+      isLoading={isLoading}
       fieldMargins={cylInsetsArray(fieldMargins)}
       searchingFieldMargins={cylInsetsArray(searchingFieldMargins)}
       cancelMargins={cylInsetsArray(cancelMargins)}
