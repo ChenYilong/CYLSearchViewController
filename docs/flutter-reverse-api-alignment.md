@@ -13,9 +13,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 93 |
 
-Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / rows).
+Rows: 451; counterpart 417, N/A 4, TODO 30; score 93/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -303,6 +303,24 @@ Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / ro
 | `CYLSearchListViewState.settleSearchBar` | Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more than half of it is out (iOS `settleSearchBar()`, QMUI #1160). The list does it by itself when a drag ends. | `CYLSearchTableViewController.settleSearchBar()` |
 | `CYLSearchNavigationBar` | The measures of the navigation bar that holds a search bar (iOS and Android `CYLSearchNavigationBar`). | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar: 44 on iOS, 56 on Android, as each native core has it. | `CYLSearchNavigationBar.standardHeight` |
+| `CYLSearchPageLoadPhase` | Where the load of a page stands ([CYLSearchPageLoadState.phase]). | TODO |
+| `CYLSearchPageLoadState` | The state machine of a page load, without views: feed it the events of a page and show what it says. | TODO |
+| `CYLSearchPageLoadState.addressChanged` | — | TODO |
+| `CYLSearchPageLoadState.failureDescription` | The description of the failure while [phase] is `failed`, else null. | TODO |
+| `CYLSearchPageLoadState.isLoading` | Whether the field shows its stop button: a page is loading. | TODO |
+| `CYLSearchPageLoadState.isRefreshing` | True from a pull to refresh until the page finishes, fails or is left. | TODO |
+| `CYLSearchPageLoadState.pageFailed` | — | TODO |
+| `CYLSearchPageLoadState.pageFinished` | — | TODO |
+| `CYLSearchPageLoadState.pageLeft` | — | TODO |
+| `CYLSearchPageLoadState.pageStarted` | — | TODO |
+| `CYLSearchPageLoadState.phase` | Where the load stands. | TODO |
+| `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | TODO |
+| `CYLSearchPageLoadState.progressChanged` | — | TODO |
+| `CYLSearchPageLoadState.refreshStarted` | — | TODO |
+| `CYLSearchPageLoadState.retryStarted` | — | TODO |
+| `CYLSearchPageLoadState.showsFailure` | Whether the error page shows. | TODO |
+| `CYLSearchPageLoadState.showsProgress` | Whether the progress shows: loading, not at the end yet, and no pull to refresh shows its own indicator. | TODO |
+| `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; null before the first page and after it was left. | TODO |
 | `CYLSearchResources` | The images, strings and built-in history stores of the native search library (iOS `CYLSearchResources`). Android only so far: elsewhere a string answers its key, an image null and a store stays empty. | `CYLSearchResources` |
 | `CYLSearchResources.image` | An image of the native library by its iOS name ("CYLSearchNoResults") as PNG data, for `Image.memory`; null when it is missing (iOS `image(named:)`). | `CYLSearchResources.image(named:)`, `CYLSearchResources.imagePNGData(named:)` |
 | `CYLSearchResources.localizedString` | The library's text of [key] in [language] (for example "zh-Hans"), or in the app's language without one; the key itself when it is missing (iOS `localizedString(forKey:)` and `localizedString(forKey:language:)`). | `CYLSearchResources.localizedString(forKey:)`, `CYLSearchResources.localizedString(forKey:language:)` |
@@ -320,6 +338,9 @@ Rows: 430; counterpart 417, N/A 4, TODO 9; score 97/100 (counterpart or N/A / ro
 | `CYLSearchSuggestionStyle` | How the suggestions are shown under the search bar (iOS `CYLSearchSuggestionStyle`). | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | One suggestion per row with its icon. | `CYLSearchSuggestionStyle.list` |
 | `CYLSearchSuggestionStyle.tags` | Tags that wrap like words (CollectionViewClassifyMenu's tag list). | `CYLSearchSuggestionStyle.tags` |
+| `CYLSearchURLCompletion` | Turns what a person typed into a URL field into the address to load, and says whether a text names a scheme. | TODO |
+| `CYLSearchURLCompletion.completedURL` | The address for [text]: trimmed; an empty text stays empty; a text with a scheme stays; `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | TODO |
+| `CYLSearchURLCompletion.hasScheme` | Whether [text] already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number (`about:blank`, `mailto:a@b.c`); `localhost:8080` is a host with a port. | TODO |
 | `CYLSearchView` | The search page of CYLSearchViewController (iOS `CYLSearchView`, Android `CYLSearchView`) as a widget: its native search bar at the top of the safe area, the suggestions filtered as the user types (a list or tags), and CYLTableViewPlaceH… | `CYLSearchController`, `CYLSearchViewDelegate`, `CYLSearchView`, `CYLSearchViewSettings` |
 | `CYLSearchView.alwaysShowsSearchResultsController` | Lists [results] even while the query is empty (iOS `alwaysShowsSearchResultsController`). | `CYLSearchController.alwaysShowsSearchResultsController` |
 | `CYLSearchView.animationDuration` | The length of the open and close animations in seconds (iOS `animationDuration`). | `CYLSearchView.animationDuration` |
