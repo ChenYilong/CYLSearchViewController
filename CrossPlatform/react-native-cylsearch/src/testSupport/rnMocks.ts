@@ -13,7 +13,7 @@ export const reactNative = {
   TurboModuleRegistry: { get: () => null },
 };
 
-export function react() {
+export function react(): Record<string, unknown> {
   const actual = jest.requireActual<typeof import('react')>('react');
   return {
     ...actual,
