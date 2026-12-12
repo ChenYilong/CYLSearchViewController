@@ -290,6 +290,11 @@ export interface NativeProps extends ViewProps {
    * "multiple" mode: the search at `index` was selected by a tap.
    */
   onSelectSearch?: CodegenTypes.DirectEventHandler<IndexedTextEvent>;
+  /**
+   * The scope bar of `scopeButtonTitles` selected the title at `index` (iOS `segmentedControl`, its value-changed event).
+   * Android only so far.
+   */
+  onScopeChange?: CodegenTypes.DirectEventHandler<IndexEvent>;
   onSubmit?: CodegenTypes.DirectEventHandler<TextEvent>;
   /**
    * The default search button was tapped while `hasSearchButtonHandler` is true (`searchButtonHandler`), with the current text.

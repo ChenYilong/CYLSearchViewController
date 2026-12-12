@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
+Rows: 508; DONE 476, N/A 32, TODO 0; score 100/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -140,6 +140,7 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.fieldHeight` | — | `CYLSearchBarView.fieldHeight` | DONE |
 | `CYLSearchBarView.contentInsets` | — | `CYLSearchBarView.contentInsets` | DONE |
 | `CYLSearchBarView.textFieldMarginsProvider` | `true` while editing | `CYLSearchBarView.textFieldMarginsProvider` | DONE |
+| `CYLSearchBarView.textFieldMargins` | Android `textFieldMargins` | `CYLSearchBarView.textFieldMargins` | DONE |
 | `CYLSearchBarView.centersPlaceholder` | — | `CYLSearchBarView.centersPlaceholder` | DONE |
 | `CYLSearchBarView.appearanceStyle` | — | `CYLSearchBarView.appearanceStyle` | DONE |
 | `CYLSearchBarView.applyDefaultAppearance()` | — | `CYLSearchBarView.applyDefaultAppearance` | DONE |
@@ -153,6 +154,11 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.trailingAccessoryViews` | — | `CYLSearchBarView.trailingAccessoryViews` | DONE |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | — | `CYLSearchBarView.showsTrailingAccessoryViews` | DONE |
 | `CYLSearchBarView.setShowsTrailingAccessoryViews(_:animated:)` | QMUI `qmui_setShowsRightAccessoryView:animated:`, the same knob as `CYLSearchBar` | `CYLSearchBarView.setShowsTrailingAccessoryViews` | DONE |
+| `CYLSearchBarView.trailingAccessoryViewsMargins` | — | `CYLSearchBarView.trailingAccessoryViewMargins` | DONE |
+| `CYLSearchBarView.trailingAccessoryView` | QMUI `qmui_rightAccessoryView` | `CYLSearchBarView.trailingAccessoryView` | DONE |
+| `CYLSearchBarView.showsTrailingAccessoryView` | — | `CYLSearchBarView.showsTrailingAccessoryView` | DONE |
+| `CYLSearchBarView.setShowsTrailingAccessoryView(_:animated:)` | — | `CYLSearchBarView.setShowsTrailingAccessoryView` | DONE |
+| `CYLSearchBarView.trailingAccessoryViewMargins` | Android `trailingAccessoryViewMargins` | `CYLSearchBarView.trailingAccessoryViewMargins` | DONE |
 | `CYLSearchBarView.items` | like the FlatDesign tab bar's `items` | `CYLSearchBarView.items` | DONE |
 | `CYLSearchBarView.showsSearchButton` | — | `CYLSearchBarView.showsSearchButton` | DONE |
 | `CYLSearchBarView.searchButtonStyle` | `.icon`, the default; `.text` | `CYLSearchBarView.searchButtonStyle` | DONE |
@@ -160,6 +166,7 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.searchButtonImage` | — | `CYLSearchBarView.searchButtonImage` | DONE |
 | `CYLSearchBarView.searchButtonHandler` | — | `CYLSearchBarView.searchButtonHandler` | DONE |
 | `CYLSearchBarView.searchButtonItem` | — | `CYLSearchBarView.searchButtonItem` | DONE |
+| `CYLSearchBarView.setSearchButtonLook(_:)` | colors as an ARGB number or "#RRGGBB" / "#AARRGGBB", lengths in points, insets `[left, top, right, bottom]`, adjustments `[x, y]`, `imageSize` `[width, height]`: `selectedImage`, `itemAccessibilityLabel`, `tintColor`, `backgroundColor`, `selectedBackgroundColor`, `borderColor`, `badgeColor`, `cornerRadius`, `borderWidth`, `itemHeight`, `badgeSize`, `imageSize`, `contentInsets`, `badgeContentInsets`, `imagePositionAdjustment`, `titlePositionAdjustment`, `badgePositionAdjustment`, `titleTextAttributes`, `badgeTextAttributes` | `CYLSearchBarView.setSearchButtonLook` | DONE |
 | `CYLSearchBarView.itemViews` | `CYLTagButton`s | `CYLSearchBarView.itemViews` | DONE |
 | `CYLSearchBarView.itemTintColor` | — | `CYLSearchBarView.itemTintColor` | DONE |
 | `CYLSearchBarView.searchBarStyle` | — | `CYLSearchBarView.searchBarStyle` | DONE |
@@ -176,6 +183,11 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.leadingView` | — | `CYLSearchBarView.leadingView` | DONE |
 | `CYLSearchBarView.showsLeadingView` | `leadingView`, or the navigation button | `CYLSearchBarView.showsLeadingView` | DONE |
 | `CYLSearchBarView.setShowsLeadingView(_:animated:)` | QMUI `qmui_setShowsLeftAccessoryView:animated:` | `CYLSearchBarView.setShowsLeadingView` | DONE |
+| `CYLSearchBarView.leadingViewMargins` | — | `CYLSearchBarView.leadingAccessoryViewMargins` | DONE |
+| `CYLSearchBarView.leadingAccessoryViewMargins` | Android `leadingAccessoryViewMargins` | `CYLSearchBarView.leadingAccessoryViewMargins` | DONE |
+| `CYLSearchBarView.leadingAccessoryView` | QMUI `qmui_leftAccessoryView` | `CYLSearchBarView.leadingAccessoryView` | DONE |
+| `CYLSearchBarView.showsLeadingAccessoryView` | — | `CYLSearchBarView.showsLeadingAccessoryView` | DONE |
+| `CYLSearchBarView.setShowsLeadingAccessoryView(_:animated:)` | — | `CYLSearchBarView.setShowsLeadingAccessoryView` | DONE |
 | `CYLSearchBarView.showsCancelButton` | — | `CYLSearchBarView.showsCancelButton` | DONE |
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | UIKit `setShowsCancelButton:animated:`, the same method as `CYLSearchBar` | `CYLSearchBarView.setShowsCancelButton` | DONE |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | `true` while editing | `CYLSearchBarView.cancelButtonMarginsProvider` | DONE |
@@ -183,9 +195,16 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.cancelButtonTitle` | — | `CYLSearchBarView.cancelButtonTitle` | DONE |
 | `CYLSearchBarView.cancelButtonEndsEditing` | — | `CYLSearchBarView.cancelButtonEndsEditing` | DONE |
 | `CYLSearchBarView.clearsTextOnCancel` | lapism `setTextClearOnBackPressed` | `CYLSearchBarView.clearsTextOnCancel` | DONE |
+| `CYLSearchBarView.showsCancelButtonWhenEditing` | also when `showsCancelButton` is NO | `CYLSearchBarView.showsCancelButtonWhenEditing` | DONE |
+| `CYLSearchBarView.alwaysEnablesCancelButton` | QMUI `qmui_alwaysEnableCancelButton` | `CYLSearchBarView.alwaysEnablesCancelButton` | DONE |
+| `CYLSearchBarView.usedAsTableHeaderView` | QMUI `qmui_usedAsTableHeaderView` | `CYLSearchBarView.usedAsTableHeaderView` | DONE |
+| `CYLSearchBarView.backgroundView` | QMUI `qmui_backgroundView`; `CYLSearchBarAppearance.barBackgroundColor` | `CYLSearchBarView.backgroundView` | DONE |
+| `CYLSearchBarView.scopeButtonTitles` | `UISearchBar.scopeButtonTitles` | `CYLSearchBarView.scopeButtonTitles` | DONE |
+| `CYLSearchBarView.segmentedControl` | QMUI `qmui_segmentedControl` | `CYLSearchBarView.segmentedControl` | DONE |
 | `CYLSearchBarView.isEditingBar` | — | `CYLSearchBarView.isEditingBar` | DONE |
 | `CYLSearchBarView.editingSubmitHandler` | after `-searchBarView:shouldSubmitText:` and `-searchBarViewSearchButtonClicked:` | `CYLSearchBarView.editingSubmitHandler` | DONE |
 | `CYLSearchBarView.editingBar(placeholder:actionTitle:)` | — | `CYLSearchBarView.editingBar` | DONE |
+| `CYLSearchBarView.keyboardOverlapHandler` | — | `CYLSearchBarView.keyboardOverlapHandler` | DONE |
 | `CYLSearchBarView.pinToKeyboard(in:)` | — | `CYLSearchBarView.pinToKeyboard` | DONE |
 | `CYLSearchBarView.clearsTextOnEndEditing` | lapism `setTextClearOnClearFocus` | `CYLSearchBarView.clearsTextOnEndEditing` | DONE |
 | `CYLSearchBarView.navigationIcon` | — | `CYLSearchBarView.navigationIcon` | DONE |
@@ -230,14 +249,18 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.init(coder:)` | — | constructor(context, attrs) (XML) | DONE |
 | `CYLSearchBarView.setText(_:submit:)` | MaterialSearchView `setQuery`, lapism `setTextQuery` | `CYLSearchBarView.setText` | DONE |
 | `CYLSearchBarView.submit()` | — | `CYLSearchBarView.submit` | DONE |
+| `CYLSearchBarView.submitFromKeyboard()` | `editingSubmitHandler` with the trimmed text, after the delegate's checks | `CYLSearchBarView.submitFromKeyboard` | DONE |
 | `CYLSearchBarView.showKeyboard()` | — | `CYLSearchBarView.showKeyboard` | DONE |
 | `CYLSearchBarView.pushesOnTap` | — | `CYLSearchBarView.pushesOnTap` | DONE |
 | `CYLSearchBarView.onFirstLevelTap` | — | `CYLSearchBarView.onFirstLevelTap` | DONE |
 | `CYLSearchBarView.performFirstLevelTap()` | — | `CYLSearchBarView.performFirstLevelTap` | DONE |
 | `CYLSearchBarView.isBackButtonShown` | — | `CYLSearchBarView.isBackButtonShown` | DONE |
-| `CYLSearchBarView.backButtonProgress` | — | `CYLSearchBarView.backButtonProgress` | DONE |
+| `CYLSearchBarView.backButtonProgress` | 0 to 1, for an interactive gesture, Android `setBackButtonProgress` | `CYLSearchBarView.backButtonProgress` | DONE |
 | `CYLSearchBarView.showBackButton(animated:)` | — | `CYLSearchBarView.showBackButton` | DONE |
 | `CYLSearchBarView.hideBackButton(animated:)` | — | `CYLSearchBarView.hideBackButton` | DONE |
+| `CYLSearchBarView.hideBackButton(animated:completion:)` | — | `CYLSearchBarView.hideBackButton` | DONE |
+| `CYLSearchBarView.goBack()` | — | `CYLSearchBarView.goBack` | DONE |
+| `CYLSearchBarView.saveFieldLook()` | — | `CYLSearchBarView.saveFieldLook` | DONE |
 | `CYLSearchBarView.focusesOnAppear` | `isOnSecondLevelOrDeeperPage`: the page is not the first view controller of its navigation controller | `CYLSearchBarView.focusesOnAppear` | DONE |
 | `CYLSearchBarView.pageDepth` | `isOnSecondLevelOrDeeperPage` | `CYLSearchBarView.pageDepth` | DONE |
 | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | — | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | DONE |
@@ -371,6 +394,7 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchResources.historyDidChangeNotification` | — | `CYLSearchResources.observeHistoryDidChange` | DONE |
 | `CYLSearchResources.suggestionCache(policy:name:)` | database, `NSUserDefaults` or file, newest first, no duplicates | `CYLSearchResources.suggestionCache` | DONE |
 | `CYLSearchResources.image(named:)` | — | `CYLSearchResources.imageNamed` | DONE |
+| `CYLSearchResources.imagePNGData(named:)` | — | `CYLSearchResources.imagePNGData` | DONE |
 | `CYLSearchResources.localizedString(forKey:)` | — | `CYLSearchResources.localizedString` | DONE |
 | `CYLSearchResources.localizedString(forKey:language:)` | — | `CYLSearchResources.localizedString` | DONE |
 | **enum `CYLSearchSuggestionCachePolicy`** | — | CYLSearchSuggestionCachePolicy | DONE |
@@ -383,12 +407,23 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchSuggestionCache.addQuery` | — | `CYLSearchSuggestionCache.addQuery` | DONE |
 | `CYLSearchSuggestionCache.removeQuery` | — | `CYLSearchSuggestionCache.removeQuery` | DONE |
 | `CYLSearchSuggestionCache.removeAllQueries` | — | `CYLSearchSuggestionCache.removeAllQueries` | DONE |
+| **class `CYLSearchMirroredSuggestionCache`** | — | CYLSearchMirroredSuggestionCache | DONE |
+| `CYLSearchMirroredSuggestionCache.init(onChange:String?:)` | — | constructor(onChange) | DONE |
+| `CYLSearchMirroredSuggestionCache.cachedQueries()` | — | `CYLSearchMirroredSuggestionCache.cachedQueries` | DONE |
+| `CYLSearchMirroredSuggestionCache.addQuery(_:)` | — | `CYLSearchMirroredSuggestionCache.addQuery` | DONE |
+| `CYLSearchMirroredSuggestionCache.removeQuery(_:)` | — | `CYLSearchMirroredSuggestionCache.removeQuery` | DONE |
+| `CYLSearchMirroredSuggestionCache.removeAllQueries()` | — | `CYLSearchMirroredSuggestionCache.removeAllQueries` | DONE |
+| `CYLSearchMirroredSuggestionCache.replace(_:)` | — | `CYLSearchMirroredSuggestionCache.replace` | DONE |
 | **class `CYLSearchTableViewController`** | — | CYLSearchListView | DONE |
 | `CYLSearchTableViewController.showsSearchBar` | QMUI `shouldShowSearchBar`, default `false`; `searchController` and `searchBar` are `nil` again | `CYLSearchListView.showsSearchBar` | DONE |
 | `CYLSearchTableViewController.searchController` | QMUI `searchController` | `CYLSearchListView.searchView` | DONE |
 | `CYLSearchTableViewController.searchBar` | QMUI `searchBar` | `CYLSearchListView.searchBarView` | DONE |
 | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` | QMUI `shouldHideSearchBarWhenEmptyViewShowing`, default `false` | `CYLSearchListView.hidesSearchBarWhenEmptyViewShowing` | DONE |
 | `CYLSearchTableViewController.hidesSearchBarInitially` | QMUI `shouldHideTableHeaderViewInitial`, default `false` | `CYLSearchListView.hidesSearchBarInitially` | DONE |
+| `CYLSearchTableViewController.opensSearchViewOnTap` | — | `CYLSearchListView.opensSearchViewOnTap` | DONE |
+| `CYLSearchTableViewController.footerHeight` | Android `footerHeight` | `CYLSearchListView.footerHeight` | DONE |
+| `CYLSearchTableViewController.searchBarHiddenHeight` | Android `searchBarHiddenHeight` | `CYLSearchListView.searchBarHiddenHeight` | DONE |
+| `CYLSearchTableViewController.settleSearchBar()` | — | `CYLSearchListView.settleSearchBar` | DONE |
 | `CYLSearchTableViewController.isEmptyViewShowing` | — | `CYLSearchListView.isEmptyViewShowing` | DONE |
 | `CYLSearchTableViewController.viewDidLoad()` | — | framework override (Android: `onViewCreated`) | N/A |
 | `CYLSearchTableViewController.viewWillAppear(_:)` | — | framework override (iOS clears the tapped result's selection on return; the Android result rows keep none) | N/A |
@@ -404,11 +439,13 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchTagListHeader.applyRefreshIcon(to:)` | — | `CYLSearchTagListHeader.applyRefreshIcon` | DONE |
 | **class `CYLSearchTagListStyle`** | — | CYLSearchTagListStyle | DONE |
 | `CYLSearchTagListStyle.tagCornerRadius` | — | `CYLSearchTagListStyle.tagCornerRadius` | DONE |
+| `CYLSearchTagListStyle.tagContentHorizontalInset` | — | `CYLSearchTagListStyle.TAG_CONTENT_HORIZONTAL_INSET` | DONE |
 | `CYLSearchTagListStyle.tagBackgroundStyle` | — | `CYLSearchTagListStyle.tagBackgroundStyle` | DONE |
 | `CYLSearchTagListStyle.styleCustomizer` | — | `CYLSearchTagListStyle.styleCustomizer` | DONE |
 | `CYLSearchTagListStyle.applyDefaults(to:)` | — | `CYLSearchTagListStyle.applyDefaults` | DONE |
 | `CYLSearchTagListStyle.applyDefaultStyle(to:)` | `CYLSearchTagListHeader` | `CYLSearchTagListStyle.applyDefaultStyle` | DONE |
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | — | `CYLSearchTagListStyle.applyGrid` | DONE |
+| `CYLSearchTagListStyle.backgroundStyle(named:)` | — | `CYLSearchTagListStyle.backgroundStyleNamed` | DONE |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | — | `CYLSearchTagListStyle.applyBackgroundStyle` | DONE |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchView.suggestionStyle` | CYLSearchSuggestionStyle | DONE |
 | `CYLSearchSuggestionStyle.list` | — | `CYLSearchSuggestionStyle.List` | DONE |
@@ -498,6 +535,9 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchView.showSearch()` | `showSearch` | `CYLSearchView.showSearch` | DONE |
 | `CYLSearchView.showSearch(animated:)` | — | `CYLSearchView.showSearch` | DONE |
 | `CYLSearchView.showSearch(in:animated:)` | was `-[CYLSearchController showInViewController:]` | `CYLSearchView.showSearch` | DONE |
+| `CYLSearchView.clearsQueryOnClose` | — | `CYLSearchView.clearsQueryOnClose` | DONE |
+| `CYLSearchView.hidesNavigationBarDuringPresentation` | `UISearchController.hidesNavigationBarDuringPresentation` | `CYLSearchView.hidesNavigationBarDuringPresentation` | DONE |
+| `CYLSearchView.willMove(toWindow:)` | — | `onDetachedFromWindow()` gives the action bar and the status bar back | DONE |
 | `CYLSearchView.closeSearch()` | `closeSearch` | `CYLSearchView.closeSearch` | DONE |
 | `CYLSearchView.closeSearch(animated:)` | — | `CYLSearchView.closeSearch` | DONE |
 | `CYLSearchView.closeSearch(animated:completion:)` | was `-[CYLSearchController hide:]` | `CYLSearchView.closeSearch` | DONE |
@@ -507,9 +547,11 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchView.attach(to:)` | `setMenuItem` | `CYLSearchView.attachToMenuItem` | DONE |
 | `CYLSearchView.setSnapsHeader(_:for:in:)` | what `CYLSearchController.snapsHeaderSearchBar` does for its bar, QMUI issues #1160 and #1207 | `CYLSearchView.setSnapsHeader` | DONE |
 | `CYLSearchView.setQuery(_:submit:)` | `setQuery`, `setTextQuery` | `CYLSearchView.setQuery` | DONE |
+| `CYLSearchView.listsContent` | — | `CYLSearchView.listsContent` | DONE |
 | `CYLSearchView.showSuggestions()` | `showSuggestions` | `CYLSearchView.showSuggestions` | DONE |
 | `CYLSearchView.reloadResults()` | was `reloadSearchResults` and `reloadResultsTableView` | `CYLSearchView.reloadResults` | DONE |
 | `CYLSearchView.dismissSuggestions()` | `dismissSuggestions` | `CYLSearchView.dismissSuggestions` | DONE |
+| `CYLSearchView.useMirroredSuggestionCache(_:)` | — | `CYLSearchView.useMirroredSuggestionCache` | DONE |
 | `CYLSearchView.clearSuggestionCache()` | — | `CYLSearchView.clearSuggestionCache` | DONE |
 | `CYLSearchView.searchBarView(_:textDidChange:)` | — | internal listener (UIKit protocol conformance) | N/A |
 | `CYLSearchView.searchBarViewSearchButtonClicked(_:)` | — | internal listener (UIKit protocol conformance) | N/A |
@@ -521,4 +563,8 @@ Rows: 462; DONE 430, N/A 32, TODO 0; score 100/100.
 | `CYLSearchView.tableView(_:numberOfRowsInSection:)` | — | internal listener (UIKit protocol conformance) | N/A |
 | `CYLSearchView.tableView(_:cellForRowAt:)` | — | internal listener (UIKit protocol conformance) | N/A |
 | `CYLSearchView.tableView(_:didSelectRowAt:)` | — | internal listener (UIKit protocol conformance) | N/A |
+| **class `CYLSearchViewSettings`** | — | CYLSearchViewSettings | DONE |
+| `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | — | constructor(view, loadImage) | DONE |
+| `CYLSearchViewSettings.apply(_:)` | true: the suggestions of `suggestionMatches` match | `CYLSearchViewSettings.apply` | DONE |
+| `CYLSearchViewSettings.state()` | — | `CYLSearchViewSettings.state` | DONE |
 <!-- api-alignment:end -->

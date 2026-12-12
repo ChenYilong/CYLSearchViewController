@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
+Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -321,6 +321,7 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchBarView.fieldHeight` | `CYLSearchBarView.fieldHeight` |
 | `CYLSearchBarView.contentInsets` | `CYLSearchBarView.contentInsets` |
 | `CYLSearchBarView.textFieldMarginsProvider` | `CYLSearchBarView.textFieldMarginsProvider` |
+| `CYLSearchBarView.textFieldMargins` | `CYLSearchBarView.textFieldMargins` |
 | `CYLSearchBarView.centersPlaceholder` | `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchBarView.appearanceStyle` | `CYLSearchBarView.appearanceStyle` |
 | `CYLSearchBarView.applyDefaultAppearance()` | `CYLSearchBarView.applyDefaultAppearance` |
@@ -334,6 +335,11 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchBarView.trailingAccessoryViews` | `CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`) |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | `CYLSearchBarView.showsTrailingAccessoryViews` |
 | `CYLSearchBarView.setShowsTrailingAccessoryViews(_:animated:)` | `CYLSearchBarView.setShowsTrailingAccessoryViews` |
+| `CYLSearchBarView.trailingAccessoryViewsMargins` | `CYLSearchBarView.trailingAccessoryViewMargins` (the space around the `trailingAccessoryViews` builder) |
+| `CYLSearchBarView.trailingAccessoryView` | `CYLSearchBarView.trailingAccessoryView` |
+| `CYLSearchBarView.showsTrailingAccessoryView` | `CYLSearchBarView.showsTrailingAccessoryView` |
+| `CYLSearchBarView.setShowsTrailingAccessoryView(_:animated:)` | `CYLSearchBarView.setShowsTrailingAccessoryView` |
+| `CYLSearchBarView.trailingAccessoryViewMargins` | `CYLSearchBarView.trailingAccessoryViewMargins` |
 | `CYLSearchBarView.items` | `CYLSearchBarView.items` |
 | `CYLSearchBarView.showsSearchButton` | `CYLSearchBarView.showsSearchButton` |
 | `CYLSearchBarView.searchButtonStyle` | `CYLSearchBarView.searchButtonStyle` |
@@ -341,6 +347,7 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchBarView.searchButtonImage` | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | `CYLSearchBarView.searchButtonHandler` |
 | `CYLSearchBarView.searchButtonItem` | `CYLSearchBarView.searchButtonItem` |
+| `CYLSearchBarView.setSearchButtonLook(_:)` | `CYLSearchBarView.setSearchButtonLook` |
 | `CYLSearchBarView.itemViews` | `CYLSearchBarView.itemViews` |
 | `CYLSearchBarView.itemTintColor` | `CYLSearchBarView.itemTintColor` |
 | `CYLSearchBarView.searchBarStyle` | `CYLSearchBarView.searchBarStyle` |
@@ -357,6 +364,11 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchBarView.leadingView` | `CYLSearchBarComponent.leadingView` (a `@BuilderParam`) |
 | `CYLSearchBarView.showsLeadingView` | `CYLSearchBarView.showsLeadingView` |
 | `CYLSearchBarView.setShowsLeadingView(_:animated:)` | `CYLSearchBarView.setShowsLeadingView` |
+| `CYLSearchBarView.leadingViewMargins` | `CYLSearchBarView.leadingAccessoryViewMargins` (the space around `leadingView`) |
+| `CYLSearchBarView.leadingAccessoryViewMargins` | `CYLSearchBarView.leadingAccessoryViewMargins` |
+| `CYLSearchBarView.leadingAccessoryView` | `CYLSearchBarView.leadingAccessoryView` |
+| `CYLSearchBarView.showsLeadingAccessoryView` | `CYLSearchBarView.showsLeadingAccessoryView` |
+| `CYLSearchBarView.setShowsLeadingAccessoryView(_:animated:)` | `CYLSearchBarView.setShowsLeadingAccessoryView` |
 | `CYLSearchBarView.showsCancelButton` | `CYLSearchBarView.showsCancelButton` |
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | `CYLSearchBarView.setShowsCancelButton` |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | `CYLSearchBarView.cancelButtonMarginsProvider` |
@@ -364,9 +376,16 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchBarView.cancelButtonTitle` | `CYLSearchBarView.cancelButtonTitle` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.clearsTextOnCancel` | `CYLSearchBarView.clearsTextOnCancel` |
+| `CYLSearchBarView.showsCancelButtonWhenEditing` | `CYLSearchBarView.showsCancelButtonWhenEditing` |
+| `CYLSearchBarView.alwaysEnablesCancelButton` | `CYLSearchBarView.alwaysEnablesCancelButton` |
+| `CYLSearchBarView.usedAsTableHeaderView` | `CYLSearchBarView.usedAsTableHeaderView` |
+| `CYLSearchBarView.backgroundView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` draws the bar's background from `barBackgroundColor`, `barBackgroundImage` and `barBorderColor` |
+| `CYLSearchBarView.scopeButtonTitles` | `CYLSearchBarView.scopeButtonTitles` |
+| `CYLSearchBarView.segmentedControl` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` draws the scope bar from `scopeButtonTitles`, the selection is `selectedScopeButtonIndex` (`scopeButtonHandler` on a tap) |
 | `CYLSearchBarView.isEditingBar` | `CYLSearchBarView.isEditingBar` |
 | `CYLSearchBarView.editingSubmitHandler` | `CYLSearchBarView.editingSubmitHandler` |
 | `CYLSearchBarView.editingBar(placeholder:actionTitle:)` | `CYLSearchBarView.editingBar` |
+| `CYLSearchBarView.keyboardOverlapHandler` | `CYLSearchBarView.keyboardOverlapHandler` |
 | `CYLSearchBarView.pinToKeyboard(in:)` | `CYLSearchBarView.pinToKeyboard` |
 | `CYLSearchBarView.clearsTextOnEndEditing` | `CYLSearchBarView.clearsTextOnEndEditing` |
 | `CYLSearchBarView.navigationIcon` | `CYLSearchBarView.navigationIcon` |
@@ -411,6 +430,7 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchBarView.init(coder:)` | TODO: N/A on HarmonyOS: no archives in ArkUI (the state is restored with `decodeRestorableState`) |
 | `CYLSearchBarView.setText(_:submit:)` | `CYLSearchBarView.setText` |
 | `CYLSearchBarView.submit()` | `CYLSearchBarView.submit` |
+| `CYLSearchBarView.submitFromKeyboard()` | `CYLSearchBarView.enterKeyTapped` (`submit()`, or the editing submit of an editing bar) |
 | `CYLSearchBarView.showKeyboard()` | `CYLSearchBarView.showKeyboard` |
 | `CYLSearchBarView.pushesOnTap` | `CYLSearchBarView.pushesOnTap` |
 | `CYLSearchBarView.onFirstLevelTap` | `CYLSearchBarView.onFirstLevelTap` |
@@ -419,6 +439,9 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchBarView.backButtonProgress` | `CYLSearchBarView.backButtonProgress` |
 | `CYLSearchBarView.showBackButton(animated:)` | `CYLSearchBarView.showBackButton` |
 | `CYLSearchBarView.hideBackButton(animated:)` | `CYLSearchBarView.hideBackButton` |
+| `CYLSearchBarView.hideBackButton(animated:completion:)` | `CYLSearchBarView.hideBackButton` |
+| `CYLSearchBarView.goBack()` | `CYLSearchBarView.goBack` |
+| `CYLSearchBarView.saveFieldLook()` | `CYLSearchBarView.saveFieldLook` |
 | `CYLSearchBarView.focusesOnAppear` | `CYLSearchBarView.focusesOnAppear` |
 | `CYLSearchBarView.pageDepth` | `CYLSearchBarView.pageDepth` |
 | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` | `CYLSearchBarView.dismissesKeyboardOnOutsideTouch` |
@@ -486,7 +509,7 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchBarItem.titleTextAttributes(for:)` | `CYLSearchBarItem.titleTextAttributes` |
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | `CYLSearchBarItem.setBadgeTextAttributes` |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | `CYLSearchBarItem.badgeTextAttributes` |
-| `CYLSearchBarItem.actualBadgeSuperView()` | TODO: N/A on HarmonyOS: ArkUI has no view objects; the badge is drawn by the item's `CYLTagButton` (`itemView`) |
+| `CYLSearchBarItem.actualBadgeSuperView()` | `CYLSearchBarItem.itemView` (the item's `CYLTagButton`, which draws the badge) |
 | **protocol `CYLSearchControllerDelegate`** | `CYLSearchControllerDelegate` |
 | `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:` | `CYLSearchControllerDelegate.searchControllerUpdateResultsForSearchString` |
 | `CYLSearchControllerDelegate.-searchController:didLoadSearchResultsTableView:` | `CYLSearchControllerDelegate.searchControllerDidLoadSearchResultsTableView` |
@@ -552,6 +575,7 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchResources.historyDidChangeNotification` | `CYLSearchResources.historyDidChangeNotification` |
 | `CYLSearchResources.suggestionCache(policy:name:)` | `CYLSearchResources.suggestionCache` |
 | `CYLSearchResources.image(named:)` | `CYLSearchResources.imageNamed` |
+| `CYLSearchResources.imagePNGData(named:)` | `CYLSearchResources.imagePNGData` |
 | `CYLSearchResources.localizedString(forKey:)` | `CYLSearchResources.localizedString` |
 | `CYLSearchResources.localizedString(forKey:language:)` | `CYLSearchResources.localizedString` |
 | **enum `CYLSearchSuggestionCachePolicy`** | `CYLSearchSuggestionCachePolicy` |
@@ -564,12 +588,23 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchSuggestionCache.addQuery` | `CYLSearchSuggestionCache.addQuery` |
 | `CYLSearchSuggestionCache.removeQuery` | `CYLSearchSuggestionCache.removeQuery` |
 | `CYLSearchSuggestionCache.removeAllQueries` | `CYLSearchSuggestionCache.removeAllQueries` |
+| **class `CYLSearchMirroredSuggestionCache`** | `CYLSearchMirroredSuggestionCache` |
+| `CYLSearchMirroredSuggestionCache.init(onChange:String?:)` | `new CYLSearchMirroredSuggestionCache(…)` |
+| `CYLSearchMirroredSuggestionCache.cachedQueries()` | `CYLSearchMirroredSuggestionCache.cachedQueries` |
+| `CYLSearchMirroredSuggestionCache.addQuery(_:)` | `CYLSearchMirroredSuggestionCache.addQuery` |
+| `CYLSearchMirroredSuggestionCache.removeQuery(_:)` | `CYLSearchMirroredSuggestionCache.removeQuery` |
+| `CYLSearchMirroredSuggestionCache.removeAllQueries()` | `CYLSearchMirroredSuggestionCache.removeAllQueries` |
+| `CYLSearchMirroredSuggestionCache.replace(_:)` | `CYLSearchMirroredSuggestionCache.replace` |
 | **class `CYLSearchTableViewController`** | `CYLSearchTableViewController` |
 | `CYLSearchTableViewController.showsSearchBar` | `CYLSearchTableViewController.showsSearchBar` |
 | `CYLSearchTableViewController.searchController` | `CYLSearchTableViewController.searchController` |
 | `CYLSearchTableViewController.searchBar` | `CYLSearchTableViewController.searchBar` |
 | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` | `CYLSearchTableViewController.hidesSearchBarWhenEmptyViewShowing` |
 | `CYLSearchTableViewController.hidesSearchBarInitially` | `CYLSearchTableViewController.hidesSearchBarInitially` |
+| `CYLSearchTableViewController.opensSearchViewOnTap` | `CYLSearchTableViewController.opensSearchViewOnTap` |
+| `CYLSearchTableViewController.footerHeight` | `CYLSearchTableViewController.footerHeight` |
+| `CYLSearchTableViewController.searchBarHiddenHeight` | `CYLSearchTableViewController.searchBarHiddenHeight` |
+| `CYLSearchTableViewController.settleSearchBar()` | `CYLSearchTableViewController.settleSearchBar` |
 | `CYLSearchTableViewController.isEmptyViewShowing` | `CYLSearchTableViewController.isEmptyViewShowing` |
 | `CYLSearchTableViewController.viewDidLoad()` | `CYLSearchTableViewController.viewDidLoad` |
 | `CYLSearchTableViewController.viewWillAppear(_:)` | N/A: a UIKit view life cycle override (iOS clears the tapped result's selection on return; the result rows here keep none) |
@@ -585,11 +620,13 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchTagListHeader.applyRefreshIcon(to:)` | TODO: N/A on HarmonyOS: the page draws a tag list header (title and `CYLSearchRefreshButton`), so there is no More button to change; use `CYLSearchTagListHeader.refreshImage` |
 | **class `CYLSearchTagListStyle`** | `CYLSearchTagListStyle` |
 | `CYLSearchTagListStyle.tagCornerRadius` | `CYLSearchTagListStyle.tagCornerRadius` |
+| `CYLSearchTagListStyle.tagContentHorizontalInset` | `CYLSearchTagListStyle.tagContentHorizontalInset` |
 | `CYLSearchTagListStyle.tagBackgroundStyle` | `CYLSearchTagListStyle.tagBackgroundStyle` |
 | `CYLSearchTagListStyle.styleCustomizer` | `CYLSearchTagListStyle.styleCustomizer` |
 | `CYLSearchTagListStyle.applyDefaults(to:)` | `CYLSearchTagListStyle.applyDefaults` |
 | `CYLSearchTagListStyle.applyDefaultStyle(to:)` | `CYLSearchTagListStyle.applyDefaultStyle` |
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | `CYLSearchTagListStyle.applyGrid` |
+| `CYLSearchTagListStyle.backgroundStyle(named:)` | `CYLSearchTagListStyle.backgroundStyle` |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | `CYLSearchTagListStyle.applyBackgroundStyle` |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | `CYLSearchSuggestionStyle.list` |
@@ -614,7 +651,7 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchView.searchBarView` | `CYLSearchView.searchBarView` |
 | `CYLSearchView.dividerView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the divider (`dividerColor`) |
 | `CYLSearchView.suggestionsTableView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the list (`suggestionCellConfiguration`) |
-| `CYLSearchView.suggestionsTagView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the tags (`suggestionsFoldControl`) |
+| `CYLSearchView.suggestionsTagView` | `CYLSearchView.suggestionsTagView` |
 | `CYLSearchView.suggestionsFoldControl` | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldedRowCount` | `CYLSearchView.suggestionsFoldedRowCount` |
 | `CYLSearchView.suggestionStyle` | `CYLSearchView.suggestionStyle` |
@@ -679,6 +716,9 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchView.showSearch()` | `CYLSearchView.showSearch` |
 | `CYLSearchView.showSearch(animated:)` | `CYLSearchView.showSearch` |
 | `CYLSearchView.showSearch(in:animated:)` | `CYLSearchView.showSearch` (ArkUI is declarative: the page places `CYLSearchComponent`; nothing is installed into another controller at run time) |
+| `CYLSearchView.clearsQueryOnClose` | `CYLSearchView.clearsQueryOnClose` |
+| `CYLSearchView.hidesNavigationBarDuringPresentation` | `CYLSearchController.hidesNavigationBarDuringPresentation` (the controller owns the page's navigation bar on HarmonyOS; true by default as on Android, iOS NO: the default waits for the owner) |
+| `CYLSearchView.willMove(toWindow:)` | TODO: N/A on HarmonyOS: the page reads `CYLSearchController.navigationBarHidden` while it is built; nothing is hidden outside the page, so a removed page leaves no bar hidden |
 | `CYLSearchView.closeSearch()` | `CYLSearchView.closeSearch` |
 | `CYLSearchView.closeSearch(animated:)` | `CYLSearchView.closeSearch` |
 | `CYLSearchView.closeSearch(animated:completion:)` | `CYLSearchView.closeSearch` |
@@ -688,9 +728,11 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchView.attach(to:)` | `CYLSearchView.attachToMenuItem` |
 | `CYLSearchView.setSnapsHeader(_:for:in:)` | `CYLSearchView.setSnapsHeader` |
 | `CYLSearchView.setQuery(_:submit:)` | `CYLSearchView.setQuery` |
+| `CYLSearchView.listsContent` | `CYLSearchView.listsContent` |
 | `CYLSearchView.showSuggestions()` | `CYLSearchView.showSuggestions` |
 | `CYLSearchView.reloadResults()` | `CYLSearchView.reloadResults` |
 | `CYLSearchView.dismissSuggestions()` | `CYLSearchView.dismissSuggestions` |
+| `CYLSearchView.useMirroredSuggestionCache(_:)` | `CYLSearchView.useMirroredSuggestionCache` |
 | `CYLSearchView.clearSuggestionCache()` | `CYLSearchView.clearSuggestionCache` |
 | `CYLSearchView.searchBarView(_:textDidChange:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchView.searchBarViewSearchButtonClicked(_:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
@@ -702,6 +744,10 @@ Score: 100/100 (487 of 487 rows; API 462/462, demos 25/25; TODO left 0).
 | `CYLSearchView.tableView(_:numberOfRowsInSection:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchView.tableView(_:cellForRowAt:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchView.tableView(_:didSelectRowAt:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
+| **class `CYLSearchViewSettings`** | `CYLSearchViewSettings` |
+| `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | `new CYLSearchViewSettings(…)` |
+| `CYLSearchViewSettings.apply(_:)` | `CYLSearchViewSettings.apply` |
+| `CYLSearchViewSettings.state()` | `CYLSearchViewSettings.state` |
 <!-- harmonyos-api:end -->
 
 ## Table 2: iOS example demos

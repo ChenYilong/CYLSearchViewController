@@ -211,7 +211,6 @@ for name in ('', '.kind', '.color', '.size', '.label'):
          'iOS takes any `UIView`: its kind, tint, size and accessibility label are your view\'s')
 
 # The search bar and the page.
-give(FL, 'CYLSearchBarView.preset', 'CYLSearchBarView.applyPreset(_:)')
 give(FL, 'CYLSearchBarWidgetController', 'CYLSearchBarView', 'iOS calls the view itself')
 give(FL, 'CYLSearchBarWidgetController.searches', 'CYLSearchBarView.searches')
 give(FL, 'CYLSearchViewWidgetController', 'CYLSearchView', 'iOS calls the view itself')
@@ -241,8 +240,7 @@ for name, note in (('itemBuilder', 'the table\'s `UITableViewDataSource` cells')
                    ('itemCount', 'the table\'s `UITableViewDataSource` row count'),
                    ('controller', "the table's own scrolling (`tableView.contentOffset`)")):
     give(FL, f'CYLSearchListView.{name}', table, note)
-give(FL, 'CYLSearchListView.onSearchBarTap', 'CYLSearchBarViewDelegate.-searchBarViewDidTapWhileNotEditable:',
-     'with a bar that is not editable')
+give(FL, 'CYLSearchListViewState', table, 'the controller itself; Flutter reaches the state with a `GlobalKey`')
 give(FL, 'CYLSearchListView.searchBarHeight', f'{table}.searchBar', "the table's header; its frame has the height")
 give(RN, 'CYLSearchListView.rows', table, 'its `UITableViewDataSource`')
 give(RN, 'CYLSearchListView.onSelectRow', table, 'its `UITableViewDelegate`')
@@ -264,13 +262,6 @@ mark(RN, 'CYL_SEARCH_BAR_OPTION_KEYS CYL_SEARCH_VIEW_SETTING_KEYS cylSearchBarOp
 mark(RN, 'cylSearchBarAppearance cylSearchBarSelectedItem cylSearchBarStateRequests cylResultsForQuery '
      'cylSearchViewShowsResults cylSearchViewSuggestionStyle cylSplitMatch cylTagSubtitles',
      'N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views')
-
-# What the iOS code lacks (core first, a Mac session; docs/todo/20261129).
-mark(FL, 'CYLSearchBarView.leadingViewMargins CYLSearchBarView.trailingAccessoryViewsMargins',
-     'TODO: the iOS bar has no margins for its leading or trailing accessory views')
-mark(RN, 'CYLSearchBarView.goBack', 'TODO: the iOS bar has no call that does what a tap on its back arrow does; the iOS '
-     'bridge only sends the event')
-mark(RN, 'CYLSearchViewState.listsContent', 'TODO: the iOS page does not tell whether it lists anything under the bar')
 
 
 def forward(module):

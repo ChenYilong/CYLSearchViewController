@@ -38,6 +38,7 @@ RENAMES = {
     'refreshAccessibilityLabel': 'refreshLabel', 'standardHeight': 'STANDARD_HEIGHT',
     'embedInNavigationBar(of:)': 'embedInToolbar', 'historyDidChangeNotification': 'observeHistoryDidChange',
     'isEmbeddedInNavigationBar': 'embedsInToolbar',
+    'backgroundStyle(named:)': 'backgroundStyleNamed',
 }
 # iOS types whose Android counterpart is another class (docs/search-core-merge.md): iOS type -> (Kotlin class, its file).
 # Their members are looked for in that file only, so a name found elsewhere does not count.
@@ -69,6 +70,10 @@ MEMBERS = {
     ('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)'): ('CYLSearchListView', 'updateResultsForSearchString', 'CYLSearchListView'),
     # A Kotlin constant is upper case: the companion's `AUTOMATIC_CORNER_RADIUS` (-1, the same rule as iOS).
     ('CYLSearchBarItem', 'automaticCornerRadius'): ('CYLSearchBarItem', 'AUTOMATIC_CORNER_RADIUS', 'CYLSearchBarView'),
+    # The Flutter and React Native names that iOS took over (2026-12-12): Android keeps its own names for the same values.
+    ('CYLSearchBarView', 'leadingViewMargins'): ('CYLSearchBarView', 'leadingAccessoryViewMargins', 'CYLSearchBarView'),
+    ('CYLSearchBarView', 'trailingAccessoryViewsMargins'): ('CYLSearchBarView', 'trailingAccessoryViewMargins', 'CYLSearchBarView'),
+    ('CYLSearchTagListStyle', 'tagContentHorizontalInset'): ('CYLSearchTagListStyle', 'TAG_CONTENT_HORIZONTAL_INSET', 'CYLSearchTagListStyle'),
 }
 # Rows with no Android counterpart for a platform reason: (iOS type, Swift member) -> the reason.
 NOT_APPLICABLE = {
@@ -99,6 +104,8 @@ INITIALIZERS = {
     # The search controller is `CYLSearchView` (docs/search-core-merge.md): its host is given to `showSearch(view)` and the
     # results view of the iOS initializer is `contentView`.
     ('CYLSearchController', 'init(contentsViewController:resultsViewController:)'): (r'class CYLSearchView @JvmOverloads constructor\(\s*context: Context', 'CYLSearchView `constructor(context)`, `contentView`, host in `showSearch(view)`'),
+    ('CYLSearchMirroredSuggestionCache', 'init(onChange:String?:)'): (r'class CYLSearchMirroredSuggestionCache\(private val onChange: \(call: String, query: String\?\) -> Unit\)', 'constructor(onChange)'),
+    ('CYLSearchViewSettings', 'init(view:loadImage:@escaping:)'): (r'class CYLSearchViewSettings\(\s*private val view: CYLSearchView,\s*private val loadImage:', 'constructor(view, loadImage)'),
     ('CYLSearchController', 'init(contentsViewController:)'): (r'class CYLSearchView @JvmOverloads constructor\(\s*context: Context', 'CYLSearchView `constructor(context)`, host in `showSearch(view)`'),
 }
 # init(coder:): a view's Kotlin counterpart is the XML constructor; a fragment's is the no-argument constructor the
@@ -135,6 +142,7 @@ OVERRIDES = {
     'safeAreaInsetsDidChange()': (None, 'framework override (Android: window insets listener)', 'N/A'),
     'viewWillAppear(_:)': (None, 'framework override (iOS clears the tapped result\'s selection on return; the Android result rows keep none)', 'N/A'),
     'viewDidLoad()': (None, 'framework override (Android: `onViewCreated`)', 'N/A'),
+    'willMove(toWindow:)': (r'override fun onDetachedFromWindow\(\) \{\s*applySystemBars\(false\)', '`onDetachedFromWindow()` gives the action bar and the status bar back', 'DONE'),
     'viewDidLayoutSubviews()': (None, 'framework override (Android lays out with its layout classes)', 'N/A'),
 }
 # UIKit protocol conformances: public in Swift only because the protocol requires it.

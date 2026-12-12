@@ -31,7 +31,6 @@ NOT_APPLICABLE = {
     'layoutSubviews()': 'ArkUI lays a component out from its declaration',
     'sizeThatFits(_:)': 'ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height)',
     'traitCollectionDidChange(_:)': 'system colors (`sys.color.*`) follow the color mode by themselves',
-    'actualBadgeSuperView()': 'ArkUI has no view objects; the badge is drawn by the item\'s `CYLTagButton` (`itemView`)',
 }
 # View objects iOS exposes for customization: ArkUI has none; the component draws them from the model's properties.
 VIEW_OBJECTS = {
@@ -51,6 +50,7 @@ MANUAL = {
     # The parser puts it on CYLSearchNavigationBar because the Swift file declares it there, in an extension of CYLSearchBarView.
     ('CYLSearchBarView', 'trailingAccessoryViews'): '`CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`)',
     ('CYLSearchBarView', 'leadingView'): '`CYLSearchBarComponent.leadingView` (a `@BuilderParam`)',
+    ('CYLSearchBarItem', 'actualBadgeSuperView()'): '`CYLSearchBarItem.itemView` (the item\'s `CYLTagButton`, which draws the badge)',
     ('CYLSearchBarItemView', 'init(item:)'): '`CYLSearchBarItemView({ item })` (the `@Param item`)',
     ('CYLSearchBarItemView', 'intrinsicContentSize'): 'TODO: N/A on HarmonyOS: ArkUI measures `CYLSearchBarItemView` from its content (36 vp minimum)',
     ('CYLSearchBarView', 'autocapitalizationType'): 'TODO: N/A on HarmonyOS: ArkUI `TextInput` has no capitalization trait',
@@ -58,15 +58,21 @@ MANUAL = {
     ('CYLSearchView', 'safeAreaInsetsDidChange()'): 'TODO: N/A on HarmonyOS: ArkUI keeps the page inside the safe area by itself',
     ('CYLSearchView', 'dividerView'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the divider (`dividerColor`)',
     ('CYLSearchView', 'suggestionsTableView'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the list (`suggestionCellConfiguration`)',
-    ('CYLSearchView', 'suggestionsTagView'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the tags (`suggestionsFoldControl`)',
     ('CYLSearchView', 'suggestionCacheHeaderView'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent.cacheHeader` draws it',
     ('CYLSearchView', 'suggestionCacheTitleLabel'): '`CYLSearchView.suggestionCacheTitle`',
     ('CYLSearchBarView', 'newSearchButton'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` draws it in `CYLSearchBarModeMultiple` (`newSearchImage`)',
     ('CYLSearchBarView', 'tintColorDidChange()'): 'TODO: N/A on HarmonyOS: system colors follow the theme by themselves (`searchIndicatorColor` overrides)',
     ('CYLSearchView', 'clearSuggestionCacheButton'): '`CYLSearchView.clearSuggestionCache()` (the header button calls it)',
     ('CYLSearchBar', 'cancelButton'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` draws Cancel (`cancelButtonTitle`, `cancelButtonFont`, `cancelButtonMarginsProvider`)',
-    ('CYLSearchBar', 'backgroundView'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; the bar draws its background from `barBackgroundColor`, `barBackgroundImage` and `barBorderColor`',
-    ('CYLSearchBar', 'segmentedControl'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects, and the bar has no scope titles (a page puts a `SegmentButton` under the bar)',
+    # The QMUI-shaped members moved from CYLSearchBar to CYLSearchBarView in the Swift core.
+    ('CYLSearchBarView', 'backgroundView'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` draws the bar\'s background from `barBackgroundColor`, `barBackgroundImage` and `barBorderColor`',
+    ('CYLSearchBarView', 'segmentedControl'): 'TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` draws the scope bar from `scopeButtonTitles`, the selection is `selectedScopeButtonIndex` (`scopeButtonHandler` on a tap)',
+    # Renamed counterparts (the names HarmonyOS shipped first, as on Android).
+    ('CYLSearchBarView', 'trailingAccessoryViewsMargins'): '`CYLSearchBarView.trailingAccessoryViewMargins` (the space around the `trailingAccessoryViews` builder)',
+    ('CYLSearchBarView', 'leadingViewMargins'): '`CYLSearchBarView.leadingAccessoryViewMargins` (the space around `leadingView`)',
+    ('CYLSearchBarView', 'submitFromKeyboard()'): '`CYLSearchBarView.enterKeyTapped` (`submit()`, or the editing submit of an editing bar)',
+    ('CYLSearchView', 'willMove(toWindow:)'): 'TODO: N/A on HarmonyOS: the page reads `CYLSearchController.navigationBarHidden` while it is built; nothing is hidden outside the page, so a removed page leaves no bar hidden',
+    ('CYLSearchView', 'hidesNavigationBarDuringPresentation'): '`CYLSearchController.hidesNavigationBarDuringPresentation` (the controller owns the page\'s navigation bar on HarmonyOS; true by default as on Android, iOS NO: the default waits for the owner)',
     ('CYLSearchBar', 'textFieldBackgroundImage(color:)'): 'TODO: N/A on HarmonyOS: ArkUI draws the field from a color (`fieldBackgroundColor`), so no resizable image is generated',
     ('CYLSearchBar', 'backgroundImage(color:borderColor:)'): 'TODO: N/A on HarmonyOS: ArkUI draws the bar from colors (`barBackgroundColor`, `barBorderColor`), so no resizable image is generated',
     ('CYLSearchController', 'swipeGestureRecognizer'): 'TODO: N/A on HarmonyOS: ArkUI declares the gesture in `CYLSearchComponent` (a `PanGesture`, enabled by `supportsSwipeToDismissSearch`), there is no recognizer object',

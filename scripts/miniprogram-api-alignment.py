@@ -23,13 +23,16 @@ harmony = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(harmony)
 android = harmony.android
 
+LEADING_SLOT = '`<cyl-search-bar>` slot `leading`'
+TRAILING_SLOT = '`<cyl-search-bar>` slot `trailing` (multiple slots)'
+
 # Rows HarmonyOS fills with an ArkUI component parameter: the mini program component that takes their place.
 COMPONENT = {
     ('CYLSearchView', 'showSearch(in:animated:)'): '`<cyl-search>` declared in the page, then `CYLSearchView.showSearch` (a component cannot be installed into a page at run time)',
     ('CYLSearchController', 'gestureRecognizer(_:shouldBeRequiredToFailBy:)'): 'N/A: WeChat\'s swipe back belongs to the client; a page cannot order its own gestures against it',
     ('CYLSearchBarItem', 'automaticCornerRadius'): '`CYLSearchBarItemCornerRadiusAutomatic` (exported with the bar item)',
-    ('CYLSearchBarView', 'trailingAccessoryViews'): '`<cyl-search-bar>` slot `trailing` (multiple slots)',
-    ('CYLSearchBarView', 'leadingView'): '`<cyl-search-bar>` slot `leading`',
+    ('CYLSearchBarView', 'trailingAccessoryViews'): TRAILING_SLOT,
+    ('CYLSearchBarView', 'leadingView'): LEADING_SLOT,
     ('CYLSearchBarItemView', 'init(item:)'): '`<cyl-search-bar>` draws each item of `items` (`CYLSearchBarItem.itemDictionary()`)',
     ('CYLSearchBarItemView', None): '`<cyl-search-bar-item>` (component)',
     ('CYLSearchBarItemView', 'item'): '`<cyl-search-bar-item item="…">` (its `item` property)',
@@ -56,8 +59,8 @@ COMPONENT = {
     ('CYLSearchBar', 'cancelButton'): 'N/A: the mini program has no view objects; `<cyl-search-bar>` draws the Cancel button (`cancelButtonTitle`, `cancelButtonFont`, `cancelButtonMarginsProvider`)',
     ('CYLSearchBar', 'backgroundView'): 'N/A: the mini program has no view objects; the bar background is CSS (`CYLSearchBarAppearance.styles(…).bar`)',
     ('CYLSearchBar', 'segmentedControl'): 'N/A: the mini program has no scope bar; `<cyl-search-bar>` has no segmented control (a page draws its own scope `<view>`)',
-    ('CYLSearchBar', 'leadingAccessoryView'): '`<cyl-search-bar>` slot `leading`',
-    ('CYLSearchBar', 'trailingAccessoryView'): '`<cyl-search-bar>` slot `trailing` (multiple slots)',
+    ('CYLSearchBar', 'leadingAccessoryView'): LEADING_SLOT,
+    ('CYLSearchBar', 'trailingAccessoryView'): TRAILING_SLOT,
     ('CYLSearchController', 'searchController'): 'N/A: no `UISearchController` in the mini program; `CYLSearchController.searchView` (a `CYLSearchView`) is the system controller\'s place',
     ('CYLSearchController', 'searchResultsController'): 'N/A: the mini program has no view controllers; `<cyl-search>` draws the results inside `cyl-refresh`',
     ('CYLSearchController', 'tableView'): 'N/A: the mini program has no view objects; `<cyl-search>` draws the results list from `CYLSearchView.searchResults`',
@@ -73,6 +76,24 @@ COMPONENT = {
     ('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)'): '`CYLSearchTableViewController.searchControllerUpdateResultsFor`',
     ('CYLSearchTableViewController', 'showEmptyView(scenario:)'): '`CYLSearchTableViewController.showEmptyViewForScenario`',
     ('CYLSearchView', 'suggestionCacheHeaderView'): 'N/A: the mini program has no view objects; `<cyl-search>` draws the cache header',
+    # The iOS APIs that Android, Flutter and React Native had first (accessory aliases, list screen, bridges).
+    ('CYLSearchBarView', 'trailingAccessoryViewsMargins'): '`CYLSearchBarView.trailingAccessoryMargins` (`<cyl-search-bar trailingAccessoryMargins>`)',
+    ('CYLSearchBarView', 'trailingAccessoryViewMargins'): '`CYLSearchBarView.trailingAccessoryMargins` / `CYLSearchBar.trailingAccessoryViewMargins` (`<cyl-search-bar trailingAccessoryMargins>`)',
+    ('CYLSearchBarView', 'leadingViewMargins'): '`CYLSearchBarView.leadingAccessoryMargins` (`<cyl-search-bar leadingAccessoryMargins>`)',
+    ('CYLSearchBarView', 'leadingAccessoryViewMargins'): '`CYLSearchBarView.leadingAccessoryMargins` / `CYLSearchBar.leadingAccessoryViewMargins` (`<cyl-search-bar leadingAccessoryMargins>`)',
+    ('CYLSearchBarView', 'trailingAccessoryView'): TRAILING_SLOT,
+    ('CYLSearchBarView', 'leadingAccessoryView'): LEADING_SLOT,
+    ('CYLSearchBarView', 'backgroundView'): 'N/A: the mini program has no view objects; the bar background is CSS (`CYLSearchBarAppearance.styles(…).bar`)',
+    ('CYLSearchView', 'willMove(toWindow:)'): 'N/A: `<cyl-search coversNavigationBar>` is an overlay inside the component; removing the component removes it, and the WeChat navigation bar is never hidden',
+    ('CYLSearchView', 'hidesNavigationBarDuringPresentation'): '`<cyl-search coversNavigationBar>` (the overlay reaches under the custom navigation bar; false by default, as on iOS)',
+    ('CYLSearchResources', 'imagePNGData(named:)'): 'N/A: a mini program hands images over as paths (`CYLSearchResources.imageNamed`); no host in another language needs encoded PNG bytes',
+    ('CYLSearchTableViewController', 'footerHeight'): '`<cyl-search showsSearchBar>` `footerHeight()` (the component draws the list screen and measures its bar)',
+    ('CYLSearchTableViewController', 'searchBarHiddenHeight'): '`<cyl-search showsSearchBar>` `searchBarHiddenHeight()` (the component knows the scroll offset; `cylSearchBarHiddenHeight`)',
+    ('CYLSearchTableViewController', 'settleSearchBar()'): '`<cyl-search showsSearchBar>` `settleSearchBar()` (the component scrolls the list)',
+    ('CYLSearchViewSettings', None): 'N/A: a bridge for a host written in another language (Flutter, React Native); a mini program page sets the same plain values as `<cyl-search>` properties',
+    ('CYLSearchViewSettings', 'init(view:loadImage:@escaping:)'): 'N/A: no bridge to make (see the class); `<cyl-search>` takes images as paths, which need no loader',
+    ('CYLSearchViewSettings', 'apply(_:)'): 'N/A: no bridge (see the class); the page\'s `setData` on the `<cyl-search>` properties applies the values, and a property left out keeps its default',
+    ('CYLSearchViewSettings', 'state()'): 'N/A: no bridge (see the class); a page reads the same state from `<cyl-search>` methods (`isActive()`, `isRefreshing()`, `isEmptyViewShowing()`) and `CYLSearchView`',
 }
 
 

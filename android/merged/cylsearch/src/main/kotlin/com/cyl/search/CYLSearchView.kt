@@ -1522,7 +1522,12 @@ class CYLSearchView @JvmOverloads constructor(
         observeHistory()
     }
 
+    /**
+     * Gives the action bar and the status bar back when the view leaves its window while the search is open (the screen was
+     * closed or the view removed), so they never stay hidden (iOS `willMove(toWindow:)`).
+     */
     override fun onDetachedFromWindow() {
+        applySystemBars(false)
         historyObservation?.invoke()
         historyObservation = null
         backCallback.remove()

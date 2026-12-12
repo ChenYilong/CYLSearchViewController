@@ -138,6 +138,8 @@ class CYLSearchNavigationBar {
     searchBarView.fieldHeight = cylNavigationMetrics().fieldHeight;
     searchBarView.contentInsets = { top: 0, left: 0, bottom: 0, right: 0 };
     searchBarView._isEmbeddedInNavigationBar = true;
+    // The bar's `goBack()` reaches this bar's `backHandler` (iOS: the search bar finds its navigation bar up the view tree).
+    searchBarView.navigationBar = bar;
     return bar;
   }
 

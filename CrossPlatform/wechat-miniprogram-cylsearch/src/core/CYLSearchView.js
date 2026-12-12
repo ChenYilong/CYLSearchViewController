@@ -6,7 +6,7 @@
 // and the component helpers cyl_search_view_model.js, cyl_tag_fold.js and cyl_search_animation_playback.js.
 'use strict';
 
-const { $r, animateTo, Curve, TextOverflow, CYLSearchSuggestionCachePolicy, cylSuggestionCache } = require('./CYLSearchResources');
+const { $r, animateTo, Curve, TextOverflow, CYLSearchSuggestionCachePolicy, cylSuggestionCache, CYLSearchMirroredSuggestionCache } = require('./CYLSearchResources');
 const { CYLSearchBarView, CYLSearchBarNavigationIcon } = require('./CYLSearchBarView');
 
 /**
@@ -172,6 +172,16 @@ class CYLSearchView {
     this.showsSuggestionCacheHeader = true;
     this.animationDuration = 0.25;
     this.closesOnSubmit = true;
+    /**
+     * Clears the query when the search view closes and reports the empty text to `searchViewTextDidChange`, as
+     * `UISearchController` does when Cancel is tapped (iOS `clearsQueryOnClose`). False by default.
+     */
+    this.clearsQueryOnClose = false;
+    /**
+     * Whether focusing the bar of the list screen opens the search (iOS `CYLSearchController.activatesOnEditing`); false
+     * edits the bar in place, with the page closed. True by default; `<cyl-search activatesOnEditing>` reads it.
+     */
+    this.activatesOnEditing = true;
     this.showsCachedQueries = false;
     this.suggestionsFolded = true;
     this.storage = storage;
@@ -374,6 +384,34 @@ class CYLSearchView {
   }
 
   /**
+   * Whether anything is listed under the bar: results, suggestions or an empty-results or empty-suggestions placeholder
+   * (iOS `listsContent`). False while the page is only the search bar (a page may show a view of its own there).
+   */
+  get listsContent() {
+    // The launch view takes the place of the list (`<cyl-search>` draws it first).
+    if (this.showsLaunch) return false;
+    return this.showsResults || this.showsEmptyResults || this.showsEmptySuggestions
+      || (this.suggestionsShown && this.filteredSuggestions.length > 0);
+  }
+
+  /**
+   * Makes `cache` (a `CYLSearchMirroredSuggestionCache`) the store of this view, or with undefined gives the view the
+   * built-in store of `suggestionCachePolicy` back (iOS `useMirroredSuggestionCache(_:)`). For a page that applies its
+   * settings again and again: call it after the policy and the name, which each replace the store.
+   */
+  useMirroredSuggestionCache(cache) {
+    if (cache) {
+      if (this.suggestionCache !== cache) {
+        this.suggestionCache = cache;
+        this.refilter();
+      }
+    } else if (this.suggestionCache instanceof CYLSearchMirroredSuggestionCache) {
+      this.suggestionCache = cylSuggestionCache(this.cachePolicy, this.cacheName, this.storage);
+      this.refilter();
+    }
+  }
+
+  /**
    * Opens the search view and, with `focusesSearchFieldOnShow`, starts editing (iOS `showSearch(animated:)`);
    * `completion` runs once it is open, also when it already was.
    */
@@ -424,7 +462,12 @@ class CYLSearchView {
     // The empty view is hidden when the search ends (iOS E9).
     this.hideEmptyView();
     const duration = animated ? this.animationDuration * 1000 : 0;
-    animateTo({ duration, curve: Curve.EaseIn, onFinish: completion }, () => {
+    // Once it is closed: with `clearsQueryOnClose` the query empties and the delegate hears the empty text (iOS).
+    const finish = () => {
+      if (this.clearsQueryOnClose && !this.open && this.query.length > 0) this.setQuery('', false);
+      if (completion) completion();
+    };
+    animateTo({ duration, curve: Curve.EaseIn, onFinish: finish }, () => {
       this.open = false;
     });
     tell(this.delegate, 'searchViewDidClose', this);
@@ -835,6 +878,17 @@ function cylSnapHeaderOffset(offset, headerHeight, velocity = 0) {
 }
 
 /**
+ * The part of a header search bar that is out of sight above the list at a scroll `offset` (iOS
+ * `CYLSearchTableViewController.searchBarHiddenHeight`): 0 fully shown, `headerHeight` fully hidden.
+ */
+function cylSearchBarHiddenHeight(offset, headerHeight) {
+  // A missing, non numeric or non positive height is no bar (NaN is not <= 0, so it is tested by itself).
+  const height = Number(headerHeight);
+  if (Number.isNaN(height) || height <= 0) return 0;
+  return Math.min(Math.max(0, Number(offset) || 0), height);
+}
+
+/**
  * Whether a swipe from the left edge ends the search (iOS `supportsSwipeToDismissSearch`): it began within `edge` px of the
  * edge, and moved right more than a quarter of the `width` or fast to the right (iOS: velocity above 0).
  */
@@ -923,6 +977,7 @@ module.exports = {
   cylFoldTags,
   cylHighlightParts,
   cylSnapHeaderOffset,
+  cylSearchBarHiddenHeight,
   cylSwipeShouldDismiss,
   cylEdgeSwipeBegins,
   cylFold,

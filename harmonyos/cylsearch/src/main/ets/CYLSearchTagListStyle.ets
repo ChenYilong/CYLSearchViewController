@@ -146,6 +146,19 @@ export class CYLSearchTagListStyle {
    * Called with the style after the defaults are set, to change any value of it. Undefined by default.
    */
   static styleCustomizer: ((style: CYLMenuStyle) => void) | undefined = undefined;
+  /**
+   * The default horizontal inner inset of a tag, in vp (the 14 of a drawn Liquid Glass tag), on the list style: the
+   * `margin` that `applyDefaults` sets (iOS `tagContentHorizontalInset`).
+   */
+  static readonly tagContentHorizontalInset: number = cylSearchTagDefaultMetrics().margin;
+
+  /**
+   * The background style for `name`: Liquid Glass for "liquidGlass" (any case), flat for any other name (iOS
+   * `backgroundStyle(named:)`).
+   */
+  static backgroundStyle(name: string): CYLTagBackgroundStyle {
+    return cylSearchTagIsLiquidGlass(name) ? CYLTagBackgroundStyle.liquidGlass : CYLTagBackgroundStyle.flat;
+  }
 
   /**
    * Sets the defaults on `style`: white tags with a 1 vp separator border and `tagCornerRadius`, 17 fp text, 36 vp high,
@@ -230,8 +243,7 @@ export class CYLSearchTagListStyle {
    */
   static applyBackgroundStyle(name: string, list: CYLTagListState): void {
     const style = list.style;
-    style.backgroundStyle = cylSearchTagIsLiquidGlass(name) ? CYLTagBackgroundStyle.liquidGlass :
-    CYLTagBackgroundStyle.flat;
+    style.backgroundStyle = CYLSearchTagListStyle.backgroundStyle(name);
     style.sectionBackgroundStyle = style.backgroundStyle;
     list.style = style;
   }

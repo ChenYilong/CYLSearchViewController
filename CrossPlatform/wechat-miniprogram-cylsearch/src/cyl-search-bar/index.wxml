@@ -101,17 +101,24 @@
            item precedes it; a tap submits the text. The filled icon style is a capsule 28 high, concentric in the field. -->
       <block wx:if="{{searchButton.visible}}">
         <view wx:if="{{searchButton.hasDivider}}" class="cyl-divider cyl-gap" aria-hidden="true" />
-        <view class="cyl-item cyl-gap {{searchButton.hugs ? 'cyl-item-hug' : ''}} cyl-search-button" id="CYLSearchBarSearchButton" role="button" aria-label="{{searchButton.label}}" bindtap="onSearchButtonTap">
+        <view class="cyl-item cyl-gap {{searchButton.hugs ? 'cyl-item-hug' : ''}} cyl-search-button" id="{{searchButton.identifier || 'CYLSearchBarSearchButton'}}" role="button" aria-label="{{searchButton.label}}" bindtap="onSearchButtonTap">
           <cyl-tag-button id="cyl-bar-search-button" generic:cyl-lottie-view="cyl-lottie-view" generic:cyl-pag-view="cyl-pag-view"
             generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view"
             title="{{searchButton.button.title}}" image="{{searchButton.button.image}}"
+            selectedImage="{{searchButton.button.selectedImage}}"
+            badgeValue="{{searchButton.button.badgeValue}}" badgeAttributes="{{searchButton.button.badgeAttributes}}"
             accessibilityLabel="{{searchButton.button.accessibilityLabel}}" enabled="{{true}}"
             tagStyle="{{searchButton.button.tagStyle}}" />
         </view>
       </block>
     </view>
     <!-- Cancel stays in the tree so that showing and hiding it can animate (iOS setShowsCancelButton(_:animated:)). -->
-    <view class="cyl-cancel {{cancelAnimated ? 'cyl-cancel-animated' : ''}} {{(cancelShown || editingBar) ? '' : 'cyl-cancel-hidden'}}" role="button"
-      aria-hidden="{{!(cancelShown || editingBar)}}" style="{{cancelStyle}}" bindtap="onCancel">{{cancelButtonTitle || appearanceCancelTitle || labels.cancel}}</view>
+    <view class="cyl-cancel {{cancelAnimated ? 'cyl-cancel-animated' : ''}} {{(cancelShown || editingBar) ? '' : 'cyl-cancel-hidden'}} {{(cancelEnabled || editingBar) ? '' : 'cyl-cancel-disabled'}}" role="button"
+      aria-hidden="{{!(cancelShown || editingBar)}}" aria-disabled="{{!(cancelEnabled || editingBar)}}" style="{{cancelStyle}}" bindtap="onCancel">{{cancelButtonTitle || appearanceCancelTitle || labels.cancel}}</view>
   </block>
+</view>
+<!-- The scope bar under the field (iOS scopeButtonTitles / segmentedControl): one segment per title, the selected one filled. -->
+<view wx:if="{{mode !== 'multiple' && !collapsed && scopeTitles.length > 0}}" class="cyl-scope-bar" role="tablist">
+  <view wx:for="{{scopeTitles}}" wx:key="index" class="cyl-scope-segment {{index === selectedScopeIndex ? 'cyl-scope-selected' : ''}}"
+    role="tab" aria-selected="{{index === selectedScopeIndex}}" aria-label="{{item}}" data-index="{{index}}" bindtap="onScopeTap">{{item}}</view>
 </view>

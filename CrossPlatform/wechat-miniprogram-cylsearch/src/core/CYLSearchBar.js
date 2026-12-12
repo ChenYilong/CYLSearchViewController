@@ -16,10 +16,6 @@ class CYLSearchBar {
    */
   constructor(barView) {
     this.barView = barView || new CYLSearchBarView();
-    /** Whether the bar is a list's header (set by the screens that install it as one); default false. */
-    this.usedAsTableHeaderView = false;
-    /** Whether the Cancel button stays enabled although the keyboard is down; default true. */
-    this.alwaysEnablesCancelButton = true;
     // A view passed in keeps its look (the core's default one), as on HarmonyOS; only a bar made here is styled.
     if (!barView) this.applyDefaultAppearance();
   }
@@ -168,11 +164,35 @@ class CYLSearchBar {
   }
 
   /**
+   * Whether the bar is a list's header (set by the screens that install it as one); default false. The bar view's
+   * `usedAsTableHeaderView`.
+   */
+  get usedAsTableHeaderView() {
+    return this.barView.usedAsTableHeaderView;
+  }
+
+  set usedAsTableHeaderView(value) {
+    this.barView.usedAsTableHeaderView = !!value;
+  }
+
+  /**
+   * Whether the Cancel button stays enabled although the keyboard is down; default true. The bar view's
+   * `alwaysEnablesCancelButton`.
+   */
+  get alwaysEnablesCancelButton() {
+    return this.barView.alwaysEnablesCancelButton;
+  }
+
+  set alwaysEnablesCancelButton(value) {
+    this.barView.alwaysEnablesCancelButton = !!value;
+  }
+
+  /**
    * Whether the Cancel button is enabled while the field has (`editing`) or has not the focus: always with
    * `alwaysEnablesCancelButton`.
    */
   isCancelButtonEnabled(editing) {
-    return this.alwaysEnablesCancelButton || !!editing;
+    return this.barView.isCancelButtonEnabled(editing);
   }
 
   /**

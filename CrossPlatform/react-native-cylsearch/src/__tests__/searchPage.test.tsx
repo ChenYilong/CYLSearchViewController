@@ -96,7 +96,7 @@ describe('the search page settings', () => {
     } as { dividerColor?: string; placeholder?: string });
     expect(settings).toEqual({ dividerColor: '#000000' });
     expect(rest).toEqual({ placeholder: 'p' });
-    expect(CYL_SEARCH_VIEW_SETTING_KEYS).toHaveLength(18);
+    expect(CYL_SEARCH_VIEW_SETTING_KEYS).toHaveLength(20);
   });
 });
 

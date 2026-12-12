@@ -2962,6 +2962,20 @@ class CYLSearchBarView @JvmOverloads constructor(
     }
 
     /**
+     * Does what a tap on the back arrow does (iOS `goBack()`, the React Native `goBack` command): while the arrow is shown it
+     * slides out first, then the back-button tap callback runs; without an arrow it runs at once. The callback is `backHandler`
+     * of the `CYLSearchNavigationBar` that holds the bar, else the navigation button's own tap
+     * (`searchBarViewNavigationButtonClicked`, then `navigationHandler`).
+     */
+    fun goBack() {
+        val tap = {
+            val handler = (parent as? CYLSearchNavigationBar)?.backHandler
+            if (handler != null) handler() else navigationTapped()
+        }
+        if (isBackButtonShown) hideBackButton(true) { tap() } else tap()
+    }
+
+    /**
      * Sets the back button's progress by hand, 0 to 1, for an interactive gesture (predictive back drives it with the gesture's
      * progress); `showBackButton` / `hideBackButton` finish it.
      */

@@ -5071,6 +5071,96 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   whose tools are missing is "not run" with the reason and counted apart, never as passed (seen: Android without `JAVA_HOME`).
 - Advisor review on pull request 54: 7 inline comments, all fixed in `72671c47`, every thread answered.
 
+## TODO (2026-12-12): all-platform API score to 100: the iOS counterparts of the Android and wrapper APIs
+
+- Branch: `feat/ios-reverse-api-parity`, from `master` at `1732df56`. macOS session (iOS); the Windows session takes the other platforms.
+- Prompt (verbatim): "continue TODO (missing points): advisor advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接 dry-run the release script for 使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件"
+- Prompt (English): "Continue the TODO (missing points): the advisor scores the API implementation on all platforms and gives the next plan and advice; Sonnet implements it at once. Bring the score to 100 and forward the fitting tasks to the other sessions directly. Dry-run the release script (the sentence ends there). Test with the local environment: iOS on the macOS machine, the rest on the Windows machine. Forward tasks without waiting for CI results. Integrators test by themselves: keep only compile checks, do not run the full suite."
+- Advisor score (2026-12-12, `master` at `1732df56`): 96 by the committed tables; iOS to Android, HarmonyOS, mini program, Flutter and
+  React Native 100 each (462 rows); Android to iOS 96 as committed, but the table was stale: regenerated, section A has 404 rows and 39
+  `TODO` (90); Flutter to iOS 99 (2 rows), React Native to iOS 99 (2 rows). Every open row is a gap of the iOS core.
+  `android/merged/scripts/ios-alignment.mjs` is run by no workflow and not by `scripts/local-ci.sh`, which is why the table went stale.
+- Plan (advisor): the iOS core gets the counterparts under the Android names (Sonnet writes Swift and tests; compile check only, as the
+  owner asked); the generator maps and the generated tables are updated after it; a row becomes N/A only with a platform reason.
+- Forwarded to the Windows session (2026-12-12): the platform gaps outside the score, compile checks and the publish dry run; result in
+  pull request 57 and its entry in this file.
+- Release dry run (this Mac, `bash scripts/release.sh 0.1.5`, clean `master` at `1732df56`): stops at "CHANGELOG.md has no heading
+  `## 0.1.5`"; the checks before it (on master, clean, equal to origin/master) pass.
+- Acceptance: 100 = no `TODO` row in the three reverse tables, the Swift core compiles without warnings, the five forward tables
+  regenerated with no `TODO`; 60 = score, plan and the forwarded tasks written here.
+- Done on this Mac (2026-12-12): of the 43 rows, Sonnet implemented 36 in the iOS core (one of them by changing the
+  `backButtonProgress` setter), 2 are existing names (`navigationHandler`, `navigationImage`), and 5 are not applicable with a reason
+  in `ios-alignment.mjs` (`respectsSafeArea`, `backPressedCallback`, `CYLSearchListView.adapter`, the two status bar providers). Reverse tables: Android to
+  iOS section A 100 (404 of 404), Flutter to iOS 100, React Native to iOS 100. CHANGELOG has the 0.1.5 section.
+- Open after it, forwarded (2026-12-12):
+  1. Closed (2026-12-12, Windows session, `138eb431` on this branch): the new iOS rows of the five forward tables (508 rows each;
+     they were Android 98, HarmonyOS 93, mini program 92, Flutter 91, React Native 91) are back at 100; its entry "the forward tables
+     back to 100" lists the new N/A rows for the owner. Left for this Mac: the Flutter and React Native iOS bridges do not pass the new
+     bar options, page settings, scope events and `opensSearchViewOnTap` yet (the tables say "Android only"). Windows session: map what exists, implement or mark N/A with a reason.
+  2. Section B (CollectionViewClassifyMenu, measured at the pin `c8e913f`): 98, 8 `TODO`. Closed in that repository's pull request
+     74 (its own table 961 of 961), not merged; regenerate here after the pin moves to a commit that has it.
+  3. Owner: `hidesNavigationBarDuringPresentation` is false by default on iOS (true on Android); `opensSearchViewOnTap` is true by
+     default on iOS; `CYLSearchViewSettings` has no `showsSuggestionsLaunchView` / `alwaysShowsSearchResultsController` keys on iOS.
+  4. `android/merged/scripts/ios-alignment.mjs` is still run by no workflow (it needs the tag library's iOS sources, which the
+     Gradle checkout does not hold; steps in docs/ios-api-alignment.md), and it does not check its hand entries against the sources.
+  5. Owner, N/A rows to confirm: the two status bar providers (`CYLSearchController` is never a child or presented controller, so
+     UIKit does not ask it; the host overrides `prefersStatusBarHidden`), `respectsSafeArea`, `backPressedCallback`, `adapter`.
+- Advisor review on pull request 58 (10 inline comments, all answered): fixed in `9ebe4d78` (fence and Objective-C smoke lines,
+  `activatesOnEditing` internal, the navigation bar restored when the view leaves its window, the settings test, the ignored settings
+  keys documented, the observer removed on deinit); not taken with a reason: scope bar API (Android has no more), status bar providers.
+- Local check: `bash scripts/local-ci.sh` on `9ebe4d78`: 29 passed, 0 failed, 0 not run (unit tests 190 of 190), posted on the
+  pull request.
+- Second advisor pass (2026-12-12): the navigation bar is hidden again at the first layout after the open search returns to a window
+  (a pushed screen popped); three SonarCloud findings of the pull request fixed (two empty closures, one unused parameter, all in tests); no class or
+  member of the Flutter and React Native iOS bridges has a new name (searched, not compiled); `willMove(toWindow:)` closed as a
+  framework override in the forward tables.
+- SonarCloud on pull request 58 (2026-12-12): 10 findings in the Windows code; 8 fixed (`Number.parseInt`, `value.map(String)`, object
+  spread twice, `Set` for the inset options, two repeated Python literals as constants, and `!(headerHeight > 0)` rewritten with an
+  explicit NaN test, because `<= 0` alone would change the result for NaN). Left on purpose: `Object.hasOwn` (S6653) and an optional
+  chain (S6582) in the mini program: its compile setting transpiles syntax and adds no runtime polyfill, and the source uses neither
+  yet, so an older phone could break. Mini program tests 201 of 201; the React Native and mini program CI jobs pass locally.
+- Not checked: the release script after its CHANGELOG check (it needs a clean `master`, so after the merge). Pull request 57 (Windows)
+  and this one both add to this file and to generated tables: the second to merge takes `master` in and regenerates. Not seen on screen: the scope bar, the keyboard overlap, the
+  partial back arrow, hiding the navigation bar.
+- Status: PARTLY (60 met; 100 needs item 2: section B is 98 until the tag library's pull request 76 merges and the pin moves).
+
+## TODO (2026-12-12, Windows): the forward tables back to 100 after the iOS reverse parity (pull request 58)
+
+- Branch: `feat/platform-api-parity-for-ios`, from `feat/ios-reverse-api-parity` at `b03e1778` (pull request 58). Windows session.
+- Request (forwarded by the macOS session): the iOS core took over the Android, Flutter and React Native names, so the five forward
+  tables (iOS -> platform, 508 rows) had TODO rows: Android 8, HarmonyOS 35, mini program 40, Flutter 42, React Native 44. Map what a
+  platform has under another name, implement what is missing, mark N/A with a reason per row. Compile checks only. The defaults of
+  `hidesNavigationBarDuringPresentation` and `opensSearchViewOnTap` stay as they are for the owner.
+- Acceptance: 100 = every forward and reverse table at 100 with the generators, compile checks reported per platform. 60 = mappings only.
+- Result (generators, 2026-12-12): Android 100 (DONE 476, N/A 32), HarmonyOS 100 (scorecard 533 / 533), mini program 100, Flutter
+  100 (N/A 85), React Native 100 (N/A 91); reverse Flutter 100 (421 rows), React Native 100 (391 rows); `test_wrapper_api_alignment.py` OK.
+- Android: `CYLSearchBarView.goBack()` added (iOS behaviour: the arrow slides out, then `backHandler` of the `CYLSearchNavigationBar`,
+  else the navigation tap); seven rows mapped (`leadingAccessoryViewMargins`, `trailingAccessoryViewMargins`, `opensSearchViewOnTap`,
+  `TAG_CONTENT_HORIZONTAL_INSET`, `backgroundStyleNamed`, the two constructors).
+- HarmonyOS, mini program, Flutter, React Native: new members on each core or package (scope bar from `scopeButtonTitles`,
+  `showsCancelButtonWhenEditing`, `alwaysEnablesCancelButton`, `goBack`, `submitFromKeyboard`, `clearsQueryOnClose`, `listsContent`,
+  the list's `opensSearchViewOnTap` / `footerHeight` / `searchBarHiddenHeight` / `settleSearchBar`, `CYLSearchMirroredSuggestionCache`,
+  `CYLSearchViewSettings` on HarmonyOS, ...); the rest mapped. The N/A rows and their reasons are in each script and table.
+- Decisions to confirm (owner): the mini program marks `imagePNGData` and the four `CYLSearchViewSettings` rows N/A (a bridge for a host in
+  another language; a page sets `<cyl-search>` properties), although Android has them. Flutter marks `hidesNavigationBarDuringPresentation`
+  N/A (the app bar is a widget of the route).
+- Left (for the macOS session): the Flutter and React Native iOS bridges do not pass the new bar options, page settings and the scope
+  event yet ("Android only" in the tables). Not seen on screen anywhere (scope bars, `goBack`, in-place editing).
+- Reverse script: three hand entries became redundant (a forward row now names them) and were removed; `CYLSearchListViewState`
+  (new public Flutter class) maps to `CYLSearchTableViewController`.
+- Compile checks (2026-12-12, this machine): HarmonyOS `assembleHap` (emulator target) pass, host tests 119 / 119; Android
+  `:app:assembleDebug` pass; Flutter `flutter analyze` 0 errors and `flutter build apk --debug` of the example pass (the plugin's
+  Kotlin); React Native `typecheck` pass, jest 48 / 48, `:cyl-search-view-controller-react-native:compileDebugKotlin` pass (lint: only
+  CRLF prettier errors of this Windows checkout, 0 with `endOfLine: auto`); mini program `npm test` 201 / 201. Not run: screens,
+  device tests, the iOS bridges (macOS).
+- Status: PARTLY (tables at 100 and compiled; the iOS bridge side and on-screen checks are left).
+- After the macOS review commits (`9ebe4d78`, `3e18b5f0`), rebased on them: `CYLSearchController.activatesOnEditing` is internal now,
+  so its three hand mappings were removed; the new `CYLSearchView.willMove(toWindow:)` (gives the navigation bar back when the view
+  leaves its window) is DONE on Android (`onDetachedFromWindow` now calls `applySystemBars(false)`: the same gap existed there) and N/A
+  on HarmonyOS, the mini program, Flutter and React Native (nothing outside the page or native view is hidden). Every table at 100 again.
+- Android unit tests on this machine fail with `ClassReader` errors under JDK 25 (Android Studio's runtime; Robolectric cannot read its
+  classes) and DevEco's JDK 21 has no `jlink`: there is no JDK 17 here. Not run; GitHub's Platforms job runs them on JDK 17.
+
 ## TODO (2026-12-12, Windows): platform gaps outside the API score, publish dry run, compile checks only
 
 - Branch: `fix/harmonyos-image-names-and-cactus`, from `master` at `1732df56`. Windows session (DevEco, Android SDK, Flutter, Node).

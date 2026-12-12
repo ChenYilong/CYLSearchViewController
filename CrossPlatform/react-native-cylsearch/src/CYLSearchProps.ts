@@ -293,11 +293,24 @@ export const CYL_SEARCH_BAR_OPTION_KEYS = [
   'newSearchImage',
   'removeSearchImage',
   'dismissesKeyboardOnOutsideTouch',
+  'showsCancelButtonWhenEditing',
+  'alwaysEnablesCancelButton',
+  'scopeButtonTitles',
+  'leadingViewMargins',
+  'trailingAccessoryViewsMargins',
 ] as const;
+
+/** The options sent as [top, left, bottom, right]. */
+const CYL_SEARCH_BAR_INSET_OPTIONS: ReadonlySet<string> = new Set([
+  'contentInsets',
+  'leadingViewMargins',
+  'trailingAccessoryViewsMargins',
+]);
 
 /**
  * Takes the `CYL_SEARCH_BAR_OPTION_KEYS` out of `props`: those that are set become `optionsJSON` ("" for none, which
- * keeps what the native core has); `contentInsets` is sent as [top, left, bottom, right]. `rest` is every other prop.
+ * keeps what the native core has); `contentInsets` and the accessory margins are sent as [top, left, bottom, right].
+ * `rest` is every other prop.
  */
 export function cylSearchBarOptions<T extends object>(
   props: T
@@ -311,8 +324,9 @@ export function cylSearchBarOptions<T extends object>(
     const value = rest[key];
     delete rest[key];
     if (value === undefined || value === null) continue;
-    options[key] =
-      key === 'contentInsets' ? cylInsetsArray(value as CYLEdgeInsets) : value;
+    options[key] = CYL_SEARCH_BAR_INSET_OPTIONS.has(key)
+      ? cylInsetsArray(value as CYLEdgeInsets)
+      : value;
   }
   return {
     optionsJSON: Object.keys(options).length ? JSON.stringify(options) : '',
@@ -604,6 +618,16 @@ export type CYLSearchViewSettings = {
    * Shows the voice button in the search bar; see `onVoiceButtonTap`.
    */
   showsVoiceButton?: boolean;
+  /**
+   * Clears the query when the search closes and reports the empty text to `onTextChange` (iOS `clearsQueryOnClose`, as
+   * `UISearchController` does on Cancel). The cores' default is false.
+   */
+  clearsQueryOnClose?: boolean;
+  /**
+   * Hides the navigation bar (Android: the action bar) of the screen under the page while the search is open (iOS
+   * `hidesNavigationBarDuringPresentation`). Left out, each core keeps its own default (iOS false, Android true).
+   */
+  hidesNavigationBarDuringPresentation?: boolean;
 };
 
 /**
@@ -655,6 +679,8 @@ export const CYL_SEARCH_VIEW_SETTING_KEYS = [
   'showsSuggestionsLaunchView',
   'alwaysShowsSearchResultsController',
   'showsVoiceButton',
+  'clearsQueryOnClose',
+  'hidesNavigationBarDuringPresentation',
 ] as const satisfies ReadonlyArray<keyof CYLSearchViewSettings>;
 
 /**

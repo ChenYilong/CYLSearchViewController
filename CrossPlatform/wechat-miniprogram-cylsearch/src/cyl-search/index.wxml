@@ -25,6 +25,7 @@
       generic:cyl-rive-view="cyl-rive-view" generic:cyl-svga-view="cyl-svga-view"
           value="{{query}}" placeholder="{{placeholder}}" focus="{{focus}}" searchBarStyle="{{searchBarStyle}}"
           items="{{items}}" navigationIcon="none" showsCancelButton="{{showsCancelButton}}" cancelButtonTitle="{{cancelButtonTitle}}"
+          showsCancelButtonWhenEditing="{{!activatesOnEditing}}"
           showsVoiceButton="{{showsVoiceButton}}" showsSearchIcon="{{showsSearchIcon}}" secure="{{secure}}" cursorColor="{{cursorColor}}"
           textColor="{{textColor}}" placeholderColor="{{placeholderColor}}" centersPlaceholder="{{centersPlaceholder}}"
           textFieldMargins="{{textFieldMargins}}" activeTextFieldMargins="{{activeTextFieldMargins}}"

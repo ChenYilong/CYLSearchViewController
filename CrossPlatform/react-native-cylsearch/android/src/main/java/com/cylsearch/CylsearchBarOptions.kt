@@ -72,6 +72,9 @@ internal class CylsearchBarOptions(
         set("unselectedSearchAlpha", { bar.unselectedSearchAlpha }, { bar.unselectedSearchAlpha = it }, ::float)
         set("searchFieldWidth", { bar.searchFieldWidth }, { bar.searchFieldWidth = it }, ::float)
         set("dismissesKeyboardOnOutsideTouch", { bar.dismissesKeyboardOnOutsideTouch }, { bar.dismissesKeyboardOnOutsideTouch = it }, ::bool)
+        set("showsCancelButtonWhenEditing", { bar.showsCancelButtonWhenEditing }, { bar.showsCancelButtonWhenEditing = it }, ::bool)
+        set("alwaysEnablesCancelButton", { bar.alwaysEnablesCancelButton }, { bar.alwaysEnablesCancelButton = it }, ::bool)
+        set("scopeButtonTitles", { bar.scopeButtonTitles }, { bar.scopeButtonTitles = it }, ::strings)
         image("navigationImage") { bar.navigationImage = it }
         image("voiceImage") { bar.voiceImage = it }
         image("submitImage") { bar.submitImage = it }
@@ -139,6 +142,8 @@ internal class CylsearchBarOptions(
     private fun float(raw: Any) = (raw as? Number)?.toFloat()
 
     private fun string(raw: Any) = raw as? String
+
+    private fun strings(raw: Any) = (raw as? List<*>)?.map { it?.toString().orEmpty() }
 
     /** [top, left, bottom, right] in dp. */
     private fun insets(raw: Any): Rect? {

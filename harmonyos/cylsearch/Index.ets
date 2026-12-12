@@ -25,7 +25,8 @@ export {
   CYLSearchNavigationTitleBar,
   CYLSearchRefreshButton,
   CYL_SEARCH_NAVIGATION_BAR_HEIGHT,
-  CYL_SEARCH_NAVIGATION_FIELD_HEIGHT
+  CYL_SEARCH_NAVIGATION_FIELD_HEIGHT,
+  CYL_SEARCH_SCOPE_BAR_HEIGHT
 } from './src/main/ets/CYLSearchBarView';
 export {
   CYLMenuFoldControl,
@@ -39,7 +40,8 @@ export {
   CYLSearchTableView,
   CYLSearchView,
   CYLSearchViewDataSource,
-  CYLSearchViewDelegate
+  CYLSearchViewDelegate,
+  CYLSearchViewSettings
 } from './src/main/ets/CYLSearchView';
 export { CYLSearchBar } from './src/main/ets/CYLSearchBar';
 export {
@@ -51,6 +53,7 @@ export { CYLSearchBarPosition, CYLSearchNavigationBar } from './src/main/ets/CYL
 export { CYLSearchTableViewController } from './src/main/ets/CYLSearchTableViewController';
 export { CYLSearchTagListHeader, CYLSearchTagListStyle } from './src/main/ets/CYLSearchTagListStyle';
 export {
+  CYLSearchMirroredSuggestionCache,
   CYLSearchResources,
   CYLSearchSuggestionCache,
   CYLSearchSuggestionCachePolicy

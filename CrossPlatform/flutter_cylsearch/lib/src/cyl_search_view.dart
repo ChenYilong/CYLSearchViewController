@@ -260,6 +260,10 @@ class CYLSearchViewWidgetController extends _CYLPlatformViewController with Chan
   /// Whether the placeholder of [showEmptyView] is on screen (iOS `isEmptyViewShowing`).
   Future<bool> isEmptyViewShowing() async => (await _state())['isEmptyViewShowing'] == true;
 
+  /// Whether anything is listed under the bar: results, suggestions or a placeholder (iOS and Android `listsContent`);
+  /// false while the page is only the search bar. True where the native view does not answer.
+  Future<bool> listsContent() async => (await _state())['listsContent'] != false;
+
   /// Shows CYLTableViewPlaceHolder's placeholder under the bar, over the results (iOS `showEmptyView`): the one of
   /// [scenario], else one with [text], [detailText] and a button titled [buttonTitle] that calls [buttonAction]. Nothing
   /// happens while the query is empty.
@@ -342,6 +346,15 @@ class CYLSearchBarWidgetController extends _CYLPlatformViewController with Chang
   /// Opens or closes the field of an iconified bar (iOS `setIconified(_:animated:)`).
   Future<void> setIconified(bool iconified, {bool animated = true}) =>
       _invokeIfSupported<void>('setIconified', <String, Object?>{'iconified': iconified, 'animated': animated});
+
+  /// Does what a tap on the back arrow does (iOS and Android `goBack()`): with [CYLSearchBarView.embedsInNavigationBar] a
+  /// shown arrow slides out first, then [CYLSearchBarView.onBackPressed] is called; otherwise the navigation button's
+  /// tap, [CYLSearchBarView.onNavigationButtonTap].
+  Future<void> goBack() => _invokeIfSupported<void>('goBack');
+
+  /// What the keyboard's search key does (iOS and Android `submitFromKeyboard()`): [submit], and on an
+  /// [CYLSearchBarView.editingBar] the editing submit ([CYLSearchBarView.onEditingSubmitted]).
+  Future<void> submitFromKeyboard() => _invokeIfSupported<void>('submitFromKeyboard');
 
   /// Shows or hides [CYLSearchBarView.leadingView], with an animation when [animated] is true (iOS
   /// `setShowsLeadingView(_:animated:)`). The last call decides.
@@ -505,6 +518,7 @@ class CYLSearchView extends StatefulWidget {
     this.emptySuggestionsScenario,
     this.animationDuration,
     this.closesOnSubmit,
+    this.clearsQueryOnClose,
     this.backgroundColor,
     this.showsSuggestionsLaunchView,
     this.alwaysShowsSearchResultsController,
@@ -567,6 +581,10 @@ class CYLSearchView extends StatefulWidget {
 
   /// Closes the search after a submitted query (iOS `closesOnSubmit`). In this package the page stays open by default.
   final bool? closesOnSubmit;
+
+  /// Clears the query when the search closes and reports the empty text to [onTextChanged] (iOS and Android
+  /// `clearsQueryOnClose`). Null keeps the native default, false.
+  final bool? clearsQueryOnClose;
 
   /// The page background (iOS `backgroundColor`).
   final Color? backgroundColor;
@@ -1541,6 +1559,11 @@ class CYLSearchBarView extends StatefulWidget {
     this.newSearchImage,
     this.removeSearchImage,
     this.dismissesKeyboardOnOutsideTouch,
+    this.showsCancelButtonWhenEditing,
+    this.alwaysEnablesCancelButton,
+    this.usedAsTableHeaderView,
+    this.scopeButtonTitles,
+    this.onScopeButtonSelected,
     this.placeholderColor,
     this.textColor,
     this.fontSize,
@@ -1907,6 +1930,27 @@ class CYLSearchBarView extends StatefulWidget {
   /// Whether a touch outside the bar hides the keyboard (iOS `dismissesKeyboardOnOutsideTouch`).
   final bool? dismissesKeyboardOnOutsideTouch;
 
+  /// Shows Cancel while the bar is being edited, also when [showsCancelButton] is false (iOS and Android
+  /// `showsCancelButtonWhenEditing`).
+  final bool? showsCancelButtonWhenEditing;
+
+  /// Whether Cancel stays enabled while the field is not being edited (iOS and Android `alwaysEnablesCancelButton`,
+  /// QMUI `qmui_alwaysEnableCancelButton`); false disables it until the field has the focus.
+  final bool? alwaysEnablesCancelButton;
+
+  /// Whether the bar is a list's header item (iOS and Android `usedAsTableHeaderView`, QMUI
+  /// `qmui_usedAsTableHeaderView`), such as the [CYLSearchListView.searchBar].
+  final bool? usedAsTableHeaderView;
+
+  /// The titles of the scope bar under the field (iOS `scopeButtonTitles`, Android `scopeButtonTitles`); null or empty has
+  /// none. The first title is selected. The native bar grows by the scope bar's height (36 on Android), so give the
+  /// widget that much more room.
+  final List<String>? scopeButtonTitles;
+
+  /// A scope button of [scopeButtonTitles] was selected, by index (the value-changed event of iOS `segmentedControl`,
+  /// Android `segmentedControl`'s checked-change listener).
+  final ValueChanged<int>? onScopeButtonSelected;
+
   @override
   State<CYLSearchBarView> createState() => _CYLSearchBarViewState();
 }
@@ -2075,6 +2119,7 @@ Map<String, Object?> cylSearchViewParameters(CYLSearchView widget,
       'suggestionCachePolicy': widget.suggestionCachePolicy.name,
       'suggestionCacheName': widget.suggestionCacheName,
       if (widget.suggestionCache != null) 'ownsSuggestionCache': true,
+      if (widget.clearsQueryOnClose != null) 'clearsQueryOnClose': widget.clearsQueryOnClose,
       'focusesSearchFieldOnShow': widget.focusesSearchFieldOnShow,
       'showsSuggestionCacheHeader': widget.showsSuggestionCacheHeader,
       'suggestionsFoldControlPosition': widget.suggestionsFoldControlPosition.name,
@@ -2243,6 +2288,10 @@ Map<String, Object?> _barOptions(CYLSearchBarView widget) => <String, Object?>{
       if (widget.newSearchImage != null) 'newSearchImage': widget.newSearchImage,
       if (widget.removeSearchImage != null) 'removeSearchImage': widget.removeSearchImage,
       if (widget.dismissesKeyboardOnOutsideTouch != null) 'dismissesKeyboardOnOutsideTouch': widget.dismissesKeyboardOnOutsideTouch,
+      if (widget.showsCancelButtonWhenEditing != null) 'showsCancelButtonWhenEditing': widget.showsCancelButtonWhenEditing,
+      if (widget.alwaysEnablesCancelButton != null) 'alwaysEnablesCancelButton': widget.alwaysEnablesCancelButton,
+      if (widget.usedAsTableHeaderView != null) 'usedAsTableHeaderView': widget.usedAsTableHeaderView,
+      if (widget.scopeButtonTitles != null) 'scopeButtonTitles': widget.scopeButtonTitles,
     };
 
 // The name of a keyboard on the channel.
@@ -2305,6 +2354,8 @@ void cylSearchBarViewDispatch(CYLSearchBarView widget, MethodCall call) {
       widget.onNavigationButtonTap?.call();
     case 'didChangeIconified':
       widget.onIconifiedChanged?.call(arguments['iconified'] as bool? ?? false);
+    case 'scopeButtonSelected':
+      widget.onScopeButtonSelected?.call(arguments['index'] as int? ?? 0);
     case 'didSelectItem':
       final index = arguments['index'] as int? ?? -1;
       if (index < 0 || index >= widget.items.length) return;

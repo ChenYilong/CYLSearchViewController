@@ -23,9 +23,11 @@ function defaultItemTint() {
  *
  * Events: `textchange` `{ text }` (`{ text, index }` in the "multiple" mode), `submit` `{ text }`, `focuschange`
  * `{ focused }`, `cancel`, `itemselect` `{ item, index, selected }`, `navigationtap`, `voicetap`,
- * `tapwhilenoteditable` (with `editable` false), `iconifiedchange` `{ iconified }`; "multiple" mode:
+ * `tapwhilenoteditable` (with `editable` false), `iconifiedchange` `{ iconified }`, `scopechange` `{ index, title }`
+ * (`scopeButtonTitles`); "multiple" mode:
  * `completesearch` `{ text, index }`, `removesearch` `{ index }`, `selectsearch` `{ text, index }`.
- * Methods: `applyNavigationFieldStyle()`, `setText(text, submit)`, `setIconified(iconified)`, `showKeyboard()`, `hideKeyboard()`, `performFirstLevelTap()`, `showBackButton(animated)`, `hideBackButton(animated)`; "multiple" mode:
+ * Methods: `applyNavigationFieldStyle()`, `setText(text, submit)`, `setIconified(iconified)`, `showKeyboard()`, `hideKeyboard()`, `performFirstLevelTap()`, `showBackButton(animated)`, `hideBackButton(animated)`,
+ * `goBack()`, `submitFromKeyboard()`, `saveFieldLook()`, `setSearchButtonLook(look)`, `selectScopeButton(index)`; "multiple" mode:
  * `beginNewSearch()`, `completeSearch()`, `addSearch(text)`, `selectSearch(index)`, `removeSearch(index)`,
  * `searches()`.
  *
@@ -65,6 +67,15 @@ Component({
     // The magnifier before the text: off in a new bar, and never drawn while the default search button shows.
     showsSearchIcon: { type: Boolean, value: false },
     showsCancelButton: { type: Boolean, value: false },
+    // Cancel while the field is being edited, also with showsCancelButton false (iOS showsCancelButtonWhenEditing).
+    showsCancelButtonWhenEditing: { type: Boolean, value: false, observer: 'onCancelBehaviourChange' },
+    // False dims Cancel and ignores its taps until the field has the focus (iOS alwaysEnablesCancelButton).
+    alwaysEnablesCancelButton: { type: Boolean, value: true, observer: 'onCancelBehaviourChange' },
+    // The scope bar under the field (iOS scopeButtonTitles): one segment per title, the first selected; a tap sends
+    // `scopechange` { index, title }.
+    scopeButtonTitles: { type: Array, value: [], observer: 'onScopeTitlesChange' },
+    // The look of the default search button as plain values (iOS setSearchButtonLook(_:); the method of the same name).
+    searchButtonLook: { type: Object, value: null, observer: 'setSearchButtonLook' },
     // An editing bar (iOS CYLSearchBarView.editingBar): no magnifier, `cancelButtonTitle` ("Add", "Done") is the action;
     // it and the confirm key send `editingsubmit` {text} with the trimmed text.
     editingBar: { type: Boolean, value: false },
@@ -158,7 +169,7 @@ Component({
     searchItems: [], editingNewSearch: false, selectedSearchIndex: -1,
     centered: false, cancelShown: false, cancelAnimated: false, leadingShown: false, trailingShown: false, accessoryAnimated: false,
     leadingWidth: 0, trailingWidth: 0, barStyle: '', fieldMargin: '', cancelStyle: '', leadingStyle: '', trailingStyle: '', fieldIconAlt: '',
-    appearanceCancelTitle: '', clearIcon: '', holdsKeyboard: false,
+    appearanceCancelTitle: '', clearIcon: '', holdsKeyboard: false, cancelEnabled: true, scopeTitles: [], selectedScopeIndex: -1,
   },
   observers: {
     'fieldHeight, fieldCornerRadius, fieldBackgroundColor, fieldBorderColor, fieldBorderWidth, fieldShadowOpacity, fontSize, textColor, placeholderColor, centersPlaceholder, textFieldMargins, activeTextFieldMargins, cancelButtonMargins, activeCancelButtonMargins, cancelButtonFont, leadingAccessoryMargins, trailingAccessoryMargins, appearance, focused, text': function () {
@@ -191,6 +202,10 @@ Component({
         searchBarViewDidCompleteSearch: (_, value, index) => this.triggerEvent('completesearch', { text: value, index }),
         searchBarViewDidRemoveSearchAtIndex: (_, index) => this.triggerEvent('removesearch', { index }),
         searchBarViewDidSelectSearch: (_, value, index) => this.triggerEvent('selectsearch', { text: value, index }),
+        searchBarViewSelectedScopeButtonIndexDidChange: (bar, index) => {
+          this.setData({ selectedScopeIndex: index });
+          this.triggerEvent('scopechange', { index, title: bar.scopeButtonTitles[index] });
+        },
       };
       // The model asks for the keyboard; the field opens it once the expansion animation has revealed it.
       model.keyboardHandler = (shown) => {
@@ -200,7 +215,7 @@ Component({
       };
       // setShowsCancelButton / setShows...AccessoryView(shows, animated) reach the view through this handler.
       model.accessoryHandler = (which, shown, animated) => {
-        if (which === 'cancel') this.setData({ cancelShown: shown, cancelAnimated: animated });
+        if (which === 'cancel') this.setData({ cancelShown: model.showsCancelButtonNow(this.data.focused), cancelAnimated: animated });
         else this.setData({ [`${which}Shown`]: shown, accessoryAnimated: animated });
         this.updateStyles();
       };
@@ -227,6 +242,10 @@ Component({
       model.minimumTextLength = p.minimumTextLength;
       model.iconified = p.iconified || (p.iconifiedByDefault && !p.value);
       model.showsCancelButton = p.showsCancelButton;
+      model.showsCancelButtonWhenEditing = p.showsCancelButtonWhenEditing;
+      model.alwaysEnablesCancelButton = p.alwaysEnablesCancelButton;
+      model.scopeButtonTitles = p.scopeButtonTitles;
+      if (p.searchButtonLook) model.setSearchButtonLook(p.searchButtonLook);
       model.defaultSearchButtonTitle = text('search.button');
       this.applySearchButtonProperties();
       const shows = this.accessoryShows();
@@ -239,13 +258,20 @@ Component({
       }
       this.syncBarBehaviour();
       if (p.pinsToKeyboard && typeof wx !== 'undefined' && wx.onKeyboardHeightChange) {
-        this.keyboardListener = (result) => this.setData({ keyboardHeight: result.height || 0 });
+        this.keyboardListener = (result) => {
+          this.setData({ keyboardHeight: result.height || 0 });
+          // The bar sits on the page's bottom, so the keyboard covers that much of the page (iOS keyboardOverlapHandler).
+          model.keyboardOverlapChanged(result.height || 0);
+        };
         wx.onKeyboardHeightChange(this.keyboardListener);
       }
       this.setData({
         text: model.text,
         collapsed: model.iconified,
-        cancelShown: p.showsCancelButton,
+        cancelShown: model.showsCancelButtonNow(false),
+        cancelEnabled: model.isCancelButtonEnabled(false),
+        scopeTitles: model.scopeButtonTitles,
+        selectedScopeIndex: model.selectedScopeButtonIndex,
         leadingShown: shows.leading,
         trailingShown: shows.trailing,
         labels: {
@@ -501,13 +527,17 @@ Component({
       const item = model.searchButtonItem;
       const icon = model.searchButtonStyle === CYLSearchBarSearchButtonStyle.icon;
       if (icon) {
+        // The inverse colors, under the look of setSearchButtonLook (iOS: the look is applied after the style's colors).
         const colors = cylSearchButtonColors(dark);
-        item.backgroundColor = colors.fill;
-        item.tintColor = colors.glyph;
+        const look = model.searchButtonLook || {};
+        if (look.backgroundColor === undefined || look.backgroundColor === null) item.backgroundColor = colors.fill;
+        if (look.tintColor === undefined || look.tintColor === null) item.tintColor = colors.glyph;
       }
       return {
         visible: true,
         hasDivider: cylSearchButtonHasDivider(model.items.length),
+        // The look's accessibilityIdentifier (setSearchButtonLook), else "CYLSearchBarSearchButton".
+        identifier: item.itemAccessibilityIdentifier,
         label: item.accessibilityText,
         hugs: item.hugsContent,
         button: this.absoluteImages(item.tagButtonProperties(model.itemTintColor, dark)),
@@ -585,17 +615,89 @@ Component({
     },
     onFocus() {
       this.setData({ focused: true });
+      this.updateCancelState(true);
       this.model.editingChanged(true);
     },
     onBlur() {
       this.setData({ focused: false, inputFocus: false });
+      this.updateCancelState(true);
       this.model.isKeyboardRequested = false;
       this.model.editingChanged(false);
       // iOS iconifiedByDefault: the field closes back to its icon when editing ends with no text.
       if (this.properties.iconifiedByDefault && !this.data.text) this.setIconified(true);
     },
     onCancel() {
+      // A disabled Cancel (alwaysEnablesCancelButton false, no focus) ignores the tap; an editing bar's action never is.
+      if (!this.properties.editingBar && !this.model.isCancelButtonEnabled(this.data.focused)) return;
       this.model.cancelTapped();
+    },
+    // Cancel on screen and enabled for the focus now (iOS showsCancelButtonWhenEditing, alwaysEnablesCancelButton).
+    updateCancelState(animated) {
+      const model = this.model;
+      if (!model) return;
+      const shown = model.showsCancelButtonNow(this.data.focused);
+      const enabled = model.isCancelButtonEnabled(this.data.focused);
+      if (shown === this.data.cancelShown && enabled === this.data.cancelEnabled) return;
+      this.setData({ cancelShown: shown, cancelEnabled: enabled, cancelAnimated: !!animated });
+      this.updateStyles();
+    },
+    onCancelBehaviourChange() {
+      if (!this.model) return;
+      this.model.showsCancelButtonWhenEditing = this.properties.showsCancelButtonWhenEditing;
+      this.model.alwaysEnablesCancelButton = this.properties.alwaysEnablesCancelButton;
+      this.updateCancelState(false);
+    },
+    onScopeTitlesChange(titles) {
+      if (!this.model) return;
+      this.model.scopeButtonTitles = titles;
+      this.setData({ scopeTitles: this.model.scopeButtonTitles, selectedScopeIndex: this.model.selectedScopeButtonIndex });
+    },
+    onScopeTap(event) {
+      this.selectScopeButton(Number(event.currentTarget.dataset.index));
+    },
+    /**
+     * Selects a segment of the scope bar, as a tap does (iOS `segmentedControl.selectedSegmentIndex`): `scopechange` fires
+     * when the selection changed.
+     */
+    selectScopeButton(index) {
+      return this.model.selectScopeButton(index);
+    },
+    /**
+     * The look of the default search button as plain values (iOS `setSearchButtonLook(_:)`); an empty object takes it back.
+     */
+    setSearchButtonLook(look) {
+      if (!this.model) return;
+      this.model.setSearchButtonLook(look || {});
+      this.syncItems();
+    },
+    /**
+     * Takes the look that a preset changes as it is drawn now; calling the result puts it back (iOS `saveFieldLook()`).
+     * The component draws the field from these properties, so they are what is saved, with the model's values.
+     */
+    saveFieldLook() {
+      const keys = ['navigationFieldStyle', 'navigationFill', 'searchBarStyle', 'showsSearchIcon', 'fieldCornerRadius',
+        'fieldShadowOpacity', 'fieldBackgroundColor', 'fieldBorderColor', 'fieldBorderWidth', 'fontSize', 'centersPlaceholder'];
+      const saved = {};
+      // navigationFill exists once a preset set it; WeChat refuses undefined in setData.
+      keys.forEach((key) => { saved[key] = this.data[key] === undefined ? false : this.data[key]; });
+      const restoreModel = this.model.saveFieldLook();
+      return () => {
+        restoreModel();
+        this.setData(saved);
+        this.updateStyles();
+      };
+    },
+    /**
+     * What the keyboard's search key does (iOS `submitFromKeyboard()`): the submit, or an editing bar's `editingsubmit`.
+     */
+    submitFromKeyboard() {
+      this.model.submitFromKeyboard();
+    },
+    /**
+     * Does what a tap on the back arrow does (iOS `goBack()`): the arrow slides out first, then `navigationtap` fires.
+     */
+    goBack() {
+      this.model.goBack();
     },
     onClear() {
       this.model.textChanged('');

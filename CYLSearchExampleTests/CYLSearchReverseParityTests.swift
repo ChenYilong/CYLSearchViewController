@@ -1,0 +1,412 @@
+//
+//  CYLSearchReverseParityTests.swift
+//  CYLSearchExampleTests
+//
+//  The iOS core APIs that were added so that every Android core API has an iOS counterpart (the reverse parity table): the
+//  accessory aliases and margins, the scope bar, the Cancel button options, the back button progress, `goBack`, the search
+//  button look, `saveFieldLook`, the mirrored suggestion cache, `CYLSearchViewSettings` and the list screen's header helpers.
+//
+
+import CollectionViewClassifyMenu
+import CYLSearchViewController
+import UIKit
+import XCTest
+@testable import CYLSearchExample
+
+/**
+ * Tests of the APIs of the reverse parity table. Only synchronous paths (no animation) are checked.
+ */
+@MainActor
+final class CYLSearchReverseParityTests: CYLSearchExampleTestCase {
+
+    private func laidOutBar() -> CYLSearchBarView {
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 375, height: 56))
+        bar.layoutIfNeeded()
+        return bar
+    }
+
+    // MARK: - Accessory views
+
+    func testAccessoryAliasesForwardToTheirOriginals() {
+        let bar = laidOutBar()
+        let leading = UIView(frame: CGRect(x: 0, y: 0, width: 30, height: 30))
+        bar.leadingAccessoryView = leading
+        XCTAssertTrue(bar.leadingView === leading)
+        bar.showsLeadingAccessoryView = false
+        XCTAssertFalse(bar.showsLeadingView)
+        bar.setShowsLeadingAccessoryView(true, animated: false)
+        XCTAssertTrue(bar.showsLeadingView)
+
+        let first = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
+        let second = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
+        bar.trailingAccessoryViews = [first, second]
+        XCTAssertTrue(bar.trailingAccessoryView === first)
+        bar.trailingAccessoryView = second
+        XCTAssertEqual(bar.trailingAccessoryViews.count, 1)
+        XCTAssertTrue(bar.trailingAccessoryViews.first === second)
+        bar.showsTrailingAccessoryView = false
+        XCTAssertFalse(bar.showsTrailingAccessoryViews)
+        bar.setShowsTrailingAccessoryView(true, animated: false)
+        XCTAssertTrue(bar.showsTrailingAccessoryViews)
+        bar.trailingAccessoryView = nil
+        XCTAssertTrue(bar.trailingAccessoryViews.isEmpty)
+
+        bar.leadingAccessoryViewMargins = UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4)
+        XCTAssertEqual(bar.leadingViewMargins, UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4))
+        bar.trailingAccessoryViewMargins = UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4)
+        XCTAssertEqual(bar.trailingAccessoryViewsMargins, UIEdgeInsets(top: 1, left: 2, bottom: 3, right: 4))
+    }
+
+    func testLeadingViewMarginsMoveTheField() {
+        let bar = laidOutBar()
+        bar.leadingView = UIView(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
+        bar.layoutIfNeeded()
+        let before = bar.fieldView.frame.minX
+        bar.leadingViewMargins = UIEdgeInsets(top: 0, left: 6, bottom: 0, right: 10)
+        bar.layoutIfNeeded()
+        XCTAssertEqual(bar.fieldView.frame.minX, before + 16, accuracy: 0.5)
+    }
+
+    func testTrailingAccessoryViewsMarginsMoveOnlyThoseViews() {
+        let bar = laidOutBar()
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 20, height: 20))
+        bar.trailingAccessoryViews = [view]
+        bar.layoutIfNeeded()
+        let before = view.center.x
+        bar.trailingAccessoryViewsMargins = UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 12)
+        bar.layoutIfNeeded()
+        XCTAssertEqual(view.center.x, before - 12, accuracy: 0.5)
+    }
+
+    func testTextFieldMarginsAddToContentInsetsAndHeight() {
+        let bar = laidOutBar()
+        let height = bar.intrinsicContentSize.height
+        let minX = bar.fieldView.frame.minX
+        bar.textFieldMargins = UIEdgeInsets(top: 3, left: 5, bottom: 7, right: 0)
+        bar.layoutIfNeeded()
+        XCTAssertEqual(bar.intrinsicContentSize.height, height + 10, accuracy: 0.01)
+        XCTAssertEqual(bar.fieldView.frame.minX, minX + 5, accuracy: 0.5)
+    }
+
+    // MARK: - Scope bar
+
+    func testScopeButtonTitlesMakeTheSegmentedControl() {
+        let bar = laidOutBar()
+        XCTAssertNil(bar.segmentedControl)
+        let height = bar.intrinsicContentSize.height
+        bar.scopeButtonTitles = ["All", "People"]
+        XCTAssertEqual(bar.segmentedControl?.numberOfSegments, 2)
+        XCTAssertEqual(bar.segmentedControl?.selectedSegmentIndex, 0)
+        XCTAssertGreaterThan(bar.intrinsicContentSize.height, height)
+        XCTAssertTrue(bar.segmentedControl?.superview === bar)
+        bar.scopeButtonTitles = []
+        XCTAssertNil(bar.segmentedControl)
+        XCTAssertEqual(bar.intrinsicContentSize.height, height, accuracy: 0.01)
+    }
+
+    func testBackgroundViewIsTheBarAndTheTableHeaderFlagIsWrittenByTheInstaller() {
+        let bar = laidOutBar()
+        XCTAssertTrue(bar.backgroundView === bar)
+        XCTAssertFalse(bar.usedAsTableHeaderView)
+        let controller = CYLSearchController(contentsViewController: UIViewController())
+        let table = UITableView(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+        controller.installSearchBar(asHeaderOf: table)
+        XCTAssertTrue(controller.searchBar.usedAsTableHeaderView)
+    }
+
+    // MARK: - Cancel button
+
+    func testShowsCancelButtonWhenEditingFollowsEditing() throws {
+        let window = testWindow(CGRect(x: 0, y: 0, width: 375, height: 600))
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 375, height: 56))
+        window.addSubview(bar)
+        window.makeKeyAndVisible()
+        bar.showsCancelButtonWhenEditing = true
+        bar.layoutIfNeeded()
+        XCTAssertFalse(bar.showsCancelButton)
+        XCTAssertTrue(bar.cancelButton.isHidden)
+        bar.textField.becomeFirstResponder()
+        bar.layoutIfNeeded()
+        XCTAssertFalse(bar.cancelButton.isHidden)
+        XCTAssertFalse(bar.showsCancelButton, "the flag the search controller sets is not touched")
+        bar.textField.resignFirstResponder()
+        bar.layoutIfNeeded()
+        XCTAssertTrue(bar.cancelButton.isHidden)
+        window.isHidden = true
+    }
+
+    func testAlwaysEnablesCancelButton() {
+        let bar = laidOutBar()
+        XCTAssertTrue(bar.alwaysEnablesCancelButton)
+        XCTAssertTrue(bar.cancelButton.isEnabled)
+        bar.alwaysEnablesCancelButton = false
+        XCTAssertFalse(bar.cancelButton.isEnabled)
+        bar.alwaysEnablesCancelButton = true
+        XCTAssertTrue(bar.cancelButton.isEnabled)
+    }
+
+    // MARK: - Back button
+
+    func testBackButtonProgressInBetweenSlidesTheArrow() {
+        let bar = laidOutBar()
+        bar.backButtonProgress = 0.5
+        bar.layoutIfNeeded()
+        XCTAssertEqual(bar.backButtonProgress, 0.5, accuracy: 0.001)
+        XCTAssertFalse(bar.isBackButtonShown)
+        XCTAssertEqual(bar.navigationButton.alpha, 0.5, accuracy: 0.001)
+        XCTAssertFalse(bar.navigationButton.isHidden)
+        let half = bar.fieldView.frame.minX
+        bar.backButtonProgress = 1
+        bar.layoutIfNeeded()
+        XCTAssertTrue(bar.isBackButtonShown)
+        XCTAssertEqual(bar.navigationButton.alpha, 1, accuracy: 0.001)
+        XCTAssertGreaterThan(bar.fieldView.frame.minX, half)
+        bar.backButtonProgress = 0
+        bar.layoutIfNeeded()
+        XCTAssertFalse(bar.isBackButtonShown)
+        XCTAssertEqual(bar.backButtonProgress, 0)
+    }
+
+    func testHideBackButtonCompletionRunsExactlyOnce() {
+        let bar = laidOutBar()
+        var count = 0
+        bar.hideBackButton(animated: false) { count += 1 }
+        XCTAssertEqual(count, 1, "already hidden: at once")
+        bar.showBackButton(animated: false)
+        bar.hideBackButton(animated: false) { count += 1 }
+        XCTAssertEqual(count, 2)
+        XCTAssertFalse(bar.isBackButtonShown)
+    }
+
+    func testGoBackFiresTheNavigationTapOnce() {
+        let bar = laidOutBar()
+        let recorder = CYLSearchBarBackRecorder()
+        bar.delegate = recorder
+        var handled = 0
+        bar.navigationHandler = { _ in handled += 1 }
+        bar.goBack()
+        XCTAssertEqual(recorder.taps, 1, "no arrow: the tap fires at once")
+        XCTAssertEqual(handled, 1)
+        bar.showBackButton(animated: false)
+        bar.goBack()
+        runLoop(0.6)
+        XCTAssertFalse(bar.isBackButtonShown, "the arrow slid out")
+        XCTAssertEqual(recorder.taps, 2)
+        XCTAssertEqual(handled, 2)
+    }
+
+    // MARK: - Submit, looks
+
+    func testSubmitFromKeyboardSubmitsLikeTheSearchKey() {
+        let bar = laidOutBar()
+        let recorder = CYLSearchBarRecorder()
+        bar.delegate = recorder
+        bar.submitFromKeyboard()
+        XCTAssertTrue(recorder.events.isEmpty, "empty text submits nothing")
+        bar.text = "lottie"
+        bar.submitFromKeyboard()
+        XCTAssertEqual(recorder.events.last, "search")
+
+        let editing = CYLSearchBarView.editingBar(placeholder: nil, actionTitle: "Add")
+        var submitted: [String] = []
+        editing.editingSubmitHandler = { _, text in submitted.append(text) }
+        editing.text = "  tag  "
+        editing.submitFromKeyboard()
+        XCTAssertEqual(submitted, ["tag"])
+    }
+
+    func testSaveFieldLookPutsTheLookBack() {
+        let bar = laidOutBar()
+        bar.applyPreset(.rounded)
+        let style = bar.searchBarStyle
+        let radius = bar.fieldCornerRadius
+        let centers = bar.centersPlaceholder
+        let restore = bar.saveFieldLook()
+        bar.applyPreset(.centeredCapsule)
+        XCTAssertTrue(bar.centersPlaceholder)
+        restore()
+        XCTAssertEqual(bar.searchBarStyle, style)
+        XCTAssertEqual(bar.fieldCornerRadius, radius)
+        XCTAssertEqual(bar.centersPlaceholder, centers)
+    }
+
+    func testSetSearchButtonLookKeepsTheLookAndTakesItBack() {
+        let bar = laidOutBar()
+        let identifier = bar.searchButtonItem.itemAccessibilityIdentifier
+        bar.setSearchButtonLook(["badgeValue": "3", "accessibilityIdentifier": "wrapper-search", "tintColor": "#FF0000", "itemHeight": 40])
+        XCTAssertEqual(bar.searchButtonItem.badgeValue, "3")
+        XCTAssertEqual(bar.searchButtonItem.itemAccessibilityIdentifier, "wrapper-search")
+        XCTAssertEqual(bar.searchButtonItem.itemHeight, 40)
+        XCTAssertEqual(bar.searchButtonItem.tintColor, UIColor(red: 1, green: 0, blue: 0, alpha: 1))
+        bar.searchButtonTitle = "Go"
+        XCTAssertEqual(bar.searchButtonItem.badgeValue, "3", "the look stays when the button is rebuilt")
+        bar.setSearchButtonLook([:])
+        XCTAssertNil(bar.searchButtonItem.badgeValue)
+        XCTAssertEqual(bar.searchButtonItem.itemAccessibilityIdentifier, identifier)
+        XCTAssertEqual(bar.searchButtonItem.itemHeight, 28)
+    }
+
+    // MARK: - Resources and the mirrored cache
+
+    func testImagePNGDataIsAPNGOrNil() throws {
+        let data = try XCTUnwrap(CYLSearchResources.imagePNGData(named: "CYLSearchMagnifier"))
+        XCTAssertEqual(Array(data.prefix(4)), [0x89, 0x50, 0x4E, 0x47])
+        XCTAssertNil(CYLSearchResources.imagePNGData(named: "NoSuchImageInTheBundle"))
+    }
+
+    func testMirroredSuggestionCacheReportsAndReplaces() {
+        var calls: [String] = []
+        let cache = CYLSearchMirroredSuggestionCache { call, query in calls.append(call + ":" + (query ?? "-")) }
+        cache.addQuery("  one ")
+        cache.addQuery("two")
+        cache.addQuery("one")
+        cache.addQuery("   ")
+        XCTAssertEqual(cache.cachedQueries(), ["one", "two"])
+        cache.removeQuery("two")
+        cache.removeAllQueries()
+        XCTAssertEqual(calls, ["addQuery:one", "addQuery:two", "addQuery:one", "removeQuery:two", "removeAllQueries:-"])
+        var posted = 0
+        let token = NotificationCenter.default.addObserver(forName: CYLSearchResources.historyDidChangeNotification, object: cache,
+                                                           queue: nil) { _ in posted += 1 }
+        cache.replace(["x", "y"])
+        cache.replace(["x", "y"])
+        NotificationCenter.default.removeObserver(token)
+        XCTAssertEqual(cache.cachedQueries(), ["x", "y"])
+        XCTAssertEqual(posted, 2, "also when the list equals the copy")
+    }
+
+    func testUseMirroredSuggestionCacheSetsAndTakesTheStoreBack() {
+        let view = CYLSearchView(frame: .zero)
+        let cache = CYLSearchMirroredSuggestionCache { _, _ in /* the changes are not read in this test */ }
+        view.useMirroredSuggestionCache(cache)
+        XCTAssertTrue(view.suggestionCache === cache)
+        view.useMirroredSuggestionCache(nil)
+        XCTAssertFalse(view.suggestionCache is CYLSearchMirroredSuggestionCache)
+        XCTAssertNotNil(view.suggestionCache, "the built-in store of the policy is back")
+    }
+
+    func testTagListStyleNamesAndInset() {
+        XCTAssertEqual(CYLSearchTagListStyle.backgroundStyle(named: "LiquidGlass"), .liquidGlass)
+        XCTAssertEqual(CYLSearchTagListStyle.backgroundStyle(named: "flat"), .flat)
+        XCTAssertEqual(CYLSearchTagListStyle.backgroundStyle(named: ""), .flat)
+        XCTAssertEqual(CYLSearchTagListStyle.tagContentHorizontalInset, 14)
+    }
+
+    // MARK: - CYLSearchView
+
+    func testListsContentFollowsWhatIsListed() {
+        let view = CYLSearchView(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+        view.suggestionCachePolicy = .none
+        view.suggestions = ["apple", "apricot"]
+        XCTAssertFalse(view.listsContent)
+        view.setQuery("ap", submit: false)
+        XCTAssertTrue(view.listsContent)
+        view.setQuery("zzz", submit: false)
+        XCTAssertFalse(view.listsContent)
+    }
+
+    func testClearsQueryOnCloseAndTheNavigationBarOption() throws {
+        let window = testWindow(CGRect(x: 0, y: 0, width: 375, height: 600))
+        let root = UIViewController()
+        let navigation = UINavigationController(rootViewController: root)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        let view = CYLSearchView(frame: .zero)
+        view.suggestionCachePolicy = .none
+        view.install(in: root.view)
+        view.clearsQueryOnClose = true
+        view.hidesNavigationBarDuringPresentation = true
+        view.showSearch(animated: false)
+        view.setQuery("abc", submit: false)
+        XCTAssertTrue(navigation.isNavigationBarHidden)
+        view.closeSearch(animated: false)
+        XCTAssertEqual(view.query ?? "", "")
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        view.hidesNavigationBarDuringPresentation = false
+        view.clearsQueryOnClose = false
+        view.showSearch(animated: false)
+        view.setQuery("abc", submit: false)
+        view.closeSearch(animated: false)
+        XCTAssertEqual(view.query, "abc")
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        window.isHidden = true
+    }
+
+    func testNavigationBarComesBackWhenTheViewLeavesItsWindow() {
+        let window = testWindow(CGRect(x: 0, y: 0, width: 375, height: 600))
+        let root = UIViewController()
+        let navigation = UINavigationController(rootViewController: root)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        let view = CYLSearchView(frame: .zero)
+        view.suggestionCachePolicy = .none
+        view.install(in: root.view)
+        // The root's view enters the window with the navigation controller's first layout; the hook under test needs a window.
+        navigation.view.layoutIfNeeded()
+        XCTAssertNotNil(view.window)
+        view.hidesNavigationBarDuringPresentation = true
+        view.showSearch(animated: false)
+        XCTAssertTrue(navigation.isNavigationBarHidden)
+        view.removeFromSuperview()
+        XCTAssertFalse(navigation.isNavigationBarHidden, "restored without the search being closed")
+        XCTAssertTrue(view.searchOpen)
+        // Back in the window with the search still open, as after popping a pushed screen: hidden again.
+        view.install(in: root.view)
+        view.layoutIfNeeded()
+        XCTAssertTrue(navigation.isNavigationBarHidden, "hidden again when the open search returns to the window")
+        view.closeSearch(animated: false)
+        XCTAssertFalse(navigation.isNavigationBarHidden)
+        window.isHidden = true
+    }
+
+    func testSettingsApplyAndTakeKeysBack() {
+        let view = CYLSearchView(frame: .zero)
+        // The default built-in cache lists its history, or the empty-suggestions placeholder, from the first layout of the view.
+        view.suggestionCachePolicy = .none
+        let settings = CYLSearchViewSettings(view: view) { _, done in done(nil) }
+        XCTAssertTrue(view.closesOnSubmit)
+        settings.apply(["closesOnSubmit": false, "dividerColor": "#FF0000", "suggestionLineBreakMode": "truncatingTail"])
+        XCTAssertFalse(view.closesOnSubmit)
+        XCTAssertEqual(view.dividerColor, UIColor(red: 1, green: 0, blue: 0, alpha: 1))
+        XCTAssertEqual(view.suggestionLineBreakMode, .byTruncatingTail)
+        settings.apply([:])
+        XCTAssertTrue(view.closesOnSubmit)
+        XCTAssertEqual(view.suggestionLineBreakMode, .byWordWrapping)
+        XCTAssertEqual(view.dividerColor, .separator)
+        XCTAssertEqual(settings.state()["listsContent"] as? Bool, false)
+        XCTAssertEqual(settings.state()["searchOpen"] as? Bool, false)
+    }
+
+    // MARK: - CYLSearchTableViewController
+
+    func testListScreenOptionsAndHeaderHelpers() {
+        let screen = CYLSearchTableRecorder(style: .plain)
+        screen.showsSearchBar = true
+        screen.loadViewIfNeeded()
+        let bar = screen.searchBar
+        XCTAssertNotNil(bar)
+        XCTAssertEqual(bar?.usedAsTableHeaderView, true)
+        XCTAssertTrue(screen.opensSearchViewOnTap)
+        XCTAssertEqual(screen.searchBarHiddenHeight, 0)
+        screen.settleSearchBar()
+        screen.opensSearchViewOnTap = false
+        if let bar, let controller = screen.searchController {
+            controller.searchBarViewDidBeginEditing(bar)
+            XCTAssertFalse(controller.isActive, "editing in place opens no page")
+        }
+        XCTAssertEqual(bar?.showsCancelButtonWhenEditing, true)
+        XCTAssertEqual(bar?.clearsTextOnCancel, true)
+        screen.opensSearchViewOnTap = true
+        XCTAssertEqual(bar?.showsCancelButtonWhenEditing, false)
+        XCTAssertGreaterThanOrEqual(screen.footerHeight, 0)
+    }
+}
+
+/**
+ * Counts the taps on the navigation button the delegate is told about.
+ */
+final class CYLSearchBarBackRecorder: NSObject, CYLSearchBarViewDelegate {
+    var taps = 0
+
+    func searchBarViewNavigationButtonClicked(_: CYLSearchBarView) { taps += 1 }
+}

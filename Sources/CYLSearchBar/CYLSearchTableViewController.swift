@@ -69,6 +69,44 @@ open class CYLSearchTableViewController: UITableViewController, CYLSearchControl
     @objc public var hidesSearchBarInitially = false
 
     /**
+     * Whether a tap on the bar opens the search page over the list (the field edits and the page appears, Android
+     * `opensSearchViewOnTap`). YES by default; NO edits the bar in place, with Cancel while it is being edited and the text
+     * cleared by it, and no page.
+     */
+    @objc public var opensSearchViewOnTap = true {
+        didSet { applyOpensSearchViewOnTap() }
+    }
+
+    private func applyOpensSearchViewOnTap() {
+        searchController?.activatesOnEditing = opensSearchViewOnTap
+        searchBar?.showsCancelButtonWhenEditing = !opensSearchViewOnTap
+        searchBar?.clearsTextOnCancel = !opensSearchViewOnTap
+    }
+
+    /**
+     * The height of the room below the last row, in points: the part of the bar that a short list could not scroll out (Android
+     * `footerHeight`). 0 while the bar is not the table header or `snapsHeaderSearchBar` is off.
+     */
+    @objc public var footerHeight: CGFloat { searchController?.headerSnapper?.addedInset ?? 0 }
+
+    /**
+     * The part of the bar that is out of sight above the list, in points: 0 fully shown, the bar's height fully hidden (Android
+     * `searchBarHiddenHeight`).
+     */
+    @objc public var searchBarHiddenHeight: CGFloat {
+        guard isViewLoaded, let header = tableView.tableHeaderView, header === searchBar else { return 0 }
+        return min(max(0, tableView.contentOffset.y + tableView.adjustedContentInset.top), header.bounds.height)
+    }
+
+    /**
+     * Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more than
+     * half of it is out (QMUI #1160). The list does it by itself when a drag ends; this is the same by hand.
+     */
+    @objc public func settleSearchBar() {
+        searchController?.headerSnapper?.settle(velocityY: 0)
+    }
+
+    /**
      * Whether the empty view is on screen.
      */
     @objc public var isEmptyViewShowing: Bool { emptyViewSlot.isShowing }
@@ -120,6 +158,7 @@ open class CYLSearchTableViewController: UITableViewController, CYLSearchControl
         controller.searchResultsDelegate = self
         searchController = controller
         searchBar = controller.searchBar
+        applyOpensSearchViewOnTap()
         setUpSearchBar()
         controller.installSearchBar(asHeaderOf: tableView)
     }

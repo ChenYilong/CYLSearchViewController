@@ -45,6 +45,10 @@ class CylsearchListViewManager : SimpleViewManager<CylsearchListView>(), Cylsear
   @ReactProp(name = "snapsHeaderSearchBar", defaultBoolean = true)
   override fun setSnapsHeaderSearchBar(view: CylsearchListView, value: Boolean) { view.list.snapsHeaderSearchBar = value }
 
+  /** iOS `opensSearchViewOnTap` (`CYLSearchController.activatesOnEditing`): false edits the bar in place. */
+  @ReactProp(name = "opensSearchViewOnTap", defaultBoolean = true)
+  override fun setOpensSearchViewOnTap(view: CylsearchListView, value: Boolean) { view.list.opensSearchViewOnTap = value }
+
   @ReactProp(name = "results")
   override fun setResults(view: CylsearchListView, value: ReadableArray?) { view.results = value.cylStrings() }
 

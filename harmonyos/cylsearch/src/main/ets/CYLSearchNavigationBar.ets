@@ -77,6 +77,17 @@ export class CYLSearchNavigationBar {
     this.searchBarView = searchBarView;
     this.showsBackButton = showsBackButton;
     this.createdByCore = createdByCore;
+    if (showsBackButton) {
+      // `CYLSearchBarView.goBack()` runs `backHandler`, or the navigation button's tap without one (iOS).
+      searchBarView.backButtonTapHandler = (): boolean => {
+        const handler = this.backHandler;
+        if (handler === undefined) {
+          return false;
+        }
+        handler();
+        return true;
+      };
+    }
   }
 
   /**
