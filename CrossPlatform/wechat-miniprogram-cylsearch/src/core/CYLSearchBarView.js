@@ -411,7 +411,7 @@ function tell(delegate, method, ...args) {
 function cylSearchLookColor(value) {
   let argb;
   if (typeof value === 'number' && Number.isFinite(value)) argb = value >>> 0;
-  else if (typeof value === 'string' && /^#[0-9a-fA-F]{8}$/.test(value)) argb = parseInt(value.slice(1), 16) >>> 0;
+  else if (typeof value === 'string' && /^#[0-9a-fA-F]{8}$/.test(value)) argb = Number.parseInt(value.slice(1), 16) >>> 0;
   else return typeof value === 'string' && value ? value : undefined;
   const alpha = Math.round((((argb >>> 24) & 255) / 255) * 1000) / 1000;
   return `rgba(${(argb >>> 16) & 255}, ${(argb >>> 8) & 255}, ${argb & 255}, ${alpha})`;
@@ -1230,7 +1230,7 @@ class CYLSearchBarView {
   }
 
   set scopeButtonTitles(value) {
-    const titles = Array.isArray(value) ? value.map((title) => String(title)) : [];
+    const titles = Array.isArray(value) ? value.map(String) : [];
     if (titles.length === this.scopeTitles.length && titles.every((title, i) => title === this.scopeTitles[i])) return;
     this.scopeTitles = titles;
     this.selectedScopeButtonIndex = titles.length > 0 ? 0 : -1;
@@ -1339,7 +1339,7 @@ class CYLSearchBarView {
    * an empty object takes the look back.
    */
   setSearchButtonLook(look) {
-    const next = look && typeof look === 'object' ? Object.assign({}, look) : {};
+    const next = look && typeof look === 'object' ? { ...look } : {};
     if (JSON.stringify(next) === JSON.stringify(this.searchButtonLook)) return;
     this.searchButtonLook = next;
     this.searchButtonModel = undefined;

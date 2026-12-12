@@ -23,13 +23,16 @@ harmony = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(harmony)
 android = harmony.android
 
+LEADING_SLOT = '`<cyl-search-bar>` slot `leading`'
+TRAILING_SLOT = '`<cyl-search-bar>` slot `trailing` (multiple slots)'
+
 # Rows HarmonyOS fills with an ArkUI component parameter: the mini program component that takes their place.
 COMPONENT = {
     ('CYLSearchView', 'showSearch(in:animated:)'): '`<cyl-search>` declared in the page, then `CYLSearchView.showSearch` (a component cannot be installed into a page at run time)',
     ('CYLSearchController', 'gestureRecognizer(_:shouldBeRequiredToFailBy:)'): 'N/A: WeChat\'s swipe back belongs to the client; a page cannot order its own gestures against it',
     ('CYLSearchBarItem', 'automaticCornerRadius'): '`CYLSearchBarItemCornerRadiusAutomatic` (exported with the bar item)',
-    ('CYLSearchBarView', 'trailingAccessoryViews'): '`<cyl-search-bar>` slot `trailing` (multiple slots)',
-    ('CYLSearchBarView', 'leadingView'): '`<cyl-search-bar>` slot `leading`',
+    ('CYLSearchBarView', 'trailingAccessoryViews'): TRAILING_SLOT,
+    ('CYLSearchBarView', 'leadingView'): LEADING_SLOT,
     ('CYLSearchBarItemView', 'init(item:)'): '`<cyl-search-bar>` draws each item of `items` (`CYLSearchBarItem.itemDictionary()`)',
     ('CYLSearchBarItemView', None): '`<cyl-search-bar-item>` (component)',
     ('CYLSearchBarItemView', 'item'): '`<cyl-search-bar-item item="…">` (its `item` property)',
@@ -56,8 +59,8 @@ COMPONENT = {
     ('CYLSearchBar', 'cancelButton'): 'N/A: the mini program has no view objects; `<cyl-search-bar>` draws the Cancel button (`cancelButtonTitle`, `cancelButtonFont`, `cancelButtonMarginsProvider`)',
     ('CYLSearchBar', 'backgroundView'): 'N/A: the mini program has no view objects; the bar background is CSS (`CYLSearchBarAppearance.styles(…).bar`)',
     ('CYLSearchBar', 'segmentedControl'): 'N/A: the mini program has no scope bar; `<cyl-search-bar>` has no segmented control (a page draws its own scope `<view>`)',
-    ('CYLSearchBar', 'leadingAccessoryView'): '`<cyl-search-bar>` slot `leading`',
-    ('CYLSearchBar', 'trailingAccessoryView'): '`<cyl-search-bar>` slot `trailing` (multiple slots)',
+    ('CYLSearchBar', 'leadingAccessoryView'): LEADING_SLOT,
+    ('CYLSearchBar', 'trailingAccessoryView'): TRAILING_SLOT,
     ('CYLSearchController', 'searchController'): 'N/A: no `UISearchController` in the mini program; `CYLSearchController.searchView` (a `CYLSearchView`) is the system controller\'s place',
     ('CYLSearchController', 'searchResultsController'): 'N/A: the mini program has no view controllers; `<cyl-search>` draws the results inside `cyl-refresh`',
     ('CYLSearchController', 'tableView'): 'N/A: the mini program has no view objects; `<cyl-search>` draws the results list from `CYLSearchView.searchResults`',
@@ -78,8 +81,8 @@ COMPONENT = {
     ('CYLSearchBarView', 'trailingAccessoryViewMargins'): '`CYLSearchBarView.trailingAccessoryMargins` / `CYLSearchBar.trailingAccessoryViewMargins` (`<cyl-search-bar trailingAccessoryMargins>`)',
     ('CYLSearchBarView', 'leadingViewMargins'): '`CYLSearchBarView.leadingAccessoryMargins` (`<cyl-search-bar leadingAccessoryMargins>`)',
     ('CYLSearchBarView', 'leadingAccessoryViewMargins'): '`CYLSearchBarView.leadingAccessoryMargins` / `CYLSearchBar.leadingAccessoryViewMargins` (`<cyl-search-bar leadingAccessoryMargins>`)',
-    ('CYLSearchBarView', 'trailingAccessoryView'): '`<cyl-search-bar>` slot `trailing` (multiple slots)',
-    ('CYLSearchBarView', 'leadingAccessoryView'): '`<cyl-search-bar>` slot `leading`',
+    ('CYLSearchBarView', 'trailingAccessoryView'): TRAILING_SLOT,
+    ('CYLSearchBarView', 'leadingAccessoryView'): LEADING_SLOT,
     ('CYLSearchBarView', 'backgroundView'): 'N/A: the mini program has no view objects; the bar background is CSS (`CYLSearchBarAppearance.styles(…).bar`)',
     ('CYLSearchView', 'willMove(toWindow:)'): 'N/A: `<cyl-search coversNavigationBar>` is an overlay inside the component; removing the component removes it, and the WeChat navigation bar is never hidden',
     ('CYLSearchView', 'hidesNavigationBarDuringPresentation'): '`<cyl-search coversNavigationBar>` (the overlay reaches under the custom navigation bar; false by default, as on iOS)',

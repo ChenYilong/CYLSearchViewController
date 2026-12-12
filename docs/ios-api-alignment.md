@@ -92,7 +92,7 @@ Score = rows whose iOS column is not `TODO` / rows × 100 (no `TODO` = 100, all 
 | 2026-11-17 | Review: sub-repository table names checked against the Swift sources (38 missing, 15 after adding `TagCollectionView/`) | 98 (908 of 924) |
 | 2026-11-17 | Step 3: 9 Swift replacements mapped; 2 wrong name matches corrected; 7 rows left that need the sub-repository | 99 (917 of 924) |
 | 2026-11-17 | Measured at CollectionViewClassifyMenu `652e084`: `CYLTag.resetColors()` and the filter state object exist on iOS | 100 (924 of 924) |
-| 2026-12-12 | Regenerated after weeks without a run (no workflow runs this script): section A had 404 rows and 39 `TODO` (90); the iOS core got the counterparts (36 implemented, 2 existing names, 5 N/A with a reason): A 100. Section B measured at the pin `c8e913f`: 8 `TODO` (closed in CollectionViewClassifyMenu pull request 74, not merged) | 99 (1182 of 1190) |
+| 2026-12-12 | Regenerated after weeks without a run (no workflow runs this script): section A had 404 rows and 39 `TODO` (90); the iOS core got the counterparts (36 implemented, 2 existing names, 5 N/A with a reason): A 100. Section B measured at the pin `c8e913f`: 8 `TODO` (closed in CollectionViewClassifyMenu pull request 76, not merged) | 99 (1182 of 1190) |
 
 To regenerate: section B needs the tag library's iOS sources and its own table, which the Gradle checkout (sparse, `android` only) does
 not hold. In `android/merged/.cyl-deps/CollectionViewClassifyMenu` run

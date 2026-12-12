@@ -5114,10 +5114,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   (a pushed screen popped); three SonarCloud findings of the pull request fixed (two empty closures, one unused parameter, all in tests); no class or
   member of the Flutter and React Native iOS bridges has a new name (searched, not compiled); `willMove(toWindow:)` closed as a
   framework override in the forward tables.
+- SonarCloud on pull request 58 (2026-12-12): 10 findings in the Windows code; 8 fixed (`Number.parseInt`, `value.map(String)`, object
+  spread twice, `Set` for the inset options, two repeated Python literals as constants, and `!(headerHeight > 0)` rewritten with an
+  explicit NaN test, because `<= 0` alone would change the result for NaN). Left on purpose: `Object.hasOwn` (S6653) and an optional
+  chain (S6582) in the mini program: its compile setting transpiles syntax and adds no runtime polyfill, and the source uses neither
+  yet, so an older phone could break. Mini program tests 201 of 201; the React Native and mini program CI jobs pass locally.
 - Not checked: the release script after its CHANGELOG check (it needs a clean `master`, so after the merge). Pull request 57 (Windows)
   and this one both add to this file and to generated tables: the second to merge takes `master` in and regenerates. Not seen on screen: the scope bar, the keyboard overlap, the
   partial back arrow, hiding the navigation bar.
-- Status: PARTLY (60 met; 100 needs item 2: section B is 98 until the tag library's pull request 74 merges and the pin moves).
+- Status: PARTLY (60 met; 100 needs item 2: section B is 98 until the tag library's pull request 76 merges and the pin moves).
 
 ## TODO (2026-12-12, Windows): the forward tables back to 100 after the iOS reverse parity (pull request 58)
 

@@ -301,11 +301,11 @@ export const CYL_SEARCH_BAR_OPTION_KEYS = [
 ] as const;
 
 /** The options sent as [top, left, bottom, right]. */
-const CYL_SEARCH_BAR_INSET_OPTIONS: ReadonlyArray<string> = [
+const CYL_SEARCH_BAR_INSET_OPTIONS: ReadonlySet<string> = new Set([
   'contentInsets',
   'leadingViewMargins',
   'trailingAccessoryViewsMargins',
-];
+]);
 
 /**
  * Takes the `CYL_SEARCH_BAR_OPTION_KEYS` out of `props`: those that are set become `optionsJSON` ("" for none, which
@@ -324,7 +324,7 @@ export function cylSearchBarOptions<T extends object>(
     const value = rest[key];
     delete rest[key];
     if (value === undefined || value === null) continue;
-    options[key] = CYL_SEARCH_BAR_INSET_OPTIONS.includes(key)
+    options[key] = CYL_SEARCH_BAR_INSET_OPTIONS.has(key)
       ? cylInsetsArray(value as CYLEdgeInsets)
       : value;
   }

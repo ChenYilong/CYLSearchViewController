@@ -174,7 +174,7 @@ class CYLSearchTagListStyle {
    */
   static applyBackgroundStyle(name, configuration) {
     const style = CYLSearchTagListStyle.backgroundStyle(name);
-    configuration.style = Object.assign({}, configuration.style, { backgroundStyle: style, sectionBackgroundStyle: style });
+    configuration.style = { ...configuration.style, backgroundStyle: style, sectionBackgroundStyle: style };
     CYLSearchTagListHeader.applyRefreshIcon(configuration);
   }
 }

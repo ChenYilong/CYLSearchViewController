@@ -882,8 +882,10 @@ function cylSnapHeaderOffset(offset, headerHeight, velocity = 0) {
  * `CYLSearchTableViewController.searchBarHiddenHeight`): 0 fully shown, `headerHeight` fully hidden.
  */
 function cylSearchBarHiddenHeight(offset, headerHeight) {
-  if (!(headerHeight > 0)) return 0;
-  return Math.min(Math.max(0, Number(offset) || 0), headerHeight);
+  // A missing, non numeric or non positive height is no bar (NaN is not <= 0, so it is tested by itself).
+  const height = Number(headerHeight);
+  if (Number.isNaN(height) || height <= 0) return 0;
+  return Math.min(Math.max(0, Number(offset) || 0), height);
 }
 
 /**
