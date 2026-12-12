@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (544 of 544 rows; API 519/519, demos 25/25; TODO left 0).
+Score: 95/100 (544 of 569 rows; API 519/544, demos 25/25; TODO left 25).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -581,6 +581,28 @@ Score: 100/100 (544 of 544 rows; API 519/519, demos 25/25; TODO left 0).
 | `CYLSearchBarPreset.outlined` | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | `CYLSearchBarView.applyPreset` |
+| **enum `CYLSearchPageLoadPhase`** | TODO |
+| `CYLSearchPageLoadPhase.idle` | TODO |
+| `CYLSearchPageLoadPhase.loading` | TODO |
+| `CYLSearchPageLoadPhase.finished` | TODO |
+| `CYLSearchPageLoadPhase.failed` | TODO |
+| **class `CYLSearchPageLoadState`** | TODO |
+| `CYLSearchPageLoadState.phase` | TODO |
+| `CYLSearchPageLoadState.url` | TODO |
+| `CYLSearchPageLoadState.progress` | TODO |
+| `CYLSearchPageLoadState.failureDescription` | TODO |
+| `CYLSearchPageLoadState.isRefreshing` | TODO |
+| `CYLSearchPageLoadState.isLoading` | TODO |
+| `CYLSearchPageLoadState.showsProgress` | TODO |
+| `CYLSearchPageLoadState.showsFailure` | TODO |
+| `CYLSearchPageLoadState.pageStarted(_:)` | TODO |
+| `CYLSearchPageLoadState.progressChanged(_:)` | TODO |
+| `CYLSearchPageLoadState.pageFinished(_:)` | TODO |
+| `CYLSearchPageLoadState.pageFailed(_:description:)` | TODO |
+| `CYLSearchPageLoadState.pageLeft()` | TODO |
+| `CYLSearchPageLoadState.addressChanged(_:)` | TODO |
+| `CYLSearchPageLoadState.refreshStarted()` | TODO |
+| `CYLSearchPageLoadState.retryStarted()` | TODO |
 | **class `CYLSearchResources`** | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | `CYLSearchResources.historyDidChangeNotification` |
@@ -639,6 +661,9 @@ Score: 100/100 (544 of 544 rows; API 519/519, demos 25/25; TODO left 0).
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | `CYLSearchTagListStyle.applyGrid` |
 | `CYLSearchTagListStyle.backgroundStyle(named:)` | `CYLSearchTagListStyle.backgroundStyle` |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | `CYLSearchTagListStyle.applyBackgroundStyle` |
+| **class `CYLSearchURLCompletion`** | TODO |
+| `CYLSearchURLCompletion.completedURL(_:)` | TODO |
+| `CYLSearchURLCompletion.hasScheme(_:)` | TODO |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | `CYLSearchSuggestionStyle.list` |
 | `CYLSearchSuggestionStyle.tags` | `CYLSearchSuggestionStyle.tags` |

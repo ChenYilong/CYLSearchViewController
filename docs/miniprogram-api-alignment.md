@@ -263,7 +263,7 @@ only the `holding` path sets it.
 Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 <!-- miniprogram-api-alignment:begin -->
-Rows: 519; implemented or N/A 519, TODO 0; score 100/100.
+Rows: 544; implemented or N/A 519, TODO 25; score 95/100.
 
 | iOS public API | Doc comment | Mini program |
 | :--- | :--- | :--- |
@@ -608,6 +608,28 @@ Rows: 519; implemented or N/A 519, TODO 0; score 100/100.
 | `CYLSearchBarPreset.outlined` | A bordered rounded rectangle (radius 8) with a magnifier. | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | Applies one of the core's looks. Every preset starts from the plain look, so applying another one replaces the first. Call it before `addItem(_:)` and `embedInNavigationBar(of:)`. | `CYLSearchBarView.applyPreset` |
+| **enum `CYLSearchPageLoadPhase`** | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | TODO |
+| `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | TODO |
+| `CYLSearchPageLoadPhase.loading` | A page is loading. | TODO |
+| `CYLSearchPageLoadPhase.finished` | The page finished loading. | TODO |
+| `CYLSearchPageLoadPhase.failed` | The page could not be loaded. | TODO |
+| **class `CYLSearchPageLoadState`** | The state machine of a page load, without views: the events keep the names of the Android `CYLSearchPageLoadCoordinator`. | TODO |
+| `CYLSearchPageLoadState.phase` | Where the load stands. | TODO |
+| `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; nil before the first page and after the page was left. | TODO |
+| `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | TODO |
+| `CYLSearchPageLoadState.failureDescription` | The description of the failure while `phase` is `.failed`, else nil. | TODO |
+| `CYLSearchPageLoadState.isRefreshing` | True from a pull to refresh until the page finishes, fails or is left. | TODO |
+| `CYLSearchPageLoadState.isLoading` | Whether the field shows its stop button: a page is loading. | TODO |
+| `CYLSearchPageLoadState.showsProgress` | Whether the progress shows: a page is loading, is not at the end yet, and no pull to refresh shows its own indicator. | TODO |
+| `CYLSearchPageLoadState.showsFailure` | Whether the error page shows. | TODO |
+| `CYLSearchPageLoadState.pageStarted(_:)` | A page started loading (`url` may be nil); keeps an error page whose failure arrived before this start. | TODO |
+| `CYLSearchPageLoadState.progressChanged(_:)` | The load progress changed (0 to 1, clamped); progress before the start begins the load. | TODO |
+| `CYLSearchPageLoadState.pageFinished(_:)` | The page finished loading; the end of a failed load keeps the error page. | TODO |
+| `CYLSearchPageLoadState.pageFailed(_:description:)` | The page could not be loaded; `description` is shown by the error page. | TODO |
+| `CYLSearchPageLoadState.pageLeft()` | The page was left: the state is idle again. | TODO |
+| `CYLSearchPageLoadState.addressChanged(_:)` | The address changed without a new load (a fragment, a history step); nil keeps the old one. | TODO |
+| `CYLSearchPageLoadState.refreshStarted()` | A pull to refresh started: the progress hides until the load ends. | TODO |
+| `CYLSearchPageLoadState.retryStarted()` | The retry of a failed load started: the error page leaves at once. | TODO |
 | **class `CYLSearchResources`** | Images and localized strings of `CYLSearchViewController.bundle`, the resource bundle of this pod. | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | The resource bundle, found next to this class's framework or in the main bundle; nil when it is missing. | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | Posted after a built-in history store changed (a query was added or removed, or the history cleared), whoever changed it: the object is the store, and `userInfo` holds `"policy"` (the raw value of `CYLSearchSuggestionCachePolicy`) and `"… | `CYLSearchResources.historyDidChangeNotification` |
@@ -666,6 +688,9 @@ Rows: 519; implemented or N/A 519, TODO 0; score 100/100.
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | Turns `list` into a grid of `columns` plain titles per row (CollectionViewClassifyMenu's `gridStyle(itemsPerRow:)`, 17 pt medium text, 36 pt rows 16 pt apart, a tag's own image at its own size), the look of the iOS example's discover top… | `CYLSearchTagListStyle.applyGrid` |
 | `CYLSearchTagListStyle.backgroundStyle(named:)` | The background style for `name`: Liquid Glass for "liquidGlass" (any case), flat for any other name. | `CYLSearchTagListStyle.backgroundStyle` |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | Sets the background of every tag of `list` by name, the one parameter of a Liquid Glass list: "liquidGlass" (case-insensitive) is the glass material (flat below iOS 26), anything else, "" or "flat" is flat. The list's other style values… | `CYLSearchTagListStyle.applyBackgroundStyle` |
+| **class `CYLSearchURLCompletion`** | Turns what a person typed into a URL field into the address to load (scheme completion), and says whether a text names a scheme. The same rule on every platform. | TODO |
+| `CYLSearchURLCompletion.completedURL(_:)` | The address for `text`: trimmed; an empty text stays empty; a text with a scheme stays (`localhost:8080` is a host with a port); `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | TODO |
+| `CYLSearchURLCompletion.hasScheme(_:)` | Whether `text` already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number. | TODO |
 | **enum `CYLSearchSuggestionStyle`** | How the suggestions are shown under the search bar (`CYLSearchView.suggestionStyle`). | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | One suggestion per row with its icon, in `suggestionsTableView`. | `CYLSearchSuggestionStyle.list` |
 | `CYLSearchSuggestionStyle.tags` | Tags that wrap like words, in `suggestionsTagView` (CollectionViewClassifyMenu's `CYLTagListView`). | `CYLSearchSuggestionStyle.tags` |
