@@ -181,7 +181,7 @@ address logic by hand; with this API:
 
 ## Other platforms
 
-Not ported in this task. `TODO` by default (rule `cyl-api-parity`); the Android core → iOS table with these rows is
+Ported on 2026-12-12 (written on Linux): the pure logic, `CYLSearchURLCompletion` and the state machine `CYLSearchPageLoadState`, with the 25 cases of the Android tests (19 state, 6 URL) on every platform. The rest stays `TODO` by default (rule `cyl-api-parity`); the Android core → iOS table with these rows is
 `docs/ios-api-alignment.md`, section A (regenerated 2026-12-12).
 
 | Android API | iOS | HarmonyOS | Flutter | React Native | Mini program |
@@ -189,10 +189,13 @@ Not ported in this task. `TODO` by default (rule `cyl-api-parity`); the Android 
 | `applyURLFieldInput()` | TODO (Mac session) | TODO | TODO | TODO | TODO |
 | `selectsAllOnFocus` | TODO (Mac session) | TODO | TODO | TODO | TODO |
 | `isLoading`, `searchBarViewStopButtonClicked` | TODO (Mac session) | TODO | TODO | TODO | TODO |
-| `CYLSearchURLCompletion` | TODO (Mac session) | TODO | TODO | TODO | TODO |
-| `CYLSearchPageLoadCoordinator`, `CYLSearchPageLoadState`, `CYLSearchPageLoadPhase` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `CYLSearchURLCompletion` | DONE 2026-12-12 (pull request 61, `CYLSearchURLCompletion.swift`; 25 XCTest cases run on Linux, Xcode not run) | DONE (`CYLSearchPageLoad.ets`, host test) | DONE, UNVERIFIED (`cyl_search_web_support.dart`, no Dart toolchain here) | DONE (`CYLSearchWebSupport.ts`, jest) | DONE (`core/CYLSearchURLCompletion.js`, node test) |
+| `CYLSearchPageLoadState`, `CYLSearchPageLoadPhase` (the state machine, no views) | DONE 2026-12-12 (pull request 61, `CYLSearchPageLoadState.swift`) | DONE (host test) | DONE, UNVERIFIED | DONE (jest) | DONE (node test) |
+| `CYLSearchPageLoadCoordinator` (field, HUD, error page, refresh, history) | TODO (Mac session) | TODO | TODO | TODO | TODO |
 | `setRefreshHandler(handler, scrollView, triggerMode)` | TODO (Mac session) | TODO | TODO | TODO | TODO |
 | The text "Stop" in the shared string table (`search.stop`) | TODO (the iOS bundle first, then the import scripts) | TODO | TODO | TODO | TODO |
+
+The Flutter reverse table (`docs/flutter-reverse-api-alignment.md`) lists the 21 new Flutter names as `TODO` (score 93) until pull request 61 is merged into the base: the iOS sources of these names live on that branch, and the table reads the iOS core of this checkout.
 
 ## HarmonyOS: re-exports
 
