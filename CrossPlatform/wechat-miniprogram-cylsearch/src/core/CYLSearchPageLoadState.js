@@ -1,0 +1,96 @@
+// CYLSearchPageLoadState.kt for the mini program: the state machine of a page load, without views. The events keep the
+// names of the Android `CYLSearchPageLoadCoordinator` (pageStarted, progressChanged, pageFinished, pageFailed, pageLeft,
+// addressChanged, refreshStarted, retryStarted); a page (a `<web-view>` bindload / binderror) reports them.
+'use strict';
+
+const CYLSearchPageLoadPhase = Object.freeze({ Idle: 'Idle', Loading: 'Loading', Finished: 'Finished', Failed: 'Failed' });
+
+class CYLSearchPageLoadState {
+  constructor() {
+    this.phase = CYLSearchPageLoadPhase.Idle;
+    this.url = null;
+    this.progress = 0;
+    this.failureDescription = null;
+    this.isRefreshing = false;
+    this.startReported = false;
+    this.failedBeforeStart = null;
+  }
+
+  /** Whether the field shows its stop button: a page is loading. */
+  get isLoading() { return this.phase === CYLSearchPageLoadPhase.Loading; }
+
+  /** Whether the progress shows: loading, not at the end yet, and no pull to refresh shows its own indicator. */
+  get showsProgress() { return this.isLoading && !this.isRefreshing && this.progress < 1; }
+
+  /** Whether the error page shows. */
+  get showsFailure() { return this.phase === CYLSearchPageLoadPhase.Failed; }
+
+  pageStarted(url) {
+    const keepsFailure = this.phase === CYLSearchPageLoadPhase.Failed && url != null && url === this.failedBeforeStart;
+    this.failedBeforeStart = null;
+    this.startReported = true;
+    if (keepsFailure) return;
+    if (this.phase !== CYLSearchPageLoadPhase.Loading) this.progress = 0;
+    this.phase = CYLSearchPageLoadPhase.Loading;
+    this.failureDescription = null;
+    if (url != null) this.url = url;
+  }
+
+  progressChanged(progress) {
+    if (this.phase === CYLSearchPageLoadPhase.Failed) return;
+    const value = Number.isNaN(progress) ? 0 : Math.min(1, Math.max(0, progress));
+    if (value < 1 && this.phase !== CYLSearchPageLoadPhase.Loading) {
+      this.phase = CYLSearchPageLoadPhase.Loading;
+      this.startReported = false;
+    }
+    if (this.phase === CYLSearchPageLoadPhase.Loading) this.progress = value;
+  }
+
+  pageFinished(url) {
+    this.failedBeforeStart = null;
+    this.startReported = false;
+    this.isRefreshing = false;
+    if (this.phase === CYLSearchPageLoadPhase.Failed) return;
+    this.phase = CYLSearchPageLoadPhase.Finished;
+    this.progress = 1;
+    if (url != null) this.url = url;
+  }
+
+  pageFailed(url, description) {
+    this.failedBeforeStart = this.startReported && (url == null || url === this.url) ? null : (url == null ? null : url);
+    this.startReported = false;
+    this.isRefreshing = false;
+    this.phase = CYLSearchPageLoadPhase.Failed;
+    this.failureDescription = description == null ? null : description;
+    if (url != null) this.url = url;
+  }
+
+  pageLeft() {
+    this.phase = CYLSearchPageLoadPhase.Idle;
+    this.url = null;
+    this.progress = 0;
+    this.failureDescription = null;
+    this.isRefreshing = false;
+    this.startReported = false;
+    this.failedBeforeStart = null;
+  }
+
+  addressChanged(url) {
+    if (url != null) this.url = url;
+  }
+
+  refreshStarted() {
+    this.isRefreshing = true;
+    this.failedBeforeStart = null;
+  }
+
+  retryStarted() {
+    this.phase = CYLSearchPageLoadPhase.Loading;
+    this.progress = 0;
+    this.failureDescription = null;
+    this.failedBeforeStart = null;
+    this.startReported = false;
+  }
+}
+
+module.exports = { CYLSearchPageLoadPhase, CYLSearchPageLoadState };
