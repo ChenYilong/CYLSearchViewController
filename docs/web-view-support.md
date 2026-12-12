@@ -4,7 +4,7 @@ What CYLWebViewController needs from this library so that its core can depend on
 completion, a loading state with a stop button, and one object that drives the field, the progress HUD, the error page and
 pull to refresh together while a page loads. Android core only in this task; the other platforms are `TODO` rows below.
 
-## TODO (2026-12-12): close the CYLSearch gaps the web view needs (Android core)
+## DONE (2026-12-12, a pass with missing points; TODO 2026-12-12): close the CYLSearch gaps the web view needs (Android core)
 
 - Branch: `feat/webview-support` (worktree `C:/w/cylsearch-webview`), based on `feat/url-back-forward-buttons` (pull request 59,
   commit `5804fbfa`: the back and forward buttons of the URL style), which is the base of this branch's pull request.
@@ -53,7 +53,7 @@ pull to refresh together while a page loads. Android core only in this task; the
     missing.
 - Status (2026-12-12): implemented on Android, unit tests green, pushed (draft pull request 60, base `feat/url-back-forward-buttons`).
   Score 90 of 100: pin moved and built 10; URL field, select all on focus, loading state 20; scheme completion 10; coordinator 30;
-  `:cylsearch:testDebugUnitTest` green 10 (214 tests, 0 failures, JDK 17, Gradle 9.4.1, Windows; 44 of them new); documents, parity rows
+  `:cylsearch:testDebugUnitTest` green 10 (216 tests, 0 failures, JDK 17, Gradle 9.4.1, Windows; 46 of them new); documents, parity rows
   and CHANGELOG 5; pushed with a draft pull request 5.
   - TODO (5 points): the HarmonyOS re-exports are not built (no `harmonyos/vendor` in this worktree, hvigor not run). Static checks
     only: `node harmonyos/scripts/check-ios-parity.mjs` (711 match), `host-logic-test.mjs` (128 pass), `check-accessibility-i18n.mjs`
@@ -109,7 +109,8 @@ It does no search: a text with spaces is completed like any other. Tests: `CYLSe
 - `pageFailed`: CYLTableViewPlaceHolder's `componentsForPageLoadFailed` with the description and the address, on the theme's background,
   over the container; Retry calls `retry()`, which removes the error page, starts the loading state and calls `retryHandler`.
 - `pageLeft`: everything goes away; the field keeps its text.
-- The field's text follows the address unless the person is editing (`isActive`). The coordinator sets no delegate.
+- The field's text follows the address unless the person is editing (`isActive`); the coordinator writes an address once, so a text the
+  owner puts into the field (a submitted address whose page has not started yet) stays. The coordinator sets no delegate.
 - It imports nothing of `android.webkit`. The container must be a layout whose children overlap (a `FrameLayout`); the scroll view needs a
   parent before `refreshHandler` is set.
 - Not done here: the lifecycle of the page through CYLDeallocBlockExecutor (rule 5 of the web view's lifecycle rules) stays in the web
@@ -184,7 +185,8 @@ that declares `cyl-search-view-controller` only can name them. Checked against t
 ## TODO
 
 - TODO: emulator run with a real `WebView` as the scroll view (pull at the top, a drag from the middle, the top bar, the error page),
-  with labelled screenshots. The `OnEdge` gesture itself (CYLTableViewPlaceHolder's code) is not tested here: the tests check only that the header gets the mode.
+  with labelled screenshots; that run also shows whether the stop icon (`cyl_search_ic_clear`, which carries a tint of its own) takes the
+  capsule's inverse color. The `OnEdge` gesture itself (CYLTableViewPlaceHolder's code) is not tested here: the tests check only that the header gets the mode.
 - TODO: CYLWebViewController adopts the coordinator (its session), then pins this branch's commit.
 - TODO: after CYLTableViewPlaceHolder pull request 82 is merged, move `cyl.placeholder.commit` to the merge commit; a Maven release of
   this core with the coordinator needs a CYLTableViewPlaceHolder release that has the new API (`cyl.placeholder.maven`).

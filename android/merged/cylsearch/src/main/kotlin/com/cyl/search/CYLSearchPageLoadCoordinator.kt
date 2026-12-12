@@ -44,6 +44,7 @@ class CYLSearchPageLoadCoordinator @JvmOverloads constructor(
     var searchBarView: CYLSearchBarView? = searchBarView
         set(value) {
             field = value
+            shownURL = null
             render()
         }
 
@@ -90,6 +91,7 @@ class CYLSearchPageLoadCoordinator @JvmOverloads constructor(
 
     private var failureShown: Pair<String?, String?>? = null
     private var progressShown = false
+    private var shownURL: String? = null
 
     /**
      * A page starts to load, a reload too (a web view's `onPageStarted`): the error page goes away, the field shows `url` and
@@ -182,8 +184,13 @@ class CYLSearchPageLoadCoordinator @JvmOverloads constructor(
     private fun render() {
         searchBarView?.let { bar ->
             bar.isLoading = state.isLoading
+            // Only an address the field has not shown yet: between a submit and the start of its page the state still holds
+            // the old address, and the text the owner put into the field stays.
             val url = state.url
-            if (url != null && !bar.isActive && bar.text != url) bar.text = url
+            if (url != null && url != shownURL && !bar.isActive) {
+                shownURL = url
+                bar.text = url
+            }
         }
         if (state.showsProgress) {
             progressShown = true

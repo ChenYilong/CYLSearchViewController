@@ -121,7 +121,8 @@ class CYLSearchPageLoadState internal constructor() {
     }
 
     internal fun pageFailed(url: String?, description: String?) {
-        failedBeforeStart = if (startReported) null else url
+        // A start was reported, but for another address: this failure is of a load whose start is still to come.
+        failedBeforeStart = if (startReported && (url == null || url == this.url)) null else url
         startReported = false
         isRefreshing = false
         phase = CYLSearchPageLoadPhase.Failed

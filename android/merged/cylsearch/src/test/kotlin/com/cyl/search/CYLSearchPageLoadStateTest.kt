@@ -151,6 +151,15 @@ class CYLSearchPageLoadStateTest {
     }
 
     @Test
+    fun aFailureOfAnotherAddressThanTheOneThatLoadsSurvivesItsStart() {
+        val state = CYLSearchPageLoadState()
+        state.pageStarted(page)
+        state.pageFailed("https://example.com/missing", "HTTP 404")
+        state.pageStarted("https://example.com/missing")
+        assertTrue("the first load never reported its end", state.showsFailure)
+    }
+
+    @Test
     fun aStartOfAnotherAddressRemovesAFailureReportedBeforeIt() {
         val state = CYLSearchPageLoadState()
         state.pageFailed(page, "HTTP 404")

@@ -96,6 +96,21 @@ class CYLSearchPageLoadCoordinatorTest {
     }
 
     @Test
+    fun aSubmittedAddressStaysWhileProgressArrivesBeforeItsPageStarts() {
+        val coordinator = coordinator()
+        coordinator.pageStarted(page)
+        coordinator.pageFinished(page)
+        bar.text = "https://example.com/slow"
+        coordinator.progressChanged(0.1f)
+        assertEquals("the owner's text is not put back to the old address", "https://example.com/slow", bar.text)
+        assertTrue(bar.isLoading)
+        coordinator.pageStarted("https://example.com/slow")
+        assertEquals("https://example.com/slow", bar.text)
+        coordinator.pageStarted(page)
+        assertEquals("a new address is shown again", page, bar.text)
+    }
+
+    @Test
     fun anAddressChangeShowsInTheField() {
         val coordinator = coordinator()
         coordinator.pageStarted(page)
