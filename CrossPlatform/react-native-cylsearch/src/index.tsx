@@ -32,6 +32,11 @@ import CylsearchViewNative, {
 } from './CylsearchViewNativeComponent';
 
 export { CYLSearchResources } from './CYLSearchResources';
+export {
+  CYLSearchPageLoadPhase,
+  CYLSearchPageLoadState,
+  CYLSearchURLCompletion,
+} from './CYLSearchWebSupport';
 export type {
   CYLSearchSuggestionCache,
   CYLSearchSuggestionCachePolicy,
