@@ -923,10 +923,12 @@ describe('outside-touch observers follow the component', () => {
 
 describe('imageNamed: the iOS image names reach the media files', () => {
   const resources = readFileSync(join(core, 'CYLSearchResources.ets'), 'utf8');
+  // One order for both lists; a bare sort() compares UTF-16 code units (Sonar S2871).
+  const byName = (a, b) => a.localeCompare(b);
   const listed = [...resources.matchAll(/^ {2}'(cyl_search_[a-z_]+)': \$r\('app\.media\.([a-z_]+)'\),?$/gm)];
-  const files = readdirSync(join(core, '..', 'resources', 'base', 'media')).map((name) => name.replace(/\.png$/, '')).sort();
+  const files = readdirSync(join(core, '..', 'resources', 'base', 'media')).map((name) => name.replace(/\.png$/, '')).sort(byName);
   it('every media file has one line, and every line names its own file', () => {
-    assert.deepEqual(listed.map((m) => m[1]).sort(), files);
+    assert.deepEqual(listed.map((m) => m[1]).sort(byName), files);
     for (const m of listed) {
       assert.equal(m[1], m[2]);
     }
