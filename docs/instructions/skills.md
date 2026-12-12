@@ -23,6 +23,7 @@ WeChat DevTools Skills (<https://developers.weixin.qq.com/miniprogram/dev/devtoo
 | `cyl-license` | Any package published to a registry (CocoaPods, Maven/Gradle, npm, pub, ohpm): the MIT `LICENSE` inside its resource bundle, the manifest field, the check |
 | `cyl-task-start` | Starting, scoring and finishing any task: check other sessions, `TODO` and branch at the top, the `docs/` entry with acceptance criteria, scoring until it passes, missing points as `TODO`s at the end; restarting a hung emulator |
 | `cyl-docs` | Editing `README.md` or `docs/` |
+| `cyl-search-integration` (in `docs/skills/`, for third parties) | Integrating the search page, tab bar, tag lists and placeholders into another app by SwiftPM; copy it into the app's skills folder |
 | `cyl-verify` | Building, testing, running the simulator; real pointer input for scrolling and drag gestures |
 | `cyl-ci-wait` | Waiting for a CI result (pushed commit, pull request check, workflow run): run the equivalent jobs locally meanwhile, compare, fix |
 | `cyl-search-field` | Any search or text field in the core or an example, on any platform: `CYLSearchBarView` with the navigation field preset, never a system search bar |

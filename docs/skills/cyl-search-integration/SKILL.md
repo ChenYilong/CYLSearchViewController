@@ -1,0 +1,140 @@
+---
+name: cyl-search-integration
+description: Use when an iOS app (Swift, UIKit, iOS 15+) should integrate CYLSearchViewController (search bar, search page, suggestions, results, pull-to-refresh) together with CYLTabBarController (tab bar with a raised plus button), CollectionViewClassifyMenu (tag lists) and CYLTableViewPlaceHolder (empty-state placeholders) through Swift Package Manager.
+---
+
+# Integrating CYLSearchViewController and its sibling libraries (third-party guide)
+
+Status: written on Linux on 2026-12-12 from the repository files and `git ls-remote`.
+**Nothing here was built or run on a simulator.** Every step marked UNVERIFIED must be checked by the integrator.
+The working reference is the example app in this repository (`CYLSearchExample/`).
+
+## 0. Install this skill
+
+Copy this folder (`docs/skills/cyl-search-integration`) into your app project:
+
+- Claude Code: `<your app>/.claude/skills/cyl-search-integration/`
+- Other agents that read `.agents/skills`: `<your app>/.agents/skills/cyl-search-integration/`
+
+Then ask the agent, for example: "Use the cyl-search-integration skill to add a search page and a tab bar."
+
+## 1. What each library gives
+
+| Library (SwiftPM mirror) | Product to link | Use it for |
+|:---|:---|:---|
+| `CYLSearchViewController-Swift` | `CYLSearchViewController` | `CYLSearchView` (search page), `CYLSearchBarView`, `CYLSearchBarItem`, suggestions, results, pull-to-refresh |
+| `CYLTabBarController-Swift` | `CYLTabBarController` | tab bar from a JSON file, raised plus button, animated tab icons |
+| `CollectionViewClassifyMenu-Swift` | `CollectionViewClassifyMenu` | `CYLTagListView`: grouped tag lists with a fold control |
+| `CYLTableViewPlaceHolder-Swift` | `CYLTableViewPlaceHolder` | `CYLPlaceholderView`, `CYLPlaceholderStackView`, empty-state scenarios |
+
+`CYLSearchViewController` already depends on ClassifyMenu, PlaceHolder, `CYLAnimatedItem`, `CYLBadge` and
+`CYLDeallocBlockExecutor`, so a search-only app adds one package. Add the others only when you use them directly.
+The mirrors hold only `Package.swift`, the iOS sources, `LICENSE` and `README`, so a cold download is a few MB.
+Use the mirror URLs `https://github.com/ChenYilong/<name>.git`, never the main repository, and never mix both.
+
+## 2. Add the packages
+
+Find the newest tag first; do not copy a version from this file:
+
+```sh
+git ls-remote --tags https://github.com/ChenYilong/CYLSearchViewController-Swift.git
+git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git
+```
+
+On 2026-12-12 the newest tags were: CYLSearchViewController-Swift 0.1.4, CYLTabBarController-Swift 1.101.2,
+CollectionViewClassifyMenu-Swift 1.0.5, CYLTableViewPlaceHolder-Swift 2.0.3.
+
+Requirements: iOS 15.0 or later; the core manifest uses swift-tools 6.1 (Xcode 26 or later; UNVERIFIED for older Xcode).
+
+```swift
+// Package.swift of a local package or an app that uses a manifest
+dependencies: [
+    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.4"),
+],
+targets: [
+    .target(name: "App", dependencies: [
+        .product(name: "CYLSearchViewController", package: "CYLSearchViewController-Swift"),
+    ]),
+]
+```
+
+In Xcode: File > Add Package Dependencies, paste the URL, choose "Up to Next Major Version".
+Then `import CYLSearchViewController`.
+
+## 3. Tab bar animation engines (traits)
+
+The tab bar mirror has the traits `Lottie` (default on), `Rive` and `SVGA` (`SVGA` needs mirror 1.100.3 or later).
+Use the trait names exactly; they must match the mirror's `Package.swift`.
+
+- An Xcode project cannot name traits on a package reference. Put the dependency in a small local package and add that package to the app. The example does this in `CYLSearchExample/Packages/ExampleDependencies/Package.swift`:
+  `.package(url: ".../CYLTabBarController-Swift.git", from: "1.100.6", traits: ["Lottie", "Rive", "SVGA"])`, exposing the product `CYLTabBarController`.
+- Engines register only if the app links the `CYLTabBarController` product. `CYLAnimatedItem` alone shows static images.
+- For a lean build use `traits: []`. Measured on Linux: Swift 6.1.x prunes nothing, 6.2.3 skips binary artifacts but still clones lottie-spm, 6.3.1 and Xcode 27.2 are clean. The download size therefore depends on the toolchain.
+- Xcode 26.6 cold resolve with Rive and Lottie traits failed once ("binary target 'Lottie' could not be mapped to an artifact") and succeeded on the second try. Run the resolve twice (retry loop in `scripts/unit-tests.sh`). Cause unknown.
+
+## 4. The search page
+
+Put the search page in a `UINavigationController`. Issue #1317: set `hidesSearchBarWhenScrolling = false`.
+The core owns the content below the search bar and its scrolling; do not add your own scroll container below it.
+Use `CYLSearchBarView` (navigation field preset) for any search field, never a system search bar.
+
+Main API (read `Sources/CYLSearchBar/CYLSearchView.swift` for the exact signatures):
+
+- `suggestionStyle` (`.tags` default or `.list`), `suggestions`, `suggestionCachePolicy`, `suggestionsTagView`
+- `resultsDataSource`, `showsEmptyResultsPlaceholder`, `emptyResultsScenario`, `emptySuggestionsScenario`
+- pull-to-refresh: `refreshHandler`, `beginRefreshing()`, `endRefreshing()`, `isRefreshing`
+  (static forms: `setRefreshHandler(_:for:)`, `beginRefreshing(in:)`, `endRefreshing(in:)`)
+- presentation: `showSearch(in:animated:)`, `focusesSearchFieldOnShow`
+
+The README section "The iOS core" has a complete snippet. Main thread only.
+
+## 5. The tab bar from a configuration file
+
+1. Add `CYLTabBarConfiguration.json` to the app target (example: `CYLSearchExample/CYLTabBarConfiguration.json`). Keys:
+   `CYLTabBarControllerContext`, `CYLTabBarControllerLocalization`, `CYLTabBarControllerTitlePositionAdjustment`,
+   `CYLTabBarControllerTabBarItemsAttributes` (per tab: `CYLTabBarItemTitle`, `CYLTabBarItemImage` such as `"system:magnifyingglass"`,
+   `CYLTabBarItemSelectedImage`, `CYLTabBarItemIdentifier`, `CYLTabBarItemPageIdentifier`) and `CYLTabBarControllerPlusButton`
+   (title, image, `CYLPlusButtonSize` `"{64, 84}"`, `CYLPlusButtonCenterYMultiplier` `0.3`, `CYLTabBarItemPageIdentifier`).
+2. Register one page per identifier, then create the controller:
+
+```swift
+CYLTabBarPageRegistry.shared.register({ _, _ in
+    UINavigationController(rootViewController: MySearchViewController())
+}, forPageIdentifier: "search")
+window.rootViewController = try CYLTabBarController(configurationFile: "CYLTabBarConfiguration.json")
+```
+
+Rules: an even number of normal tabs puts the plus button in the middle; give the plus button a title;
+raise it with a multiplier below 0.5; every control needs accessibility labels and localized titles.
+Style names: `liquidGlass` or `flatDesign` (the example switches in `CYLDemoAppearance`).
+
+## 6. Tag lists and tag suggestions
+
+- Search suggestions are tags by default; tune them through `suggestionsTagView` and `CYLSearchTagListStyle` (`tagBackgroundStyle` `.flat` or `.liquidGlass`, `tagCornerRadius`, `styleCustomizer`).
+- A grouped list elsewhere: `CYLTagListView(foldControl: CYLMenuFoldControl(position: .tail, content: .icon))`, tags as `CYLTagButton`, persistence with `CYLTagListStore(policy:name:)` and `CYLTagListCacheItem`, look from `CYLMenuStyle.backgroundStyle`.
+  Fold control is the last tag, icon only; long press shows a subtitle bubble.
+
+## 7. Placeholders
+
+`CYLPlaceholderView(style:message:)`, `CYLPlaceholderView(image:text:)`, `CYLPlaceholderStackView(components:actions:)`,
+`CYLPlaceholderScenario`, `CYLPlaceholderHUD`. The core already shows `emptyResultsScenario` (`.noSearchResults`) and
+`emptySuggestionsScenario` (`.noContent`) when `showsEmptyResultsPlaceholder` is on. Art is tinted automatically in dark mode;
+do not override its colors.
+
+## 8. CocoaPods (alternative, UNVERIFIED)
+
+`pod 'CYLSearchViewController'` (podspec version 0.1.4). A git clone of the pods is far larger than SwiftPM
+(measured on Linux: 899708 KB git clone vs 9208 KB SwiftPM; see `docs/Swift-Package-Manager.md`). Prefer SwiftPM.
+
+## 9. Do and do not
+
+- Do add each package once, by the mirror URL and a version tag.
+- Do not vendor copies of the libraries, mix CocoaPods and SwiftPM for the same library, or use a system search bar.
+- Do not rename public API; new app types need your own prefix.
+- Check after integrating: resolve packages twice, build, open the search page, type, pull to refresh, switch tabs, tap the plus button, and view in light and dark mode.
+
+## 10. Where to read more in this repository
+
+`README.md` (core and tab bar sections), `docs/Swift-Package-Manager.md` (sizes, traits, toolchain measurements),
+`docs/CYLTabBarController-Integration.md`, `docs/instructions/cyl-tabbar.md`, `docs/instructions/dependencies.md`,
+`CYLSearchExample/` (working code).

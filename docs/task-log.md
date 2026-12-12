@@ -12,7 +12,7 @@ begins and becomes `DONE` when it ends.
 - Prompt (verbatim): "学习 本项目如何应用在CYLTabBar cvcm cylplaceholder cylsearchviewController 生成人供第三方使用的skills 文件，生成新的skills文件到docs文件夹，并更新readme告知集成方如何使用该skills来集成本仓库。"
 - Prompt (English): Study how this project uses CYLTabBarController, CollectionViewClassifyMenu, CYLTableViewPlaceHolder and CYLSearchViewController; generate a skills file for third parties to use, put the new skill into the `docs` folder, and update the README to tell integrators how to use that skill to integrate this repository.
 - Acceptance (100): the skill is in `docs/skills/cyl-search-integration/SKILL.md` with valid front matter; every API name, product name, trait and tag it states is taken from this repository's files or from `git ls-remote`, and what could not be run is marked; the README says where it is and how to install it; `docs/instructions/skills.md` lists it; `scripts/check-*.sh` that apply pass. Acceptance (60): the skill and the README section exist.
-- Status: IN PROGRESS. Written on Linux (no Xcode): nothing in the skill was built or run on a simulator.
+- Status: DONE (2026-12-12), score 90/100 (60 passes). Written on Linux (no Xcode): nothing in the skill was built or run on a simulator; the missing 10 points are a run of the skill in a fresh app on macOS.
 
 ## DONE (2026-12-04, macOS session): append the iOS part to the week 20261201 handover
 

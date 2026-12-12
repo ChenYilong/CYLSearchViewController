@@ -293,6 +293,18 @@ Examples and a plus button that opens the search bar demo, with titles in
 English, Simplified and Traditional Chinese and Japanese. Details and
 screenshots: `docs/CYLTabBarController-Integration.md`.
 
+## Integrate with an AI agent skill (third parties)
+
+`docs/skills/cyl-search-integration/SKILL.md` is a skill for apps that want to use this library together with
+CYLTabBarController, CollectionViewClassifyMenu and CYLTableViewPlaceHolder through Swift Package Manager.
+It lists the packages and products, the version lookup, the animation-engine traits, the search page, the
+tab bar configuration file, tag lists and placeholders.
+
+1. Copy the folder `docs/skills/cyl-search-integration` into your app as `.claude/skills/cyl-search-integration/`
+   (or `.agents/skills/cyl-search-integration/`).
+2. Ask your agent: "Use the cyl-search-integration skill to add the search page and the tab bar."
+3. Check the result yourself: the skill was written statically and is marked unverified until it has been run in an app.
+
 ## License
 
 CYLSearchViewController is released under the MIT License: see [LICENSE](LICENSE). Every published package carries
