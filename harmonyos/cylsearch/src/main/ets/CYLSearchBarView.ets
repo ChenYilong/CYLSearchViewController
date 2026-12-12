@@ -3741,7 +3741,7 @@ export struct CYLSearchBarComponent {
 
   // Whether the system is in dark mode (the buttons of the URL style follow it like Android's isNightMode).
   private isDark(): boolean {
-    const context = this.getUIContext().getHostContext();
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext | undefined;
     return context?.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
   }
 
