@@ -168,12 +168,15 @@ const CYLSearchBarBackForwardButtonStyle = Object.freeze({
  */
 function cylBackForwardButtonLook(style, dark) {
   const glass = style === CYLSearchBarBackForwardButtonStyle.LiquidGlass;
+  const glassFill = dark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.45)';
+  const flatFill = dark ? '#2C2C2E' : '#F2F2F7';
+  const fill = glass ? glassFill : flatFill;
   return {
     size: 36,
     backChevron: '‹',
     forwardChevron: '›',
     glass,
-    fill: glass ? (dark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.45)') : (dark ? '#2C2C2E' : '#F2F2F7'),
+    fill,
     borderWidth: glass ? 1 : 0,
     disabledAlpha: 0.35,
   };
