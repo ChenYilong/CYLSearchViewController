@@ -1000,3 +1000,50 @@ describe('imageNamed: the iOS image names reach the media files', () => {
     }
   });
 });
+
+describe('cylSearchBackForwardButtonLook (showsBackForwardButtons)', () => {
+  it('Flat is a solid circle without a border, light and dark', () => {
+    const light = logic.cylSearchBackForwardButtonLook(false, false, true);
+    assert.deepEqual(light, { fillColor: '#FFF2F2F7', borderColor: '#00000000', borderWidth: 0, glyphColor: '#FF000000',
+      opacity: 1, enabled: true });
+    const dark = logic.cylSearchBackForwardButtonLook(false, true, true);
+    assert.equal(dark.fillColor, '#FF2C2C2E');
+    assert.equal(dark.borderWidth, 0);
+    assert.equal(dark.glyphColor, '#FFFFFFFF');
+  });
+  it('LiquidGlass is translucent white with a 1 vp border, light and dark', () => {
+    const light = logic.cylSearchBackForwardButtonLook(true, false, true);
+    assert.equal(light.fillColor, '#73FFFFFF');
+    assert.equal(light.borderColor, '#A6FFFFFF');
+    assert.equal(light.borderWidth, 1);
+    const dark = logic.cylSearchBackForwardButtonLook(true, true, true);
+    assert.equal(dark.fillColor, '#40FFFFFF');
+    assert.equal(dark.borderColor, '#59FFFFFF');
+    assert.equal(dark.borderWidth, 1);
+  });
+  it('the switch changes the look and switching back restores it', () => {
+    const flat = logic.cylSearchBackForwardButtonLook(false, false, true);
+    const glass = logic.cylSearchBackForwardButtonLook(true, false, true);
+    assert.notDeepEqual(flat, glass);
+    assert.deepEqual(logic.cylSearchBackForwardButtonLook(false, false, true), flat);
+  });
+  it('a disabled button is dimmed to 0.35 and disabled, in both looks', () => {
+    for (const glass of [false, true]) {
+      const off = logic.cylSearchBackForwardButtonLook(glass, false, false);
+      assert.equal(off.opacity, 0.35);
+      assert.equal(off.enabled, false);
+      assert.equal(logic.cylSearchBackForwardButtonLook(glass, false, true).opacity, 1);
+    }
+  });
+  it('taps reach the delegate only while the button is enabled', () => {
+    assert.equal(logic.cylSearchBackForwardTapDelivered(true), true);
+    assert.equal(logic.cylSearchBackForwardTapDelivered(false), false);
+  });
+  it('the defaults are Flat, enabled and hidden in the source', () => {
+    const source = readFileSync(join(core, 'CYLSearchBarView.ets'), 'utf8');
+    assert.match(source, /showsBackForwardButtons: boolean = false;/);
+    assert.match(source, /canGoBack: boolean = true;/);
+    assert.match(source, /canGoForward: boolean = true;/);
+    assert.match(source, /backForwardButtonStyle: CYLSearchBarBackForwardButtonStyle = CYLSearchBarBackForwardButtonStyle\.Flat;/);
+  });
+});

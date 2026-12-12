@@ -1,6 +1,7 @@
 package com.cylsearch
 
 import androidx.core.content.ContextCompat
+import com.cyl.search.CYLSearchBarBackForwardButtonStyle
 import com.cyl.search.CYLSearchBarSearchButtonStyle
 import com.cyl.search.CYLSearchBarStyle
 import com.facebook.react.bridge.ReadableArray
@@ -59,6 +60,22 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
   override fun setSearchBarStyle(view: CylsearchBarView, value: String?) {
     view.searchBarStyleProp = if (value == "bordered") CYLSearchBarStyle.Bordered else CYLSearchBarStyle.Plain
     view.applyPlainLook()
+  }
+
+  // The back and forward buttons of the URL style (`showsBackForwardButtons`, `canGoBack`, `canGoForward`, `backForwardButtonStyle`).
+  @ReactProp(name = "showsBackForwardButtons", defaultBoolean = false)
+  override fun setShowsBackForwardButtons(view: CylsearchBarView, value: Boolean) { view.showsBackForwardButtons = value }
+
+  @ReactProp(name = "canGoBack", defaultBoolean = true)
+  override fun setCanGoBack(view: CylsearchBarView, value: Boolean) { view.canGoBack = value }
+
+  @ReactProp(name = "canGoForward", defaultBoolean = true)
+  override fun setCanGoForward(view: CylsearchBarView, value: Boolean) { view.canGoForward = value }
+
+  @ReactProp(name = "backForwardButtonStyle")
+  override fun setBackForwardButtonStyle(view: CylsearchBarView, value: String?) {
+    view.backForwardButtonStyle =
+      if (value.equals("liquidGlass", ignoreCase = true)) CYLSearchBarBackForwardButtonStyle.LiquidGlass else CYLSearchBarBackForwardButtonStyle.Flat
   }
 
   @ReactProp(name = "navigationFieldStyle", defaultBoolean = false)

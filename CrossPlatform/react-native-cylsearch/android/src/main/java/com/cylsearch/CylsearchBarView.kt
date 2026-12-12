@@ -11,6 +11,7 @@ import androidx.core.content.ContextCompat
 import com.cyl.search.CYLSearchBarAppearance
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
+import com.cyl.search.CYLSearchBarBackForwardButtonStyle
 import com.cyl.search.CYLSearchBarPreset
 import com.cyl.search.CYLSearchBarStyle
 import com.cyl.search.CYLSearchBarView
@@ -125,6 +126,23 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   private fun isNightTheme(): Boolean =
     (reactContext.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
 
+  /** The back and forward buttons of the URL style, kept here so a bar made later (`editingBar`) gets them too. */
+  var showsBackForwardButtons = false
+    set(value) { field = value; applyBackForward() }
+  var canGoBack = true
+    set(value) { field = value; applyBackForward() }
+  var canGoForward = true
+    set(value) { field = value; applyBackForward() }
+  var backForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.Flat
+    set(value) { field = value; applyBackForward() }
+
+  private fun applyBackForward() {
+    bar.showsBackForwardButtons = showsBackForwardButtons
+    bar.canGoBack = canGoBack
+    bar.canGoForward = canGoForward
+    bar.backForwardButtonStyle = backForwardButtonStyle
+  }
+
   /** The editing bar's action title ("Add", "Done"), kept for a bar made later. */
   var actionTitle: String = ""
     set(value) {
@@ -142,6 +160,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     (bar.parent as? ViewGroup)?.removeView(bar)
     bar = if (editing) CYLSearchBarView.editingBar(reactContext, placeholder, actionTitle) else CYLSearchBarView(reactContext).also { it.placeholder = placeholder }
     bar.delegate = this
+    applyBackForward()
     if (editing) {
       bar.editingSubmitHandler = { view, text ->
         emit("topEditingSubmit", "text" to text)
@@ -300,6 +319,10 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   override fun searchBarViewVoiceButtonClicked(searchBarView: CYLSearchBarView) = emit("topVoiceButtonTap")
 
   override fun searchBarViewNavigationButtonClicked(searchBarView: CYLSearchBarView) = emit("topNavigationButtonTap")
+
+  override fun searchBarViewBackButtonClicked(searchBarView: CYLSearchBarView) = emit("topBackButtonClicked")
+
+  override fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) = emit("topForwardButtonClicked")
 
   override fun searchBarViewDidChangeIconified(searchBarView: CYLSearchBarView, iconified: Boolean) =
     emit("topIconifiedChange", "iconified" to iconified)

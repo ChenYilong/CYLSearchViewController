@@ -157,6 +157,28 @@ const CYLSearchBarNavigationIcon = Object.freeze({
 /**
  * Where the search button sits while the bar is iconified (iOS `CYLSearchBarIconPosition`).
  */
+const CYLSearchBarBackForwardButtonStyle = Object.freeze({
+  Flat: 'flat',
+  LiquidGlass: 'liquidGlass',
+});
+
+/**
+ * The looks of the back and forward buttons of `showsBackForwardButtons`, in px: a 36 circle, the chevrons, the fills of
+ * the flat look (light #F2F2F7, dark #2C2C2E) and the translucent glass look (white 0.45 light, 0.25 dark), disabled 0.35.
+ */
+function cylBackForwardButtonLook(style, dark) {
+  const glass = style === CYLSearchBarBackForwardButtonStyle.LiquidGlass;
+  return {
+    size: 36,
+    backChevron: '‹',
+    forwardChevron: '›',
+    glass,
+    fill: glass ? (dark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.45)') : (dark ? '#2C2C2E' : '#F2F2F7'),
+    borderWidth: glass ? 1 : 0,
+    disabledAlpha: 0.35,
+  };
+}
+
 const CYLSearchBarIconPosition = Object.freeze({
   trailing: 'trailing',
   center: 'center',
@@ -387,6 +409,8 @@ class CYLSearchBarViewDelegate {
     this.searchBarViewCancelButtonClicked = undefined;
     this.searchBarViewNavigationButtonClicked = undefined;
     this.searchBarViewVoiceButtonClicked = undefined;
+    this.searchBarViewBackButtonClicked = undefined;
+    this.searchBarViewForwardButtonClicked = undefined;
     this.searchBarViewShouldSubmitText = undefined;
     this.searchBarViewDidChangeIconified = undefined;
     this.searchBarViewDidSelectItem = undefined;
@@ -820,6 +844,11 @@ class CYLSearchBarView {
     this.navigationShadowOpacity = 0;
     this.navigationHandler = undefined;
     this.showsVoiceButton = false;
+    /** The back and forward buttons around the bar (a web view's goBack / goForward). */
+    this.showsBackForwardButtons = false;
+    this.canGoBack = true;
+    this.canGoForward = true;
+    this.backForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.Flat;
     this.voiceImage = $r('sys.symbol.mic');
     this.showsSubmitButton = false;
     this.submitImage = $r('sys.symbol.arrow_right');
@@ -1743,6 +1772,22 @@ class CYLSearchBarView {
   }
 
   /**
+   * The back button of `showsBackForwardButtons` was tapped: `searchBarViewBackButtonClicked`, not while `canGoBack` is false.
+   */
+  backButtonTapped() {
+    if (!this.canGoBack) return;
+    tell(this.delegate, 'searchBarViewBackButtonClicked', this);
+  }
+
+  /**
+   * The forward button of `showsBackForwardButtons` was tapped: `searchBarViewForwardButtonClicked`, not while `canGoForward` is false.
+   */
+  forwardButtonTapped() {
+    if (!this.canGoForward) return;
+    tell(this.delegate, 'searchBarViewForwardButtonClicked', this);
+  }
+
+  /**
    * The microphone was tapped.
    */
   voiceTapped() {
@@ -1799,6 +1844,8 @@ module.exports = {
   CYLSearchBarStyle,
   CYLSearchBarNavigationIcon,
   CYLSearchBarIconPosition,
+  CYLSearchBarBackForwardButtonStyle,
+  cylBackForwardButtonLook,
   CYLSearchBarExpansionAnimation,
   CYLSearchBarItemState,
   CYLSearchBarViewDelegate,

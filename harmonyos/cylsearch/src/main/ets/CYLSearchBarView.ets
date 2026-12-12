@@ -1,6 +1,6 @@
 import { KeyboardAvoidMode } from '@kit.ArkUI';
 import { FrameNode, UIContext, uiObserver, window } from '@kit.ArkUI';
-import { common, ApplicationStateChangeCallback } from '@kit.AbilityKit';
+import { common, ApplicationStateChangeCallback, ConfigurationConstant } from '@kit.AbilityKit';
 import {
   CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize, CYLTagButton,
   CYLTagButtonHost
@@ -579,6 +579,40 @@ function cylSearchLookNumbers(value: Object | undefined, count: number): number[
  */
 function cylSearchScopeSelectionAfterTitles(count: number): number {
   return count > 0 ? 0 : -1;
+}
+
+/**
+ * The look of one back or forward button of the URL style (`showsBackForwardButtons`), in vp and ARGB strings.
+ */
+interface CYLSearchBackForwardButtonLook {
+  fillColor: string;
+  borderColor: string;
+  borderWidth: number;
+  glyphColor: string;
+  opacity: number;
+  enabled: boolean;
+}
+
+/**
+ * The look of a back or forward button: `glass` (LiquidGlass) is a translucent white circle with a 1 vp border,
+ * else (Flat) a solid circle; a disabled button is dimmed to 0.35 (Android `updateBackForwardButtons`).
+ */
+function cylSearchBackForwardButtonLook(glass: boolean, dark: boolean, enabled: boolean): CYLSearchBackForwardButtonLook {
+  const glyphColor = dark ? '#FFFFFFFF' : '#FF000000';
+  const opacity = enabled ? 1 : 0.35;
+  if (glass) {
+    return { fillColor: dark ? '#40FFFFFF' : '#73FFFFFF', borderColor: dark ? '#59FFFFFF' : '#A6FFFFFF', borderWidth: 1,
+      glyphColor: glyphColor, opacity: opacity, enabled: enabled };
+  }
+  return { fillColor: dark ? '#FF2C2C2E' : '#FFF2F2F7', borderColor: '#00000000', borderWidth: 0,
+    glyphColor: glyphColor, opacity: opacity, enabled: enabled };
+}
+
+/**
+ * Whether a tap on a back or forward button reaches the delegate: only while the button is enabled.
+ */
+function cylSearchBackForwardTapDelivered(canGo: boolean): boolean {
+  return canGo;
 }
 
 // MARK: - Pure logic (end)
@@ -1179,6 +1213,15 @@ export class CYLSearchBarItem {
 }
 
 /**
+ * The look of the back and forward buttons (`backForwardButtonStyle`): `Flat` is a solid circle, `LiquidGlass` a
+ * translucent, lightly bordered circle that lets the page behind show through.
+ */
+export enum CYLSearchBarBackForwardButtonStyle {
+  Flat = 0,
+  LiquidGlass = 1
+}
+
+/**
  * The icon of the button before the field (iOS `CYLSearchBarNavigationIcon`).
  */
 export enum CYLSearchBarNavigationIcon {
@@ -1265,6 +1308,14 @@ export interface CYLSearchBarViewDelegate {
    * The button before the field was tapped.
    */
   searchBarViewNavigationButtonClicked?: (searchBarView: CYLSearchBarView) => void;
+  /**
+   * The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`); not called while `canGoBack` is false.
+   */
+  searchBarViewBackButtonClicked?: (searchBarView: CYLSearchBarView) => void;
+  /**
+   * The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`); not called while `canGoForward` is false.
+   */
+  searchBarViewForwardButtonClicked?: (searchBarView: CYLSearchBarView) => void;
   /**
    * The microphone was tapped.
    */
@@ -1522,6 +1573,23 @@ export class CYLSearchBarView {
    * Ending editing clears the text. False by default.
    */
   clearsTextOnEndEditing: boolean = false;
+  /**
+   * Shows the back button on the left and the forward button on the right of the bar (the URL style of a web view's
+   * address bar). False by default.
+   */
+  @Trace showsBackForwardButtons: boolean = false;
+  /**
+   * Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and ignores taps. True by default.
+   */
+  @Trace canGoBack: boolean = true;
+  /**
+   * Whether the forward button is enabled (a web view's `canGoForward`). True by default.
+   */
+  @Trace canGoForward: boolean = true;
+  /**
+   * The look of both buttons: `Flat` (default) or `LiquidGlass`. Switch it at any time.
+   */
+  @Trace backForwardButtonStyle: CYLSearchBarBackForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.Flat;
   /**
    * The icon of the button before the field; `none` hides it unless `navigationImage` is set.
    */
@@ -3097,6 +3165,24 @@ export class CYLSearchBarView {
   }
 
   /**
+   * The back button was tapped; ignored while `canGoBack` is false.
+   */
+  backTapped(): void {
+    if (cylSearchBackForwardTapDelivered(this.canGoBack)) {
+      this.delegate?.searchBarViewBackButtonClicked?.(this);
+    }
+  }
+
+  /**
+   * The forward button was tapped; ignored while `canGoForward` is false.
+   */
+  forwardTapped(): void {
+    if (cylSearchBackForwardTapDelivered(this.canGoForward)) {
+      this.delegate?.searchBarViewForwardButtonClicked?.(this);
+    }
+  }
+
+  /**
    * The microphone was tapped.
    */
   voiceTapped(): void {
@@ -3653,6 +3739,44 @@ export struct CYLSearchBarComponent {
     .padding({ left: 8, right: 8, bottom: 8 })
   }
 
+  // Whether the system is in dark mode (the buttons of the URL style follow it like Android's isNightMode).
+  private isDark(): boolean {
+    const context = this.getUIContext().getHostContext();
+    return context?.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
+  }
+
+  // The look of the back or forward button for the current style, mode and enabled state.
+  private backForwardLook(isBack: boolean): CYLSearchBackForwardButtonLook {
+    return cylSearchBackForwardButtonLook(
+      this.searchBarView.backForwardButtonStyle === CYLSearchBarBackForwardButtonStyle.LiquidGlass, this.isDark(),
+      isBack ? this.searchBarView.canGoBack : this.searchBarView.canGoForward);
+  }
+
+  // The back (‹) or forward (›) button of `showsBackForwardButtons`: a 36 vp circle, Flat or LiquidGlass.
+  @Builder
+  backForwardButton(glyph: string, isBack: boolean) {
+    Text(glyph)
+      .fontSize(24)
+      .fontColor(this.backForwardLook(isBack).glyphColor)
+      .textAlign(TextAlign.Center)
+      .width(36)
+      .height(36)
+      .borderRadius(18)
+      .backgroundColor(this.backForwardLook(isBack).fillColor)
+      .border({ width: this.backForwardLook(isBack).borderWidth, color: this.backForwardLook(isBack).borderColor })
+      .opacity(this.backForwardLook(isBack).opacity)
+      .enabled(this.backForwardLook(isBack).enabled)
+      .accessibilityText(isBack ? $r('app.string.cyl_navigationBar_back') : $r('app.string.cyl_search_forward'))
+      .id(isBack ? 'CYLSearchBarBackButton' : 'CYLSearchBarForwardButton')
+      .onClick(() => {
+        if (isBack) {
+          this.searchBarView.backTapped();
+        } else {
+          this.searchBarView.forwardTapped();
+        }
+      })
+  }
+
   @Builder
   singleBar() {
     Row({ space: 8 }) {
@@ -3674,6 +3798,9 @@ export struct CYLSearchBarComponent {
           this.searchBarView.setIconified(false, true);
         })
       } else {
+        if (this.searchBarView.showsBackForwardButtons) {
+          this.backForwardButton('‹', true)
+        }
         // One slot before the field: the bar's `leadingView` (it replaces the navigation button), else the component's.
         if (this.searchBarView.leadingView !== undefined) {
           if (this.searchBarView.showsLeadingView) {
@@ -3718,6 +3845,9 @@ export struct CYLSearchBarComponent {
             .onClick(() => {
               this.searchBarView.cancelTapped();
             })
+        }
+        if (this.searchBarView.showsBackForwardButtons) {
+          this.backForwardButton('›', false)
         }
       }
     }

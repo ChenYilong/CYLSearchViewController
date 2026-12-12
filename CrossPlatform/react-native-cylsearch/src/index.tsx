@@ -267,6 +267,22 @@ export function cylSearchNavigationBarStandardHeight(): number {
 }
 
 /**
+ * The look of the back and forward buttons of `showsBackForwardButtons` (`CYLSearchBarBackForwardButtonStyle`): `flat` is a
+ * solid circle, `liquidGlass` a translucent, lightly bordered circle.
+ */
+export type CYLSearchBarBackForwardButtonStyle = 'flat' | 'liquidGlass';
+/**
+ * The values of `CYLSearchBarBackForwardButtonStyle`, for `backForwardButtonStyle`.
+ */
+export const CYLSearchBarBackForwardButtonStyles = {
+  flat: 'flat',
+  liquidGlass: 'liquidGlass',
+} as const satisfies Record<
+  CYLSearchBarBackForwardButtonStyle,
+  CYLSearchBarBackForwardButtonStyle
+>;
+
+/**
  * The built-in navigation button before the field (`CYLSearchBarNavigationIcon`).
  */
 export type CYLSearchBarNavigationIcon = 'none' | 'arrow' | 'search';
@@ -303,6 +319,7 @@ export type CYLTextAutocorrectionType = 'default' | 'no' | 'yes';
 export type SearchBarProps = Omit<
   NativeSearchBarProps,
   | 'preset'
+  | 'backForwardButtonStyle'
   | 'itemsJSON'
   | 'onItemSelect'
   | 'mode'
@@ -340,6 +357,11 @@ export type SearchBarProps = Omit<
    * only so far.
    */
   preset?: CYLSearchBarPreset;
+  /**
+   * The look of the back and forward buttons of `showsBackForwardButtons`: `'flat'` (default) or `'liquidGlass'`; switch it
+   * at any time. Android only so far; iOS needs the native side.
+   */
+  backForwardButtonStyle?: CYLSearchBarBackForwardButtonStyle;
   /**
    * The border color of the field (`fieldBorderColor`). "#RRGGBB" or "#AARRGGBB". Android only so far.
    */
@@ -749,6 +771,10 @@ export function CYLSearchBarView({
   searchButtonHandler,
   searchButtonItem,
   shouldSubmitText,
+  showsBackForwardButtons = false,
+  canGoBack = true,
+  canGoForward = true,
+  backForwardButtonStyle = 'flat',
   ref,
   ...allProps
 }: SearchBarProps) {
@@ -771,6 +797,10 @@ export function CYLSearchBarView({
       ref={native}
       colorScheme={scheme === 'dark' ? 'dark' : 'light'}
       {...props}
+      showsBackForwardButtons={showsBackForwardButtons}
+      canGoBack={canGoBack}
+      canGoForward={canGoForward}
+      backForwardButtonStyle={backForwardButtonStyle}
       fieldMargins={cylInsetsArray(fieldMargins)}
       searchingFieldMargins={cylInsetsArray(searchingFieldMargins)}
       cancelMargins={cylInsetsArray(cancelMargins)}
