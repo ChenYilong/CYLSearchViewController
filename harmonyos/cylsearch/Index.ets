@@ -45,6 +45,7 @@ export {
   CYLSearchViewSettings
 } from './src/main/ets/CYLSearchView';
 export { CYLSearchBar } from './src/main/ets/CYLSearchBar';
+export { CYLSearchPageLoadPhase, CYLSearchPageLoadState, CYLSearchURLCompletion } from './src/main/ets/CYLSearchPageLoad';
 export {
   CYLSearchController,
   CYLSearchControllerDelegate,
