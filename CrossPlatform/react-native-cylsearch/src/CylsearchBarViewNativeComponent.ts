@@ -59,8 +59,7 @@ export interface NativeProps extends ViewProps {
   /**
    * The URL (navigation field) style of a web view's address bar: the back button on the left and the forward button on the
    * right of the bar (`showsBackForwardButtons`, Android core). Each reports its own tap (`onBackButtonClicked`,
-   * `onForwardButtonClicked`) and has its own enabled state (`canGoBack`, `canGoForward`). Default false. Android only so far;
-   * iOS needs the native side.
+   * `onForwardButtonClicked`) and has its own enabled state (`canGoBack`, `canGoForward`). Default false.
    */
   showsBackForwardButtons?: CodegenTypes.WithDefault<boolean, false>;
   /**

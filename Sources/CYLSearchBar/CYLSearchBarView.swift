@@ -120,6 +120,22 @@ public enum CYLSearchBarSearchButtonStyle: Int {
 }
 
 /**
+ * The look of the back and forward buttons of `showsBackForwardButtons`.
+ */
+@objc(CYLSearchBarBackForwardButtonStyle)
+public enum CYLSearchBarBackForwardButtonStyle: Int {
+    /**
+     * A solid circle (the default).
+     */
+    case flat = 0
+    /**
+     * A translucent, lightly bordered circle that lets the page behind show through: the Liquid Glass material on iOS 26 and
+     * later, flat below it.
+     */
+    case liquidGlass = 1
+}
+
+/**
  * The fixed look of the whole bar: the field on the left stays, the items are appended after its text.
  */
 @objc(CYLSearchBarStyle)
@@ -182,6 +198,19 @@ public protocol CYLSearchBarViewDelegate: NSObjectProtocol {
      */
     @objc(searchBarViewCancelButtonClicked:)
     optional func searchBarViewCancelButtonClicked(_ searchBarView: CYLSearchBarView)
+
+    /**
+     * The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false.
+     */
+    @objc(searchBarViewBackButtonClicked:)
+    optional func searchBarViewBackButtonClicked(_ searchBarView: CYLSearchBarView)
+
+    /**
+     * The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is
+     * false.
+     */
+    @objc(searchBarViewForwardButtonClicked:)
+    optional func searchBarViewForwardButtonClicked(_ searchBarView: CYLSearchBarView)
 
     /**
      * The navigation button before the field (`navigationIcon`, `navigationImage`).
@@ -259,6 +288,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     private static let iconSize: CGFloat = 18
     private static let spacing: CGFloat = 8
+    private static let backForwardSide: CGFloat = 36
+    private static let disabledAlpha: CGFloat = 0.35
     private static let minimumTextShare: CGFloat = 0.4
     private static let maximumCancelShare: CGFloat = 0.3
     private static let minimumScale: CGFloat = 0.5
@@ -287,6 +318,49 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * The magnifier at the start of the field (decorative: hidden from VoiceOver).
      */
     @objc public let searchIconView = UIImageView()
+
+    /**
+     * The back button before the bar (`showsBackForwardButtons`); a tap calls `searchBarViewBackButtonClicked`.
+     */
+    @objc public let backButton = UIButton(type: .system)
+
+    /**
+     * The forward button after the bar (`showsBackForwardButtons`); a tap calls `searchBarViewForwardButtonClicked`.
+     */
+    @objc public let forwardButton = UIButton(type: .system)
+
+    /**
+     * Shows the back button before the bar and the forward button after it, the URL style of a web view's address bar
+     * (Android `showsBackForwardButtons`). Default false.
+     */
+    @objc public var showsBackForwardButtons = false {
+        didSet {
+            guard showsBackForwardButtons != oldValue else { return }
+            updateBackForwardButtons()
+            setNeedsLayout()
+        }
+    }
+
+    /**
+     * Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and ignores taps. Default true.
+     */
+    @objc public var canGoBack = true {
+        didSet { updateBackForwardButtons() }
+    }
+
+    /**
+     * Whether the forward button is enabled (a web view's `canGoForward`). Default true.
+     */
+    @objc public var canGoForward = true {
+        didSet { updateBackForwardButtons() }
+    }
+
+    /**
+     * The look of both buttons: `.flat` (default) or `.liquidGlass` (flat below iOS 26). Can be switched at any time.
+     */
+    @objc public var backForwardButtonStyle: CYLSearchBarBackForwardButtonStyle = .flat {
+        didSet { updateBackForwardButtons() }
+    }
 
     /**
      * The Cancel button after the field (`showsCancelButton`).
@@ -1743,6 +1817,17 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         cancelButton.showsLargeContentViewer = true
         addSubview(cancelButton)
 
+        for button in [backButton, forwardButton] {
+            button.isHidden = true
+            button.showsLargeContentViewer = true
+            addSubview(button)
+        }
+        backButton.addTarget(self, action: #selector(backTapped), for: .touchUpInside)
+        forwardButton.addTarget(self, action: #selector(forwardTapped), for: .touchUpInside)
+        backButton.accessibilityLabel = CYLSearchResources.localizedString(forKey: "search.back")
+        forwardButton.accessibilityLabel = CYLSearchResources.localizedString(forKey: "search.forward")
+        updateBackForwardButtons()
+
         navigationButton.isHidden = true
         navigationButton.addTarget(self, action: #selector(navigationTapped), for: .touchUpInside)
         addSubview(navigationButton)
@@ -2259,6 +2344,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         cancelButton.isHidden = isIconified || (!showsCancelButtonNow && !hidingCancelButton) || multiple
         effectiveLeadingView?.isHidden = isIconified || multiple || (!leadingViewShows && !hidingLeadingView)
         navigationButton.isHidden = isIconified || !showsNavigationButton || multiple
+        backButton.isHidden = !backForwardButtonsShow
+        forwardButton.isHidden = !backForwardButtonsShow
         multiSearchView.isHidden = !multiple
     }
 
@@ -2424,6 +2511,15 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         var leading = insets.left
         var trailing = bounds.width - insets.right
         navigationButton.isHidden = isIconified || !showsNavigationButton
+        if backForwardButtonsShow {
+            // The back button comes before the bar and the forward button after it, each a circle.
+            let side = min(Self.backForwardSide, height)
+            let top = floor((height - side) / 2)
+            backButton.frame = CGRect(x: leading, y: top, width: side, height: side)
+            forwardButton.frame = CGRect(x: trailing - side, y: top, width: side, height: side)
+            leading += side + Self.spacing
+            trailing -= side + Self.spacing
+        }
         if let leadingView = effectiveLeadingView, leadingViewShows {
             var size = Self.fittingSize(of: leadingView, height: max(fieldHeight, 44))
             size.width = max(size.width, 44)
@@ -2588,6 +2684,42 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             textField.resignFirstResponder()
         }
         delegate?.searchBarViewCancelButtonClicked?(self)
+    }
+
+    @objc private func backTapped() {
+        guard canGoBack else { return }
+        delegate?.searchBarViewBackButtonClicked?(self)
+    }
+
+    @objc private func forwardTapped() {
+        guard canGoForward else { return }
+        delegate?.searchBarViewForwardButtonClicked?(self)
+    }
+
+    private var backForwardButtonsShow: Bool {
+        showsBackForwardButtons && !isIconified && mode != .multiple
+    }
+
+    private func updateBackForwardButtons() {
+        let glass = backForwardButtonStyle == .liquidGlass
+        for (button, symbol, enabled) in [(backButton, "chevron.left", canGoBack), (forwardButton, "chevron.right", canGoForward)] {
+            var configuration: UIButton.Configuration
+            if glass, #available(iOS 26.0, *) {
+                configuration = .glass()
+            } else {
+                configuration = .filled()
+                configuration.baseBackgroundColor = .secondarySystemFill
+                // A glass look below iOS 26 stays flat.
+                configuration.baseForegroundColor = .label
+            }
+            configuration.cornerStyle = .capsule
+            configuration.contentInsets = .zero
+            configuration.image = UIImage(systemName: symbol, withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
+            button.configuration = configuration
+            button.isEnabled = enabled
+            button.alpha = enabled ? 1 : Self.disabledAlpha
+        }
+        applyIconifiedVisibility()
     }
 
     @objc private func navigationTapped() {

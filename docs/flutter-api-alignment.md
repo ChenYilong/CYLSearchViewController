@@ -40,7 +40,7 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [flutter-reverse-api-alignment.md](flutter-reverse-api-alignment.md), 75 | 100 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 508; counterpart 422, N/A 86, TODO 0; score 100/100 (counterpart or N/A / rows).
+Rows: 519; counterpart 431, N/A 88, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -85,6 +85,9 @@ Rows: 508; counterpart 422, N/A 86, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarSearchButtonStyle` | What the default search button of a bar shows. | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | The button shows a title, "Search" localized by default (`searchButtonTitle` changes it). | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | The button shows an icon in a filled capsule, the core's built-in magnifier by default (`searchButtonImage` changes it). The default. | `CYLSearchBarSearchButtonStyle.icon` |
+| `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of `showsBackForwardButtons`. | `CYLSearchBarBackForwardButtonStyle` |
+| `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle (the default). | `CYLSearchBarBackForwardButtonStyle.flat` |
+| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through: the Liquid Glass material on iOS 26 and later, flat below it. | `CYLSearchBarBackForwardButtonStyle.liquidGlass` |
 | `CYLSearchBarStyle` | The fixed look of the whole bar: the field on the left stays, the items are appended after its text. | `CYLSearchBarStyle` |
 | `CYLSearchBarStyle.plain` | The field as configured by its own properties (the default; nothing is changed). | `CYLSearchBarStyle.plain` |
 | `CYLSearchBarStyle.bordered` | A capsule with a 1 pt secondary-label-colored border on the system background, the field and its items inside one outline (the Discover search bar). | `CYLSearchBarStyle.bordered` |
@@ -96,6 +99,8 @@ Rows: 508; counterpart 422, N/A 86, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | The text changed (typing, the clear button, Cancel with `clearsTextOnCancel`). | `CYLSearchBarView.onTextChanged` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | The keyboard's Search key. | `CYLSearchBarView.onSubmitted` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | Cancel was tapped. | `CYLSearchBarView.onCancel` |
+| `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false. | `CYLSearchBarView.onBackButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false. | `CYLSearchBarView.onForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | The navigation button before the field (`navigationIcon`, `navigationImage`). | `CYLSearchBarView.onNavigationButtonTap`, `CYLSearchBarView.onBackPressed` (the button of `navigationIcon`, and the back button of `embedsInNavigationBar`) [Android only: the iOS bridge does not read `onNavigationButtonTap`] |
 | `CYLSearchBarViewDelegate.-searchBarViewVoiceButtonClicked:` | The voice button (`showsVoiceButton`). Start speech recognition here and pass the result to `-setText:submit:`. | `CYLSearchBarView.onVoiceButtonTap` [Android only: the iOS bridge does not read `onVoiceButtonTap`] |
 | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:` | Asks whether the query may be submitted (the Search key, the submit button or `-setText:submit:` with YES). Return NO to keep it. Without this method, every non-empty query is submitted. | `CYLSearchBarView.shouldSubmitText` (asynchronous: the native view holds the submit until the answer) [Android only: the iOS bridge does not read `shouldSubmitText`] |
@@ -110,6 +115,12 @@ Rows: 508; counterpart 422, N/A 86, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.textField` | The text field inside the field. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarView.fieldView` | The rounded field that holds the magnifier, the text and `trailingAccessoryViews`. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarView.searchIconView` | The magnifier at the start of the field (decorative: hidden from VoiceOver). | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
+| `CYLSearchBarView.backButton` | The back button before the bar (`showsBackForwardButtons`); a tap calls `searchBarViewBackButtonClicked`. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
+| `CYLSearchBarView.forwardButton` | The forward button after the bar (`showsBackForwardButtons`); a tap calls `searchBarViewForwardButtonClicked`. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
+| `CYLSearchBarView.showsBackForwardButtons` | Shows the back button before the bar and the forward button after it, the URL style of a web view's address bar (Android `showsBackForwardButtons`). Default false. | `CYLSearchBarView.showsBackForwardButtons` |
+| `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and ignores taps. Default true. | `CYLSearchBarView.canGoBack` |
+| `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). Default true. | `CYLSearchBarView.canGoForward` |
+| `CYLSearchBarView.backForwardButtonStyle` | The look of both buttons: `.flat` (default) or `.liquidGlass` (flat below iOS 26). Can be switched at any time. | `CYLSearchBarView.backForwardButtonStyle` |
 | `CYLSearchBarView.cancelButton` | The Cancel button after the field (`showsCancelButton`). | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarView.placeholderLabel` | Draws the placeholder at the full font size, cut off with an ellipsis when it does not fit. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarView.navigationButton` | The button before the field. It is shown when `navigationIcon` is not none or `navigationImage` is set, and `leadingView` is nil; taps call `-searchBarViewNavigationButtonClicked:` and `navigationHandler`. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |

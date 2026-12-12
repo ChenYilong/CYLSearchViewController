@@ -34,7 +34,7 @@ NOT_APPLICABLE = {
 }
 # View objects iOS exposes for customization: ArkUI has none; the component draws them from the model's properties.
 VIEW_OBJECTS = {
-    ('CYLSearchBarView', n) for n in ('fieldView', 'searchIconView', 'cancelButton', 'placeholderLabel',
+    ('CYLSearchBarView', n) for n in ('fieldView', 'searchIconView', 'cancelButton', 'backButton', 'forwardButton', 'placeholderLabel',
                                       'navigationButton', 'voiceButton', 'submitButton', 'iconButton')
 } | {('CYLSearchBarItemView', 'imageView'), ('CYLSearchBarItemView', 'titleLabel'),
      ('CYLSearchBarItemView', 'badgeLabel')}
@@ -116,8 +116,11 @@ def detect(sources, owner, swift, kind, kotlin):
     if body is None:
         return None
     if kind == 'case':
-        name = swift.split('.')[-1]
-        return f'`{owner}.{name}`' if re.search(r'^\s+' + re.escape(name) + r'\b\s*(=|,|$)', body, re.M) else None
+        # A case is written `flat` on iOS and `Flat` where the enum follows the Android spelling.
+        for name in dict.fromkeys([swift.split('.')[-1], swift.split('.')[-1][:1].upper() + swift.split('.')[-1][1:]]):
+            if re.search(r'^\s+' + re.escape(name) + r'\b\s*(=|,|$)', body, re.M):
+                return f'`{owner}.{name}`'
+        return None
     if kind == 'initializer':
         return f'`new {owner}(…)`' if re.search(r'^\s+constructor\(', body, re.M) else None
     name = (kotlin or swift).split('(')[0]

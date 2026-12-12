@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
+Score: 100/100 (544 of 544 rows; API 519/519, demos 25/25; TODO left 0).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -281,6 +281,9 @@ Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 | **enum `CYLSearchBarSearchButtonStyle`** | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | `CYLSearchBarSearchButtonStyle.icon` |
+| **enum `CYLSearchBarBackForwardButtonStyle`** | `CYLSearchBarBackForwardButtonStyle` |
+| `CYLSearchBarBackForwardButtonStyle.flat` | `CYLSearchBarBackForwardButtonStyle.Flat` |
+| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` |
 | **enum `CYLSearchBarStyle`** | `CYLSearchBarStyle` |
 | `CYLSearchBarStyle.plain` | `CYLSearchBarStyle.plain` |
 | `CYLSearchBarStyle.bordered` | `CYLSearchBarStyle.bordered` |
@@ -292,6 +295,8 @@ Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewNavigationButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewVoiceButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewVoiceButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:` | `CYLSearchBarViewDelegate.searchBarViewShouldSubmitText` |
@@ -306,6 +311,12 @@ Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 | `CYLSearchBarView.textField` | `CYLSearchBarView.textField` |
 | `CYLSearchBarView.fieldView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.searchIconView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.backButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.forwardButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.showsBackForwardButtons` | `CYLSearchBarView.showsBackForwardButtons` |
+| `CYLSearchBarView.canGoBack` | `CYLSearchBarView.canGoBack` |
+| `CYLSearchBarView.canGoForward` | `CYLSearchBarView.canGoForward` |
+| `CYLSearchBarView.backForwardButtonStyle` | `CYLSearchBarView.backForwardButtonStyle` |
 | `CYLSearchBarView.cancelButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.placeholderLabel` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.navigationButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |

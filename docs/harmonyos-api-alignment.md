@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
+Rows: 519; implemented or N/A 519, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -77,6 +77,9 @@ Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
 | **enum `CYLSearchBarSearchButtonStyle`** | What the default search button of a bar shows. | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | The button shows a title, "Search" localized by default (`searchButtonTitle` changes it). | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | The button shows an icon in a filled capsule, the core's built-in magnifier by default (`searchButtonImage` changes it). The default. | `CYLSearchBarSearchButtonStyle.icon` |
+| **enum `CYLSearchBarBackForwardButtonStyle`** | The look of the back and forward buttons of `showsBackForwardButtons`. | `CYLSearchBarBackForwardButtonStyle` |
+| `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle (the default). | `CYLSearchBarBackForwardButtonStyle.Flat` |
+| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through: the Liquid Glass material on iOS 26 and later, flat below it. | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` |
 | **enum `CYLSearchBarStyle`** | The fixed look of the whole bar: the field on the left stays, the items are appended after its text. | `CYLSearchBarStyle` |
 | `CYLSearchBarStyle.plain` | The field as configured by its own properties (the default; nothing is changed). | `CYLSearchBarStyle.plain` |
 | `CYLSearchBarStyle.bordered` | A capsule with a 1 pt secondary-label-colored border on the system background, the field and its items inside one outline (the Discover search bar). | `CYLSearchBarStyle.bordered` |
@@ -88,6 +91,8 @@ Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | The text changed (typing, the clear button, Cancel with `clearsTextOnCancel`). | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | The keyboard's Search key. | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | Cancel was tapped. | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false. | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false. | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | The navigation button before the field (`navigationIcon`, `navigationImage`). | `CYLSearchBarViewDelegate.searchBarViewNavigationButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewVoiceButtonClicked:` | The voice button (`showsVoiceButton`). Start speech recognition here and pass the result to `-setText:submit:`. | `CYLSearchBarViewDelegate.searchBarViewVoiceButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:` | Asks whether the query may be submitted (the Search key, the submit button or `-setText:submit:` with YES). Return NO to keep it. Without this method, every non-empty query is submitted. | `CYLSearchBarViewDelegate.searchBarViewShouldSubmitText` |
@@ -102,6 +107,12 @@ Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
 | `CYLSearchBarView.textField` | The text field inside the field. | `CYLSearchBarView.textField` |
 | `CYLSearchBarView.fieldView` | The rounded field that holds the magnifier, the text and `trailingAccessoryViews`. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.searchIconView` | The magnifier at the start of the field (decorative: hidden from VoiceOver). | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.backButton` | The back button before the bar (`showsBackForwardButtons`); a tap calls `searchBarViewBackButtonClicked`. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.forwardButton` | The forward button after the bar (`showsBackForwardButtons`); a tap calls `searchBarViewForwardButtonClicked`. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.showsBackForwardButtons` | Shows the back button before the bar and the forward button after it, the URL style of a web view's address bar (Android `showsBackForwardButtons`). Default false. | `CYLSearchBarView.showsBackForwardButtons` |
+| `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and ignores taps. Default true. | `CYLSearchBarView.canGoBack` |
+| `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). Default true. | `CYLSearchBarView.canGoForward` |
+| `CYLSearchBarView.backForwardButtonStyle` | The look of both buttons: `.flat` (default) or `.liquidGlass` (flat below iOS 26). Can be switched at any time. | `CYLSearchBarView.backForwardButtonStyle` |
 | `CYLSearchBarView.cancelButton` | The Cancel button after the field (`showsCancelButton`). | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.placeholderLabel` | Draws the placeholder at the full font size, cut off with an ellipsis when it does not fit. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.navigationButton` | The button before the field. It is shown when `navigationIcon` is not none or `navigationImage` is set, and `leadingView` is nil; taps call `-searchBarViewNavigationButtonClicked:` and `navigationHandler`. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |

@@ -186,6 +186,10 @@ using namespace facebook::react;
     _bar.fieldShadowOpacity = p.fieldShadowOpacity;
     _bar.searchBarStyle = [CYLRNString(p.searchBarStyle) isEqualToString:@"plain"] ? CYLSearchBarStylePlain : CYLSearchBarStyleBordered;
   }
+  _bar.showsBackForwardButtons = p.showsBackForwardButtons;
+  _bar.canGoBack = p.canGoBack;
+  _bar.canGoForward = p.canGoForward;
+  _bar.backForwardButtonStyle = [CYLRNString(p.backForwardButtonStyle) isEqualToString:@"liquidGlass"] ? CYLSearchBarBackForwardButtonStyleLiquidGlass : CYLSearchBarBackForwardButtonStyleFlat;
   // An editing bar keeps the core's own setup: no magnifier, its action button always shown.
   if (!_bar.isEditingBar) {
     // Cancel changes with an animation from the second change on (`setShowsCancelButton(_:animated:)`).
@@ -498,6 +502,20 @@ using namespace facebook::react;
 {
   if (_eventEmitter) {
     std::static_pointer_cast<CylsearchBarViewEventEmitter const>(_eventEmitter)->onCancel(CylsearchBarViewEventEmitter::OnCancel{});
+  }
+}
+
+- (void)searchBarViewBackButtonClicked:(CYLSearchBarView *)searchBarView
+{
+  if (_eventEmitter) {
+    std::static_pointer_cast<CylsearchBarViewEventEmitter const>(_eventEmitter)->onBackButtonClicked(CylsearchBarViewEventEmitter::OnBackButtonClicked{});
+  }
+}
+
+- (void)searchBarViewForwardButtonClicked:(CYLSearchBarView *)searchBarView
+{
+  if (_eventEmitter) {
+    std::static_pointer_cast<CylsearchBarViewEventEmitter const>(_eventEmitter)->onForwardButtonClicked(CylsearchBarViewEventEmitter::OnForwardButtonClicked{});
   }
 }
 

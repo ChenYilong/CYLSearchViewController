@@ -121,7 +121,8 @@ bar = 'CYLSearchBarView'
 to('CYLSearchBarViewDelegate', 'CYLSearchBarViewDelegate', 'CYLSearchBarView', 'its callbacks')
 to(bar, 'delegate', 'CYLSearchBarView.onTextChanged CYLSearchBarView.onSubmitted CYLSearchBarView.onCancel CYLSearchBarView.onItemSelected', 'callbacks')
 for selector, ref in (('-searchBarView:textDidChange:', 'onTextChanged'), ('-searchBarViewSearchButtonClicked:', 'onSubmitted'),
-                      ('-searchBarViewCancelButtonClicked:', 'onCancel'), ('-searchBarView:didSelectItem:', 'onItemSelected'),
+                      ('-searchBarViewCancelButtonClicked:', 'onCancel'), ('-searchBarViewBackButtonClicked:', 'onBackButtonClicked'),
+                      ('-searchBarViewForwardButtonClicked:', 'onForwardButtonClicked'), ('-searchBarView:didSelectItem:', 'onItemSelected'),
                       ('-searchBarView:textDidChange:atIndex:', 'onTextChange'), ('-searchBarView:didCompleteSearch:atIndex:', 'onCompleteSearch'),
                       ('-searchBarView:didRemoveSearchAtIndex:', 'onRemoveSearch'), ('-searchBarView:didSelectSearch:atIndex:', 'onSelectSearch')):
     to('CYLSearchBarViewDelegate', selector, f'{bar}.{ref}')
