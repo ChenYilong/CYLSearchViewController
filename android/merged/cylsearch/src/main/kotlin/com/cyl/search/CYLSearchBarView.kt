@@ -244,12 +244,16 @@ interface CYLSearchBarViewDelegate {
     /**
      * The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false.
      */
-    fun searchBarViewBackButtonClicked(searchBarView: CYLSearchBarView) {}
+    fun searchBarViewBackButtonClicked(searchBarView: CYLSearchBarView) {
+        // Optional: the default does nothing.
+    }
 
     /**
      * The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false.
      */
-    fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) {}
+    fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) {
+        // Optional: the default does nothing.
+    }
 
     /**
      * The voice button (`showsVoiceButton`). Start speech recognition here and pass the result to `setText(text,
@@ -2199,21 +2203,26 @@ class CYLSearchBarView @JvmOverloads constructor(
     private fun updateBackForwardButtons() {
         val night = isNightMode()
         val glass = backForwardButtonStyle == CYLSearchBarBackForwardButtonStyle.LiquidGlass
-        for ((button, enabled) in listOf(backButton to canGoBack, forwardButton to canGoForward)) {
-            button.visibility = if (showsBackForwardButtons) VISIBLE else GONE
-            button.isEnabled = enabled
-            button.alpha = if (enabled) 1f else 0.35f
-            button.setTextColor(if (night) Color.WHITE else Color.BLACK)
-            button.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                if (glass) {
-                    setColor(if (night) Color.argb(0x40, 255, 255, 255) else Color.argb(0x73, 255, 255, 255))
-                    setStroke(dp(1f), Color.argb(if (night) 0x59 else 0xA6, 255, 255, 255))
-                } else {
-                    setColor(if (night) Color.rgb(0x2C, 0x2C, 0x2E) else Color.rgb(0xF2, 0xF2, 0xF7))
-                }
-            }
+        styleBackForwardButton(backButton, canGoBack, glass, night)
+        styleBackForwardButton(forwardButton, canGoForward, glass, night)
+    }
+
+    private fun styleBackForwardButton(button: TextView, enabled: Boolean, glass: Boolean, night: Boolean) {
+        button.visibility = if (showsBackForwardButtons) VISIBLE else GONE
+        button.isEnabled = enabled
+        button.alpha = if (enabled) 1f else 0.35f
+        button.setTextColor(if (night) Color.WHITE else Color.BLACK)
+        button.background = backForwardBackground(glass, night)
+    }
+
+    private fun backForwardBackground(glass: Boolean, night: Boolean): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        if (!glass) {
+            setColor(if (night) Color.rgb(0x2C, 0x2C, 0x2E) else Color.rgb(0xF2, 0xF2, 0xF7))
+            return@apply
         }
+        setColor(Color.argb(if (night) 0x40 else 0x73, 255, 255, 255))
+        setStroke(dp(1f), Color.argb(if (night) 0x59 else 0xA6, 255, 255, 255))
     }
 
     private fun iconButton(): ImageButton = ImageButton(context).apply {
