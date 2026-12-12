@@ -1,6 +1,7 @@
 import { preferences, relationalStore } from '@kit.ArkData';
 import { fileIo } from '@kit.CoreFileKit';
 import { common } from '@kit.AbilityKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.
 
@@ -16,6 +17,15 @@ function cylQueriesAdding(queries: string[], query: string, maximumCount: number
   const result = queries.filter((value: string) => value !== text);
   result.unshift(text);
   return result.slice(0, Math.max(1, maximumCount));
+}
+
+/**
+ * The media file name of an image by its iOS name: "CYLSearchNoResults" -> "cyl_search_no_results" (Android
+ * `CYLSearchResources.drawableName`); a name without the prefix gets it ("NoResults" -> "cyl_search_no_results").
+ */
+function cylSearchMediaName(name: string): string {
+  const stem = name.startsWith('CYLSearch') ? name.slice('CYLSearch'.length) : name;
+  return 'cyl_search_' + stem.replace(new RegExp('(?!^)([A-Z])', 'g'), '_$1').toLowerCase();
 }
 
 // MARK: - Pure logic (end)
@@ -405,6 +415,57 @@ class CYLSearchSuggestionStore implements CYLSearchSuggestionCache {
 }
 
 /**
+ * The library's image files (resources/base/media, copied from the iOS bundle by harmonyos/scripts/import-ios-resources.py)
+ * by media name. `$r` takes a literal only, so every file has its own line; host-logic-test.mjs checks the list against the
+ * folder.
+ */
+const CYL_SEARCH_MEDIA: Record<string, Resource> = {
+  'cyl_search_battery_alert': $r('app.media.cyl_search_battery_alert'),
+  'cyl_search_blocked': $r('app.media.cyl_search_blocked'),
+  'cyl_search_bluetooth_disabled': $r('app.media.cyl_search_bluetooth_disabled'),
+  'cyl_search_broken_image': $r('app.media.cyl_search_broken_image'),
+  'cyl_search_camera_viewfinder': $r('app.media.cyl_search_camera_viewfinder'),
+  'cyl_search_cloud_off': $r('app.media.cyl_search_cloud_off'),
+  'cyl_search_download_off': $r('app.media.cyl_search_download_off'),
+  'cyl_search_empty': $r('app.media.cyl_search_empty'),
+  'cyl_search_empty_cart': $r('app.media.cyl_search_empty_cart'),
+  'cyl_search_error': $r('app.media.cyl_search_error'),
+  'cyl_search_error_outline': $r('app.media.cyl_search_error_outline'),
+  'cyl_search_event_busy': $r('app.media.cyl_search_event_busy'),
+  'cyl_search_favorite': $r('app.media.cyl_search_favorite'),
+  'cyl_search_folder_off': $r('app.media.cyl_search_folder_off'),
+  'cyl_search_folder_open': $r('app.media.cyl_search_folder_open'),
+  'cyl_search_group_off': $r('app.media.cyl_search_group_off'),
+  'cyl_search_help': $r('app.media.cyl_search_help'),
+  'cyl_search_hourglass': $r('app.media.cyl_search_hourglass'),
+  'cyl_search_image_unavailable': $r('app.media.cyl_search_image_unavailable'),
+  'cyl_search_inbox': $r('app.media.cyl_search_inbox'),
+  'cyl_search_location_off': $r('app.media.cyl_search_location_off'),
+  'cyl_search_locked': $r('app.media.cyl_search_locked'),
+  'cyl_search_magnifier': $r('app.media.cyl_search_magnifier'),
+  'cyl_search_music_off': $r('app.media.cyl_search_music_off'),
+  'cyl_search_network_locked': $r('app.media.cyl_search_network_locked'),
+  'cyl_search_no_internet': $r('app.media.cyl_search_no_internet'),
+  'cyl_search_no_results': $r('app.media.cyl_search_no_results'),
+  'cyl_search_person_off': $r('app.media.cyl_search_person_off'),
+  'cyl_search_phone_disabled': $r('app.media.cyl_search_phone_disabled'),
+  'cyl_search_photo_library': $r('app.media.cyl_search_photo_library'),
+  'cyl_search_public_off': $r('app.media.cyl_search_public_off'),
+  'cyl_search_report_problem': $r('app.media.cyl_search_report_problem'),
+  'cyl_search_search_off': $r('app.media.cyl_search_search_off'),
+  'cyl_search_signal_wifi_off': $r('app.media.cyl_search_signal_wifi_off'),
+  'cyl_search_sync_disabled': $r('app.media.cyl_search_sync_disabled'),
+  'cyl_search_sync_problem': $r('app.media.cyl_search_sync_problem'),
+  'cyl_search_unknown_device': $r('app.media.cyl_search_unknown_device'),
+  'cyl_search_upload_off': $r('app.media.cyl_search_upload_off'),
+  'cyl_search_video_off': $r('app.media.cyl_search_video_off'),
+  'cyl_search_visibility_off': $r('app.media.cyl_search_visibility_off'),
+  'cyl_search_warning': $r('app.media.cyl_search_warning'),
+  'cyl_search_wifi_off': $r('app.media.cyl_search_wifi_off'),
+  'cyl_search_wrong_location': $r('app.media.cyl_search_wrong_location')
+};
+
+/**
  * Images and localized strings of the library's resources (iOS `CYLSearchResources`, the resource bundle of the pod).
  */
 export class CYLSearchResources {
@@ -420,10 +481,24 @@ export class CYLSearchResources {
   static readonly historyDidChangeNotification: string = 'CYLSearchSuggestionStoreDidChange';
 
   /**
-   * A built-in image by name (`camera`, `mic`, `search`, `back`, `clear`, `submit`, `trash`, `refresh`), as a system symbol, or
-   * undefined when there is none (iOS `+imageNamed:`).
+   * An image of this library by its iOS name ("CYLSearchNoResults", "CYLSearchMagnifier": a media file, for `Image`), or a
+   * built-in symbol by its short name (`camera`, `mic`, `search`, `back`, `clear`, `submit`, `trash`, `refresh`: a system
+   * symbol, for `SymbolGlyph`); undefined (logged) when there is none (iOS `+imageNamed:`, Android `imageNamed`).
    */
   static imageNamed(name: string): Resource | undefined {
+    const media: Resource | undefined = name.startsWith('CYLSearch') ? CYL_SEARCH_MEDIA[cylSearchMediaName(name)] : undefined;
+    if (media !== undefined) {
+      return media;
+    }
+    const symbol = CYLSearchResources.symbolNamed(name);
+    if (symbol === undefined) {
+      hilog.warn(0x0000, 'CYLSearchViewController', 'resource image %{public}s not found.', name);
+    }
+    return symbol;
+  }
+
+  /** The system symbol of a short built-in name, or undefined. */
+  private static symbolNamed(name: string): Resource | undefined {
     if (name === 'camera') {
       return $r('sys.symbol.camera');
     }
