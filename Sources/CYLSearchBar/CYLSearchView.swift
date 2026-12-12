@@ -740,7 +740,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         // One search surface at a time: the scrim or the candidate area. A page with something to show (results,
         // suggestions or a placeholder) fills the view, so no host list shows under it; with a scrim, a page with nothing
         // to show is only the search bar, and the dimmed host shows below it.
-        let pageHasContent = resultsVisible || suggestionsVisible || emptyResultsVisible || emptySuggestionsVisible
+        let pageHasContent = listsContent
         let showsOnlyScrim = scrimColor != nil && contentView == nil && !pageHasContent
         let pageHeight = showsOnlyScrim ? min(bottom, top) : bottom
         pageView.frame = CGRect(x: 0, y: 0, width: width, height: pageHeight)
@@ -828,6 +828,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
             return
         }
         presentationState.send(.willPresent)
+        hideNavigationBarForSearch(animated: animated)
         isHidden = false
         accessibilityViewIsModal = true
         refilter()
@@ -871,6 +872,44 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
     }
 
     /**
+     * Clears the query when the search view closes and reports the empty text to `-searchView:textDidChange:`, as
+     * `UISearchController` does when Cancel is tapped. NO by default.
+     */
+    @objc public var clearsQueryOnClose = false
+
+    /**
+     * Whether the navigation bar of the screen under the search view is hidden while the search is open
+     * (`UISearchController.hidesNavigationBarDuringPresentation`); it comes back when the search closes. NO by default, so a
+     * search view that covers the navigation bar (installed in its navigation controller's view) stays as it is.
+     */
+    @objc public var hidesNavigationBarDuringPresentation = false
+
+    private weak var hiddenNavigationController: UINavigationController?
+
+    // The navigation controller of the screen this view is on, if there is one.
+    private var hostNavigationController: UINavigationController? {
+        var responder: UIResponder? = next
+        while let current = responder {
+            if let navigation = current as? UINavigationController { return navigation }
+            if let controller = current as? UIViewController { return controller.navigationController }
+            responder = current.next
+        }
+        return nil
+    }
+
+    private func hideNavigationBarForSearch(animated: Bool) {
+        guard hidesNavigationBarDuringPresentation, hiddenNavigationController == nil,
+              let navigation = hostNavigationController, !navigation.isNavigationBarHidden else { return }
+        hiddenNavigationController = navigation
+        navigation.setNavigationBarHidden(true, animated: animated)
+    }
+
+    private func restoreNavigationBarAfterSearch(animated: Bool) {
+        hiddenNavigationController?.setNavigationBarHidden(false, animated: animated)
+        hiddenNavigationController = nil
+    }
+
+    /**
      * Closes the search view with animation and ends editing (`closeSearch`).
      */
     @objc public func closeSearch() {
@@ -897,6 +936,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         }
         presentationState.send(.willDismiss)
         searchBarView.hideKeyboard()
+        restoreNavigationBarAfterSearch(animated: animated)
         let token = presentationState.generation
         let finish: (Bool) -> Void = { _ in
             // A show that began meanwhile has overtaken this closing: the view stays on screen.
@@ -909,6 +949,10 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
             self.pageView.transform = .identity
             self.accessibilityViewIsModal = false
             UIAccessibility.post(notification: .screenChanged, argument: nil)
+            if self.clearsQueryOnClose, !(self.searchBarView.text ?? "").isEmpty {
+                self.searchBarView.text = ""
+                self.queryChanged("")
+            }
             self.presentationState.send(.didDismiss)
             completion?()
         }
@@ -1043,6 +1087,14 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         }
     }
 
+    /**
+     * Whether anything is listed under the bar: results, suggestions or an empty-results or empty-suggestions placeholder. NO
+     * while the page is only the search bar (a host may show a view of its own there).
+     */
+    @objc public var listsContent: Bool {
+        resultsVisible || suggestionsVisible || emptyResultsVisible || emptySuggestionsVisible
+    }
+
     private func refilter() {
         let query = searchBarView.text ?? ""
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -1137,6 +1189,19 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
             }
         }
         slot.show(in: pageView, below: suggestionsTableView)
+    }
+
+    /**
+     * Makes `cache` the store of this view, or with nil gives the view the built-in store of `suggestionCachePolicy` back. For a
+     * host that applies its settings again and again: call it after the policy and the name, which each replace the store.
+     */
+    @objc(useMirroredSuggestionCache:)
+    public func useMirroredSuggestionCache(_ cache: CYLSearchMirroredSuggestionCache?) {
+        if let cache {
+            if suggestionCache !== cache { suggestionCache = cache }
+        } else if suggestionCache is CYLSearchMirroredSuggestionCache {
+            rebuildSuggestionCache()
+        }
     }
 
     private func rebuildSuggestionCache() {
@@ -1306,6 +1371,178 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         queryChanged(suggestion)
         if submitsOnSuggestionSelection {
             searchBarView.submit()
+        }
+    }
+}
+
+/**
+ * The optional settings of a `CYLSearchView` as one dictionary, for a host that sends plain values (the Flutter and React
+ * Native packages): a key that is left out gives the view back what it had before the key was first set.
+ */
+@MainActor
+@objc(CYLSearchViewSettings)
+public final class CYLSearchViewSettings: NSObject {
+
+    private let view: CYLSearchView
+    private let loadImage: (String, @escaping (UIImage?) -> Void) -> Void
+    private var applied: [String: Any] = [:]
+    private var restores: [String: () -> Void] = [:]
+    private var values: [String: Any] = [:]
+    private var suggestionMatches: Set<String> = []
+    private var header: (title: String, query: String)?
+
+    /**
+     * Makes the settings of `view`; `loadImage` loads the image at a location (a name, a path or a URL of the host) and calls
+     * its completion with it, nil when it cannot.
+     */
+    @objc public init(view: CYLSearchView, loadImage: @escaping (String, @escaping (UIImage?) -> Void) -> Void) {
+        self.view = view
+        self.loadImage = loadImage
+        super.init()
+    }
+
+    /**
+     * Applies the dictionary. Keys are the property names of `CYLSearchView`: `dividerColor`, `backgroundColor`,
+     * `resultsHeaderTextColor`, `suggestionImageTintColor`, `suggestionBackgroundColor`, `suggestionTextColor` (colors as an
+     * ARGB number or "#RRGGBB" / "#AARRGGBB"), `suggestionLineBreakMode` and `emptySuggestionsScenario` (their names in any
+     * case), `suggestionCacheFooterTitle`, `showsEmptySuggestionsPlaceholder`, `animationDuration` (seconds),
+     * `closesOnSubmit`, `showsVoiceButton`, and `suggestionFilter` (true: the suggestions of `suggestionMatches` match).
+     * `resultsHeaderTitle` is what `resultsHeaderTitleProvider` answers for `resultsHeaderQuery`; an empty `suggestionImage`
+     * shows no icon.
+     */
+    @objc public func apply(_ map: [String: Any]) {
+        values = map
+        set("dividerColor", { self.view.dividerColor }, { self.view.dividerColor = $0 }, color)
+        set("backgroundColor", { self.view.backgroundColor }, { self.view.backgroundColor = $0 }, color)
+        set("resultsHeaderTextColor", { self.view.resultsHeaderTextColor }, { self.view.resultsHeaderTextColor = $0 }, color)
+        set("suggestionImageTintColor", { self.view.suggestionImageTintColor }, { self.view.suggestionImageTintColor = $0 }, color)
+        set("suggestionBackgroundColor", { self.view.suggestionBackgroundColor }, { self.view.suggestionBackgroundColor = $0 }, color)
+        set("suggestionTextColor", { self.view.suggestionTextColor }, { self.view.suggestionTextColor = $0 }, color)
+        set("suggestionLineBreakMode", { self.view.suggestionLineBreakMode }, { if let mode = $0 { self.view.suggestionLineBreakMode = mode } }) {
+            Self.lineBreakMode($0)
+        }
+        set("suggestionCacheFooterTitle", { self.view.suggestionCacheFooterTitle }, { self.view.suggestionCacheFooterTitle = $0 }) {
+            $0 as? String
+        }
+        set("showsEmptySuggestionsPlaceholder", { self.view.showsEmptySuggestionsPlaceholder }, {
+            if let shows = $0 { self.view.showsEmptySuggestionsPlaceholder = shows; self.view.showSuggestions() }
+        }) { $0 as? Bool }
+        set("emptySuggestionsScenario", { self.view.emptySuggestionsScenario }, {
+            if let scenario = $0 { self.view.emptySuggestionsScenario = scenario; self.view.showSuggestions() }
+        }) { value in
+            let scenario = (value as? String).map { CYLPlaceholderScenarioCatalog.scenario(named: $0) }
+            return scenario == .count ? nil : scenario
+        }
+        set("animationDuration", { self.view.animationDuration }, { if let seconds = $0 { self.view.animationDuration = seconds } }) {
+            ($0 as? NSNumber)?.doubleValue
+        }
+        set("closesOnSubmit", { self.view.closesOnSubmit }, { if let closes = $0 { self.view.closesOnSubmit = closes } }) { $0 as? Bool }
+        set("showsVoiceButton", { self.view.searchBarView.showsVoiceButton }, {
+            if let shows = $0 { self.view.searchBarView.showsVoiceButton = shows }
+        }) { $0 as? Bool }
+        set("suggestionFilter", { self.view.suggestionFilter }, { self.view.suggestionFilter = $0 }) { matches in
+            guard (matches as? Bool) == true else { return nil }
+            return { [weak self] suggestion, _ in self?.suggestionMatches.contains(suggestion) ?? false }
+        }
+        applyMatches()
+        applyHeader()
+        applyImage()
+    }
+
+    /**
+     * What the view shows now, as plain values: `isActive`, `searchOpen`, `isRefreshing`, `isEmptyViewShowing`,
+     * `searchBarMaxY` (points), `filteredSuggestions`, `listsContent` (false while nothing is listed under the bar, so a host
+     * may show a view of its own there) and `history` (the cached queries).
+     */
+    @objc public func state() -> [String: Any] {
+        let maxY = view.window == nil ? 0 : view.searchBarView.convert(view.searchBarView.bounds, to: nil).maxY
+        return [
+            "isActive": view.isActive,
+            "searchOpen": view.searchOpen,
+            "isRefreshing": view.isRefreshing,
+            "isEmptyViewShowing": view.emptyResultsView?.isHidden == false || view.emptySuggestionsView?.isHidden == false,
+            "searchBarMaxY": Double(maxY),
+            "filteredSuggestions": view.filteredSuggestions,
+            "listsContent": view.listsContent,
+            "history": view.suggestionCache?.cachedQueries() ?? [],
+        ]
+    }
+
+    private func applyMatches() {
+        let matches = Set((values["suggestionMatches"] as? [Any])?.compactMap { $0 as? String } ?? [])
+        guard matches != suggestionMatches else { return }
+        suggestionMatches = matches
+        view.showSuggestions()
+    }
+
+    private func applyHeader() {
+        let next = (values["resultsHeaderTitle"] as? String).map { ($0, values["resultsHeaderQuery"] as? String ?? "") }
+        guard next?.0 != header?.title || next?.1 != header?.query else { return }
+        header = next.map { (title: $0.0, query: $0.1) }
+        guard let next else {
+            view.resultsHeaderTitleProvider = nil
+            return
+        }
+        // Assigned again for each answer: the assignment is what redraws the header.
+        view.resultsHeaderTitleProvider = { query in query == next.1 ? next.0 : nil }
+    }
+
+    // An image loads once per location; taking the key back restores the icon the view had.
+    private func applyImage() {
+        let location = values["suggestionImage"] as? String
+        if let current = applied["suggestionImage"] as? String, current == location { return }
+        guard let location else {
+            applied["suggestionImage"] = nil
+            restores.removeValue(forKey: "suggestionImage")?()
+            return
+        }
+        if restores["suggestionImage"] == nil {
+            let original = view.suggestionImage
+            restores["suggestionImage"] = { [weak self] in self?.view.suggestionImage = original }
+        }
+        applied["suggestionImage"] = location
+        if location.isEmpty {
+            view.suggestionImage = nil
+            return
+        }
+        loadImage(location) { [weak self] image in
+            guard let self, self.applied["suggestionImage"] as? String == location else { return }
+            self.view.suggestionImage = image
+        }
+    }
+
+    // A changed value is set again only when it changed (several setters redraw the list); a key that is taken back restores
+    // what the view had.
+    private func set<T>(_ key: String, _ get: () -> T?, _ set: @escaping (T?) -> Void, _ read: (Any) -> T?) {
+        guard let raw = values[key], let value = read(raw) else {
+            applied[key] = nil
+            restores.removeValue(forKey: key)?()
+            return
+        }
+        if let previous = applied[key], (previous as AnyObject).isEqual(raw) { return }
+        if restores[key] == nil {
+            let original = get()
+            restores[key] = { set(original) }
+        }
+        applied[key] = raw
+        set(value)
+    }
+
+    private func color(_ value: Any) -> UIColor? {
+        CYLSearchBarItem.look(color: value)
+    }
+
+    private static func lineBreakMode(_ value: Any) -> NSLineBreakMode? {
+        var name = (value as? String)?.lowercased() ?? ""
+        if name.hasPrefix("by") { name.removeFirst(2) }
+        switch name {
+        case "wordwrapping": return .byWordWrapping
+        case "charwrapping": return .byCharWrapping
+        case "clipping": return .byClipping
+        case "truncatinghead": return .byTruncatingHead
+        case "truncatingtail": return .byTruncatingTail
+        case "truncatingmiddle": return .byTruncatingMiddle
+        default: return nil
         }
     }
 }

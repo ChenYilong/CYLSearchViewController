@@ -68,6 +68,22 @@ public final class CYLSearchResources: NSObject {
         return image
     }
 
+    /**
+     * The image of `imageNamed:` drawn at its own size and encoded as PNG, for a host that sends plain values (the Flutter and
+     * React Native packages); nil when the image is missing or has no size.
+     */
+    @objc(imagePNGDataNamed:)
+    public static func imagePNGData(named name: String) -> Data? {
+        guard let image = image(named: name), image.size.width > 0, image.size.height > 0 else {
+            return nil
+        }
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = image.scale
+        return UIGraphicsImageRenderer(size: image.size, format: format).pngData { _ in
+            image.draw(at: .zero)
+        }
+    }
+
     // The core's own search bar icons: image files, the same on every platform (docs/instructions/resources.md). A
     // template, so they take the tint as the SF Symbols did. The SF Symbol shows only when the bundle is missing.
     static var magnifierIcon: UIImage? {
@@ -154,6 +170,71 @@ public final class CYLSearchResources: NSObject {
      * Removes every cached query.
      */
     func removeAllQueries()
+}
+
+/**
+ * A `CYLSearchSuggestionCache` for a store that cannot answer at once, such as one written in Dart or JavaScript: it keeps a
+ * copy of the queries, which the list reads, and reports every change to `onChange` (the call name `addQuery`,
+ * `removeQuery` or `removeAllQueries`, and the query, nil for the last). The store then sends its own list back with
+ * `replace(_:)`.
+ */
+@objc(CYLSearchMirroredSuggestionCache)
+public final class CYLSearchMirroredSuggestionCache: NSObject, CYLSearchSuggestionCache {
+
+    private var queries: [String] = []
+    private let onChange: (String, String?) -> Void
+
+    /**
+     * Makes an empty copy that reports each change to `onChange`.
+     */
+    @objc public init(onChange: @escaping (String, String?) -> Void) {
+        self.onChange = onChange
+        super.init()
+    }
+
+    /**
+     * The copy of the queries, newest first.
+     */
+    @objc public func cachedQueries() -> [String] {
+        queries
+    }
+
+    /**
+     * Adds the trimmed `query` at the front, without repeating it, and reports `addQuery`; empty text is ignored.
+     */
+    @objc public func addQuery(_ query: String) {
+        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else {
+            return
+        }
+        queries = [trimmed] + queries.filter { $0 != trimmed }
+        onChange("addQuery", trimmed)
+    }
+
+    /**
+     * Removes `query` from the copy and reports `removeQuery`.
+     */
+    @objc public func removeQuery(_ query: String) {
+        queries = queries.filter { $0 != query }
+        onChange("removeQuery", query)
+    }
+
+    /**
+     * Empties the copy and reports `removeAllQueries`.
+     */
+    @objc public func removeAllQueries() {
+        queries = []
+        onChange("removeAllQueries", nil)
+    }
+
+    /**
+     * Takes the list of the store behind this one, newest first, and tells the screens that show it to list it again, also
+     * when it equals the copy (a change made through this cache reaches them only this way).
+     */
+    @objc public func replace(_ queries: [String]) {
+        self.queries = queries
+        NotificationCenter.default.post(name: CYLSearchResources.historyDidChangeNotification, object: self)
+    }
 }
 
 /**

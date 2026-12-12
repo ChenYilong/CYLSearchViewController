@@ -13,9 +13,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 100 |
 
-Rows: 382; counterpart 349, N/A 31, TODO 2; score 99/100 (counterpart or N/A / rows).
+Rows: 382; counterpart 351, N/A 31, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -145,8 +145,8 @@ Rows: 382; counterpart 349, N/A 31, TODO 2; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.fieldShadowOpacity` | The field's shadow, 0 to 1. | `CYLSearchBarView.fieldShadowOpacity` |
 | `CYLSearchBarView.focusesOnAppear` | The field focuses itself (and the keyboard shows) every time the bar appears on screen, like a `viewDidAppear`: the first entry, a tab switch, a push and pop and the return from the background. Default false. Page-depth rule (owner, 2026… | `CYLSearchBarView.focusesOnAppear` |
 | `CYLSearchBarView.getState` | What the bar shows now; null before the native view exists and on iOS, which does not answer yet. | N/A: React's way to the native view (a ref and an asked-for snapshot); iOS code holds the view |
-| `CYLSearchBarView.goBack` | Does what a tap on the back arrow does: the arrow slides out, then `onBackButtonTap` (call it from the hardware back key). | TODO: the iOS bar has no call that does what a tap on its back arrow does; the iOS bridge only sends the event |
-| `CYLSearchBarView.hideBackButton` | Takes the back button before the field out (`hideBackButton(animated:)`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.hideBackButton(animated:)` |
+| `CYLSearchBarView.goBack` | Does what a tap on the back arrow does: the arrow slides out, then `onBackButtonTap` (call it from the hardware back key). | `CYLSearchBarView.goBack()` |
+| `CYLSearchBarView.hideBackButton` | Takes the back button before the field out (`hideBackButton(animated:)`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.hideBackButton(animated:)`, `CYLSearchBarView.hideBackButton(animated:completion:)` |
 | `CYLSearchBarView.hideKeyboard` | Ends editing and hides the keyboard (`hideKeyboard()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.hideKeyboard()`, `CYLSearchBarView.resignFirstResponder()` |
 | `CYLSearchBarView.iconPosition` | Where the button of an iconified bar sits (iOS `iconPosition`). | `CYLSearchBarView.iconPosition` |
 | `CYLSearchBarView.iconifiedByDefault` | Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`). | `CYLSearchBarView.iconifiedByDefault` |
@@ -339,7 +339,7 @@ Rows: 382; counterpart 349, N/A 31, TODO 2; score 99/100 (counterpart or N/A / r
 | `CYLSearchViewState.isActive` | Whether the search is open. | `CYLSearchController.isActive`, `CYLSearchView.isActive` |
 | `CYLSearchViewState.isEmptyViewShowing` | Whether the placeholder of `showEmptyView` is on screen. | `CYLSearchController.isEmptyViewShowing` |
 | `CYLSearchViewState.isRefreshing` | Whether the results refresh. | `CYLSearchView.isRefreshing` |
-| `CYLSearchViewState.listsContent` | False while nothing is listed under the bar. | TODO: the iOS page does not tell whether it lists anything under the bar |
+| `CYLSearchViewState.listsContent` | False while nothing is listed under the bar. | `CYLSearchView.listsContent` |
 | `CYLSearchViewState.searchBarMaxY` | The bottom edge of the search field in the native view, in dp. | `CYLSearchController.searchBarMaxY` |
 | `CYLSearchViewState.searchOpen` | The same state under its other iOS name. | `CYLSearchController.searchOpen`, `CYLSearchView.searchOpen` |
 | `CYLTagListView` | CollectionViewClassifyMenu's tag list (the view of the tag style): it takes the height its tags need, folded to two rows behind a chevron by default. | `CYLSearchTagListStyle`, `CYLSearchTagListStyle.applyDefaults(to:)`, `CYLSearchTagListStyle.applyDefaultStyle(to:)` |

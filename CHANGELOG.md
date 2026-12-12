@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.5 (unreleased), compared with `0.1.4`
+
+iOS core only: the counterparts of Android and wrapper APIs that iOS lacked (docs/ios-api-alignment.md, section A: 100).
+
+- `CYLSearchBarView`: `textFieldMargins`, `leadingViewMargins`, `trailingAccessoryViewsMargins`, the QMUI-style names
+  `leadingAccessoryView`, `trailingAccessoryView` (with their `shows…` and `…Margins` forms), `showsCancelButtonWhenEditing`,
+  `alwaysEnablesCancelButton`, `usedAsTableHeaderView`, `backgroundView`, `scopeButtonTitles` with `segmentedControl`,
+  `keyboardOverlapHandler`, `submitFromKeyboard()`, `goBack()`, `hideBackButton(animated:completion:)`, `saveFieldLook()`,
+  `setSearchButtonLook(_:)`.
+- `CYLSearchView`: `clearsQueryOnClose`, `hidesNavigationBarDuringPresentation` (false by default), `listsContent`,
+  `useMirroredSuggestionCache(_:)`; new classes `CYLSearchMirroredSuggestionCache` and `CYLSearchViewSettings`.
+- `CYLSearchTableViewController`: `opensSearchViewOnTap`, `footerHeight`, `searchBarHiddenHeight`, `settleSearchBar()`;
+  `CYLSearchController.activatesOnEditing`.
+- `CYLSearchTagListStyle.tagContentHorizontalInset`, `backgroundStyle(named:)`; `CYLSearchResources.imagePNGData(named:)`.
+- Changed: `CYLSearchBarView.backButtonProgress` between 0 and 1 now slides the back arrow part of the way (it showed the
+  arrow fully before); 0 and 1 are unchanged.
+
 ## 0.1.4, compared with `0.1.3`
 
 No public API changed; file name only.

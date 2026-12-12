@@ -265,12 +265,8 @@ mark(RN, 'cylSearchBarAppearance cylSearchBarSelectedItem cylSearchBarStateReque
      'cylSearchViewShowsResults cylSearchViewSuggestionStyle cylSplitMatch cylTagSubtitles',
      'N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views')
 
-# What the iOS code lacks (core first, a Mac session; docs/todo/20261129).
-mark(FL, 'CYLSearchBarView.leadingViewMargins CYLSearchBarView.trailingAccessoryViewsMargins',
-     'TODO: the iOS bar has no margins for its leading or trailing accessory views')
-mark(RN, 'CYLSearchBarView.goBack', 'TODO: the iOS bar has no call that does what a tap on its back arrow does; the iOS '
-     'bridge only sends the event')
-mark(RN, 'CYLSearchViewState.listsContent', 'TODO: the iOS page does not tell whether it lists anything under the bar')
+# Added to the iOS core on 2026-12-12 (they were TODO: the iOS code lacked them).
+give(RN, 'CYLSearchViewState.listsContent', 'CYLSearchView.listsContent')
 
 
 def forward(module):

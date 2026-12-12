@@ -25,6 +25,9 @@ final class CYLSearchHeaderSnapper: NSObject {
     private let isSearching: () -> Bool
     private var observations: [NSKeyValueObservation] = []
     private var addedBottomInset: CGFloat = 0
+
+    // The bottom inset this object added: the room below the last row that lets the header scroll out of sight.
+    var addedInset: CGFloat { addedBottomInset }
     private var appliedBottomInset: CGFloat?
 
     // Whether the bottom inset and the settling are on; turning it off takes the inset away.

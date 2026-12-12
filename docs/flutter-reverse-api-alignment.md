@@ -13,9 +13,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 100 |
 
-Rows: 408; counterpart 402, N/A 4, TODO 2; score 99/100 (counterpart or N/A / rows).
+Rows: 408; counterpart 404, N/A 4, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -185,7 +185,7 @@ Rows: 408; counterpart 402, N/A 4, TODO 2; score 99/100 (counterpart or N/A / ro
 | `CYLSearchBarView.items` | The items appended after the text, in order (iOS `addItem(_:)`). | `CYLSearchBarView.items`, `CYLSearchBarView.addItem(_:)`, `CYLSearchBarView.insertItem(_:at:)`, `CYLSearchBarView.addItem(style:title:image:index:handler:)` and 3 more |
 | `CYLSearchBarView.keyboardType` | The keyboard (iOS `keyboardType`). Sent: text, e-mail address, URL, phone, number and decimal number; any other type is sent as text. | `CYLSearchBarView.keyboardType` |
 | `CYLSearchBarView.leadingView` | A widget of yours beside the field, before it (iOS `leadingView`), centered on the field. Dart only, on purpose: the native `leadingView` is a native view, and a platform view cannot host a Flutter widget, so the bar lays this widget out… | `CYLSearchBarView.leadingView` |
-| `CYLSearchBarView.leadingViewMargins` | The space around [leadingView]; this widget lays it out (the iOS bar has no such property). | TODO: the iOS bar has no margins for its leading or trailing accessory views |
+| `CYLSearchBarView.leadingViewMargins` | The space around [leadingView]; this widget lays it out (the iOS bar has no such property). | `CYLSearchBarView.leadingViewMargins` |
 | `CYLSearchBarView.maximumTextLength` | The longest text a person can type, 0 for no limit (iOS `maximumTextLength`). | `CYLSearchBarView.maximumTextLength` |
 | `CYLSearchBarView.minimumTextLength` | [CYLSearchBarMode.multiple]: a shorter search is dropped (iOS `minimumTextLength`). | `CYLSearchBarView.minimumTextLength` |
 | `CYLSearchBarView.mode` | One field, or several searches side by side (iOS and Android `mode`). | `CYLSearchBarView.mode` |
@@ -242,9 +242,9 @@ Rows: 408; counterpart 402, N/A 4, TODO 2; score 99/100 (counterpart or N/A / ro
 | `CYLSearchBarView.submitImage` | An asset for the submit button (iOS `submitImage`). | `CYLSearchBarView.submitImage` |
 | `CYLSearchBarView.text` | The text (iOS `text`); null keeps what the user typed. | `CYLSearchBarView.text` |
 | `CYLSearchBarView.textColor` | The text's color (iOS `textColor`); null keeps the native default. | `CYLSearchBarAppearance.textColor`, `CYLSearchBarView.textColor` |
-| `CYLSearchBarView.textFieldMargins` | The space around the field at rest, on top of the native margins (iOS `textFieldMargins`). | `CYLSearchBarView.textFieldMarginsProvider` |
+| `CYLSearchBarView.textFieldMargins` | The space around the field at rest, on top of the native margins (iOS `textFieldMargins`). | `CYLSearchBarView.textFieldMarginsProvider`, `CYLSearchBarView.textFieldMargins` |
 | `CYLSearchBarView.trailingAccessoryViews` | Widgets of yours beside the field, after it, in order (iOS `trailingAccessoryViews`); Dart only like [leadingView]. | `CYLSearchBarView.trailingAccessoryViews` |
-| `CYLSearchBarView.trailingAccessoryViewsMargins` | The space around [trailingAccessoryViews]; this widget lays them out (the iOS bar has no such property). | TODO: the iOS bar has no margins for its leading or trailing accessory views |
+| `CYLSearchBarView.trailingAccessoryViewsMargins` | The space around [trailingAccessoryViews]; this widget lays them out (the iOS bar has no such property). | `CYLSearchBarView.trailingAccessoryViewsMargins` |
 | `CYLSearchBarView.unselectedSearchAlpha` | [CYLSearchBarMode.multiple]: the opacity of unselected searches (iOS `unselectedSearchAlpha`). | `CYLSearchBarView.unselectedSearchAlpha` |
 | `CYLSearchBarView.usesDefaultAppearance` | The bar starts from [CYLSearchBarAppearance.defaultAppearance] (iOS `applyDefaultAppearance()`); what [appearance] sets wins over it. | `CYLSearchBarView.applyDefaultAppearance()` |
 | `CYLSearchBarView.voiceImage` | An asset for the voice button (iOS `voiceImage`). | `CYLSearchBarView.voiceImage` |
@@ -252,7 +252,7 @@ Rows: 408; counterpart 402, N/A 4, TODO 2; score 99/100 (counterpart or N/A / ro
 | `CYLSearchBarWidgetController.addSearch` | Adds a completed search without typing it, and selects it (`addSearch(_:)`). | `CYLSearchBarView.addSearch(_:)` |
 | `CYLSearchBarWidgetController.beginNewSearch` | Starts a new search and shows the keyboard (`beginNewSearch()`). | `CYLSearchBarView.beginNewSearch()` |
 | `CYLSearchBarWidgetController.completeSearch` | Completes the search being typed (`completeSearch()`): it becomes the selected search, or is dropped when it is too short. | `CYLSearchBarView.completeSearch()` |
-| `CYLSearchBarWidgetController.hideBackButton` | Takes the back button before the field out (iOS `hideBackButton(animated:)`). | `CYLSearchBarView.hideBackButton(animated:)` |
+| `CYLSearchBarWidgetController.hideBackButton` | Takes the back button before the field out (iOS `hideBackButton(animated:)`). | `CYLSearchBarView.hideBackButton(animated:)`, `CYLSearchBarView.hideBackButton(animated:completion:)` |
 | `CYLSearchBarWidgetController.hideKeyboard` | Ends editing and hides the keyboard (iOS `hideKeyboard()`). | `CYLSearchBarView.hideKeyboard()`, `CYLSearchBarView.resignFirstResponder()` |
 | `CYLSearchBarWidgetController.performFirstLevelTap` | What a tap on the field of a first-level bar does (iOS `performFirstLevelTap()`). | `CYLSearchBarView.performFirstLevelTap()` |
 | `CYLSearchBarWidgetController.removeSearch` | Removes a search, like a tap on its remove button (`removeSearch(at:)`). | `CYLSearchBarView.removeSearch(at:)` |

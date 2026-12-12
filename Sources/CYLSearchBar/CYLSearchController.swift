@@ -579,6 +579,7 @@ open class CYLSearchController: UIViewController, CYLSearchBarViewDelegate {
         }
         snapper.isEnabled = snapsHeaderSearchBar
         headerSnapper = snapper
+        searchBar.usedAsTableHeaderView = true
     }
 
     /**
@@ -597,6 +598,12 @@ open class CYLSearchController: UIViewController, CYLSearchBarViewDelegate {
     }
 
     /**
+     * Whether editing the field activates the search (its page opens over the contents). YES by default; NO edits the field in
+     * place, with the page closed (`CYLSearchTableViewController.opensSearchViewOnTap`).
+     */
+    @objc public var activatesOnEditing = true
+
+    /**
      * Whether a header search field settles fully shown or fully hidden when a drag ends. YES by default.
      */
     @objc public var snapsHeaderSearchBar = true {
@@ -606,6 +613,7 @@ open class CYLSearchController: UIViewController, CYLSearchBarViewDelegate {
     func removeSearchBarHeader(from tableView: UITableView) {
         headerSnapper?.detach()
         headerSnapper = nil
+        searchBar.usedAsTableHeaderView = false
         if tableView.tableHeaderView === searchBar { tableView.tableHeaderView = nil }
         objc_setAssociatedObject(tableView, &CYLSearchController.retainKey, nil, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
     }
@@ -663,9 +671,10 @@ open class CYLSearchController: UIViewController, CYLSearchBarViewDelegate {
     // MARK: - CYLSearchBarViewDelegate
 
     /**
-     * The field began editing: the search becomes active.
+     * The field began editing: the search becomes active, unless `activatesOnEditing` is NO.
      */
     public func searchBarViewDidBeginEditing(_ searchBarView: CYLSearchBarView) {
+        guard activatesOnEditing else { return }
         setActive(true, animated: true)
     }
 

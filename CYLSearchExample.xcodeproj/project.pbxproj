@@ -66,6 +66,7 @@
 		CA3BE6055C75D4104A91FC7E /* tab_search.svga in Resources */ = {isa = PBXBuildFile; fileRef = 0A6E1B84CDAA97C5FDF54F8D /* tab_search.svga */; };
 		D25A2FF1334E2CA458891290 /* CYLSearchExampleCacheFocusItemTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2456A2446CB47D7D0B76A552 /* CYLSearchExampleCacheFocusItemTests.swift */; };
 		D7F8CA8AB1976494D5B6AD9F /* CYLSearchExampleParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5C4DB884EB3DEFA2DD82150 /* CYLSearchExampleParityTests.swift */; };
+		5E7A10C3B2D94F6A8C1D0E22 /* CYLSearchReverseParityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E7A10C3B2D94F6A8C1D0E21 /* CYLSearchReverseParityTests.swift */; };
 		D82F404523DA92EEF4F9693F /* CYLSearchBarStylesViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77024FE43CAE48940FF06E59 /* CYLSearchBarStylesViewController.swift */; };
 		DDE4C576CB6A03AC93AE7CE0 /* CYLSearchExampleContactTagsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 306CE615EFCF241601BFDECD /* CYLSearchExampleContactTagsTests.swift */; };
 		E040B965177213078B4B0135 /* CYLSearchDemoMenuViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA11275B67AEA4B36D145BD3 /* CYLSearchDemoMenuViewController.swift */; };
@@ -135,6 +136,7 @@
 		A50000000000000000000004 /* CYLRevealSearchViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLRevealSearchViewController.swift; sourceTree = "<group>"; };
 		A50000000000000000000005 /* CYLMultiSearchDemoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLMultiSearchDemoViewController.swift; sourceTree = "<group>"; };
 		A5C4DB884EB3DEFA2DD82150 /* CYLSearchExampleParityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchExampleParityTests.swift; sourceTree = "<group>"; };
+		5E7A10C3B2D94F6A8C1D0E21 /* CYLSearchReverseParityTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchReverseParityTests.swift; sourceTree = "<group>"; };
 		B1EBBACF8BF1441DABDD9379 /* CYLContactTagServer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLContactTagServer.swift; sourceTree = "<group>"; };
 		B917ABA1A24B4A3416F47A59 /* CYLOriginalDemo.bundle */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = "wrapper.plug-in"; path = CYLOriginalDemo.bundle; sourceTree = "<group>"; };
 		C3AB51676CF686A32E5C3F2D /* tab_profile.svga */ = {isa = PBXFileReference; includeInIndex = 1; path = tab_profile.svga; sourceTree = "<group>"; };
@@ -275,6 +277,7 @@
 				2456A2446CB47D7D0B76A552 /* CYLSearchExampleCacheFocusItemTests.swift */,
 				306CE615EFCF241601BFDECD /* CYLSearchExampleContactTagsTests.swift */,
 				A5C4DB884EB3DEFA2DD82150 /* CYLSearchExampleParityTests.swift */,
+				5E7A10C3B2D94F6A8C1D0E21 /* CYLSearchReverseParityTests.swift */,
 				0947CF42D2DA6F8237ACB4DB /* CYLSearchExampleSearchBarTests.swift */,
 				3B9356DCF4828F670ED17687 /* CYLSearchExampleSearchTests.swift */,
 				75595E2688B0F4B5F4BDEB14 /* CYLSearchExampleTestSupport.swift */,
@@ -464,6 +467,7 @@
 				D25A2FF1334E2CA458891290 /* CYLSearchExampleCacheFocusItemTests.swift in Sources */,
 				DDE4C576CB6A03AC93AE7CE0 /* CYLSearchExampleContactTagsTests.swift in Sources */,
 				D7F8CA8AB1976494D5B6AD9F /* CYLSearchExampleParityTests.swift in Sources */,
+				5E7A10C3B2D94F6A8C1D0E22 /* CYLSearchReverseParityTests.swift in Sources */,
 				F885FC21B72F86495233668B /* CYLSearchExampleSearchBarTests.swift in Sources */,
 				284BAC8A33CF8771994D5D5B /* CYLSearchExampleSearchTests.swift in Sources */,
 				3EC747682D98032230EA997F /* CYLSearchExampleTestSupport.swift in Sources */,

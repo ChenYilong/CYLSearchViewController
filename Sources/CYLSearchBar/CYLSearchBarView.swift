@@ -426,6 +426,14 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     /**
+     * The space around the field in points on top of `contentInsets`, in both states (Android `textFieldMargins`). Zero by
+     * default; `textFieldMarginsProvider` wins when it is set. It counts in the bar's height.
+     */
+    @objc public var textFieldMargins: UIEdgeInsets = .zero {
+        didSet { invalidateIntrinsicContentSize(); setNeedsLayout() }
+    }
+
+    /**
      * Whether the magnifier and the placeholder are centered in the field while the bar is not editing and has no text
      * (the same knob as `CYLSearchBar.centersPlaceholder`). NO by default.
      */
@@ -588,6 +596,46 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         }
     }
 
+    /**
+     * The space around each of `trailingAccessoryViews` in points (the voice button, the submit button and the items are
+     * not affected), on top of the 8 pt gap. Zero by default.
+     */
+    @objc public var trailingAccessoryViewsMargins: UIEdgeInsets = .zero {
+        didSet { setNeedsLayout() }
+    }
+
+    /**
+     * The first of `trailingAccessoryViews` (QMUI `qmui_rightAccessoryView`); setting it makes it the only one, nil
+     * removes them all.
+     */
+    @objc public var trailingAccessoryView: UIView? {
+        get { trailingAccessoryViews.first }
+        set { trailingAccessoryViews = newValue.map { [$0] } ?? [] }
+    }
+
+    /**
+     * The same flag as `showsTrailingAccessoryViews`.
+     */
+    @objc public var showsTrailingAccessoryView: Bool {
+        get { showsTrailingAccessoryViews }
+        set { showsTrailingAccessoryViews = newValue }
+    }
+
+    /**
+     * The same as `setShowsTrailingAccessoryViews(_:animated:)`.
+     */
+    @objc public func setShowsTrailingAccessoryView(_ shows: Bool, animated: Bool) {
+        setShowsTrailingAccessoryViews(shows, animated: animated)
+    }
+
+    /**
+     * The same as `trailingAccessoryViewsMargins` (Android `trailingAccessoryViewMargins`).
+     */
+    @objc public var trailingAccessoryViewMargins: UIEdgeInsets {
+        get { trailingAccessoryViewsMargins }
+        set { trailingAccessoryViewsMargins = newValue }
+    }
+
     // MARK: - Items
 
     /**
@@ -693,10 +741,35 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         return item
     }
 
+    private static let searchButtonIdentifier = "CYLSearchBarSearchButton"
+    private var searchButtonLook: [String: Any] = [:]
+
+    /**
+     * The look of the default search button from plain values, for the cross-platform wrappers: the keys of the look of
+     * `CYLSearchBarItem.item(dictionary:)` (colors as an ARGB number or "#RRGGBB" / "#AARRGGBB", lengths in points, insets
+     * `[left, top, right, bottom]`, adjustments `[x, y]`, `imageSize` `[width, height]`: `selectedImage`,
+     * `itemAccessibilityLabel`, `tintColor`, `backgroundColor`, `selectedBackgroundColor`, `borderColor`, `badgeColor`,
+     * `cornerRadius`, `borderWidth`, `itemHeight`, `badgeSize`, `imageSize`, `contentInsets`, `badgeContentInsets`,
+     * `imagePositionAdjustment`, `titlePositionAdjustment`, `badgePositionAdjustment`, `titleTextAttributes`,
+     * `badgeTextAttributes`), `badgeValue` and `accessibilityIdentifier`. It stays when the button is rebuilt; a key that is
+     * left out has the button's own value, so an empty dictionary takes the look back.
+     */
+    @objc public func setSearchButtonLook(_ look: [String: Any]) {
+        guard !NSDictionary(dictionary: look).isEqual(to: searchButtonLook) else { return }
+        if searchButtonLook["accessibilityIdentifier"] != nil {
+            searchButtonItem.itemAccessibilityIdentifier = Self.searchButtonIdentifier
+        }
+        searchButtonLook = look
+        rebuildSearchButton()
+    }
+
     private func rebuildSearchButton() {
         let old = searchButtonItem
         let item = makeSearchButtonItem()
         item.itemAccessibilityIdentifier = old.itemAccessibilityIdentifier
+        item.applyLook(searchButtonLook)
+        if let badge = searchButtonLook["badgeValue"] as? String { item.badgeValue = badge }
+        if let identifier = searchButtonLook["accessibilityIdentifier"] as? String { item.itemAccessibilityIdentifier = identifier }
         old.itemControl.removeTarget(self, action: nil, for: .allEvents)
         old.itemControl.removeFromSuperview()
         old.searchBarView = nil
@@ -917,6 +990,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     private var leadingViewShows = true
     private var hidingLeadingView = false
+    // Between 0 and 1 while `backButtonProgress` was set by hand to a value in between, else nil.
+    private var partialBackProgress: CGFloat?
 
     /**
      * Whether the view before the field (`leadingView`, or the navigation button) is shown, without animation. YES by
@@ -933,35 +1008,91 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * requested state.
      */
     @objc public func setShowsLeadingView(_ shows: Bool, animated: Bool) {
-        guard shows != leadingViewShows || hidingLeadingView else { return }
+        setShowsLeadingView(shows, animated: animated, completion: nil)
+    }
+
+    // The one implementation; `completion` runs exactly once, when the change is done (at once without animation, when the state
+    // already is the requested one, or when a later call took over).
+    private func setShowsLeadingView(_ shows: Bool, animated: Bool, completion: (() -> Void)?) {
+        let hadPartialProgress = partialBackProgress != nil
+        partialBackProgress = nil
+        guard shows != leadingViewShows || hidingLeadingView || hadPartialProgress else {
+            completion?()
+            return
+        }
         leadingViewShows = shows
         accessoryGeneration += 1
         let generation = accessoryGeneration
         guard animated, let view = effectiveLeadingView else {
             hidingLeadingView = false
+            effectiveLeadingView?.alpha = 1
             applyIconifiedVisibility()
             setNeedsLayout()
+            completion?()
             return
         }
         if shows {
             hidingLeadingView = false
             applyIconifiedVisibility()
-            view.frame.origin.x = -view.frame.width
-            UIView.animate(withDuration: Self.accessoryAnimationDuration, delay: 0, options: .curveEaseInOut) {
+            if !hadPartialProgress { view.frame.origin.x = -view.frame.width }
+            UIView.animate(withDuration: Self.accessoryAnimationDuration, delay: 0, options: .curveEaseInOut, animations: {
                 self.layoutIfNeeded()
-            }
+                view.alpha = 1
+            }, completion: { _ in completion?() })
         } else {
             hidingLeadingView = true
             UIView.animate(withDuration: Self.accessoryAnimationDuration, delay: 0, options: .curveEaseInOut, animations: {
                 self.layoutIfNeeded()
                 view.frame.origin.x = -view.frame.width
+                if hadPartialProgress { view.alpha = 0 }
             }, completion: { _ in
+                defer { completion?() }
                 guard generation == self.accessoryGeneration else { return }
                 self.hidingLeadingView = false
+                view.alpha = 1
                 self.applyIconifiedVisibility()
             })
         }
         setNeedsLayout()
+    }
+
+    /**
+     * The space around the view before the field in points, as padding of its slot (the Flutter `leadingViewMargins`).
+     * Zero by default.
+     */
+    @objc public var leadingViewMargins: UIEdgeInsets = .zero {
+        didSet { setNeedsLayout() }
+    }
+
+    /**
+     * The same as `leadingViewMargins` (Android `leadingAccessoryViewMargins`).
+     */
+    @objc public var leadingAccessoryViewMargins: UIEdgeInsets {
+        get { leadingViewMargins }
+        set { leadingViewMargins = newValue }
+    }
+
+    /**
+     * The same view as `leadingView` (QMUI `qmui_leftAccessoryView`).
+     */
+    @objc public var leadingAccessoryView: UIView? {
+        get { leadingView }
+        set { leadingView = newValue }
+    }
+
+    /**
+     * The same flag as `showsLeadingView`.
+     */
+    @objc public var showsLeadingAccessoryView: Bool {
+        get { showsLeadingView }
+        set { showsLeadingView = newValue }
+    }
+
+    /**
+     * The same as `setShowsLeadingView(_:animated:)`.
+     */
+    @objc public func setShowsLeadingAccessoryView(_ shows: Bool, animated: Bool) {
+        setShowsLeadingView(shows, animated: animated)
     }
 
     // MARK: - Cancel button
@@ -1049,6 +1180,79 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      */
     @objc public var clearsTextOnCancel = false
 
+    /**
+     * Shows Cancel while the bar is being edited, as a `UISearchBar` does in a search (also when `showsCancelButton` is NO).
+     * NO by default.
+     */
+    @objc public var showsCancelButtonWhenEditing = false {
+        didSet { applyIconifiedVisibility(); setNeedsLayout() }
+    }
+
+    // Whether Cancel is on screen now: its own flag, or the editing bar's.
+    private var showsCancelButtonNow: Bool {
+        showsCancelButton || (showsCancelButtonWhenEditing && isSearchActive)
+    }
+
+    /**
+     * Whether the Cancel button stays enabled while the field is not being edited (QMUI `qmui_alwaysEnableCancelButton`). NO
+     * disables it until the field has the focus. YES by default.
+     */
+    @objc public var alwaysEnablesCancelButton = true {
+        didSet { updateCancelButtonEnabled() }
+    }
+
+    private func updateCancelButtonEnabled() {
+        cancelButton.isEnabled = alwaysEnablesCancelButton || textField.isFirstResponder
+    }
+
+    /**
+     * Whether the bar is a list's header item (QMUI `qmui_usedAsTableHeaderView`). The screens that install the bar as a table
+     * header (`CYLSearchController.installSearchBar(asHeaderOf:)`, `CYLSearchTableViewController`) set it; NO by default.
+     */
+    @objc public var usedAsTableHeaderView = false
+
+    /**
+     * The view that draws the bar's background (QMUI `qmui_backgroundView`): the bar itself, whose `backgroundColor` is the
+     * bar's color (`CYLSearchBarAppearance.barBackgroundColor`).
+     */
+    @objc public var backgroundView: UIView? { self }
+
+    // The field's margins at rest: the content insets and `textFieldMargins` together.
+    private var restingInsets: UIEdgeInsets {
+        UIEdgeInsets(top: contentInsets.top + textFieldMargins.top, left: contentInsets.left + textFieldMargins.left,
+                     bottom: contentInsets.bottom + textFieldMargins.bottom, right: contentInsets.right + textFieldMargins.right)
+    }
+
+    // MARK: - Scope bar
+
+    private static let scopeBarHeight: CGFloat = 36
+
+    /**
+     * The titles of the scope bar under the field (`UISearchBar.scopeButtonTitles`); empty (the default) has none. The bar grows
+     * by the scope bar's height. The first title is selected; read the selection from `segmentedControl`.
+     */
+    @objc public var scopeButtonTitles: [String] = [] {
+        didSet {
+            guard scopeButtonTitles != oldValue else { return }
+            segmentedControl?.removeFromSuperview()
+            segmentedControl = nil
+            if !scopeButtonTitles.isEmpty {
+                let control = UISegmentedControl(items: scopeButtonTitles)
+                control.selectedSegmentIndex = 0
+                addSubview(control)
+                segmentedControl = control
+            }
+            invalidateIntrinsicContentSize()
+            setNeedsLayout()
+        }
+    }
+
+    /**
+     * The scope bar, a segmented control under the field (QMUI `qmui_segmentedControl`); nil without `scopeButtonTitles`. One
+     * segment per title; `selectedSegmentIndex` and the value-changed event read the selection.
+     */
+    @objc public private(set) var segmentedControl: UISegmentedControl?
+
     // MARK: - Editing bar
 
     /**
@@ -1089,6 +1293,14 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     /**
+     * After `pinToKeyboard(in:)`: how far the keyboard covers the bottom of that view, in points (0 while it is down), on every
+     * change of the keyboard; a host uses it to keep its own content above the keyboard.
+     */
+    @objc public var keyboardOverlapHandler: ((CGFloat) -> Void)?
+
+    private var keyboardOverlap: CYLSearchKeyboardOverlap?
+
+    /**
      * Pins the bar to the top of the keyboard in `view` (its keyboard layout guide, iOS 15): full width within the safe
      * area, at the bottom while the keyboard is down, riding on the keyboard while it is up, docked or not.
      */
@@ -1098,6 +1310,10 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             removeFromSuperview()
             view.addSubview(self)
         }
+        keyboardOverlap = CYLSearchKeyboardOverlap(host: { [weak view] in view }, changed: { [weak self] in
+            guard let self, let overlap = self.keyboardOverlap else { return }
+            self.keyboardOverlapHandler?(overlap.overlap)
+        })
         translatesAutoresizingMaskIntoConstraints = false
         view.keyboardLayoutGuide.followsUndockedKeyboard = true
         NSLayoutConstraint.activate([
@@ -1588,6 +1804,19 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     /**
+     * What the keyboard's search key does: `submit()`, and on an editing bar the editing submit (`editingSubmitHandler` with the
+     * trimmed text, after the delegate's checks). For a host that holds a submit back in `-searchBarView:shouldSubmitText:` and
+     * runs it once it has decided.
+     */
+    @objc public func submitFromKeyboard() {
+        if isEditingBar {
+            submitEditing()
+        } else {
+            submit()
+        }
+    }
+
+    /**
      * Starts editing and shows the keyboard.
      */
     @objc public func showKeyboard() {
@@ -1625,20 +1854,38 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     /**
-     * Whether the back button (the navigation arrow before the field) is shown.
+     * Whether the back button (the navigation arrow before the field) is fully shown.
      */
     @objc public var isBackButtonShown: Bool {
-        showsNavigationButton && leadingViewShows && !isIconified
+        showsNavigationButton && leadingViewShows && !isIconified && partialBackProgress == nil
     }
 
     /**
-     * 1 while the bar's own back button (its navigation arrow before the field) is shown, 0 while it is hidden. It is for a host that
-     * puts the bar where no navigation controller supplies a back button (a plain view, a sheet); in a navigation bar the system
-     * back button is used. The progress is not interactive on iOS: setting it shows (from 0.5) or hides the arrow without animation.
+     * How far the bar's own back button (its navigation arrow before the field) is in: 1 while it is shown, 0 while it is hidden,
+     * and in between while it is set by hand. It is for a host that puts the bar where no navigation controller supplies a back
+     * button (a plain view, a sheet); in a navigation bar the system back button is used. Setting a value in between (0 to 1,
+     * for an interactive gesture, Android `setBackButtonProgress`) slides the arrow in from the left edge, fading it, with the
+     * field narrowed by that share, without animation; 1 and 0 show and hide it, and `showBackButton(animated:)` and
+     * `hideBackButton(animated:)` finish it.
      */
     @objc public var backButtonProgress: CGFloat {
-        get { isBackButtonShown ? 1 : 0 }
-        set { setShowsLeadingView(newValue >= 0.5, animated: false) }
+        get { partialBackProgress ?? (isBackButtonShown ? 1 : 0) }
+        set {
+            let progress = min(1, max(0, newValue))
+            guard progress > 0, progress < 1 else {
+                let hadPartialProgress = partialBackProgress != nil
+                setShowsLeadingView(progress >= 1, animated: false)
+                if hadPartialProgress { effectiveLeadingView?.alpha = 1 }
+                return
+            }
+            if leadingView == nil, navigationIcon == .none, navigationImage == nil { navigationIcon = .arrow }
+            accessoryGeneration += 1
+            hidingLeadingView = false
+            leadingViewShows = true
+            partialBackProgress = progress
+            applyIconifiedVisibility()
+            setNeedsLayout()
+        }
     }
 
     /**
@@ -1656,6 +1903,73 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     @objc(hideBackButtonAnimated:)
     public func hideBackButton(animated: Bool = true) {
         setShowsLeadingView(false, animated: animated)
+    }
+
+    /**
+     * Takes the back button out to the left, the field growing back, then calls `completion` exactly once: when it is out (at
+     * once without animation or when it already is), or when a later call to show it again took over.
+     */
+    @objc(hideBackButtonAnimated:completion:)
+    public func hideBackButton(animated: Bool, completion: (() -> Void)?) {
+        setShowsLeadingView(false, animated: animated, completion: completion)
+    }
+
+    /**
+     * Does what a tap on the back arrow does (the React Native `goBack` command): while the arrow is shown it slides out
+     * first, then the back-button tap callback fires; without an arrow it fires at once. The callback is `backHandler` of the
+     * `CYLSearchNavigationBar` that holds the bar with a back button, else the navigation button's own tap (the delegate's
+     * `-searchBarViewNavigationButtonClicked:`, then `navigationHandler`).
+     */
+    @objc public func goBack() {
+        let tap: () -> Void = { [weak self] in self?.performBackButtonTap() }
+        if isBackButtonShown {
+            hideBackButton(animated: true, completion: tap)
+        } else {
+            tap()
+        }
+    }
+
+    private func performBackButtonTap() {
+        var ancestor = superview
+        while let view = ancestor {
+            if let navigationBar = view as? CYLSearchNavigationBar, navigationBar.items?.count ?? 0 > 1,
+               let backHandler = navigationBar.backHandler {
+                backHandler()
+                return
+            }
+            ancestor = view.superview
+        }
+        navigationTapped()
+    }
+
+    /**
+     * Takes the values a preset changes as they are now; calling the result puts them back (for a host whose preset can be
+     * taken back: the plain preset is not the look of a new bar, which has the navigation field look).
+     */
+    @objc public func saveFieldLook() -> () -> Void {
+        let style = searchBarStyle
+        let borderColor = fieldBorderColor
+        let borderWidth = fieldBorderWidth
+        let fill = customFieldBackgroundColor
+        let radius = fieldCornerRadius
+        let shadow = fieldShadowOpacity
+        let centers = centersPlaceholder
+        let icon = searchIcon
+        let savedFont = customFont
+        return { [weak self] in
+            guard let self else { return }
+            // The style first: setting it rewrites the border, the fill and the radius.
+            self.searchBarStyle = style
+            self.fieldBorderColor = borderColor
+            self.fieldBorderWidth = borderWidth
+            self.customFieldBackgroundColor = fill
+            self.fieldCornerRadius = radius
+            self.fieldShadowOpacity = shadow
+            self.centersPlaceholder = centers
+            self.searchIcon = icon
+            self.customFont = savedFont
+            self.applyStyle()
+        }
     }
 
     /**
@@ -1941,7 +2255,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         let multiple = mode == .multiple
         fieldView.isHidden = isIconified || multiple
         iconButton.isHidden = !isIconified || multiple
-        cancelButton.isHidden = isIconified || (!showsCancelButton && !hidingCancelButton) || multiple
+        cancelButton.isHidden = isIconified || (!showsCancelButtonNow && !hidingCancelButton) || multiple
         effectiveLeadingView?.isHidden = isIconified || multiple || (!leadingViewShows && !hidingLeadingView)
         navigationButton.isHidden = isIconified || !showsNavigationButton || multiple
         multiSearchView.isHidden = !multiple
@@ -2064,7 +2378,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         }
         // In a navigation bar the title view takes the whole width the bar can give.
         let width = isEmbeddedInNavigationBar ? UIView.layoutFittingExpandedSize.width : UIView.noIntrinsicMetric
-        return CGSize(width: width, height: effectiveFieldHeight + contentInsets.top + contentInsets.bottom)
+        let scopeHeight = segmentedControl == nil ? 0 : Self.scopeBarHeight
+        return CGSize(width: width, height: effectiveFieldHeight + restingInsets.top + restingInsets.bottom + scopeHeight)
     }
 
     override public func sizeThatFits(_ size: CGSize) -> CGSize {
@@ -2097,8 +2412,12 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             return
         }
         let insets = CYLSearchBarAppearance.margins(of: textFieldMarginsProvider, bar: self, active: isSearchActive,
-                                                    resting: contentInsets)
-        let height = bounds.height
+                                                    resting: restingInsets)
+        // The scope bar takes the strip below the row; the row is centered in the rest.
+        let scopeHeight = segmentedControl == nil ? 0 : Self.scopeBarHeight
+        let height = max(0, bounds.height - scopeHeight)
+        segmentedControl?.frame = CGRect(x: contentInsets.left, y: height + 2, width: max(0, bounds.width - contentInsets.left - contentInsets.right),
+                                         height: Self.scopeBarHeight - 4)
         let fieldHeight = min(effectiveFieldHeight, max(0, height - insets.top - insets.bottom))
         let y = floor((height - fieldHeight) / 2)
         var leading = insets.left
@@ -2108,8 +2427,14 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             var size = Self.fittingSize(of: leadingView, height: max(fieldHeight, 44))
             size.width = max(size.width, 44)
             size.height = max(size.height, min(44, height))
-            leadingView.frame = CGRect(x: leading - 8, y: floor((height - size.height) / 2), width: size.width, height: size.height)
-            leading += size.width - 8 + 2
+            // A back button set by hand (`backButtonProgress` between 0 and 1) is part way in: slid left and faded.
+            let progress = partialBackProgress ?? 1
+            let slot = leadingViewMargins
+            leadingView.frame = CGRect(x: leading - 8 + slot.left - (size.width + slot.left) * (1 - progress),
+                                       y: floor((height - size.height) / 2 + (slot.top - slot.bottom) / 2),
+                                       width: size.width, height: size.height)
+            if partialBackProgress != nil { leadingView.alpha = progress }
+            leading += (size.width - 8 + 2 + slot.left + slot.right) * progress
         }
         // Iconified: only the search button, at `iconPosition`.
         let iconSide = min(max(44, fieldHeight), height)
@@ -2123,7 +2448,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         // At large text sizes the text keeps at least this share of the bar; Cancel and the accessory views shrink first.
         let available = max(0, trailing - leading)
         let minimumTextWidth = max(44, floor(available * Self.minimumTextShare))
-        if showsCancelButton && !isIconified {
+        if showsCancelButtonNow && !isIconified {
             // The title's own width: a button's fitting size can lag behind a title or font set in the same pass.
             let titleWidth = CYLSearchBarAppearance.textWidth(cancelButtonTitle, font: cancelFont)
             let maximumWidth = max(44, floor(available * Self.maximumCancelShare))
@@ -2164,6 +2489,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         voiceButton.isHidden = !accessories.contains(voiceButton)
         submitButton.isHidden = !accessories.contains(submitButton)
         var sizes: [CGSize] = []
+        var slots: [UIEdgeInsets] = []
         var accessoriesWidth: CGFloat = 0
         for view in accessories {
             view.transform = .identity
@@ -2171,17 +2497,20 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             // added to a bar that is already laid out (a bridge's later props): measure it by its items (its intrinsic size).
             let size = view === itemStack ? Self.itemStackSize(itemStack, height: fieldHeight) : Self.fittingSize(of: view, height: fieldHeight)
             sizes.append(size)
-            accessoriesWidth += size.width + Self.spacing
+            // The margins of `trailingAccessoryViewsMargins` go to the views of the owner only.
+            let slot = trailingAccessoryViews.contains { $0 === view } ? trailingAccessoryViewsMargins : .zero
+            slots.append(slot)
+            accessoriesWidth += size.width + slot.left + slot.right + Self.spacing
         }
         // Views that would squeeze the text are drawn smaller (scaled as a whole, so a symbol keeps its shape).
         let room = max(0, end - x - minimumTextWidth)
         let accessoryScale = accessoriesWidth > room && accessoriesWidth > 0 ? max(Self.minimumAccessoryScale, room / accessoriesWidth) : 1
-        for (view, size) in zip(accessories, sizes).reversed() {
+        for (view, (size, slot)) in zip(accessories, zip(sizes, slots)).reversed() {
             let width = size.width * accessoryScale
             view.bounds = CGRect(origin: .zero, size: size)
-            view.center = CGPoint(x: end - width / 2, y: fieldHeight / 2)
+            view.center = CGPoint(x: end - slot.right * accessoryScale - width / 2, y: fieldHeight / 2 + (slot.top - slot.bottom) / 2)
             view.transform = accessoryScale < 1 ? CGAffineTransform(scaleX: accessoryScale, y: accessoryScale) : .identity
-            end -= width + Self.spacing * accessoryScale
+            end -= width + (slot.left + slot.right + Self.spacing) * accessoryScale
         }
         textField.frame = CGRect(x: x, y: 0, width: max(0, end - x), height: fieldHeight)
         let textRect = textField.textRect(forBounds: textField.bounds)
@@ -2219,7 +2548,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * editing, animated like the system's search bar.
      */
     private func relayoutForActiveState() {
-        guard centersPlaceholder || textFieldMarginsProvider != nil || cancelButtonMarginsProvider != nil else { return }
+        guard centersPlaceholder || textFieldMarginsProvider != nil || cancelButtonMarginsProvider != nil
+                || showsCancelButtonWhenEditing else { return }
         UIView.animate(withDuration: Self.accessoryAnimationDuration, delay: 0, options: .curveEaseInOut) {
             self.setNeedsLayout()
             self.layoutIfNeeded()
@@ -2303,12 +2633,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * The return key submits the text.
      */
     public func textFieldShouldReturn(_ textField: UITextField) -> Bool {
-        if isEditingBar {
-            submitEditing()
-            return false
-        }
-        submit()
-        return true
+        submitFromKeyboard()
+        return !isEditingBar
     }
 
     /**
@@ -2326,6 +2652,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * Reports the start of editing.
      */
     public func textFieldDidBeginEditing(_ textField: UITextField) {
+        applyIconifiedVisibility()
+        updateCancelButtonEnabled()
         relayoutForActiveState()
         startObservingOutsideTouches()
         delegate?.searchBarViewDidBeginEditing?(self)
@@ -2335,6 +2663,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * Clears the text and closes to the icon when configured, then reports the end of editing.
      */
     public func textFieldDidEndEditing(_ textField: UITextField) {
+        applyIconifiedVisibility()
+        updateCancelButtonEnabled()
         relayoutForActiveState()
         stopObservingOutsideTouches()
         if clearsTextOnEndEditing, !(textField.text ?? "").isEmpty {
@@ -2739,6 +3069,87 @@ public final class CYLSearchBarItem: NSObject {
     private func itemChanged() {
         itemControl.reload()
         searchBarView?.setNeedsLayout()
+    }
+}
+
+extension CYLSearchBarItem {
+
+    // The look of an item from plain values: a key that is left out keeps the item's own value.
+    func applyLook(_ map: [String: Any]) {
+        if let name = map["selectedImage"] as? String, let image = Self.namedImage(name) { selectedImage = image }
+        if let label = map["itemAccessibilityLabel"] as? String { itemAccessibilityLabel = label }
+        if let color = Self.look(color: map["tintColor"]) { tintColor = color }
+        if let color = Self.look(color: map["backgroundColor"]) { backgroundColor = color }
+        if let color = Self.look(color: map["selectedBackgroundColor"]) { selectedBackgroundColor = color }
+        if let color = Self.look(color: map["borderColor"]) { borderColor = color }
+        if let color = Self.look(color: map["badgeColor"]) { badgeColor = color }
+        if let value = (map["cornerRadius"] as? NSNumber)?.doubleValue { cornerRadius = CGFloat(value) }
+        if let value = (map["borderWidth"] as? NSNumber)?.doubleValue { borderWidth = CGFloat(value) }
+        if let value = (map["itemHeight"] as? NSNumber)?.doubleValue { itemHeight = CGFloat(value) }
+        if let value = (map["badgeSize"] as? NSNumber)?.doubleValue { badgeSize = CGSize(width: value, height: value) }
+        if let size = Self.look(numbers: map["imageSize"], count: 2) { imageSize = CGSize(width: size[0], height: size[1]) }
+        if let inset = Self.look(numbers: map["contentInsets"], count: 4) {
+            contentInsets = UIEdgeInsets(top: inset[1], left: inset[0], bottom: inset[3], right: inset[2])
+        }
+        if let inset = Self.look(numbers: map["badgeContentInsets"], count: 4) {
+            badgeContentInsets = UIEdgeInsets(top: inset[1], left: inset[0], bottom: inset[3], right: inset[2])
+        }
+        if let offset = Self.look(numbers: map["imagePositionAdjustment"], count: 2) { imagePositionAdjustment = UIOffset(horizontal: offset[0], vertical: offset[1]) }
+        if let offset = Self.look(numbers: map["titlePositionAdjustment"], count: 2) { titlePositionAdjustment = UIOffset(horizontal: offset[0], vertical: offset[1]) }
+        if let offset = Self.look(numbers: map["badgePositionAdjustment"], count: 2) { badgePositionAdjustment = UIOffset(horizontal: offset[0], vertical: offset[1]) }
+        applyLook(attributes: map["titleTextAttributes"], set: setTitleTextAttributes)
+        applyLook(attributes: map["badgeTextAttributes"], set: setBadgeTextAttributes)
+    }
+
+    // {"normal": {"color", "fontSize", "weight"}, "selected": ..., "disabled": ...}, weight a number from 100 to 900.
+    private func applyLook(attributes value: Any?, set: ([NSAttributedString.Key: Any]?, UIControl.State) -> Void) {
+        guard let states = value as? [String: Any] else { return }
+        let names: [(String, UIControl.State)] = [("normal", .normal), ("selected", .selected), ("disabled", .disabled)]
+        for (name, state) in names {
+            guard let map = states.first(where: { $0.key.lowercased() == name })?.value as? [String: Any] else { continue }
+            var attributes: [NSAttributedString.Key: Any] = [:]
+            if let color = Self.look(color: map["color"]) { attributes[.foregroundColor] = color }
+            let size = (map["fontSize"] as? NSNumber).map { CGFloat($0.doubleValue) }
+            let weight = (map["weight"] as? NSNumber).map { Self.fontWeight($0.intValue) }
+            if size != nil || weight != nil {
+                attributes[.font] = UIFont.systemFont(ofSize: size ?? 17, weight: weight ?? .regular)
+            }
+            set(attributes, state)
+        }
+    }
+
+    private static func fontWeight(_ weight: Int) -> UIFont.Weight {
+        switch weight {
+        case ..<200: return .ultraLight
+        case ..<300: return .thin
+        case ..<400: return .light
+        case ..<500: return .regular
+        case ..<600: return .medium
+        case ..<700: return .semibold
+        case ..<800: return .bold
+        case ..<900: return .heavy
+        default: return .black
+        }
+    }
+
+    // A color from an ARGB number or "#RRGGBB" / "#AARRGGBB".
+    static func look(color value: Any?) -> UIColor? {
+        let argb: UInt32
+        if let number = value as? NSNumber {
+            argb = UInt32(truncatingIfNeeded: number.int64Value)
+        } else if let text = value as? String, text.hasPrefix("#"), text.count == 7 || text.count == 9,
+                  let parsed = UInt32(text.dropFirst(), radix: 16) {
+            argb = text.count == 7 ? parsed | 0xFF00_0000 : parsed
+        } else {
+            return nil
+        }
+        return UIColor(red: CGFloat((argb >> 16) & 0xFF) / 255, green: CGFloat((argb >> 8) & 0xFF) / 255,
+                       blue: CGFloat(argb & 0xFF) / 255, alpha: CGFloat((argb >> 24) & 0xFF) / 255)
+    }
+
+    private static func look(numbers value: Any?, count: Int) -> [CGFloat]? {
+        guard let numbers = value as? [NSNumber], numbers.count == count else { return nil }
+        return numbers.map { CGFloat($0.doubleValue) }
     }
 }
 

@@ -29,6 +29,12 @@ public final class CYLSearchTagListStyle: NSObject {
     @objc public static var tagCornerRadius: CGFloat = cylAnimatedItemCornerRadiusCapsule
 
     /**
+     * The default horizontal inner inset of a tag, in points (the 14 of a drawn Liquid Glass tag), on the list style. It is the
+     * `margin` `applyDefaults(to:)` sets.
+     */
+    @objc public static let tagContentHorizontalInset: CGFloat = 14
+
+    /**
      * The background of every tag, handed to CollectionViewClassifyMenu's `CYLMenuStyle.backgroundStyle`: `.flat` by
      * default (the tag's own colors), `.liquidGlass` for the glass material (flat below iOS 26).
      */
@@ -59,7 +65,7 @@ public final class CYLSearchTagListStyle: NSObject {
                 appearance.borderWidth = 0
             }
             appearance.cornerRadius = tagCornerRadius
-            appearance.margin = 14
+            appearance.margin = tagContentHorizontalInset
             appearance.font = .systemFont(ofSize: 17)
             appearance.textColor = .label
         }
@@ -118,6 +124,14 @@ public final class CYLSearchTagListStyle: NSObject {
     }
 
     /**
+     * The background style for `name`: Liquid Glass for "liquidGlass" (any case), flat for any other name.
+     */
+    @objc(backgroundStyleNamed:)
+    public static func backgroundStyle(named name: String) -> CYLTagBackgroundStyle {
+        name.lowercased() == "liquidglass" ? .liquidGlass : .flat
+    }
+
+    /**
      * Sets the background of every tag of `list` by name, the one parameter of a Liquid Glass list: "liquidGlass"
      * (case-insensitive) is the glass material (flat below iOS 26), anything else, "" or "flat" is flat. The list's
      * other style values stay. For the Objective-C++ and Dart bridges, which pass the name from JavaScript or Dart.
@@ -125,9 +139,10 @@ public final class CYLSearchTagListStyle: NSObject {
     @objc(applyBackgroundStyleNamed:toList:)
     public static func applyBackgroundStyle(named name: String, to list: CYLTagListView) {
         let style = list.style.copy() as! CYLMenuStyle
-        let glass = name.lowercased() == "liquidglass"
-        style.backgroundStyle = glass ? .liquidGlass : .flat
-        style.sectionBackgroundStyle = glass ? .liquidGlass : .flat
+        let background = backgroundStyle(named: name)
+        let glass = background == .liquidGlass
+        style.backgroundStyle = background
+        style.sectionBackgroundStyle = background
         style.backgroundColor = .clear
         if glass {
             // A white fill under the glass hides it: clear the fill and border so the library's default frosted tint

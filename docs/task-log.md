@@ -5070,3 +5070,37 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   runs the `platforms.yml` jobs too (`ci-changes.sh platforms.yml` and the five `ci-platforms.sh` jobs, in both modes). A platform job
   whose tools are missing is "not run" with the reason and counted apart, never as passed (seen: Android without `JAVA_HOME`).
 - Advisor review on pull request 54: 7 inline comments, all fixed in `72671c47`, every thread answered.
+
+## TODO (2026-12-12): all-platform API score to 100: the iOS counterparts of the Android and wrapper APIs
+
+- Branch: `feat/ios-reverse-api-parity`, from `master` at `1732df56`. macOS session (iOS); the Windows session takes the other platforms.
+- Prompt (verbatim): "continue TODO (missing points): advisor advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接 dry-run the release script for 使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件"
+- Prompt (English): "Continue the TODO (missing points): the advisor scores the API implementation on all platforms and gives the next plan and advice; Sonnet implements it at once. Bring the score to 100 and forward the fitting tasks to the other sessions directly. Dry-run the release script (the sentence ends there). Test with the local environment: iOS on the macOS machine, the rest on the Windows machine. Forward tasks without waiting for CI results. Integrators test by themselves: keep only compile checks, do not run the full suite."
+- Advisor score (2026-12-12, `master` at `1732df56`): 96 by the committed tables; iOS to Android, HarmonyOS, mini program, Flutter and
+  React Native 100 each (462 rows); Android to iOS 96 as committed, but the table was stale: regenerated, section A has 404 rows and 39
+  `TODO` (90); Flutter to iOS 99 (2 rows), React Native to iOS 99 (2 rows). Every open row is a gap of the iOS core.
+  `android/merged/scripts/ios-alignment.mjs` is run by no workflow and not by `scripts/local-ci.sh`, which is why the table went stale.
+- Plan (advisor): the iOS core gets the counterparts under the Android names (Sonnet writes Swift and tests; compile check only, as the
+  owner asked); the generator maps and the generated tables are updated after it; a row becomes N/A only with a platform reason.
+- Forwarded to the Windows session (2026-12-12): the platform gaps outside the score, compile checks and the publish dry run; result in
+  pull request 57 and its entry in this file.
+- Release dry run (this Mac, `bash scripts/release.sh 0.1.5`, clean `master` at `1732df56`): stops at "CHANGELOG.md has no heading
+  `## 0.1.5`"; the checks before it (on master, clean, equal to origin/master) pass.
+- Acceptance: 100 = no `TODO` row in the three reverse tables, the Swift core compiles without warnings, the five forward tables
+  regenerated with no `TODO`; 60 = score, plan and the forwarded tasks written here.
+- Done on this Mac (2026-12-12): of the 43 rows, Sonnet implemented 36 in the iOS core (one of them by changing the
+  `backButtonProgress` setter), 2 are existing names (`navigationHandler`, `navigationImage`), and 5 are not applicable with a reason
+  in `ios-alignment.mjs` (`respectsSafeArea`, `backPressedCallback`, `CYLSearchListView.adapter`, the two status bar providers). Reverse tables: Android to
+  iOS section A 100 (404 of 404), Flutter to iOS 100, React Native to iOS 100. CHANGELOG has the 0.1.5 section.
+- Open after it, forwarded (2026-12-12):
+  1. The 46 new iOS rows of the five forward tables (508 rows each): Android 98 (8 `TODO`), HarmonyOS 93 (35), mini program 92
+     (40), Flutter 91 (42), React Native 91 (44). Windows session: map what exists, implement or mark N/A with a reason.
+  2. Section B (CollectionViewClassifyMenu, measured at the pin `c8e913f`): 98, 8 `TODO`. Closed in that repository's pull request
+     74 (its own table 961 of 961), not merged; regenerate here after the pin moves to a commit that has it.
+  3. Owner: `hidesNavigationBarDuringPresentation` is false by default on iOS (true on Android); `opensSearchViewOnTap` is true by
+     default on iOS; `CYLSearchViewSettings` has no `showsSuggestionsLaunchView` / `alwaysShowsSearchResultsController` keys on iOS.
+  4. `android/merged/scripts/ios-alignment.mjs` is still run by no workflow (it needs the tag library's iOS sources, which the
+     Gradle checkout does not hold); the API fence tests have no lines for the new members.
+- Local check: `bash scripts/local-ci.sh`, result on the pull request. Not seen on screen: the scope bar, the keyboard overlap, the
+  partial back arrow, hiding the navigation bar.
+- Status: PARTLY (60 met; 100 needs items 1 and 2).
