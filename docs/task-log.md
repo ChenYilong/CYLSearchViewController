@@ -5118,3 +5118,23 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
     because `python3` on this machine is the Microsoft Store stub; passed with `python3` pointing to `py -3`.
   - harmonyos: prints the manual ohpm steps.
 - Status: PARTLY (the code gaps fixed and compiled; seen on screen: not done, by the owner's scope).
+
+## DONE (2026-12-12; TODO 2026-12-12, Windows): the local CI dry run passes on a Windows host
+
+- Branch: `fix/local-ci-windows-host`, from `master` at `1732df56`. Windows session.
+- Prompt (verbatim, the part this entry answers): "continue TODO (missing points): … 使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。"
+- Prompt (English): "Continue the TODOs (missing points) … Test in the local environment: iOS on the macOS machine, the rest on the
+  Windows machine. Forward tasks to the matching session; do not wait for CI results."
+- Found: `bash scripts/local-ci.sh --quick` on `master` in Git for Windows gave 13 passed, 10 failed. No failure was in the code:
+  `python3` is the Microsoft Store stub there (8 table steps), and the checkout had CRLF line endings (`shellcheck` SC1017; Prettier in
+  the React Native lint).
+- Fix: `local-ci.sh` takes the first of `python3`, `python` and `py -3` that really runs, and sets `PYTHONUTF8`; a new
+  `.gitattributes` keeps `*.sh` and the React Native package's `.js`, `.ts` and `.tsx` files LF on every host.
+- Acceptance: 100 = the quick run passes every step on Windows with no step "not run", and the workflows are unchanged; 60 = the
+  table steps run.
+- Result: 23 passed, 0 failed, 0 not run (Windows 11, Git Bash, `--quick`: the macOS jobs are not part of it). Not run here: the
+  macOS jobs, and the script on macOS or Linux after this change (the Python lookup takes `python3` first there, as before).
+- Also on 2026-12-12: no open pull request in this repository; the owner's request about open pull requests (scores of 90 or more,
+  reviews fixed) was relayed to the Windows sessions of CYLTableViewPlaceHolder (77), CYLTabBarController (845, 844, 813, 836) and
+  CollectionViewClassifyMenu (74). CYLWebViewController 1 (draft) has no session known here.
+- Status: 100 / 100.

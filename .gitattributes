@@ -1,0 +1,6 @@
+# Shell scripts are LF on every host: with CRLF (Git for Windows, core.autocrlf=true) bash and shellcheck fail (SC1017).
+*.sh text eol=lf
+# The React Native package is linted with Prettier, which reports every CRLF line ending as an error.
+CrossPlatform/react-native-cylsearch/**/*.js text eol=lf
+CrossPlatform/react-native-cylsearch/**/*.ts text eol=lf
+CrossPlatform/react-native-cylsearch/**/*.tsx text eol=lf
