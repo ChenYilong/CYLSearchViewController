@@ -6,7 +6,7 @@ description: Use when an iOS app (Swift, UIKit, iOS 15+) should integrate CYLSea
 # Integrating CYLSearchViewController and its sibling libraries (third-party guide)
 
 Status: written on Linux on 2026-12-12 from the repository files and `git ls-remote`.
-**Nothing here was built or run on a simulator.** Checked on Linux with Swift 6.1.3: the section 2 snippet and a `CYLTabBarController-Swift` 1.101.2 consumer with `traits: ["Lottie","Rive","SVGA"]` both pass `swift package resolve` (product and trait names are valid). The `CYLPlaceholderView`, `CYLTagListStore`, `CYLTagListCacheItem`, `CYLPlaceholderHUD` and `CYLTagButton` names come from the example's and the core's own use; UIKit code was not compiled. Steps marked UNVERIFIED must be checked by the integrator.
+**Nothing here was built or run on a simulator.** Checked on Linux with Swift 6.1.3: the section 2 snippet and a `CYLTabBarController-Swift` 1.101.2 consumer with `traits: ["Lottie","Rive","SVGA"]` both pass `swift package resolve`. That proves only that the URLs and versions resolve: a negative control with a bogus product name and a bogus trait name also exited 0, so resolve does not check those names. The `CYLPlaceholderView`, `CYLTagListStore`, `CYLTagListCacheItem`, `CYLPlaceholderHUD` and `CYLTagButton` names come from the example's and the core's own use; UIKit code was not compiled. Steps marked UNVERIFIED must be checked by the integrator.
 The working reference is the example app in this repository (`CYLSearchExample/`).
 
 ## 0. Install this skill
@@ -28,8 +28,8 @@ Then ask the agent, for example: "Use the cyl-search-integration skill to add a 
 | `CYLTableViewPlaceHolder-Swift` | `CYLTableViewPlaceHolder` | `CYLPlaceholderView`, `CYLPlaceholderStackView`, empty-state scenarios |
 
 `CYLSearchViewController` already depends on ClassifyMenu, PlaceHolder, `CYLAnimatedItem`, `CYLBadge` and
-`CYLDeallocBlockExecutor`, so a search-only app adds one package. Add the others only when you use them directly.
-The mirrors hold only `Package.swift`, the iOS sources, `LICENSE` and `README`, so a cold download is a few MB.
+`CYLDeallocBlockExecutor`, so a search-only app adds one package (but see the size above). Add the others only when you use them directly.
+The mirrors' own source is small (only `Package.swift`, the iOS sources, `LICENSE` and `README`), but their dependencies are not: on Swift 6.1.3 a cold resolve of a search-only consumer (section 2 snippet) fetched 10 packages and left a 2085244 KB `.build` (artifacts 935540 KB: Rive, PAG and Lottie binaries; repositories 516680 KB). Section 3 explains which toolchains avoid this.
 Use the mirror URLs `https://github.com/ChenYilong/<name>.git`, never the main repository, and never mix both.
 
 ## 2. Add the packages
@@ -69,6 +69,7 @@ Use the trait names exactly; they must match the mirror's `Package.swift`.
 - An Xcode project cannot name traits on a package reference. Put the dependency in a small local package and add that package to the app. The example does this in `CYLSearchExample/Packages/ExampleDependencies/Package.swift`:
   `.package(url: ".../CYLTabBarController-Swift.git", from: "1.100.6", traits: ["Lottie", "Rive", "SVGA"])`, exposing the product `CYLTabBarController`.
 - Engines register only if the app links the `CYLTabBarController` product. `CYLAnimatedItem` alone shows static images.
+- The mirrors also pull in `pag-ios` (PAG player), `svgaplayer-lite` and `ZipArchive`; it was not determined whether a trait gates PAG (it appeared in resolves with and without traits on 6.1.3).
 - For a lean build use `traits: []`. Measured on Linux (Swift 6.1.3, 6.2.3): 6.1.x prunes nothing, 6.2.3 skips binary artifacts but still clones lottie-spm. Reported by the CYLTabBarController session, not measured here: 6.3.1 and Xcode 27.2 are clean. The download size therefore depends on the toolchain.
 - Xcode 26.6 cold resolve with Rive and Lottie traits failed once ("binary target 'Lottie' could not be mapped to an artifact") and succeeded on the second try. If the first resolve fails with that error, resolve again (File > Packages > Resolve Package Versions, or `xcodebuild -resolvePackageDependencies` twice). Cause unknown.
 
