@@ -4,6 +4,42 @@ What CYLWebViewController needs from this library so that its core can depend on
 completion, a loading state with a stop button, and one object that drives the field, the progress HUD, the error page and
 pull to refresh together while a page loads. Android core only in this task; the other platforms are `TODO` rows below.
 
+## TODO (2026-12-13): the four defects of the built-in launch view the web view's address page met (Android core)
+
+- Branch: `feat/webview-support` (worktree `C:/w/cylsearch-webview`), pull request 60 (draft, base `feat/url-back-forward-buttons`). Before the
+  work: fast-forwarded to `377f9462` (another session's fix of the React Native mock type) and merged the base again (`cb16d029`, merge
+  `d7bd25b9`).
+- Context: CYLWebViewController's Android example built its second-level address page with `CYLSearchView` and recorded four defects of
+  this library (its `docs/Examples.md`, the bullet "TODO: CYLSearchViewController, Android, seen while building the second-level page";
+  the use is in its `Example-Android/.../CYLExamplePages.kt`, class `CYLExampleAddressPage`, which builds a `launchView` of its own and
+  opens with an empty field because of them).
+- Prompt of the owner (verbatim, 2026-12-13): "continue fix TODO", with the list: "The library changes are Android only; HarmonyOS has no
+  thin top bar, so its progress is a centred box. / The title-gap fix and the default Liquid Glass are not yet on HarmonyOS, Flutter, React
+  Native or the Mini Program." (The prompt is English; no translation needed.)
+- Requirements (from the session that coordinates the web view work, 2026-12-13), Android core `:cylsearch`, additive API:
+  1. The built-in launch view lists the history or else the suggestions, never both: give it the two sections (recent with its clear
+     button, popular) as one CollectionViewClassifyMenu tag list, so an app needs no `launchView` of its own.
+  2. The page cannot open with the current text in the field, selected (`selectsAllOnFocus`), while the launch view shows: allow it; the
+     launch view stays until the person edits the text.
+  3. For a URL field (`applyURLFieldInput`) the history records the completed address (`CYLSearchURLCompletion`), not the text as typed.
+  4. The tags listed while typing (`suggestionsTagView`) and the launch view's tags use CollectionViewClassifyMenu's default style with
+     its default Liquid Glass, unless the app set a style.
+  5. `harmonyos/oh-package.json5`: the CollectionViewClassifyMenu pin moves to `da21687617f3f5cd7b0156d9941638c9a8abe52f` (its pull request
+     78); `ci-platforms.sh harmonyos`.
+  6. The job "React Native lint and tests" of the pull request failed after the merge of the base (`rnMocks.ts`, the bob build): see
+     whether the base fixed it, merge it, else find the cause.
+  7. Defaults stay where an existing app would notice; each default is named with its reason. Unit tests in the module's style, the
+     Android unit tests and the repository's checks, each defect shown in this repository's Android example on the emulator with
+     screenshots.
+- Acceptance:
+  - Full marks (100): the two-section launch view with tests (20); the launch view over a field that has text, selected, with tests (15);
+    the completed address in the history with tests (10); the default Liquid Glass style of both tag lists, an app's style kept, with tests
+    (15); `:cylsearch:testDebugUnitTest` and the local CI green (10); the HarmonyOS pin moved and `ci-platforms.sh harmonyos` green (5); the
+    React Native job explained and green locally (5); each of the four seen on the emulator in this repository's example, screenshots looked
+    at (10); documents, parity rows, CHANGELOG, the pull request body (5); commits pushed (5).
+  - Pass (60): the four changes exist in the Android core with green unit tests, pushed, and the documents say what is missing.
+- Status (2026-12-13): started; this entry is committed before the work.
+
 ## DONE (2026-12-12, a pass with missing points; TODO 2026-12-12): close the CYLSearch gaps the web view needs (Android core)
 
 - Branch: `feat/webview-support` (worktree `C:/w/cylsearch-webview`), based on `feat/url-back-forward-buttons` (pull request 59,
