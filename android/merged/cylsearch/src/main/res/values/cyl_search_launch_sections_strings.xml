@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by hand, Android only so far (docs/web-view-support.md): the title of the suggestions section of the launch view
+     with two sections (showsHistoryAndSuggestionsLaunchView). It moves into the iOS bundle
+     (Resources/CYLSearchViewController.bundle, key "search.popular") when iOS gets that launch view; then
+     scripts/import-ios-resources.py writes it into cyl_search_strings.xml and this file goes away. -->
+<resources>
+    <string name="cyl_search_popular">Popular searches</string>
+</resources>

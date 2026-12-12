@@ -179,6 +179,85 @@ address logic by hand; with this API:
 - Visible differences from today: a thin bar at the top instead of the box in the centre, the error page names the error and the
   address, and Retry removes the error page at once.
 
+## The address page: what the built-in launch view got (Android core, 2026-12-13)
+
+The four defects CYLWebViewController recorded while building its second-level address page (the TODO entry at the top). All four
+are in `CYLSearchView` and `CYLSearchBarView`; no new public class.
+
+| API | What it does | Default, and why |
+|:---|:---|:---|
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | The built-in launch view as ONE tag list with two sections: the history (`suggestionCache`, newest first) under the title of `suggestionCacheTitleLabel` with the list's own clear button (it calls `clearSuggestionCache()`), then every one of `suggestions` under `suggestionsSectionTitle`. An empty section is left out; with both empty no launch view shows. A tapped tag is a selected suggestion (`searchViewDidSelectSuggestion` with the index counted through the sections, then `submitsOnSuggestionSelection`). | False. `showsSuggestionsLaunchView` (the history or else the suggestions, the iOS behaviour) stays what it was; an app that has it on sees no change. True replaces a `launchView` of the app and `showsSuggestionsLaunchView`; setting either turns it off. |
+| `CYLSearchView.launchTagView` | That tag list (`CYLTagListView`), created on first read, for styling. | CollectionViewClassifyMenu's default style, Liquid Glass tags and boards, no background of its own. New view: nothing to keep. |
+| `CYLSearchView.suggestionsSectionTitle` | The title of the suggestions section. | Null: the localized "Popular searches" (en, ja, zh-Hans, zh-Hant, hand-written in `res/values*/cyl_search_launch_sections_strings.xml` until the iOS bundle has `search.popular`). The history section's title is the existing `suggestionCacheTitleLabel.text` ("Recent searches"). |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | A launch view (the built-in ones or the app's `launchView`) also shows while the field has text, until the person changes the text: typing, deleting, the clear button, a tapped suggestion. Results and suggestions stay away until then. Set the text before `showSearch` (`setQuery(text, false)`); a text set from code is not a change; each opening starts again. With the bar's `selectsAllOnFocus` the text is selected when the search opens. | False: a launch view shows only while the query is empty, as before. An app that opens its search with a query (or restores one) expects its results. |
+| `CYLSearchBarView.isURLField` | The field holds an address. A `CYLSearchView` then records a submitted text in its history as `CYLSearchURLCompletion.completedURL(text)`. The delegate's `searchViewDidSubmitText` still gets the text as typed. | False; `applyURLFieldInput()` turns it on. That preset is new in this pull request, so no released app changes; set `isURLField = false` after the preset to record the text as typed. |
+| `suggestionsTagView` (existing), its starting style | CollectionViewClassifyMenu's default style with Liquid Glass tags and section boards (`backgroundStyle`, `sectionBackgroundStyle`), and a clear list background. Set once when the view is created; a style the app sets later (`suggestionsTagView.style = …`) is never replaced. | CHANGED DEFAULT, the only one of this task: before, the list kept the tag list's flat default on its grouped background. An existing app with tag suggestions sees glass tags on a glass board on Android 12 and later (flat below, where the device draws no glass). Reason: the owner's rule "Liquid Glass first" and the request (the tags look like the lists around them). To get the old look back: `suggestionsTagView.style = CYLMenuStyle.defaultStyle()`. |
+
+Why the list background is clear: with the tag list's default grouped background the short list of matching tags drew a grey band on
+the page (seen on the emulator, first run), and the launch list and the typing list had different page colours. The search page draws
+the background (`pageBackgroundColor`), as `CYLSearchTagListStyle.applyDefaults` already does for the example's lists.
+
+### Usage: a second-level address page
+
+```kotlin
+val searchView = CYLSearchView(activity).apply {
+    delegate = this@AddressPage
+    searchBarView.applyURLFieldInput()                 // URL keyboard, Go, select all on focus; history = completed addresses
+    suggestionCacheName = "Addresses"                  // the history (a database, kept between launches)
+    suggestions = popularAddresses                     // the Popular section, and the matches while typing
+    submitsOnSuggestionSelection = true                // a tapped tag loads
+    showsHistoryAndSuggestionsLaunchView = true        // Recent (with the clear button) and Popular, one tag list
+    showsLaunchViewUntilTextChanges = true             // the two sections stay under the current address
+    suggestionCacheTitleLabel.text = "Recent"          // optional: the section titles
+    suggestionsSectionTitle = "Popular"
+}
+
+fun show(currentAddress: String) {
+    searchView.setQuery(currentAddress, false)         // in the field, selected when the page opens
+    searchView.showSearch(activity)
+}
+
+override fun searchViewDidSubmitText(searchView: CYLSearchView, text: String): Boolean {
+    load(CYLSearchURLCompletion.completedURL(text))    // the text as typed; the history already holds the completed address
+    return false                                       // lets the page close
+}
+```
+
+No `launchView`, no `CYLMenuDataSource`, no `addHistoryDidChangeListener`, no `clearsQueryOnClose` and no tag style in the app. This
+repository's example: `android/merged/app/.../CYLSearchAddressPageFragment.kt` (Examples tab, row "Address page";
+`adb shell am start -n com.cyl.search.example/.MainActivity --ei CYLDemoTab 1 --es CYLDemoPage address`).
+
+### What ran (2026-12-13, Windows host, JDK 17, Gradle 9.4.1)
+
+- `:cylsearch:testDebugUnitTest`: 224 tests, 0 failures (216 before; 8 new in `CYLSearchLaunchSectionsTest`). `:app:testDebugUnitTest`:
+  19 tests, 0 failures. `:app:assembleDebug`: built.
+- Emulator `emulator-5558`, this repository's example, light mode, Liquid Glass look. Seen, in this order: the first-level field with the
+  address; a tap opens the page with the address in the field, selected, over "Popular searches" (four tags on a glass board, no history
+  yet); typing `localhost:8765/tall.html` replaces the selection and lists the one matching tag, glass, no grey band; Go closes the page
+  and the first-level field shows `http://localhost:8765/tall.html`; a second tap opens the page with that address selected over "Recent
+  searches" (one tag, `http://localhost:8765/tall.html`, the completed address, with the trash button) and "Popular searches"; the trash
+  button empties the history and leaves "Popular searches". The six raw screenshots are on the Windows host only (the session's
+  scratch folder, `search3-0` to `search3-5`).
+- `bash scripts/ci-platforms.sh harmonyos` at the new HarmonyOS pin: 128 host tests pass, 0 accessibility problems, 711 of 711 parity
+  rows, example tag list, fold and pin checks ok. `bash scripts/ci-platforms.sh react-native` on the merged tree (system Node 22):
+  lint 0 errors (2 warnings), typecheck, 53 tests in 6 suites, the package build: all pass.
+- The React Native job of the pull request: it failed on the merge `462eb0ba` because the shared test mocks
+  (`src/testSupport/rnMocks.ts`, from the base branch) were compiled by the package's type build. Two fixes arrived since: `377f9462` on
+  this branch (the mock factory's result is typed) and `cb16d029` on the base (`tsconfig.build.json` keeps the mocks out of the type
+  build), merged here as `d7bd25b9`. All 16 checks were green on `377f9462` before this task's first push.
+
+### TODO
+
+- TODO: the screenshots are not stitched, labelled or published to the image repository (tag `docs`); dark mode and the flat look of
+  the example's switch were not looked at on the emulator (the emulator is shared: its system night mode was not changed).
+- TODO: the HarmonyOS example was not built with hvigor at the pin `da216876` in this task (host checks only).
+- TODO: "Popular searches" is not in the iOS string table; `showsHistoryAndSuggestionsLaunchView`, `launchTagView`,
+  `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges`, `isURLField` and the Liquid Glass default of the suggestion tags exist on
+  Android only (rows below). The Flutter and React Native bridges show the new default look on Android (they set no style on
+  `suggestionsTagView`) but do not pass the new properties through; neither host was built in this task.
+- TODO: a suggestion that is both in the history and in `suggestions` shows in both sections (the Popular section is the whole list).
+- The repository rule says to stop the emulator after a run; the task said the emulator is shared: only the app was force-stopped.
+
 ## Other platforms
 
 Not ported in this task. `TODO` by default (rule `cyl-api-parity`); the Android core → iOS table with these rows is
@@ -193,13 +272,18 @@ Not ported in this task. `TODO` by default (rule `cyl-api-parity`); the Android 
 | `CYLSearchPageLoadCoordinator`, `CYLSearchPageLoadState`, `CYLSearchPageLoadPhase` | TODO (Mac session) | TODO | TODO | TODO | TODO |
 | `setRefreshHandler(handler, scrollView, triggerMode)` | TODO (Mac session) | TODO | TODO | TODO | TODO |
 | The text "Stop" in the shared string table (`search.stop`) | TODO (the iOS bundle first, then the import scripts) | TODO | TODO | TODO | TODO |
+| `showsHistoryAndSuggestionsLaunchView`, `launchTagView`, `suggestionsSectionTitle` (2026-12-13) | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `showsLaunchViewUntilTextChanges` (2026-12-13) | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `isURLField`: the completed address in the history (2026-12-13) | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| The default look of `suggestionsTagView`: the tag list's default style with Liquid Glass (2026-12-13) | TODO (Mac session) | TODO | TODO (Android host: by the core) | TODO (Android host: by the core) | TODO |
+| The text "Popular searches" in the shared string table (`search.popular`) | TODO (the iOS bundle first, then the import scripts) | TODO | TODO | TODO | TODO |
 
 ## HarmonyOS: re-exports
 
 `harmonyos/cylsearch/Index.ets` re-exports, in a block of its own at the end, public symbols of the library's dependencies, so a module
 that declares `cyl-search-view-controller` only can name them. Checked against the `Index.ets` of each module at the pinned commits
 (`harmonyos/oh-package.json5`; since 2026-12-13: CYLTableViewPlaceHolder `5a3224d1`, its pull request 82 with the HarmonyOS port of the top bar
-and of `PageLoadFailed`; CollectionViewClassifyMenu `d2fd13be`, its pull request 78: the list title is drawn, close to its board;
+and of `PageLoadFailed`; CollectionViewClassifyMenu `da216876` since the second move of 2026-12-13 (`d2fd13be` before; both on the branch of its pull request 78: the list title is drawn, close to its board);
 CYLTabBarController `b10d4702`, unchanged. Both new pins are commits of unmerged branches. Before: `7dbe5e1f` and `c8e913ff`.)
 
 - From `cyl-table-view-place-holder`: `CYLPlaceholderHUD`, `CYLPlaceholderHUDStyle`, `CYLPlaceholderHUDMaskType`, `CYLPlaceholderHUDState`,

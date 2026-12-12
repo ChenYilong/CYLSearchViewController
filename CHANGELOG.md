@@ -42,7 +42,14 @@ the other platforms (`TODO`): docs/web-view-support.md.
   types, and the lifecycle registry of CYLDeallocBlockExecutor (new dependency `cyl-utils`). Since 2026-12-13 also
   `CYLPlaceholderHUDProgressStyle`, `CYLPlaceholderHUDTopBarView` and `CYLPlaceholderScenarioCatalog` (the thin top bar and the
   `PageLoadFailed` page), with the HarmonyOS pins CYLTableViewPlaceHolder `5a3224d1` and CollectionViewClassifyMenu `d2fd13be`. Built
-  with hvigor through CYLWebViewController's HarmonyOS package.
+  with hvigor through CYLWebViewController's HarmonyOS package. The CollectionViewClassifyMenu pin moved on to `da216876` (host checks).
+- `CYLSearchView` (2026-12-13, for a second-level address page): `showsHistoryAndSuggestionsLaunchView` (the built-in launch view as
+  one tag list, `launchTagView`, with the sections Recent, with its clear button, and Popular, titled by `suggestionsSectionTitle`),
+  `showsLaunchViewUntilTextChanges` (a launch view stays over a text in the field until the person changes it); both false by default.
+  `CYLSearchBarView.isURLField` (on after `applyURLFieldInput()`): the history records the completed address.
+- Changed default: the tags of `CYLSearchView.suggestionsTagView` start with CollectionViewClassifyMenu's default style with Liquid
+  Glass tags and section boards and a clear list background (the flat default on a grouped background before). A style the app sets
+  stays; `suggestionsTagView.style = CYLMenuStyle.defaultStyle()` gives the earlier look.
 
 ## 0.1.4, compared with `0.1.3`
 

@@ -812,12 +812,20 @@ class CYLSearchBarView @JvmOverloads constructor(
         }
 
     /**
+     * Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted
+     * text in its history as the completed address (`CYLSearchURLCompletion.completedURL`), not as typed; its delegate
+     * still gets the text as typed. False by default.
+     */
+    var isURLField: Boolean = false
+
+    /**
      * The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as
      * the return key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it
      * combines with any look of `applyPreset` (a web view's address field: `applyPreset(NavigationField)`, then this).
      * Complete the typed text with `CYLSearchURLCompletion.completedURL`.
      */
     fun applyURLFieldInput() {
+        isURLField = true
         keyboardType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
         autocapitalizationType = CYLTextAutocapitalizationType.None
         autocorrectionType = CYLTextAutocorrectionType.No
