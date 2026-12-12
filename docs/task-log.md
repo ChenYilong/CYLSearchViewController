@@ -5353,3 +5353,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - S6326 (regex with several spaces): `scripts/react-native-api-alignment.py` two patterns, `^ {2}`.
 - S6516 (lambda for a functional interface): Android `CYLSearchBarView.kt`, `searchIconTicker` is a `Runnable { }`.
 - Checks: mini program `node --test test/*.test.js` 229 pass, the same 7 example-sync failures as on master; React Native `tsc` clean, lint 0 errors, jest 71 tests pass (`index.test.tsx` fails to parse react-native on master too); all 7 generators run, `git diff -- docs` empty, `test_wrapper_api_alignment.py` OK; `:cylsearch:compileDebugKotlin` BUILD SUCCESSFUL.
+## DONE (2026-12-12): Release RAM run on the owner's order, Windows section
+
+- Prompt: the Release RAM order, English only: find the document, read the Windows and macOS sections, run the one that matches this
+  machine, and if a section is missing write the scripts in the repository root and test them, mainly the forced restart of an emulator
+  that is in use. Both sections and the scripts already existed (`docs/Release-RAM.md`, `release-ram.ps1`, `scripts/release-ram/`), so
+  the Windows section was run as written and nothing was rewritten.
+- Result: Copilot app and `explorer.exe` restarted, Android `emulator-5558` and HarmonyOS `Mate 70 Pro` started and booted; a busy
+  Android emulator was refused without `-Force` and restarted with it (51 s). Sessions notified. Record: docs/Release-RAM.md, "Test record (2026-12-12, Windows)".
+- Status: DONE. Not run: the pasted `Free-RAM.ps1 -FreeDisk` commands (they delete files; owner's order needed).
