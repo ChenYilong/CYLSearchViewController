@@ -5273,3 +5273,13 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Acceptance (100): the four placement cases are tested (navigation controller, none, hand-placed in a container, opted out), the core's
   own bars are unchanged, the full iOS suite passes, screenshots, CHANGELOG and contract C updated, other platforms logged.
   Acceptance (60): the default and the log work on iOS with tests.
+
+## DONE (2026-12-13): the search bar is in a navigation bar by default (iOS)
+
+- Result: `embedsInNavigationBar` (true by default) moves a bar placed directly in a view controller's view into the navigation bar;
+  the views below it move to the top of the safe area; DEBUG logs a bar left outside when neither API was called; a hidden field of
+  `CYLSearchView` takes no space; the bar slides in with the page push (`9a29cc80`).
+- Evidence: iOS suite on an iPhone 17 Pro simulator (iOS 26.5, Xcode 27.2): 234 tests, 0 failures. CYLWebViewController with this
+  commit, both navigation styles (2026-12-13, commit bd17484): ![address bar in the navigation bar](https://github.com/ChenYilong/ChenYilong/blob/master/CYLWebViewController/docs/assets/2026-12-13_iOS-26.5_iPhone17Pro-sim_Xcode27.2_bd17484_address-bar-in-navigation-bar.png?raw=true)
+- Score: 90 of 100. TODO (5 points): screenshots of the CYLSearch example pages. TODO (5 points): Android, HarmonyOS, mini program,
+  Flutter and React Native still need the explicit call or prop.
