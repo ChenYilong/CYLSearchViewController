@@ -1,0 +1,30 @@
+# URL field: default search engine and clipboard tag / URL 输入框：默认搜索引擎与剪切板标签
+
+## TODO (2026-12-13): default search engine; a reserved "text you copied" tag
+
+### Prompt / 原始指令
+
+> cylweb在点击输入框的时候也应展示 cvcm的搜索备选框。这个已经有该样式。直接调用接口就能实现不需要改CYLSearch。另需要新增修改：属于URL样式的CYLSearch并暴露配置或者参数允许指定默认搜索引擎。输入非http请求，使用默认搜索引擎搜索。 同时修改搜索备选框，新增一个保留cvcm的tag，如附件所示，为剪切框。点击该tag后需要读取剪切板，这里可能涉及权限控制，如有必要需要申请用户批准读取剪切板。注意附件里不是cvcm样式，我们仅仅提取文字，以及基本的设计要素，还是要保留cvcm的风格。
+
+English: In CYLWeb, tapping the input field should also show CollectionViewClassifyMenu's search suggestions; that style already exists and needs only an API call, no CYLSearch change. New changes: the URL-style CYLSearch gets a setting for the default search engine; text that is not an http request is searched with it. The suggestions also get a reserved CVCM tag for the clipboard, as in the attachment. Tapping it reads the clipboard; ask the user for permission if the system needs it. The attachment is not in CVCM style: take only its text and basic design elements, and keep CVCM's style.
+
+The attachment (Chrome on iOS): under the field, a row with a magnifier and the text "Text that you copied", above the history rows.
+
+### Requirements / 需求
+
+| # | [EN] | [CN] | Points |
+|:---|:---|:---|---:|
+| 1 | A public setting for the URL field's search engine (a URL template with a placeholder for the query), with a documented default | URL 输入框的默认搜索引擎可配置（带查询占位符的 URL 模板），默认值写入文档 | 20 |
+| 2 | Submitted text that is not a web address opens that engine with the encoded text; addresses behave as today. Tests cover words, a host without scheme, `localhost:port`, Chinese text and `&` | 非网址输入用该引擎搜索（编码后）；网址行为不变。测试覆盖：单词、无 scheme 的域名、`localhost:端口`、中文、`&` | 30 |
+| 3 | A reserved tag "Text that you copied" in the suggestions, in CVCM's default style, shown only when the clipboard has text | 备选框中的保留标签“Text that you copied”，CVCM 默认样式，仅当剪切板有文字时显示 | 20 |
+| 4 | The clipboard is read only after a tap. A refused or empty read does nothing visible but a short message | 只在点击后读取剪切板；被拒绝或为空时仅给出简短提示 | 15 |
+| 5 | iOS and Android cores, run on a simulator and an emulator, screenshots, docs | iOS 与 Android 核心，模拟器运行、截图、文档 | 15 |
+
+### Permission / 权限
+
+- **[EN]** To check while implementing: iOS 16 and later asks the user before an app reads text another app copied; `UIPasteboard.hasStrings` tells whether there is text without reading it. Android has no runtime permission for this; a focused app may read, and Android 12 and later shows a notice. No app permission is added unless a test shows one is needed.
+- **[CN]** 实现时核实：iOS 16 及以上在 App 读取其他 App 复制的文字前会询问用户；`UIPasteboard.hasStrings` 可在不读取内容的情况下判断有无文字。Android 无对应的运行时权限，前台焦点 App 可读取，Android 12 及以上会显示提示。除非测试证明需要，不新增权限声明。
+
+### Status / 状态
+
+TODO, score **0 / 100**: recorded only; no code yet. / 仅记录，尚未编写代码。
