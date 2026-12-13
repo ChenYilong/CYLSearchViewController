@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.cyl.search.CYLSearchBarPreset
+import com.cyl.search.CYLSearchBarCancelButtonStyle
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
 import com.cyl.search.CYLSearchTagListStyle
@@ -75,6 +76,8 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
 
     private fun addressPage(context: Context): CYLSearchView = searchView ?: CYLSearchView(context).apply {
         searchBarView.applyURLFieldInput()
+        searchBarView.cancelButtonStyle = CYLSearchBarCancelButtonStyle.Icon
+        showsCopiedTextTag = true
         searchBarView.placeholder = context.getString(R.string.example_address_placeholder)
         suggestionCacheName = "CYLExampleAddresses"
         suggestions = POPULAR
