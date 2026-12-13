@@ -1423,6 +1423,14 @@ extension CYLSearchExampleSearchBarTests {
         runLoop(0.3)
         XCTAssertTrue(contained.superview === container)
         XCTAssertNil(page.navigationItem.titleView)
+        XCTAssertTrue(contained.reportedNavigationBarPlacement)
+
+        // A bar button item's custom view is in the navigation bar already: nothing to report.
+        let accessory = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
+        page.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: accessory)
+        runLoop(0.3)
+        XCTAssertNil(page.navigationItem.titleView)
+        XCTAssertFalse(accessory.reportedNavigationBarPlacement)
         window.isHidden = true
     }
 

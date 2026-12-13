@@ -141,6 +141,8 @@ extension CYLSearchBarView {
 
     func embedByDefault() {
         guard window != nil, isPageSearchBar, let host = superview else { return }
+        // The custom view of a bar button item is in a navigation bar already: nothing to move or report.
+        guard !sequence(first: host, next: \.superview).contains(where: { $0 is UINavigationBar }) else { return }
         // Only a direct subview of a view controller's view is moved: a bar in a container belongs to that layout.
         guard !isOwnedBySearchController, !(host is UIScrollView), let viewController = host.next as? UIViewController else {
             return reportNavigationBarPlacement("is not in a navigation bar")
@@ -170,7 +172,7 @@ extension CYLSearchBarView {
         NSLayoutConstraint.activate(anchored.map { constraint in
             constraint.replacing(self, with: host.safeAreaLayoutGuide)
         })
-        reportNavigationBarPlacement("moved into the navigation bar by default")
+        reportNavigationBarPlacement("moved into the navigation bar by default", from: host)
     }
 
     // The constraints of `host` that put the top of another view against this bar; removing the bar drops them.
@@ -184,12 +186,15 @@ extension CYLSearchBarView {
         }
     }
 
-    private func reportNavigationBarPlacement(_ outcome: String) {
+    private func reportNavigationBarPlacement(_ outcome: String, from container: UIView? = nil) {
         #if DEBUG
         guard embedsInNavigationBarChoice == nil, !reportedNavigationBarPlacement else { return }
         reportedNavigationBarPlacement = true
-        NSLog("[CYLSearch] CYLSearchBarView %@. Call embedInNavigationBar(of:) to place it, or set "
-              + "embedsInNavigationBar = false to keep it where it is.", outcome)
+        // The bar of a search controller is placed by the controller.
+        let place = isOwnedBySearchController ? "install(in:) of its CYLSearchController" : "embedInNavigationBar(of:)"
+        NSLog("[CYLSearch] CYLSearchBarView in %@ %@. Call %@ to place it, or set "
+              + "embedsInNavigationBar = false to keep it where it is.",
+              (container ?? superview).map { String(describing: type(of: $0)) } ?? "no superview", outcome, place)
         #endif
     }
 }

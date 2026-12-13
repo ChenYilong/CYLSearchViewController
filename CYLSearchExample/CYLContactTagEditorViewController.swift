@@ -314,6 +314,8 @@ final class CYLContactTagEditorViewController: UIViewController {
 
         placeholderArea.isUserInteractionEnabled = false
         placeholderArea.isHidden = true
+        // The sheet has its own title row: the search bar stays where the sheet puts it.
+        searchBar.embedsInNavigationBar = false
         for subview in [cancelButton, titleLabel, doneButton, syncButton, searchBar, tagListView] as [UIView] {
             subview.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(subview)
