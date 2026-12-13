@@ -74,6 +74,7 @@
 		E940950CEF9FDF271D8F9298 /* CYLTabBarConfiguration_svga.json in Resources */ = {isa = PBXBuildFile; fileRef = E639AD5AA798F5082F43D0D8 /* CYLTabBarConfiguration_svga.json */; };
 		EB367029D0CEFF9B0F0005E4 /* CollectionViewClassifyMenu in Frameworks */ = {isa = PBXBuildFile; productRef = A16DD7E4E2470848DD301B9A /* CollectionViewClassifyMenu */; };
 		F38B677AA6E4A8ACB269DBB1 /* CYLSearchControllerSwipeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0E3687D9D4887B546909809 /* CYLSearchControllerSwipeTests.swift */; };
+		B7C1A2D3E4F5061728394A5C /* CYLSearchWebSupportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7C1A2D3E4F5061728394A5B /* CYLSearchWebSupportTests.swift */; };
 		F885FC21B72F86495233668B /* CYLSearchExampleSearchBarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0947CF42D2DA6F8237ACB4DB /* CYLSearchExampleSearchBarTests.swift */; };
 		FDCFC5C781A810620E377B67 /* CYLAnimatedItem in Frameworks */ = {isa = PBXBuildFile; productRef = A346134A2D8D199353639270 /* CYLAnimatedItem */; };
 		FEE54B0D15A5A8F081936EBB /* CYLBadge in Frameworks */ = {isa = PBXBuildFile; productRef = 788FD6BFF708EE66356C3C14 /* CYLBadge */; };
@@ -148,6 +149,7 @@
 		E21AAD40352A177CEA2EB58D /* CYLContactListViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLContactListViewController.swift; sourceTree = "<group>"; };
 		E639AD5AA798F5082F43D0D8 /* CYLTabBarConfiguration_svga.json */ = {isa = PBXFileReference; includeInIndex = 1; path = CYLTabBarConfiguration_svga.json; sourceTree = "<group>"; };
 		F0E3687D9D4887B546909809 /* CYLSearchControllerSwipeTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchControllerSwipeTests.swift; sourceTree = "<group>"; };
+		B7C1A2D3E4F5061728394A5B /* CYLSearchWebSupportTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchWebSupportTests.swift; sourceTree = "<group>"; };
 		F1CBD31BF12B1F79D35D8197 /* CYLLaunchScreen.storyboard */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file.storyboard; name = CYLLaunchScreen.storyboard; path = CYLSearchViewController/CYLLaunchScreen.storyboard; sourceTree = "<group>"; };
 		F4A1C23458E19D7F7CAAFED2 /* CYLSearchDiscoverViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchDiscoverViewController.swift; sourceTree = "<group>"; };
 		F4F6F46916412F7ED18F8179 /* CYLSearchIssueScenarioTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchIssueScenarioTests.swift; sourceTree = "<group>"; };
@@ -283,6 +285,7 @@
 				75595E2688B0F4B5F4BDEB14 /* CYLSearchExampleTestSupport.swift */,
 				2C07A531093A655B51143D2C /* CYLSearchControllerDemoTests.swift */,
 				F0E3687D9D4887B546909809 /* CYLSearchControllerSwipeTests.swift */,
+				B7C1A2D3E4F5061728394A5B /* CYLSearchWebSupportTests.swift */,
 				A1F3E0C25D7B4A1980C3F002 /* CYLSearchAPIFenceTests.swift */,
 				9D3AA5758E049D4F2C8D5120 /* CYLSearchControllerLaunchViewTests.swift */,
 				07AE3162F5E8114044687B22 /* CYLSearchControllerLifecycleTests.swift */,
@@ -473,6 +476,7 @@
 				3EC747682D98032230EA997F /* CYLSearchExampleTestSupport.swift in Sources */,
 				B94D7DE24672FBC17581BFAC /* CYLSearchControllerDemoTests.swift in Sources */,
 				F38B677AA6E4A8ACB269DBB1 /* CYLSearchControllerSwipeTests.swift in Sources */,
+				B7C1A2D3E4F5061728394A5C /* CYLSearchWebSupportTests.swift in Sources */,
 				A1F3E0C25D7B4A1980C3F001 /* CYLSearchAPIFenceTests.swift in Sources */,
 				7CD022B63D4149C07ADAE43A /* CYLSearchControllerLaunchViewTests.swift in Sources */,
 				7AA89C0A5E0FB667EDC747A2 /* CYLSearchControllerLifecycleTests.swift in Sources */,

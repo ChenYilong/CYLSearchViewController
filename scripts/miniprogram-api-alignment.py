@@ -158,10 +158,12 @@ def detect(text, owner, swift, kind, kotlin):
     if kind == 'method' and android.CONFORMANCE.match(swift):
         return 'N/A: a UIKit protocol conformance (the components report the same events to the model)'
     if kind == 'case':
-        name = swift.split('.')[-1]
         frozen = frozen_enum(text, owner)
-        if frozen is not None and re.search(r'^\s*' + re.escape(name) + r'\s*:', frozen, re.M):
-            return f'`{owner}.{name}`'
+        # A case is written `flat` on iOS and `Flat` where the enum follows the Android spelling.
+        for name in dict.fromkeys([swift.split('.')[-1], swift.split('.')[-1][:1].upper() + swift.split('.')[-1][1:]]):
+            if frozen is not None and re.search(r'^\s*' + re.escape(name) + r'\s*:', frozen, re.M):
+                return f'`{owner}.{name}`'
+        name = swift.split('.')[-1]
         return f'`{owner}.{name}`' if re.search(re.escape(owner) + r'\["' + re.escape(name) + r'"\]\s*=', text) else None
     if body_of(text, owner) is None:
         return None

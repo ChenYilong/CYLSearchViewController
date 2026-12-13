@@ -263,7 +263,7 @@ only the `holding` path sets it.
 Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 <!-- miniprogram-api-alignment:begin -->
-Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
+Rows: 544; implemented or N/A 519, TODO 25; score 95/100.
 
 | iOS public API | Doc comment | Mini program |
 | :--- | :--- | :--- |
@@ -308,6 +308,9 @@ Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
 | **enum `CYLSearchBarSearchButtonStyle`** | What the default search button of a bar shows. | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | The button shows a title, "Search" localized by default (`searchButtonTitle` changes it). | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | The button shows an icon in a filled capsule, the core's built-in magnifier by default (`searchButtonImage` changes it). The default. | `CYLSearchBarSearchButtonStyle.icon` |
+| **enum `CYLSearchBarBackForwardButtonStyle`** | The look of the back and forward buttons of `showsBackForwardButtons`. | `CYLSearchBarBackForwardButtonStyle` |
+| `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle (the default). | `CYLSearchBarBackForwardButtonStyle.Flat` |
+| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through: the Liquid Glass material on iOS 26 and later, flat below it. | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` |
 | **enum `CYLSearchBarStyle`** | The fixed look of the whole bar: the field on the left stays, the items are appended after its text. | `CYLSearchBarStyle` |
 | `CYLSearchBarStyle.plain` | The field as configured by its own properties (the default; nothing is changed). | `CYLSearchBarStyle.plain` |
 | `CYLSearchBarStyle.bordered` | A capsule with a 1 pt secondary-label-colored border on the system background, the field and its items inside one outline (the Discover search bar). | `CYLSearchBarStyle.bordered` |
@@ -319,6 +322,8 @@ Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | The text changed (typing, the clear button, Cancel with `clearsTextOnCancel`). | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | The keyboard's Search key. | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | Cancel was tapped. | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false. | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false. | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | The navigation button before the field (`navigationIcon`, `navigationImage`). | `CYLSearchBarViewDelegate.searchBarViewNavigationButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewVoiceButtonClicked:` | The voice button (`showsVoiceButton`). Start speech recognition here and pass the result to `-setText:submit:`. | `CYLSearchBarViewDelegate.searchBarViewVoiceButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:` | Asks whether the query may be submitted (the Search key, the submit button or `-setText:submit:` with YES). Return NO to keep it. Without this method, every non-empty query is submitted. | `CYLSearchBarViewDelegate.searchBarViewShouldSubmitText` |
@@ -333,6 +338,12 @@ Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
 | `CYLSearchBarView.textField` | The text field inside the field. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws its `<input>` from the properties |
 | `CYLSearchBarView.fieldView` | The rounded field that holds the magnifier, the text and `trailingAccessoryViews`. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws it from the properties |
 | `CYLSearchBarView.searchIconView` | The magnifier at the start of the field (decorative: hidden from VoiceOver). | N/A: the mini program has no view objects; `<cyl-search-bar>` draws it from the properties |
+| `CYLSearchBarView.backButton` | The back button before the bar (`showsBackForwardButtons`); a tap calls `searchBarViewBackButtonClicked`. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws it from the properties |
+| `CYLSearchBarView.forwardButton` | The forward button after the bar (`showsBackForwardButtons`); a tap calls `searchBarViewForwardButtonClicked`. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws it from the properties |
+| `CYLSearchBarView.showsBackForwardButtons` | Shows the back button before the bar and the forward button after it, the URL style of a web view's address bar (Android `showsBackForwardButtons`). Default false. | `CYLSearchBarView.showsBackForwardButtons` |
+| `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and ignores taps. Default true. | `CYLSearchBarView.canGoBack` |
+| `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). Default true. | `CYLSearchBarView.canGoForward` |
+| `CYLSearchBarView.backForwardButtonStyle` | The look of both buttons: `.flat` (default) or `.liquidGlass` (flat below iOS 26). Can be switched at any time. | `CYLSearchBarView.backForwardButtonStyle` |
 | `CYLSearchBarView.cancelButton` | The Cancel button after the field (`showsCancelButton`). | N/A: the mini program has no view objects; `<cyl-search-bar>` draws it from the properties |
 | `CYLSearchBarView.placeholderLabel` | Draws the placeholder at the full font size, cut off with an ellipsis when it does not fit. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws it from the properties |
 | `CYLSearchBarView.navigationButton` | The button before the field. It is shown when `navigationIcon` is not none or `navigationImage` is set, and `leadingView` is nil; taps call `-searchBarViewNavigationButtonClicked:` and `navigationHandler`. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws it from the properties |
@@ -597,6 +608,28 @@ Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
 | `CYLSearchBarPreset.outlined` | A bordered rounded rectangle (radius 8) with a magnifier. | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | Applies one of the core's looks. Every preset starts from the plain look, so applying another one replaces the first. Call it before `addItem(_:)` and `embedInNavigationBar(of:)`. | `CYLSearchBarView.applyPreset` |
+| **enum `CYLSearchPageLoadPhase`** | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | TODO |
+| `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | TODO |
+| `CYLSearchPageLoadPhase.loading` | A page is loading. | TODO |
+| `CYLSearchPageLoadPhase.finished` | The page finished loading. | TODO |
+| `CYLSearchPageLoadPhase.failed` | The page could not be loaded. | TODO |
+| **class `CYLSearchPageLoadState`** | The state machine of a page load, without views: the events keep the names of the Android `CYLSearchPageLoadCoordinator`. | TODO |
+| `CYLSearchPageLoadState.phase` | Where the load stands. | TODO |
+| `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; nil before the first page and after the page was left. | TODO |
+| `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | TODO |
+| `CYLSearchPageLoadState.failureDescription` | The description of the failure while `phase` is `.failed`, else nil. | TODO |
+| `CYLSearchPageLoadState.isRefreshing` | True from a pull to refresh until the page finishes, fails or is left. | TODO |
+| `CYLSearchPageLoadState.isLoading` | Whether the field shows its stop button: a page is loading. | TODO |
+| `CYLSearchPageLoadState.showsProgress` | Whether the progress shows: a page is loading, is not at the end yet, and no pull to refresh shows its own indicator. | TODO |
+| `CYLSearchPageLoadState.showsFailure` | Whether the error page shows. | TODO |
+| `CYLSearchPageLoadState.pageStarted(_:)` | A page started loading (`url` may be nil); keeps an error page whose failure arrived before this start. | TODO |
+| `CYLSearchPageLoadState.progressChanged(_:)` | The load progress changed (0 to 1, clamped); progress before the start begins the load. | TODO |
+| `CYLSearchPageLoadState.pageFinished(_:)` | The page finished loading; the end of a failed load keeps the error page. | TODO |
+| `CYLSearchPageLoadState.pageFailed(_:description:)` | The page could not be loaded; `description` is shown by the error page. | TODO |
+| `CYLSearchPageLoadState.pageLeft()` | The page was left: the state is idle again. | TODO |
+| `CYLSearchPageLoadState.addressChanged(_:)` | The address changed without a new load (a fragment, a history step); nil keeps the old one. | TODO |
+| `CYLSearchPageLoadState.refreshStarted()` | A pull to refresh started: the progress hides until the load ends. | TODO |
+| `CYLSearchPageLoadState.retryStarted()` | The retry of a failed load started: the error page leaves at once. | TODO |
 | **class `CYLSearchResources`** | Images and localized strings of `CYLSearchViewController.bundle`, the resource bundle of this pod. | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | The resource bundle, found next to this class's framework or in the main bundle; nil when it is missing. | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | Posted after a built-in history store changed (a query was added or removed, or the history cleared), whoever changed it: the object is the store, and `userInfo` holds `"policy"` (the raw value of `CYLSearchSuggestionCachePolicy`) and `"… | `CYLSearchResources.historyDidChangeNotification` |
@@ -655,6 +688,9 @@ Rows: 508; implemented or N/A 508, TODO 0; score 100/100.
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | Turns `list` into a grid of `columns` plain titles per row (CollectionViewClassifyMenu's `gridStyle(itemsPerRow:)`, 17 pt medium text, 36 pt rows 16 pt apart, a tag's own image at its own size), the look of the iOS example's discover top… | `CYLSearchTagListStyle.applyGrid` |
 | `CYLSearchTagListStyle.backgroundStyle(named:)` | The background style for `name`: Liquid Glass for "liquidGlass" (any case), flat for any other name. | `CYLSearchTagListStyle.backgroundStyle` |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | Sets the background of every tag of `list` by name, the one parameter of a Liquid Glass list: "liquidGlass" (case-insensitive) is the glass material (flat below iOS 26), anything else, "" or "flat" is flat. The list's other style values… | `CYLSearchTagListStyle.applyBackgroundStyle` |
+| **class `CYLSearchURLCompletion`** | Turns what a person typed into a URL field into the address to load (scheme completion), and says whether a text names a scheme. The same rule on every platform. | TODO |
+| `CYLSearchURLCompletion.completedURL(_:)` | The address for `text`: trimmed; an empty text stays empty; a text with a scheme stays (`localhost:8080` is a host with a port); `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | TODO |
+| `CYLSearchURLCompletion.hasScheme(_:)` | Whether `text` already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number. | TODO |
 | **enum `CYLSearchSuggestionStyle`** | How the suggestions are shown under the search bar (`CYLSearchView.suggestionStyle`). | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | One suggestion per row with its icon, in `suggestionsTableView`. | `CYLSearchSuggestionStyle.list` |
 | `CYLSearchSuggestionStyle.tags` | Tags that wrap like words, in `suggestionsTagView` (CollectionViewClassifyMenu's `CYLTagListView`). | `CYLSearchSuggestionStyle.tags` |

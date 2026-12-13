@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
+Score: 95/100 (544 of 569 rows; API 519/544, demos 25/25; TODO left 25).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -281,6 +281,9 @@ Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 | **enum `CYLSearchBarSearchButtonStyle`** | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | `CYLSearchBarSearchButtonStyle.icon` |
+| **enum `CYLSearchBarBackForwardButtonStyle`** | `CYLSearchBarBackForwardButtonStyle` |
+| `CYLSearchBarBackForwardButtonStyle.flat` | `CYLSearchBarBackForwardButtonStyle.Flat` |
+| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` |
 | **enum `CYLSearchBarStyle`** | `CYLSearchBarStyle` |
 | `CYLSearchBarStyle.plain` | `CYLSearchBarStyle.plain` |
 | `CYLSearchBarStyle.bordered` | `CYLSearchBarStyle.bordered` |
@@ -292,6 +295,8 @@ Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewNavigationButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewVoiceButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewVoiceButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:` | `CYLSearchBarViewDelegate.searchBarViewShouldSubmitText` |
@@ -306,6 +311,12 @@ Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 | `CYLSearchBarView.textField` | `CYLSearchBarView.textField` |
 | `CYLSearchBarView.fieldView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.searchIconView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.backButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.forwardButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.showsBackForwardButtons` | `CYLSearchBarView.showsBackForwardButtons` |
+| `CYLSearchBarView.canGoBack` | `CYLSearchBarView.canGoBack` |
+| `CYLSearchBarView.canGoForward` | `CYLSearchBarView.canGoForward` |
+| `CYLSearchBarView.backForwardButtonStyle` | `CYLSearchBarView.backForwardButtonStyle` |
 | `CYLSearchBarView.cancelButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.placeholderLabel` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.navigationButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
@@ -570,6 +581,28 @@ Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 | `CYLSearchBarPreset.outlined` | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | `CYLSearchBarView.applyPreset` |
+| **enum `CYLSearchPageLoadPhase`** | TODO |
+| `CYLSearchPageLoadPhase.idle` | TODO |
+| `CYLSearchPageLoadPhase.loading` | TODO |
+| `CYLSearchPageLoadPhase.finished` | TODO |
+| `CYLSearchPageLoadPhase.failed` | TODO |
+| **class `CYLSearchPageLoadState`** | TODO |
+| `CYLSearchPageLoadState.phase` | TODO |
+| `CYLSearchPageLoadState.url` | TODO |
+| `CYLSearchPageLoadState.progress` | TODO |
+| `CYLSearchPageLoadState.failureDescription` | TODO |
+| `CYLSearchPageLoadState.isRefreshing` | TODO |
+| `CYLSearchPageLoadState.isLoading` | TODO |
+| `CYLSearchPageLoadState.showsProgress` | TODO |
+| `CYLSearchPageLoadState.showsFailure` | TODO |
+| `CYLSearchPageLoadState.pageStarted(_:)` | TODO |
+| `CYLSearchPageLoadState.progressChanged(_:)` | TODO |
+| `CYLSearchPageLoadState.pageFinished(_:)` | TODO |
+| `CYLSearchPageLoadState.pageFailed(_:description:)` | TODO |
+| `CYLSearchPageLoadState.pageLeft()` | TODO |
+| `CYLSearchPageLoadState.addressChanged(_:)` | TODO |
+| `CYLSearchPageLoadState.refreshStarted()` | TODO |
+| `CYLSearchPageLoadState.retryStarted()` | TODO |
 | **class `CYLSearchResources`** | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | `CYLSearchResources.historyDidChangeNotification` |
@@ -628,6 +661,9 @@ Score: 100/100 (533 of 533 rows; API 508/508, demos 25/25; TODO left 0).
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | `CYLSearchTagListStyle.applyGrid` |
 | `CYLSearchTagListStyle.backgroundStyle(named:)` | `CYLSearchTagListStyle.backgroundStyle` |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | `CYLSearchTagListStyle.applyBackgroundStyle` |
+| **class `CYLSearchURLCompletion`** | TODO |
+| `CYLSearchURLCompletion.completedURL(_:)` | TODO |
+| `CYLSearchURLCompletion.hasScheme(_:)` | TODO |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | `CYLSearchSuggestionStyle.list` |
 | `CYLSearchSuggestionStyle.tags` | `CYLSearchSuggestionStyle.tags` |
