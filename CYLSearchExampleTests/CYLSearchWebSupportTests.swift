@@ -112,6 +112,24 @@ final class CYLSearchWebSupportTests: XCTestCase {
         XCTAssertNotNil(bar.cancelButton.configuration?.attributedTitle)
     }
 
+    @MainActor func testTheCrossIsInTheMiddleOfTheCircle() throws {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 200))
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 52))
+        window.addSubview(bar)
+        window.makeKeyAndVisible()
+        bar.cancelButtonStyle = .icon
+        bar.showsCancelButtonWhenEditing = true
+        window.layoutIfNeeded()
+        XCTAssertTrue(bar.becomeFirstResponder())
+        bar.layoutIfNeeded()
+        RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+        let button = bar.cancelButton
+        button.layoutIfNeeded()
+        let image = try XCTUnwrap(button.imageView)
+        XCTAssertEqual(image.center.x, button.bounds.midX, accuracy: 1)
+        XCTAssertEqual(image.center.y, button.bounds.midY, accuracy: 1)
+    }
+
     func testANewStateIsIdle() {
         let state = CYLSearchPageLoadState()
         XCTAssertEqual(state.phase, .idle)
