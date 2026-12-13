@@ -71,26 +71,34 @@ public final class CYLSearchIconEngines: NSObject {
 enum CYLSearchIconFrames {
 
     static let frameCount = 24
-    /// The seconds one loop takes.
+    /**
+     * The seconds one loop takes.
+     */
     static let loopDuration: TimeInterval = 1.2
     // The glyph is drawn at this share of the canvas, so that its circling stays inside the canvas and is not cut.
     private static let glyphScale: CGFloat = 0.8
     private static let orbitRadiusShare: CGFloat = 0.08
     private static var cache: [String: [UIImage]] = [:]
 
-    /// The index of the frame at `phase`, the share of the loop that has run (any value; its fraction counts).
+    /**
+     * The index of the frame at `phase`, the share of the loop that has run (any value; its fraction counts).
+     */
     static func index(forPhase phase: Double) -> Int {
         let fraction = phase - phase.rounded(.down)
         return min(frameCount - 1, Int(fraction * Double(frameCount)))
     }
 
-    /// The offset of the glyph from the centre at `phase`: one turn of a circle per loop.
+    /**
+     * The offset of the glyph from the centre at `phase`: one turn of a circle per loop.
+     */
     static func offset(forPhase phase: Double, radius: CGFloat) -> CGPoint {
         let angle = CGFloat(phase - phase.rounded(.down)) * 2 * .pi
         return CGPoint(x: cos(angle) * radius, y: sin(angle) * radius)
     }
 
-    /// The template frame of `base` at `phase`, on a canvas as large as `base` so the icon keeps its size.
+    /**
+     * The template frame of `base` at `phase`, on a canvas as large as `base` so the icon keeps its size.
+     */
     static func image(of base: UIImage, phase: Double) -> UIImage {
         let key = "\(base.hash)-\(base.size.width)x\(base.size.height)-\(base.scale)"
         if cache[key] == nil {
