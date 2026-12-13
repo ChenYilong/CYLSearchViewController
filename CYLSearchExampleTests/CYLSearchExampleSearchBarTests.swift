@@ -1425,4 +1425,15 @@ extension CYLSearchExampleSearchBarTests {
         XCTAssertNil(page.navigationItem.titleView)
         window.isHidden = true
     }
+
+    func testAHiddenSearchFieldTakesNoSpaceInTheSearchView() {
+        let search = CYLSearchView(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
+        search.layoutIfNeeded()
+        XCTAssertGreaterThan(search.suggestionsTableView.frame.minY, 0, "below its own field")
+        search.searchBarView.isHidden = true
+        search.dividerView.isHidden = true
+        search.setNeedsLayout()
+        search.layoutIfNeeded()
+        XCTAssertEqual(search.suggestionsTableView.frame.minY, search.safeAreaInsets.top, accuracy: 0.5)
+    }
 }
