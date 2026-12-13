@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 552; DONE 518, N/A 32, TODO 2; score 99/100.
+Rows: 553; DONE 519, N/A 32, TODO 2; score 99/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -515,6 +515,7 @@ Rows: 552; DONE 518, N/A 32, TODO 2; score 99/100.
 | `CYLSearchView.dividerView` | — | `CYLSearchView.dividerView` | DONE |
 | `CYLSearchView.suggestionsTableView` | — | `CYLSearchView.suggestionsTableView` | DONE |
 | `CYLSearchView.suggestionsTagView` | CollectionViewClassifyMenu's `CYLTagListView` | `CYLSearchView.suggestionsTagView` | DONE |
+| `CYLSearchView.showsCopiedTextTag` | — | `CYLSearchView.showsCopiedTextTag` | DONE |
 | `CYLSearchView.suggestionsFoldControl` | CollectionViewClassifyMenu's `CYLMenuFoldControl` | `CYLSearchView.suggestionsFoldControl` | DONE |
 | `CYLSearchView.suggestionsFoldedRowCount` | — | `CYLSearchView.suggestionsFoldedRowCount` | DONE |
 | `CYLSearchView.suggestionStyle` | `CYLSearchSuggestionStyleTags`, the default, folded to `suggestionsFoldedRowCount` rows with the fold control as the last tag; `CYLSearchSuggestionStyleList` | `CYLSearchView.suggestionStyle` | DONE |

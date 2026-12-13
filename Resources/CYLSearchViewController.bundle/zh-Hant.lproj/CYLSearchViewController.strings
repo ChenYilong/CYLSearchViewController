@@ -85,3 +85,5 @@
 "navigationBar.back" = "返回";
 "search.button" = "搜尋";
 "search.forward" = "前進";
+"search.copiedText" = "你複製的文字";
+"search.copiedTextEmpty" = "沒有可貼上的內容";

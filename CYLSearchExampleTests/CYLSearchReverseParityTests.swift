@@ -8,7 +8,7 @@
 //
 
 import CollectionViewClassifyMenu
-import CYLSearchViewController
+@testable import CYLSearchViewController
 import UIKit
 import XCTest
 @testable import CYLSearchExample
@@ -474,4 +474,31 @@ final class CYLSearchBarBackRecorder: NSObject, CYLSearchBarViewDelegate {
     var taps = 0
 
     func searchBarViewNavigationButtonClicked(_: CYLSearchBarView) { taps += 1 }
+}
+
+/**
+ * The reserved "Text that you copied" tag: opt-in and the pure decisions (the pasteboard itself is not controlled here).
+ */
+@MainActor
+final class CYLSearchCopiedTextTests: CYLSearchExampleTestCase {
+
+    func testTagIsOffByDefault() {
+        XCTAssertFalse(CYLSearchView(frame: CGRect(x: 0, y: 0, width: 375, height: 600)).showsCopiedTextTag)
+    }
+
+    func testTagShowsOnlyWhenEnabledAndThePasteboardHasText() {
+        XCTAssertFalse(CYLSearchCopiedText.shouldShow(hasStrings: false, enabled: true), "no strings: absent")
+        XCTAssertFalse(CYLSearchCopiedText.shouldShow(hasStrings: true, enabled: false), "off: absent")
+        XCTAssertTrue(CYLSearchCopiedText.shouldShow(hasStrings: true, enabled: true))
+    }
+
+    func testTextFromThePasteboardReadIsNilWhenEmptyOrRefused() {
+        XCTAssertNil(CYLSearchCopiedText.text(from: nil))
+        XCTAssertNil(CYLSearchCopiedText.text(from: "  \n"))
+        XCTAssertEqual(CYLSearchCopiedText.text(from: " hello world \n"), "hello world")
+    }
+
+    func testTagTitleIsLocalized() {
+        XCTAssertFalse(CYLSearchResources.localizedString(forKey: "search.copiedText").isEmpty)
+    }
 }

@@ -31,6 +31,18 @@ final class CYLSearchSuggestionArea: NSObject {
      */
     var onSelect: ((Int, String) -> Void)?
     /**
+     * Whether the reserved "Text that you copied" tag may be shown (it is shown first, and only while the pasteboard has text).
+     */
+    var showsCopiedText = false
+
+    /**
+     * The reserved tag was tapped.
+     */
+    var onCopiedTextTap: (() -> Void)?
+
+    private var hasCopiedTextTag = false
+
+    /**
      * The clear button was tapped; without a handler the area clears its `cache`.
      */
     var onClear: (() -> Void)?
@@ -83,7 +95,15 @@ final class CYLSearchSuggestionArea: NSObject {
         // Folding and unfolding change the tags' height: the host lays out again (the page can be as tall as its content).
         tagView.menuDelegate = menuObserver
         tagView.tagClickHandler = { [weak self] index, _ in
-            guard let self, self.titles.indices.contains(index) else { return }
+            guard let self else { return }
+            if self.hasCopiedTextTag {
+                if index == 0 { self.onCopiedTextTap?(); return }
+                let shifted = index - 1
+                guard self.titles.indices.contains(shifted) else { return }
+                self.onSelect?(shifted, self.titles[shifted])
+                return
+            }
+            guard self.titles.indices.contains(index) else { return }
             self.onSelect?(index, self.titles[index])
         }
         // iOS 26 softens the top edge of a scroll view with a blur: it would blur the first tag row under the search bar.
@@ -143,7 +163,9 @@ final class CYLSearchSuggestionArea: NSObject {
      */
     func setTitles(_ titles: [String]) {
         self.titles = titles
-        tagView.setTags(withTitles: titles)
+        hasCopiedTextTag = CYLSearchCopiedText.shouldShow(hasStrings: showsCopiedText && UIPasteboard.general.hasStrings, enabled: showsCopiedText)
+        let reserved = hasCopiedTextTag ? [CYLSearchResources.localizedString(forKey: "search.copiedText")] : []
+        tagView.setTags(withTitles: reserved + titles)
     }
 
     /**
@@ -309,5 +331,26 @@ extension CYLSearchSuggestionStore {
             return changed.policy == own.policy && changed.name == own.name
         }
         return (object as AnyObject) === (cache as AnyObject)
+    }
+}
+
+/**
+ * The reserved "Text that you copied" tag: when it shows, and what a tap does with the pasteboard text.
+ */
+enum CYLSearchCopiedText {
+
+    /**
+     * Whether the tag shows: the opt-in is on and the pasteboard has text (`hasStrings`, which reads nothing).
+     */
+    static func shouldShow(hasStrings: Bool, enabled: Bool) -> Bool {
+        enabled && hasStrings
+    }
+
+    /**
+     * The query to search for from the text read after the tap: nil when it is nil or only white space.
+     */
+    static func text(from pasteboardText: String?) -> String? {
+        guard let trimmed = pasteboardText?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty else { return nil }
+        return trimmed
     }
 }

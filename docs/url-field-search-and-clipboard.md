@@ -28,8 +28,18 @@ The attachment (Chrome on iOS): under the field, a row with a magnifier and the 
 ### Status / 状态
 
 **[EN]** 2026-12-13: items 1 and 2 are written in both cores (`searchEngineURLTemplate`, default
-`https://www.google.com/search?q={query}`, and `submittedAddress`), with tests on both. Score **50 / 100**. TODO: the
-clipboard tag (items 3 and 4), a run with screenshots.
+`https://www.google.com/search?q={query}`, and `submittedAddress`), with tests on both. Score **50 / 100**. iOS items 3 and 4 are
+written (`CYLSearchView.showsCopiedTextTag`, opt-in, default NO; the tag shows while `UIPasteboard.hasStrings`, the text is
+read only after the tap, an empty read shows a 2 second message; unit tests on the decision functions, no simulator run
+or screenshots yet). TODO: Android items 3 and 4, a run with screenshots.
 
 **[CN]** 2026-12-13：第 1、2 项已在两个核心实现（默认搜索引擎为 Google，可配置），两端有测试。得分 **50 / 100**。
 TODO：剪切板标签（第 3、4 项）、运行与截图。
+
+**[EN]** 2026-12-13 Android: items 3 and 4 are written (`CYLSearchView.showsCopiedTextTag`, false by default; tag
+strings `search.copiedText`, `search.copiedTextEmpty`). The tag starts the tag suggestions (`suggestionStyle` `Tags`)
+while the suggestions show; the clipboard is only asked `hasPrimaryClip()` and for a text or HTML type, and is read
+after the tap; an empty or refused read shows a Toast. Robolectric tests cover it; no emulator run or screenshot yet.
+
+**[CN]** 2026-12-13 Android：第 3、4 项已实现（`showsCopiedTextTag`，默认关闭）。仅用 `hasPrimaryClip()` 与 MIME 类型判断，
+点击后才读取；为空或被拒绝时显示 Toast。有 Robolectric 测试，尚未在模拟器运行或截图。

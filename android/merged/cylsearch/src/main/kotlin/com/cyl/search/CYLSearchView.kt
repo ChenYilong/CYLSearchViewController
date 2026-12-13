@@ -21,6 +21,7 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
@@ -652,6 +653,18 @@ class CYLSearchView @JvmOverloads constructor(
      * person can edit it.
      */
     var submitsOnSuggestionSelection: Boolean = false
+
+    /**
+     * Whether the tag suggestions start with the reserved tag "Text that you copied" while the clipboard holds text.
+     * The clipboard is only asked what it holds, never read; a tap reads it, puts the text in the field and submits it.
+     */
+    var showsCopiedTextTag: Boolean = false
+        set(value) {
+            field = value
+            updateSuggestionsVisibility()
+        }
+
+    private var copiedTagShown = false
 
     /**
      * Configures each suggestion cell after the defaults (a custom adapter's `getView`): `(cell, suggestion, index)`.
@@ -1313,7 +1326,9 @@ class CYLSearchView @JvmOverloads constructor(
             content = CYLMenuFoldControlContent.CYLMenuFoldControlContentIcon
         }
         suggestionsTagView.defaultVisibleRows = 2
-        suggestionsTagView.tagClickHandler = { index, _ -> select(index) }
+        suggestionsTagView.tagClickHandler = { index, _ ->
+            if (copiedTagShown && index == 0) selectCopiedText() else select(index - if (copiedTagShown) 1 else 0)
+        }
         // The tags are filled while the page is hidden and has no width (the first open): fill them again once it has one.
         suggestionsTagView.addOnLayoutChangeListener { view, left, _, right, _, _, _, _, _ ->
             val width = right - left
@@ -1763,7 +1778,11 @@ class CYLSearchView @JvmOverloads constructor(
         suggestionsTableView.visibility = if (suggestionsVisible && !tags) VISIBLE else GONE
         suggestionsTagView.visibility = if (suggestionsVisible && tags) VISIBLE else GONE
         if (tags) {
-            suggestionsTagView.setTagsWithTitles(if (suggestionsVisible) filteredSuggestions else emptyList())
+            copiedTagShown = suggestionsVisible && CYLSearchCopiedText.shouldShow(
+                CYLSearchCopiedText.clipboardHasText(context), showsCopiedTextTag)
+            val titles = if (suggestionsVisible) filteredSuggestions else emptyList()
+            suggestionsTagView.setTagsWithTitles(
+                if (copiedTagShown) listOf(CYLSearchResources.localizedString(context, "search.copiedText")) + titles else titles)
         }
         emptyResultsSlot.setShowing(emptyResultsVisible) { CYLPlaceholderStackView(context, emptyResultsScenario) }
         launchView?.visibility = if (launchVisible) VISIBLE else GONE
@@ -1809,6 +1828,16 @@ class CYLSearchView @JvmOverloads constructor(
         refilter()
         delegate?.searchViewTextDidChange(this, text)
         delegate?.searchViewUpdateResults(this, text)
+    }
+
+    // The only place the clipboard is read: after the tap. An empty or refused read shows a short message and does nothing else.
+    private fun selectCopiedText() {
+        val text = CYLSearchCopiedText.normalized(CYLSearchCopiedText.readClipboard(context))
+        if (text == null) {
+            Toast.makeText(context, CYLSearchResources.localizedString(context, "search.copiedTextEmpty"), Toast.LENGTH_SHORT).show()
+            return
+        }
+        select(text, -1)
     }
 
     private fun select(index: Int) {

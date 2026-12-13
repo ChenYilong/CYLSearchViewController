@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 97/100 (565 of 577 rows; API 540/552, demos 25/25; TODO left 12).
+Score: 97/100 (565 of 578 rows; API 540/553, demos 25/25; TODO left 13).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -696,6 +696,7 @@ Score: 97/100 (565 of 577 rows; API 540/552, demos 25/25; TODO left 12).
 | `CYLSearchView.dividerView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the divider (`dividerColor`) |
 | `CYLSearchView.suggestionsTableView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the list (`suggestionCellConfiguration`) |
 | `CYLSearchView.suggestionsTagView` | `CYLSearchView.suggestionsTagView` |
+| `CYLSearchView.showsCopiedTextTag` | TODO |
 | `CYLSearchView.suggestionsFoldControl` | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldedRowCount` | `CYLSearchView.suggestionsFoldedRowCount` |
 | `CYLSearchView.suggestionStyle` | `CYLSearchView.suggestionStyle` |

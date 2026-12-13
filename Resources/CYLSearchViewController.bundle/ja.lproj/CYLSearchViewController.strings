@@ -85,3 +85,5 @@
 "navigationBar.back" = "戻る";
 "search.button" = "検索";
 "search.forward" = "進む";
+"search.copiedText" = "コピーしたテキスト";
+"search.copiedTextEmpty" = "貼り付ける内容がありません";
