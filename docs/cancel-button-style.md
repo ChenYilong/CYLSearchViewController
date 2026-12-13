@@ -28,4 +28,9 @@ The picture (Chrome on iOS): a grey pill-shaped field; to its right, outside the
 
 ### Status / 状态
 
-TODO, score **0 / 100**: recorded only; no code yet. / 仅记录，尚未编写代码。
+**[EN]** 2026-12-13: written in the iOS core (`CYLSearchBarView.cancelButtonStyle`) and the Android core
+(`CYLSearchBarView.cancelButtonStyle`, `CYLSearchBarCancelButtonStyle`), with an iOS test. Score **70 / 100**: style
+setting 25, icon look 25 of 30 (not yet seen on a device), both cores 25, tests and docs 5 of 20 (no screenshots).
+TODO: screenshots on a simulator and an emulator, light and dark.
+
+**[CN]** 2026-12-13：iOS 与 Android 核心已实现，含 iOS 测试。得分 **70 / 100**。TODO：模拟器与仿真器的深浅色截图。

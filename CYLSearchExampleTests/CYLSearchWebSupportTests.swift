@@ -73,6 +73,45 @@ final class CYLSearchWebSupportTests: XCTestCase {
         XCTAssertEqual(completed("\(sl)localhost:8080"), "http\(sep)localhost:8080")
     }
 
+    func testSubmittedTextThatIsNoAddressIsSearched() {
+        let engine = "https://s.example/?q={query}"
+        func address(_ text: String) -> String {
+            CYLSearchURLCompletion.address(forText: text, searchEngineURLTemplate: engine)
+        }
+        XCTAssertEqual(address("swift"), "https://s.example/?q=swift")
+        XCTAssertEqual(address("a & b"), "https://s.example/?q=a%20%26%20b")
+        XCTAssertEqual(address("中文"), "https://s.example/?q=%E4%B8%AD%E6%96%87")
+        XCTAssertEqual(address("example.com/a"), "https://example.com/a")
+        XCTAssertEqual(address("localhost:8080"), "http://localhost:8080")
+        XCTAssertEqual(address("myhost:3000/x"), "https://myhost:3000/x")
+        XCTAssertEqual(address("https://a.b/c d"), "https://a.b/c d")
+        XCTAssertEqual(address("  "), "")
+    }
+
+    @MainActor func testTheBarSearchesWithItsEngine() {
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 52))
+        bar.text = "hello world"
+        XCTAssertEqual(bar.submittedAddress, "https://www.google.com/search?q=hello%20world")
+        bar.searchEngineURLTemplate = "https://www.bing.com/search?q={query}"
+        XCTAssertEqual(bar.submittedAddress, "https://www.bing.com/search?q=hello%20world")
+    }
+
+    @MainActor func testTheIconCancelButtonIsACircleAfterTheField() {
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 52))
+        bar.showsCancelButton = true
+        XCTAssertEqual(bar.cancelButtonStyle, .text)
+        bar.cancelButtonStyle = .icon
+        bar.layoutIfNeeded()
+        XCTAssertNotNil(bar.cancelButton.configuration?.image)
+        XCTAssertNil(bar.cancelButton.configuration?.attributedTitle)
+        XCTAssertEqual(bar.cancelButton.frame.width, bar.cancelButton.frame.height, accuracy: 0.5)
+        XCTAssertEqual(bar.cancelButton.accessibilityLabel, bar.cancelButtonTitle)
+        bar.cancelButtonStyle = .text
+        bar.layoutIfNeeded()
+        XCTAssertNil(bar.cancelButton.configuration?.image)
+        XCTAssertNotNil(bar.cancelButton.configuration?.attributedTitle)
+    }
+
     func testANewStateIsIdle() {
         let state = CYLSearchPageLoadState()
         XCTAssertEqual(state.phase, .idle)

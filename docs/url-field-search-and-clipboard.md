@@ -27,4 +27,9 @@ The attachment (Chrome on iOS): under the field, a row with a magnifier and the 
 
 ### Status / 状态
 
-TODO, score **0 / 100**: recorded only; no code yet. / 仅记录，尚未编写代码。
+**[EN]** 2026-12-13: items 1 and 2 are written in both cores (`searchEngineURLTemplate`, default
+`https://www.google.com/search?q={query}`, and `submittedAddress`), with tests on both. Score **50 / 100**. TODO: the
+clipboard tag (items 3 and 4), a run with screenshots.
+
+**[CN]** 2026-12-13：第 1、2 项已在两个核心实现（默认搜索引擎为 Google，可配置），两端有测试。得分 **50 / 100**。
+TODO：剪切板标签（第 3、4 项）、运行与截图。
