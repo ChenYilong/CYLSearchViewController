@@ -1151,9 +1151,12 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
                                                          filter: suggestionFilter)
         showsCachedQueries = resolution.showsHistory
         filteredSuggestions = resolution.titles
-        suggestionsVisible = !filteredSuggestions.isEmpty
+        // The copied text tag stands alone when the field is empty and there is no history or suggestion (Chrome shows it then).
+        let copiedTagAlone = suggestionStyle == .tags && trimmed.isEmpty && filteredSuggestions.isEmpty && suggestionArea.copiedTextAvailable
+        suggestionsVisible = !filteredSuggestions.isEmpty || copiedTagAlone
         emptyResultsVisible = showsEmptyResults && !trimmed.isEmpty && filteredSuggestions.isEmpty
         emptySuggestionsVisible = showsEmptySuggestionsPlaceholder && suggestionCache != nil && trimmed.isEmpty && filteredSuggestions.isEmpty
+            && !copiedTagAlone
         updateSuggestionsVisibility()
     }
 

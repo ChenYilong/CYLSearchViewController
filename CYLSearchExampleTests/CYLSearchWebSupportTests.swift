@@ -6,7 +6,8 @@
 //  tests CYLSearchURLCompletionTest and CYLSearchPageLoadStateTest: the same cases, case by case.
 //
 
-import UIKit import XCTest
+import UIKit
+import XCTest
 @testable import CYLSearchViewController
 
 final class CYLSearchWebSupportTests: XCTestCase {

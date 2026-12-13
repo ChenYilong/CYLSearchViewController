@@ -486,6 +486,21 @@ final class CYLSearchCopiedTextTests: CYLSearchExampleTestCase {
         XCTAssertFalse(CYLSearchView(frame: CGRect(x: 0, y: 0, width: 375, height: 600)).showsCopiedTextTag)
     }
 
+    func testTagStandsAloneWithoutHistoryOrSuggestions() {
+        let previous = UIPasteboard.general.string
+        defer { UIPasteboard.general.string = previous }
+        UIPasteboard.general.string = "copied words"
+        let view = CYLSearchView(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+        view.suggestionCachePolicy = .none
+        view.suggestions = []
+        view.showsCopiedTextTag = true
+        view.showSuggestions()
+        XCTAssertFalse(view.suggestionsTagView.isHidden, "the tag shows with no history and no suggestions")
+        view.showsCopiedTextTag = false
+        view.showSuggestions()
+        XCTAssertTrue(view.suggestionsTagView.isHidden, "off: nothing shows")
+    }
+
     func testTagShowsOnlyWhenEnabledAndThePasteboardHasText() {
         XCTAssertFalse(CYLSearchCopiedText.shouldShow(hasStrings: false, enabled: true), "no strings: absent")
         XCTAssertFalse(CYLSearchCopiedText.shouldShow(hasStrings: true, enabled: false), "off: absent")

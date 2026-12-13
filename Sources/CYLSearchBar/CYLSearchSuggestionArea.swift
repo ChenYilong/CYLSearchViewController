@@ -36,6 +36,13 @@ final class CYLSearchSuggestionArea: NSObject {
     var showsCopiedText = false
 
     /**
+     * Whether the copied text tag would show now: it is on and the pasteboard holds text (asked without reading it).
+     */
+    var copiedTextAvailable: Bool {
+        CYLSearchCopiedText.shouldShow(hasStrings: showsCopiedText && UIPasteboard.general.hasStrings, enabled: showsCopiedText)
+    }
+
+    /**
      * The reserved tag was tapped.
      */
     var onCopiedTextTap: (() -> Void)?

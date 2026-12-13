@@ -1725,9 +1725,13 @@ class CYLSearchView @JvmOverloads constructor(
             emptyResultsVisible = showsEmptyResultsPlaceholder && searchResults.isEmpty()
             emptySuggestionsVisible = false
         } else {
-            suggestionsVisible = filteredSuggestions.isNotEmpty()
+            // The copied text tag stands alone when the field is empty and there is no history or suggestion (Chrome shows it then).
+            val copiedTagAlone = suggestionStyle == CYLSearchSuggestionStyle.Tags && trimmed.isEmpty() && filteredSuggestions.isEmpty() &&
+                CYLSearchCopiedText.shouldShow(CYLSearchCopiedText.clipboardHasText(context), showsCopiedTextTag)
+            suggestionsVisible = filteredSuggestions.isNotEmpty() || copiedTagAlone
             emptyResultsVisible = showsEmptyResultsPlaceholder && trimmed.isNotEmpty() && filteredSuggestions.isEmpty()
-            emptySuggestionsVisible = showsEmptySuggestionsPlaceholder && suggestionCache != null && trimmed.isEmpty() && filteredSuggestions.isEmpty()
+            emptySuggestionsVisible = showsEmptySuggestionsPlaceholder && suggestionCache != null && trimmed.isEmpty() &&
+                filteredSuggestions.isEmpty() && !copiedTagAlone
         }
         // The launch view owns the space under the bar while the query is empty.
         launchVisible = launchView != null && (trimmed.isEmpty() || launchHoldsText) &&

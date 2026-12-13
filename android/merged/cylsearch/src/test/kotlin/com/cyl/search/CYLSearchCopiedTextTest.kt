@@ -74,6 +74,20 @@ class CYLSearchCopiedTextTest {
     }
 
     @Test
+    fun theTagStandsAloneWithoutHistoryOrSuggestions() {
+        clipboard.setPrimaryClip(ClipData.newPlainText("copied", "hello"))
+        val view = searchView()
+        view.suggestions = emptyList()
+        view.showsCopiedTextTag = true
+        view.showSuggestions()
+        assertEquals(listOf("Text that you copied"), titles(view))
+        assertEquals(android.view.View.VISIBLE, view.suggestionsTagView.visibility)
+        view.showsCopiedTextTag = false
+        view.showSuggestions()
+        assertEquals(android.view.View.GONE, view.suggestionsTagView.visibility)
+    }
+
+    @Test
     fun aTapReadsTheClipAndPutsItInTheField() {
         clipboard.setPrimaryClip(ClipData.newPlainText("copied", "  hello world "))
         val view = searchView()
