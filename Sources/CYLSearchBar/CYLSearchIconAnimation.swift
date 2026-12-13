@@ -66,49 +66,49 @@ public final class CYLSearchIconEngines: NSObject {
 }
 
 /**
- * The frames of the static magnifier, played when no engine plays the icon: the glass circles once while a page loads and comes to
- * rest at the end, the motion of the Rive search icon.
+ * The frames of the static magnifier, played when no engine plays the icon: the glass circles while a page loads, a loop in time.
  */
 enum CYLSearchIconFrames {
 
     static let frameCount = 24
+    /// The seconds one loop takes.
+    static let loopDuration: TimeInterval = 1.2
+    // The glyph is drawn at this share of the canvas, so that its circling stays inside the canvas and is not cut.
+    private static let glyphScale: CGFloat = 0.8
+    private static let orbitRadiusShare: CGFloat = 0.08
     private static var cache: [String: [UIImage]] = [:]
 
-    /**
-     * The index of the frame for `progress` (0 to 1): the first frame at 0, the last at 1, both the resting magnifier.
-     */
-    static func index(for progress: Float) -> Int {
-        let clamped = progress.isNaN ? 0 : min(1, max(0, progress))
-        return Int((clamped * Float(frameCount - 1)).rounded())
+    /// The index of the frame at `phase`, the share of the loop that has run (any value; its fraction counts).
+    static func index(forPhase phase: Double) -> Int {
+        let fraction = phase - phase.rounded(.down)
+        return min(frameCount - 1, Int(fraction * Double(frameCount)))
     }
 
-    /**
-     * The offset of the magnifier at `progress`: one loop of a circle whose radius rises and falls to nothing at both ends.
-     */
-    static func offset(for progress: Float, radius: CGFloat) -> CGPoint {
-        let t = CGFloat(min(1, max(0, progress.isNaN ? 0 : progress)))
-        let envelope = sin(.pi * t)
-        let angle = 2 * .pi * t - .pi / 2
-        return CGPoint(x: cos(angle) * radius * envelope, y: (sin(angle) + 1) * radius * envelope)
+    /// The offset of the glyph from the centre at `phase`: one turn of a circle per loop.
+    static func offset(forPhase phase: Double, radius: CGFloat) -> CGPoint {
+        let angle = CGFloat(phase - phase.rounded(.down)) * 2 * .pi
+        return CGPoint(x: cos(angle) * radius, y: sin(angle) * radius)
     }
 
-    /**
-     * The template frame of `base` for `progress`.
-     */
-    static func image(of base: UIImage, progress: Float) -> UIImage {
+    /// The template frame of `base` at `phase`, on a canvas as large as `base` so the icon keeps its size.
+    static func image(of base: UIImage, phase: Double) -> UIImage {
         let key = "\(base.hash)-\(base.size.width)x\(base.size.height)-\(base.scale)"
         if cache[key] == nil {
-            let radius = max(1, base.size.width * 0.12)
             let size = base.size
-            let renderer = UIGraphicsImageRenderer(size: size, format: { let f = UIGraphicsImageRendererFormat(); f.scale = base.scale; f.opaque = false; return f }())
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = base.scale
+            format.opaque = false
+            let renderer = UIGraphicsImageRenderer(size: size, format: format)
+            let glyph = CGSize(width: size.width * glyphScale, height: size.height * glyphScale)
+            let radius = min(size.width, size.height) * orbitRadiusShare
             cache[key] = (0..<frameCount).map { i in
-                let p = Float(i) / Float(frameCount - 1)
-                let offset = offset(for: p, radius: radius)
+                let offset = offset(forPhase: Double(i) / Double(frameCount), radius: radius)
+                let origin = CGPoint(x: (size.width - glyph.width) / 2 + offset.x, y: (size.height - glyph.height) / 2 + offset.y)
                 return renderer.image { _ in
-                    base.withRenderingMode(.alwaysOriginal).draw(in: CGRect(origin: offset, size: size))
+                    base.withRenderingMode(.alwaysOriginal).draw(in: CGRect(origin: origin, size: glyph))
                 }.withRenderingMode(.alwaysTemplate)
             }
         }
-        return cache[key]![index(for: progress)]
+        return cache[key]![index(forPhase: phase)]
     }
 }

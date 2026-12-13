@@ -534,15 +534,38 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
     }
 
-    func testProgressDrawsFramesWithoutEngineAndRestsAtTheEnds() {
+    func testALoadStartsATimeLoopThatStopsAtTheEnds() {
         let bar = makeBar()
+        XCTAssertFalse(bar.isSearchIconAnimating)
         bar.searchIconLoadProgress = 0.4
-        XCTAssertFalse(bar.searchIconView.image === bar.searchIcon)
-        let early = bar.searchIconView.image
-        bar.searchIconLoadProgress = 0.6
-        XCTAssertFalse(bar.searchIconView.image === early)
+        XCTAssertTrue(bar.isSearchIconAnimating)
+        bar.showSearchIconFrame(phase: 0.0)
+        let first = bar.searchIconView.image
+        XCTAssertFalse(first === bar.searchIcon)
+        bar.showSearchIconFrame(phase: 0.5)
+        XCTAssertNotEqual(bar.searchIconView.image?.pngData(), first?.pngData(), "the icon moves with time at the same progress")
+        bar.searchIconLoadProgress = 0.4001
+        XCTAssertTrue(bar.isSearchIconAnimating, "a progress change does not restart the loop")
         bar.searchIconLoadProgress = 0
+        XCTAssertFalse(bar.isSearchIconAnimating)
         XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+        bar.searchIconLoadProgress = 1
+        XCTAssertFalse(bar.isSearchIconAnimating)
+    }
+
+    func testAFrameIsAsLargeAsTheIconAndKeepsTheGlyphInside() {
+        let icon = CYLSearchBarView.defaultSearchIcon!
+        for i in 0..<CYLSearchIconFrames.frameCount {
+            let frame = CYLSearchIconFrames.image(of: icon, phase: Double(i) / Double(CYLSearchIconFrames.frameCount))
+            XCTAssertEqual(frame.size, icon.size)
+            guard let cg = frame.cgImage else { return XCTFail("no image") }
+            let w = cg.width, h = cg.height
+            let bytes = CFDataGetBytePtr(cg.dataProvider!.data!)!
+            let bpr = cg.bytesPerRow
+            let alpha = { (x: Int, y: Int) in bytes[y * bpr + x * 4 + 3] }
+            for x in 0..<w { XCTAssertEqual(alpha(x, 0), 0, "top edge clear in frame \(i)"); XCTAssertEqual(alpha(x, h - 1), 0, "bottom edge clear in frame \(i)") }
+            for y in 0..<h { XCTAssertEqual(alpha(0, y), 0, "left edge clear in frame \(i)"); XCTAssertEqual(alpha(w - 1, y), 0, "right edge clear in frame \(i)") }
+        }
     }
 
     @MainActor func testTheDefaultSearchButtonIconAnimatesAndRests() {
@@ -551,10 +574,11 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         let resting = bar.searchButtonItem.image
         XCTAssertNotNil(resting)
         bar.searchIconLoadProgress = 0.3
+        bar.showSearchIconFrame(phase: 0)
         let early = bar.searchButtonItem.image
         XCTAssertFalse(early === resting, "the button's image is a frame while the page loads")
-        bar.searchIconLoadProgress = 0.7
-        XCTAssertFalse(bar.searchButtonItem.image === early)
+        bar.showSearchIconFrame(phase: 0.5)
+        XCTAssertNotEqual(bar.searchButtonItem.image?.pngData(), early?.pngData())
         bar.searchIconLoadProgress = 1
         XCTAssertEqual(bar.searchButtonItem.image?.pngData(), resting?.pngData(), "the resting icon returns at the end")
         bar.searchIconLoadProgress = 0.5
@@ -613,10 +637,9 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertNil(CYLSearchIconEngines.resolve(preferred: "PAG", available: ["Rive"]), "a named engine that is not loaded plays nothing")
     }
 
-    func testFramesStartAndEndAtRest() {
-        XCTAssertEqual(CYLSearchIconFrames.offset(for: 0, radius: 3), .zero)
-        XCTAssertEqual(CYLSearchIconFrames.offset(for: 1, radius: 3).x, 0, accuracy: 0.0001)
-        XCTAssertEqual(CYLSearchIconFrames.index(for: 0), 0)
-        XCTAssertEqual(CYLSearchIconFrames.index(for: 1), CYLSearchIconFrames.frameCount - 1)
+    func testFramesLoopWithThePhase() {
+        XCTAssertEqual(CYLSearchIconFrames.index(forPhase: 0), 0)
+        XCTAssertEqual(CYLSearchIconFrames.index(forPhase: 1), 0, "a whole loop starts again")
+        XCTAssertEqual(CYLSearchIconFrames.index(forPhase: 0.999), CYLSearchIconFrames.frameCount - 1)
     }
 }
