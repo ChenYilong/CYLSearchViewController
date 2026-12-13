@@ -5280,6 +5280,6 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   the views below it move to the top of the safe area; DEBUG logs a bar left outside when neither API was called; a hidden field of
   `CYLSearchView` takes no space; the bar slides in with the page push (`9a29cc80`).
 - Evidence: iOS suite on an iPhone 17 Pro simulator (iOS 26.5, Xcode 27.2): 234 tests, 0 failures. CYLWebViewController with this
-  commit, both navigation styles (2026-12-13, commit bd17484): ![address bar in the navigation bar](https://github.com/ChenYilong/ChenYilong/blob/master/CYLWebViewController/docs/assets/2026-12-13_iOS-26.5_iPhone17Pro-sim_Xcode27.2_bd17484_address-bar-in-navigation-bar.png?raw=true)
+  commit, both navigation styles (2026-12-13, commit bd17484): ![address bar in the navigation bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/2026-12-13_iOS-26.5_iPhone17Pro-sim_Xcode27.2_bd17484_address-bar-in-navigation-bar.png)
 - Score: 90 of 100. TODO (5 points): screenshots of the CYLSearch example pages. TODO (5 points): Android, HarmonyOS, mini program,
   Flutter and React Native still need the explicit call or prop.
