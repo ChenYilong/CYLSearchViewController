@@ -43,3 +43,14 @@ after the tap; an empty or refused read shows a Toast. Robolectric tests cover i
 
 **[CN]** 2026-12-13 Android：第 3、4 项已实现（`showsCopiedTextTag`，默认关闭）。仅用 `hasPrimaryClip()` 与 MIME 类型判断，
 点击后才读取；为空或被拒绝时显示 Toast。有 Robolectric 测试，尚未在模拟器运行或截图。
+
+**[EN]** 2026-12-13 score (rubric above): items 1 and 2 **50**, items 3 and 4 **33 of 35** (written on both cores; iOS unit tests
+`CYLSearchCopiedTextTests` 4/4 and the web support tests 29/29 pass on an iPhone 15 Pro simulator, Android `:cylsearch:testDebugUnitTest`
+235/235 pass; the tap flow on a device is not seen), item 5 **7 of 15** (iOS simulator unit tests, Android Robolectric tests, docs
+done; **no screenshots yet**, no emulator run). Total **90 / 100**. The icon cancel cross is centred after e89afa8d
+(`CYLSearchCancelIconLayoutTests`, 2 tests). TODO (10 points): screenshots on a simulator and an emulator, light and dark; the
+Flutter and React Native bridges for `showsCopiedTextTag`, `cancelButtonStyle` and `searchEngineURLTemplate` (the parity tables
+show them as TODO: lowest score 93).
+
+**[CN]** 2026-12-13 评分：第 1、2 项 **50**，第 3、4 项 **33/35**，第 5 项 **7/15**（单元测试与文档完成，**尚无截图**），合计 **90 / 100**。
+TODO（10 分）：模拟器与模拟器截图（浅色/深色）；Flutter 与 React Native 桥接。
