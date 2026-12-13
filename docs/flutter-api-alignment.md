@@ -40,7 +40,7 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [flutter-reverse-api-alignment.md](flutter-reverse-api-alignment.md), 75 | 100 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 544; counterpart 452, N/A 88, TODO 4; score 99/100 (counterpart or N/A / rows).
+Rows: 552; counterpart 452, N/A 88, TODO 12; score 97/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -85,6 +85,9 @@ Rows: 544; counterpart 452, N/A 88, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarSearchButtonStyle` | What the default search button of a bar shows. | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | The button shows a title, "Search" localized by default (`searchButtonTitle` changes it). | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | The button shows an icon in a filled capsule, the core's built-in magnifier by default (`searchButtonImage` changes it). The default. | `CYLSearchBarSearchButtonStyle.icon` |
+| `CYLSearchBarCancelButtonStyle` | The look of the Cancel button of `showsCancelButton`. | TODO |
+| `CYLSearchBarCancelButtonStyle.text` | The word `cancelButtonTitle` (the default). | TODO |
+| `CYLSearchBarCancelButtonStyle.icon` | A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its accessibility label. | TODO |
 | `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of `showsBackForwardButtons`. | `CYLSearchBarBackForwardButtonStyle` |
 | `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle (the default). | `CYLSearchBarBackForwardButtonStyle.flat` |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through: the Liquid Glass material on iOS 26 and later, flat below it. | `CYLSearchBarBackForwardButtonStyle.liquidGlass` |
@@ -127,7 +130,9 @@ Rows: 544; counterpart 452, N/A 88, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.voiceButton` | A microphone inside the field, shown while the text is empty; it calls `-searchBarViewVoiceButtonClicked:`. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarView.submitButton` | A submit button inside the field, shown while there is text; it submits the query like the Search key. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarView.iconButton` | The button shown while `iconified` is YES. VoiceOver reads it as "Search". | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
-| `CYLSearchBarView.text` | The text of the field. | `CYLSearchBarView.text` |
+| `CYLSearchBarView.searchEngineURLTemplate` | The text of the field. The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. | TODO |
+| `CYLSearchBarView.submittedAddress` | The address to load for the field's text: a web address is completed, anything else is searched with `searchEngineURLTemplate`. Empty when the field is empty. | TODO |
+| `CYLSearchBarView.text` | — | `CYLSearchBarView.text` |
 | `CYLSearchBarView.placeholder` | The placeholder, drawn by `placeholderLabel` and kept on the text field for VoiceOver. | `CYLSearchBarView.placeholder` |
 | `CYLSearchBarView.font` | The font of the text, the placeholder and Cancel. The body text style by default, following Dynamic Type; a custom font is used as given (pass a `UIFontMetrics` font to scale it). | `CYLSearchBarView.fontSize` (the size only) |
 | `CYLSearchBarView.textColor` | The text color. `labelColor` by default. | `CYLSearchBarView.textColor` |
@@ -188,6 +193,7 @@ Rows: 544; counterpart 452, N/A 88, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | Shows or hides the Cancel button, optionally sliding and fading it while the field takes or gives up its room (UIKit `setShowsCancelButton:animated:`, the same method as `CYLSearchBar`). Toggling quickly ends in the last requested state. | `CYLSearchBarWidgetController.setShowsCancelButton` |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | Returns the margins applied to the Cancel button's frame for the bar's state (`true` while editing); a negative left value moves it left and widens it (the same knob as `CYLSearchBar.cancelButtonMarginsProvider`). | `CYLSearchBarView.cancelButtonMargins`, `CYLSearchBarView.activeCancelButtonMargins` (two values instead of a closure) |
 | `CYLSearchBarView.cancelButtonFont` | The font of the Cancel button's title; `font` when nil (the same knob as `CYLSearchBar.cancelButtonFont`). | `CYLSearchBarView.cancelButtonFontSize` (the size only) |
+| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default) or a cross in a grey circle. | TODO |
 | `CYLSearchBarView.cancelButtonTitle` | The Cancel title. The localized "Cancel" by default. | `CYLSearchBarAppearance.cancelTitle` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Taps on Cancel also end editing and clear nothing. YES by default. | `CYLSearchBarView.cancelButtonEndsEditing` [Android only: the iOS bridge does not read `cancelButtonEndsEditing`] |
 | `CYLSearchBarView.clearsTextOnCancel` | Taps on Cancel also clear the text (lapism `setTextClearOnBackPressed`). NO by default. | `CYLSearchBarView.clearsTextOnCancel` [Android only: the iOS bridge does not read `clearsTextOnCancel`] |
@@ -467,6 +473,8 @@ Rows: 544; counterpart 452, N/A 88, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | Sets the background of every tag of `list` by name, the one parameter of a Liquid Glass list: "liquidGlass" (case-insensitive) is the glass material (flat below iOS 26), anything else, "" or "flat" is flat. The list's other style values… | `CYLTagListView.backgroundStyle` |
 | `CYLSearchURLCompletion` | Turns what a person typed into a URL field into the address to load (scheme completion), and says whether a text names a scheme. The same rule on every platform. | `CYLSearchURLCompletion` |
 | `CYLSearchURLCompletion.completedURL(_:)` | The address for `text`: trimmed; an empty text stays empty; a text with a scheme stays (`localhost:8080` is a host with a port); `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | `CYLSearchURLCompletion.completedURL` |
+| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | The default search engine of `address(forText:searchEngineURLTemplate:)`: `{query}` stands for the encoded text. | TODO |
+| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | The address to load for a submitted `text`: a web address is completed as `completedURL` does; anything else is searched with `searchEngineURLTemplate`. An empty text stays empty. | TODO |
 | `CYLSearchURLCompletion.hasScheme(_:)` | Whether `text` already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number. | `CYLSearchURLCompletion.hasScheme` |
 | `CYLSearchSuggestionStyle` | How the suggestions are shown under the search bar (`CYLSearchView.suggestionStyle`). | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | One suggestion per row with its icon, in `suggestionsTableView`. | `CYLSearchSuggestionStyle.list` |

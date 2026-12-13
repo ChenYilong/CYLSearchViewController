@@ -427,9 +427,6 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     // MARK: - Text
 
     /**
-     * The text of the field.
-     */
-    /**
      * The search engine of `submittedAddress`: a URL with `{query}` for the encoded text.
      */
     @objc public var searchEngineURLTemplate = CYLSearchURLCompletion.defaultSearchEngineURLTemplate
@@ -442,6 +439,9 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         CYLSearchURLCompletion.address(forText: text ?? "", searchEngineURLTemplate: searchEngineURLTemplate)
     }
 
+    /**
+     * The text of the field.
+     */
     @objc public var text: String? {
         get { textField.text }
         set { textField.text = newValue; textStateChanged(); textAssignedHandler?() }
