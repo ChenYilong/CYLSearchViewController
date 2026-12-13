@@ -22,6 +22,8 @@ final class CYLSearchBarContainerView: UIView {
     init(searchBar: CYLSearchBarView) {
         self.searchBar = searchBar
         super.init(frame: .zero)
+        // The bar belongs to this container, not to the navigation bar.
+        searchBar.embedsInNavigationBar = false
         addSubview(searchBar)
     }
 

@@ -47,6 +47,8 @@ public final class CYLSearchBarInViewDemoViewController: UIViewController, CYLSe
         contentsTableView.dataSource = self
         contentsTableView.delegate = self
         view.addSubview(contentsTableView)
+        // This demo shows the bar inside the page.
+        bar.embedsInNavigationBar = false
         view.addSubview(bar)
         NSLayoutConstraint.activate([
             bar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),

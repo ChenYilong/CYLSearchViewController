@@ -26,7 +26,19 @@ harmonyos() {
 
 android() {
   cd android/merged
-  sh ./gradlew --no-daemon --console=plain --continue :app:assembleDebug :app:testDebugUnitTest :cylsearch:testDebugUnitTest
+  # Robolectric downloads its android-all jar from Maven Central; a network error there fails every test of the run.
+  # Retry only that case (up to 3 runs); any other failure fails at once.
+  local log attempt status=0
+  log="$(mktemp)"
+  for attempt in 1 2 3; do
+    status=0
+    sh ./gradlew --no-daemon --console=plain --continue :app:assembleDebug :app:testDebugUnitTest :cylsearch:testDebugUnitTest 2>&1 | tee "$log" || status=$?
+    [[ "$status" -ne 0 ]] || break
+    grep -q 'MavenArtifactFetcher' "$log" || break
+    echo "Robolectric artifact download failed (run $attempt of 3); retrying" >&2
+  done
+  rm -f "$log"
+  return "$status"
 }
 
 flutter_checks() {

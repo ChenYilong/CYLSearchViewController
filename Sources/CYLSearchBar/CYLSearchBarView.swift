@@ -1388,6 +1388,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     public static func editingBar(placeholder: String?, actionTitle: String) -> CYLSearchBarView {
         let bar = CYLSearchBarView(frame: .zero)
         bar.isEditingBar = true
+        bar.isPlacedByCore = true
         bar.searchIcon = nil
         bar.placeholder = placeholder
         bar.showsCancelButton = true
@@ -2500,6 +2501,43 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     // MARK: - Layout
+
+    /**
+     * Whether a bar placed directly in a view controller's view moves to the navigation bar when it appears. true by
+     * default; set false to keep it where you put it. `embedInNavigationBar(of:)` moves it at once.
+     */
+    @objc public var embedsInNavigationBar: Bool {
+        get { embedsInNavigationBarChoice ?? true }
+        set { embedsInNavigationBarChoice = newValue }
+    }
+
+    // nil until the integrator sets `embedsInNavigationBar`: only then is the automatic move left unreported.
+    var embedsInNavigationBarChoice: Bool?
+    var reportedNavigationBarPlacement = false
+    // A bar the core lays out itself (the search page's field, an editing bar) is never moved or reported.
+    var isPlacedByCore = false
+    // A search controller moves its bar while it is presented: it goes to a navigation bar through `install(in:)` only.
+    var isOwnedBySearchController = false
+
+    // Whether the bar was added to a view that was not on screen yet, as in `viewDidLoad`.
+    private var wasAddedOffScreen = false
+
+    override public func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        wasAddedOffScreen = superview != nil && superview?.window == nil
+    }
+
+    override public func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil, isPageSearchBar else { return }
+        if wasAddedOffScreen {
+            // The page is appearing and its layout is complete: moving now lets the bar arrive with the push animation.
+            embedByDefault()
+        } else {
+            // Added to a page on screen: the caller constrains the bar after adding it, so wait for that.
+            DispatchQueue.main.async { [weak self] in self?.embedByDefault() }
+        }
+    }
 
     /**
      * True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width.

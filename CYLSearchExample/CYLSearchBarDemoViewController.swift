@@ -53,6 +53,8 @@ public final class CYLSearchBarDemoViewController: UIViewController, CYLSearchBa
         updates.badgeValue = "12"
         searchBarView.addItem(updates)
         searchBarView.translatesAutoresizingMaskIntoConstraints = false
+        // This demo shows the bar inside the page.
+        searchBarView.embedsInNavigationBar = false
         view.addSubview(searchBarView)
 
         statusLabel.font = .preferredFont(forTextStyle: .body)

@@ -1357,4 +1357,108 @@ extension CYLSearchExampleSearchBarTests {
         window.isHidden = true
     }
 
+    // MARK: - In the navigation bar by default
+
+    private func page(with bar: CYLSearchBarView, inNavigation: Bool) -> (UIWindow, UIViewController, UIView) {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let page = UIViewController()
+        let content = UIView()
+        for view in [bar, content] as [UIView] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            page.view.addSubview(view)
+        }
+        NSLayoutConstraint.activate([
+            bar.topAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.topAnchor),
+            bar.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            bar.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            bar.heightAnchor.constraint(equalToConstant: 52),
+            content.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 3),
+            content.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            content.bottomAnchor.constraint(equalTo: page.view.bottomAnchor),
+        ])
+        window.rootViewController = inNavigation ? UINavigationController(rootViewController: page) : page
+        window.makeKeyAndVisible()
+        // A navigation controller adds the page's view on layout; the move follows on the next turn of the run loop.
+        window.layoutIfNeeded()
+        runLoop(0.3)
+        window.layoutIfNeeded()
+        return (window, page, content)
+    }
+
+    func testABarInAPageMovesToTheNavigationBarByDefault() {
+        let bar = CYLSearchBarView(frame: .zero)
+        let (window, page, content) = page(with: bar, inNavigation: true)
+        XCTAssertTrue(page.navigationItem.titleView === bar)
+        XCTAssertTrue(bar.isEmbeddedInNavigationBar)
+        XCTAssertEqual(content.frame.minY, page.view.safeAreaInsets.top + 3, accuracy: 0.5, "the content keeps its top")
+        XCTAssertLessThanOrEqual(bar.frame.height, CYLSearchNavigationBar.standardHeight, "the page's height is dropped")
+        window.isHidden = true
+    }
+
+    func testAPageWithoutANavigationControllerGetsOneNavigationBar() {
+        let bar = CYLSearchBarView(frame: .zero)
+        let (window, page, content) = page(with: bar, inNavigation: false)
+        let bars = page.view.subviews.compactMap { $0 as? CYLSearchNavigationBar }
+        XCTAssertEqual(bars.count, 1)
+        XCTAssertEqual(page.additionalSafeAreaInsets.top, CYLSearchNavigationBar.standardHeight, "added once")
+        XCTAssertEqual(content.frame.minY, (bars.first?.frame.maxY ?? 0) + 3, accuracy: 0.5, "below the created bar")
+        XCTAssertTrue(bar.embedInNavigationBar(of: page) === bars.first, "a later call adds nothing")
+        XCTAssertEqual(page.view.subviews.filter { $0 is CYLSearchNavigationBar }.count, 1)
+        XCTAssertEqual(page.additionalSafeAreaInsets.top, CYLSearchNavigationBar.standardHeight)
+        window.isHidden = true
+    }
+
+    func testABarSetToStayOrInAContainerIsNotMoved() {
+        let kept = CYLSearchBarView(frame: .zero)
+        kept.embedsInNavigationBar = false
+        let (window, page, _) = page(with: kept, inNavigation: true)
+        XCTAssertNil(page.navigationItem.titleView)
+        XCTAssertTrue(kept.superview === page.view)
+
+        let container = UIView()
+        page.view.addSubview(container)
+        let contained = CYLSearchBarView(frame: .zero)
+        container.addSubview(contained)
+        runLoop(0.3)
+        XCTAssertTrue(contained.superview === container)
+        XCTAssertNil(page.navigationItem.titleView)
+        XCTAssertTrue(contained.reportedNavigationBarPlacement)
+
+        // A bar button item's custom view is in the navigation bar already: nothing to report.
+        let accessory = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 44, height: 44))
+        page.navigationItem.rightBarButtonItem = UIBarButtonItem(customView: accessory)
+        runLoop(0.3)
+        XCTAssertNil(page.navigationItem.titleView)
+        XCTAssertFalse(accessory.reportedNavigationBarPlacement)
+        window.isHidden = true
+    }
+
+    func testAHiddenSearchFieldTakesNoSpaceInTheSearchView() {
+        let search = CYLSearchView(frame: CGRect(x: 0, y: 0, width: 390, height: 600))
+        search.layoutIfNeeded()
+        XCTAssertGreaterThan(search.suggestionsTableView.frame.minY, 0, "below its own field")
+        search.searchBarView.isHidden = true
+        search.dividerView.isHidden = true
+        search.setNeedsLayout()
+        search.layoutIfNeeded()
+        XCTAssertEqual(search.suggestionsTableView.frame.minY, search.safeAreaInsets.top, accuracy: 0.5)
+    }
+
+    func testABarAddedToAPageOnScreenMovesOnlyAfterTheCallerConstrainsIt() {
+        let (window, page, _) = page(with: CYLSearchBarView(frame: .zero), inNavigation: true)
+        let other = UIViewController()
+        (window.rootViewController as? UINavigationController)?.pushViewController(other, animated: false)
+        window.layoutIfNeeded()
+        runLoop(0.3)
+        let late = CYLSearchBarView(frame: .zero)
+        late.translatesAutoresizingMaskIntoConstraints = false
+        other.view.addSubview(late)
+        XCTAssertTrue(late.superview === other.view, "not moved while the caller is still setting it up")
+        late.topAnchor.constraint(equalTo: other.view.safeAreaLayoutGuide.topAnchor).isActive = true
+        runLoop(0.3)
+        XCTAssertTrue(other.navigationItem.titleView === late)
+        XCTAssertNotNil(page.navigationItem.titleView)
+        window.isHidden = true
+    }
 }
