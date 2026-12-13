@@ -5256,4 +5256,4 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 - Prompt: the owner ordered every draft pull request to reach 90 points and be ready for review within three hours.
 - Result: `showsCopiedTextTag` (opt-in) on `CYLSearchView` for iOS and Android; the cross fix of the icon cancel button is merged (e89afa8d) with a layout test; all parity tables regenerated (lowest 93).
-- Score: 90 of 100 (`docs/url-field-search-and-clipboard.md`). Open (10 points): screenshots, Flutter and React Native bridges.
+- Score: 93 of 100 (after the iOS simulator screenshots of the CYLWebViewController session) (`docs/url-field-search-and-clipboard.md`). Open (10 points): screenshots, Flutter and React Native bridges.

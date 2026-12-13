@@ -54,3 +54,13 @@ show them as TODO: lowest score 93).
 
 **[CN]** 2026-12-13 评分：第 1、2 项 **50**，第 3、4 项 **33/35**，第 5 项 **7/15**（单元测试与文档完成，**尚无截图**），合计 **90 / 100**。
 TODO（10 分）：模拟器与模拟器截图（浅色/深色）；Flutter 与 React Native 桥接。
+
+**[EN]** 2026-12-13 update (head 97210a7c): iOS is now seen on an iOS 26.5 simulator by the CYLWebViewController session: the tag stands
+alone with an empty history, a tap asks the system paste prompt and Allow loads the address, the icon cancel cross is centred
+(screenshots `*_pr9-copied-tag-no-history.png`, `*-paste-prompt.png`, `*-glass-page-matched.png` in
+https://github.com/ChenYilong/ChenYilong/tree/master/CYLWebViewController/docs/assets). Item 5 is now **10 of 15** (no Android
+emulator run, no dark-mode shot): total **93 / 100**. TODO (7 points): Android emulator screenshots, Flutter and React Native
+bridges.
+
+**[CN]** 2026-12-13 更新：iOS 已在 iOS 26.5 模拟器上验证（空历史时单独显示标签，点击出现系统粘贴提示，允许后加载地址，取消图标的叉居中），
+第 5 项 **10/15**，合计 **93 / 100**。TODO（7 分）：Android 模拟器截图、Flutter 与 React Native 桥接。
