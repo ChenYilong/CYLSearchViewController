@@ -18,3 +18,11 @@ one style, offered next to the style where CYLTabBar manages back and forward.
 - **[CN]** TODO：公开的导航样式，两个取值。`searchBar`：`CYLSearchBarView` 自带的前进后退按钮（`showsBackForwardButtons`，
   pull request 59 与 61）。`tabBar`：CYLTabBarController 扁平 TabBar 的第 1、2 项，搜索栏不显示按钮。两者不同时出现。
   该选择属于同时拥有二者的容器（CYLWebViewController pull request 9），CYLSearch 不因此新增 CYLTabBarController 依赖。
+
+## Dependency rule / 依赖原则 (owner, 2026-12-13)
+
+- **[EN]** CYLWebViewController depends on CYLTabBarController and CYLSearch. CYLSearch does not depend on the
+  CYLTabBarController component. It may keep using CYLBadge and CYLAnimatedItem, which are separate products of the same
+  repository and do not contain the tab bar.
+- **[CN]** CYLWebViewController 依赖 CYLTabBarController 与 CYLSearch；CYLSearch 不依赖 CYLTabBarController 组件。可继续使用
+  CYLBadge 与 CYLAnimatedItem：它们是同一仓库中的独立产品，不包含 TabBar。
