@@ -1436,4 +1436,21 @@ extension CYLSearchExampleSearchBarTests {
         search.layoutIfNeeded()
         XCTAssertEqual(search.suggestionsTableView.frame.minY, search.safeAreaInsets.top, accuracy: 0.5)
     }
+
+    func testABarAddedToAPageOnScreenMovesOnlyAfterTheCallerConstrainsIt() {
+        let (window, page, _) = page(with: CYLSearchBarView(frame: .zero), inNavigation: true)
+        let other = UIViewController()
+        (window.rootViewController as? UINavigationController)?.pushViewController(other, animated: false)
+        window.layoutIfNeeded()
+        runLoop(0.3)
+        let late = CYLSearchBarView(frame: .zero)
+        late.translatesAutoresizingMaskIntoConstraints = false
+        other.view.addSubview(late)
+        XCTAssertTrue(late.superview === other.view, "not moved while the caller is still setting it up")
+        late.topAnchor.constraint(equalTo: other.view.safeAreaLayoutGuide.topAnchor).isActive = true
+        runLoop(0.3)
+        XCTAssertTrue(other.navigationItem.titleView === late)
+        XCTAssertNotNil(page.navigationItem.titleView)
+        window.isHidden = true
+    }
 }

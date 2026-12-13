@@ -2519,11 +2519,24 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     // A search controller moves its bar while it is presented: it goes to a navigation bar through `install(in:)` only.
     var isOwnedBySearchController = false
 
+    // Whether the bar was added to a view that was not on screen yet, as in `viewDidLoad`.
+    private var wasAddedOffScreen = false
+
+    override public func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        wasAddedOffScreen = superview != nil && superview?.window == nil
+    }
+
     override public func didMoveToWindow() {
         super.didMoveToWindow()
         guard window != nil, isPageSearchBar else { return }
-        // Moving a view while UIKit is still attaching it is not allowed, and the caller may not have constrained it yet.
-        DispatchQueue.main.async { [weak self] in self?.embedByDefault() }
+        if wasAddedOffScreen {
+            // The page is appearing and its layout is complete: moving now lets the bar arrive with the push animation.
+            embedByDefault()
+        } else {
+            // Added to a page on screen: the caller constrains the bar after adding it, so wait for that.
+            DispatchQueue.main.async { [weak self] in self?.embedByDefault() }
+        }
     }
 
     /**
