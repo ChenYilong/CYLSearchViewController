@@ -151,7 +151,7 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
     view.applyPlainLook()
   }
 
-  @ReactProp(name = "embedsInNavigationBar")
+  @ReactProp(name = "embedsInNavigationBar", defaultBoolean = true)
   override fun setEmbedsInNavigationBar(view: CylsearchBarView, value: Boolean) {
     view.embedsInNavigationBar = value
   }

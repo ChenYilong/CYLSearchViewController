@@ -118,6 +118,7 @@ class _CYLQMUISearchBarStylesPageState extends State<CYLQMUISearchBarStylesPage>
       appBar: AppBar(title: Text(cylDemoText('demo.searchBarStyles'))),
       body: CYLSearchListView(
         searchBar: CYLSearchBarView(
+          embedsInNavigationBar: false,
           controller: _controller,
           placeholder: _placeholder,
           centersPlaceholder: _centers,

@@ -36,7 +36,7 @@ class CYLQMUISearchControllerPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: Text(cylDemoText('demo.searchController'))),
         body: CYLSearchListView(
-          searchBar: CYLSearchBarView(placeholder: 'Search'),
+          searchBar: CYLSearchBarView(placeholder: 'Search', embedsInNavigationBar: false),
           onSearchBarTap: () => _openSearch(context),
           itemCount: cylQMUIKeywords.length,
           itemBuilder: (context, index) => ListTile(title: Text(cylQMUIKeywords[index])),

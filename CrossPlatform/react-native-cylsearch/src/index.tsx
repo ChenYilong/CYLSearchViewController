@@ -837,6 +837,11 @@ export function CYLSearchBarView({
       ref={native}
       colorScheme={scheme === 'dark' ? 'dark' : 'light'}
       {...props}
+      embedsInNavigationBar={
+        props.embedsInNavigationBar !== false &&
+        props.editingBar !== true &&
+        props.mode !== 'multiple'
+      }
       showsBackForwardButtons={showsBackForwardButtons}
       canGoBack={canGoBack}
       canGoForward={canGoForward}
