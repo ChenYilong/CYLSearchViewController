@@ -1,23 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-
-jest.mock('react-native', () => require('../testSupport/rnMocks').reactNative);
-jest.mock('react', () => require('../testSupport/rnMocks').react());
-jest.mock('../CylsearchBarViewNativeComponent', () =>
-  require('../testSupport/rnMocks').nativeComponent('CylsearchBarView')
-);
-jest.mock('../CylsearchViewNativeComponent', () =>
-  require('../testSupport/rnMocks').nativeComponent('CylsearchView')
-);
-jest.mock('../CylsearchListViewNativeComponent', () =>
-  require('../testSupport/rnMocks').nativeComponent('CylsearchListView')
-);
-jest.mock('../CylsearchTagListViewNativeComponent', () =>
-  require('../testSupport/rnMocks').nativeComponent('CylsearchTagListView')
-);
-jest.mock('../CylsearchPlaceholderViewNativeComponent', () =>
-  require('../testSupport/rnMocks').nativeComponent('CylsearchPlaceholderView')
-);
-
+import '../testSupport/installRnMocks';
 import {
   CYLSearchBarView,
   CYLSearchView,
