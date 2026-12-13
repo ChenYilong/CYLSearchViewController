@@ -678,6 +678,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         pageView.backgroundColor = .systemBackground
         pageView.clipsToBounds = true
         addSubview(pageView)
+        searchBarView.isPlacedByCore = true
         searchBarView.navigationIcon = .arrow
         searchBarView.fieldBackgroundColor = .clear
         searchBarView.delegate = self

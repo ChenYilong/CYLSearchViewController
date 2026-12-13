@@ -294,6 +294,7 @@ open class CYLSearchController: UIViewController, CYLSearchBarViewDelegate {
         contentsViewController.definesPresentationContext = true
         searchBar.applyNavigationFieldStyle()
         searchBar.placeholder = CYLSearchBarAppearance.defaultCopy().placeholder
+        searchBar.isOwnedBySearchController = true
         searchBar.delegate = self
         searchBar.textAssignedHandler = { [weak self] in
             guard let self else { return }

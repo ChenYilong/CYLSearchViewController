@@ -44,6 +44,8 @@ final class CYLRevealSearchViewController: UIViewController {
         searchBar.iconPosition = .center
         searchBar.iconifiedByDefault = true
         searchBar.translatesAutoresizingMaskIntoConstraints = false
+        // This demo shows the bar inside the page.
+        searchBar.embedsInNavigationBar = false
         view.addSubview(searchBar)
         let guide = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([

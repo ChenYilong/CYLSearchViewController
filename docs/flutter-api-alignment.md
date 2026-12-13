@@ -40,7 +40,7 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [flutter-reverse-api-alignment.md](flutter-reverse-api-alignment.md), 75 | 100 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 553; counterpart 452, N/A 88, TODO 13; score 97/100 (counterpart or N/A / rows).
+Rows: 555; counterpart 453, N/A 88, TODO 14; score 97/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -272,6 +272,8 @@ Rows: 553; counterpart 452, N/A 88, TODO 13; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.decodeRestorableState(with:)` | Restores the text, the iconified state and editing (`onRestoreInstanceState`). | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.tintColorDidChange()` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
+| `CYLSearchBarView.embedsInNavigationBar` | Whether a bar placed directly in a view controller's view moves to the navigation bar when it appears. true by default; set false to keep it where you put it. `embedInNavigationBar(of:)` moves it at once. | `CYLSearchBarView.embedsInNavigationBar` |
+| `CYLSearchBarView.didMoveToWindow()` | — | TODO |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarState.isEmbeddedInNavigationBar` (from `CYLSearchBarWidgetController.state()`) [Android only: the iOS bridge does not read `isEmbeddedInNavigationBar`] |
 | `CYLSearchBarView.intrinsicContentSize` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |

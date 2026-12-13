@@ -38,6 +38,8 @@ final class CYLLapismSearchViewController: UIViewController {
         searchBar.delegate = self
         searchBar.navigationHandler = { [weak self] _ in self?.searchView.showSearch() }
         searchBar.translatesAutoresizingMaskIntoConstraints = false
+        // This demo shows the bar inside the page.
+        searchBar.embedsInNavigationBar = false
         view.addSubview(searchBar)
 
         listView.dataSource = self

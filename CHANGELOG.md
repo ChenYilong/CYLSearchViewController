@@ -2,6 +2,11 @@
 
 ## 0.1.5 (unreleased), compared with `0.1.4`
 
+**Behaviour change (iOS).** A `CYLSearchBarView` that is a direct subview of a view controller's view now moves into the
+navigation bar when it appears (`embedsInNavigationBar`, true by default); views laid out below it move to the top of the safe
+area. Set `embedsInNavigationBar = false` to keep the bar where you put it. Bars in containers, table headers and search
+controllers are not moved; DEBUG builds log once when such a bar is not in a navigation bar and neither was called.
+
 iOS core only: the counterparts of Android and wrapper APIs that iOS lacked (docs/ios-api-alignment.md, section A: 100).
 
 - `CYLSearchBarView`: `textFieldMargins`, `leadingViewMargins`, `trailingAccessoryViewsMargins`, the QMUI-style names

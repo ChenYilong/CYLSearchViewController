@@ -100,6 +100,8 @@ extension CYLSearchBarView {
     @discardableResult
     public func embedInNavigationBar(of viewController: UIViewController) -> UINavigationBar {
         if let navigationController = viewController.navigationController {
+            // Already there, by an earlier call or by default.
+            if viewController.navigationItem.titleView === self { return navigationController.navigationBar }
             removeFromSuperview()
             fieldHeight = 36
             contentInsets = UIEdgeInsets(top: 4, left: 0, bottom: 4, right: 0)
@@ -108,6 +110,11 @@ extension CYLSearchBarView {
             return navigationController.navigationBar
         }
         viewController.loadViewIfNeeded()
+        // A second call returns the bar the core created: one bar, one raised inset.
+        if let existing = viewController.view.subviews.compactMap({ $0 as? CYLSearchNavigationBar })
+            .first(where: { $0.items?.contains { $0.titleView === self } == true }) {
+            return existing
+        }
         let height = CYLSearchNavigationBar.standardHeight
         let navigationBar = CYLSearchNavigationBar.holding(self)
         navigationBar.translatesAutoresizingMaskIntoConstraints = false
@@ -122,6 +129,83 @@ extension CYLSearchBarView {
             navigationBar.heightAnchor.constraint(equalToConstant: height),
         ])
         return navigationBar
+    }
+}
+
+extension CYLSearchBarView {
+
+    // A table header and a multi search field are part of the content; the core's own bars are not the integrator's to place.
+    var isPageSearchBar: Bool {
+        embedsInNavigationBar && !isEmbeddedInNavigationBar && !isPlacedByCore && !usedAsTableHeaderView && mode != .multiple
+    }
+
+    func embedByDefault() {
+        guard window != nil, isPageSearchBar, let host = superview else { return }
+        // Only a direct subview of a view controller's view is moved: a bar in a container belongs to that layout.
+        guard !isOwnedBySearchController, !(host is UIScrollView), let viewController = host.next as? UIViewController else {
+            return reportNavigationBarPlacement("is not in a navigation bar")
+        }
+        // A child view controller's navigation item is not the one on screen.
+        let parent = viewController.parent
+        guard parent == nil || parent is UINavigationController
+                || (parent is UITabBarController && viewController.navigationController == nil) else {
+            return reportNavigationBarPlacement("not moved: its view controller is a child of \(type(of: parent!))")
+        }
+        if let navigationController = viewController.navigationController {
+            guard !navigationController.isNavigationBarHidden else {
+                return reportNavigationBarPlacement("not moved: the navigation bar is hidden")
+            }
+            guard viewController.navigationItem.titleView == nil else {
+                return reportNavigationBarPlacement("not moved: navigationItem.titleView is already set")
+            }
+        }
+        let anchored = constraintsOfSiblings(in: host)
+        // A size meant for the page (a 52 pt field) does not fit a 44 pt navigation bar; the bar's own size rules there.
+        NSLayoutConstraint.deactivate(constraints.filter {
+            type(of: $0) == NSLayoutConstraint.self && $0.firstItem === self && $0.secondItem == nil
+                && ($0.firstAttribute == .height || $0.firstAttribute == .width)
+        })
+        embedInNavigationBar(of: viewController)
+        // The content that was laid out against this bar now starts at the top of the safe area, which is below it.
+        NSLayoutConstraint.activate(anchored.map { constraint in
+            constraint.replacing(self, with: host.safeAreaLayoutGuide)
+        })
+        reportNavigationBarPlacement("moved into the navigation bar by default")
+    }
+
+    // The constraints of `host` that put the top of another view against this bar; removing the bar drops them.
+    private func constraintsOfSiblings(in host: UIView) -> [NSLayoutConstraint] {
+        host.constraints.filter { constraint in
+            guard constraint.isActive, constraint.firstItem === self || constraint.secondItem === self else { return false }
+            let isFirst = constraint.firstItem === self
+            let other = isFirst ? constraint.secondItem : constraint.firstItem
+            let otherAttribute = isFirst ? constraint.secondAttribute : constraint.firstAttribute
+            return other != nil && other !== host && other !== host.safeAreaLayoutGuide && otherAttribute == .top
+        }
+    }
+
+    private func reportNavigationBarPlacement(_ outcome: String) {
+        #if DEBUG
+        guard embedsInNavigationBarChoice == nil, !reportedNavigationBarPlacement else { return }
+        reportedNavigationBarPlacement = true
+        NSLog("[CYLSearch] CYLSearchBarView %@. Call embedInNavigationBar(of:) to place it, or set "
+              + "embedsInNavigationBar = false to keep it where it is.", outcome)
+        #endif
+    }
+}
+
+private extension NSLayoutConstraint {
+
+    // The same constraint with `view` replaced by the top edge of `guide`.
+    func replacing(_ view: UIView, with guide: UILayoutGuide) -> NSLayoutConstraint {
+        let isFirst = firstItem === view
+        let replaced = NSLayoutConstraint(
+            item: isFirst ? guide : firstItem as Any, attribute: isFirst ? .top : firstAttribute, relatedBy: relation,
+            toItem: isFirst ? secondItem : guide, attribute: isFirst ? secondAttribute : .top,
+            multiplier: multiplier, constant: constant)
+        replaced.priority = priority
+        replaced.identifier = identifier
+        return replaced
     }
 }
 

@@ -1357,4 +1357,72 @@ extension CYLSearchExampleSearchBarTests {
         window.isHidden = true
     }
 
+    // MARK: - In the navigation bar by default
+
+    private func page(with bar: CYLSearchBarView, inNavigation: Bool) -> (UIWindow, UIViewController, UIView) {
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
+        let page = UIViewController()
+        let content = UIView()
+        for view in [bar, content] as [UIView] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            page.view.addSubview(view)
+        }
+        NSLayoutConstraint.activate([
+            bar.topAnchor.constraint(equalTo: page.view.safeAreaLayoutGuide.topAnchor),
+            bar.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            bar.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            bar.heightAnchor.constraint(equalToConstant: 52),
+            content.topAnchor.constraint(equalTo: bar.bottomAnchor, constant: 3),
+            content.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            content.trailingAnchor.constraint(equalTo: page.view.trailingAnchor),
+            content.bottomAnchor.constraint(equalTo: page.view.bottomAnchor),
+        ])
+        window.rootViewController = inNavigation ? UINavigationController(rootViewController: page) : page
+        window.makeKeyAndVisible()
+        // A navigation controller adds the page's view on layout; the move follows on the next turn of the run loop.
+        window.layoutIfNeeded()
+        runLoop(0.3)
+        window.layoutIfNeeded()
+        return (window, page, content)
+    }
+
+    func testABarInAPageMovesToTheNavigationBarByDefault() {
+        let bar = CYLSearchBarView(frame: .zero)
+        let (window, page, content) = page(with: bar, inNavigation: true)
+        XCTAssertTrue(page.navigationItem.titleView === bar)
+        XCTAssertTrue(bar.isEmbeddedInNavigationBar)
+        XCTAssertEqual(content.frame.minY, page.view.safeAreaInsets.top + 3, accuracy: 0.5, "the content keeps its top")
+        XCTAssertLessThanOrEqual(bar.frame.height, CYLSearchNavigationBar.standardHeight, "the page's height is dropped")
+        window.isHidden = true
+    }
+
+    func testAPageWithoutANavigationControllerGetsOneNavigationBar() {
+        let bar = CYLSearchBarView(frame: .zero)
+        let (window, page, content) = page(with: bar, inNavigation: false)
+        let bars = page.view.subviews.compactMap { $0 as? CYLSearchNavigationBar }
+        XCTAssertEqual(bars.count, 1)
+        XCTAssertEqual(page.additionalSafeAreaInsets.top, CYLSearchNavigationBar.standardHeight, "added once")
+        XCTAssertEqual(content.frame.minY, (bars.first?.frame.maxY ?? 0) + 3, accuracy: 0.5, "below the created bar")
+        XCTAssertTrue(bar.embedInNavigationBar(of: page) === bars.first, "a later call adds nothing")
+        XCTAssertEqual(page.view.subviews.filter { $0 is CYLSearchNavigationBar }.count, 1)
+        XCTAssertEqual(page.additionalSafeAreaInsets.top, CYLSearchNavigationBar.standardHeight)
+        window.isHidden = true
+    }
+
+    func testABarSetToStayOrInAContainerIsNotMoved() {
+        let kept = CYLSearchBarView(frame: .zero)
+        kept.embedsInNavigationBar = false
+        let (window, page, _) = page(with: kept, inNavigation: true)
+        XCTAssertNil(page.navigationItem.titleView)
+        XCTAssertTrue(kept.superview === page.view)
+
+        let container = UIView()
+        page.view.addSubview(container)
+        let contained = CYLSearchBarView(frame: .zero)
+        container.addSubview(contained)
+        runLoop(0.3)
+        XCTAssertTrue(contained.superview === container)
+        XCTAssertNil(page.navigationItem.titleView)
+        window.isHidden = true
+    }
 }
