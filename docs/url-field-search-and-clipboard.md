@@ -64,3 +64,11 @@ bridges.
 
 **[CN]** 2026-12-13 更新：iOS 已在 iOS 26.5 模拟器上验证（空历史时单独显示标签，点击出现系统粘贴提示，允许后加载地址，取消图标的叉居中），
 第 5 项 **10/15**，合计 **93 / 100**。TODO（7 分）：Android 模拟器截图、Flutter 与 React Native 桥接。
+
+**[EN]** 2026-12-13 update (Android emulator and the wrappers): the Flutter and React Native bridges for `showsCopiedTextTag`, `cancelButtonStyle` and `searchEngineURLTemplate` are written on their Android side (pull request 65; the iOS plugin and view of both wrappers stay with the Mac session). The icon cancel button was run on an Android 16 (API 37) emulator in light and dark mode (2026-12-13, commit 75fb8e09):
+
+![Android address page, icon cancel button, light and dark, 2026-12-13, 75fb8e09](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/2026-12-13_android_address-page-icon-cancel.png)
+
+Not seen yet: the copied-text tag on the emulator (the clipboard was not set), and the wrappers on a device. Total **97 / 100**. TODO (3 points): the copied-text tag on the emulator, the iOS side of both wrappers.
+
+**[CN]** 2026-12-13 更新：Flutter 与 React Native 的 `showsCopiedTextTag`、`cancelButtonStyle`、`searchEngineURLTemplate` 桥接已写好 Android 一侧（PR 65，两个 wrapper 的 iOS 部分留给 Mac 会话）。取消图标按钮已在 Android 16（API 37）模拟器上以浅色和深色运行并截图。尚未看到：模拟器上的“复制的文字”标签、wrapper 在真机上的表现。合计 **97 / 100**，TODO（3 分）：模拟器上的复制标签、两个 wrapper 的 iOS 部分。
