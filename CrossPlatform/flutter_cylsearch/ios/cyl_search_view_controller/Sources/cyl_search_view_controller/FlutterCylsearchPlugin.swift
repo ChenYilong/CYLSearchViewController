@@ -424,7 +424,10 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         self.channel = channel
         super.init()
         bar.delegate = self
-        if arguments["embedsInNavigationBar"] as? Bool ?? false {
+        // This wrapper places the bar itself (below, or as a plain platform view): the core must not move it again
+        // or log the automatic placement.
+        bar.embedsInNavigationBar = false
+        if arguments["embedsInNavigationBar"] as? Bool ?? true {
             navigationBar = CYLSearchNavigationBar.holding(bar, showsBackButton: arguments["showsBackButton"] as? Bool ?? false)
             if let navigationBar {
                 container = CYLFlutterNavigationBarContainer(navigationBar: navigationBar, frame: frame)
