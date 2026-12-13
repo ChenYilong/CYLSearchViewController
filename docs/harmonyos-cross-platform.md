@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 97/100 (565 of 581 rows; API 540/556, demos 25/25; TODO left 16).
+Score: 94/100 (565 of 596 rows; API 540/571, demos 25/25; TODO left 31).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -347,6 +347,12 @@ Score: 97/100 (565 of 581 rows; API 540/556, demos 25/25; TODO left 16).
 | `CYLSearchBarView.fieldBorderWidth` | `CYLSearchBarView.fieldBorderWidth` |
 | `CYLSearchBarView.fieldShadowOpacity` | `CYLSearchBarView.fieldShadowOpacity` |
 | `CYLSearchBarView.searchIcon` | `CYLSearchBarView.searchIcon` |
+| `CYLSearchBarView.searchIconLoadProgress` | TODO |
+| `CYLSearchBarView.preferredSearchIconEngine` | TODO |
+| `CYLSearchBarView.availableSearchIconEngines` | TODO |
+| `CYLSearchBarView.resolvedSearchIconEngine` | TODO |
+| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | TODO |
+| `CYLSearchBarView.bindLoadState(_:)` | TODO |
 | `CYLSearchBarView.searchIconTintColor` | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.trailingAccessoryViews` | `CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`) |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | `CYLSearchBarView.showsTrailingAccessoryViews` |
@@ -573,6 +579,14 @@ Score: 97/100 (565 of 581 rows; API 540/556, demos 25/25; TODO left 16).
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | `CYLSearchController.gestureRecognizerShouldBegin` |
 | `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | N/A: ArkUI gives a page no navigation pop gesture recognizer to order against; the search swipe is a `parallelGesture` and the system back gesture arrives as a back event |
+| **class `CYLSearchIconEngines`** | TODO |
+| `CYLSearchIconEngines.lottie` | TODO |
+| `CYLSearchIconEngines.gif` | TODO |
+| `CYLSearchIconEngines.rive` | TODO |
+| `CYLSearchIconEngines.pag` | TODO |
+| `CYLSearchIconEngines.svga` | TODO |
+| `CYLSearchIconEngines.all` | TODO |
+| `CYLSearchIconEngines.available` | TODO |
 | **class `CYLSearchNavigationBar`** | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | `CYLSearchNavigationBar.standardHeight` |
 | `CYLSearchNavigationBar.init(frame:)` | `new CYLSearchNavigationBar(…)` |
@@ -597,6 +611,7 @@ Score: 97/100 (565 of 581 rows; API 540/556, demos 25/25; TODO left 16).
 | `CYLSearchPageLoadPhase.failed` | TODO |
 | **class `CYLSearchPageLoadState`** | `CYLSearchPageLoadState` |
 | `CYLSearchPageLoadState.phase` | `CYLSearchPageLoadState.phase` |
+| `CYLSearchPageLoadState.changeHandler` | TODO |
 | `CYLSearchPageLoadState.url` | `CYLSearchPageLoadState.url` |
 | `CYLSearchPageLoadState.progress` | `CYLSearchPageLoadState.progress` |
 | `CYLSearchPageLoadState.failureDescription` | `CYLSearchPageLoadState.failureDescription` |

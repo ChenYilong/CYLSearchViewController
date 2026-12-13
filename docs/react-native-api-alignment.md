@@ -38,7 +38,7 @@ rows with a TypeScript counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [react-native-reverse-api-alignment.md](react-native-reverse-api-alignment.md), 75 | 100 |
 
 <!-- react-native-api-alignment:begin -->
-Rows: 556; counterpart 429, N/A 94, TODO 33; score 94/100 (counterpart or N/A / rows).
+Rows: 571; counterpart 429, N/A 94, TODO 48; score 91/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | React Native (TypeScript API) |
 | :--- | :--- | :--- |
@@ -149,6 +149,12 @@ Rows: 556; counterpart 429, N/A 94, TODO 33; score 94/100 (counterpart or N/A / 
 | `CYLSearchBarView.fieldBorderWidth` | The field's border width, used with `fieldBorderColor`. 0 by default. | `CYLSearchBarView.fieldBorderWidth` [Android only: the iOS bridge does not read `fieldBorderWidth`] |
 | `CYLSearchBarView.fieldShadowOpacity` | The field's shadow, 0 to 1. 0.06 in a new bar (the navigation field look). | `CYLSearchBarView.fieldShadowOpacity` |
 | `CYLSearchBarView.searchIcon` | The magnifier before the text; nil shows none, as in a new bar (the navigation field look). It stays hidden while the default search button shows (`showsSearchButton`), so a bar has one search affordance. | `CYLSearchBarView.showsSearchIcon` (shown or hidden only; no custom image) |
+| `CYLSearchBarView.searchIconLoadProgress` | The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's `estimatedProgress`, or follow a… | TODO |
+| `CYLSearchBarView.preferredSearchIconEngine` | The animation engine that plays the search icon, one of `CYLSearchIconEngines` ("Lottie", "GIF", "Rive", "PAG", "SVGA"). nil (the default) takes the engine the app loaded; when the app loaded several, name one here, else none plays. | TODO |
+| `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | TODO |
+| `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | TODO |
+| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | TODO |
+| `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state has one follower: binding it to another bar frees the first. | TODO |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. `secondaryLabelColor` by default. | `CYLSearchBarView.searchIconTintColor` [Android only: the iOS bridge does not read `searchIconTintColor`] |
 | `CYLSearchBarView.trailingAccessoryViews` | Views of yours inside the field after the text, scaled down when they would squeeze it. | `CYLSearchBarView.trailingAccessoryViews` |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | Whether `trailingAccessoryViews` are shown, without animation. YES by default; hidden views give their room to the text. | `CYLSearchBarView.showsTrailingAccessoryViews` |
@@ -375,6 +381,14 @@ Rows: 556; counterpart 429, N/A 94, TODO 33; score 94/100 (counterpart or N/A / 
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | Cancel was tapped: the search ends. | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | The swipe begins only while the search is active. | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | The navigation controller's pop gestures wait for the search swipe to fail. | N/A: a UIKit override or conformance; the embedded native view runs it itself |
+| `CYLSearchIconEngines` | The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem. An engine is in the app when the app adds its CYLAnimatedItem subspec (`CYLAnimatedItem/Lottie`, `/GIF`, `/Rive`, `/PAG`, `/SVGA`). | TODO |
+| `CYLSearchIconEngines.lottie` | The Lottie engine (a `.json` or `.lottie` file). | TODO |
+| `CYLSearchIconEngines.gif` | The GIF engine. | TODO |
+| `CYLSearchIconEngines.rive` | The Rive engine (`icons.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`). | TODO |
+| `CYLSearchIconEngines.pag` | The PAG engine. | TODO |
+| `CYLSearchIconEngines.svga` | The SVGA engine. | TODO |
+| `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | TODO |
+| `CYLSearchIconEngines.available` | The engines the app loaded: those whose CYLAnimatedItem subspec is in the build. | TODO |
 | `CYLSearchNavigationBar` | A navigation bar the core creates for a view controller that has none, holding the search bar as its title view, attached to the top edge so its background reaches under the status bar. | `CYLSearchBarView.embedsInNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar, 44 pt. | `cylSearchNavigationBarStandardHeight` (44 on iOS, 56 on Android) |
 | `CYLSearchNavigationBar.init(frame:)` | — | `CYLSearchBarView.embedsInNavigationBar` |
@@ -399,6 +413,7 @@ Rows: 556; counterpart 429, N/A 94, TODO 33; score 94/100 (counterpart or N/A / 
 | `CYLSearchPageLoadPhase.failed` | The page could not be loaded. | TODO |
 | `CYLSearchPageLoadState` | The state machine of a page load, without views: the events keep the names of the Android `CYLSearchPageLoadCoordinator`. | TODO |
 | `CYLSearchPageLoadState.phase` | Where the load stands. | TODO |
+| `CYLSearchPageLoadState.changeHandler` | Called, on the thread of the event, after `phase` or `progress` changed. `CYLSearchBarView.bindLoadState(_:)` sets it; one handler: a later one replaces the first. | TODO |
 | `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; nil before the first page and after the page was left. | TODO |
 | `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | TODO |
 | `CYLSearchPageLoadState.failureDescription` | The description of the failure while `phase` is `.failed`, else nil. | TODO |

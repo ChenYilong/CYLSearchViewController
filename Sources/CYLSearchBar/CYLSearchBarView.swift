@@ -613,7 +613,78 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * default search button shows (`showsSearchButton`), so a bar has one search affordance.
      */
     @objc public var searchIcon: UIImage? = CYLSearchResources.magnifierIcon {
-        didSet { searchIconView.image = searchIcon; updateButtonImages() }
+        didSet { updateSearchIconAnimation(); updateButtonImages() }
+    }
+
+    // MARK: - Search icon animation
+
+    /**
+     * The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the
+     * icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's `estimatedProgress`, or follow a
+     * `CYLSearchPageLoadState` with `bindLoadState(_:)`.
+     */
+    @objc public var searchIconLoadProgress: Float = 0 {
+        didSet {
+            guard searchIconLoadProgress != oldValue else { return }
+            updateSearchIconAnimation()
+        }
+    }
+
+    /**
+     * The animation engine that plays the search icon, one of `CYLSearchIconEngines` ("Lottie", "GIF", "Rive", "PAG", "SVGA"). nil (the
+     * default) takes the engine the app loaded; when the app loaded several, name one here, else none plays.
+     */
+    @objc public var preferredSearchIconEngine: String? {
+        didSet { updateSearchIconAnimation() }
+    }
+
+    /**
+     * The engines the app loaded (`CYLSearchIconEngines.available`).
+     */
+    @objc public var availableSearchIconEngines: [String] { CYLSearchIconEngines.available }
+
+    /**
+     * The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it.
+     */
+    @objc public var resolvedSearchIconEngine: String? {
+        CYLSearchIconEngines.resolve(preferred: preferredSearchIconEngine, available: availableSearchIconEngines)
+    }
+
+    /**
+     * Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default.
+     */
+    @objc public var searchIconAnimatesFramesWithoutEngine = true {
+        didSet { updateSearchIconAnimation() }
+    }
+
+    private weak var boundLoadState: CYLSearchPageLoadState?
+
+    // Whether the resolved engine plays a built-in icon resource now. No resource ships yet (a later stage), so the frames play.
+    private var engineIconPlays: Bool { false }
+
+    /**
+     * Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar.
+     * A state has one follower: binding it to another bar frees the first.
+     */
+    @objc public func bindLoadState(_ state: CYLSearchPageLoadState?) {
+        boundLoadState?.changeHandler = nil
+        boundLoadState = state
+        guard let state else { searchIconLoadProgress = 0; return }
+        let follow: (CYLSearchPageLoadState) -> Void = { [weak self] state in
+            self?.searchIconLoadProgress = state.phase == .loading ? state.progress : 0
+        }
+        state.changeHandler = follow
+        follow(state)
+    }
+
+    // The frame of the icon for the load progress: the resting `searchIcon` when no load runs.
+    private func updateSearchIconAnimation() {
+        let loading = searchIconLoadProgress > 0 && searchIconLoadProgress < 1
+        if loading, let icon = searchIcon, !engineIconPlays, searchIconAnimatesFramesWithoutEngine {
+            searchIconView.image = CYLSearchIconFrames.image(of: icon, progress: searchIconLoadProgress)
+        } else {
+            searchIconView.image = searchIcon
+        }
     }
 
     private var customSearchIconTintColor: UIColor?

@@ -517,3 +517,70 @@ final class CYLSearchCopiedTextTests: CYLSearchExampleTestCase {
         XCTAssertFalse(CYLSearchResources.localizedString(forKey: "search.copiedText").isEmpty)
     }
 }
+
+final class CYLSearchIconLoadProgressTests: XCTestCase {
+
+    // A new bar has no search icon (the navigation field look): give it the magnifier.
+    private func makeBar() -> CYLSearchBarView {
+        let bar = CYLSearchBarView(frame: .zero)
+        bar.searchIcon = UIImage(systemName: "magnifyingglass")
+        return bar
+    }
+
+    func testNoLoadLeavesTheStaticIcon() {
+        let bar = makeBar()
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+        bar.searchIconLoadProgress = 1
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+    }
+
+    func testProgressDrawsFramesWithoutEngineAndRestsAtTheEnds() {
+        let bar = makeBar()
+        bar.searchIconLoadProgress = 0.4
+        XCTAssertFalse(bar.searchIconView.image === bar.searchIcon)
+        let early = bar.searchIconView.image
+        bar.searchIconLoadProgress = 0.6
+        XCTAssertFalse(bar.searchIconView.image === early)
+        bar.searchIconLoadProgress = 0
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+    }
+
+    func testFramesCanBeSwitchedOff() {
+        let bar = makeBar()
+        bar.searchIconAnimatesFramesWithoutEngine = false
+        bar.searchIconLoadProgress = 0.5
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+    }
+
+    func testBoundLoadStateDrivesTheIconThroughThePhases() {
+        let bar = makeBar()
+        let state = CYLSearchPageLoadState()
+        bar.bindLoadState(state)
+        state.pageStarted("page")
+        state.progressChanged(0.5)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0.5)
+        state.pageFinished(nil)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0)
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+        state.progressChanged(0.3)
+        bar.bindLoadState(nil)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0)
+        state.progressChanged(0.7)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0, "an unbound bar ignores the state")
+    }
+
+    func testEngineChoice() {
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: []))
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive"]), "Rive")
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive", "SVGA"]), "several engines: the app names one")
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: "svga", available: ["Rive", "SVGA"]), "SVGA")
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: "PAG", available: ["Rive"]), "a named engine that is not loaded plays nothing")
+    }
+
+    func testFramesStartAndEndAtRest() {
+        XCTAssertEqual(CYLSearchIconFrames.offset(for: 0, radius: 3), .zero)
+        XCTAssertEqual(CYLSearchIconFrames.offset(for: 1, radius: 3).x, 0, accuracy: 0.0001)
+        XCTAssertEqual(CYLSearchIconFrames.index(for: 0), 0)
+        XCTAssertEqual(CYLSearchIconFrames.index(for: 1), CYLSearchIconFrames.frameCount - 1)
+    }
+}

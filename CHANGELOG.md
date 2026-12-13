@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.6 (unreleased), compared with `0.1.5`
+
+- iOS: the search icon of `CYLSearchBarView` follows the progress of a page load (stage 1). `searchIconLoadProgress` (0 to 1) or
+  `bindLoadState(_:)` with a `CYLSearchPageLoadState` (new `changeHandler`) drive it; `preferredSearchIconEngine`,
+  `availableSearchIconEngines` and `resolvedSearchIconEngine` choose among the engines of CYLAnimatedItem
+  (`CYLSearchIconEngines`: Lottie, GIF, Rive, PAG, SVGA); without an engine the static magnifier is drawn frame by frame
+  (`searchIconAnimatesFramesWithoutEngine`). The built-in resources per engine follow in a later stage.
+
 ## 0.1.5 (unreleased), compared with `0.1.4`
 
 **Behaviour change (iOS).** A `CYLSearchBarView` that is a direct subview of a view controller's view now moves into the

@@ -42,7 +42,15 @@ public final class CYLSearchPageLoadState: NSObject {
     /**
      * Where the load stands.
      */
-    @objc public private(set) var phase: CYLSearchPageLoadPhase = .idle
+    @objc public private(set) var phase: CYLSearchPageLoadPhase = .idle {
+        didSet { if phase != oldValue { changeHandler?(self) } }
+    }
+
+    /**
+     * Called, on the thread of the event, after `phase` or `progress` changed. `CYLSearchBarView.bindLoadState(_:)` sets it;
+     * one handler: a later one replaces the first.
+     */
+    @objc public var changeHandler: ((CYLSearchPageLoadState) -> Void)?
 
     /**
      * The address of the page that loads, is shown or failed; nil before the first page and after the page was left.
@@ -52,7 +60,9 @@ public final class CYLSearchPageLoadState: NSObject {
     /**
      * The load progress, 0 to 1.
      */
-    @objc public private(set) var progress: Float = 0
+    @objc public private(set) var progress: Float = 0 {
+        didSet { if progress != oldValue { changeHandler?(self) } }
+    }
 
     /**
      * The description of the failure while `phase` is `.failed`, else nil.
