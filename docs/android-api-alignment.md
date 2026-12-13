@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
+Rows: 553; DONE 519, N/A 32, TODO 2; score 99/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -100,6 +100,9 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | **enum `CYLSearchBarSearchButtonStyle`** | — | CYLSearchBarSearchButtonStyle | DONE |
 | `CYLSearchBarSearchButtonStyle.text` | `searchButtonTitle` changes it | `CYLSearchBarSearchButtonStyle.Text` | DONE |
 | `CYLSearchBarSearchButtonStyle.icon` | `searchButtonImage` changes it | `CYLSearchBarSearchButtonStyle.Icon` | DONE |
+| **enum `CYLSearchBarCancelButtonStyle`** | — | CYLSearchBarCancelButtonStyle | DONE |
+| `CYLSearchBarCancelButtonStyle.text` | — | `CYLSearchBarCancelButtonStyle.Text` | DONE |
+| `CYLSearchBarCancelButtonStyle.icon` | — | `CYLSearchBarCancelButtonStyle.Icon` | DONE |
 | **enum `CYLSearchBarBackForwardButtonStyle`** | — | CYLSearchBarBackForwardButtonStyle | DONE |
 | `CYLSearchBarBackForwardButtonStyle.flat` | — | `CYLSearchBarBackForwardButtonStyle.Flat` | DONE |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | — | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` | DONE |
@@ -142,6 +145,8 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.voiceButton` | — | `CYLSearchBarView.voiceButton` | DONE |
 | `CYLSearchBarView.submitButton` | — | `CYLSearchBarView.submitButton` | DONE |
 | `CYLSearchBarView.iconButton` | — | `CYLSearchBarView.iconButton` | DONE |
+| `CYLSearchBarView.searchEngineURLTemplate` | — | `CYLSearchBarView.searchEngineURLTemplate` | DONE |
+| `CYLSearchBarView.submittedAddress` | — | `CYLSearchBarView.submittedAddress` | DONE |
 | `CYLSearchBarView.text` | — | `CYLSearchBarView.text` | DONE |
 | `CYLSearchBarView.placeholder` | — | `CYLSearchBarView.placeholder` | DONE |
 | `CYLSearchBarView.font` | pass a `UIFontMetrics` font to scale it | `CYLSearchBarView.font` | DONE |
@@ -203,6 +208,7 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | UIKit `setShowsCancelButton:animated:`, the same method as `CYLSearchBar` | `CYLSearchBarView.setShowsCancelButton` | DONE |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | `true` while editing | `CYLSearchBarView.cancelButtonMarginsProvider` | DONE |
 | `CYLSearchBarView.cancelButtonFont` | — | `CYLSearchBarView.cancelButtonFont` | DONE |
+| `CYLSearchBarView.cancelButtonStyle` | — | `CYLSearchBarView.cancelButtonStyle` | DONE |
 | `CYLSearchBarView.cancelButtonTitle` | — | `CYLSearchBarView.cancelButtonTitle` | DONE |
 | `CYLSearchBarView.cancelButtonEndsEditing` | — | `CYLSearchBarView.cancelButtonEndsEditing` | DONE |
 | `CYLSearchBarView.clearsTextOnCancel` | lapism `setTextClearOnBackPressed` | `CYLSearchBarView.clearsTextOnCancel` | DONE |
@@ -482,6 +488,8 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | — | `CYLSearchTagListStyle.applyBackgroundStyle` | DONE |
 | **class `CYLSearchURLCompletion`** | — | CYLSearchURLCompletion | DONE |
 | `CYLSearchURLCompletion.completedURL(_:)` | `localhost:8080` is a host with a port | `CYLSearchURLCompletion.completedURL` | DONE |
+| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | — | `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | TODO |
+| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | — | `CYLSearchURLCompletion.address` | TODO |
 | `CYLSearchURLCompletion.hasScheme(_:)` | — | `CYLSearchURLCompletion.hasScheme` | DONE |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchView.suggestionStyle` | CYLSearchSuggestionStyle | DONE |
 | `CYLSearchSuggestionStyle.list` | — | `CYLSearchSuggestionStyle.List` | DONE |
@@ -507,6 +515,7 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchView.dividerView` | — | `CYLSearchView.dividerView` | DONE |
 | `CYLSearchView.suggestionsTableView` | — | `CYLSearchView.suggestionsTableView` | DONE |
 | `CYLSearchView.suggestionsTagView` | CollectionViewClassifyMenu's `CYLTagListView` | `CYLSearchView.suggestionsTagView` | DONE |
+| `CYLSearchView.showsCopiedTextTag` | — | `CYLSearchView.showsCopiedTextTag` | DONE |
 | `CYLSearchView.suggestionsFoldControl` | CollectionViewClassifyMenu's `CYLMenuFoldControl` | `CYLSearchView.suggestionsFoldControl` | DONE |
 | `CYLSearchView.suggestionsFoldedRowCount` | — | `CYLSearchView.suggestionsFoldedRowCount` | DONE |
 | `CYLSearchView.suggestionStyle` | `CYLSearchSuggestionStyleTags`, the default, folded to `suggestionsFoldedRowCount` rows with the fold control as the last tag; `CYLSearchSuggestionStyleList` | `CYLSearchView.suggestionStyle` | DONE |

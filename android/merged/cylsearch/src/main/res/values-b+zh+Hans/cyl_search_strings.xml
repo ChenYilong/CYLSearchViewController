@@ -85,4 +85,6 @@
     <!-- tagList.refresh: the accessibility label of the built-in refresh icon of a tag list header. -->
     <string name="cyl_search_tagList_refresh">刷新</string>
     <string name="cyl_navigationBar_back">返回</string>
+    <string name="cyl_search_copiedText">你复制的文字</string>
+    <string name="cyl_search_copiedTextEmpty">没有可粘贴的内容</string>
 </resources>

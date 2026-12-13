@@ -375,6 +375,14 @@
     {
       "name": "cyl_tagList_refresh",
       "value": "刷新"
+    },
+    {
+      "name": "cyl_search_copiedText",
+      "value": "你复制的文字"
+    },
+    {
+      "name": "cyl_search_copiedTextEmpty",
+      "value": "没有可粘贴的内容"
     }
   ]
 }

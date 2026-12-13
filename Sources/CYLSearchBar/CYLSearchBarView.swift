@@ -120,6 +120,21 @@ public enum CYLSearchBarSearchButtonStyle: Int {
 }
 
 /**
+ * The look of the Cancel button of `showsCancelButton`.
+ */
+@objc(CYLSearchBarCancelButtonStyle)
+public enum CYLSearchBarCancelButtonStyle: Int {
+    /**
+     * The word `cancelButtonTitle` (the default).
+     */
+    case text = 0
+    /**
+     * A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its accessibility label.
+     */
+    case icon = 1
+}
+
+/**
  * The look of the back and forward buttons of `showsBackForwardButtons`.
  */
 @objc(CYLSearchBarBackForwardButtonStyle)
@@ -410,6 +425,19 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     // MARK: - Text
+
+    /**
+     * The search engine of `submittedAddress`: a URL with `{query}` for the encoded text.
+     */
+    @objc public var searchEngineURLTemplate = CYLSearchURLCompletion.defaultSearchEngineURLTemplate
+
+    /**
+     * The address to load for the field's text: a web address is completed, anything else is searched with
+     * `searchEngineURLTemplate`. Empty when the field is empty.
+     */
+    @objc public var submittedAddress: String {
+        CYLSearchURLCompletion.address(forText: text ?? "", searchEngineURLTemplate: searchEngineURLTemplate)
+    }
 
     /**
      * The text of the field.
@@ -1232,6 +1260,13 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      */
     @objc public var cancelButtonFont: UIFont? {
         didSet { applyStyle() }
+    }
+
+    /**
+     * The look of the Cancel button: its title (the default) or a cross in a grey circle.
+     */
+    @objc public var cancelButtonStyle = CYLSearchBarCancelButtonStyle.text {
+        didSet { if cancelButtonStyle != oldValue { applyStyle() } }
     }
 
     private var customCancelButtonTitle: String?
@@ -2412,15 +2447,28 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         voiceButton.tintColor = searchIconTintColor
         clearButton.tintColor = searchIconTintColor
         // A configuration updates the title at once (a legacy button could keep drawing the previous one).
-        var configuration = cancelButton.configuration ?? .plain()
-        configuration.attributedTitle = AttributedString(NSAttributedString(string: cancelButtonTitle, attributes: [.font: cancelFont]))
-        configuration.titleLineBreakMode = .byClipping
-        cancelButton.configuration = configuration
+        cancelButton.configuration = cancelConfiguration()
         // The title may be drawn smaller to fit; VoiceOver and the large content viewer still get the whole title.
         cancelButton.accessibilityLabel = cancelButtonTitle
         cancelButton.largeContentTitle = cancelButtonTitle
         multiSearchView.applyStyle()
         setNeedsLayout()
+    }
+
+    private func cancelConfiguration() -> UIButton.Configuration {
+        if cancelButtonStyle == .icon {
+            var configuration = UIButton.Configuration.filled()
+            configuration.image = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
+            configuration.baseBackgroundColor = .tertiarySystemFill
+            configuration.baseForegroundColor = .secondaryLabel
+            configuration.cornerStyle = .capsule
+            configuration.contentInsets = .zero
+            return configuration
+        }
+        var configuration = Self.plainConfiguration(insets: NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+        configuration.attributedTitle = AttributedString(NSAttributedString(string: cancelButtonTitle, attributes: [.font: cancelFont]))
+        configuration.titleLineBreakMode = .byClipping
+        return configuration
     }
 
     private var cancelFont: UIFont {
@@ -2545,7 +2593,16 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         // At large text sizes the text keeps at least this share of the bar; Cancel and the accessory views shrink first.
         let available = max(0, trailing - leading)
         let minimumTextWidth = max(44, floor(available * Self.minimumTextShare))
-        if showsCancelButtonNow && !isIconified {
+        if showsCancelButtonNow && !isIconified && cancelButtonStyle == .icon {
+            // A circle of the field's height, never larger than the text's share leaves.
+            let side = min(fieldHeight, max(0, available - minimumTextWidth))
+            cancelButton.frame = CGRect(x: trailing - side, y: y + floor((fieldHeight - side) / 2), width: side, height: side).inset(
+                by: CYLSearchBarAppearance.margins(of: cancelButtonMarginsProvider, bar: self, active: isSearchActive,
+                                                   resting: .zero))
+            // UIKit keeps the cross where it sat in the button's former size until the button is told to lay out again.
+            cancelButton.setNeedsLayout()
+            trailing -= side + Self.spacing
+        } else if showsCancelButtonNow && !isIconified {
             // The title's own width: a button's fitting size can lag behind a title or font set in the same pass.
             let titleWidth = CYLSearchBarAppearance.textWidth(cancelButtonTitle, font: cancelFont)
             let maximumWidth = max(44, floor(available * Self.maximumCancelShare))

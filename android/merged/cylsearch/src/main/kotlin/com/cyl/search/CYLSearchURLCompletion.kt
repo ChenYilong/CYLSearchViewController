@@ -1,5 +1,7 @@
 package com.cyl.search
 
+import java.net.URLEncoder
+
 /**
  * Turns what a person typed into a URL field into the address to load (scheme completion), for a `CYLSearchBarView`
  * with `applyURLFieldInput()`. Plain text logic: no view, no network, no search engine.
@@ -29,6 +31,33 @@ object CYLSearchURLCompletion {
         val rest = trimmed.removePrefix("//")
         val scheme = if (isLocalOrLiteralHost(host(rest))) "http" else "https"
         return "$scheme://$rest"
+    }
+
+    /** The default search engine of `addressFor`: `{query}` stands for the encoded text. */
+    const val DEFAULT_SEARCH_ENGINE_URL_TEMPLATE = "https://www.google.com/search?q={query}"
+
+    /**
+     * The address to load for a submitted `text`: a web address is completed as `completedURL` does; anything else is
+     * searched with `searchEngineURLTemplate`. An empty text stays empty.
+     */
+    @JvmStatic
+    fun addressFor(text: String, searchEngineURLTemplate: String): String {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty() || isWebAddress(trimmed)) return completedURL(trimmed)
+        val query = URLEncoder.encode(trimmed, "UTF-8").replace("+", "%20").replace("*", "%2A").replace("%7E", "~")
+        return searchEngineURLTemplate.replace("{query}", query)
+    }
+
+    // A text with a scheme, or one without spaces whose host has a dot, has a port, or is local or an IP literal.
+    private fun isWebAddress(text: String): Boolean {
+        if (hasScheme(text)) return true
+        if (text.any { it.isWhitespace() }) return false
+        val rest = text.removePrefix("//")
+        val name = host(rest)
+        if (isLocalOrLiteralHost(name)) return true
+        if (name.contains('.') && !name.startsWith('.') && !name.endsWith('.')) return true
+        val head = rest.takeWhile { it != '/' && it != '?' && it != '#' }
+        return head.contains(':') && port.matches(head.substringAfterLast(':'))
     }
 
     /**

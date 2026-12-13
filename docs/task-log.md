@@ -5251,3 +5251,9 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Result: `CYLSearchBarView` has `showsBackForwardButtons` (false), `canGoBack`, `canGoForward` (true), `backForwardButtonStyle` (`.flat` default, `.liquidGlass`; flat below iOS 26), the `backButton` / `forwardButton` views (36 pt circles with chevrons, dimmed to 0.35 when disabled, back before the bar, forward after it) and the delegate callbacks `searchBarViewBackButtonClicked:` / `searchBarViewForwardButtonClicked:`. The Flutter plugin takes the four creation parameters and sends `didClickBackButton` / `didClickForwardButton`; the React Native view takes the four props and sends `onBackButtonClicked` / `onForwardButtonClicked`. Strings: `search.forward` in the four languages (`search.back` existed).
 - Tables: all five forward tables and both wrapper reverse tables are 100 again; the mini program and HarmonyOS scripts now match an enum case written `Flat` against iOS `flat`.
 - Local: `CYLSearchBackForwardButtonsTests` (3 tests) pass on an iPhone 15 Pro simulator; alignment tests (9) pass. The Flutter and React Native iOS code is compiled by CI only; not seen on a device.
+
+## DONE (2026-12-13): PR 63 to 90 points (the clipboard tag on iOS and Android, tables, centred cancel cross)
+
+- Prompt: the owner ordered every draft pull request to reach 90 points and be ready for review within three hours.
+- Result: `showsCopiedTextTag` (opt-in) on `CYLSearchView` for iOS and Android; the cross fix of the icon cancel button is merged (e89afa8d) with a layout test; all parity tables regenerated (lowest 93).
+- Score: 93 of 100 (after the iOS simulator screenshots of the CYLWebViewController session) (`docs/url-field-search-and-clipboard.md`). Open (10 points): screenshots, Flutter and React Native bridges.

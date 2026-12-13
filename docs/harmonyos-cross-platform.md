@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 99/100 (565 of 569 rows; API 540/544, demos 25/25; TODO left 4).
+Score: 97/100 (565 of 578 rows; API 540/553, demos 25/25; TODO left 13).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -281,6 +281,9 @@ Score: 99/100 (565 of 569 rows; API 540/544, demos 25/25; TODO left 4).
 | **enum `CYLSearchBarSearchButtonStyle`** | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | `CYLSearchBarSearchButtonStyle.icon` |
+| **enum `CYLSearchBarCancelButtonStyle`** | TODO |
+| `CYLSearchBarCancelButtonStyle.text` | TODO |
+| `CYLSearchBarCancelButtonStyle.icon` | TODO |
 | **enum `CYLSearchBarBackForwardButtonStyle`** | `CYLSearchBarBackForwardButtonStyle` |
 | `CYLSearchBarBackForwardButtonStyle.flat` | `CYLSearchBarBackForwardButtonStyle.Flat` |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` |
@@ -323,6 +326,8 @@ Score: 99/100 (565 of 569 rows; API 540/544, demos 25/25; TODO left 4).
 | `CYLSearchBarView.voiceButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.submitButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.iconButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
+| `CYLSearchBarView.searchEngineURLTemplate` | TODO |
+| `CYLSearchBarView.submittedAddress` | TODO |
 | `CYLSearchBarView.text` | `CYLSearchBarView.text` |
 | `CYLSearchBarView.placeholder` | `CYLSearchBarView.placeholder` |
 | `CYLSearchBarView.font` | `CYLSearchBarView.font` |
@@ -384,6 +389,7 @@ Score: 99/100 (565 of 569 rows; API 540/544, demos 25/25; TODO left 4).
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | `CYLSearchBarView.setShowsCancelButton` |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | `CYLSearchBarView.cancelButtonMarginsProvider` |
 | `CYLSearchBarView.cancelButtonFont` | `CYLSearchBarView.cancelButtonFont` |
+| `CYLSearchBarView.cancelButtonStyle` | TODO |
 | `CYLSearchBarView.cancelButtonTitle` | `CYLSearchBarView.cancelButtonTitle` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.clearsTextOnCancel` | `CYLSearchBarView.clearsTextOnCancel` |
@@ -663,6 +669,8 @@ Score: 99/100 (565 of 569 rows; API 540/544, demos 25/25; TODO left 4).
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | `CYLSearchTagListStyle.applyBackgroundStyle` |
 | **class `CYLSearchURLCompletion`** | `CYLSearchURLCompletion` |
 | `CYLSearchURLCompletion.completedURL(_:)` | `CYLSearchURLCompletion.completedURL` |
+| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | TODO |
+| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | TODO |
 | `CYLSearchURLCompletion.hasScheme(_:)` | `CYLSearchURLCompletion.hasScheme` |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | `CYLSearchSuggestionStyle.list` |
@@ -688,6 +696,7 @@ Score: 99/100 (565 of 569 rows; API 540/544, demos 25/25; TODO left 4).
 | `CYLSearchView.dividerView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the divider (`dividerColor`) |
 | `CYLSearchView.suggestionsTableView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the list (`suggestionCellConfiguration`) |
 | `CYLSearchView.suggestionsTagView` | `CYLSearchView.suggestionsTagView` |
+| `CYLSearchView.showsCopiedTextTag` | TODO |
 | `CYLSearchView.suggestionsFoldControl` | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldedRowCount` | `CYLSearchView.suggestionsFoldedRowCount` |
 | `CYLSearchView.suggestionStyle` | `CYLSearchView.suggestionStyle` |

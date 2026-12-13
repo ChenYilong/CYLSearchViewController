@@ -375,6 +375,14 @@
     {
       "name": "cyl_tagList_refresh",
       "value": "更新"
+    },
+    {
+      "name": "cyl_search_copiedText",
+      "value": "コピーしたテキスト"
+    },
+    {
+      "name": "cyl_search_copiedTextEmpty",
+      "value": "貼り付ける内容がありません"
     }
   ]
 }

@@ -15,6 +15,7 @@ import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.content.res.Configuration
 import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Bundle
@@ -300,6 +301,17 @@ interface CYLSearchBarViewDelegate {
      * `Multiple` mode: a search was selected by a tap (MultiSearchView `onItemSelected`).
      */
     fun searchBarViewDidSelectSearch(searchBarView: CYLSearchBarView, text: String, index: Int) {}
+}
+
+/**
+ * The look of the Cancel button of `showsCancelButton` (iOS `CYLSearchBarCancelButtonStyle`).
+ */
+enum class CYLSearchBarCancelButtonStyle {
+    /** The word `cancelButtonTitle` (the default). */
+    Text,
+
+    /** A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its content description. */
+    Icon,
 }
 
 /**
@@ -1061,6 +1073,28 @@ class CYLSearchBarView @JvmOverloads constructor(
             field = value
             applyIconifiedVisibility()
         }
+
+    /**
+     * The look of the Cancel button: its title (the default) or a cross in a grey circle.
+     */
+    var cancelButtonStyle: CYLSearchBarCancelButtonStyle = CYLSearchBarCancelButtonStyle.Text
+        set(value) {
+            field = value
+            applyStyle()
+            applyLayout()
+        }
+
+    /**
+     * The search engine of `submittedAddress`: a URL with `{query}` for the encoded text.
+     */
+    var searchEngineURLTemplate: String = CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
+
+    /**
+     * The address to load for the field's text: a web address is completed, anything else is searched with
+     * `searchEngineURLTemplate`. Empty when the field is empty.
+     */
+    val submittedAddress: String
+        get() = CYLSearchURLCompletion.addressFor(text.orEmpty(), searchEngineURLTemplate)
 
     /**
      * The Cancel title. The localized "Cancel" when null.
@@ -2227,6 +2261,21 @@ class CYLSearchBarView @JvmOverloads constructor(
         button.background = backForwardBackground(glass, night)
     }
 
+    // A grey circle with the built-in cross, in the colors of the current day or night mode.
+    private fun cancelIconBackground(): LayerDrawable {
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val circle = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (night) Color.rgb(0x3A, 0x3A, 0x3C) else Color.rgb(0xE9, 0xE9, 0xEB))
+        }
+        val cross = requireNotNull(ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_close)).mutate()
+        cross.setTint(if (night) Color.rgb(0xAE, 0xAE, 0xB2) else Color.rgb(0x63, 0x63, 0x66))
+        return LayerDrawable(arrayOf(circle, cross)).apply {
+            val inset = dp(9f)
+            setLayerInset(1, inset, inset, inset, inset)
+        }
+    }
+
     private fun backForwardBackground(glass: Boolean, night: Boolean): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.OVAL
         if (!glass) {
@@ -2550,8 +2599,14 @@ class CYLSearchBarView @JvmOverloads constructor(
         cancelButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, cancelButtonFontSize ?: size)
         cancelButton.typeface = cancelButtonFont ?: font ?: Typeface.DEFAULT
         cancelButton.setTextColor(tintColor ?: themeColor(android.R.attr.colorAccent))
-        cancelButton.text = cancelButtonTitle
         cancelButton.contentDescription = cancelButtonTitle
+        if (cancelButtonStyle == CYLSearchBarCancelButtonStyle.Icon) {
+            cancelButton.text = ""
+            cancelButton.background = cancelIconBackground()
+        } else {
+            cancelButton.text = cancelButtonTitle
+            cancelButton.background = null
+        }
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             (cursorColor ?: tintColor)?.let { textField.textCursorDrawable?.setTint(it) }
         }
@@ -2650,8 +2705,16 @@ class CYLSearchBarView @JvmOverloads constructor(
             it.height = fieldPixels
             cancelButton.layoutParams = it
         }
-        cancelButton.minWidth = dp(44f)
-        cancelButton.setPadding(dp(4f), 0, dp(4f), 0)
+        if (cancelButtonStyle == CYLSearchBarCancelButtonStyle.Icon) {
+            // A circle: as wide as the field is high.
+            cancelButton.minWidth = fieldPixels
+            cancelButton.maxWidth = fieldPixels
+            cancelButton.setPadding(0, 0, 0, 0)
+        } else {
+            cancelButton.minWidth = dp(44f)
+            cancelButton.maxWidth = Int.MAX_VALUE
+            cancelButton.setPadding(dp(4f), 0, dp(4f), 0)
+        }
         iconButton.layoutParams = LayoutParams(touch, touch, Gravity.CENTER_VERTICAL or when (iconPosition) {
             CYLSearchBarIconPosition.Trailing -> Gravity.END
             CYLSearchBarIconPosition.Center -> Gravity.CENTER_HORIZONTAL

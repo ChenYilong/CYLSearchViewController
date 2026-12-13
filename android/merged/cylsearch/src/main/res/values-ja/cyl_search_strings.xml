@@ -85,4 +85,6 @@
     <!-- tagList.refresh: the accessibility label of the built-in refresh icon of a tag list header. -->
     <string name="cyl_search_tagList_refresh">更新</string>
     <string name="cyl_navigationBar_back">戻る</string>
+    <string name="cyl_search_copiedText">コピーしたテキスト</string>
+    <string name="cyl_search_copiedTextEmpty">貼り付ける内容がありません</string>
 </resources>

@@ -3,7 +3,7 @@
 //  CYLSearchViewController
 //
 //  The scheme completion of a URL field, ported from the Android core (`CYLSearchURLCompletion.kt`): plain text logic, no
-//  view, no network, no search engine. Foundation only.
+//  view, no network. Foundation only.
 //
 
 import Foundation
@@ -44,6 +44,38 @@ public final class CYLSearchURLCompletion: NSObject {
         if trimmed.isEmpty || hasScheme(trimmed) { return trimmed }
         let rest = trimmed.hasPrefix("//") ? String(trimmed.dropFirst(2)) : trimmed
         return (isLocalOrLiteralHost(host(of: rest)) ? "http" : "https") + "://" + rest
+    }
+
+    /**
+     * The default search engine of `address(forText:searchEngineURLTemplate:)`: `{query}` stands for the encoded text.
+     */
+    @objc public static let defaultSearchEngineURLTemplate = "https://www.google.com/search?q={query}"
+
+    /**
+     * The address to load for a submitted `text`: a web address is completed as `completedURL` does; anything else is
+     * searched with `searchEngineURLTemplate`. An empty text stays empty.
+     */
+    @objc(addressForText:searchEngineURLTemplate:)
+    public static func address(forText text: String, searchEngineURLTemplate: String) -> String {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty || isWebAddress(trimmed) { return completedURL(trimmed) }
+        var allowed = CharacterSet.alphanumerics
+        allowed.insert(charactersIn: "-._~")
+        let query = trimmed.addingPercentEncoding(withAllowedCharacters: allowed) ?? trimmed
+        return searchEngineURLTemplate.replacingOccurrences(of: "{query}", with: query)
+    }
+
+    // A text with a scheme, or one without spaces whose host has a dot, has a port, or is local or an IP literal.
+    private static func isWebAddress(_ text: String) -> Bool {
+        if hasScheme(text) { return true }
+        if text.rangeOfCharacter(from: .whitespacesAndNewlines) != nil { return false }
+        let rest = text.hasPrefix("//") ? String(text.dropFirst(2)) : text
+        let name = host(of: rest)
+        if isLocalOrLiteralHost(name) { return true }
+        if name.contains(".") && !name.hasPrefix(".") && !name.hasSuffix(".") { return true }
+        let head = rest.prefix { $0 != "/" && $0 != "?" && $0 != "#" }
+        guard let colon = head.lastIndex(of: ":") else { return false }
+        return range(of: port, in: String(head[head.index(after: colon)...])) != nil
     }
 
     /**
