@@ -130,9 +130,9 @@ Rows: 552; counterpart 452, N/A 88, TODO 12; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.voiceButton` | A microphone inside the field, shown while the text is empty; it calls `-searchBarViewVoiceButtonClicked:`. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarView.submitButton` | A submit button inside the field, shown while there is text; it submits the query like the Search key. | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
 | `CYLSearchBarView.iconButton` | The button shown while `iconified` is YES. VoiceOver reads it as "Search". | N/A: an iOS view object; no native view handle crosses to Dart (its settings are their own rows) |
-| `CYLSearchBarView.searchEngineURLTemplate` | The text of the field. The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. | TODO |
+| `CYLSearchBarView.searchEngineURLTemplate` | The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. | TODO |
 | `CYLSearchBarView.submittedAddress` | The address to load for the field's text: a web address is completed, anything else is searched with `searchEngineURLTemplate`. Empty when the field is empty. | TODO |
-| `CYLSearchBarView.text` | — | `CYLSearchBarView.text` |
+| `CYLSearchBarView.text` | The text of the field. | `CYLSearchBarView.text` |
 | `CYLSearchBarView.placeholder` | The placeholder, drawn by `placeholderLabel` and kept on the text field for VoiceOver. | `CYLSearchBarView.placeholder` |
 | `CYLSearchBarView.font` | The font of the text, the placeholder and Cancel. The body text style by default, following Dynamic Type; a custom font is used as given (pass a `UIFontMetrics` font to scale it). | `CYLSearchBarView.fontSize` (the size only) |
 | `CYLSearchBarView.textColor` | The text color. `labelColor` by default. | `CYLSearchBarView.textColor` |
