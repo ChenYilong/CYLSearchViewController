@@ -678,6 +678,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         pageView.backgroundColor = .systemBackground
         pageView.clipsToBounds = true
         addSubview(pageView)
+        searchBarView.isPlacedByCore = true
         searchBarView.navigationIcon = .arrow
         searchBarView.fieldBackgroundColor = .clear
         searchBarView.delegate = self
@@ -747,8 +748,9 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         }
         let safe = safeAreaInsets
         let width = bounds.width
-        let barHeight = searchBarView.intrinsicContentSize.height
-        let dividerHeight = 1 / max(1, traitCollection.displayScale)
+        // A host with its own field hides this one (and the divider): the list then starts at the top of the safe area.
+        let barHeight = searchBarView.isHidden ? 0 : searchBarView.intrinsicContentSize.height
+        let dividerHeight = dividerView.isHidden ? 0 : 1 / max(1, traitCollection.displayScale)
         let top = safe.top + barHeight + dividerHeight
         let bottom = bounds.height
         // One search surface at a time: the scrim or the candidate area. A page with something to show (results,

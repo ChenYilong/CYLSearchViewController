@@ -74,6 +74,8 @@ final class CYLOriginalSearchDemoViewController: UIViewController, CYLSearchView
         searchField.delegate = self
         searchField.accessibilityIdentifier = "CYLOriginalDemoSearchField"
         searchField.translatesAutoresizingMaskIntoConstraints = false
+        // This demo shows the bar inside the page.
+        searchField.embedsInNavigationBar = false
         view.addSubview(searchField)
 
         let guide = view.safeAreaLayoutGuide
