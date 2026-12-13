@@ -43,14 +43,32 @@ public final class CYLSearchPageLoadState: NSObject {
      * Where the load stands.
      */
     @objc public private(set) var phase: CYLSearchPageLoadPhase = .idle {
-        didSet { if phase != oldValue { changeHandler?(self) } }
+        didSet { if phase != oldValue { notifyObservers() } }
+    }
+
+    private var observers: [(token: NSObject, handler: (CYLSearchPageLoadState) -> Void)] = []
+
+    /**
+     * Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search
+     * icon of `CYLSearchBarView.bindLoadState(_:)`, a progress bar of the page container); keep the token and pass it to
+     * `removeChangeObserver(_:)`.
+     */
+    @objc @discardableResult public func addChangeObserver(_ handler: @escaping (CYLSearchPageLoadState) -> Void) -> NSObject {
+        let token = NSObject()
+        observers.append((token, handler))
+        return token
     }
 
     /**
-     * Called, on the thread of the event, after `phase` or `progress` changed. `CYLSearchBarView.bindLoadState(_:)` sets it;
-     * one handler: a later one replaces the first.
+     * Stops the calls of the observer that `addChangeObserver(_:)` returned `token` for.
      */
-    @objc public var changeHandler: ((CYLSearchPageLoadState) -> Void)?
+    @objc public func removeChangeObserver(_ token: NSObject) {
+        observers.removeAll { $0.token === token }
+    }
+
+    private func notifyObservers() {
+        observers.forEach { $0.handler(self) }
+    }
 
     /**
      * The address of the page that loads, is shown or failed; nil before the first page and after the page was left.
@@ -61,7 +79,7 @@ public final class CYLSearchPageLoadState: NSObject {
      * The load progress, 0 to 1.
      */
     @objc public private(set) var progress: Float = 0 {
-        didSet { if progress != oldValue { changeHandler?(self) } }
+        didSet { if progress != oldValue { notifyObservers() } }
     }
 
     /**

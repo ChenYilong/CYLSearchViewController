@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 94/100 (565 of 596 rows; API 540/571, demos 25/25; TODO left 31).
+Score: 94/100 (565 of 598 rows; API 540/573, demos 25/25; TODO left 33).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -347,6 +347,7 @@ Score: 94/100 (565 of 596 rows; API 540/571, demos 25/25; TODO left 31).
 | `CYLSearchBarView.fieldBorderWidth` | `CYLSearchBarView.fieldBorderWidth` |
 | `CYLSearchBarView.fieldShadowOpacity` | `CYLSearchBarView.fieldShadowOpacity` |
 | `CYLSearchBarView.searchIcon` | `CYLSearchBarView.searchIcon` |
+| `CYLSearchBarView.defaultSearchIcon` | TODO |
 | `CYLSearchBarView.searchIconLoadProgress` | TODO |
 | `CYLSearchBarView.preferredSearchIconEngine` | TODO |
 | `CYLSearchBarView.availableSearchIconEngines` | TODO |
@@ -611,7 +612,8 @@ Score: 94/100 (565 of 596 rows; API 540/571, demos 25/25; TODO left 31).
 | `CYLSearchPageLoadPhase.failed` | TODO |
 | **class `CYLSearchPageLoadState`** | `CYLSearchPageLoadState` |
 | `CYLSearchPageLoadState.phase` | `CYLSearchPageLoadState.phase` |
-| `CYLSearchPageLoadState.changeHandler` | TODO |
+| `CYLSearchPageLoadState.addChangeObserver(_:)` | TODO |
+| `CYLSearchPageLoadState.removeChangeObserver(_:)` | TODO |
 | `CYLSearchPageLoadState.url` | `CYLSearchPageLoadState.url` |
 | `CYLSearchPageLoadState.progress` | `CYLSearchPageLoadState.progress` |
 | `CYLSearchPageLoadState.failureDescription` | `CYLSearchPageLoadState.failureDescription` |

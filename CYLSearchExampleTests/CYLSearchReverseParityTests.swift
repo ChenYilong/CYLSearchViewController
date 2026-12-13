@@ -523,7 +523,7 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
     // A new bar has no search icon (the navigation field look): give it the magnifier.
     private func makeBar() -> CYLSearchBarView {
         let bar = CYLSearchBarView(frame: .zero)
-        bar.searchIcon = UIImage(systemName: "magnifyingglass")
+        bar.searchIcon = CYLSearchBarView.defaultSearchIcon
         return bar
     }
 
@@ -567,6 +567,23 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertEqual(bar.searchIconLoadProgress, 0)
         state.progressChanged(0.7)
         XCTAssertEqual(bar.searchIconLoadProgress, 0, "an unbound bar ignores the state")
+    }
+
+    func testALoadStateHasManyObservers() {
+        let state = CYLSearchPageLoadState()
+        let bar = makeBar()
+        bar.bindLoadState(state)
+        var seen: [Float] = []
+        let token = state.addChangeObserver { seen.append($0.progress) }
+        state.pageStarted("page")
+        state.progressChanged(0.4)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0.4)
+        XCTAssertEqual(seen.last, 0.4)
+        state.removeChangeObserver(token)
+        state.progressChanged(0.8)
+        XCTAssertEqual(seen.last, 0.4)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0.8)
+        XCTAssertNotNil(CYLSearchBarView.defaultSearchIcon)
     }
 
     func testEngineChoice() {

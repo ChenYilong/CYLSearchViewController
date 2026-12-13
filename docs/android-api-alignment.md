@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 571; DONE 520, N/A 32, TODO 19; score 96/100.
+Rows: 573; DONE 520, N/A 32, TODO 21; score 96/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -166,6 +166,7 @@ Rows: 571; DONE 520, N/A 32, TODO 19; score 96/100.
 | `CYLSearchBarView.fieldBorderWidth` | — | `CYLSearchBarView.fieldBorderWidth` | DONE |
 | `CYLSearchBarView.fieldShadowOpacity` | — | `CYLSearchBarView.fieldShadowOpacity` | DONE |
 | `CYLSearchBarView.searchIcon` | `showsSearchButton` | `CYLSearchBarView.searchIcon` | DONE |
+| `CYLSearchBarView.defaultSearchIcon` | `searchIcon = CYLSearchBarView.defaultSearchIcon` | `CYLSearchBarView.defaultSearchIcon` | TODO |
 | `CYLSearchBarView.searchIconLoadProgress` | — | `CYLSearchBarView.searchIconLoadProgress` | TODO |
 | `CYLSearchBarView.preferredSearchIconEngine` | — | `CYLSearchBarView.preferredSearchIconEngine` | TODO |
 | `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchIconEngines.available` | `CYLSearchBarView.availableSearchIconEngines` | TODO |
@@ -430,7 +431,8 @@ Rows: 571; DONE 520, N/A 32, TODO 19; score 96/100.
 | `CYLSearchPageLoadPhase.failed` | — | `CYLSearchPageLoadPhase.Failed` | DONE |
 | **class `CYLSearchPageLoadState`** | — | CYLSearchPageLoadState | DONE |
 | `CYLSearchPageLoadState.phase` | — | `CYLSearchPageLoadState.phase` | DONE |
-| `CYLSearchPageLoadState.changeHandler` | — | `CYLSearchPageLoadState.changeHandler` | TODO |
+| `CYLSearchPageLoadState.addChangeObserver(_:)` | — | `CYLSearchPageLoadState.addChangeObserver` | TODO |
+| `CYLSearchPageLoadState.removeChangeObserver(_:)` | — | `CYLSearchPageLoadState.removeChangeObserver` | TODO |
 | `CYLSearchPageLoadState.url` | — | `CYLSearchPageLoadState.url` | DONE |
 | `CYLSearchPageLoadState.progress` | — | `CYLSearchPageLoadState.progress` | DONE |
 | `CYLSearchPageLoadState.failureDescription` | — | `CYLSearchPageLoadState.failureDescription` | DONE |

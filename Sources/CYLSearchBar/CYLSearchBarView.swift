@@ -619,6 +619,11 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     // MARK: - Search icon animation
 
     /**
+     * The core's magnifier, a template image that takes the tint: the icon of a bar that shows one (`searchIcon = CYLSearchBarView.defaultSearchIcon`).
+     */
+    @objc public static var defaultSearchIcon: UIImage? { CYLSearchResources.magnifierIcon }
+
+    /**
      * The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the
      * icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's `estimatedProgress`, or follow a
      * `CYLSearchPageLoadState` with `bindLoadState(_:)`.
@@ -658,22 +663,24 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     private weak var boundLoadState: CYLSearchPageLoadState?
+    private var loadStateObserver: NSObject?
 
     // Whether the resolved engine plays a built-in icon resource now. No resource ships yet (a later stage), so the frames play.
     private var engineIconPlays: Bool { false }
 
     /**
      * Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar.
-     * A state has one follower: binding it to another bar frees the first.
+     * A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them.
      */
     @objc public func bindLoadState(_ state: CYLSearchPageLoadState?) {
-        boundLoadState?.changeHandler = nil
+        if let old = boundLoadState, let token = loadStateObserver { old.removeChangeObserver(token) }
+        loadStateObserver = nil
         boundLoadState = state
         guard let state else { searchIconLoadProgress = 0; return }
         let follow: (CYLSearchPageLoadState) -> Void = { [weak self] state in
             self?.searchIconLoadProgress = state.phase == .loading ? state.progress : 0
         }
-        state.changeHandler = follow
+        loadStateObserver = state.addChangeObserver(follow)
         follow(state)
     }
 
