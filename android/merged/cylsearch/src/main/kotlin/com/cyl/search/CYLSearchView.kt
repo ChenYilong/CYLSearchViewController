@@ -35,6 +35,12 @@ import com.cyl.classifymenu.CYLMenuFoldControl
 import com.cyl.classifymenu.CYLMenuFoldControlPosition
 import com.cyl.classifymenu.CYLMenuFoldControlContent
 import com.cyl.classifymenu.CYLTagListView
+import com.cyl.classifymenu.CYLIndexPath
+import com.cyl.classifymenu.CYLMenuDataSource
+import com.cyl.classifymenu.CYLMenuDelegate
+import com.cyl.classifymenu.CYLMenuSelectionMode
+import com.cyl.classifymenu.CYLMenuStyle
+import com.cyl.classifymenu.CYLTagBackgroundStyle
 import androidx.activity.BackEventCompat
 import com.cyl.placeholder.CYLPlaceholderAction
 import com.cyl.placeholder.CYLPlaceholderActionHandler
@@ -44,6 +50,7 @@ import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.placeholder.CYLPlaceholderStyle
 import com.cyl.placeholder.CYLPlaceholderStackView
 import com.cyl.refresh.CYLRefreshNormalHeader
+import com.cyl.refresh.CYLRefreshTriggerMode
 import com.cyl.refresh.cyl_header
 import com.cyl.refresh.layout.CYLRefreshLayout
 
@@ -314,9 +321,26 @@ class CYLSearchView @JvmOverloads constructor(
 
     /**
      * The tags that show the suggestions when `suggestionStyle` is `Tags` (CollectionViewClassifyMenu's
-     * `CYLTagListView`). Style it directly: colors (`colorTheme`), spacing, rows, the tag style.
+     * `CYLTagListView`). Style it directly: colors (`colorTheme`), spacing, rows, the tag style. It starts with
+     * CollectionViewClassifyMenu's default style, Liquid Glass tags and boards (flat where the device draws no glass) and no
+     * background of its own; a style you set replaces that.
      */
     val suggestionsTagView: CYLTagListView = CYLTagListView(context)
+
+    /**
+     * The tag list of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`;
+     * CollectionViewClassifyMenu's `CYLTagListView`), created the first time it is read. Style it directly; like
+     * `suggestionsTagView` it starts with CollectionViewClassifyMenu's default style, Liquid Glass tags and boards, and
+     * no background of its own (the page's `pageBackgroundColor` shows).
+     */
+    val launchTagView: CYLTagListView by lazy {
+        CYLTagListView(context).apply {
+            style = defaultTagListStyle()
+            selectionMode = CYLMenuSelectionMode.CYLMenuSelectionModeNone
+            menuDataSource = launchSectionsSource
+            menuDelegate = launchSectionsSource
+        }
+    }
 
     /**
      * The fold control of the tag suggestions (CollectionViewClassifyMenu's `CYLMenuFoldControl`; iOS
@@ -719,6 +743,10 @@ class CYLSearchView @JvmOverloads constructor(
     var launchView: View? = null
         set(value) {
             field?.let { bodyView.removeView(it) }
+            if (listsHistoryAndSuggestions && value !== launchTagView) {
+                // Another launch view, or none, ends the built-in one with two sections.
+                listsHistoryAndSuggestions = false
+            }
             if (value != null && showsSuggestionsLaunchView) {
                 // A launch view of your own replaces the built-in one.
                 showsSuggestionsLaunchView = false
@@ -742,6 +770,75 @@ class CYLSearchView @JvmOverloads constructor(
             scrimColor = value
         }
     private var launchVisible = false
+
+    /**
+     * Whether the built-in launch view lists the history and the suggestions together, as the two sections of one tag
+     * list (`launchTagView`): the submitted queries of `suggestionCache`, newest first, under the title of
+     * `suggestionCacheTitleLabel` ("Recent searches") with the list's clear button, which calls `clearSuggestionCache()`,
+     * then `suggestions` under `suggestionsSectionTitle`. A section with nothing to list is left out; with both empty
+     * the launch view does not show. A tap on a tag does what a tap on a suggestion does (`searchViewDidSelectSuggestion`,
+     * `submitsOnSuggestionSelection`). False by default. True replaces a `launchView` of yours and
+     * `showsSuggestionsLaunchView`; setting either turns it off.
+     */
+    var showsHistoryAndSuggestionsLaunchView: Boolean
+        get() = listsHistoryAndSuggestions
+        set(value) {
+            if (listsHistoryAndSuggestions == value) {
+                return
+            }
+            if (value) {
+                launchView = launchTagView
+                listsHistoryAndSuggestions = true
+                refilter()
+            } else {
+                launchView = null
+            }
+        }
+    private var listsHistoryAndSuggestions = false
+
+    /**
+     * The title of the suggestions section of that launch view. Null (the default) is the localized "Popular searches".
+     */
+    var suggestionsSectionTitle: String? = null
+        set(value) {
+            field = value
+            refilter()
+        }
+
+    /**
+     * Whether a launch view also shows while the field has text, until the person changes that text (typing, deleting,
+     * the clear button, a tapped suggestion): the search can open with a text in the field, selected when the bar's
+     * `selectsAllOnFocus` is on, over the launch view. Set the text before `showSearch`; a text set from code does not
+     * count as a change. False by default: a launch view shows only while the query is empty.
+     */
+    var showsLaunchViewUntilTextChanges: Boolean = false
+        set(value) {
+            field = value
+            refilter()
+        }
+    private var textChangedSinceShow = false
+
+    // The sections of the built-in two-section launch view, as they are listed now.
+    private data class LaunchSection(val title: String, val tags: List<String>, val isHistory: Boolean)
+
+    private var launchSections: List<LaunchSection> = emptyList()
+    private var listedLaunchSections: List<LaunchSection>? = null
+
+    private val launchSectionsSource = object : CYLMenuDataSource, CYLMenuDelegate {
+        override fun numberOfSectionsInMenu() = launchSections.size
+        override fun menuNumberOfItemsInSection(section: Int) = launchSections[section].tags.size
+        override fun menuTitleForSection(section: Int) = launchSections[section].title
+        override fun menuTitleForItemAtIndexPath(indexPath: CYLIndexPath) = launchSections[indexPath.section].tags[indexPath.item]
+        override fun menuShowsClearButtonForSection(section: Int) = launchSections[section].isHistory
+
+        override fun menuDidSelectItemAtIndexPath(menu: Any, indexPath: CYLIndexPath) {
+            val suggestion = launchSections.getOrNull(indexPath.section)?.tags?.getOrNull(indexPath.item) ?: return
+            // The index counts through the sections, as the tags are read.
+            select(suggestion, launchSections.take(indexPath.section).sumOf { it.tags.size } + indexPath.item)
+        }
+
+        override fun menuDidTapClearButtonInSection(menu: Any, section: Int) = clearSuggestionCache()
+    }
 
     /**
      * Gives the first match of the query in the text of each result row `resultMatchHighlightColor` (the tint color by
@@ -1206,6 +1303,8 @@ class CYLSearchView @JvmOverloads constructor(
         })
         bodyView.addView(suggestionsTableView, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
         suggestionsTagView.visibility = GONE
+        // The look of the tag lists around it (set once, here: a style the app sets later stays).
+        suggestionsTagView.style = defaultTagListStyle()
         suggestionsTagView.showsSectionHeaders = false
         suggestionsTagView.contentDescription = CYLSearchResources.localizedString(context, "search.suggestions")
         // The last tag is a fold chevron by default (iOS `suggestionsFoldControl`), two rows while folded.
@@ -1405,6 +1504,7 @@ class CYLSearchView @JvmOverloads constructor(
             return
         }
         isSearchOpen = true
+        textChangedSinceShow = false
         notifyResultsTableViewLoaded()
         applySystemBars(true)
         delegate?.searchViewWillShow(this)
@@ -1589,8 +1689,17 @@ class CYLSearchView @JvmOverloads constructor(
             }
         }
         // With a results data source, a non-blank query lists its results instead of the suggestions.
+        // A launch view that stays over a text the person has not changed yet keeps the results and the suggestions away.
+        val launchHoldsText = launchView != null && trimmed.isNotEmpty() && showsLaunchViewUntilTextChanges && !textChangedSinceShow
+        if (listsHistoryAndSuggestions) {
+            launchSections = listOfNotNull(
+                LaunchSection(suggestionCacheTitleLabel.text.toString(), cached, true).takeIf { cached.isNotEmpty() },
+                LaunchSection(suggestionsSectionTitle ?: CYLSearchResources.localizedString(context, "search.popular"), suggestions, false)
+                    .takeIf { suggestions.isNotEmpty() },
+            )
+        }
         val source = resultsDataSource
-        resultsVisible = source != null && (trimmed.isNotEmpty() || alwaysShowsSearchResultsController)
+        resultsVisible = source != null && (trimmed.isNotEmpty() || alwaysShowsSearchResultsController) && !launchHoldsText
         if (resultsVisible) {
             notifyResultsTableViewLoaded()
         }
@@ -1606,7 +1715,8 @@ class CYLSearchView @JvmOverloads constructor(
             emptySuggestionsVisible = showsEmptySuggestionsPlaceholder && suggestionCache != null && trimmed.isEmpty() && filteredSuggestions.isEmpty()
         }
         // The launch view owns the space under the bar while the query is empty.
-        launchVisible = launchView != null && trimmed.isEmpty()
+        launchVisible = launchView != null && (trimmed.isEmpty() || launchHoldsText) &&
+            (!listsHistoryAndSuggestions || launchSections.isNotEmpty())
         if (launchVisible) {
             suggestionsVisible = false
             showsCachedQueries = false
@@ -1618,7 +1728,8 @@ class CYLSearchView @JvmOverloads constructor(
         }
         noResultsText?.let {
             val rows = if (resultsVisible) searchResults.size else filteredSuggestions.size
-            if (trimmed.isNotEmpty() && rows == 0) showEmptyView(it) else hideEmptyView()
+            // Not over a launch view that still holds the text: one of the two shows.
+            if (trimmed.isNotEmpty() && rows == 0 && !launchVisible) showEmptyView(it) else hideEmptyView()
             // One empty view: the text's placeholder replaces the one of `showsEmptyResultsPlaceholder`, never stacks on it.
             emptyResultsVisible = false
         }
@@ -1656,6 +1767,10 @@ class CYLSearchView @JvmOverloads constructor(
         }
         emptyResultsSlot.setShowing(emptyResultsVisible) { CYLPlaceholderStackView(context, emptyResultsScenario) }
         launchView?.visibility = if (launchVisible) VISIBLE else GONE
+        if (listsHistoryAndSuggestions && launchVisible && listedLaunchSections != launchSections) {
+            listedLaunchSections = launchSections
+            launchTagView.reloadMenuData()
+        }
         emptySuggestionsSlot.setShowing(emptySuggestionsVisible) { CYLPlaceholderStackView(context, emptySuggestionsScenario) }
         suggestionCacheHeaderView.visibility =
             if (suggestionsVisible && showsCachedQueries && showsSuggestionCacheHeader) VISIBLE else GONE
@@ -1697,7 +1812,11 @@ class CYLSearchView @JvmOverloads constructor(
     }
 
     private fun select(index: Int) {
-        val suggestion = filteredSuggestions.getOrNull(index) ?: return
+        select(filteredSuggestions.getOrNull(index) ?: return, index)
+    }
+
+    private fun select(suggestion: String, index: Int) {
+        textChangedSinceShow = true
         searchBarView.text = suggestion
         delegate?.searchViewDidSelectSuggestion(this, suggestion, index)
         // A programmatic text change does not reach the bar's delegate: the results follow the tapped tag either way.
@@ -1710,14 +1829,19 @@ class CYLSearchView @JvmOverloads constructor(
     }
 
     private inner class BarDelegate : CYLSearchBarViewDelegate {
-        override fun searchBarViewTextDidChange(searchBarView: CYLSearchBarView, text: String) = queryChanged(text)
+        override fun searchBarViewTextDidChange(searchBarView: CYLSearchBarView, text: String) {
+            textChangedSinceShow = true
+            queryChanged(text)
+        }
 
         override fun searchBarViewSearchButtonClicked(searchBarView: CYLSearchBarView) {
             // Every submitted query is cached, so the list shows it the next time.
             val submitted = searchBarView.text.orEmpty().trim()
             // Empty text (the default search button, like the Search key): nothing is submitted, recorded or closed, the keyboard stays.
             if (submitted.isEmpty()) return
-            changeHistory { it.addQuery(submitted) }
+            // A URL field records the address the text stands for, so the history never holds two spellings of one page.
+            val recorded = if (searchBarView.isURLField) CYLSearchURLCompletion.completedURL(submitted) else submitted
+            changeHistory { it.addQuery(recorded) }
             val handled = delegate?.searchViewDidSubmitText(this@CYLSearchView, searchBarView.text.orEmpty()) ?: false
             if (!handled && closesOnSubmit) closeSearch() else dismissSuggestions()
         }
@@ -1882,7 +2006,17 @@ class CYLSearchView @JvmOverloads constructor(
                     cyl_header = null
                 } else if (cyl_header == null) {
                     cyl_header = CYLRefreshNormalHeader(context).apply { refreshingBlock = { refreshAction?.invoke() } }
+                    cyl_header?.triggerMode = headerTriggerMode
                 }
+            }
+
+        /**
+         * Where a pull may start; kept for the header made when an action is set again.
+         */
+        var headerTriggerMode: CYLRefreshTriggerMode = CYLRefreshTriggerMode.Anywhere
+            set(value) {
+                field = value
+                cyl_header?.triggerMode = value
             }
 
         /**
@@ -1927,6 +2061,16 @@ class CYLSearchView @JvmOverloads constructor(
         private const val SWIPE_TRAVEL = 0.3f
         private const val VIEW_TYPE_EXTRA = 1
 
+        // The look the core gives its own tag lists (`suggestionsTagView`, `launchTagView`): CollectionViewClassifyMenu's default
+        // style with its Liquid Glass tags and section boards (flat where the device draws no glass). The list draws no
+        // background of its own: the search page draws it (`pageBackgroundColor`), so a short list leaves no band of another
+        // color on the page. Nothing else is changed.
+        internal fun defaultTagListStyle(): CYLMenuStyle = CYLMenuStyle.defaultStyle().apply {
+            backgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
+            sectionBackgroundStyle = CYLTagBackgroundStyle.CYLTagBackgroundStyleLiquidGlass
+            backgroundColor = Color.TRANSPARENT
+        }
+
         /**
          * CYLTableViewPlaceHolder's "no results" placeholder with a title, an optional detail and an optional button: the
          * view of `showEmptyView`, also used by `CYLSearchListView`.
@@ -1953,7 +2097,7 @@ class CYLSearchView @JvmOverloads constructor(
         private fun fold(text: String): String = CYLSearchResultHighlight.fold(text)
 
         /**
-         * Adds pull-to-refresh to `scrollView` (a `RecyclerView`, `ScrollView`, `ListView` or `NestedScrollView` that
+         * Adds pull-to-refresh to `scrollView` (a `RecyclerView`, `ScrollView`, `ListView`, `NestedScrollView` or `WebView` that
          * already has a parent), calling `handler` on each pull; null removes it. The view moves into a
          * CYLTableViewPlaceHolder `CYLRefreshLayout` (with a `CYLRefreshNormalHeader`) that takes its place and layout
          * parameters in its parent.
@@ -1988,6 +2132,17 @@ class CYLSearchView @JvmOverloads constructor(
             container.setRefreshContent(scrollView)
             host.addView(container, index, params)
             container.refreshAction = handler
+        }
+
+        /**
+         * `setRefreshHandler(handler, scrollView)` with the place where a pull may start: `CYLRefreshTriggerMode.OnEdge`
+         * lets only a drag that started at the top become a pull, which a page that scrolls far (a `WebView`) wants;
+         * `Anywhere` is the look of the two-parameter form. The mode stays until this form is called again.
+         */
+        @JvmStatic
+        fun setRefreshHandler(handler: (() -> Unit)?, scrollView: View, triggerMode: CYLRefreshTriggerMode) {
+            setRefreshHandler(handler, scrollView)
+            (scrollView.parent as? CYLRefreshContainer)?.headerTriggerMode = triggerMode
         }
 
         /**

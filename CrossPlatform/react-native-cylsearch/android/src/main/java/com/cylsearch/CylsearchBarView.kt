@@ -143,6 +143,56 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     bar.backForwardButtonStyle = backForwardButtonStyle
   }
 
+  /**
+   * The `urlFieldInput` prop: the core's URL field preset (`CYLSearchBarView.applyURLFieldInput()`), applied by
+   * `applyQMUIStyle` before the three values below and before the options.
+   */
+  var urlFieldInput = false
+
+  /**
+   * The `selectsAllOnFocus` prop (`CYLSearchBarView.selectsAllOnFocus`), written after the preset, so false wins over it.
+   * JavaScript sends the value of `urlFieldInput` while the host leaves it out.
+   */
+  var selectsAllOnFocus = false
+
+  /**
+   * The `isURLField` prop (`CYLSearchBarView.isURLField`), written after the preset, so false wins over it. JavaScript
+   * sends the value of `urlFieldInput` while the host leaves it out.
+   */
+  var isURLField = false
+
+  /**
+   * The `isLoading` prop (`CYLSearchBarView.isLoading`): the default search button is a stop button while it is true,
+   * and a tap sends `onStopButtonClicked`.
+   */
+  var isLoading = false
+
+  // The bar the preset is on (`editingBar` swaps the bar) and what takes it back.
+  private var urlFieldInputBar: CYLSearchBarView? = null
+  private var restoreURLFieldInput: (() -> Unit)? = null
+
+  // The order of the URL field: the preset, then `selectsAllOnFocus` and `isURLField`, then the options (`applyOptions`),
+  // so a value the host sends wins over the preset. Turning the preset off gives the input settings back.
+  private fun applyURLField() {
+    val target = bar
+    if (urlFieldInput != (urlFieldInputBar === target)) {
+      // The options take their values of the preset's settings back first, so each side returns to the right value.
+      barOptions?.takeIf { optionsBar === target }?.release(
+        listOf("keyboardType", "returnKeyType", "autocapitalizationType", "autocorrectionType", "showsCancelButtonWhenEditing"))
+      if (urlFieldInput) {
+        restoreURLFieldInput = target.cylApplyURLFieldInput()
+        urlFieldInputBar = target
+      } else {
+        restoreURLFieldInput?.invoke()
+        restoreURLFieldInput = null
+        urlFieldInputBar = null
+      }
+    }
+    target.selectsAllOnFocus = selectsAllOnFocus
+    target.isURLField = isURLField
+    target.isLoading = isLoading
+  }
+
   /** The editing bar's action title ("Add", "Done"), kept for a bar made later. */
   var actionTitle: String = ""
     set(value) {
@@ -175,10 +225,8 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     post(measureAndLayout)
   }
 
-  private val measureAndLayout = Runnable {
-    measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
-    layout(left, top, right, bottom)
-  }
+  // Layout requests made inside during the pass are honoured by further passes (`cylMeasureAndLayout`).
+  private val measureAndLayout = Runnable { cylMeasureAndLayout() }
 
   /** The default search button was tapped while the host handles it (`onSearchButtonTap`). */
   fun sendSearchButtonTap(text: String) = emit("topSearchButtonTap", "text" to text)
@@ -324,6 +372,8 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
 
   override fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) = emit("topForwardButtonClicked")
 
+  override fun searchBarViewStopButtonClicked(searchBarView: CYLSearchBarView) = emit("topStopButtonClicked")
+
   override fun searchBarViewDidChangeIconified(searchBarView: CYLSearchBarView, iconified: Boolean) =
     emit("topIconifiedChange", "iconified" to iconified)
 
@@ -421,6 +471,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
       shownCancel = showsCancel
     }
     if (navigationFieldStyle && !usesPreset) bar.applyNavigationFieldStyle()
+    applyURLField()
     applySearchButtonLook()
     applyOptions()
     // The scope bar of `scopeButtonTitles` is rebuilt when the titles change, so its listener is set after every update.

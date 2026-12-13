@@ -269,6 +269,14 @@
       "value": "結果を絞り込む"
     },
     {
+      "name": "cyl_search_popular",
+      "value": "人気の検索"
+    },
+    {
+      "name": "cyl_search_stop",
+      "value": "中止"
+    },
+    {
       "name": "cyl_search_recent",
       "value": "最近の検索"
     },

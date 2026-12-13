@@ -65,6 +65,49 @@ void main() {
     expect(sent['reportsContent'], isTrue);
   });
 
+  test('the address page: the launch view and URL field values are off by default', () {
+    const page = CYLSearchView();
+    expect(page.showsHistoryAndSuggestionsLaunchView, false);
+    expect(page.suggestionsSectionTitle, isNull);
+    expect(page.showsLaunchViewUntilTextChanges, false);
+    expect(page.urlFieldInput, false);
+    expect(page.selectsAllOnFocus, isNull);
+    expect(page.isURLField, isNull);
+    final sent = cylSearchViewParameters(page);
+    expect(sent['showsHistoryAndSuggestionsLaunchView'], false);
+    expect(sent.containsKey('suggestionsSectionTitle'), isTrue);
+    expect(sent['suggestionsSectionTitle'], isNull, reason: 'null is the localized "Popular searches"');
+    expect(sent['showsLaunchViewUntilTextChanges'], false);
+    expect(sent['urlFieldInput'], false);
+    expect(sent.containsKey('selectsAllOnFocus'), isFalse, reason: 'null keeps what the bar has');
+    expect(sent.containsKey('isURLField'), isFalse, reason: 'null keeps what the bar has');
+    expect(sent.containsKey('pageSettings'), isFalse);
+  });
+
+  test('the address page: every launch view and URL field value is sent under its Android name', () {
+    final sent = cylSearchViewParameters(const CYLSearchView(
+      query: 'https://example.com/',
+      suggestions: <String>['example.org'],
+      showsHistoryAndSuggestionsLaunchView: true,
+      suggestionsSectionTitle: 'Popular',
+      showsLaunchViewUntilTextChanges: true,
+      urlFieldInput: true,
+      selectsAllOnFocus: true,
+      isURLField: true,
+    ));
+    expect(sent['showsHistoryAndSuggestionsLaunchView'], true);
+    expect(sent['suggestionsSectionTitle'], 'Popular');
+    expect(sent['showsLaunchViewUntilTextChanges'], true);
+    expect(sent['urlFieldInput'], true);
+    expect(sent['selectsAllOnFocus'], true);
+    expect(sent['isURLField'], true);
+    expect(sent['query'], 'https://example.com/');
+    final overridden = cylSearchViewParameters(const CYLSearchView(urlFieldInput: true, selectsAllOnFocus: false, isURLField: false));
+    expect(overridden['urlFieldInput'], true);
+    expect(overridden['selectsAllOnFocus'], false, reason: 'an explicit false is sent, and applied after the preset');
+    expect(overridden['isURLField'], false, reason: 'an explicit false is sent, and applied after the preset');
+  });
+
   test('the filter and the header answer for the current query', () {
     final page = CYLSearchView(
       suggestions: const <String>['apple', 'banana'],

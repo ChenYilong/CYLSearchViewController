@@ -628,6 +628,42 @@ export type CYLSearchViewSettings = {
    * `hidesNavigationBarDuringPresentation`). Left out, each core keeps its own default (iOS false, Android true).
    */
   hidesNavigationBarDuringPresentation?: boolean;
+  /**
+   * Makes the built-in launch view one tag list with two sections (Android `showsHistoryAndSuggestionsLaunchView`): the
+   * submitted queries, newest first, with the clear button, then `suggestions` under `suggestionsSectionTitle`. A section
+   * with nothing to list is left out. It wins over `showsSuggestionsLaunchView` when both are set. The core's default is
+   * false.
+   */
+  showsHistoryAndSuggestionsLaunchView?: boolean;
+  /**
+   * The title of the suggestions section of that launch view (Android `suggestionsSectionTitle`); left out, it is the
+   * localized "Popular searches".
+   */
+  suggestionsSectionTitle?: string;
+  /**
+   * Whether a launch view also shows while the field has text, until the person changes that text (Android
+   * `showsLaunchViewUntilTextChanges`): the page can open with `query` in the field, selected with `selectsAllOnFocus`,
+   * over the launch view. The core's default is false.
+   */
+  showsLaunchViewUntilTextChanges?: boolean;
+  /**
+   * The URL field preset on the page's search bar (Android `searchBarView.applyURLFieldInput()`): the URL keyboard, no
+   * capitalization, no correction, Go as the return key, `selectsAllOnFocus`, Cancel while editing and `isURLField`. It
+   * is applied before `selectsAllOnFocus` and `isURLField`, which win over it; false or left out gives the bar back the
+   * input settings it had before.
+   */
+  urlFieldInput?: boolean;
+  /**
+   * Whether the whole text of the page's search bar is selected when the field gets the focus (Android
+   * `searchBarView.selectsAllOnFocus`). Left out, it is what `urlFieldInput` sets, else the core's default, false.
+   */
+  selectsAllOnFocus?: boolean;
+  /**
+   * Whether the field of the page's search bar holds an address (Android `searchBarView.isURLField`): a submitted text is
+   * recorded in the history as the completed address (`CYLSearchURLCompletion.completedURL`), while `onSubmit` still gets
+   * the text as typed. Left out, it is what `urlFieldInput` sets, else the core's default, false.
+   */
+  isURLField?: boolean;
 };
 
 /**
@@ -681,6 +717,12 @@ export const CYL_SEARCH_VIEW_SETTING_KEYS = [
   'showsVoiceButton',
   'clearsQueryOnClose',
   'hidesNavigationBarDuringPresentation',
+  'showsHistoryAndSuggestionsLaunchView',
+  'suggestionsSectionTitle',
+  'showsLaunchViewUntilTextChanges',
+  'urlFieldInput',
+  'selectsAllOnFocus',
+  'isURLField',
 ] as const satisfies ReadonlyArray<keyof CYLSearchViewSettings>;
 
 /**

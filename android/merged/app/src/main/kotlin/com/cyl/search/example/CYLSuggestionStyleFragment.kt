@@ -67,6 +67,7 @@ class CYLSuggestionStyleFragment : CYLExamplePage(), CYLSearchViewDelegate {
                 content = com.cyl.classifymenu.CYLMenuFoldControlContent.CYLMenuFoldControlContentIcon
             }
             suggestionsFoldedRowCount = 2
+            cylApplyDemoTagLook()
             delegate = this@CYLSuggestionStyleFragment
         }
         searchView.installInView(page)

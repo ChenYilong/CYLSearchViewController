@@ -269,6 +269,14 @@
       "value": "筛选结果"
     },
     {
+      "name": "cyl_search_popular",
+      "value": "热门搜索"
+    },
+    {
+      "name": "cyl_search_stop",
+      "value": "停止"
+    },
+    {
       "name": "cyl_search_recent",
       "value": "最近搜索"
     },

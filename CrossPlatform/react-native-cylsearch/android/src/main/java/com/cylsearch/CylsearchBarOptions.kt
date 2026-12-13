@@ -33,6 +33,15 @@ internal class CylsearchBarOptions(
     fun forgetApplied() = applied.clear()
 
     /**
+     * Gives the bar back what it had before the settings of `keys` were sent, before a preset that writes the same
+     * settings is applied or taken back; the next `apply` sets them again, over the preset.
+     */
+    fun release(keys: Collection<String>) = keys.forEach { key ->
+        applied.remove(key)
+        restores.remove(key)?.invoke()
+    }
+
+    /**
      * Applies `values`; call it after the host's other settings, so a value sent here wins over a preset.
      */
     fun apply(values: Map<*, *>) {

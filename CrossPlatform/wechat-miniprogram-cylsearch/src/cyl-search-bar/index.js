@@ -1,4 +1,4 @@
-const { cylSearchShouldFocusOnAppear, cylNavigationFieldStyle, cylSearchBarPresetSpec, CYLSearchBarColors, CYLSearchBarView, CYLSearchBarItem, CYLSearchBarMode, CYLSearchBarAppearance, cylInsetsCSS, cylSearchButtonColors, cylSearchButtonHasDivider, cylSearchButtonTrailingInset, CYLSearchBarSearchButtonStyle } = require('../core/CYLSearchBarView');
+const { cylSearchSelectionOnFocus, cylSearchShouldFocusOnAppear, cylNavigationFieldStyle, cylSearchBarPresetSpec, CYLSearchBarColors, CYLSearchBarView, CYLSearchBarItem, CYLSearchBarMode, CYLSearchBarAppearance, cylInsetsCSS, cylSearchButtonColors, cylSearchButtonHasDivider, cylSearchButtonTrailingInset, CYLSearchBarSearchButtonStyle } = require('../core/CYLSearchBarView');
 const { CYLSearchResources, cylFormatString, cylAbsoluteImagePath } = require('../core/CYLSearchResources');
 
 const text = (key) => CYLSearchResources.localizedString(undefined, key);
@@ -23,10 +23,11 @@ function defaultItemTint() {
  *
  * Events: `textchange` `{ text }` (`{ text, index }` in the "multiple" mode), `submit` `{ text }`, `focuschange`
  * `{ focused }`, `cancel`, `itemselect` `{ item, index, selected }`, `navigationtap`, `voicetap`, `backbuttonclicked` / `forwardbuttonclicked` (`showsBackForwardButtons`, not while `canGoBack` / `canGoForward` is false),
+ * `stopbuttonclicked` (the default search button while `isLoading` is true: no `submit` then),
  * `tapwhilenoteditable` (with `editable` false), `iconifiedchange` `{ iconified }`, `scopechange` `{ index, title }`
  * (`scopeButtonTitles`); "multiple" mode:
  * `completesearch` `{ text, index }`, `removesearch` `{ index }`, `selectsearch` `{ text, index }`.
- * Methods: `applyNavigationFieldStyle()`, `setText(text, submit)`, `setIconified(iconified)`, `showKeyboard()`, `hideKeyboard()`, `performFirstLevelTap()`, `showBackButton(animated)`, `hideBackButton(animated)`,
+ * Methods: `applyNavigationFieldStyle()`, `applyURLFieldInput()`, `setText(text, submit)`, `setIconified(iconified)`, `showKeyboard()`, `hideKeyboard()`, `performFirstLevelTap()`, `showBackButton(animated)`, `hideBackButton(animated)`,
  * `goBack()`, `submitFromKeyboard()`, `saveFieldLook()`, `setSearchButtonLook(look)`, `selectScopeButton(index)`; "multiple" mode:
  * `beginNewSearch()`, `completeSearch()`, `addSearch(text)`, `selectSearch(index)`, `removeSearch(index)`,
  * `searches()`.
@@ -121,6 +122,20 @@ Component({
     canGoBack: { type: Boolean, value: true },
     canGoForward: { type: Boolean, value: true },
     backForwardButtonStyle: { type: String, value: 'flat' },
+    // The URL field preset, for a field that holds an address (Android applyURLFieldInput(); the method of the same name):
+    // Go as the return key, the whole text selected on focus, Cancel shown while editing, and the field marked as an
+    // address field. WeChat's input has no URL keyboard. Input behaviour only: it combines with any look. A JS method
+    // cannot share the property's name, as with navigationFieldStyle.
+    urlFieldInput: { type: Boolean, value: false, observer: 'onURLFieldChange' },
+    // The whole text is selected when the field gets the focus (Android selectsAllOnFocus). Not set (null): what
+    // urlFieldInput says; a set value wins over the preset.
+    selectsAllOnFocus: { type: null, value: null, observer: 'onURLFieldChange' },
+    // The field holds an address (Android isURLField): a search page then records the completed address in its history.
+    // Not set (null): what urlFieldInput says; a set value wins over the preset.
+    isURLField: { type: null, value: null, observer: 'onURLFieldChange' },
+    // The page of the field's address is loading (Android isLoading): the default search button is a stop button (the
+    // clear icon, or the localized "Stop" in the "text" style); a tap sends `stopbuttonclicked` and no `submit`.
+    isLoading: { type: Boolean, value: false, observer: 'onLoadingChange' },
     showsSubmitButton: { type: Boolean, value: false },
     showsClearButton: { type: Boolean, value: true },
     // The keyboard (iOS isSecureTextEntry, maximumTextLength, returnKeyType: "search", "done", "go", "next", "send").
@@ -177,6 +192,7 @@ Component({
     centered: false, cancelShown: false, cancelAnimated: false, leadingShown: false, trailingShown: false, accessoryAnimated: false,
     leadingWidth: 0, trailingWidth: 0, barStyle: '', fieldMargin: '', cancelStyle: '', leadingStyle: '', trailingStyle: '', fieldIconAlt: '',
     appearanceCancelTitle: '', clearIcon: '', holdsKeyboard: false, cancelEnabled: true, scopeTitles: [], selectedScopeIndex: -1,
+    selectionStart: -1, selectionEnd: -1,
   },
   observers: {
     'fieldHeight, fieldCornerRadius, fieldBackgroundColor, fieldBorderColor, fieldBorderWidth, fieldShadowOpacity, fontSize, textColor, placeholderColor, centersPlaceholder, textFieldMargins, activeTextFieldMargins, cancelButtonMargins, activeCancelButtonMargins, cancelButtonFont, leadingAccessoryMargins, trailingAccessoryMargins, appearance, focused, text': function () {
@@ -203,6 +219,7 @@ Component({
         searchBarViewVoiceButtonClicked: () => this.triggerEvent('voicetap'),
         searchBarViewBackButtonClicked: () => this.triggerEvent('backbuttonclicked'),
         searchBarViewForwardButtonClicked: () => this.triggerEvent('forwardbuttonclicked'),
+        searchBarViewStopButtonClicked: () => this.triggerEvent('stopbuttonclicked'),
         searchBarViewDidChangeIconified: (_, iconified) => this.triggerEvent('iconifiedchange', { iconified }),
         searchBarViewDidSelectItem: (bar, item) => this.triggerEvent('itemselect', {
           item: item.itemDictionary(), index: item.index, selected: item.isSelected,
@@ -256,7 +273,10 @@ Component({
       model.scopeButtonTitles = p.scopeButtonTitles;
       if (p.searchButtonLook) model.setSearchButtonLook(p.searchButtonLook);
       model.defaultSearchButtonTitle = text('search.button');
+      model.defaultStopButtonTitle = text('search.stop');
+      model.isLoading = p.isLoading;
       this.applySearchButtonProperties();
+      this.onURLFieldChange();
       const shows = this.accessoryShows();
       model.showsLeadingView = shows.leading;
       model.showsTrailingAccessoryViews = shows.trailing;
@@ -354,6 +374,40 @@ Component({
      */
     hideBackButton(animated = true) {
       this.model.hideBackButton(animated);
+    },
+    // The URL field: the preset first, then the properties that were set, so a set value wins over the preset.
+    onURLFieldChange() {
+      const model = this.model;
+      if (!model) return;
+      const p = this.properties;
+      const set = (value, preset) => (value === null || value === undefined ? preset : !!value);
+      if (p.urlFieldInput) {
+        model.applyURLFieldInput();
+        // The preset's values the template reads from the properties: the Go key and Cancel while editing.
+        const values = {};
+        if (p.returnKeyType !== model.returnKeyType) values.returnKeyType = model.returnKeyType;
+        if (!p.showsCancelButtonWhenEditing) values.showsCancelButtonWhenEditing = true;
+        if (Object.keys(values).length > 0) this.setData(values);
+      }
+      model.selectsAllOnFocus = set(p.selectsAllOnFocus, !!p.urlFieldInput);
+      model.isURLField = set(p.isURLField, !!p.urlFieldInput);
+    },
+    /**
+     * Applies the URL field preset (the same as the property `urlFieldInput`; Android `applyURLFieldInput()`).
+     */
+    applyURLFieldInput() {
+      this.setData({ urlFieldInput: true });
+      this.onURLFieldChange();
+    },
+    onLoadingChange(value) {
+      if (!this.model) return;
+      this.model.isLoading = !!value;
+      this.syncItems();
+    },
+    // `selectsAllOnFocus`: the selection the input gets with the focus (its selection-start / selection-end), or none.
+    selectionOnFocus() {
+      const range = cylSearchSelectionOnFocus(this.model.selectsAllOnFocus, this.model.text.length);
+      return range ? { selectionStart: range[0], selectionEnd: range[1] } : { selectionStart: -1, selectionEnd: -1 };
     },
     onNavigationFieldStyle(value) {
       if (!value) return;
@@ -595,12 +649,14 @@ Component({
      * second rename) first clears it, then sets it on the next frame.
      */
     requestInputFocus() {
+      // WeChat applies selection-start / selection-end when the input is focused by its `focus` property.
+      const selection = this.selectionOnFocus();
       if (!this.data.inputFocus) {
-        this.setData({ inputFocus: true });
+        this.setData({ ...selection, inputFocus: true });
         return;
       }
       this.setData({ inputFocus: false });
-      setTimeout(() => this.setData({ inputFocus: true }), 30);
+      setTimeout(() => this.setData({ ...selection, inputFocus: true }), 30);
     },
     onIconifiedByDefaultChange(value) {
       if (value && !this.data.focused && !this.data.text) {
@@ -613,7 +669,8 @@ Component({
     },
     onInput(event) {
       this.model.textChanged(event.detail.value);
-      this.setData({ text: this.model.text });
+      // The person typed: the selection of `selectsAllOnFocus` is over.
+      this.setData(this.data.selectionEnd >= 0 ? { text: this.model.text, selectionStart: -1, selectionEnd: -1 } : { text: this.model.text });
     },
     onConfirm(event) {
       this.submit(event.detail.value);
@@ -623,12 +680,14 @@ Component({
       return this.model.submit();
     },
     onFocus() {
-      this.setData({ focused: true });
+      // `selectsAllOnFocus`, for a focus by a tap: the whole text is selected, with the field's focus kept.
+      const selection = this.selectionOnFocus();
+      this.setData(selection.selectionEnd >= 0 ? { focused: true, inputFocus: true, ...selection } : { focused: true });
       this.updateCancelState(true);
       this.model.editingChanged(true);
     },
     onBlur() {
-      this.setData({ focused: false, inputFocus: false });
+      this.setData({ focused: false, inputFocus: false, selectionStart: -1, selectionEnd: -1 });
       this.updateCancelState(true);
       this.model.isKeyboardRequested = false;
       this.model.editingChanged(false);

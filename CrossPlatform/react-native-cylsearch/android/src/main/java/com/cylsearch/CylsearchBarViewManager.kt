@@ -78,6 +78,31 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
       if (value.equals("liquidGlass", ignoreCase = true)) CYLSearchBarBackForwardButtonStyle.LiquidGlass else CYLSearchBarBackForwardButtonStyle.Flat
   }
 
+  /**
+   * The URL field preset (`applyURLFieldInput()`): kept on the view and applied by `applyQMUIStyle` after the update, before
+   * `selectsAllOnFocus`, `isURLField` and the options.
+   */
+  @ReactProp(name = "urlFieldInput", defaultBoolean = false)
+  override fun setUrlFieldInput(view: CylsearchBarView, value: Boolean) { view.urlFieldInput = value }
+
+  /**
+   * `selectsAllOnFocus`: written by `applyQMUIStyle` after the preset.
+   */
+  @ReactProp(name = "selectsAllOnFocus", defaultBoolean = false)
+  override fun setSelectsAllOnFocus(view: CylsearchBarView, value: Boolean) { view.selectsAllOnFocus = value }
+
+  /**
+   * `isURLField`: written by `applyQMUIStyle` after the preset.
+   */
+  @ReactProp(name = "isURLField", defaultBoolean = false)
+  override fun setIsURLField(view: CylsearchBarView, value: Boolean) { view.isURLField = value }
+
+  /**
+   * `isLoading`: the default search button is a stop button while it is true.
+   */
+  @ReactProp(name = "isLoading", defaultBoolean = false)
+  override fun setIsLoading(view: CylsearchBarView, value: Boolean) { view.isLoading = value }
+
   @ReactProp(name = "navigationFieldStyle", defaultBoolean = false)
   override fun setNavigationFieldStyle(view: CylsearchBarView, value: Boolean) { view.navigationFieldStyle = value }
 

@@ -23,6 +23,49 @@ iOS core only: the counterparts of Android and wrapper APIs that iOS lacked (doc
 - Changed: `CYLSearchBarView.backButtonProgress` between 0 and 1 now slides the back arrow part of the way (it showed the
   arrow fully before); 0 and 1 are unchanged.
 
+## Web view support (unreleased, Android core), on top of `0.1.5`
+
+Android core only (`io.github.chenyilong:cyl-search-view-controller`); additive, nothing existing changes. Details and the rows of
+the other platforms (`TODO`): docs/web-view-support.md.
+
+- `CYLSearchBarView`: `applyURLFieldInput()` (the URL field preset: URL keyboard, no capitalization, no correction, Go, select all
+  on focus, Cancel while editing), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) and the
+  delegate callback `searchBarViewStopButtonClicked`.
+- `CYLSearchURLCompletion.completedURL(text)` and `hasScheme(text)`: scheme completion (`https://`; `http://` for `localhost` and
+  IP literals).
+- `CYLSearchPageLoadCoordinator` with `CYLSearchPageLoadState` and `CYLSearchPageLoadPhase`: one object that drives the field, the
+  progress HUD (top bar), the error page with Retry and pull to refresh while a page loads.
+- `CYLSearchView.setRefreshHandler(handler, scrollView, triggerMode)`: pull to refresh that starts at the edge only
+  (`CYLRefreshTriggerMode.OnEdge`).
+- CYLTableViewPlaceHolder is pinned at `1b728942` on Android (HUD top bar, `PageLoadFailed`, `OnEdge` for any content view).
+- HarmonyOS: `cyl-search-view-controller` re-exports the placeholder HUD, the placeholder stack view with its scenario and action
+  types, and the lifecycle registry of CYLDeallocBlockExecutor (new dependency `cyl-utils`). Since 2026-12-13 also
+  `CYLPlaceholderHUDProgressStyle`, `CYLPlaceholderHUDTopBarView` and `CYLPlaceholderScenarioCatalog` (the thin top bar and the
+  `PageLoadFailed` page), with the HarmonyOS pins CYLTableViewPlaceHolder `5a3224d1` and CollectionViewClassifyMenu `d2fd13be`. Built
+  with hvigor through CYLWebViewController's HarmonyOS package. The CollectionViewClassifyMenu pin moved on to `da216876` (host checks).
+- `CYLSearchView` (2026-12-13, for a second-level address page): `showsHistoryAndSuggestionsLaunchView` (the built-in launch view as
+  one tag list, `launchTagView`, with the sections Recent, with its clear button, and Popular, titled by `suggestionsSectionTitle`),
+  `showsLaunchViewUntilTextChanges` (a launch view stays over a text in the field until the person changes it); both false by default.
+  `CYLSearchBarView.isURLField` (on after `applyURLFieldInput()`): the history records the completed address.
+- Changed default: the tags of `CYLSearchView.suggestionsTagView` start with CollectionViewClassifyMenu's default style with Liquid
+  Glass tags and section boards and a clear list background (the flat default on a grouped background before). A style the app sets
+  stays; `suggestionsTagView.style = CYLMenuStyle.defaultStyle()` gives the earlier look.
+- HarmonyOS and mini program (2026-12-13), the same names as Android: `applyURLFieldInput()`, `selectsAllOnFocus`, `isURLField`,
+  `isLoading` with the stop button and `searchBarViewStopButtonClicked`, and on `CYLSearchView`
+  `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges` and the completed address in the
+  history. HarmonyOS: `launchTagView` (a `CYLTagListState`); a first-level bar with `pushesOnTap` outside
+  `CYLSearchNavigationTitleBar` resets its back button when it shows again (`resetBackButtonOnReappear()`). Mini program: the
+  properties `urlFieldInput` (the Go key; WeChat's input has no URL keyboard), `selectsAllOnFocus`, `isURLField`, `isLoading` and
+  the event `stopbuttonclicked` on `cyl-search-bar` and `cyl-search`; no `launchTagView` (each section is a `cyl-tag-list`). The
+  default look of `suggestionsTagView` is unchanged on both. Host and node tests only; not seen on a device.
+- Fixed (Android core): one hardware Enter submitted twice when `returnKeyType` was `IME_ACTION_UNSPECIFIED`; it submits once.
+- Fixed (React Native, Android host): a list that asked for a layout during the view's own layout pass stayed without a size until the
+  host laid the view out again; the pass now repeats while views inside still wait (compiled, not seen on a device).
+- Flutter and React Native (2026-12-13, Android host; the iOS host follows from the Mac session): on `CYLSearchBarView`
+  `urlFieldInput` (the preset `applyURLFieldInput()`), `selectsAllOnFocus`, `isURLField`, `isLoading` and `onStopButtonClicked`; on
+  `CYLSearchView` (React Native: `CYLSearchViewSettings`) `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`,
+  `showsLaunchViewUntilTextChanges`, `urlFieldInput`, `selectsAllOnFocus`, `isURLField`.
+
 ## 0.1.4, compared with `0.1.3`
 
 No public API changed; file name only.

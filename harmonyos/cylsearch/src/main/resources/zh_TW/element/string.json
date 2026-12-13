@@ -269,6 +269,14 @@
       "value": "篩選結果"
     },
     {
+      "name": "cyl_search_popular",
+      "value": "熱門搜尋"
+    },
+    {
+      "name": "cyl_search_stop",
+      "value": "停止"
+    },
+    {
       "name": "cyl_search_recent",
       "value": "最近搜尋"
     },

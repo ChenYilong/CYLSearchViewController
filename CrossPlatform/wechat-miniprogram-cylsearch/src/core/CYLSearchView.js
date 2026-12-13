@@ -8,6 +8,46 @@
 
 const { $r, animateTo, Curve, TextOverflow, CYLSearchSuggestionCachePolicy, cylSuggestionCache, CYLSearchMirroredSuggestionCache } = require('./CYLSearchResources');
 const { CYLSearchBarView, CYLSearchBarNavigationIcon } = require('./CYLSearchBarView');
+const { CYLSearchURLCompletion } = require('./CYLSearchURLCompletion');
+
+/**
+ * Whether a launch view stays over a text in the field (`showsLaunchViewUntilTextChanges`): there is a launch view, the
+ * field has a text, the option is on and the person has not changed the text since the search opened. Results,
+ * suggestions and the `noResultsText` placeholder stay away while it is true (Android `launchHoldsText`).
+ */
+function cylSearchLaunchHoldsText(hasLaunchView, query, untilTextChanges, textChangedSinceShow) {
+  return !!hasLaunchView && String(query || '').trim().length > 0 && !!untilTextChanges && !textChangedSinceShow;
+}
+
+/**
+ * The sections of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`), each
+ * `{ title, tags, isHistory }`: the history (the cached queries, newest first) under `recentTitle`, then every suggestion
+ * under `popularTitle`; a section with nothing to list is left out (Android `launchSections`).
+ */
+function cylSearchLaunchSections(recentTitle, cached, popularTitle, suggestions) {
+  const sections = [];
+  if (cached.length > 0) sections.push({ title: recentTitle, tags: cached.slice(), isHistory: true });
+  if (suggestions.length > 0) sections.push({ title: popularTitle, tags: suggestions.slice(), isHistory: false });
+  return sections;
+}
+
+/**
+ * The index a tapped tag of that launch view reports: counted through the sections, as the tags are read; -1 when there
+ * is no such tag.
+ */
+function cylSearchLaunchTagIndex(sections, section, item) {
+  if (!(section >= 0 && section < sections.length) || !(item >= 0 && item < sections[section].tags.length)) return -1;
+  return sections.slice(0, section).reduce((count, entry) => count + entry.tags.length, 0) + item;
+}
+
+/**
+ * What the history records for a submitted text: the completed address for a URL field
+ * (`CYLSearchURLCompletion.completedURL`), so the history never holds two spellings of one page; the text as typed
+ * otherwise (Android `searchBarViewSearchButtonClicked`).
+ */
+function cylSearchRecordedQuery(text, isURLField) {
+  return isURLField ? CYLSearchURLCompletion.completedURL(text) : text;
+}
 
 /**
  * How the suggestions are shown under the search bar (iOS `CYLSearchSuggestionStyle`): one per row, or tags.
@@ -150,6 +190,28 @@ class CYLSearchView {
     // content: CYLSearchTableViewController).
     this.showsSuggestionsLaunchView = false;
     this.showsLaunchView = false;
+    /**
+     * Whether the built-in launch view lists the history and the suggestions together, as two sections: the submitted
+     * queries of `suggestionCache`, newest first, under `suggestionCacheTitle` ("Recent searches") with the clear button,
+     * which calls `clearSuggestionCache()`, then `suggestions` under `suggestionsSectionTitle`. A section with nothing to
+     * list is left out; with both empty the launch view does not show. A tap on a tag does what a tap on a suggestion
+     * does. False by default; it wins over `showsSuggestionsLaunchView` and `showsLaunchView` (Android
+     * `showsHistoryAndSuggestionsLaunchView`). `<cyl-search>` draws each section as a titled tag list.
+     */
+    this.showsHistoryAndSuggestionsLaunchView = false;
+    /**
+     * The title of the suggestions section of that launch view; undefined (the default) is the localized "Popular
+     * searches" (Android `suggestionsSectionTitle`).
+     */
+    this.suggestionsSectionTitle = undefined;
+    /**
+     * Whether a launch view also shows while the field has text, until the person changes that text (typing, deleting,
+     * the clear button, a tapped suggestion): the search can open with a text in the field, selected when the bar's
+     * `selectsAllOnFocus` is on, over the launch view. Set the text before `showSearch`; a text set from code does not
+     * count as a change. False by default (Android `showsLaunchViewUntilTextChanges`).
+     */
+    this.showsLaunchViewUntilTextChanges = false;
+    this.textChangedSinceShow = false;
     this.highlightsResultMatches = false;
     this.resultMatchHighlightColor = undefined;
     // The line over the results (iOS `resultsHeaderTitleProvider`: the query in, a text or undefined out, in
@@ -196,6 +258,8 @@ class CYLSearchView {
     this.suggestionCache = cylSuggestionCache(this.cachePolicy, this.cacheName, storage);
     this.searchBarView.delegate = {
       searchBarViewTextDidChange: (_, text) => {
+        // Typing, deleting and the clear button are the person's changes: a launch view that held the text goes.
+        this.textChangedSinceShow = true;
         this.refilter();
         this.reloadResults();
         if (text.length === 0) this.hideEmptyView();
@@ -327,7 +391,58 @@ class CYLSearchView {
    * (or `showsResultsForEmptyQuery` is true).
    */
   get showsResults() {
-    return !!this.resultsDataSource && (this.query.length > 0 || this.showsResultsForEmptyQuery);
+    // A launch view that stays over a text the person has not changed yet keeps the results away.
+    return !!this.resultsDataSource && (this.query.length > 0 || this.showsResultsForEmptyQuery) && !this.launchHoldsText;
+  }
+
+  /**
+   * The sections of the built-in launch view with two sections, each `{ title, tags, isHistory }`; empty while
+   * `showsHistoryAndSuggestionsLaunchView` is off or there is nothing to list.
+   */
+  get launchSections() {
+    if (!this.showsHistoryAndSuggestionsLaunchView) return [];
+    const cached = this.suggestionCache ? this.suggestionCache.cachedQueries() : [];
+    return cylSearchLaunchSections(this.suggestionCacheTitle, cached,
+      this.suggestionsSectionTitle || $r('app.string.cyl_search_popular'), this.allSuggestions);
+  }
+
+  /**
+   * True while a launch view (the slot, or a built-in one) holds a text the person has not changed yet
+   * (`showsLaunchViewUntilTextChanges`): the results, the suggestions of the text and the `noResultsText` placeholder
+   * stay away.
+   */
+  get launchHoldsText() {
+    const hasLaunchView = this.showsLaunchView || this.showsSuggestionsLaunchView || this.launchSections.length > 0;
+    return cylSearchLaunchHoldsText(hasLaunchView, this.query, this.showsLaunchViewUntilTextChanges, this.textChangedSinceShow);
+  }
+
+  /**
+   * True while the built-in launch view with two sections shows: it is on, it has something to list, and the query is
+   * empty or still held (`showsLaunchViewUntilTextChanges`), and no results or empty view take the place.
+   */
+  get showsHistoryAndSuggestionsLaunch() {
+    return this.launchSections.length > 0 && (this.query.length === 0 || this.launchHoldsText) && !this.showsResults
+      && this.emptyView === undefined;
+  }
+
+  /**
+   * The sections of that launch view as CollectionViewClassifyMenu tag lists (`<cyl-tag-list>`), one per section:
+   * `{ title, isHistory, configuration }`. Each list has no header of its own (`<cyl-search>` draws the title, and the
+   * clear button of the history), no selection, every row shown, and the tag list's default style with Liquid Glass tags
+   * and boards on a clear background (Android `launchTagView`).
+   */
+  launchTagConfigurations() {
+    return this.launchSections.map((section) => ({
+      title: section.title,
+      isHistory: section.isHistory,
+      configuration: {
+        selectionMode: 'none',
+        showsSectionHeaders: false,
+        defaultVisibleRows: 0,
+        style: { backgroundColor: 'rgba(0, 0, 0, 0)', backgroundStyle: 'liquidGlass', sectionBackgroundStyle: 'liquidGlass' },
+        sections: [{ items: section.tags.map((title) => ({ title: String(title) })) }],
+      },
+    }));
   }
 
   /**
@@ -363,7 +478,7 @@ class CYLSearchView {
    * of a non-empty query) are empty.
    */
   get showsEmptyResults() {
-    if (!this.showsEmptyResultsPlaceholder) return false;
+    if (!this.showsEmptyResultsPlaceholder || this.launchHoldsText) return false;
     if (this.showsResults) return this.results.length === 0;
     return this.query.length > 0 && this.filteredSuggestions.length === 0;
   }
@@ -389,7 +504,7 @@ class CYLSearchView {
    */
   get listsContent() {
     // The launch view takes the place of the list (`<cyl-search>` draws it first).
-    if (this.showsLaunch) return false;
+    if (this.showsLaunch || this.showsHistoryAndSuggestionsLaunch) return false;
     return this.showsResults || this.showsEmptyResults || this.showsEmptySuggestions
       || (this.suggestionsShown && this.filteredSuggestions.length > 0);
   }
@@ -420,6 +535,8 @@ class CYLSearchView {
       if (completion) completion();
       return;
     }
+    // Each opening starts again: a launch view may hold the text until the person changes it.
+    this.textChangedSinceShow = false;
     this.refilter();
     this.reloadResults();
     tell(this.delegate, 'searchViewWillShow', this);
@@ -639,14 +756,16 @@ class CYLSearchView {
    * True while the launch view shows: it is on, the query is empty and no results show (iOS `launchView`).
    */
   get showsLaunch() {
-    return this.showsLaunchView && !this.showsSuggestionsLaunchView && this.query.length === 0 && !this.showsResults && this.emptyView === undefined;
+    return this.showsLaunchView && !this.showsSuggestionsLaunchView && !this.showsHistoryAndSuggestionsLaunchView
+      && (this.query.length === 0 || this.launchHoldsText) && !this.showsResults && this.emptyView === undefined;
   }
 
   /**
    * True while the scrim shows under the bar: a scrim color, an empty query, no launch view (iOS `scrimColor`).
    */
   get showsDimming() {
-    return !!this.scrimColor && this.query.length === 0 && !this.showsLaunchView && !this.showsSuggestionsLaunchView && !this.showsResults;
+    return !!this.scrimColor && this.query.length === 0 && !this.showsLaunchView && !this.showsSuggestionsLaunchView
+      && this.launchSections.length === 0 && !this.showsResults;
   }
 
   /**
@@ -663,7 +782,10 @@ class CYLSearchView {
    */
   suggestionSelected(suggestion, index) {
     // A tag of the launch view submits (iOS `showsSuggestionsLaunchView`).
-    const launching = this.showsSuggestionsLaunchView && this.query.length === 0;
+    const launching = this.showsSuggestionsLaunchView && !this.showsHistoryAndSuggestionsLaunchView
+      && (this.query.length === 0 || this.launchHoldsText);
+    // A tapped suggestion is the person's change of the text.
+    this.textChangedSinceShow = true;
     this.searchBarView.setText(suggestion, false);
     this.refilter();
     this.reloadResults();
@@ -760,7 +882,8 @@ class CYLSearchView {
     const text = this.query.trim();
     if (text.length === 0) return;
     if (this.suggestionCache) {
-      this.suggestionCache.addQuery(text);
+      // A URL field records the address the text stands for; the delegate still gets the text as typed.
+      this.suggestionCache.addQuery(cylSearchRecordedQuery(text, this.searchBarView.isURLField));
       this.historyChanged();
     }
     this.searchBarView.hideKeyboard();
@@ -778,7 +901,9 @@ class CYLSearchView {
    * Recomputes `filteredSuggestions`: the cached queries first, then `suggestions`, without repeats.
    */
   refilter() {
-    const query = this.query;
+    // The built-in launch view of one list (`showsSuggestionsLaunchView`) is the suggestion area of an empty query: while
+    // it holds a text (`showsLaunchViewUntilTextChanges`) it lists what an empty query lists.
+    const query = this.showsSuggestionsLaunchView && !this.showsHistoryAndSuggestionsLaunchView && this.launchHoldsText ? '' : this.query;
     const cached = this.suggestionCache ? this.suggestionCache.cachedQueries() : [];
     let result = [];
     if (query.length === 0) {
@@ -967,6 +1092,10 @@ function cylSearchViewIgnoresEmptySubmit(text) {
 
 module.exports = {
   cylSearchViewIgnoresEmptySubmit,
+  cylSearchLaunchHoldsText,
+  cylSearchLaunchSections,
+  cylSearchLaunchTagIndex,
+  cylSearchRecordedQuery,
   CYLSearchSuggestionStyle,
   CYLMenuFoldControlPosition,
   CYLMenuFoldControlContent,

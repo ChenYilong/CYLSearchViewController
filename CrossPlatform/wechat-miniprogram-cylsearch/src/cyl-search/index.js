@@ -1,4 +1,4 @@
-const { CYLSearchView, cylSearchViewIgnoresEmptySubmit, cylClampAnimationSpeed, cylSnapHeaderOffset, cylSearchBarHiddenHeight, cylSwipeShouldDismiss, cylEdgeSwipeBegins } = require('../core/CYLSearchView');
+const { CYLSearchView, cylSearchLaunchTagIndex, cylSearchViewIgnoresEmptySubmit, cylClampAnimationSpeed, cylSnapHeaderOffset, cylSearchBarHiddenHeight, cylSwipeShouldDismiss, cylEdgeSwipeBegins } = require('../core/CYLSearchView');
 const { CYLSearchResources, cylNavigationMetrics } = require('../core/CYLSearchResources');
 
 const text = (key) => CYLSearchResources.localizedString(undefined, key);
@@ -13,6 +13,7 @@ const text = (key) => CYLSearchResources.localizedString(undefined, key);
  * refresh handler is given.
  *
  * Events: `show`, `close`, `submit` `{ text }`, `textchange` `{ text }`, `suggestionselect` `{ suggestion, index }`,
+ * `stopbuttonclicked` (the bar's stop button while `isLoading` is true),
  * `selectresult` `{ result, index }`, `refresh`, `focuschange` `{ focused }`, `voicetap`, `itemselect`.
  * Methods: `showSearch(animated, completion)`, `closeSearch(animated, completion)`, `isSearchOpen()`,
  * `setQuery(text, submit)`, `setResultsDataSource(dataSource)`, `reloadResults()`, `searchResults()`,
@@ -120,6 +121,23 @@ Component({
     showsSuggestionsLaunchView: { type: Boolean, value: false },
     // Your own view under the bar while the query is empty (iOS launchView): the slot `launch-view`.
     showsLaunchView: { type: Boolean, value: false },
+    // The built-in launch view with two sections (Android showsHistoryAndSuggestionsLaunchView): the history, newest first,
+    // under `recentTitle` ("Recent searches") with the clear button, then `suggestions` under `suggestionsSectionTitle`
+    // ("Popular searches"); an empty section is left out, a tapped tag is a selected suggestion (`suggestionselect`, with
+    // the index counted through the sections). It wins over `showsSuggestionsLaunchView` and `showsLaunchView`.
+    showsHistoryAndSuggestionsLaunchView: { type: Boolean, value: false },
+    suggestionsSectionTitle: { type: String, value: '' },
+    // A launch view also shows while the field has text, until the person changes it (Android
+    // showsLaunchViewUntilTextChanges): open the page with the current address in the field (setQuery, then showSearch).
+    showsLaunchViewUntilTextChanges: { type: Boolean, value: false },
+    // The URL field of the bar (see cyl-search-bar): the preset (Android applyURLFieldInput()), select all on focus, the
+    // address field mark (the history then records the completed address, CYLSearchURLCompletion) and the loading
+    // state, whose stop button sends `stopbuttonclicked`. Tapping a suggestion of an address page usually loads it: set
+    // the page's own `submit` handling.
+    urlFieldInput: { type: Boolean, value: false },
+    selectsAllOnFocus: { type: null, value: null },
+    isURLField: { type: null, value: null },
+    isLoading: { type: Boolean, value: false },
     // The color of the one scrim under the bar while the query is empty and there is no launch view; a tap ends the search
     // (iOS scrimColor). `dimmingColor` is the earlier name and forwards to it.
     scrimColor: { type: String, value: '' },
@@ -161,11 +179,11 @@ Component({
     playbackSpeed: 1, shownSuggestions: [], tagConfiguration: null, open: false, visible: false, entered: false,
     focus: false, query: '', showsCachedQueries: false, showsCacheHeader: false, showsEmptyResults: false, showsEmptySuggestions: false, resultsHeaderTitle: '', cacheFooterTitle: '',
     showsResults: false, shownResults: [], refreshes: false, labels: {}, pageStyle: '', barInsets: '', contentScrollHeld: false,
-    showsLaunch: false, showsDimming: false, emptyView: null, emptyInContent: false, headerHidden: false, headerHeight: 56,
+    showsLaunch: false, launchSections: [], showsDimming: false, emptyView: null, emptyInContent: false, headerHidden: false, headerHeight: 56,
     scrollTop: 0, scrollAnimated: false, swipeX: 0,
   },
   observers: {
-    'showsSuggestionsLaunchView, showsLaunchView, scrimColor, dimmingColor, highlightsResultMatches, highlightsMatches, resultMatchHighlightColor, resultsHeaderTextColor, suggestionCacheFooterTitle, noResultsText, foldedRowCount, showsSearchBar, hidesSearchBarWhenEmptyViewShowing, showsEmptyResultsPlaceholder, closesOnSubmit, showsResultsForEmptyQuery, focusesSearchFieldOnShow, showsSuggestionCacheHeader, suggestionStyle, suggestionTextColor, suggestionImageTintColor, dividerColor, emptyResultsScenario, emptySuggestionsScenario': function () {
+    'showsHistoryAndSuggestionsLaunchView, suggestionsSectionTitle, showsLaunchViewUntilTextChanges, urlFieldInput, isURLField, recentTitle, showsSuggestionsLaunchView, showsLaunchView, scrimColor, dimmingColor, highlightsResultMatches, highlightsMatches, resultMatchHighlightColor, resultsHeaderTextColor, suggestionCacheFooterTitle, noResultsText, foldedRowCount, showsSearchBar, hidesSearchBarWhenEmptyViewShowing, showsEmptyResultsPlaceholder, closesOnSubmit, showsResultsForEmptyQuery, focusesSearchFieldOnShow, showsSuggestionCacheHeader, suggestionStyle, suggestionTextColor, suggestionImageTintColor, dividerColor, emptyResultsScenario, emptySuggestionsScenario': function () {
       if (!this.model) return;
       this.applyProperties();
       this.model.refilter();
@@ -258,6 +276,11 @@ Component({
       model.emptySuggestionsScenario = p.emptySuggestionsScenario;
       model.showsSuggestionsLaunchView = p.showsSuggestionsLaunchView;
       model.showsLaunchView = p.showsLaunchView;
+      model.showsHistoryAndSuggestionsLaunchView = p.showsHistoryAndSuggestionsLaunchView;
+      model.suggestionsSectionTitle = p.suggestionsSectionTitle || undefined;
+      model.showsLaunchViewUntilTextChanges = p.showsLaunchViewUntilTextChanges;
+      // The history of a URL field records the completed address: a set isURLField wins over the preset.
+      model.searchBarView.isURLField = p.isURLField === null || p.isURLField === undefined ? !!p.urlFieldInput : !!p.isURLField;
       model.scrimColor = p.scrimColor || p.dimmingColor || undefined;
       model.highlightsResultMatches = p.highlightsResultMatches || p.highlightsMatches;
       model.resultMatchHighlightColor = p.resultMatchHighlightColor || p.highlightColor || undefined;
@@ -329,11 +352,24 @@ Component({
         cacheFooterTitle: model.suggestionCacheFooter || '',
         shownResults: model.searchResults.map((result) => model.resultCell(result)),
         showsLaunch: model.showsLaunch,
+        ...this.launchSectionsData(),
         showsDimming: model.showsDimming,
         emptyView: model.emptyView ? { text: model.emptyView.text, detailText: model.emptyView.detailText, buttonTitle: model.emptyView.buttonTitle } : null,
         emptyInContent: model.emptyViewInContent,
         headerHidden: model.hidesHeaderBar,
       });
+    },
+    // The sections of the built-in launch view with two sections; the tag lists take a new configuration only when a
+    // section changed (a list that is redrawn loses its fold and scroll state).
+    launchSectionsData() {
+      const model = this.model;
+      const sections = model.showsHistoryAndSuggestionsLaunch ? model.launchTagConfigurations() : [];
+      // The history's title follows `recentTitle`, as the header of the cached queries does.
+      if (this.properties.recentTitle) sections.forEach((section) => { if (section.isHistory) section.title = this.properties.recentTitle; });
+      const key = JSON.stringify(sections);
+      if (key === this.launchKey) return {};
+      this.launchKey = key;
+      return { launchSections: sections };
     },
     // The system's dark mode, for the tag colors the page did not set.
     isDark() {
@@ -782,6 +818,20 @@ Component({
       this.model.suggestionSelected(this.data.shownSuggestions[index], index);
       this.triggerEvent('textchange', { text: this.model.query });
       this.sync();
+    },
+    // A tag of the launch view with two sections: a selected suggestion, its index counted through the sections.
+    onLaunchTagTap(event) {
+      const section = Number(event.currentTarget.dataset.section);
+      const item = event.detail ? Number(event.detail.item) : -1;
+      const sections = this.model.launchSections;
+      const index = cylSearchLaunchTagIndex(sections, section, item);
+      if (index < 0) return;
+      this.model.suggestionSelected(sections[section].tags[item], index);
+      this.triggerEvent('textchange', { text: this.model.query });
+      this.sync();
+    },
+    onStopButtonClicked() {
+      this.triggerEvent('stopbuttonclicked');
     },
     onResultTap(event) {
       const index = Number(event.currentTarget.dataset.index);

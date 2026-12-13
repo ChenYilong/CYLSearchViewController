@@ -46,6 +46,10 @@ void main() {
         'noResultsText': null,
         'scrimColor': null,
         'supportsSwipeToDismissSearch': false,
+        'showsHistoryAndSuggestionsLaunchView': false,
+        'suggestionsSectionTitle': null,
+        'showsLaunchViewUntilTextChanges': false,
+        'urlFieldInput': false,
       });
     });
 
@@ -179,6 +183,8 @@ void main() {
             'canGoBack': true,
             'canGoForward': true,
             'backForwardButtonStyle': 'flat',
+            'urlFieldInput': false,
+            'isLoading': false,
             'showsSearchButton': true,
             'searchButtonStyle': 'icon',
             'searchButtonTitle': null,
@@ -243,6 +249,43 @@ void main() {
       cylSearchBarViewDispatch(bar, const MethodCall('didClickForwardButton'));
       cylSearchBarViewDispatch(const CYLSearchBarView(), const MethodCall('didClickBackButton'));
       expect(events, <String>['back', 'forward']);
+    });
+
+    test('URL field: defaults, the preset, the options that win over it, the loading state and the stop callback', () {
+      Map<String, Object?> options(CYLSearchBarView bar) => cylSearchBarViewParameters(bar)['options']! as Map<String, Object?>;
+      const plain = CYLSearchBarView();
+      expect(plain.urlFieldInput, false);
+      expect(plain.isLoading, false);
+      expect(plain.selectsAllOnFocus, isNull);
+      expect(plain.isURLField, isNull);
+      expect(plain.onStopButtonClicked, isNull);
+      final defaults = cylSearchBarViewParameters(plain);
+      expect(defaults['urlFieldInput'], false);
+      expect(defaults['isLoading'], false);
+      expect(options(plain).containsKey('selectsAllOnFocus'), isFalse, reason: 'null keeps the core value');
+      expect(options(plain).containsKey('isURLField'), isFalse, reason: 'null keeps the core value');
+
+      const preset = CYLSearchBarView(urlFieldInput: true, isLoading: true);
+      expect(cylSearchBarViewParameters(preset)['urlFieldInput'], true);
+      expect(cylSearchBarViewParameters(preset)['isLoading'], true);
+      expect(options(preset), isEmpty, reason: 'the preset alone sends no option, so the core keeps what it set');
+
+      expect(options(const CYLSearchBarView(selectsAllOnFocus: true, isURLField: true)),
+          <String, Object?>{'selectsAllOnFocus': true, 'isURLField': true});
+      const overridden = CYLSearchBarView(urlFieldInput: true, selectsAllOnFocus: false, isURLField: false);
+      expect(cylSearchBarViewParameters(overridden)['urlFieldInput'], true);
+      expect(options(overridden), <String, Object?>{'selectsAllOnFocus': false, 'isURLField': false},
+          reason: 'an explicit false travels in the options, which the bridges apply after the preset');
+
+      final events = <String>[];
+      final bar = CYLSearchBarView(
+        isLoading: true,
+        onStopButtonClicked: () => events.add('stop'),
+        searchButtonHandler: (text) => events.add('search'),
+      );
+      cylSearchBarViewDispatch(bar, const MethodCall('didClickStopButton'));
+      cylSearchBarViewDispatch(const CYLSearchBarView(isLoading: true), const MethodCall('didClickStopButton'));
+      expect(events, <String>['stop']);
     });
 
     test('default search button: shown by default, style, title and handler are sent, a tap calls searchButtonHandler', () {
