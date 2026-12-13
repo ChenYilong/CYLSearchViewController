@@ -1,6 +1,24 @@
 # CYLSearchViewController
 模仿iPhone短信聊天里的搜索框样式，点击搜索后，搜索框平滑移动到导航栏上。
 
+## Quick start: integrate with the AI agent skill (recommended, first choice)
+
+The fastest way to add this library, CYLTabBarController, CollectionViewClassifyMenu and CYLTableViewPlaceHolder to your own app is the
+skill [`docs/skills/cyl-search-integration/SKILL.md`](docs/skills/cyl-search-integration/SKILL.md). It tells your AI agent (Claude Code
+and others) the packages and products, the version lookup, the tab bar traits, the search page, the tab bar configuration file, tag
+lists and placeholders, all through Swift Package Manager. The manual steps further down ("Swift Package Manager", "The iOS core")
+are the alternative.
+
+1. Install the skill into your app (run in your app's folder):
+   ```sh
+   mkdir -p .claude/skills/cyl-search-integration && curl -fsSL -o .claude/skills/cyl-search-integration/SKILL.md \
+     https://raw.githubusercontent.com/ChenYilong/CYLSearchViewController/master/docs/skills/cyl-search-integration/SKILL.md
+   ```
+   (Use `.agents/skills/` instead of `.claude/skills/` for agents that read that folder. The `master` URL works once the branch
+   `docs/third-party-skill` is merged; before that replace `master` with `docs/third-party-skill`. Or copy the folder from a clone.)
+2. Ask your agent: "Use the cyl-search-integration skill to add the search page and the tab bar."
+3. Check the result yourself: the skill was written statically and is unverified until run in a real app.
+
 ## 功能展示
 ![Example screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/it_is_effect_show__SearchBar.gif)
 
