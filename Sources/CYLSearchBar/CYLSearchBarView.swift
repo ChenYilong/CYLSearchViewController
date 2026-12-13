@@ -687,12 +687,30 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     // The frame of the icon for the load progress: the resting `searchIcon` when no load runs.
     private func updateSearchIconAnimation() {
         let loading = searchIconLoadProgress > 0 && searchIconLoadProgress < 1
-        if loading, let icon = searchIcon, !engineIconPlays, searchIconAnimatesFramesWithoutEngine {
+        let animates = loading && !engineIconPlays && searchIconAnimatesFramesWithoutEngine
+        if animates, let icon = searchIcon {
             searchIconView.image = CYLSearchIconFrames.image(of: icon, progress: searchIconLoadProgress)
         } else {
             searchIconView.image = searchIcon
         }
+        updateSearchButtonIconAnimation(animates: animates)
     }
+
+    // The default search button shows the icon while the leading magnifier hides: its image takes the same frames, and the
+    // resting icon again when the load ends (only if the frames were drawn, so an image the app set stays).
+    private func updateSearchButtonIconAnimation(animates: Bool) {
+        guard searchButtonStyle == .icon else { return }
+        let resting = searchButtonImage ?? CYLSearchResources.magnifierIcon
+        if animates, showsDefaultSearchButton, let resting {
+            searchButtonItem.image = CYLSearchIconFrames.image(of: resting, progress: searchIconLoadProgress)
+            searchButtonShowsFrame = true
+        } else if searchButtonShowsFrame {
+            searchButtonItem.image = resting
+            searchButtonShowsFrame = false
+        }
+    }
+
+    private var searchButtonShowsFrame = false
 
     private var customSearchIconTintColor: UIColor?
 
@@ -954,7 +972,9 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         old.itemControl.removeFromSuperview()
         old.searchBarView = nil
         searchButtonItem = item
+        searchButtonShowsFrame = false
         rebuildItemStack()
+        updateSearchIconAnimation()
     }
 
     private func searchButtonTapped() {

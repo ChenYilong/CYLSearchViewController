@@ -545,6 +545,25 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
     }
 
+    @MainActor func testTheDefaultSearchButtonIconAnimatesAndRests() {
+        let bar = CYLSearchBarView(frame: .zero)
+        XCTAssertTrue(bar.showsSearchButton)
+        let resting = bar.searchButtonItem.image
+        XCTAssertNotNil(resting)
+        bar.searchIconLoadProgress = 0.3
+        let early = bar.searchButtonItem.image
+        XCTAssertFalse(early === resting, "the button's image is a frame while the page loads")
+        bar.searchIconLoadProgress = 0.7
+        XCTAssertFalse(bar.searchButtonItem.image === early)
+        bar.searchIconLoadProgress = 1
+        XCTAssertEqual(bar.searchButtonItem.image?.pngData(), resting?.pngData(), "the resting icon returns at the end")
+        bar.searchIconLoadProgress = 0.5
+        bar.searchButtonImage = UIImage(systemName: "star")
+        XCTAssertFalse(bar.searchButtonItem.image === resting, "a rebuilt button keeps playing")
+        bar.searchIconLoadProgress = 0
+        XCTAssertNotNil(bar.searchButtonItem.image)
+    }
+
     func testFramesCanBeSwitchedOff() {
         let bar = makeBar()
         bar.searchIconAnimatesFramesWithoutEngine = false
