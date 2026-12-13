@@ -198,6 +198,8 @@ to('CYLSearchBarViewDelegate', 'CYLSearchBarViewDelegate', bar, 'its event props
 to(bar, 'delegate', f'{bar}.onTextChange {bar}.onSubmit {bar}.onCancel {bar}.onItemSelect {bar}.onActiveChange', 'event props')
 for selector, ref, note in (('-searchBarView:textDidChange:', 'onTextChange', 'index -1 in single mode'),
                             ('-searchBarViewSearchButtonClicked:', 'onSubmit', ''), ('-searchBarViewCancelButtonClicked:', 'onCancel', ''),
+                            ('-searchBarViewBackButtonClicked:', 'onBackButtonClicked', ''),
+                            ('-searchBarViewForwardButtonClicked:', 'onForwardButtonClicked', ''),
                             ('-searchBarViewDidBeginEditing:', 'onActiveChange', 'active true'),
                             ('-searchBarViewDidEndEditing:', 'onActiveChange', 'active false'),
                             ('-searchBarViewDidTapWhileNotEditable:', 'onTapWhileNotEditable', ''),
@@ -259,6 +261,7 @@ to(look, 'textFieldBackgroundColor', f'{look}.fieldBackgroundColor')
 to(look, 'textFieldCornerRadius', f'{look}.fieldCornerRadius')
 for owner, ref, cases in (('CYLSearchBarItemStyle', f'{item}.style', ('icon', 'divider', 'text')),
                           ('CYLSearchBarSearchButtonStyle', f'{bar}.searchButtonStyle', ('text', 'icon')),
+                          ('CYLSearchBarBackForwardButtonStyle', f'{bar}.backForwardButtonStyle', ('flat', 'liquidGlass')),
                           ('CYLSearchBarStyle', f'{bar}.searchBarStyle', ('plain', 'bordered')),
                           ('CYLSearchSuggestionStyle', 'CYLSearchView.suggestionStyle', ('list', 'tags'))):
     to(owner, owner, ref, 'a string')

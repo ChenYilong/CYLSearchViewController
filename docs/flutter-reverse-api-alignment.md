@@ -13,9 +13,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 91 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
 
-Rows: 462; counterpart 417, N/A 4, TODO 41; score 91/100 (counterpart or N/A / rows).
+Rows: 462; counterpart 447, N/A 4, TODO 11; score 97/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -58,9 +58,9 @@ Rows: 462; counterpart 417, N/A 4, TODO 41; score 91/100 (counterpart or N/A / r
 | `CYLSearchBarAppearance.searchIconImage` | An asset key for the magnifier (iOS `searchIconImage`). | `CYLSearchBarAppearance.searchIconImage` |
 | `CYLSearchBarAppearance.textFieldBackgroundImage` | An asset key for the background of the field (iOS `textFieldBackgroundImage`); it wins over [fieldBackgroundColor]. | `CYLSearchBarAppearance.textFieldBackgroundImage` |
 | `CYLSearchBarAppearance.tintColor` | The color of Cancel and of the cursor (iOS `tintColor`). | `CYLSearchBarAppearance.tintColor` |
-| `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of [CYLSearchBarView.showsBackForwardButtons] (Android `CYLSearchBarBackForwardButtonStyle`, iOS `.liquidGlass`). | TODO |
-| `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle. | TODO |
-| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through. | TODO |
+| `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of [CYLSearchBarView.showsBackForwardButtons] (Android `CYLSearchBarBackForwardButtonStyle`, iOS `.liquidGlass`). | `CYLSearchBarBackForwardButtonStyle` |
+| `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle. | `CYLSearchBarBackForwardButtonStyle.flat` |
+| `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through. | `CYLSearchBarBackForwardButtonStyle.liquidGlass` |
 | `CYLSearchBarExpansionAnimation` | How the field of an iconified bar opens and closes (iOS `CYLSearchBarExpansionAnimation`). | `CYLSearchBarExpansionAnimation` |
 | `CYLSearchBarExpansionAnimation.circularReveal` | A circle grows from the icon until it uncovers the field. | `CYLSearchBarExpansionAnimation.circularReveal` |
 | `CYLSearchBarExpansionAnimation.fade` | The field grows from the icon and fades in. | `CYLSearchBarExpansionAnimation.fade` |
@@ -159,9 +159,9 @@ Rows: 462; counterpart 417, N/A 4, TODO 41; score 91/100 (counterpart or N/A / r
 | `CYLSearchBarView.appearance` | The merged default style (iOS `appearanceStyle`); null keeps the native default. | `CYLSearchBarView.appearanceStyle` |
 | `CYLSearchBarView.autocapitalizationType` | Automatic capitalization (iOS `autocapitalizationType`). | `CYLSearchBarView.autocapitalizationType` |
 | `CYLSearchBarView.autocorrectionType` | Autocorrection (iOS `autocorrectionType`). | `CYLSearchBarView.autocorrectionType` |
-| `CYLSearchBarView.backForwardButtonStyle` | The look of the back and forward buttons: [CYLSearchBarBackForwardButtonStyle.flat] (default) or [CYLSearchBarBackForwardButtonStyle.liquidGlass]. | TODO |
-| `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and sends no click. Default true. | TODO |
-| `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). A disabled button is dimmed and sends no click. Default true. | TODO |
+| `CYLSearchBarView.backForwardButtonStyle` | The look of the back and forward buttons: [CYLSearchBarBackForwardButtonStyle.flat] (default) or [CYLSearchBarBackForwardButtonStyle.liquidGlass]. | `CYLSearchBarView.backForwardButtonStyle` |
+| `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and sends no click. Default true. | `CYLSearchBarView.canGoBack` |
+| `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). A disabled button is dimmed and sends no click. Default true. | `CYLSearchBarView.canGoForward` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.cancelButtonFontSize` | The Cancel button's text size (iOS `cancelButtonFont`); null uses the text's. | `CYLSearchBarView.cancelButtonFont` |
 | `CYLSearchBarView.cancelButtonMargins` | The space around the Cancel button at rest (iOS `cancelButtonMarginsProvider(bar, false)`). A negative left value pulls Cancel toward the field. | `CYLSearchBarView.cancelButtonMarginsProvider` |
@@ -206,7 +206,7 @@ Rows: 462; counterpart 417, N/A 4, TODO 41; score 91/100 (counterpart or N/A / r
 | `CYLSearchBarView.navigationShadowOpacity` | The shadow of that circle, 0 to 1 (iOS `navigationShadowOpacity`). | `CYLSearchBarView.navigationShadowOpacity` |
 | `CYLSearchBarView.new` | Creates the search bar. | `CYLSearchBarView.init(frame:)` |
 | `CYLSearchBarView.newSearchImage` | [CYLSearchBarMode.multiple]: an asset for the new search button (iOS `newSearchImage`). | `CYLSearchBarView.newSearchImage` |
-| `CYLSearchBarView.onBackButtonClicked` | The back button was tapped (Android `searchBarViewBackButtonClicked`): call the web view's `goBack`. | TODO |
+| `CYLSearchBarView.onBackButtonClicked` | The back button was tapped (Android `searchBarViewBackButtonClicked`): call the web view's `goBack`. | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` |
 | `CYLSearchBarView.onBackPressed` | The back button of the navigation bar was tapped ([showsBackButton]): pop the route. | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:`, `CYLSearchBarView.navigationHandler`, `CYLSearchNavigationBar.backHandler` |
 | `CYLSearchBarView.onBeginEditing` | Editing started (iOS `searchBarViewDidBeginEditing(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewDidBeginEditing:` |
 | `CYLSearchBarView.onCancel` | Cancel was tapped (iOS `searchBarViewCancelButtonClicked(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:`, `CYLSearchBarView.delegate` |
@@ -214,7 +214,7 @@ Rows: 462; counterpart 417, N/A 4, TODO 41; score 91/100 (counterpart or N/A / r
 | `CYLSearchBarView.onEditingSubmitted` | [editingBar]: the action button or the return key, with the trimmed text; the field is cleared after it and [onSubmitted] is not called. | `CYLSearchBarView.editingSubmitHandler` |
 | `CYLSearchBarView.onEndEditing` | Editing ended (iOS `searchBarViewDidEndEditing(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:` |
 | `CYLSearchBarView.onFirstLevelTap` | The first-level field was tapped ([pushesOnTap]): push the second-level search page. | `CYLSearchBarView.onFirstLevelTap` |
-| `CYLSearchBarView.onForwardButtonClicked` | The forward button was tapped (Android `searchBarViewForwardButtonClicked`): call the web view's `goForward`. | TODO |
+| `CYLSearchBarView.onForwardButtonClicked` | The forward button was tapped (Android `searchBarViewForwardButtonClicked`): call the web view's `goForward`. | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` |
 | `CYLSearchBarView.onIconifiedChanged` | The field opened or closed (iOS `searchBarView(_:didChangeIconified:)`; see [isIconified]). | `CYLSearchBarViewDelegate.-searchBarView:didChangeIconified:` |
 | `CYLSearchBarView.onItemSelected` | An item was tapped, with its index (iOS `searchBarView(_:didSelect:)`), after the item's own `onTap`. | `CYLSearchBarViewDelegate.-searchBarView:didSelectItem:`, `CYLSearchBarView.delegate`, `CYLSearchBarItem.index` |
 | `CYLSearchBarView.onNavigationButtonTap` | The button of [navigationIcon] or [navigationImage] was tapped (iOS `searchBarViewNavigationButtonClicked(_:)`). | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` |
@@ -247,7 +247,7 @@ Rows: 462; counterpart 417, N/A 4, TODO 41; score 91/100 (counterpart or N/A / r
 | `CYLSearchBarView.selectsAllOnFocus` | Whether the whole text is selected when the field gets the focus, as a browser's address field does (Android `selectsAllOnFocus`). Null (the default) keeps the core's value: false, or true with [urlFieldInput]. Android only so far. | TODO |
 | `CYLSearchBarView.shouldSubmitText` | Asks whether a text may be submitted, before [onSubmitted] (iOS `searchBarView(_:shouldSubmitText:)`). The native view holds the submit and runs it once the answer is true; a text changed in the meantime is not submitted. Android only so… | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:` |
 | `CYLSearchBarView.showsBackButton` | With [embedsInNavigationBar]: the navigation bar has the back button of a second-level page on its leading side and the search bar takes the width that is left; a tap calls [onBackPressed]. Read when the platform view is created. Default… | `CYLSearchBarView.showBackButton(animated:)`, `CYLSearchNavigationBar.holding(_:showsBackButton:)` |
-| `CYLSearchBarView.showsBackForwardButtons` | Shows a back button before the bar and a forward button after it, for a web view's `goBack` / `goForward` (Android `showsBackForwardButtons`); meant for the [navigationFieldStyle] bar. Default false. | TODO |
+| `CYLSearchBarView.showsBackForwardButtons` | Shows a back button before the bar and a forward button after it, for a web view's `goBack` / `goForward` (Android `showsBackForwardButtons`); meant for the [navigationFieldStyle] bar. Default false. | `CYLSearchBarView.showsBackForwardButtons` |
 | `CYLSearchBarView.showsCancelButton` | Shows Cancel after the field (iOS `showsCancelButton`). | `CYLSearchBarView.showsCancelButton` |
 | `CYLSearchBarView.showsCancelButtonWhenEditing` | Shows Cancel while the bar is being edited, also when [showsCancelButton] is false (iOS and Android `showsCancelButtonWhenEditing`). | `CYLSearchBarView.showsCancelButtonWhenEditing` |
 | `CYLSearchBarView.showsLeadingView` | Whether [leadingView] is shown (iOS `showsLeadingView`); true by default. | `CYLSearchBarView.showsLeadingView`, `CYLSearchBarView.showsLeadingAccessoryView` |
@@ -308,24 +308,24 @@ Rows: 462; counterpart 417, N/A 4, TODO 41; score 91/100 (counterpart or N/A / r
 | `CYLSearchListViewState.settleSearchBar` | Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more than half of it is out (iOS `settleSearchBar()`, QMUI #1160). The list does it by itself when a drag ends. | `CYLSearchTableViewController.settleSearchBar()` |
 | `CYLSearchNavigationBar` | The measures of the navigation bar that holds a search bar (iOS and Android `CYLSearchNavigationBar`). | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar: 44 on iOS, 56 on Android, as each native core has it. | `CYLSearchNavigationBar.standardHeight` |
-| `CYLSearchPageLoadPhase` | Where the load of a page stands ([CYLSearchPageLoadState.phase]). | TODO |
-| `CYLSearchPageLoadState` | The state machine of a page load, without views: feed it the events of a page and show what it says. | TODO |
-| `CYLSearchPageLoadState.addressChanged` | — | TODO |
-| `CYLSearchPageLoadState.failureDescription` | The description of the failure while [phase] is `failed`, else null. | TODO |
-| `CYLSearchPageLoadState.isLoading` | Whether the field shows its stop button: a page is loading. | TODO |
-| `CYLSearchPageLoadState.isRefreshing` | True from a pull to refresh until the page finishes, fails or is left. | TODO |
-| `CYLSearchPageLoadState.pageFailed` | — | TODO |
-| `CYLSearchPageLoadState.pageFinished` | — | TODO |
-| `CYLSearchPageLoadState.pageLeft` | — | TODO |
-| `CYLSearchPageLoadState.pageStarted` | — | TODO |
-| `CYLSearchPageLoadState.phase` | Where the load stands. | TODO |
-| `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | TODO |
-| `CYLSearchPageLoadState.progressChanged` | — | TODO |
-| `CYLSearchPageLoadState.refreshStarted` | — | TODO |
-| `CYLSearchPageLoadState.retryStarted` | — | TODO |
-| `CYLSearchPageLoadState.showsFailure` | Whether the error page shows. | TODO |
-| `CYLSearchPageLoadState.showsProgress` | Whether the progress shows: loading, not at the end yet, and no pull to refresh shows its own indicator. | TODO |
-| `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; null before the first page and after it was left. | TODO |
+| `CYLSearchPageLoadPhase` | Where the load of a page stands ([CYLSearchPageLoadState.phase]). | `CYLSearchPageLoadPhase` |
+| `CYLSearchPageLoadState` | The state machine of a page load, without views: feed it the events of a page and show what it says. | `CYLSearchPageLoadState` |
+| `CYLSearchPageLoadState.addressChanged` | — | `CYLSearchPageLoadState.addressChanged(_:)` |
+| `CYLSearchPageLoadState.failureDescription` | The description of the failure while [phase] is `failed`, else null. | `CYLSearchPageLoadState.failureDescription` |
+| `CYLSearchPageLoadState.isLoading` | Whether the field shows its stop button: a page is loading. | `CYLSearchPageLoadState.isLoading` |
+| `CYLSearchPageLoadState.isRefreshing` | True from a pull to refresh until the page finishes, fails or is left. | `CYLSearchPageLoadState.isRefreshing` |
+| `CYLSearchPageLoadState.pageFailed` | — | `CYLSearchPageLoadState.pageFailed(_:description:)` |
+| `CYLSearchPageLoadState.pageFinished` | — | `CYLSearchPageLoadState.pageFinished(_:)` |
+| `CYLSearchPageLoadState.pageLeft` | — | `CYLSearchPageLoadState.pageLeft()` |
+| `CYLSearchPageLoadState.pageStarted` | — | `CYLSearchPageLoadState.pageStarted(_:)` |
+| `CYLSearchPageLoadState.phase` | Where the load stands. | `CYLSearchPageLoadState.phase` |
+| `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | `CYLSearchPageLoadState.progress` |
+| `CYLSearchPageLoadState.progressChanged` | — | `CYLSearchPageLoadState.progressChanged(_:)` |
+| `CYLSearchPageLoadState.refreshStarted` | — | `CYLSearchPageLoadState.refreshStarted()` |
+| `CYLSearchPageLoadState.retryStarted` | — | `CYLSearchPageLoadState.retryStarted()` |
+| `CYLSearchPageLoadState.showsFailure` | Whether the error page shows. | `CYLSearchPageLoadState.showsFailure` |
+| `CYLSearchPageLoadState.showsProgress` | Whether the progress shows: loading, not at the end yet, and no pull to refresh shows its own indicator. | `CYLSearchPageLoadState.showsProgress` |
+| `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; null before the first page and after it was left. | `CYLSearchPageLoadState.url` |
 | `CYLSearchResources` | The images, strings and built-in history stores of the native search library (iOS `CYLSearchResources`). Android only so far: elsewhere a string answers its key, an image null and a store stays empty. | `CYLSearchResources` |
 | `CYLSearchResources.image` | An image of the native library by its iOS name ("CYLSearchNoResults") as PNG data, for `Image.memory`; null when it is missing (iOS `image(named:)`). | `CYLSearchResources.image(named:)`, `CYLSearchResources.imagePNGData(named:)` |
 | `CYLSearchResources.localizedString` | The library's text of [key] in [language] (for example "zh-Hans"), or in the app's language without one; the key itself when it is missing (iOS `localizedString(forKey:)` and `localizedString(forKey:language:)`). | `CYLSearchResources.localizedString(forKey:)`, `CYLSearchResources.localizedString(forKey:language:)` |
@@ -343,9 +343,9 @@ Rows: 462; counterpart 417, N/A 4, TODO 41; score 91/100 (counterpart or N/A / r
 | `CYLSearchSuggestionStyle` | How the suggestions are shown under the search bar (iOS `CYLSearchSuggestionStyle`). | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | One suggestion per row with its icon. | `CYLSearchSuggestionStyle.list` |
 | `CYLSearchSuggestionStyle.tags` | Tags that wrap like words (CollectionViewClassifyMenu's tag list). | `CYLSearchSuggestionStyle.tags` |
-| `CYLSearchURLCompletion` | Turns what a person typed into a URL field into the address to load, and says whether a text names a scheme. | TODO |
-| `CYLSearchURLCompletion.completedURL` | The address for [text]: trimmed; an empty text stays empty; a text with a scheme stays; `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | TODO |
-| `CYLSearchURLCompletion.hasScheme` | Whether [text] already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number (`about:blank`, `mailto:a@b.c`); `localhost:8080` is a host with a port. | TODO |
+| `CYLSearchURLCompletion` | Turns what a person typed into a URL field into the address to load, and says whether a text names a scheme. | `CYLSearchURLCompletion` |
+| `CYLSearchURLCompletion.completedURL` | The address for [text]: trimmed; an empty text stays empty; a text with a scheme stays; `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | `CYLSearchURLCompletion.completedURL(_:)` |
+| `CYLSearchURLCompletion.hasScheme` | Whether [text] already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number (`about:blank`, `mailto:a@b.c`); `localhost:8080` is a host with a port. | `CYLSearchURLCompletion.hasScheme(_:)` |
 | `CYLSearchView` | The search page of CYLSearchViewController (iOS `CYLSearchView`, Android `CYLSearchView`) as a widget: its native search bar at the top of the safe area, the suggestions filtered as the user types (a list or tags), and CYLTableViewPlaceH… | `CYLSearchController`, `CYLSearchViewDelegate`, `CYLSearchView`, `CYLSearchViewSettings` |
 | `CYLSearchView.alwaysShowsSearchResultsController` | Lists [results] even while the query is empty (iOS `alwaysShowsSearchResultsController`). | `CYLSearchController.alwaysShowsSearchResultsController` |
 | `CYLSearchView.animationDuration` | The length of the open and close animations in seconds (iOS `animationDuration`). | `CYLSearchView.animationDuration` |
