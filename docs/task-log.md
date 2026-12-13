@@ -5257,3 +5257,19 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt: the owner ordered every draft pull request to reach 90 points and be ready for review within three hours.
 - Result: `showsCopiedTextTag` (opt-in) on `CYLSearchView` for iOS and Android; the cross fix of the icon cancel button is merged (e89afa8d) with a layout test; all parity tables regenerated (lowest 93).
 - Score: 93 of 100 (after the iOS simulator screenshots of the CYLWebViewController session) (`docs/url-field-search-and-clipboard.md`). Open (10 points): screenshots, Flutter and React Native bridges.
+
+## TODO (2026-12-13): the search bar is in a navigation bar by default
+
+- Context: the address bar of the CYLWebViewController browser is not in the navigation bar, because the core only moves a bar there when
+  `embedInNavigationBar(of:)` is called. Branch `feat/navigation-bar-default`, stacked on `feat/icon-cancel-button` (pull request 63).
+- Requirements: in the default style `CYLSearchBarView` is always in the navigation bar, fixed in the core, with no integrator setup;
+  only *not* showing it there needs an explicit call; an integrator who calls neither that nor `embedInNavigationBar(of:)` is told by a
+  debug log (a compile warning cannot report a missing call).
+- Prompt (verbatim): "检查CYLSearch 组件，我期望默认样式，下，CYLSearchBarView总是在导航栏上。检查为什么在本项目中没有在导航栏上，确保尽量在CYLSearch的core中修复该默认属性，无须集成方额外设置。如有必要更新CYLSearch以满足该需求" and "我预期是：不需要显示在导航栏才需要显式调用不显示在导航栏 。如果没有显示调用调用不显示在导航栏相关接口，同时又不调用embedInNavigationBar(of:) 应通过debug日志或者编辑警告来告知集成方"
+- Prompt (English): "Check the CYLSearch component: I expect that in the default style CYLSearchBarView is always in the navigation bar. Find why it is
+  not there in this project and fix that default in the CYLSearch core as far as possible, with no extra setup for the integrator." and
+  "Only not showing it in the navigation bar should need an explicit call. If neither that opt-out nor embedInNavigationBar(of:) is
+  called, tell the integrator through a debug log or a compile warning."
+- Acceptance (100): the four placement cases are tested (navigation controller, none, hand-placed in a container, opted out), the core's
+  own bars are unchanged, the full iOS suite passes, screenshots, CHANGELOG and contract C updated, other platforms logged.
+  Acceptance (60): the default and the log work on iOS with tests.
