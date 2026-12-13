@@ -38,7 +38,7 @@ rows with a TypeScript counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [react-native-reverse-api-alignment.md](react-native-reverse-api-alignment.md), 75 | 100 |
 
 <!-- react-native-api-alignment:begin -->
-Rows: 555; counterpart 426, N/A 94, TODO 35; score 93/100 (counterpart or N/A / rows).
+Rows: 556; counterpart 426, N/A 94, TODO 36; score 93/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | React Native (TypeScript API) |
 | :--- | :--- | :--- |
@@ -271,6 +271,7 @@ Rows: 555; counterpart 426, N/A 94, TODO 35; score 93/100 (counterpart or N/A / 
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.tintColorDidChange()` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.embedsInNavigationBar` | Whether a bar placed directly in a view controller's view moves to the navigation bar when it appears. true by default; set false to keep it where you put it. `embedInNavigationBar(of:)` moves it at once. | `CYLSearchBarView.embedsInNavigationBar` |
+| `CYLSearchBarView.didMoveToSuperview()` | — | TODO |
 | `CYLSearchBarView.didMoveToWindow()` | — | TODO |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarState.isEmbeddedInNavigationBar` (from `getState()`) [Android only: the iOS bridge does not implement `isEmbeddedInNavigationBar`] |
 | `CYLSearchBarView.intrinsicContentSize` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |

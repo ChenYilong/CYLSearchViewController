@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 555; DONE 519, N/A 32, TODO 4; score 99/100.
+Rows: 556; DONE 519, N/A 32, TODO 5; score 99/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -288,6 +288,7 @@ Rows: 555; DONE 519, N/A 32, TODO 4; score 99/100.
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | framework override (Android recreates views on configuration changes) | N/A |
 | `CYLSearchBarView.tintColorDidChange()` | — | framework override (Android has no inherited tint) | N/A |
 | `CYLSearchBarView.embedsInNavigationBar` | — | `CYLSearchBarView.embedsInNavigationBar` | TODO |
+| `CYLSearchBarView.didMoveToSuperview()` | — | `CYLSearchBarView.didMoveToSuperview` | TODO |
 | `CYLSearchBarView.didMoveToWindow()` | — | `CYLSearchBarView.didMoveToWindow` | TODO |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | — | `CYLSearchBarView.embedsInToolbar` | DONE |
 | `CYLSearchBarView.intrinsicContentSize` | — | framework override (Android: measured height, `minimumHeight`) | N/A |

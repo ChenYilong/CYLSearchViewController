@@ -263,7 +263,7 @@ only the `holding` path sets it.
 Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 <!-- miniprogram-api-alignment:begin -->
-Rows: 555; implemented or N/A 538, TODO 17; score 96/100.
+Rows: 556; implemented or N/A 538, TODO 18; score 96/100.
 
 | iOS public API | Doc comment | Mini program |
 | :--- | :--- | :--- |
@@ -496,6 +496,7 @@ Rows: 555; implemented or N/A 538, TODO 17; score 96/100.
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | N/A: system colors (the page styles) follow the color mode by themselves |
 | `CYLSearchBarView.tintColorDidChange()` | — | N/A: no inherited tint in the mini program (`searchIndicatorColor` and the colors are properties) |
 | `CYLSearchBarView.embedsInNavigationBar` | Whether a bar placed directly in a view controller's view moves to the navigation bar when it appears. true by default; set false to keep it where you put it. `embedInNavigationBar(of:)` moves it at once. | TODO |
+| `CYLSearchBarView.didMoveToSuperview()` | — | TODO |
 | `CYLSearchBarView.didMoveToWindow()` | — | TODO |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarView.isEmbeddedInNavigationBar` |
 | `CYLSearchBarView.intrinsicContentSize` | — | `CYLSearchBarView.intrinsicContentSize` |
