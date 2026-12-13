@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 544; DONE 489, N/A 32, TODO 23; score 95/100.
+Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -400,28 +400,28 @@ Rows: 544; DONE 489, N/A 32, TODO 23; score 95/100.
 | `CYLSearchBarPreset.outlined` | — | `CYLSearchBarPreset.Outlined` | DONE |
 | `CYLSearchBarPreset.centeredCapsule` | — | `CYLSearchBarPreset.CenteredCapsule` | DONE |
 | `CYLSearchBarView.applyPreset(_:)` | — | `CYLSearchBarView.applyPreset` | DONE |
-| **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadState.phase` | CYLSearchPageLoadPhase | TODO |
-| `CYLSearchPageLoadPhase.idle` | — | `CYLSearchPageLoadPhase.Idle` | TODO |
-| `CYLSearchPageLoadPhase.loading` | — | `CYLSearchPageLoadPhase.Loading` | TODO |
-| `CYLSearchPageLoadPhase.finished` | — | `CYLSearchPageLoadPhase.Finished` | TODO |
-| `CYLSearchPageLoadPhase.failed` | — | `CYLSearchPageLoadPhase.Failed` | TODO |
-| **class `CYLSearchPageLoadState`** | — | CYLSearchPageLoadState | TODO |
-| `CYLSearchPageLoadState.phase` | — | `CYLSearchPageLoadState.phase` | TODO |
-| `CYLSearchPageLoadState.url` | — | `CYLSearchPageLoadState.url` | TODO |
+| **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadState.phase` | CYLSearchPageLoadPhase | DONE |
+| `CYLSearchPageLoadPhase.idle` | — | `CYLSearchPageLoadPhase.Idle` | DONE |
+| `CYLSearchPageLoadPhase.loading` | — | `CYLSearchPageLoadPhase.Loading` | DONE |
+| `CYLSearchPageLoadPhase.finished` | — | `CYLSearchPageLoadPhase.Finished` | DONE |
+| `CYLSearchPageLoadPhase.failed` | — | `CYLSearchPageLoadPhase.Failed` | DONE |
+| **class `CYLSearchPageLoadState`** | — | CYLSearchPageLoadState | DONE |
+| `CYLSearchPageLoadState.phase` | — | `CYLSearchPageLoadState.phase` | DONE |
+| `CYLSearchPageLoadState.url` | — | `CYLSearchPageLoadState.url` | DONE |
 | `CYLSearchPageLoadState.progress` | — | `CYLSearchPageLoadState.progress` | DONE |
-| `CYLSearchPageLoadState.failureDescription` | — | `CYLSearchPageLoadState.failureDescription` | TODO |
+| `CYLSearchPageLoadState.failureDescription` | — | `CYLSearchPageLoadState.failureDescription` | DONE |
 | `CYLSearchPageLoadState.isRefreshing` | — | `CYLSearchPageLoadState.isRefreshing` | DONE |
-| `CYLSearchPageLoadState.isLoading` | — | `CYLSearchPageLoadState.isLoading` | TODO |
-| `CYLSearchPageLoadState.showsProgress` | — | `CYLSearchPageLoadState.showsProgress` | TODO |
-| `CYLSearchPageLoadState.showsFailure` | — | `CYLSearchPageLoadState.showsFailure` | TODO |
-| `CYLSearchPageLoadState.pageStarted(_:)` | `url` may be nil | `CYLSearchPageLoadState.pageStarted` | TODO |
-| `CYLSearchPageLoadState.progressChanged(_:)` | — | `CYLSearchPageLoadState.progressChanged` | TODO |
-| `CYLSearchPageLoadState.pageFinished(_:)` | — | `CYLSearchPageLoadState.pageFinished` | TODO |
-| `CYLSearchPageLoadState.pageFailed(_:description:)` | — | `CYLSearchPageLoadState.pageFailed` | TODO |
-| `CYLSearchPageLoadState.pageLeft()` | — | `CYLSearchPageLoadState.pageLeft` | TODO |
-| `CYLSearchPageLoadState.addressChanged(_:)` | — | `CYLSearchPageLoadState.addressChanged` | TODO |
-| `CYLSearchPageLoadState.refreshStarted()` | — | `CYLSearchPageLoadState.refreshStarted` | TODO |
-| `CYLSearchPageLoadState.retryStarted()` | — | `CYLSearchPageLoadState.retryStarted` | TODO |
+| `CYLSearchPageLoadState.isLoading` | — | `CYLSearchPageLoadState.isLoading` | DONE |
+| `CYLSearchPageLoadState.showsProgress` | — | `CYLSearchPageLoadState.showsProgress` | DONE |
+| `CYLSearchPageLoadState.showsFailure` | — | `CYLSearchPageLoadState.showsFailure` | DONE |
+| `CYLSearchPageLoadState.pageStarted(_:)` | `url` may be nil | `CYLSearchPageLoadState.pageStarted` | DONE |
+| `CYLSearchPageLoadState.progressChanged(_:)` | — | `CYLSearchPageLoadState.progressChanged` | DONE |
+| `CYLSearchPageLoadState.pageFinished(_:)` | — | `CYLSearchPageLoadState.pageFinished` | DONE |
+| `CYLSearchPageLoadState.pageFailed(_:description:)` | — | `CYLSearchPageLoadState.pageFailed` | DONE |
+| `CYLSearchPageLoadState.pageLeft()` | — | `CYLSearchPageLoadState.pageLeft` | DONE |
+| `CYLSearchPageLoadState.addressChanged(_:)` | — | `CYLSearchPageLoadState.addressChanged` | DONE |
+| `CYLSearchPageLoadState.refreshStarted()` | — | `CYLSearchPageLoadState.refreshStarted` | DONE |
+| `CYLSearchPageLoadState.retryStarted()` | — | `CYLSearchPageLoadState.retryStarted` | DONE |
 | **class `CYLSearchResources`** | — | CYLSearchResources | DONE |
 | `CYLSearchResources.resourceBundle` | — | `CYLSearchResources.resourceBundle` | DONE |
 | `CYLSearchResources.historyDidChangeNotification` | — | `CYLSearchResources.observeHistoryDidChange` | DONE |
@@ -480,9 +480,9 @@ Rows: 544; DONE 489, N/A 32, TODO 23; score 95/100.
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | — | `CYLSearchTagListStyle.applyGrid` | DONE |
 | `CYLSearchTagListStyle.backgroundStyle(named:)` | — | `CYLSearchTagListStyle.backgroundStyleNamed` | DONE |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | — | `CYLSearchTagListStyle.applyBackgroundStyle` | DONE |
-| **class `CYLSearchURLCompletion`** | — | CYLSearchURLCompletion | TODO |
-| `CYLSearchURLCompletion.completedURL(_:)` | `localhost:8080` is a host with a port | `CYLSearchURLCompletion.completedURL` | TODO |
-| `CYLSearchURLCompletion.hasScheme(_:)` | — | `CYLSearchURLCompletion.hasScheme` | TODO |
+| **class `CYLSearchURLCompletion`** | — | CYLSearchURLCompletion | DONE |
+| `CYLSearchURLCompletion.completedURL(_:)` | `localhost:8080` is a host with a port | `CYLSearchURLCompletion.completedURL` | DONE |
+| `CYLSearchURLCompletion.hasScheme(_:)` | — | `CYLSearchURLCompletion.hasScheme` | DONE |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchView.suggestionStyle` | CYLSearchSuggestionStyle | DONE |
 | `CYLSearchSuggestionStyle.list` | — | `CYLSearchSuggestionStyle.List` | DONE |
 | `CYLSearchSuggestionStyle.tags` | CollectionViewClassifyMenu's `CYLTagListView` | `CYLSearchSuggestionStyle.Tags` | DONE |
