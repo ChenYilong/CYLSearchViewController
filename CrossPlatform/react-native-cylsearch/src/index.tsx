@@ -277,6 +277,28 @@ export function cylSearchNavigationBarStandardHeight(): number {
  */
 export type CYLSearchBarBackForwardButtonStyle = 'flat' | 'liquidGlass';
 /**
+ * The look of the Cancel button (`CYLSearchBarCancelButtonStyle`): its title (`text`, the default) or a cross in a grey
+ * circle (`icon`).
+ */
+export type CYLSearchBarCancelButtonStyle = 'text' | 'icon';
+/**
+ * The values of `CYLSearchBarCancelButtonStyle`, for `cancelButtonStyle`.
+ */
+export const CYLSearchBarCancelButtonStyles = {
+  text: 'text',
+  icon: 'icon',
+} as const satisfies Record<
+  CYLSearchBarCancelButtonStyle,
+  CYLSearchBarCancelButtonStyle
+>;
+/**
+ * The search engine URL a typed phrase is sent to by default; `{query}` is where the phrase goes
+ * (`CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE`).
+ */
+export const CYL_SEARCH_DEFAULT_SEARCH_ENGINE_URL_TEMPLATE =
+  'https://www.google.com/search?q={query}';
+
+/**
  * The values of `CYLSearchBarBackForwardButtonStyle`, for `backForwardButtonStyle`.
  */
 export const CYLSearchBarBackForwardButtonStyles = {
@@ -325,6 +347,7 @@ export type SearchBarProps = Omit<
   NativeSearchBarProps,
   | 'preset'
   | 'backForwardButtonStyle'
+  | 'cancelButtonStyle'
   | 'itemsJSON'
   | 'onItemSelect'
   | 'mode'
@@ -367,6 +390,10 @@ export type SearchBarProps = Omit<
    * at any time (`'liquidGlass'` is flat below iOS 26).
    */
   backForwardButtonStyle?: CYLSearchBarBackForwardButtonStyle;
+  /**
+   * The look of the Cancel button: its title (`'text'`, the default) or a cross in a grey circle (`'icon'`).
+   */
+  cancelButtonStyle?: CYLSearchBarCancelButtonStyle;
   /**
    * The border color of the field (`fieldBorderColor`). "#RRGGBB" or "#AARRGGBB". Android only so far.
    */
@@ -640,6 +667,7 @@ export function CYLSearchView({
   ref,
   showsResults,
   suggestionStyle,
+  showsCopiedTextTag = false,
   launchView,
   contentView,
   style,
@@ -697,6 +725,7 @@ export function CYLSearchView({
         {...rest}
         style={FILL}
         suggestionStyle={cylSearchViewSuggestionStyle(suggestionStyle)}
+        showsCopiedTextTag={showsCopiedTextTag}
         showsResults={cylSearchViewShowsResults(showsResults, rest.results)}
         settingsJSON={cylSearchViewSettingsJSON(
           settings,
@@ -780,6 +809,8 @@ export function CYLSearchBarView({
   canGoBack = true,
   canGoForward = true,
   backForwardButtonStyle = 'flat',
+  cancelButtonStyle = 'text',
+  searchEngineURLTemplate = CYL_SEARCH_DEFAULT_SEARCH_ENGINE_URL_TEMPLATE,
   urlFieldInput = false,
   selectsAllOnFocus,
   isURLField,
@@ -810,6 +841,8 @@ export function CYLSearchBarView({
       canGoBack={canGoBack}
       canGoForward={canGoForward}
       backForwardButtonStyle={backForwardButtonStyle}
+      cancelButtonStyle={cancelButtonStyle}
+      searchEngineURLTemplate={searchEngineURLTemplate}
       urlFieldInput={urlFieldInput}
       selectsAllOnFocus={selectsAllOnFocus ?? urlFieldInput}
       isURLField={isURLField ?? urlFieldInput}

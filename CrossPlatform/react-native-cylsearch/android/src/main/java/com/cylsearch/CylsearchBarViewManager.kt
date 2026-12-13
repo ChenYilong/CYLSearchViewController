@@ -2,6 +2,8 @@ package com.cylsearch
 
 import androidx.core.content.ContextCompat
 import com.cyl.search.CYLSearchBarBackForwardButtonStyle
+import com.cyl.search.CYLSearchBarCancelButtonStyle
+import com.cyl.search.CYLSearchURLCompletion
 import com.cyl.search.CYLSearchBarSearchButtonStyle
 import com.cyl.search.CYLSearchBarStyle
 import com.facebook.react.bridge.ReadableArray
@@ -19,6 +21,17 @@ import com.facebook.react.viewmanagers.CylsearchBarViewManagerInterface
 @ReactModule(name = CylsearchBarViewManager.NAME)
 class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), CylsearchBarViewManagerInterface<CylsearchBarView> {
   private val delegate = CylsearchBarViewManagerDelegate(this)
+
+  @ReactProp(name = "cancelButtonStyle")
+  override fun setCancelButtonStyle(view: CylsearchBarView, value: String?) {
+    view.cancelButtonStyle =
+      if (value.equals("icon", ignoreCase = true)) CYLSearchBarCancelButtonStyle.Icon else CYLSearchBarCancelButtonStyle.Text
+  }
+
+  @ReactProp(name = "searchEngineURLTemplate")
+  override fun setSearchEngineURLTemplate(view: CylsearchBarView, value: String?) {
+    view.searchEngineURLTemplate = value ?: CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
+  }
 
   override fun getDelegate(): ViewManagerDelegate<CylsearchBarView> = delegate
   override fun getName() = NAME

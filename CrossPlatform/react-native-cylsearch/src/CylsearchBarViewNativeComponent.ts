@@ -76,6 +76,18 @@ export interface NativeProps extends ViewProps {
    */
   backForwardButtonStyle?: CodegenTypes.WithDefault<string, 'flat'>;
   /**
+   * The look of the Cancel button: its title (the default, "text") or a cross in a grey circle ("icon").
+   */
+  cancelButtonStyle?: CodegenTypes.WithDefault<string, 'text'>;
+  /**
+   * The search engine a typed phrase is sent to in the URL style: a URL with `{query}` where the phrase goes. Default
+   * Google.
+   */
+  searchEngineURLTemplate?: CodegenTypes.WithDefault<
+    string,
+    'https://www.google.com/search?q={query}'
+  >;
+  /**
    * The back button was tapped (`searchBarViewBackButtonClicked`): the host calls its web view's `goBack`. Not sent while
    * `canGoBack` is false.
    */

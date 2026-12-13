@@ -5257,3 +5257,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Prompt: the owner ordered every draft pull request to reach 90 points and be ready for review within three hours.
 - Result: `showsCopiedTextTag` (opt-in) on `CYLSearchView` for iOS and Android; the cross fix of the icon cancel button is merged (e89afa8d) with a layout test; all parity tables regenerated (lowest 93).
 - Score: 93 of 100 (after the iOS simulator screenshots of the CYLWebViewController session) (`docs/url-field-search-and-clipboard.md`). Open (10 points): screenshots, Flutter and React Native bridges.
+
+## DONE (2026-12-13): Flutter and React Native bridges for the three PR 63 members (Android side)
+
+- Prompt: the owner said to continue with the open gaps of pull request 63 after its merge (`09d276dc`).
+- Result: `cancelButtonStyle`, `searchEngineURLTemplate` (bar) and `showsCopiedTextTag` (search view) in `flutter_cylsearch` (Dart, Android plugin, widget tests) and `react-native-cylsearch` (native components, index, Android view and managers, jest).
+- Local: Flutter `flutter test` 105 pass, `flutter analyze` 18 info and no error; React Native jest 98 pass, `tsc`, `bob build --target typescript` pass, eslint clean apart from CRLF; alignment tests (9) pass. The two Android Kotlin changes are not compiled here (JDK 25), GitHub CI checks them.
+- TODO: the iOS plugin and view of both wrappers (Mac session); Android emulator screenshots of the icon cancel button; `submittedAddress` is a getter and is not bridged.

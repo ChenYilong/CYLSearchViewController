@@ -54,6 +54,11 @@ class CylsearchViewManager : SimpleViewManager<CylsearchView>(), CylsearchViewMa
     view.searchView.showsEmptyResultsPlaceholder = value
   }
 
+  @ReactProp(name = "showsCopiedTextTag")
+  override fun setShowsCopiedTextTag(view: CylsearchView, value: Boolean) {
+    view.searchView.showsCopiedTextTag = value
+  }
+
   @ReactProp(name = "emptyResultsScenario")
   override fun setEmptyResultsScenario(view: CylsearchView, value: String?) = view.setScenario(value)
 

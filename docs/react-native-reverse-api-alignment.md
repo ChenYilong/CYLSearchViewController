@@ -15,7 +15,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
 
-Rows: 408; counterpart 366, N/A 31, TODO 11; score 97/100 (counterpart or N/A / rows).
+Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -128,6 +128,7 @@ Rows: 408; counterpart 366, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). Default true. | `CYLSearchBarView.canGoForward` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.cancelButtonFont` | The font of Cancel's title (`cancelButtonFont`). | `CYLSearchBarView.cancelButtonFont` |
+| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default, "text") or a cross in a grey circle ("icon"). | `CYLSearchBarView.cancelButtonStyle` |
 | `CYLSearchBarView.cancelMargins` | Cancel's margins, [top, left, bottom, right], at rest and while searching (`cancelButtonMarginsProvider(bar, active)`); a negative left pulls Cancel toward the field. | `CYLSearchBarView.cancelButtonMarginsProvider` |
 | `CYLSearchBarView.centersPlaceholder` | The placeholder and its magnifier sit in the middle of the field at rest and at the start while editing (`centersPlaceholder`). | `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchBarView.clearImage` | An image (a URL, a file URI or a resource name) for the clear button (iOS `clearImage`). | `CYLSearchBarView.clearImage` |
@@ -210,6 +211,7 @@ Rows: 408; counterpart 366, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.searchButtonItem` | The look of the default search button (`searchButtonItem`). Android only so far. | `CYLSearchBarView.searchButtonItem`, `CYLSearchBarView.setSearchButtonLook(_:)` |
 | `CYLSearchBarView.searchButtonStyle` | What the default search button shows (`searchButtonStyle`): "icon" (default, the core's magnifier in a filled capsule, 28 high, inverse color). | `CYLSearchBarSearchButtonStyle`, `CYLSearchBarSearchButtonStyle.text`, `CYLSearchBarSearchButtonStyle.icon`, `CYLSearchBarView.searchButtonStyle` |
 | `CYLSearchBarView.searchButtonTitle` | The title of the default search button (`searchButtonTitle`); empty is the localized "Search". | `CYLSearchBarView.searchButtonTitle` |
+| `CYLSearchBarView.searchEngineURLTemplate` | The search engine a typed phrase is sent to in the URL style: a URL with `{query}` where the phrase goes. Default Google. | `CYLSearchBarView.searchEngineURLTemplate` |
 | `CYLSearchBarView.searchFieldWidth` | "multiple" mode: the width of the field of a new search (iOS `searchFieldWidth`). | `CYLSearchBarView.searchFieldWidth` |
 | `CYLSearchBarView.searchIconTintColor` | The tint of the magnifier (iOS `searchIconTintColor`). "#RRGGBB" or "#AARRGGBB". | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.searchIndicatorColor` | "multiple" mode: the color of the indicator (iOS `searchIndicatorColor`). "#RRGGBB" or "#AARRGGBB". | `CYLSearchBarView.searchIndicatorColor` |
@@ -332,6 +334,7 @@ Rows: 408; counterpart 366, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchView.setActive` | Opens or closes the search (`setActive(_:animated:)`). | `CYLSearchView.setActive(_:animated:)` |
 | `CYLSearchView.showEmptyView` | Shows CYLTableViewPlaceHolder's placeholder under the bar; nothing happens while the query is empty. | `CYLSearchController.showEmptyView(text:detailText:buttonTitle:buttonAction:)`, `CYLSearchController.showEmptyView(scenario:)` |
 | `CYLSearchView.showSuggestions` | Lists the suggestions that match the query. | `CYLSearchView.showSuggestions()` |
+| `CYLSearchView.showsCopiedTextTag` | Shows the reserved "Text that you copied" tag while the clipboard holds text (Android core). Default false. | `CYLSearchView.showsCopiedTextTag` |
 | `CYLSearchView.showsEmptyResultsPlaceholder` | Shows CYLTableViewPlaceHolder's placeholder while a query matches nothing. | `CYLSearchView.showsEmptyResultsPlaceholder` |
 | `CYLSearchView.showsEmptySuggestionsPlaceholder` | Whether a placeholder shows while the query is empty and nothing is cached. | `CYLSearchView.showsEmptySuggestionsPlaceholder` |
 | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | Makes the built-in launch view one tag list with two sections (Android `showsHistoryAndSuggestionsLaunchView`): the submitted queries, newest first, with the clear button, then `suggestions` under `suggestionsSectionTitle`. A section wit… | TODO |

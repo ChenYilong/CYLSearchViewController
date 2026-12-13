@@ -38,7 +38,7 @@ rows with a TypeScript counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [react-native-reverse-api-alignment.md](react-native-reverse-api-alignment.md), 75 | 100 |
 
 <!-- react-native-api-alignment:begin -->
-Rows: 553; counterpart 425, N/A 94, TODO 34; score 93/100 (counterpart or N/A / rows).
+Rows: 553; counterpart 428, N/A 94, TODO 31; score 94/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | React Native (TypeScript API) |
 | :--- | :--- | :--- |
@@ -128,7 +128,7 @@ Rows: 553; counterpart 425, N/A 94, TODO 34; score 93/100 (counterpart or N/A / 
 | `CYLSearchBarView.voiceButton` | A microphone inside the field, shown while the text is empty; it calls `-searchBarViewVoiceButtonClicked:`. | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
 | `CYLSearchBarView.submitButton` | A submit button inside the field, shown while there is text; it submits the query like the Search key. | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
 | `CYLSearchBarView.iconButton` | The button shown while `iconified` is YES. VoiceOver reads it as "Search". | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
-| `CYLSearchBarView.searchEngineURLTemplate` | The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. | TODO |
+| `CYLSearchBarView.searchEngineURLTemplate` | The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. | `CYLSearchBarView.searchEngineURLTemplate` [Android only: the iOS bridge does not read `searchEngineURLTemplate`] |
 | `CYLSearchBarView.submittedAddress` | The address to load for the field's text: a web address is completed, anything else is searched with `searchEngineURLTemplate`. Empty when the field is empty. | TODO |
 | `CYLSearchBarView.text` | The text of the field. | `CYLSearchBarView.text` |
 | `CYLSearchBarView.placeholder` | The placeholder, drawn by `placeholderLabel` and kept on the text field for VoiceOver. | `CYLSearchBarView.placeholder` |
@@ -191,7 +191,7 @@ Rows: 553; counterpart 425, N/A 94, TODO 34; score 93/100 (counterpart or N/A / 
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | Shows or hides the Cancel button, optionally sliding and fading it while the field takes or gives up its room (UIKit `setShowsCancelButton:animated:`, the same method as `CYLSearchBar`). Toggling quickly ends in the last requested state. | `CYLSearchBarView.showsCancelButton`, `CYLSearchBarView.animatesChanges` |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | Returns the margins applied to the Cancel button's frame for the bar's state (`true` while editing); a negative left value moves it left and widens it (the same knob as `CYLSearchBar.cancelButtonMarginsProvider`). | `CYLSearchBarView.cancelMargins`, `CYLSearchBarView.searchingCancelMargins` (two values instead of a closure) |
 | `CYLSearchBarView.cancelButtonFont` | The font of the Cancel button's title; `font` when nil (the same knob as `CYLSearchBar.cancelButtonFont`). | `CYLSearchBarView.cancelButtonFont` |
-| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default) or a cross in a grey circle. | TODO |
+| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default) or a cross in a grey circle. | `CYLSearchBarView.cancelButtonStyle` [Android only: the iOS bridge does not read `cancelButtonStyle`] |
 | `CYLSearchBarView.cancelButtonTitle` | The Cancel title. The localized "Cancel" by default. | `CYLSearchBarAppearance.cancelTitle` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Taps on Cancel also end editing and clear nothing. YES by default. | `CYLSearchBarView.cancelButtonEndsEditing` [Android only: the iOS bridge does not read `cancelButtonEndsEditing`] |
 | `CYLSearchBarView.clearsTextOnCancel` | Taps on Cancel also clear the text (lapism `setTextClearOnBackPressed`). NO by default. | `CYLSearchBarView.clearsTextOnCancel` [Android only: the iOS bridge does not read `clearsTextOnCancel`] |
@@ -498,7 +498,7 @@ Rows: 553; counterpart 425, N/A 94, TODO 34; score 93/100 (counterpart or N/A / 
 | `CYLSearchView.dividerView` | The line under the search bar. | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
 | `CYLSearchView.suggestionsTableView` | The table that lists the suggestions. | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
 | `CYLSearchView.suggestionsTagView` | The tags that show the suggestions when `suggestionStyle` is `CYLSearchSuggestionStyleTags` (CollectionViewClassifyMenu's `CYLTagListView`). Style it directly: `style`, spacing, rows, colors. | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
-| `CYLSearchView.showsCopiedTextTag` | Shows the reserved tag "Text that you copied" first among the tag suggestions while the pasteboard has text (judged without reading it). A tap reads the pasteboard, fills the field and submits like a tapped suggestion. NO by default. | TODO |
+| `CYLSearchView.showsCopiedTextTag` | Shows the reserved tag "Text that you copied" first among the tag suggestions while the pasteboard has text (judged without reading it). A tap reads the pasteboard, fills the field and submits like a tapped suggestion. NO by default. | `CYLSearchView.showsCopiedTextTag` [Android only: the iOS bridge does not read `showsCopiedTextTag`] |
 | `CYLSearchView.suggestionsFoldControl` | The fold control of the tag suggestions (CollectionViewClassifyMenu's `CYLMenuFoldControl`). An inline chevron as the last tag by default, as in the example's Discover page: tap it to show every row, again to fold. Position `CYLMenuFoldC… | `CYLSearchView.suggestionsFoldControlPosition`, `CYLSearchView.suggestionsFoldControlContent` |
 | `CYLSearchView.suggestionsFoldedRowCount` | The rows of tag suggestions shown while folded. 2 by default; 0 shows every row. | `CYLSearchView.suggestionsFoldedRowCount` |
 | `CYLSearchView.suggestionStyle` | How the suggestions are shown: tags (`CYLSearchSuggestionStyleTags`, the default, folded to `suggestionsFoldedRowCount` rows with the fold control as the last tag) or a list (`CYLSearchSuggestionStyleList`). A tapped tag works like a tap… | `CYLSearchView.suggestionStyle` |
