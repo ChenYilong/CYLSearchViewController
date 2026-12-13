@@ -19,6 +19,8 @@ import com.cyl.placeholder.CYLPlaceholderView
 import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.search.CYLSearchBarAppearance
 import com.cyl.search.CYLSearchBarBackForwardButtonStyle
+import com.cyl.search.CYLSearchBarCancelButtonStyle
+import com.cyl.search.CYLSearchURLCompletion
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
 import com.cyl.search.CYLSearchBarStyle
@@ -284,6 +286,7 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         searchView.emptyResultsScenario =
             if (arguments["emptyResultsScenario"] == "noContent") CYLPlaceholderScenario.NoContent else CYLPlaceholderScenario.NoSearchResults
         searchView.showsEmptyResultsPlaceholder = arguments["showsEmptyResultsPlaceholder"] as? Boolean ?: false
+        searchView.showsCopiedTextTag = arguments["showsCopiedTextTag"] as? Boolean ?: false
         val policy = when (arguments["suggestionCachePolicy"]) {
             "none" -> CYLSearchSuggestionCachePolicy.None
             "userDefaults" -> CYLSearchSuggestionCachePolicy.UserDefaults
@@ -723,6 +726,9 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         bar.canGoForward = arguments["canGoForward"] as? Boolean ?: true
         bar.backForwardButtonStyle =
             if (arguments["backForwardButtonStyle"] == "liquidGlass") CYLSearchBarBackForwardButtonStyle.LiquidGlass else CYLSearchBarBackForwardButtonStyle.Flat
+        bar.cancelButtonStyle =
+            if (arguments["cancelButtonStyle"] == "icon") CYLSearchBarCancelButtonStyle.Icon else CYLSearchBarCancelButtonStyle.Text
+        bar.searchEngineURLTemplate = arguments["searchEngineURLTemplate"] as? String ?: CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`),
         // else the core submits (`didSubmit`).
         bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true

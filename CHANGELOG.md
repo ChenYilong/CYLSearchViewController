@@ -28,6 +28,11 @@ iOS core only: the counterparts of Android and wrapper APIs that iOS lacked (doc
 - Changed: `CYLSearchBarView.backButtonProgress` between 0 and 1 now slides the back arrow part of the way (it showed the
   arrow fully before); 0 and 1 are unchanged.
 
+## Flutter and React Native bridges (unreleased), on top of `0.1.5`
+
+- Android side of both wrappers: `CYLSearchBarView.cancelButtonStyle` (`text` default, `icon`), `CYLSearchBarView.searchEngineURLTemplate`
+  and `CYLSearchView.showsCopiedTextTag` (false by default). The iOS plugin and view of both wrappers stay with the Mac session.
+
 ## Web view support (unreleased, Android core), on top of `0.1.5`
 
 Android core only (`io.github.chenyilong:cyl-search-view-controller`); additive, nothing existing changes. Details and the rows of

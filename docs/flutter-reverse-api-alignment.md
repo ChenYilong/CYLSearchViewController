@@ -15,7 +15,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
 
-Rows: 462; counterpart 447, N/A 4, TODO 11; score 97/100 (counterpart or N/A / rows).
+Rows: 468; counterpart 453, N/A 4, TODO 11; score 97/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -61,6 +61,9 @@ Rows: 462; counterpart 447, N/A 4, TODO 11; score 97/100 (counterpart or N/A / r
 | `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of [CYLSearchBarView.showsBackForwardButtons] (Android `CYLSearchBarBackForwardButtonStyle`, iOS `.liquidGlass`). | `CYLSearchBarBackForwardButtonStyle` |
 | `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle. | `CYLSearchBarBackForwardButtonStyle.flat` |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through. | `CYLSearchBarBackForwardButtonStyle.liquidGlass` |
+| `CYLSearchBarCancelButtonStyle` | The look of the Cancel button (Android `CYLSearchBarCancelButtonStyle`, iOS `CYLSearchBarCancelButtonStyle`). | `CYLSearchBarCancelButtonStyle` |
+| `CYLSearchBarCancelButtonStyle.icon` | A cross in a grey circle after the field, as tall as the field. | `CYLSearchBarCancelButtonStyle.icon` |
+| `CYLSearchBarCancelButtonStyle.text` | The word of the cancel button's title (the default). | `CYLSearchBarCancelButtonStyle.text` |
 | `CYLSearchBarExpansionAnimation` | How the field of an iconified bar opens and closes (iOS `CYLSearchBarExpansionAnimation`). | `CYLSearchBarExpansionAnimation` |
 | `CYLSearchBarExpansionAnimation.circularReveal` | A circle grows from the icon until it uncovers the field. | `CYLSearchBarExpansionAnimation.circularReveal` |
 | `CYLSearchBarExpansionAnimation.fade` | The field grows from the icon and fades in. | `CYLSearchBarExpansionAnimation.fade` |
@@ -165,6 +168,7 @@ Rows: 462; counterpart 447, N/A 4, TODO 11; score 97/100 (counterpart or N/A / r
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.cancelButtonFontSize` | The Cancel button's text size (iOS `cancelButtonFont`); null uses the text's. | `CYLSearchBarView.cancelButtonFont` |
 | `CYLSearchBarView.cancelButtonMargins` | The space around the Cancel button at rest (iOS `cancelButtonMarginsProvider(bar, false)`). A negative left value pulls Cancel toward the field. | `CYLSearchBarView.cancelButtonMarginsProvider` |
+| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default) or a cross in a grey circle. | `CYLSearchBarView.cancelButtonStyle` |
 | `CYLSearchBarView.centersPlaceholder` | Draws the magnifier and the placeholder in the middle of the field while the bar is not edited and has no text, and at the start otherwise (iOS `centersPlaceholder`, QMUI `qmui_centerPlaceholder`). | `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchBarView.clearImage` | An asset for the clear button (iOS `clearImage`). | `CYLSearchBarView.clearImage` |
 | `CYLSearchBarView.clearsTextOnCancel` | Whether Cancel clears the text (iOS `clearsTextOnCancel`). | `CYLSearchBarView.clearsTextOnCancel` |
@@ -240,6 +244,7 @@ Rows: 462; counterpart 447, N/A 4, TODO 11; score 97/100 (counterpart or N/A / r
 | `CYLSearchBarView.searchButtonItem` | The look of the default search button (iOS `searchButtonItem`): the look values of the item, its `badgeValue` and its `accessibilityIdentifier`; the rest is not used. Android only so far. | `CYLSearchBarView.searchButtonItem`, `CYLSearchBarView.setSearchButtonLook(_:)` |
 | `CYLSearchBarView.searchButtonStyle` | Whether the default search button shows an icon in a filled capsule (the default) or a title (`searchButtonStyle`). | `CYLSearchBarView.searchButtonStyle` |
 | `CYLSearchBarView.searchButtonTitle` | The title of the default search button; null is the localized "Search" (`searchButtonTitle`). | `CYLSearchBarView.searchButtonTitle` |
+| `CYLSearchBarView.searchEngineURLTemplate` | The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. Default `https://www.google.com/search?q={query}`. | `CYLSearchBarView.searchEngineURLTemplate` |
 | `CYLSearchBarView.searchFieldWidth` | [CYLSearchBarMode.multiple]: the width of the field of a new search (iOS `searchFieldWidth`). | `CYLSearchBarView.searchFieldWidth` |
 | `CYLSearchBarView.searchIconTintColor` | The tint of the magnifier (iOS `searchIconTintColor`). | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.searchIndicatorColor` | [CYLSearchBarMode.multiple]: the color of the indicator (iOS `searchIndicatorColor`). | `CYLSearchBarView.searchIndicatorColor` |
@@ -386,6 +391,7 @@ Rows: 462; counterpart 447, N/A 4, TODO 11; score 97/100 (counterpart or N/A / r
 | `CYLSearchView.resultsHeaderTitleProvider` | What the header above the results says for a query (iOS `resultsHeaderTitleProvider`); null for a query shows no header. It is asked in Dart as the query changes, so the header follows the text by one message. | `CYLSearchView.resultsHeaderTitleProvider` |
 | `CYLSearchView.scrimColor` | The color of the scrim under the bar while the query is empty (iOS `scrimColor`): the page below the bar is dimmed with it, and a tap on it ends the search. Null shows no scrim. The native overlay, one view for every platform. | `CYLSearchController.dimmingColor`, `CYLSearchView.scrimColor` |
 | `CYLSearchView.selectsAllOnFocus` | Whether the whole text is selected when the page's field gets the focus (Android `searchBarView.selectsAllOnFocus`). Null (the default) keeps what the bar has: false, or true with [urlFieldInput]. Android only so far. | TODO |
+| `CYLSearchView.showsCopiedTextTag` | Whether the tag suggestions start with the reserved tag "Text that you copied" while the clipboard holds text. The clipboard is only asked what it holds, never read; a tap reads it, puts the text in the field and submits it. Default false. | `CYLSearchView.showsCopiedTextTag` |
 | `CYLSearchView.showsEmptyResultsPlaceholder` | Shows CYLTableViewPlaceHolder's placeholder while a query matches nothing (iOS `showsEmptyResultsPlaceholder`). | `CYLSearchView.showsEmptyResultsPlaceholder` |
 | `CYLSearchView.showsEmptySuggestionsPlaceholder` | Whether a placeholder shows while the query is empty and nothing is cached (iOS `showsEmptySuggestionsPlaceholder`). | `CYLSearchView.showsEmptySuggestionsPlaceholder` |
 | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | Whether the built-in launch view lists the history and [suggestions] together, as the two sections of one tag list (Android `showsHistoryAndSuggestionsLaunchView`): the submitted queries, newest first, under "Recent searches" with the li… | TODO |

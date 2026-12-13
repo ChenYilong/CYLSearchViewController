@@ -16,6 +16,7 @@ void main() {
         showsSuggestionsForEmptyQuery: true,
         submitsOnSuggestionSelection: true,
         showsEmptyResultsPlaceholder: true,
+        showsCopiedTextTag: true,
         emptyResultsScenario: CYLPlaceholderScenario.noContent,
         suggestionCachePolicy: CYLSearchSuggestionCachePolicy.sandboxFile,
         suggestionCacheName: 'Demo',
@@ -33,6 +34,7 @@ void main() {
         'showsSuggestionsForEmptyQuery': true,
         'submitsOnSuggestionSelection': true,
         'showsEmptyResultsPlaceholder': true,
+        'showsCopiedTextTag': true,
         'emptyResultsScenario': 'noContent',
         'suggestionCachePolicy': 'sandboxFile',
         'suggestionCacheName': 'Demo',
@@ -66,6 +68,8 @@ void main() {
         'list',
       );
       expect(parameters['showsEmptyResultsPlaceholder'], false);
+      expect(const CYLSearchView().showsCopiedTextTag, false);
+      expect(parameters['showsCopiedTextTag'], false);
       expect(parameters['emptyResultsScenario'], 'noSearchResults');
       expect(parameters['suggestionCachePolicy'], 'database');
       expect(parameters['suggestionCacheName'], 'CYLSearchView');
@@ -183,6 +187,8 @@ void main() {
             'canGoBack': true,
             'canGoForward': true,
             'backForwardButtonStyle': 'flat',
+            'cancelButtonStyle': 'text',
+            'searchEngineURLTemplate': 'https://www.google.com/search?q={query}',
             'urlFieldInput': false,
             'isLoading': false,
             'showsSearchButton': true,
@@ -211,6 +217,20 @@ void main() {
       cylSearchBarViewDispatch(bar, const MethodCall('didSubmit', <String, Object?>{'text': 'a'}));
       cylSearchBarViewDispatch(bar, const MethodCall('didCancel'));
       expect(events, <String>['text a', 'submit a', 'cancel']);
+    });
+
+    test('cancel button style and search engine template: defaults and creation params', () {
+      const plain = CYLSearchBarView();
+      expect(plain.cancelButtonStyle, CYLSearchBarCancelButtonStyle.text);
+      expect(plain.searchEngineURLTemplate, 'https://www.google.com/search?q={query}');
+      final defaults = cylSearchBarViewParameters(plain);
+      expect(defaults['cancelButtonStyle'], 'text');
+      expect(defaults['searchEngineURLTemplate'], 'https://www.google.com/search?q={query}');
+      final custom = cylSearchBarViewParameters(const CYLSearchBarView(
+          cancelButtonStyle: CYLSearchBarCancelButtonStyle.icon,
+          searchEngineURLTemplate: 'https://duckduckgo.com/?q={query}'));
+      expect(custom['cancelButtonStyle'], 'icon');
+      expect(custom['searchEngineURLTemplate'], 'https://duckduckgo.com/?q={query}');
     });
 
     test('back and forward buttons: defaults, creation params for both looks, and the callbacks', () {

@@ -480,6 +480,7 @@ class CYLSearchView extends StatefulWidget {
     this.showsSuggestionsForEmptyQuery = false,
     this.submitsOnSuggestionSelection = false,
     this.showsEmptyResultsPlaceholder = false,
+    this.showsCopiedTextTag = false,
     this.emptyResultsScenario = CYLPlaceholderScenario.noSearchResults,
     this.suggestionCachePolicy = CYLSearchSuggestionCachePolicy.database,
     this.suggestionCacheName = 'CYLSearchView',
@@ -735,6 +736,11 @@ class CYLSearchView extends StatefulWidget {
 
   /// Shows CYLTableViewPlaceHolder's placeholder while a query matches nothing (iOS `showsEmptyResultsPlaceholder`).
   final bool showsEmptyResultsPlaceholder;
+
+  /// Whether the tag suggestions start with the reserved tag "Text that you copied" while the clipboard holds text.
+  /// The clipboard is only asked what it holds, never read; a tap reads it, puts the text in the field and submits it.
+  /// Default false.
+  final bool showsCopiedTextTag;
 
   /// The scenario of that placeholder (iOS `emptyResultsScenario`).
   final CYLPlaceholderScenario emptyResultsScenario;
@@ -1037,6 +1043,15 @@ enum CYLSearchBarSearchButtonStyle {
   text,
 
   /// An icon, the core's built-in magnifier, in a filled capsule in the inverse color (28 high, black in light mode, white in dark mode).
+  icon,
+}
+
+/// The look of the Cancel button (Android `CYLSearchBarCancelButtonStyle`, iOS `CYLSearchBarCancelButtonStyle`).
+enum CYLSearchBarCancelButtonStyle {
+  /// The word of the cancel button's title (the default).
+  text,
+
+  /// A cross in a grey circle after the field, as tall as the field.
   icon,
 }
 
@@ -1543,6 +1558,8 @@ class CYLSearchBarView extends StatefulWidget {
     this.canGoBack = true,
     this.canGoForward = true,
     this.backForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.flat,
+    this.cancelButtonStyle = CYLSearchBarCancelButtonStyle.text,
+    this.searchEngineURLTemplate = 'https://www.google.com/search?q={query}',
     this.onBackButtonClicked,
     this.onForwardButtonClicked,
     this.urlFieldInput = false,
@@ -1783,6 +1800,13 @@ class CYLSearchBarView extends StatefulWidget {
   /// The look of the back and forward buttons: [CYLSearchBarBackForwardButtonStyle.flat] (default) or
   /// [CYLSearchBarBackForwardButtonStyle.liquidGlass].
   final CYLSearchBarBackForwardButtonStyle backForwardButtonStyle;
+
+  /// The look of the Cancel button: its title (the default) or a cross in a grey circle.
+  final CYLSearchBarCancelButtonStyle cancelButtonStyle;
+
+  /// The search engine of `submittedAddress`: a URL with `{query}` for the encoded text.
+  /// Default `https://www.google.com/search?q={query}`.
+  final String searchEngineURLTemplate;
 
   /// The back button was tapped (Android `searchBarViewBackButtonClicked`): call the web view's `goBack`.
   final VoidCallback? onBackButtonClicked;
@@ -2222,6 +2246,7 @@ Map<String, Object?> cylSearchViewParameters(CYLSearchView widget,
       'showsSuggestionsForEmptyQuery': widget.showsSuggestionsForEmptyQuery,
       'submitsOnSuggestionSelection': widget.submitsOnSuggestionSelection,
       'showsEmptyResultsPlaceholder': widget.showsEmptyResultsPlaceholder,
+      'showsCopiedTextTag': widget.showsCopiedTextTag,
       'emptyResultsScenario': widget.emptyResultsScenario.name,
       'suggestionCachePolicy': widget.suggestionCachePolicy.name,
       'suggestionCacheName': widget.suggestionCacheName,
@@ -2333,6 +2358,8 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget,
       'canGoBack': widget.canGoBack,
       'canGoForward': widget.canGoForward,
       'backForwardButtonStyle': widget.backForwardButtonStyle.name,
+      'cancelButtonStyle': widget.cancelButtonStyle.name,
+      'searchEngineURLTemplate': widget.searchEngineURLTemplate,
       'urlFieldInput': widget.urlFieldInput,
       'isLoading': widget.isLoading,
       'showsSearchButton': widget.showsSearchButton,

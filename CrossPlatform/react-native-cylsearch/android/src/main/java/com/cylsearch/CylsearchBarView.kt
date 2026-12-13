@@ -12,6 +12,8 @@ import com.cyl.search.CYLSearchBarAppearance
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
 import com.cyl.search.CYLSearchBarBackForwardButtonStyle
+import com.cyl.search.CYLSearchBarCancelButtonStyle
+import com.cyl.search.CYLSearchURLCompletion
 import com.cyl.search.CYLSearchBarPreset
 import com.cyl.search.CYLSearchBarStyle
 import com.cyl.search.CYLSearchBarView
@@ -136,6 +138,17 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   var backForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.Flat
     set(value) { field = value; applyBackForward() }
 
+  /** The Cancel button look and the search engine, kept here so a bar made later (`editingBar`) gets them too. */
+  var cancelButtonStyle = CYLSearchBarCancelButtonStyle.Text
+    set(value) { field = value; applyBarLook() }
+  var searchEngineURLTemplate = CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
+    set(value) { field = value; applyBarLook() }
+
+  private fun applyBarLook() {
+    bar.cancelButtonStyle = cancelButtonStyle
+    bar.searchEngineURLTemplate = searchEngineURLTemplate
+  }
+
   private fun applyBackForward() {
     bar.showsBackForwardButtons = showsBackForwardButtons
     bar.canGoBack = canGoBack
@@ -211,6 +224,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     bar = if (editing) CYLSearchBarView.editingBar(reactContext, placeholder, actionTitle) else CYLSearchBarView(reactContext).also { it.placeholder = placeholder }
     bar.delegate = this
     applyBackForward()
+    applyBarLook()
     if (editing) {
       bar.editingSubmitHandler = { view, text ->
         emit("topEditingSubmit", "text" to text)
