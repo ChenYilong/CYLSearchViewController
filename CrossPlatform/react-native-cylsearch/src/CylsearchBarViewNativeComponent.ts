@@ -86,6 +86,39 @@ export interface NativeProps extends ViewProps {
    */
   onForwardButtonClicked?: CodegenTypes.DirectEventHandler<CancelEvent>;
   /**
+   * The URL field preset of a field that holds an address (Android core `applyURLFieldInput()`): the URL keyboard, no
+   * capitalization, no correction, Go as the return key, `selectsAllOnFocus`, `showsCancelButtonWhenEditing` and
+   * `isURLField`. It sets input behaviour only, so it combines with any look (`preset`, `navigationFieldStyle`). The native
+   * bar applies it first: `selectsAllOnFocus`, `isURLField` and the settings of `optionsJSON` (`keyboardType`,
+   * `returnKeyType`, ...) are written after it and win. False gives the bar back the input settings it had before. Default
+   * false. Android only so far; iOS needs the native side.
+   */
+  urlFieldInput?: CodegenTypes.WithDefault<boolean, false>;
+  /**
+   * Whether the whole text is selected when the field gets the focus, as a browser's address field does
+   * (`selectsAllOnFocus`). The native bar writes the value it gets; the `CYLSearchBarView` component sends the value of
+   * `urlFieldInput` while this is left out. Default false. Android only so far; iOS needs the native side.
+   */
+  selectsAllOnFocus?: CodegenTypes.WithDefault<boolean, false>;
+  /**
+   * Whether the page of the field's address is loading (`isLoading`): while true the default search button is a stop
+   * button and a tap sends `onStopButtonClicked` instead of `onSubmit` or `onSearchButtonTap`. A bar without the default
+   * search button shows no stop button. Default false. Android only so far; iOS needs the native side.
+   */
+  isLoading?: CodegenTypes.WithDefault<boolean, false>;
+  /**
+   * Whether the field holds an address (`isURLField`); the search page then records a submitted text in its history as
+   * the completed address (`CYLSearchURLCompletion.completedURL`). The native bar writes the value it gets; the
+   * `CYLSearchBarView` component sends the value of `urlFieldInput` while this is left out. Default false. Android only so
+   * far; iOS needs the native side.
+   */
+  isURLField?: CodegenTypes.WithDefault<boolean, false>;
+  /**
+   * The stop button was tapped (`searchBarViewStopButtonClicked`): the host calls its web view's `stopLoading`. Sent only
+   * while `isLoading` is true.
+   */
+  onStopButtonClicked?: CodegenTypes.DirectEventHandler<CancelEvent>;
+  /**
    * The placeholder.
    */
   placeholder?: string;

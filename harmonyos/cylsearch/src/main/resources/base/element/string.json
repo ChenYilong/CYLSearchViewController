@@ -269,6 +269,14 @@
       "value": "Filter results"
     },
     {
+      "name": "cyl_search_popular",
+      "value": "Popular searches"
+    },
+    {
+      "name": "cyl_search_stop",
+      "value": "Stop"
+    },
+    {
       "name": "cyl_search_recent",
       "value": "Recent searches"
     },

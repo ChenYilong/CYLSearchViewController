@@ -543,6 +543,77 @@ function cylSearchButtonTapAction(text: string | undefined): number {
 }
 
 /**
+ * What a tap on the default search button does: 2 while the page of the field's address loads (the button is the stop
+ * button: only `searchBarViewStopButtonClicked`, no submit and no `searchButtonHandler`), else what
+ * `cylSearchButtonTapAction` says (Android `searchButtonTapped`).
+ */
+function cylSearchStopButtonTapAction(isLoading: boolean, text: string | undefined): number {
+  return isLoading ? 2 : cylSearchButtonTapAction(text);
+}
+
+/**
+ * The look of the default search button while `isLoading` is true: the look of its style with the localized "Stop" as
+ * the title (the text of the `text` style, the screen reader label of the `icon` style) and the core's clear icon in
+ * place of the magnifier or `searchButtonImage`; `searchButtonTitle` is not used (Android `makeSearchButtonItem`).
+ */
+function cylSearchStopButtonLook(style: number, stopTitle: string): CYLSearchButtonLook {
+  return cylSearchButtonLook(style, undefined, stopTitle, false);
+}
+
+/**
+ * The input behaviour of the URL field preset (`applyURLFieldInput()`), by name: the URL keyboard, Go as the return key,
+ * the whole text selected on focus, Cancel shown while editing, and the field marked as an address field.
+ */
+interface CYLSearchURLFieldInput {
+  /**
+   * The keyboard: "url" (`InputType.URL`).
+   */
+  keyboardType: string;
+  /**
+   * The return key: "go" (`EnterKeyType.Go`).
+   */
+  returnKeyType: string;
+  /**
+   * Whether the whole text is selected on focus.
+   */
+  selectsAllOnFocus: boolean;
+  /**
+   * Whether Cancel shows while editing.
+   */
+  showsCancelButtonWhenEditing: boolean;
+  /**
+   * Whether the field holds an address.
+   */
+  isURLField: boolean;
+}
+
+/**
+ * The values `applyURLFieldInput()` sets (Android `applyURLFieldInput`).
+ */
+function cylSearchURLFieldInput(): CYLSearchURLFieldInput {
+  return { keyboardType: 'url', returnKeyType: 'go', selectsAllOnFocus: true, showsCancelButtonWhenEditing: true,
+    isURLField: true };
+}
+
+/**
+ * The selection the field gets when it takes the focus, as its start and end: the whole text with `selectsAllOnFocus`,
+ * undefined (the caret stays where the system put it) without it or for an empty text.
+ */
+function cylSearchSelectionOnFocus(selectsAllOnFocus: boolean, textLength: number): number[] | undefined {
+  return selectsAllOnFocus && textLength > 0 ? [0, textLength] : undefined;
+}
+
+/**
+ * Whether a first-level bar takes its back button out by itself when it comes back on screen: it pushes on tap, its back
+ * button is still in (the push it played is over: the second-level page closed and the bar shows again), and no
+ * `NavPathStack` drives the button (`CYLSearchNavigationTitleBar` with `stack` follows the stack instead).
+ */
+function cylSearchBackButtonResetsOnReappear(pushesOnTap: boolean, backButtonShown: boolean,
+  followsStack: boolean): boolean {
+  return pushesOnTap && backButtonShown && !followsStack;
+}
+
+/**
  * A color of a plain-value look (iOS `CYLSearchBarItem.look(color:)`): an ARGB number, or "#RRGGBB" / "#AARRGGBB", as
  * an ArkUI "#AARRGGBB" / "#RRGGBB" string; undefined for anything else.
  */
@@ -1301,6 +1372,10 @@ export interface CYLSearchBarViewDelegate {
    */
   searchBarViewSearchButtonClicked?: (searchBarView: CYLSearchBarView) => void;
   /**
+   * The stop button was tapped: the default search button while `isLoading` is true (a web view's `stop`).
+   */
+  searchBarViewStopButtonClicked?: (searchBarView: CYLSearchBarView) => void;
+  /**
    * Cancel was tapped.
    */
   searchBarViewCancelButtonClicked?: (searchBarView: CYLSearchBarView) => void;
@@ -1733,9 +1808,49 @@ export class CYLSearchBarView {
    */
   searchButtonHandler: ((searchBarView: CYLSearchBarView) => void) | undefined = undefined;
   /**
+   * Whether the page of the field's address is loading: false by default. While true the default search button is a stop
+   * button (the clear icon `clearImage` in the `icon` style, the localized "Stop" in the `text` style) and a tap tells the
+   * delegate `searchBarViewStopButtonClicked` instead of searching (`searchButtonHandler` is not called). A bar without the
+   * default search button (`showsSearchButton` false, an editing bar, `multiple` mode) shows no stop button (Android
+   * `isLoading`).
+   */
+  @Trace isLoading: boolean = false;
+  /**
+   * Whether the whole text is selected when the field gets the focus, as a browser's address field does, so typing
+   * replaces the address: false by default (Android `selectsAllOnFocus`).
+   */
+  selectsAllOnFocus: boolean = false;
+  /**
+   * Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted
+   * text in its history as the completed address (`CYLSearchURLCompletion.completedURL`), not as typed; its delegate
+   * still gets the text as typed. False by default (Android `isURLField`).
+   */
+  isURLField: boolean = false;
+
+  /**
+   * The URL field preset, for a field that holds an address: the URL keyboard (`InputType.URL`), Go as the return key
+   * (`EnterKeyType.Go`), the whole text selected on focus and Cancel shown while editing. It sets input behaviour only,
+   * so it combines with any look of `applyPreset` (a web view's address field: `applyPreset(navigationField)`, then this).
+   * Complete the typed text with `CYLSearchURLCompletion.completedURL` (Android `applyURLFieldInput()`; ArkUI's URL
+   * keyboard neither capitalizes nor corrects, so there is no separate setting for them).
+   */
+  applyURLFieldInput(): void {
+    const input = cylSearchURLFieldInput();
+    this.isURLField = input.isURLField;
+    this.keyboardType = InputType.URL;
+    this.returnKeyType = EnterKeyType.Go;
+    this.selectsAllOnFocus = input.selectsAllOnFocus;
+    this.showsCancelButtonWhenEditing = input.showsCancelButtonWhenEditing;
+  }
+
+  /**
    * The localized "Search", set by `CYLSearchBarComponent` from the string resources.
    */
   @Trace defaultSearchButtonTitle: string = 'Search';
+  /**
+   * The localized "Stop" of the stop button (`isLoading`), set by `CYLSearchBarComponent` from the string resources.
+   */
+  @Trace defaultStopButtonTitle: string = 'Stop';
   private searchButtonModel: CYLSearchBarItem | undefined = undefined;
   private searchButtonSignature: string = '';
 
@@ -1758,7 +1873,8 @@ export class CYLSearchBarView {
    */
   get searchButtonItem(): CYLSearchBarItem {
     const signature = `${this.searchButtonStyle}|${this.searchButtonTitle ?? ''}|${this.defaultSearchButtonTitle}|` +
-      `${this.searchButtonImage === undefined ? 0 : 1}|${this.searchButtonLookRevision}`;
+      `${this.searchButtonImage === undefined ? 0 : 1}|${this.searchButtonLookRevision}|` +
+      `${this.isLoading ? this.defaultStopButtonTitle : ''}`;
     if (this.searchButtonModel === undefined || signature !== this.searchButtonSignature) {
       this.searchButtonSignature = signature;
       const item = this.makeSearchButtonItem();
@@ -1888,10 +2004,13 @@ export class CYLSearchBarView {
   }
 
   private makeSearchButtonItem(): CYLSearchBarItem {
-    const look = cylSearchButtonLook(this.searchButtonStyle, this.searchButtonTitle, this.defaultSearchButtonTitle,
-      this.searchButtonImage !== undefined);
+    const look = this.isLoading ? cylSearchStopButtonLook(this.searchButtonStyle, this.defaultStopButtonTitle) :
+      cylSearchButtonLook(this.searchButtonStyle, this.searchButtonTitle, this.defaultSearchButtonTitle,
+        this.searchButtonImage !== undefined);
+    // While loading the one search button is the stop button: the clear icon, never a second button.
+    const builtInImage = this.isLoading ? this.clearImage : $r('sys.symbol.magnifyingglass');
     const item = new CYLSearchBarItem(look.itemStyle, look.title,
-      look.usesBuiltInImage ? $r('sys.symbol.magnifyingglass') : this.searchButtonImage);
+      look.usesBuiltInImage ? builtInImage : this.searchButtonImage);
     item.itemAccessibilityIdentifier = 'CYLSearchBarSearchButton';
     item.cornerRadius = look.cornerRadius;
     item.itemHeight = look.itemHeight;
@@ -1906,10 +2025,16 @@ export class CYLSearchBarView {
 
   /**
    * The search button was tapped: submits the text (`submit()`); an empty text only tells the delegate
-   * (`searchBarViewSearchButtonClicked`); then `searchButtonHandler` runs (iOS `searchButtonTapped`).
+   * (`searchBarViewSearchButtonClicked`); then `searchButtonHandler` runs (iOS `searchButtonTapped`). While `isLoading`
+   * is true the button is the stop button: only `searchBarViewStopButtonClicked` is told.
    */
   searchButtonTapped(): void {
-    if (cylSearchButtonTapAction(this.text) === 1) {
+    const action = cylSearchStopButtonTapAction(this.isLoading, this.text);
+    if (action === 2) {
+      this.delegate?.searchBarViewStopButtonClicked?.(this);
+      return;
+    }
+    if (action === 1) {
       this.submit();
     } else {
       this.delegate?.searchBarViewSearchButtonClicked?.(this);
@@ -2831,6 +2956,26 @@ export class CYLSearchBarView {
   }
 
   /**
+   * True while a `NavPathStack` drives the back button (`CYLSearchNavigationTitleBar` with `stack` sets it); the bar then
+   * leaves the button to the stack.
+   */
+  backButtonFollowsStack: boolean = false;
+
+  /**
+   * The bar came back on screen (the component calls it; a host may call it from `onPageShow`): a first-level bar
+   * (`pushesOnTap`) whose back button is still in from the push it played takes it out, at once, so the bar is whole
+   * again and its next tap pushes again. Nothing happens while a `NavPathStack` drives the button, or for a bar that
+   * does not push on tap. Returns whether the button was taken out.
+   */
+  resetBackButtonOnReappear(): boolean {
+    if (!cylSearchBackButtonResetsOnReappear(this.pushesOnTap, this.showsBackButton, this.backButtonFollowsStack)) {
+      return false;
+    }
+    this.hideBackButton(false);
+    return true;
+  }
+
+  /**
    * Keeps the back button in step with the page a `Navigation` shows: a pushed page has it, the first-level (root) page
    * has not. Called by the title bar from the stack's interception, also for the system back gesture.
    */
@@ -2861,6 +3006,7 @@ export class CYLSearchBarView {
    * it from `onPageShow`.
    */
   barDidAppear(): void {
+    this.resetBackButtonOnReappear();
     if (cylSearchShouldFocusOnAppear(this.focusesOnAppear, this.isOnSecondLevelOrDeeperPage, this.iconified,
       this.isEditing)) {
       this.showKeyboardWhenDrawn();
@@ -3123,6 +3269,7 @@ export class CYLSearchBarView {
     }
     this.isEditing = editing;
     if (editing) {
+      this.selectAllIfWanted();
       this.startObservingOutsideTouches();
       this.delegate?.searchBarViewDidBeginEditing?.(this);
     } else {
@@ -3136,6 +3283,20 @@ export class CYLSearchBarView {
       }
       this.delegate?.searchBarViewDidEndEditing?.(this);
     }
+  }
+
+  // `selectsAllOnFocus`: the whole text is selected once the field has the focus (after the tap that focused it placed
+  // the caret), without the system's selection menu.
+  private selectAllIfWanted(): void {
+    if (cylSearchSelectionOnFocus(this.selectsAllOnFocus, this.text.length) === undefined) {
+      return;
+    }
+    setTimeout(() => {
+      const range = cylSearchSelectionOnFocus(this.selectsAllOnFocus && this.isEditing, this.text.length);
+      if (range !== undefined) {
+        this.textField.setTextSelection(range[0], range[1], { menuPolicy: MenuPolicy.HIDE });
+      }
+    }, 50);
   }
 
   /**
@@ -3469,6 +3630,7 @@ export struct CYLSearchBarComponent {
     this.searchBarView.uiContext = this.getUIContext();
     this.searchBarView.componentWillAppear();
     this.searchBarView.defaultSearchButtonTitle = this.resolvedText($r('app.string.cyl_search_button')) || 'Search';
+    this.searchBarView.defaultStopButtonTitle = this.resolvedText($r('app.string.cyl_search_stop')) || 'Stop';
     if (this.searchBarView.iconifiedByDefault) {
       this.searchBarView.setIconified(true, false);
     }
@@ -3741,7 +3903,7 @@ export struct CYLSearchBarComponent {
 
   // Whether the system is in dark mode (the buttons of the URL style follow it like Android's isNightMode).
   private isDark(): boolean {
-    const context = this.getUIContext().getHostContext();
+    const context = this.getUIContext().getHostContext() as common.UIAbilityContext | undefined;
     return context?.config.colorMode === ConfigurationConstant.ColorMode.COLOR_MODE_DARK;
   }
 
@@ -3856,6 +4018,10 @@ export struct CYLSearchBarComponent {
     .onVisibleAreaChange([0.0, 0.01], (isExpanding: boolean, ratio: number) => {
       const appeared = cylSearchVisibilityAppeared(this.barVisible, ratio);
       this.barVisible = ratio > 0;
+      if (appeared) {
+        // A first-level bar that played its push is whole again when its page shows again.
+        this.searchBarView.resetBackButtonOnReappear();
+      }
       if (appeared && this.searchBarView.focusesOnAppear) {
         this.searchBarView.barDidAppear();
       }
@@ -3946,6 +4112,7 @@ export struct CYLSearchNavigationTitleBar {
       this.onBack();
       return true;
     };
+    bar.backButtonFollowsStack = this.stack !== undefined;
     this.stack?.setInterception({
       willShow: (from: NavDestinationContext | NavBar, to: NavDestinationContext | NavBar,
         operation: NavigationOperation, isAnimated: boolean) => {

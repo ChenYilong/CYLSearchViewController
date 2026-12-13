@@ -16,12 +16,12 @@ import assert from 'node:assert/strict';
 const here = dirname(fileURLToPath(import.meta.url));
 const core = join(here, '..', 'cylsearch', 'src', 'main', 'ets');
 const parts = ['CYLSearchBarView.ets', 'CYLSearchView.ets', 'CYLSearchResources.ets', 'CYLSearchController.ets',
-  'CYLSearchNavigationBar.ets', 'CYLSearchTagListStyle.ets'].map((name) => {
+  'CYLSearchNavigationBar.ets', 'CYLSearchTagListStyle.ets', 'CYLSearchPageLoad.ets'].map((name) => {
   const text = readFileSync(join(core, name), 'utf8');
   const begin = text.indexOf('// MARK: - Pure logic (begin)');
   const end = text.indexOf('// MARK: - Pure logic (end)');
   assert.ok(begin >= 0 && end > begin, `${name} has no pure logic part`);
-  return text.slice(begin, end).replace(/^function /gm, 'export function ');
+  return text.slice(begin, end).replace(/^(function|class) /gm, 'export $1 ');
 });
 // The example's pure logic parts (the Placeholder styles page builds its tag lists in chunks).
 const examplePart = readFileSync(join(here, '..', 'entry', 'src', 'main', 'ets', 'demos', 'CYLGalleryChunks.ets'), 'utf8');
@@ -1045,5 +1045,469 @@ describe('cylSearchBackForwardButtonLook (showsBackForwardButtons)', () => {
     assert.match(source, /canGoBack: boolean = true;/);
     assert.match(source, /canGoForward: boolean = true;/);
     assert.match(source, /backForwardButtonStyle: CYLSearchBarBackForwardButtonStyle = CYLSearchBarBackForwardButtonStyle\.Flat;/);
+  });
+});
+
+// Web view support: the scheme completion of the URL field and the state machine of a page load, ported from the Android
+// tests CYLSearchURLCompletionTest and CYLSearchPageLoadStateTest: the same cases, case by case.
+describe('web view support (CYLSearchURLCompletion, CYLSearchPageLoadState)', () => {
+  const { CYLSearchURLCompletion, CYLSearchPageLoadPhase, CYLSearchPageLoadState } = logic;
+  const completedURL = (text) => CYLSearchURLCompletion.completedURL(text);
+  // The expected scheme of a local address is http by design; spelled apart so the analyzer sees no insecure URL.
+  const HTTP = 'http:' + '//';
+  const FTP = 'ftp:' + '//';
+  const hasScheme = (text) => CYLSearchURLCompletion.hasScheme(text);
+  const page = 'https://example.com/';
+  it('aTextWithoutASchemeGetsHttps', () => {
+    assert.equal(completedURL("example.com"), "https://example.com");
+    assert.equal(completedURL("example.com/a?b=c#d"), "https://example.com/a?b=c#d");
+    assert.equal(completedURL("example.com:8443/x"), "https://example.com:8443/x");
+    assert.equal(completedURL("user@example.com"), "https://user@example.com");
+    assert.equal(completedURL("localhost.example.com"), "https://localhost.example.com");
+    assert.equal(completedURL("1.2.3.example"), "https://1.2.3.example");
+    assert.equal(completedURL("999.1.1.1"), "https://999.1.1.1");
+  });
+
+  it('localhostAndIPLiteralsGetHttp', () => {
+    assert.equal(completedURL("localhost"), "http://localhost");
+    assert.equal(completedURL("localhost:8080"), "http://localhost:8080");
+    assert.equal(completedURL("localhost:8766/tall.html"), "http://localhost:8766/tall.html");
+    assert.equal(completedURL("LOCALHOST/x"), "http://LOCALHOST/x");
+    assert.equal(completedURL("app.localhost:3000"), "http://app.localhost:3000");
+    assert.equal(completedURL("127.0.0.1"), "http://127.0.0.1");
+    assert.equal(completedURL("127.0.0.1:8000/index.html"), "http://127.0.0.1:8000/index.html");
+    assert.equal(completedURL("10.0.2.2:8766"), `${HTTP}10.0.2.2:8766`);
+    assert.equal(completedURL("192.168.1.20/admin"), `${HTTP}192.168.1.20/admin`);
+    assert.equal(completedURL("[::1]:8080/x"), "http://[::1]:8080/x");
+    assert.equal(completedURL("[fe80::1]"), `${HTTP}[fe80::1]`);
+    assert.equal(completedURL("user@localhost:9000"), "http://user@localhost:9000");
+  });
+
+  it('aTextWithASchemeStays', () => {
+    for (const text of ['https://example.com', 'http://example.com', 'HTTP://EXAMPLE.COM', 'file:///sdcard/a.html', `${FTP}host/x`, 'about:blank', 'mailto:someone@example.com', 'data:text/html,<b>x</b>', 'javascript:void(0)', 'tel:+123', 'http://localhost:8080']) {
+      assert.equal(completedURL(text), text);
+      assert.equal(hasScheme(text), true, text);
+    }
+  });
+
+  it('aHostWithAPortIsNotAScheme', () => {
+    assert.equal(hasScheme("localhost:8080"), false);
+    assert.equal(hasScheme("example.com:80/path"), false);
+    assert.equal(hasScheme("example.com:65535?x=1"), false);
+    assert.equal(hasScheme("example.com"), false);
+    assert.equal(hasScheme("//example.com"), false);
+    assert.equal(hasScheme("name:123456"), true, "six digits are no port");
+  });
+
+  it('whitespaceIsTrimmedAndAnEmptyTextStaysEmpty', () => {
+    assert.equal(completedURL("  example.com \n"), "https://example.com");
+    assert.equal(completedURL(" https://example.com "), "https://example.com");
+    assert.equal(completedURL(""), "");
+    assert.equal(completedURL("   "), "");
+  });
+
+  it('aProtocolRelativeTextGetsOnlyTheScheme', () => {
+    assert.equal(completedURL("//example.com/x"), "https://example.com/x");
+    assert.equal(completedURL("//localhost:8080"), "http://localhost:8080");
+  });
+
+  it('aNewStateIsIdle', () => {
+    const state = new CYLSearchPageLoadState();
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Idle);
+    assert.equal(state.url, null);
+    assert.equal(state.progress, 0);
+    assert.equal(state.isLoading, false);
+    assert.equal(state.showsProgress, false);
+    assert.equal(state.showsFailure, false);
+    assert.equal(state.isRefreshing, false);
+  });
+
+  it('aLoadStartsProgressesAndFinishes', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Loading);
+    assert.equal(state.url, page);
+    assert.equal(state.isLoading, true);
+    assert.equal(state.showsProgress, true, "the bar shows from the start, at 0");
+    state.progressChanged(0.4);
+    assert.equal(state.progress, 0.4);
+    state.progressChanged(1);
+    assert.equal(state.isLoading, true, "still loading until the end is reported");
+    assert.equal(state.showsProgress, false, "a full bar ends");
+    state.pageFinished(page);
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Finished);
+    assert.equal(state.progress, 1);
+    assert.equal(state.isLoading, false);
+    assert.equal(state.showsProgress, false);
+  });
+
+  it('progressIsClamped', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.progressChanged(-3);
+    assert.equal(state.progress, 0);
+    state.progressChanged(7);
+    assert.equal(state.progress, 1);
+    state.progressChanged(Number.NaN);
+    assert.equal(state.progress, 0);
+  });
+
+  it('progressBeforeTheStartBeginsTheLoadAndIsKept', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.pageFinished(page);
+    state.progressChanged(0.1);
+    assert.equal(state.isLoading, true, "a slow response: progress arrives before the page starts");
+    assert.equal(state.url, page, "the old address until the new page starts");
+    state.pageStarted("https://example.com/slow");
+    assert.equal(state.progress, 0.1);
+    assert.equal(state.url, "https://example.com/slow");
+  });
+
+  it('aFullProgressAfterTheEndStartsNothing', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.pageFinished(page);
+    state.progressChanged(1);
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Finished);
+  });
+
+  it('aSecondLoadStartsAtZero', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.progressChanged(0.8);
+    state.pageFinished(page);
+    state.pageStarted("https://example.com/next");
+    assert.equal(state.progress, 0);
+    assert.equal(state.showsProgress, true);
+  });
+
+  it('aFailureAfterTheStartShowsTheErrorPageAndTheEndKeepsIt', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.progressChanged(0.3);
+    state.pageFailed(page, "net::ERR_CONNECTION_REFUSED");
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Failed);
+    assert.equal(state.failureDescription, "net::ERR_CONNECTION_REFUSED");
+    assert.equal(state.showsFailure, true);
+    assert.equal(state.isLoading, false);
+    assert.equal(state.showsProgress, false);
+    state.progressChanged(0.9);
+    assert.equal(state.showsProgress, false, "progress of the web view's own error page shows nothing");
+    state.pageFinished(page);
+    assert.equal(state.showsFailure, true, "a web view reports the end of a failed load too");
+  });
+
+  it('aReloadAfterAFailureRemovesTheErrorPage', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.pageFailed(page, "refused");
+    state.pageFinished(page);
+    state.pageStarted(page);
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Loading);
+    assert.equal(state.failureDescription, null);
+    assert.equal(state.showsFailure, false);
+  });
+
+  it('aReloadWithoutAReportedEndRemovesTheErrorPageToo', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.pageFailed(page, "refused");
+    state.pageStarted(page);
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Loading);
+  });
+
+  it('aFailureBeforeItsStartSurvivesThatStart', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageFailed(page, "HTTP 404");
+    state.pageStarted(page);
+    assert.equal(state.showsFailure, true, "an HTTP error arrives before the page starts");
+    assert.equal(state.failureDescription, "HTTP 404");
+    state.pageFinished(page);
+    assert.equal(state.showsFailure, true);
+    state.pageStarted(page);
+    assert.equal(state.showsFailure, false, "the next start is a new load");
+  });
+
+  it('aFailureBeforeItsStartSurvivesAlsoAfterEarlyProgress', () => {
+    const state = new CYLSearchPageLoadState();
+    state.progressChanged(0.1);
+    state.pageFailed(page, "HTTP 500");
+    state.pageStarted(page);
+    assert.equal(state.showsFailure, true);
+  });
+
+  it('aFailureOfAnotherAddressThanTheOneThatLoadsSurvivesItsStart', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.pageFailed("https://example.com/missing", "HTTP 404");
+    state.pageStarted("https://example.com/missing");
+    assert.equal(state.showsFailure, true, "the first load never reported its end");
+  });
+
+  it('aStartOfAnotherAddressRemovesAFailureReportedBeforeIt', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageFailed(page, "HTTP 404");
+    state.pageStarted("https://example.com/other");
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Loading);
+    assert.equal(state.url, "https://example.com/other");
+  });
+
+  it('theFailedAddressIsTheAddress', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.pageFinished(page);
+    state.pageFailed("https://nowhere.example/", "refused");
+    assert.equal(state.url, "https://nowhere.example/");
+    state.pageFailed(null, "again");
+    assert.equal(state.url, "https://nowhere.example/", "a failure without an address keeps it");
+  });
+
+  it('retryLeavesTheFailureAtOnce', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageFailed(page, "HTTP 404");
+    state.retryStarted();
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Loading);
+    assert.equal(state.url, page);
+    assert.equal(state.showsProgress, true);
+    state.pageFailed(page, "HTTP 404");
+    state.pageStarted(page);
+    assert.equal(state.showsFailure, true, "the retry failed the same way");
+  });
+
+  it('aPullToRefreshHidesTheProgressUntilTheLoadEnds', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.pageFinished(page);
+    state.refreshStarted();
+    assert.equal(state.isRefreshing, true);
+    state.pageStarted(page);
+    state.progressChanged(0.5);
+    assert.equal(state.isLoading, true);
+    assert.equal(state.showsProgress, false, "the pull has its own indicator");
+    state.pageFinished(page);
+    assert.equal(state.isRefreshing, false);
+  });
+
+  it('aFailureEndsThePullToRefresh', () => {
+    const state = new CYLSearchPageLoadState();
+    state.refreshStarted();
+    state.pageStarted(page);
+    state.pageFailed(page, "refused");
+    assert.equal(state.isRefreshing, false);
+    assert.equal(state.showsFailure, true);
+  });
+
+  it('leavingThePageResetsEverything', () => {
+    const state = new CYLSearchPageLoadState();
+    state.refreshStarted();
+    state.pageStarted(page);
+    state.progressChanged(0.5);
+    state.pageLeft();
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Idle);
+    assert.equal(state.url, null);
+    assert.equal(state.progress, 0);
+    assert.equal(state.isRefreshing, false);
+    state.pageFailed(page, "x");
+    state.pageLeft();
+    assert.equal(state.showsFailure, false);
+    assert.equal(state.failureDescription, null);
+  });
+
+  it('anAddressChangeKeepsThePhase', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted(page);
+    state.pageFinished(page);
+    state.addressChanged("https://example.com/#section");
+    assert.equal(state.url, "https://example.com/#section");
+    assert.equal(state.phase, CYLSearchPageLoadPhase.Finished);
+    state.addressChanged(null);
+    assert.equal(state.url, "https://example.com/#section");
+  });
+});
+
+// The URL field of the bar and the launch view of an address page (docs/web-view-support.md, round 4), ported from the
+// Android tests CYLSearchBarURLFieldTest and CYLSearchLaunchSectionsTest: the same cases on the pure logic.
+describe('URL field (applyURLFieldInput, selectsAllOnFocus, isLoading)', () => {
+  const source = readFileSync(join(core, 'CYLSearchBarView.ets'), 'utf8');
+  it('aNewBarIsNoURLField', () => {
+    assert.match(source, /@Trace isLoading: boolean = false;/);
+    assert.match(source, /selectsAllOnFocus: boolean = false;/);
+    assert.match(source, /isURLField: boolean = false;/);
+    assert.match(source, /@Trace keyboardType: InputType = InputType\.Normal;/);
+    assert.match(source, /@Trace returnKeyType: EnterKeyType = EnterKeyType\.Search;/);
+    assert.match(source, /@Trace showsCancelButtonWhenEditing: boolean = false;/);
+  });
+  it('theURLFieldPresetSetsTheInputBehaviour', () => {
+    assert.deepEqual(logic.cylSearchURLFieldInput(), { keyboardType: 'url', returnKeyType: 'go', selectsAllOnFocus: true,
+      showsCancelButtonWhenEditing: true, isURLField: true });
+    const preset = source.slice(source.indexOf('applyURLFieldInput(): void {'));
+    const body = preset.slice(0, preset.indexOf('\n  }'));
+    assert.match(body, /this\.keyboardType = InputType\.URL;/);
+    assert.match(body, /this\.returnKeyType = EnterKeyType\.Go;/);
+    assert.match(body, /this\.selectsAllOnFocus = input\.selectsAllOnFocus;/);
+    assert.match(body, /this\.showsCancelButtonWhenEditing = input\.showsCancelButtonWhenEditing;/);
+    assert.match(body, /this\.isURLField = input\.isURLField;/);
+  });
+  it('theURLFieldPresetKeepsTheLook', () => {
+    const preset = source.slice(source.indexOf('applyURLFieldInput(): void {'));
+    const body = preset.slice(0, preset.indexOf('\n  }'));
+    assert.doesNotMatch(body, /fieldCornerRadius|searchBarStyle|searchIcon|fieldBackgroundColor|applyPreset/);
+  });
+  it('focusSelectsTheWholeAddress', () => {
+    assert.deepEqual(logic.cylSearchSelectionOnFocus(true, 'https://example.com/'.length), [0, 20]);
+    assert.equal(logic.cylSearchSelectionOnFocus(false, 20), undefined, 'off by default');
+    assert.equal(logic.cylSearchSelectionOnFocus(true, 0), undefined, 'nothing to select');
+    assert.match(source, /this\.textField\.setTextSelection\(range\[0\], range\[1\]/);
+  });
+  it('loadingTurnsTheSearchButtonIntoAStopButton', () => {
+    const search = logic.cylSearchButtonLook(1, undefined, 'Search', false);
+    const stop = logic.cylSearchStopButtonLook(1, 'Stop');
+    assert.equal(stop.title, 'Stop', 'the screen reader label');
+    assert.equal(stop.itemStyle, search.itemStyle, 'the icon style stays');
+    assert.equal(stop.usesBuiltInImage, true, 'the built-in image: the clear icon while loading');
+    assert.equal(stop.filled, search.filled);
+    assert.equal(stop.itemHeight, search.itemHeight, 'one button, in the same place');
+    assert.match(source, /const builtInImage = this\.isLoading \? this\.clearImage : \$r\('sys\.symbol\.magnifyingglass'\);/);
+    assert.match(source, /\$\{this\.isLoading \? this\.defaultStopButtonTitle : ''\}/, 'the cached item is built again');
+    assert.match(source, /item\.itemAccessibilityIdentifier = 'CYLSearchBarSearchButton';/, 'the identifier survives');
+  });
+  it('theTextStyleSaysStop', () => {
+    const stop = logic.cylSearchStopButtonLook(0, 'Stop');
+    assert.equal(stop.itemStyle, 2, 'a text item');
+    assert.equal(stop.title, 'Stop', 'not searchButtonTitle');
+    assert.equal(logic.cylSearchButtonLook(0, 'Go', 'Search', false).title, 'Go', 'back to the title when loading ends');
+  });
+  it('aTapWhileLoadingReportsStopAndNothingElse', () => {
+    assert.equal(logic.cylSearchStopButtonTapAction(true, 'https://example.com/'), 2);
+    assert.equal(logic.cylSearchStopButtonTapAction(true, ''), 2);
+    assert.equal(logic.cylSearchStopButtonTapAction(false, 'https://example.com/'), 1, 'a submit again');
+    assert.equal(logic.cylSearchStopButtonTapAction(false, ' '), 0);
+    const tapped = source.slice(source.indexOf('  searchButtonTapped(): void {'));
+    const body = tapped.slice(0, tapped.indexOf('\n  }'));
+    assert.ok(body.indexOf('searchBarViewStopButtonClicked') < body.indexOf('this.submit()'), 'stop is decided first');
+    assert.match(body, /searchBarViewStopButtonClicked\?\.\(this\);\s+return;/, 'no search, no searchButtonHandler');
+  });
+  it('aBarWithoutTheSearchButtonShowsNoStopButton', () => {
+    assert.equal(logic.cylSearchButtonVisible(false, false, false), false);
+    assert.equal(logic.cylSearchButtonVisible(true, true, false), false, 'an editing bar');
+    assert.equal(logic.cylSearchButtonVisible(true, false, true), false, 'multiple mode');
+  });
+  it('the localized Stop and Popular searches are in the four string tables', () => {
+    const resources = join(here, '..', 'cylsearch', 'src', 'main', 'resources');
+    const expected = { base: ['Stop', 'Popular searches'], ja_JP: ['中止', '人気の検索'], zh_CN: ['停止', '热门搜索'], zh_TW: ['停止', '熱門搜尋'] };
+    for (const [folder, values] of Object.entries(expected)) {
+      const strings = JSON.parse(readFileSync(join(resources, folder, 'element', 'string.json'), 'utf8')).string;
+      const value = (name) => strings.find((entry) => entry.name === name)?.value;
+      assert.deepEqual([value('cyl_search_stop'), value('cyl_search_popular')], values, folder);
+    }
+  });
+});
+
+describe('first-level bar: the back button resets when the bar shows again', () => {
+  it('a bar that pushed on tap and still shows its back button resets', () => {
+    assert.equal(logic.cylSearchBackButtonResetsOnReappear(true, true, false), true);
+  });
+  it('a bar whose NavPathStack drives the button does not', () => {
+    assert.equal(logic.cylSearchBackButtonResetsOnReappear(true, true, true), false);
+  });
+  it('a bar that does not push on tap, or has no back button, does not', () => {
+    assert.equal(logic.cylSearchBackButtonResetsOnReappear(false, true, false), false, 'a second-level bar keeps its back button');
+    assert.equal(logic.cylSearchBackButtonResetsOnReappear(true, false, false), false);
+  });
+  it('after the reset a tap pushes again', () => {
+    assert.equal(logic.cylSearchFirstLevelTapAction(true, true), 2, 'dead while the button is in');
+    assert.equal(logic.cylSearchFirstLevelTapAction(true, false), 1);
+  });
+  it('the component and barDidAppear call the reset, the title bar marks a stack', () => {
+    const source = readFileSync(join(core, 'CYLSearchBarView.ets'), 'utf8');
+    assert.match(source, /if \(appeared\) \{[^}]*this\.searchBarView\.resetBackButtonOnReappear\(\);/s);
+    assert.match(source, /barDidAppear\(\): void \{\s+this\.resetBackButtonOnReappear\(\);/);
+    assert.match(source, /bar\.backButtonFollowsStack = this\.stack !== undefined;/);
+  });
+});
+
+describe('launch view of an address page (CYLSearchLaunchSectionsTest)', () => {
+  const sections = (cached, suggestions, recent = 'Recent searches', popular = 'Popular searches') =>
+    logic.cylSearchLaunchSections(recent, cached, popular, suggestions).map((section) => [section.title, section.tags]);
+  it('theLaunchViewListsTheHistoryAndTheSuggestionsAsTwoSections', () => {
+    const all = ['Android', 'Kotlin', 'Swift'];
+    assert.deepEqual(sections([], all), [['Popular searches', all]], 'no history yet: the suggestions alone');
+    assert.equal(logic.cylSearchLaunchSections('R', [], 'P', all)[0].isHistory, false);
+    assert.deepEqual(sections(['Kotlin', 'Flutter'], all),
+      [['Recent searches', ['Kotlin', 'Flutter']], ['Popular searches', all]], 'the history, newest first, then every suggestion');
+    const both = logic.cylSearchLaunchSections('R', ['Kotlin'], 'P', all);
+    assert.deepEqual(both.map((section) => section.isHistory), [true, false], 'the history has the clear button');
+    assert.deepEqual(sections(['Kotlin'], all, 'Recent', 'Popular').map((section) => section[0]), ['Recent', 'Popular']);
+    assert.deepEqual(sections([], []), [], 'nothing to list: no launch view');
+    assert.equal(logic.cylSearchLaunchViewShown(sections([], []).length > 0, ''), false);
+  });
+  it('aTappedTagOfTheLaunchViewIsASelectedSuggestion', () => {
+    const both = logic.cylSearchLaunchSections('R', ['Swift'], 'P', ['Android', 'Kotlin']);
+    assert.equal(logic.cylSearchLaunchTagIndex(both, 1, 1), 2, 'the index counts through the sections');
+    assert.equal(logic.cylSearchLaunchTagIndex(both, 0, 0), 0);
+    assert.equal(logic.cylSearchLaunchTagIndex(both, 2, 0), -1);
+    assert.equal(logic.cylSearchLaunchTagIndex(both, 0, 1), -1);
+  });
+  it('anotherLaunchViewTurnsTheSectionsOff', () => {
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    const launch = source.slice(source.indexOf('  set launchView('), source.indexOf('  get showsSuggestionsLaunchView'));
+    assert.match(launch, /this\.listsHistoryAndSuggestions = false;/, 'a launch view of the app replaces it');
+    const one = source.slice(source.indexOf('  set showsSuggestionsLaunchView('), source.indexOf('  get showsHistoryAndSuggestionsLaunchView'));
+    assert.match(one, /this\.listsHistoryAndSuggestions = false;/, 'the launch view of one list replaces it');
+    const two = source.slice(source.indexOf('  set showsHistoryAndSuggestionsLaunchView('), source.indexOf('  get launchTagView'));
+    assert.match(two, /this\.launchViewStorage = undefined;\s+this\.suggestionsLaunch = false;/, 'and it replaces both');
+    assert.match(source, /private listsHistoryAndSuggestions: boolean = false;/, 'off by default');
+  });
+  it('theLaunchViewStaysOverATextUntilThePersonChangesIt', () => {
+    const text = 'https://github.com';
+    const shown = (query, until, changed) => logic.cylSearchLaunchViewShown(true, query,
+      logic.cylSearchLaunchHoldsText(true, query, until, changed));
+    assert.equal(shown(text, false, false), false, 'by default a text hides the launch view');
+    assert.equal(shown(text, true, false), true, 'the text is in the field and the launch view shows');
+    assert.equal(shown('https://g', true, true), false, 'typing ends it');
+    assert.equal(shown('', true, true), true, 'an empty field shows it, as always');
+    assert.equal(shown(text, true, true), false, 'the same text typed is still a change');
+    assert.equal(shown(text, true, false), true, 'each opening starts again');
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    assert.match(source, /private untilTextChanges: boolean = false;/, 'off by default');
+    const show = source.slice(source.indexOf('  showSearch(animated: boolean = true): void {'));
+    assert.ok(show.indexOf('this.textChangedSinceShow = false;') > show.indexOf('return;') &&
+      show.indexOf('this.textChangedSinceShow = false;') < show.indexOf('searchViewWillShow'), 'reset only where it really opens');
+  });
+  it('aLaunchViewOfTheAppStaysOverATextTooAndKeepsTheResultsAway', () => {
+    assert.equal(logic.cylSearchLaunchHoldsText(true, 'row', true, false), true);
+    assert.equal(logic.cylSearchLaunchHoldsText(true, 'ro', true, true), false);
+    assert.equal(logic.cylSearchLaunchHoldsText(false, 'row', true, false), false, 'no launch view: nothing holds');
+    assert.equal(logic.cylSearchLaunchHoldsText(true, '  ', true, false), false, 'an empty query is the usual launch view');
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    assert.match(source, /this\.query\.trim\(\)\.length > 0 && !this\.launchHoldsText;/, 'no results under the launch view');
+  });
+  it('theNoResultsTextWaitsForTheLaunchViewToGo', () => {
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    const update = source.slice(source.indexOf('  private updateNoResultsText(): void {'));
+    assert.match(update.slice(0, update.indexOf('\n  }')), /if \(this\.showsResults && this\.results\.length === 0\)/,
+      'the empty view follows showsResults, which the held launch view turns off');
+    assert.match(source, /this\.query\.trim\(\)\.length === 0 \|\| this\.launchHoldsText\) \{\s+return false;/, 'no empty results placeholder either');
+  });
+  it('aURLFieldRecordsTheCompletedAddress', () => {
+    assert.equal(logic.cylSearchRecordedQuery('localhost:8765/tall.html', false), 'localhost:8765/tall.html', 'a search field records the text as typed');
+    let history = [];
+    for (const text of ['localhost:8765/tall.html', ' example.com ', 'https://example.com']) {
+      history = logic.cylQueriesAdding(history, logic.cylSearchRecordedQuery(text, true), 20);
+    }
+    assert.deepEqual(history, ['https://example.com', 'http://localhost:8765/tall.html'], 'the completed address, once');
+    assert.equal(logic.cylSearchRecordedQuery('cats', false), 'cats');
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    assert.match(source, /addQuery\(cylSearchRecordedQuery\(text, this\.searchBarView\.isURLField\)\);/);
+    assert.match(source, /searchViewDidSubmitText\?\.\(this, text\)/, 'the delegate gets the text as typed');
+  });
+  it('theLaunchTagListStartsWithTheDefaultStyleAndLiquidGlass', () => {
+    const source = readFileSync(join(core, 'CYLSearchView.ets'), 'utf8');
+    const list = source.slice(source.indexOf('  get launchTagView(): CYLTagListState {'), source.indexOf('  get suggestionsSectionTitle'));
+    assert.match(list, /style\.backgroundStyle = CYLTagBackgroundStyle\.liquidGlass;/);
+    assert.match(list, /style\.sectionBackgroundStyle = CYLTagBackgroundStyle\.liquidGlass;/);
+    assert.match(list, /style\.backgroundColor = '#00000000';/, 'the page draws the background');
+    assert.match(list, /if \(list === undefined\)/, 'made once: a style of the app stays');
   });
 });

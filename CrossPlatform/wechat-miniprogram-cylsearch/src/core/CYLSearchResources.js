@@ -8,6 +8,7 @@
 'use strict';
 
 // Generated from harmonyos/cylsearch/src/main/resources/*/element/string.json (the Android strings). Do not edit.
+// ("cyl_search_popular" and "cyl_search_stop" were copied by hand from those files on 2026-12-13: no generator is in the repository.)
 const STRINGS = {
  "en": {
   "cyl_multisearch_add": "New search",
@@ -24,6 +25,8 @@ const STRINGS = {
   "cyl_search_clearRecent": "Clear recent searches",
   "cyl_search_field": "Search",
   "cyl_search_placeholder": "Filter results",
+  "cyl_search_popular": "Popular searches",
+  "cyl_search_stop": "Stop",
   "cyl_search_recent": "Recent searches",
   "cyl_search_recentCleared": "Recent searches cleared",
   "cyl_search_submit": "Search",
@@ -47,6 +50,8 @@ const STRINGS = {
   "cyl_search_clearRecent": "最近の検索を消去",
   "cyl_search_field": "検索",
   "cyl_search_placeholder": "結果を絞り込む",
+  "cyl_search_popular": "人気の検索",
+  "cyl_search_stop": "中止",
   "cyl_search_recent": "最近の検索",
   "cyl_search_recentCleared": "最近の検索を消去しました",
   "cyl_search_submit": "検索",
@@ -70,6 +75,8 @@ const STRINGS = {
   "cyl_search_clearRecent": "清除最近搜索",
   "cyl_search_field": "搜索",
   "cyl_search_placeholder": "筛选结果",
+  "cyl_search_popular": "热门搜索",
+  "cyl_search_stop": "停止",
   "cyl_search_recent": "最近搜索",
   "cyl_search_recentCleared": "已清除最近搜索",
   "cyl_search_submit": "搜索",
@@ -93,6 +100,8 @@ const STRINGS = {
   "cyl_search_clearRecent": "清除最近搜尋",
   "cyl_search_field": "搜尋",
   "cyl_search_placeholder": "篩選結果",
+  "cyl_search_popular": "熱門搜尋",
+  "cyl_search_stop": "停止",
   "cyl_search_recent": "最近搜尋",
   "cyl_search_recentCleared": "已清除最近搜尋",
   "cyl_search_submit": "搜尋",

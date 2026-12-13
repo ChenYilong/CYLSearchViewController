@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by hand, Android only so far (docs/web-view-support.md): the texts of the URL field's loading state. They move
+     into the iOS bundle (Resources/CYLSearchViewController.bundle, key "search.stop") when iOS gets that state; then
+     scripts/import-ios-resources.py writes them into cyl_search_strings.xml and this file goes away. -->
+<resources>
+    <string name="cyl_search_stop">Stop</string>
+</resources>

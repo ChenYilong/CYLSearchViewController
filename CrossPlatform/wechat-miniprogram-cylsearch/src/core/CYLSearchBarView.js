@@ -126,6 +126,41 @@ function cylSearchButtonTapAction(text) {
   return typeof text === 'string' && text.trim().length > 0 ? 1 : 0;
 }
 
+/**
+ * What a tap on the default search button does: 2 while the page of the field's address loads (the button is the stop
+ * button: only `searchBarViewStopButtonClicked`, no submit and no `searchButtonHandler`), else what
+ * `cylSearchButtonTapAction` says (Android `searchButtonTapped`).
+ */
+function cylSearchStopButtonTapAction(isLoading, text) {
+  return isLoading ? 2 : cylSearchButtonTapAction(text);
+}
+
+/**
+ * The look of the default search button while `isLoading` is true: the look of its style with the localized "Stop" as
+ * the title (the text of the "text" style, the screen reader label of the "icon" style) and the core's clear icon in
+ * place of the magnifier or `searchButtonImage`; `searchButtonTitle` is not used (Android `makeSearchButtonItem`).
+ */
+function cylSearchStopButtonLook(style, stopTitle) {
+  return cylSearchButtonLook(style, undefined, stopTitle, false);
+}
+
+/**
+ * The values `applyURLFieldInput()` sets (Android `applyURLFieldInput`): Go as the return key (WeChat's input has no URL
+ * keyboard, so `keyboardType` stays "text"), the whole text selected on focus, Cancel shown while editing, and the field
+ * marked as an address field.
+ */
+function cylSearchURLFieldInput() {
+  return { keyboardType: 'text', returnKeyType: 'go', selectsAllOnFocus: true, showsCancelButtonWhenEditing: true, isURLField: true };
+}
+
+/**
+ * The selection the field gets when it takes the focus, as its start and end: the whole text with `selectsAllOnFocus`,
+ * undefined (the caret stays where the system put it) without it or for an empty text.
+ */
+function cylSearchSelectionOnFocus(selectsAllOnFocus, textLength) {
+  return selectsAllOnFocus && textLength > 0 ? [0, textLength] : undefined;
+}
+
 /** The colors of the filled icon style, inverse of the color mode: black with a white magnifier, white with black in dark. */
 function cylSearchButtonColors(dark) {
   return dark === true ? { fill: '#FFFFFF', glyph: '#000000' } : { fill: '#000000', glyph: '#FFFFFF' };
@@ -168,12 +203,15 @@ const CYLSearchBarBackForwardButtonStyle = Object.freeze({
  */
 function cylBackForwardButtonLook(style, dark) {
   const glass = style === CYLSearchBarBackForwardButtonStyle.LiquidGlass;
+  const glassFill = dark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.45)';
+  const flatFill = dark ? '#2C2C2E' : '#F2F2F7';
+  const fill = glass ? glassFill : flatFill;
   return {
     size: 36,
     backChevron: '‹',
     forwardChevron: '›',
     glass,
-    fill: glass ? (dark ? 'rgba(255, 255, 255, 0.25)' : 'rgba(255, 255, 255, 0.45)') : (dark ? '#2C2C2E' : '#F2F2F7'),
+    fill,
     borderWidth: glass ? 1 : 0,
     disabledAlpha: 0.35,
   };
@@ -411,6 +449,7 @@ class CYLSearchBarViewDelegate {
     this.searchBarViewVoiceButtonClicked = undefined;
     this.searchBarViewBackButtonClicked = undefined;
     this.searchBarViewForwardButtonClicked = undefined;
+    this.searchBarViewStopButtonClicked = undefined;
     this.searchBarViewShouldSubmitText = undefined;
     this.searchBarViewDidChangeIconified = undefined;
     this.searchBarViewDidSelectItem = undefined;
@@ -874,6 +913,26 @@ class CYLSearchBarView {
     this.searchButtonImage = undefined;
     /** Called on each tap of the search button, after the text was submitted (iOS `searchButtonHandler`). */
     this.searchButtonHandler = undefined;
+    /**
+     * Whether the page of the field's address is loading; false by default. While true the default search button is a stop
+     * button (the clear icon in the "icon" style, the localized "Stop" in the "text" style) and a tap tells the delegate
+     * `searchBarViewStopButtonClicked` instead of searching (`searchButtonHandler` is not called). A bar without the
+     * default search button shows no stop button (Android `isLoading`). `<cyl-search-bar isLoading>` draws it.
+     */
+    this.isLoading = false;
+    /**
+     * Whether the whole text is selected when the field gets the focus, as a browser's address field does; false by
+     * default (Android `selectsAllOnFocus`).
+     */
+    this.selectsAllOnFocus = false;
+    /**
+     * Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted
+     * text in its history as the completed address (`CYLSearchURLCompletion.completedURL`); false by default (Android
+     * `isURLField`).
+     */
+    this.isURLField = false;
+    /** The localized "Stop" of the stop button (`isLoading`); the component sets it from the string table. */
+    this.defaultStopButtonTitle = 'Stop';
     /** The localized "Search", set by `<cyl-search-bar>`. */
     this.defaultSearchButtonTitle = CYLSearchResources.localizedString(undefined, 'search.button');
     this.searchButtonModel = undefined;
@@ -1387,7 +1446,7 @@ class CYLSearchBarView {
    */
   get searchButtonItem() {
     const signature = [this.searchButtonStyle, this.searchButtonTitle || '', this.defaultSearchButtonTitle,
-      this.searchButtonImage ? 1 : 0].join('|');
+      this.searchButtonImage ? 1 : 0, this.isLoading ? this.defaultStopButtonTitle : ''].join('|');
     if (!this.searchButtonModel || signature !== this.searchButtonSignature) {
       this.searchButtonSignature = signature;
       this.searchButtonModel = this.makeSearchButtonItem();
@@ -1396,10 +1455,12 @@ class CYLSearchBarView {
   }
 
   makeSearchButtonItem() {
-    const look = cylSearchButtonLook(this.searchButtonStyle, this.searchButtonTitle, this.defaultSearchButtonTitle,
-      Boolean(this.searchButtonImage));
-    const item = new CYLSearchBarItem(look.itemStyle, look.title,
-      look.usesBuiltInImage ? $r('sys.symbol.magnifyingglass') : this.searchButtonImage);
+    const look = this.isLoading ? cylSearchStopButtonLook(this.searchButtonStyle, this.defaultStopButtonTitle)
+      : cylSearchButtonLook(this.searchButtonStyle, this.searchButtonTitle, this.defaultSearchButtonTitle,
+        Boolean(this.searchButtonImage));
+    // While loading the one search button is the stop button: the clear icon, never a second button.
+    const builtInImage = this.isLoading ? this.clearImage : $r('sys.symbol.magnifyingglass');
+    const item = new CYLSearchBarItem(look.itemStyle, look.title, look.usesBuiltInImage ? builtInImage : this.searchButtonImage);
     item.itemAccessibilityIdentifier = 'CYLSearchBarSearchButton';
     item.cornerRadius = look.cornerRadius;
     item.itemHeight = look.itemHeight;
@@ -1410,11 +1471,31 @@ class CYLSearchBarView {
   }
 
   /**
+   * The URL field preset, for a field that holds an address: Go as the return key, the whole text selected on focus and
+   * Cancel shown while editing (WeChat's input has no URL keyboard and no capitalization or correction setting). It sets
+   * input behaviour only, so it combines with any look. Complete the typed text with
+   * `CYLSearchURLCompletion.completedURL` (Android `applyURLFieldInput()`).
+   */
+  applyURLFieldInput() {
+    const input = cylSearchURLFieldInput();
+    this.isURLField = input.isURLField;
+    this.returnKeyType = input.returnKeyType;
+    this.selectsAllOnFocus = input.selectsAllOnFocus;
+    this.showsCancelButtonWhenEditing = input.showsCancelButtonWhenEditing;
+  }
+
+  /**
    * The search button was tapped: submits the text (`submit()`); an empty text only tells the delegate
-   * (`searchBarViewSearchButtonClicked`); then `searchButtonHandler` runs (iOS `searchButtonTapped`).
+   * (`searchBarViewSearchButtonClicked`); then `searchButtonHandler` runs (iOS `searchButtonTapped`). While `isLoading`
+   * is true the button is the stop button: only `searchBarViewStopButtonClicked` is told.
    */
   searchButtonTapped() {
-    if (cylSearchButtonTapAction(this.text) === 1) this.submit();
+    const action = cylSearchStopButtonTapAction(this.isLoading, this.text);
+    if (action === 2) {
+      tell(this.delegate, 'searchBarViewStopButtonClicked', this);
+      return;
+    }
+    if (action === 1) this.submit();
     else tell(this.delegate, 'searchBarViewSearchButtonClicked', this);
     if (this.searchButtonHandler) this.searchButtonHandler(this);
   }
@@ -1838,6 +1919,10 @@ module.exports = {
   CYL_SEARCH_TOUCH_WIDTH,
   cylSearchButtonLook,
   cylSearchButtonTapAction,
+  cylSearchStopButtonTapAction,
+  cylSearchStopButtonLook,
+  cylSearchURLFieldInput,
+  cylSearchSelectionOnFocus,
   cylSearchButtonTrailingInset,
   cylSearchButtonColors,
   cylApplySearchButtonLook,

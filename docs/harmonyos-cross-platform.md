@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 95/100 (544 of 569 rows; API 519/544, demos 25/25; TODO left 25).
+Score: 99/100 (565 of 569 rows; API 540/544, demos 25/25; TODO left 4).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -581,28 +581,28 @@ Score: 95/100 (544 of 569 rows; API 519/544, demos 25/25; TODO left 25).
 | `CYLSearchBarPreset.outlined` | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | `CYLSearchBarView.applyPreset` |
-| **enum `CYLSearchPageLoadPhase`** | TODO |
+| **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.idle` | TODO |
 | `CYLSearchPageLoadPhase.loading` | TODO |
 | `CYLSearchPageLoadPhase.finished` | TODO |
 | `CYLSearchPageLoadPhase.failed` | TODO |
-| **class `CYLSearchPageLoadState`** | TODO |
-| `CYLSearchPageLoadState.phase` | TODO |
-| `CYLSearchPageLoadState.url` | TODO |
-| `CYLSearchPageLoadState.progress` | TODO |
-| `CYLSearchPageLoadState.failureDescription` | TODO |
-| `CYLSearchPageLoadState.isRefreshing` | TODO |
-| `CYLSearchPageLoadState.isLoading` | TODO |
-| `CYLSearchPageLoadState.showsProgress` | TODO |
-| `CYLSearchPageLoadState.showsFailure` | TODO |
-| `CYLSearchPageLoadState.pageStarted(_:)` | TODO |
-| `CYLSearchPageLoadState.progressChanged(_:)` | TODO |
-| `CYLSearchPageLoadState.pageFinished(_:)` | TODO |
-| `CYLSearchPageLoadState.pageFailed(_:description:)` | TODO |
-| `CYLSearchPageLoadState.pageLeft()` | TODO |
-| `CYLSearchPageLoadState.addressChanged(_:)` | TODO |
-| `CYLSearchPageLoadState.refreshStarted()` | TODO |
-| `CYLSearchPageLoadState.retryStarted()` | TODO |
+| **class `CYLSearchPageLoadState`** | `CYLSearchPageLoadState` |
+| `CYLSearchPageLoadState.phase` | `CYLSearchPageLoadState.phase` |
+| `CYLSearchPageLoadState.url` | `CYLSearchPageLoadState.url` |
+| `CYLSearchPageLoadState.progress` | `CYLSearchPageLoadState.progress` |
+| `CYLSearchPageLoadState.failureDescription` | `CYLSearchPageLoadState.failureDescription` |
+| `CYLSearchPageLoadState.isRefreshing` | `CYLSearchPageLoadState.isRefreshing` |
+| `CYLSearchPageLoadState.isLoading` | `CYLSearchPageLoadState.isLoading` |
+| `CYLSearchPageLoadState.showsProgress` | `CYLSearchPageLoadState.showsProgress` |
+| `CYLSearchPageLoadState.showsFailure` | `CYLSearchPageLoadState.showsFailure` |
+| `CYLSearchPageLoadState.pageStarted(_:)` | `CYLSearchPageLoadState.pageStarted` |
+| `CYLSearchPageLoadState.progressChanged(_:)` | `CYLSearchPageLoadState.progressChanged` |
+| `CYLSearchPageLoadState.pageFinished(_:)` | `CYLSearchPageLoadState.pageFinished` |
+| `CYLSearchPageLoadState.pageFailed(_:description:)` | `CYLSearchPageLoadState.pageFailed` |
+| `CYLSearchPageLoadState.pageLeft()` | `CYLSearchPageLoadState.pageLeft` |
+| `CYLSearchPageLoadState.addressChanged(_:)` | `CYLSearchPageLoadState.addressChanged` |
+| `CYLSearchPageLoadState.refreshStarted()` | `CYLSearchPageLoadState.refreshStarted` |
+| `CYLSearchPageLoadState.retryStarted()` | `CYLSearchPageLoadState.retryStarted` |
 | **class `CYLSearchResources`** | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | `CYLSearchResources.historyDidChangeNotification` |
@@ -661,9 +661,9 @@ Score: 95/100 (544 of 569 rows; API 519/544, demos 25/25; TODO left 25).
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | `CYLSearchTagListStyle.applyGrid` |
 | `CYLSearchTagListStyle.backgroundStyle(named:)` | `CYLSearchTagListStyle.backgroundStyle` |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | `CYLSearchTagListStyle.applyBackgroundStyle` |
-| **class `CYLSearchURLCompletion`** | TODO |
-| `CYLSearchURLCompletion.completedURL(_:)` | TODO |
-| `CYLSearchURLCompletion.hasScheme(_:)` | TODO |
+| **class `CYLSearchURLCompletion`** | `CYLSearchURLCompletion` |
+| `CYLSearchURLCompletion.completedURL(_:)` | `CYLSearchURLCompletion.completedURL` |
+| `CYLSearchURLCompletion.hasScheme(_:)` | `CYLSearchURLCompletion.hasScheme` |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | `CYLSearchSuggestionStyle.list` |
 | `CYLSearchSuggestionStyle.tags` | `CYLSearchSuggestionStyle.tags` |

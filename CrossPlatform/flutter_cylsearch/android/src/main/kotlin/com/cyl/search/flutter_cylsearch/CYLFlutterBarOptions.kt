@@ -73,6 +73,8 @@ internal class CYLFlutterBarOptions(
         set("searchFieldWidth", { bar.searchFieldWidth }, { bar.searchFieldWidth = it }, ::float)
         set("dismissesKeyboardOnOutsideTouch", { bar.dismissesKeyboardOnOutsideTouch }, { bar.dismissesKeyboardOnOutsideTouch = it }, ::bool)
         set("showsCancelButtonWhenEditing", { bar.showsCancelButtonWhenEditing }, { bar.showsCancelButtonWhenEditing = it }, ::bool)
+        set("selectsAllOnFocus", { bar.selectsAllOnFocus }, { bar.selectsAllOnFocus = it }, ::bool)
+        set("isURLField", { bar.isURLField }, { bar.isURLField = it }, ::bool)
         set("alwaysEnablesCancelButton", { bar.alwaysEnablesCancelButton }, { bar.alwaysEnablesCancelButton = it }, ::bool)
         set("usedAsTableHeaderView", { bar.usedAsTableHeaderView }, { bar.usedAsTableHeaderView = it }, ::bool)
         set("scopeButtonTitles", { bar.scopeButtonTitles }, { bar.scopeButtonTitles = it }, ::strings)

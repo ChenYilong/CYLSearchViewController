@@ -169,6 +169,22 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   artifact names at 1.101.1, which do not exist), the mini program `8af9bfccd0df55bb14269a1c329a9b9b6ccc110e`. iOS takes released
   versions through Swift Package Manager (CYLTabBarController 1.100.6). Sources: `android/merged/gradle.properties`,
   `harmonyos/oh-package.json5`, `CrossPlatform/wechat-miniprogram-cylsearch/package.json`.
+- 2026-12-12, Android only (docs/web-view-support.md): CYLTableViewPlaceHolder `1b728942a143e0671ae7b54c73c11efd0fce9b40` replaces
+  `7ec0a0a6` in `android/merged/gradle.properties` (its branch `feat/webview-support`, draft pull request 82, not on its `master`
+  yet: the HUD top bar, the `PageLoadFailed` scenario, `OnEdge` for any content view). Built: `:cylsearch:testDebugUnitTest`.
+  The Flutter and React Native Android hosts were not built against it. HarmonyOS (`7dbe5e1f`) and the mini program (`8af9bfcc`) keep
+  their pins: the new styles exist on Android only. TODO: move the pin to the merge commit once pull request 82 is merged;
+  `cyl.placeholder.maven=0.1.0` on Maven Central lacks the new API, so a published `cyl-search-view-controller` with the coordinator
+  needs a new CYLTableViewPlaceHolder release first.
+- 2026-12-13, HarmonyOS only (docs/web-view-support.md, "HarmonyOS: re-exports"): `harmonyos/oh-package.json5` names CYLTableViewPlaceHolder
+  `5a3224d1d1c7b64ef69945d0d09a1d055668334f` (replaces `7dbe5e1f`; the same branch and pull request 82 as Android's `1b728942`, with the HarmonyOS
+  port of the HUD top bar and of `PageLoadFailed`) and CollectionViewClassifyMenu `d2fd13bee3471e157421bbfa9630274a6887fd95` (replaces `c8e913ff`;
+  its draft pull request 78: the list title is drawn, close to its board). CYLTabBarController stays `b10d4702`. Android, the mini program
+  and the Flutter and React Native hosts keep their pins. TODO: move both to the merge commits once the pull requests are merged.
+- 2026-12-13, HarmonyOS only, second move: CollectionViewClassifyMenu `da21687617f3f5cd7b0156d9941638c9a8abe52f` replaces `d2fd13be`
+  in `harmonyos/oh-package.json5` (a later commit of the same branch, pull request 78, still unmerged). Checked with
+  `bash scripts/ci-platforms.sh harmonyos` (host checks); the HarmonyOS example was not built with hvigor at this pin. Android keeps
+  `c8e913ff`.
 
 ## Sub-repositories (CollectionViewClassifyMenu, CYLTableViewPlaceHolder) (instructions.md wording)
 

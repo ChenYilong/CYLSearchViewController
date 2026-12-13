@@ -227,6 +227,13 @@ interface CYLSearchBarViewDelegate {
     fun searchBarViewSearchButtonClicked(searchBarView: CYLSearchBarView) {}
 
     /**
+     * The stop button was tapped: the default search button while `isLoading` is true (a web view's `stopLoading`).
+     */
+    fun searchBarViewStopButtonClicked(searchBarView: CYLSearchBarView) {
+        // Optional: the default does nothing.
+    }
+
+    /**
      * Cancel was tapped.
      */
     fun searchBarViewCancelButtonClicked(searchBarView: CYLSearchBarView) {}
@@ -239,12 +246,16 @@ interface CYLSearchBarViewDelegate {
     /**
      * The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false.
      */
-    fun searchBarViewBackButtonClicked(searchBarView: CYLSearchBarView) {}
+    fun searchBarViewBackButtonClicked(searchBarView: CYLSearchBarView) {
+        // Optional: the default does nothing.
+    }
 
     /**
      * The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false.
      */
-    fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) {}
+    fun searchBarViewForwardButtonClicked(searchBarView: CYLSearchBarView) {
+        // Optional: the default does nothing.
+    }
 
     /**
      * The voice button (`showsVoiceButton`). Start speech recognition here and pass the result to `setText(text,
@@ -777,6 +788,54 @@ class CYLSearchBarView @JvmOverloads constructor(
      */
     var searchButtonHandler: ((CYLSearchBarView) -> Unit)? = null
 
+    // URL field (docs/web-view-support.md)
+
+    /**
+     * Whether the page of the field's address is loading: false by default. While true the default search button is a stop
+     * button (the clear icon in the `Icon` style, the localized "Stop" in the `Text` style) and a tap tells the delegate
+     * `searchBarViewStopButtonClicked` instead of searching (`searchButtonHandler` is not called). A bar without the default
+     * search button (`showsSearchButton` false, an editing bar, `Multiple` mode) shows no stop button.
+     */
+    var isLoading: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            rebuildSearchButton()
+        }
+
+    /**
+     * Whether the whole text is selected when the field gets the focus, as a browser's address field does, so typing
+     * replaces the address: false by default.
+     */
+    var selectsAllOnFocus: Boolean = false
+        set(value) {
+            field = value
+            textField.setSelectAllOnFocus(value)
+        }
+
+    /**
+     * Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted
+     * text in its history as the completed address (`CYLSearchURLCompletion.completedURL`), not as typed; its delegate
+     * still gets the text as typed. False by default.
+     */
+    var isURLField: Boolean = false
+
+    /**
+     * The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as
+     * the return key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it
+     * combines with any look of `applyPreset` (a web view's address field: `applyPreset(NavigationField)`, then this).
+     * Complete the typed text with `CYLSearchURLCompletion.completedURL`.
+     */
+    fun applyURLFieldInput() {
+        isURLField = true
+        keyboardType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+        autocapitalizationType = CYLTextAutocapitalizationType.None
+        autocorrectionType = CYLTextAutocorrectionType.No
+        returnKeyType = EditorInfo.IME_ACTION_GO
+        selectsAllOnFocus = true
+        showsCancelButtonWhenEditing = true
+    }
+
     // The fill `applyNavigationFieldStyle()` set last, so a light/dark switch can follow it.
     private var navigationFieldFill: Int? = null
 
@@ -809,12 +868,16 @@ class CYLSearchBarView @JvmOverloads constructor(
         get() = showsSearchButton && !isEditingBar && mode != CYLSearchBarMode.Multiple
 
     private fun makeSearchButtonItem(): CYLSearchBarItem {
-        val title = searchButtonTitle ?: context.getString(R.string.cyl_search_submit)
+        val title = if (isLoading) context.getString(R.string.cyl_search_stop) else searchButtonTitle ?: context.getString(R.string.cyl_search_submit)
         val item = when (searchButtonStyle) {
             CYLSearchBarSearchButtonStyle.Text -> CYLSearchBarItem(CYLSearchBarItemStyle.Text, title, null)
             CYLSearchBarSearchButtonStyle.Icon -> CYLSearchBarItem(
                 CYLSearchBarItemStyle.Icon, title,
-                searchButtonImage ?: ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_search),
+                if (isLoading) {
+                    ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_clear)
+                } else {
+                    searchButtonImage ?: ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_search)
+                },
             ).apply {
                 // A filled capsule with the icon in the inverse color: black with a white magnifier in light mode, white with a black one in dark mode.
                 val dark = isNight(context)
@@ -847,6 +910,7 @@ class CYLSearchBarView @JvmOverloads constructor(
     private fun searchButtonTapped() {
         val handler = searchButtonHandler
         when {
+            isLoading -> delegate?.searchBarViewStopButtonClicked(this)
             handler != null -> handler(this)
             !text.isNullOrBlank() -> submit()
             else -> delegate?.searchBarViewSearchButtonClicked(this)
@@ -2095,12 +2159,14 @@ class CYLSearchBarView @JvmOverloads constructor(
             }
         })
         textField.setOnEditorActionListener { _, actionId, event ->
-            val enter = event != null && event.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
-            if (actionId == returnKeyType || actionId == EditorInfo.IME_ACTION_SEARCH || enter) {
-                if (isEditingBar) submitEditing() else submit()
-                true
-            } else {
-                false
+            val isEnter = event?.keyCode == KeyEvent.KEYCODE_ENTER
+            when (cylSearchEditorAction(actionId, returnKeyType, event != null, isEnter, event?.action == KeyEvent.ACTION_DOWN)) {
+                CYL_SEARCH_EDITOR_ACTION_SUBMIT -> {
+                    if (isEditingBar) submitEditing() else submit()
+                    true
+                }
+                CYL_SEARCH_EDITOR_ACTION_CONSUME -> true
+                else -> false
             }
         }
         textField.setOnTouchListener { _, event ->
@@ -2149,21 +2215,26 @@ class CYLSearchBarView @JvmOverloads constructor(
     private fun updateBackForwardButtons() {
         val night = isNightMode()
         val glass = backForwardButtonStyle == CYLSearchBarBackForwardButtonStyle.LiquidGlass
-        for ((button, enabled) in listOf(backButton to canGoBack, forwardButton to canGoForward)) {
-            button.visibility = if (showsBackForwardButtons) VISIBLE else GONE
-            button.isEnabled = enabled
-            button.alpha = if (enabled) 1f else 0.35f
-            button.setTextColor(if (night) Color.WHITE else Color.BLACK)
-            button.background = GradientDrawable().apply {
-                shape = GradientDrawable.OVAL
-                if (glass) {
-                    setColor(if (night) Color.argb(0x40, 255, 255, 255) else Color.argb(0x73, 255, 255, 255))
-                    setStroke(dp(1f), Color.argb(if (night) 0x59 else 0xA6, 255, 255, 255))
-                } else {
-                    setColor(if (night) Color.rgb(0x2C, 0x2C, 0x2E) else Color.rgb(0xF2, 0xF2, 0xF7))
-                }
-            }
+        styleBackForwardButton(backButton, canGoBack, glass, night)
+        styleBackForwardButton(forwardButton, canGoForward, glass, night)
+    }
+
+    private fun styleBackForwardButton(button: TextView, enabled: Boolean, glass: Boolean, night: Boolean) {
+        button.visibility = if (showsBackForwardButtons) VISIBLE else GONE
+        button.isEnabled = enabled
+        button.alpha = if (enabled) 1f else 0.35f
+        button.setTextColor(if (night) Color.WHITE else Color.BLACK)
+        button.background = backForwardBackground(glass, night)
+    }
+
+    private fun backForwardBackground(glass: Boolean, night: Boolean): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.OVAL
+        if (!glass) {
+            setColor(if (night) Color.rgb(0x2C, 0x2C, 0x2E) else Color.rgb(0xF2, 0xF2, 0xF7))
+            return@apply
         }
+        setColor(Color.argb(if (night) 0x40 else 0x73, 255, 255, 255))
+        setStroke(dp(1f), Color.argb(if (night) 0x59 else 0xA6, 255, 255, 255))
     }
 
     private fun iconButton(): ImageButton = ImageButton(context).apply {
@@ -4194,4 +4265,23 @@ internal class CYLFieldLayout(context: Context) : LinearLayout(context) {
         copy.recycle()
         return handled
     }
+}
+
+internal const val CYL_SEARCH_EDITOR_ACTION_IGNORE = 0
+internal const val CYL_SEARCH_EDITOR_ACTION_SUBMIT = 1
+internal const val CYL_SEARCH_EDITOR_ACTION_CONSUME = 2
+
+/**
+ * What an editor action of the text field does. The keyboard's action key comes without a key event and submits when
+ * its action is `returnKeyType` or Search. A hardware Enter comes twice, as a key down and as a key up, both with the
+ * action `IME_NULL` (0, also the value of `IME_ACTION_UNSPECIFIED`): the key down submits, the key up is consumed
+ * without a second submit, and any other key is ignored.
+ */
+internal fun cylSearchEditorAction(actionId: Int, returnKeyType: Int, hasKeyEvent: Boolean, isEnterKey: Boolean, isKeyDown: Boolean): Int {
+    if (hasKeyEvent) {
+        if (!isEnterKey) return CYL_SEARCH_EDITOR_ACTION_IGNORE
+        return if (isKeyDown) CYL_SEARCH_EDITOR_ACTION_SUBMIT else CYL_SEARCH_EDITOR_ACTION_CONSUME
+    }
+    return if (actionId == returnKeyType || actionId == EditorInfo.IME_ACTION_SEARCH) CYL_SEARCH_EDITOR_ACTION_SUBMIT
+    else CYL_SEARCH_EDITOR_ACTION_IGNORE
 }
