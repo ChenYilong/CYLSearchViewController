@@ -2599,6 +2599,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             cancelButton.frame = CGRect(x: trailing - side, y: y + floor((fieldHeight - side) / 2), width: side, height: side).inset(
                 by: CYLSearchBarAppearance.margins(of: cancelButtonMarginsProvider, bar: self, active: isSearchActive,
                                                    resting: .zero))
+            // UIKit keeps the cross where it sat in the button's former size until the button is told to lay out again.
+            cancelButton.setNeedsLayout()
             trailing -= side + Self.spacing
         } else if showsCancelButtonNow && !isIconified {
             // The title's own width: a button's fitting size can lag behind a title or font set in the same pass.
