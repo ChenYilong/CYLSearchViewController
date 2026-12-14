@@ -12,6 +12,7 @@ import CollectionViewClassifyMenu
 import CYLTableViewPlaceHolder
 import UIKit
 import XCTest
+import ImageIO
 @testable import CYLSearchExample
 
 /**
@@ -708,6 +709,41 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         window.isHidden = true
     }
 
+    // Writes what the bar shows, per engine and moment, to CYL_ICON_SHOTS (when set), to look at the icons on screen.
+    @MainActor func testSnapshotsOfEveryEngineIcon() throws {
+        guard let dir = ProcessInfo.processInfo.environment["CYL_ICON_SHOTS"] else { throw XCTSkip("CYL_ICON_SHOTS not set") }
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        try "available: \(CYLSearchIconEngines.available)".write(toFile: dir + "/available.txt", atomically: true, encoding: .utf8)
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
+        window.frame = CGRect(x: 0, y: 0, width: 320, height: 120)
+        window.windowLevel = .alert + 1
+        window.backgroundColor = .white
+        try "scene: \(scene != nil)".write(toFile: dir + "/scene.txt", atomically: true, encoding: .utf8)
+        window.isHidden = false
+        for engine in CYLSearchIconEngines.all {
+            let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 30, width: 320, height: 44))
+            bar.preferredSearchIconEngine = engine
+            bar.showsSearchButton = true
+            bar.searchIcon = CYLSearchBarView.defaultSearchIcon
+            window.addSubview(bar)
+            bar.layoutIfNeeded()
+            bar.searchIconLoadProgress = 0.5
+            for (i, wait) in [0.3, 0.4, 0.4].enumerated() {
+                RunLoop.current.run(until: Date().addingTimeInterval(wait))
+                let png = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                try png.write(to: URL(fileURLWithPath: "\(dir)/\(engine)-\(i).png"))
+                let item = bar.searchButtonItem.itemControl
+                let line = "\(engine)-\(i) url=\(String(describing: item.animationURL?.lastPathComponent)) view=\(String(describing: item.animationView)) hidden=\(item.animationView?.isHidden ?? true) frame=\(String(describing: item.animationView?.frame)) playing=\(String(describing: item.animationPlayer?.isPlaying)) loops=\(item.animationLoops) frames=\(bar.isSearchIconAnimating)\n"
+                if let h = FileHandle(forWritingAtPath: dir + "/diag.txt") { h.seekToEndOfFile(); h.write(Data(line.utf8)) } else { try line.write(toFile: dir + "/diag.txt", atomically: true, encoding: .utf8) }
+            }
+            bar.removeFromSuperview()
+        }
+        window.isHidden = true
+    }
+
     @MainActor func testTheBuiltInLottieFileIsOneWhiteStrokeLoop() throws {
         let url = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.lottie))
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
@@ -716,7 +752,8 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         let svga = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.svga))
         XCTAssertEqual(svga.pathExtension, "svga")
         XCTAssertGreaterThan(try Data(contentsOf: svga).count, 1000, "the SVGA file ships")
-        XCTAssertNil(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.gif), "no GIF file ships")
+        let gif = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.gif))
+        XCTAssertEqual(CGImageSourceGetCount(try XCTUnwrap(CGImageSourceCreateWithURL(gif as CFURL, nil))), 24)
         XCTAssertNil(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.pag), "no PAG file ships")
     }
 

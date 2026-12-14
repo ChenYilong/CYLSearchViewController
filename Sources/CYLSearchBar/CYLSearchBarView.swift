@@ -740,7 +740,15 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             guard item.animationURL == nil, let url = searchIconAnimationURL(for: resolvedSearchIconEngine) else { return }
             item.animationLoops = true
             item.animationURL = url
+            // Setting the URL only prepares the player (the file is read on the next turn): it plays when it is ready.
+            let control = item.itemControl
+            control.onAnimationLoaded = { [weak control, weak self] in
+                guard self?.searchButtonEnginePlays == true else { return }
+                control?.restartAnimation()
+            }
+            control.restartAnimation()
         } else if searchButtonEnginePlays {
+            item.itemControl.onAnimationLoaded = nil
             item.animationURL = nil
             item.animationLoops = false
         }
