@@ -52,6 +52,7 @@
 /* The appearance's clear button image (iOS CYLSearchBarAppearance.clearIconImage): the size of the built-in one. */
 .cyl-clear-image { width: 18px; height: 18px; }
 .cyl-cancel { flex: none; padding: 0 0 0 12px; color: #007aff; font-size: 17px; max-width: 200px; overflow: hidden; white-space: nowrap; }
+.cyl-cancel-icon { display: inline-block; width: 22px; height: 22px; line-height: 22px; border-radius: 11px; background: #c7c7cc; color: #fff; font-size: 12px; text-align: center; }
 .cyl-cancel-animated, .cyl-accessory-animated { transition: max-width 0.25s ease-out, opacity 0.25s ease-out; }
 .cyl-cancel-hidden { max-width: 0; padding-left: 0; margin: 0 !important; opacity: 0; pointer-events: none; }
 /* Cancel without the focus while alwaysEnablesCancelButton is false (iOS: a disabled UIButton dims its title). */

@@ -5324,3 +5324,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Decision (HarmonyOS, mini program): keep N/A. ArkUI's `isEmbedded` is set only by `CYLSearchNavigationPage`, and a mini program page needs `"navigationStyle": "custom"` in its own JSON; a component cannot move itself into a page title in either. The example pages already use the two navigation components.
 - Not done: iOS wrapper simulator check (Mac), HarmonyOS hvigor build and back/forward look on the emulator, merge (needs an explicit order), Release RAM push (needs the typed phrase). Screenshots are in `C:/w/embed-shots/` and not pushed to the image repo.
 - Score: 90 of 100.
+
+## DONE (2026-12-15): API parity of Android, Flutter, React Native, HarmonyOS and the mini program (branch feat/windows-api-parity)
+
+- Request: raise the parity score of every non-iOS platform to at least 90 without relabelling: one deduplicated list of the TODO symbols, each grepped, then DONE with the symbol name, N/A with a real platform limit, or implemented.
+- Android (`1f430f1b`): `CYLSearchIconEngines`, `searchIconLoadProgress`, `preferredSearchIconEngine`, `bindLoadState`, the frame loop, `CYLSearchLoadProgressHUD`, state observers, `defaultSearchIcon`; the four icon files in the assets. The claim that Android has `CYLSearchPageLoadCoordinator` is true (`android/merged/cylsearch/.../CYLSearchPageLoadCoordinator.kt`). Table 100 (545 DONE, 33 N/A). Compiled with `:cylsearch:compileDebugKotlin :app:compileDebugKotlin`; 7 new unit tests pass.
+- Flutter and React Native (`c5c90a70`): the Dart and TypeScript API and the Android bridges. Tables 100 (before 94 and 90). `flutter analyze` and `tsc --noEmit` clean for the new code; one run of each new test file passes; the Kotlin bridges are not Gradle-built.
+- HarmonyOS: the ArkTS API, the icon files in rawfile, `host-logic-test.mjs` 179 pass. Table 93 to 100. The `embedsInNavigationBar` row written `TODO: N/A ...` was already counted as N/A by the generator (it counts a row as TODO only when the cell is exactly `TODO`). Not built with hvigor.
+- Mini program: the same API in `src/core`; table 93 to 100; 5 new tests pass, 43 existing ones of three suites still pass; not opened in DevTools.
+- Not done: iOS semantics (Mac); on-device playback of Lottie, Rive and SVGA; PAG has no icon file; the frame loop of the static icon is drawn on Android only; the HarmonyOS and mini program stop button hides the engine icon while loading, as on Android.

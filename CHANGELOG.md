@@ -24,7 +24,11 @@
 >>>>>>> c5c90a70 (feat(crossplatform): ✨ bridge the search icon and load progress)
 =======
 - HarmonyOS: `CYLSearchIconEngines`, `CYLSearchBarView.searchIconLoadProgress`, `preferredSearchIconEngine`, `availableSearchIconEngines()`, `resolvedSearchIconEngine()`, `searchIconAnimatesFramesWithoutEngine`, `bindLoadState(state, hud)`, `defaultSearchIcon`, `searchEngineURLTemplate` and `submittedAddress()`, `cancelButtonStyle` (`CYLSearchBarCancelButtonStyle`), `CYLSearchLoadProgressHUD` with `CYLSearchLoadProgressHUDView`, `CYLSearchPageLoadState.addChangeObserver` / `removeChangeObserver`, `CYLSearchURLCompletion.address` and `CYLSearchView.showsCopiedTextTag` with `copiedText`. The engine icons are copied to the rawfile folder (the engine view plays them; PAG has no file). Host logic tested with `harmonyos/scripts/host-logic-test.mjs`; not built with hvigor. The frame loop of the static icon is not drawn.
+<<<<<<< HEAD
 >>>>>>> be5a6134 (feat(harmonyos): ✨ port the search icon engines and progress)
+=======
+- Mini Program: the same API as HarmonyOS in `src/core` (`CYLSearchIconEngines`, `CYLSearchLoadProgressHUD`, `bindLoadState`, `submittedAddress()`, `CYLSearchURLCompletion.address`, page load state observers, `cancelButtonStyle`, `showsCopiedTextTag` with `copiedText`); the four icon files are in `src/images`. Tested with one run of `test/search_icon_load.test.js`; not opened in DevTools.
+>>>>>>> 4470b060 (feat(miniprogram): ✨ port the search icon engines and progress)
 
 ## 0.1.5 (unreleased), compared with `0.1.4`
 
