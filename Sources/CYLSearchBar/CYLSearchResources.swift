@@ -84,6 +84,14 @@ public final class CYLSearchResources: NSObject {
         }
     }
 
+    // The built-in animated search icon of the Rive engine: the SEARCH artboard of icons.riv (white strokes), its state machine
+    // SEARCH_Interactivity and the boolean input `active`, as CYLTabBarController's Rive tab bar plays it.
+    static var riveSearchIconURL: URL? {
+        resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "riv")?.cylAddingAnimationOptions([
+            "artboard": "SEARCH", "stateMachine": "SEARCH_Interactivity", "input": "active",
+        ])
+    }
+
     // The core's own search bar icons: image files, the same on every platform (docs/instructions/resources.md). A
     // template, so they take the tint as the SF Symbols did. The SF Symbol shows only when the bundle is missing.
     static var magnifierIcon: UIImage? {

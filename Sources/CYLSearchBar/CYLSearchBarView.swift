@@ -679,8 +679,12 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         }
     }
 
-    // Whether the resolved engine plays a built-in icon resource now. No resource ships yet (a later stage), so the frames play.
-    private var engineIconPlays: Bool { false }
+    // Whether an engine plays the default search button's icon: the Rive engine, with the built-in SEARCH icon (the other engines'
+    // resources follow in a later stage, so they fall back to the frames). The leading magnifier always plays the frames.
+    private var engineIconPlays: Bool {
+        searchButtonStyle == .icon && showsDefaultSearchButton && resolvedSearchIconEngine == CYLSearchIconEngines.rive
+            && CYLSearchResources.riveSearchIconURL != nil
+    }
 
     /**
      * Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar.
@@ -704,7 +708,9 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         let loading = searchIconLoadProgress > 0 && searchIconLoadProgress < 1
         // The leading magnifier or, when the default search button shows instead, its icon: either one is enough.
         let hasIcon = searchIcon != nil || (showsDefaultSearchButton && searchButtonStyle == .icon)
-        let animates = loading && !engineIconPlays && searchIconAnimatesFramesWithoutEngine && hasIcon
+        let engineLoops = loading && engineIconPlays
+        updateSearchButtonEngineIcon(plays: engineLoops)
+        let animates = loading && !engineLoops && searchIconAnimatesFramesWithoutEngine && hasIcon
         if animates {
             startSearchIconLoop()
         } else {
@@ -713,6 +719,21 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         showSearchIconFrame(phase: animates ? searchIconPhase : nil)
     }
 
+    // The engine plays the default search button's icon for the whole load (`input` active, looping) and stops at its end.
+    private func updateSearchButtonEngineIcon(plays: Bool) {
+        let item = searchButtonItem
+        if plays {
+            guard item.animationURL == nil, let url = CYLSearchResources.riveSearchIconURL else { return }
+            item.animationLoops = true
+            item.animationURL = url
+        } else if searchButtonEnginePlays {
+            item.animationURL = nil
+            item.animationLoops = false
+        }
+        searchButtonEnginePlays = plays
+    }
+
+    private var searchButtonEnginePlays = false
     private var searchIconTimer: Timer?
     private var searchIconLoopStart = Date()
 
@@ -1021,6 +1042,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         old.searchBarView = nil
         searchButtonItem = item
         searchButtonShowsFrame = false
+        searchButtonEnginePlays = false
         rebuildItemStack()
         updateSearchIconAnimation()
     }

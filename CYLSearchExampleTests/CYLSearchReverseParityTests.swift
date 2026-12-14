@@ -662,6 +662,20 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertEqual(state.phase, .finished)
     }
 
+    @MainActor func testTheRiveEnginePlaysTheDefaultButtonIconForTheLoad() throws {
+        try XCTSkipUnless(CYLSearchIconEngines.available.contains(CYLSearchIconEngines.rive), "no Rive engine in this build")
+        let bar = CYLSearchBarView(frame: .zero)
+        bar.preferredSearchIconEngine = CYLSearchIconEngines.rive
+        XCTAssertEqual(bar.resolvedSearchIconEngine, "Rive")
+        bar.searchIconLoadProgress = 0.4
+        let url = try XCTUnwrap(bar.searchButtonItem.animationURL, "the built-in Rive icon plays while the page loads")
+        XCTAssertEqual(url.lastPathComponent, "CYLSearchIcon.riv")
+        XCTAssertTrue(url.absoluteString.contains("SEARCH_Interactivity"))
+        XCTAssertFalse(bar.isSearchIconAnimating, "the engine plays, not the frame loop")
+        bar.searchIconLoadProgress = 1
+        XCTAssertNil(bar.searchButtonItem.animationURL, "the engine stops at the end")
+    }
+
     func testEngineChoice() {
         XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: []))
         XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive"]), "Rive")
