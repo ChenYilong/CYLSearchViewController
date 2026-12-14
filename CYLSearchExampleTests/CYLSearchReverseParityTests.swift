@@ -766,6 +766,11 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive", "SVGA"]), "several engines: the app names one")
         XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: "svga", available: ["Rive", "SVGA"]), "SVGA")
         XCTAssertNil(CYLSearchIconEngines.resolve(preferred: "PAG", available: ["Rive"]), "a named engine that is not loaded plays nothing")
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: nil, available: ["Lottie", "GIF"]), "Lottie", "GIF is built in: it does not count")
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: ["GIF"]), "no loaded library: the frame loop plays")
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive", "GIF"]), "Rive")
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive", "SVGA", "GIF"]))
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: "GIF", available: ["Lottie", "GIF"]), "GIF", "a named GIF plays")
     }
 
     func testFramesLoopWithThePhase() {

@@ -56,14 +56,15 @@ public final class CYLSearchIconEngines: NSObject {
     }
 
     /**
-     * What the bar plays with: `preferred` when it is in the build; else the only engine that is; else nil (no engine, or
-     * several and none named: the app names one with `CYLSearchBarView.preferredSearchIconEngine`).
+     * What the bar plays with: `preferred` when it is in the build; else the only engine besides GIF (GIF is built in
+     * with ImageIO, not a loaded library, so it plays only when named); else nil (none, or several and none named).
      */
     static func resolve(preferred: String?, available: [String]) -> String? {
         if let preferred, !preferred.isEmpty {
             return available.first { $0.caseInsensitiveCompare(preferred) == .orderedSame }
         }
-        return available.count == 1 ? available[0] : nil
+        let loaded = available.filter { $0.caseInsensitiveCompare(gif) != .orderedSame }
+        return loaded.count == 1 ? loaded[0] : nil
     }
 }
 
