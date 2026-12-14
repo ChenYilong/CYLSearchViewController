@@ -615,7 +615,7 @@ Rows: 578; implemented or N/A 538, TODO 40; score 93/100.
 | `CYLSearchIconEngines.pag` | The PAG engine. | TODO |
 | `CYLSearchIconEngines.svga` | The SVGA engine. | TODO |
 | `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | TODO |
-| `CYLSearchIconEngines.available` | The engines the app loaded: those whose CYLAnimatedItem subspec is in the build. | TODO |
+| `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | TODO |
 | **class `CYLSearchLoadProgressHUD`** | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | TODO |
 | `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | TODO |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | TODO |
