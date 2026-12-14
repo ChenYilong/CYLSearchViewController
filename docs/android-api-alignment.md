@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 585; DONE 523, N/A 32, TODO 30; score 94/100.
+Rows: 588; DONE 523, N/A 32, TODO 33; score 94/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -436,6 +436,9 @@ Rows: 585; DONE 523, N/A 32, TODO 30; score 94/100.
 | `CYLSearchBarPreset.outlined` | — | `CYLSearchBarPreset.Outlined` | DONE |
 | `CYLSearchBarPreset.centeredCapsule` | — | `CYLSearchBarPreset.CenteredCapsule` | DONE |
 | `CYLSearchBarView.applyPreset(_:)` | — | `CYLSearchBarView.applyPreset` | DONE |
+| **class `CYLSearchPageLifecycle`** | — | CYLSearchPageLifecycle | TODO |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | — | `CYLSearchPageLifecycle.onPageDealloc` | TODO |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | — | `CYLSearchPageLifecycle.cancelTeardown` | TODO |
 | **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadState.phase` | CYLSearchPageLoadPhase | DONE |
 | `CYLSearchPageLoadPhase.idle` | — | `CYLSearchPageLoadPhase.Idle` | DONE |
 | `CYLSearchPageLoadPhase.loading` | — | `CYLSearchPageLoadPhase.Loading` | DONE |

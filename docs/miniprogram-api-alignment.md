@@ -263,7 +263,7 @@ only the `holding` path sets it.
 Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 <!-- miniprogram-api-alignment:begin -->
-Rows: 585; implemented or N/A 539, TODO 46; score 92/100.
+Rows: 588; implemented or N/A 539, TODO 49; score 91/100.
 
 | iOS public API | Doc comment | Mini program |
 | :--- | :--- | :--- |
@@ -644,6 +644,9 @@ Rows: 585; implemented or N/A 539, TODO 46; score 92/100.
 | `CYLSearchBarPreset.outlined` | A bordered rounded rectangle (radius 8) with a magnifier. | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | Applies one of the core's looks. Every preset starts from the plain look, so applying another one replaces the first. Call it before `addItem(_:)` and `embedInNavigationBar(of:)`. | `CYLSearchBarView.applyPreset` |
+| **class `CYLSearchPageLifecycle`** | Runs a teardown when a page object (a web view, a page view controller) deallocates: remove its KVO observers, script handlers and refresh handler there. The teardown must not capture the page itself. | TODO |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | Calls `teardown` once, on the thread the page deallocates on; returns the identifier for `cancelTeardown(_:identifier:)`. | TODO |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | Cancels a teardown that `onPageDealloc(_:teardown:)` returned the identifier of; false when it already ran. | TODO |
 | **enum `CYLSearchPageLoadPhase`** | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | `CYLSearchPageLoadPhase.Idle` |
 | `CYLSearchPageLoadPhase.loading` | A page is loading. | TODO |

@@ -772,6 +772,20 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         bar.bindLoadState(nil, hudContainer: nil)
     }
 
+    func testPageTeardownRunsWhenThePageDeallocates() {
+        var runs = 0
+        var cancelledRuns = 0
+        autoreleasepool {
+            let page = NSObject()
+            CYLSearchPageLifecycle.onPageDealloc(page) { runs += 1 }
+            let id = CYLSearchPageLifecycle.onPageDealloc(page) { cancelledRuns += 1 }
+            XCTAssertTrue(CYLSearchPageLifecycle.cancelTeardown(page, identifier: id))
+            XCTAssertEqual(runs, 0, "not before the page goes")
+        }
+        XCTAssertEqual(runs, 1, "once, when the page deallocates")
+        XCTAssertEqual(cancelledRuns, 0, "a cancelled teardown does not run")
+    }
+
     @MainActor func testTheBuiltInLottieFileIsOneWhiteStrokeLoop() throws {
         let url = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.lottie))
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])

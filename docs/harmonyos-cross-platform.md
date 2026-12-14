@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 92/100 (566 of 610 rows; API 541/585, demos 25/25; TODO left 44).
+Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -617,6 +617,9 @@ Score: 92/100 (566 of 610 rows; API 541/585, demos 25/25; TODO left 44).
 | `CYLSearchBarPreset.outlined` | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | `CYLSearchBarView.applyPreset` |
+| **class `CYLSearchPageLifecycle`** | TODO |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | TODO |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | TODO |
 | **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.idle` | TODO |
 | `CYLSearchPageLoadPhase.loading` | TODO |
