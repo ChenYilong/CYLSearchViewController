@@ -9,6 +9,9 @@
   `check-public-api-comments.sh` are what `.github/workflows/ios.yml` runs;
   keep them usable locally and clean under `shellcheck` (`docs/CI-CD.md`).
 
+- 2026-12-14: before any script operation read `docs/instructions/scripts.md` in full (tag `scripts`): the rules and the catalog of
+  every script here (purpose, when to use it, parameters, how to change it). Search the catalog before creating a script.
+
 ## Task log before every task
 
 Before any task, log it as `TODO` in the most suitable document in `docs/`

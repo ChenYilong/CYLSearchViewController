@@ -32,6 +32,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 | `cyl-verify` | Building, testing, running the simulator; real pointer input for scrolling and drag gestures |
 | `cyl-ci-wait` | Waiting for a CI result (pushed commit, pull request check, workflow run): run the equivalent jobs locally meanwhile, compare, fix |
 | `cyl-simulator-run` | Before running a simulator or emulator: the run rules; after the test or screenshot run, terminate the app and stop the simulator process at once, boot again when needed |
+| `cyl-scripts` | Running, creating, changing or deleting a script: read the `scripts` tag file in full, everything in `scripts/`, catalog first, keep or delete after the task |
 | `cyl-api-parity` | Comparing two platforms' APIs: the parity table (source API, description, target counterpart, `TODO` by default), its score, and the loop to 100 |
 | `cyl-example-taglist` | A demo or example needs a table-view-like grouped list: show it as ClassifyMenu's tag list (sections, adaptive width, wrapping titles, 3-row fold whose control is the tail tag, icon only, long-press subtitle bubble) |
 | `cyl-search-field` | Any search or text field in the core or an example, on any platform: `CYLSearchBarView` with the navigation field preset, never a system search bar |
@@ -103,8 +104,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 - A grouped, table-view-like list in a demo or example is shown as CollectionViewClassifyMenu's tag list: tag = main title and icon, sections with a titled header, adaptive width, wrapping titles, fold after 3 rows, the fold control is the tail control (the last tag, chevron icon only, no text), tap = cell tap, long press = subtitle bubble, Liquid Glass background over a gradient page (list background clear, rule 7). Missing capability: add it to the core first. Skill: `cyl-example-taglist`. The iOS example, CI and README use Swift Package Manager, never CocoaPods (same file, "The iOS example and CI use SwiftPM"). Target names: no target of an example project has the name of a target in a Swift package it depends on (name the app target `<Name>-App`). Xcode 26.6 gave both one intermediates folder and failed with `Multiple commands produce`; Xcode 27.2 did not, so a green local build does not clear it. Check after adding or renaming a target or a package.
 - Liquid Glass first (rules 11-13): tag lists and the CYLTabBarController tab bar prefer Liquid Glass, one example switch makes both flat, and the pages behind the tab bar use a moving wave gradient, pale in light mode and deep in dark mode (rules 13, 14).
-- Discover demo entry: tap the first-level search bar; it is a push (back button in, bar narrower, the core's layout), and swipe back or the back button returns.
-- WeChat mini program (rules 15, 16): Windows sessions complete its development, and macOS sessions forward that work to them. Use the AppID in the Windows host file named in rule 16; never print or commit it.
+- Discover demo entry: tap the first-level search bar; it is a push (back button in, bar narrower, the core's layout), and swipe back or the back button returns. WeChat mini program (rules 15, 16): Windows sessions complete its development, and macOS sessions forward that work to them. Use the AppID in the Windows host file named in rule 16; never print or commit it.
 - Details: [docs/instructions/example-demos.md](docs/instructions/example-demos.md) (read it IN FULL before any example operation; examples take the `-Swift` mirrors; Grouped demo lists use the tag list; Discover demo).
 
 ## Animated components (tag: `animation`)
@@ -115,9 +115,12 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 - Build, test and launch before claiming a fix; CI is `.github/workflows/ios.yml`; scripts pass `shellcheck`, workflows
   `actionlint`. Test scrolling and drags with real pointer input.
-- A hung or unbooted emulator is restarted from the command line without asking (tell the other sessions first). Skill: `cyl-verify`.
-- After a simulator or emulator run, terminate the app and stop only the device you started; boot it again when needed. Skill: `cyl-simulator-run`.
+- A hung or unbooted emulator is restarted from the command line without asking (tell the other sessions first). Skill: `cyl-verify`. After a simulator or emulator run, terminate the app and stop only the device you started; boot it again when needed. Skill: `cyl-simulator-run`.
 - Details: [docs/instructions/testing.md](docs/instructions/testing.md) (Verification; Emulators and simulators: restart when hung).
+
+## Scripts: read the tag file first (tag: `scripts`)
+
+- **Before any script operation (run, create, change, delete), read [docs/instructions/scripts.md](docs/instructions/scripts.md) in full.** Every script lives in the root `scripts/` folder; search its catalog before creating one; after the task keep a script only when a later task reuses it (CI, tests, checks), with its use, parameters and change documented in the catalog, else delete it. Check: `bash scripts/check-instruction-files.sh`. Skill: `cyl-scripts`.
 
 ## CI/CD: never idle while CI runs (tag: `ci-cd`)
 
@@ -138,22 +141,19 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## macOS-only: iOS, Xcode, CocoaPods (tag: `macos`)
 
-- iOS 15.0 everywhere. The iOS example project is format 60 with Swift packages, no Podfile (2026-12-04); format 46, the Podfile header and `post_install` apply to CocoaPods projects only; never commit `Pods/`.
-- Search bars never cover a view (`testSearchBarsCoverNoView`). Issue #1317: the core's refresh API with
+- iOS 15.0 everywhere. The iOS example project is format 60 with Swift packages, no Podfile (2026-12-04); format 46, the Podfile header and `post_install` apply to CocoaPods projects only; never commit `Pods/`. Search bars never cover a view (`testSearchBarsCoverNoView`). Issue #1317: the core's refresh API with
   `hidesSearchBarWhenScrolling = NO`. On macOS run scripts with bash, not zsh. Skill: `cyl-xcode-compat`.
 - Details: [docs/instructions/macos.md](docs/instructions/macos.md) (Xcode project; Search bar placement; Issue #1317; Running scripts: prefer bash; Xcode and dependencies; Issue #1317 reproduction).
 
 ## Windows-only: HarmonyOS emulator host (tag: `windows`)
 
-- HarmonyOS builds run from an ASCII mirror (`C:\cylbuild\harmonyos`); DevEco Studio 6.0.1, region `CN`, no signing.
-- The x86_64 emulator gets the `entry@emulator` target and `-p buildMode=emulatorTest` (no arm64-only Rive and PAG
+- HarmonyOS builds run from an ASCII mirror (`C:\cylbuild\harmonyos`); DevEco Studio 6.0.1, region `CN`, no signing. The x86_64 emulator gets the `entry@emulator` target and `-p buildMode=emulatorTest` (no arm64-only Rive and PAG
   libraries); owner of the plan: CYLTabBarController's `cylanimateditem`. Skill: `cyl-harmonyos-setup`.
 - Details: [docs/instructions/windows.md](docs/instructions/windows.md) (HarmonyOS: IDE preparation and emulator prerequisites; HarmonyOS: HAPs for the x86_64 emulator leave out the arm64-only Rive and PAG libraries).
 
 ## HarmonyOS (tag: `harmonyos`)
 
-- API and example 1:1 with iOS, internals ported from the Android Kotlin sources; HarmonyOS 6.0.1 (API 21), ArkUI V2.
-- Rive and PAG tests that need arm64: plan 1 (x86_64 builds in `cylanimateditem`, debug guard until the user approves removing it), else plan 2 (the macOS session). Skill: `cyl-harmonyos-setup`.
+- API and example 1:1 with iOS, internals ported from the Android Kotlin sources; HarmonyOS 6.0.1 (API 21), ArkUI V2. Rive and PAG tests that need arm64: plan 1 (x86_64 builds in `cylanimateditem`, debug guard until the user approves removing it), else plan 2 (the macOS session). Skill: `cyl-harmonyos-setup`.
 - Details: [docs/instructions/harmonyos.md](docs/instructions/harmonyos.md) (HarmonyOS: API and example 1:1 with iOS, internals from the Android Kotlin sources; HarmonyOS: Rive and PAG tests that need arm64, two plans).
 
 ## WeChat mini program (tag: `miniprogram`)

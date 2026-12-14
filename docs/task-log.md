@@ -5235,3 +5235,12 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Result: `showsBackForwardButtons`, `canGoBack`, `canGoForward`, `backForwardButtonStyle` (Flat or LiquidGlass) and the callbacks `searchBarViewBackButtonClicked` / `searchBarViewForwardButtonClicked` on Android, HarmonyOS, Flutter (`onBackButtonClicked`, `onForwardButtonClicked`), React Native (same events) and the mini program (`backbuttonclicked`, `forwardbuttonclicked`). The library had no glass/flat switch for the field, only for the tag lists (`tagBackgroundStyle`), so the buttons got a switch of the same two values.
 - Local: HarmonyOS check and 128 host tests, Flutter, mini program (209 tests), alignment tests (9): pass. React Native: jest and tsc pass, `lint` fails only on CRLF (`core.autocrlf`). Android: compile passes; Robolectric tests cannot run under JDK 25 (188 `ClassReader` failures, the existing ones too), so the new `CYLSearchBarBackForwardButtonsTest` is verified by GitHub CI only.
 - TODO: iOS counterparts (Mac session): the Flutter and React Native reverse tables are 97 and 98 until iOS has the same API; the pasted API names are in docs/flutter-reverse-api-alignment.md and docs/react-native-reverse-api-alignment.md. Not run: DevTools, an emulator screenshot of the two looks.
+
+## DONE (2026-12-14): the `scripts` tag: script rules, catalog of `scripts/`, skill `cyl-scripts`
+
+- Context: instruction files are tagged by category (`meta`); no tag covered scripts. The root `scripts/` folder already held about 50.
+- Requirements: before any script operation read the tag file in full; every script lives in `scripts/`; catalog first; after a task keep (with scenario, parameters, how to change) or delete; apply it once in this task.
+- Prompt: verbatim and English in `docs/instructions/scripts.md`.
+- Acceptance: 100 = tag file with rules and catalog, a heading in `AGENTS.md` and `instructions.md` (both within 200 lines), a skill, the `meta` and `skills` lists updated, the rule applied once (script read-first, run, keep decision recorded); 60 = tag file and headings.
+- Result: `docs/instructions/scripts.md`, `.agents/skills/cyl-scripts/SKILL.md`, new script `scripts/check-instruction-files.sh` (kept; catalog row), `AGENTS.md` and `instructions.md` 199 lines each (four short bullets merged to make room, no rule dropped). Run: `bash scripts/check-instruction-files.sh` passes; `scripts/check-commit-message.sh` on the commit message. Not run: `shellcheck` (not installed here).
+- Status: 100 / 100.
