@@ -379,7 +379,7 @@
 			packageReferences = (
 				C91DA437C53B882F33EC507D /* XCLocalSwiftPackageReference "." */,
 				7ABB4D9B8376AF544B45D214 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */,
-				FCD32F9DC5D48EC277133A78 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder" */,
+				FCD32F9DC5D48EC277133A78 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder-Swift" */,
 				C5E5134E4E254B8AD4D74F93 /* XCRemoteSwiftPackageReference "CollectionViewClassifyMenu-Swift" */,
 				1F9959CF40D7DA3656352956 /* XCLocalSwiftPackageReference "ExampleDependencies" */,
 			);
@@ -749,12 +749,12 @@
 				minimumVersion = 1.0.1;
 			};
 		};
-		FCD32F9DC5D48EC277133A78 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder" */ = {
+		FCD32F9DC5D48EC277133A78 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder-Swift" */ = {
 			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git";
+			repositoryURL = "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git";
 			requirement = {
-				kind = revision;
-				revision = 318bd85d006bf878ff5dde94795db71b1703f705;
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.4;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
@@ -777,7 +777,7 @@
 		};
 		17DBD1AD09382C50B5965066 /* CYLTableViewPlaceHolder */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = FCD32F9DC5D48EC277133A78 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder" */;
+			package = FCD32F9DC5D48EC277133A78 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder-Swift" */;
 			productName = CYLTableViewPlaceHolder;
 		};
 		788FD6BFF708EE66356C3C14 /* CYLBadge */ = {
