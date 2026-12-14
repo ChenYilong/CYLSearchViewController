@@ -139,7 +139,7 @@ class CYLSearchBarFirstLevelTest {
         val y = box.centerY().toFloat()
         assertTrue("left end of the field, left of the centered placeholder", bar.isFirstLevelTapTarget(box.left + 4f, y))
         val accessory = android.graphics.Rect()
-        val container = bar.fieldView.getChildAt(bar.fieldView.childCount - 2)
+        val container = bar.fieldView.getChildAt(bar.fieldView.childCount - 1) // the accessories are the last child, after the clear button
         container.getDrawingRect(accessory)
         bar.offsetDescendantRectToMyCoords(container, accessory)
         assertFalse("an item keeps its own tap", bar.isFirstLevelTapTarget(accessory.centerX().toFloat(), y))
