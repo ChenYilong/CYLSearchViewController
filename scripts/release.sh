@@ -40,7 +40,7 @@ HEAD_SHA="$(git rev-parse HEAD)"
 [ "$HEAD_SHA" = "$(git rev-parse origin/master)" ] || fail "master differs from origin/master"
 
 # SwiftPM refuses a version that depends on a commit: a release needs every dependency of Package.swift at a version.
-if grep -Eq '^[^/]*\.package\(.*revision:' Package.swift; then fail "Package.swift pins a dependency by revision (a TODO to return to a version)"; fi
+if grep -Eq '^[[:space:]]*\.package\(.*revision:' Package.swift; then fail "Package.swift pins a dependency by revision (a TODO to return to a version)"; fi
 grep -q "^## $VERSION" CHANGELOG.md || fail "CHANGELOG.md has no heading \"## $VERSION\""
 # The Flutter plugin takes the mirror this script publishes, from a version that exists once this release is out (a text check: its
 # manifest cannot resolve outside a Flutter app, which provides ../FlutterFramework).
