@@ -679,11 +679,25 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         }
     }
 
-    // Whether an engine plays the default search button's icon: the Rive engine, with the built-in SEARCH icon (the other engines'
-    // resources follow in a later stage, so they fall back to the frames). The leading magnifier always plays the frames.
+    // Whether an engine plays the default search button's icon: the resolved engine with a built-in file (Rive, Lottie; the other
+    // engines' files are not shipped yet and fall back to the frames). A file of white strokes needs a dark pill behind it (in dark
+    // mode the pill is white): there the frames play. The leading magnifier always plays the frames.
     private var engineIconPlays: Bool {
-        searchButtonStyle == .icon && showsDefaultSearchButton && resolvedSearchIconEngine == CYLSearchIconEngines.rive
-            && CYLSearchResources.riveSearchIconURL != nil
+        guard searchButtonStyle == .icon, showsDefaultSearchButton, let engine = resolvedSearchIconEngine,
+              searchIconAnimationURL(for: engine) != nil else { return false }
+        return !CYLSearchResources.searchIconAnimationIsWhite(engine: engine) || searchButtonBackgroundIsDark
+    }
+
+    private func searchIconAnimationURL(for engine: String?) -> URL? {
+        CYLSearchResources.searchIconAnimationURL(engine: engine)
+    }
+
+    private var searchButtonBackgroundIsDark: Bool {
+        guard let color = searchButtonItem.backgroundColor?.resolvedColor(with: traitCollection) else { return false }
+        var white: CGFloat = 0
+        var alpha: CGFloat = 0
+        guard color.getWhite(&white, alpha: &alpha) else { return false }
+        return alpha > 0.5 && white < 0.5
     }
 
     /**
@@ -723,7 +737,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     private func updateSearchButtonEngineIcon(plays: Bool) {
         let item = searchButtonItem
         if plays {
-            guard item.animationURL == nil, let url = CYLSearchResources.riveSearchIconURL else { return }
+            guard item.animationURL == nil, let url = searchIconAnimationURL(for: resolvedSearchIconEngine) else { return }
             item.animationLoops = true
             item.animationURL = url
         } else if searchButtonEnginePlays {

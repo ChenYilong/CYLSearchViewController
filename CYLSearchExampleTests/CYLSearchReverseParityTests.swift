@@ -521,10 +521,14 @@ final class CYLSearchCopiedTextTests: CYLSearchExampleTestCase {
 
 final class CYLSearchIconLoadProgressTests: XCTestCase {
 
+    private static let noEngine = "None"
+
     // A new bar has no search icon (the navigation field look): give it the magnifier.
     private func makeBar() -> CYLSearchBarView {
         let bar = CYLSearchBarView(frame: .zero)
         bar.searchIcon = CYLSearchBarView.defaultSearchIcon
+        // The example loads an engine, which would play the built-in file: name none, so that the frame loop is what is tested.
+        bar.preferredSearchIconEngine = Self.noEngine
         return bar
     }
 
@@ -591,6 +595,7 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
 
     @MainActor func testTheDefaultButtonAnimatesEvenWithoutALeadingIcon() {
         let bar = CYLSearchBarView(frame: .zero)
+        bar.preferredSearchIconEngine = Self.noEngine
         XCTAssertNil(bar.searchIcon)
         let resting = bar.searchButtonItem.image
         bar.searchIconLoadProgress = 0.5
@@ -662,18 +667,53 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertEqual(state.phase, .finished)
     }
 
-    @MainActor func testTheRiveEnginePlaysTheDefaultButtonIconForTheLoad() throws {
-        try XCTSkipUnless(CYLSearchIconEngines.available.contains(CYLSearchIconEngines.rive), "no Rive engine in this build")
+    @MainActor private func assertEnginePlays(_ engine: String, file: String, contains: String? = nil) throws {
+        try XCTSkipUnless(CYLSearchIconEngines.available.contains(engine), "no \(engine) engine in this build")
         let bar = CYLSearchBarView(frame: .zero)
-        bar.preferredSearchIconEngine = CYLSearchIconEngines.rive
-        XCTAssertEqual(bar.resolvedSearchIconEngine, "Rive")
+        bar.preferredSearchIconEngine = engine
+        XCTAssertEqual(bar.resolvedSearchIconEngine, engine)
         bar.searchIconLoadProgress = 0.4
-        let url = try XCTUnwrap(bar.searchButtonItem.animationURL, "the built-in Rive icon plays while the page loads")
-        XCTAssertEqual(url.lastPathComponent, "CYLSearchIcon.riv")
-        XCTAssertTrue(url.absoluteString.contains("SEARCH_Interactivity"))
+        let url = try XCTUnwrap(bar.searchButtonItem.animationURL, "the built-in \(engine) icon plays while the page loads")
+        XCTAssertEqual(url.lastPathComponent, file)
+        if let contains { XCTAssertTrue(url.absoluteString.contains(contains)) }
         XCTAssertFalse(bar.isSearchIconAnimating, "the engine plays, not the frame loop")
         bar.searchIconLoadProgress = 1
         XCTAssertNil(bar.searchButtonItem.animationURL, "the engine stops at the end")
+    }
+
+    @MainActor func testTheRiveEnginePlaysTheDefaultButtonIconForTheLoad() throws {
+        try assertEnginePlays(CYLSearchIconEngines.rive, file: "CYLSearchIcon.riv", contains: "SEARCH_Interactivity")
+    }
+
+    @MainActor func testTheLottieEnginePlaysTheDefaultButtonIconForTheLoad() throws {
+        try assertEnginePlays(CYLSearchIconEngines.lottie, file: "CYLSearchIcon.json")
+    }
+
+    @MainActor func testTheLottieRendererAcceptsTheBuiltInFile() throws {
+        try XCTSkipUnless(CYLSearchIconEngines.available.contains(CYLSearchIconEngines.lottie), "no Lottie engine in this build")
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
+        bar.preferredSearchIconEngine = CYLSearchIconEngines.lottie
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.addSubview(bar)
+        window.isHidden = false
+        bar.searchIconLoadProgress = 0.5
+        var failed = false
+        bar.searchButtonItem.itemControl.onAnimationFailed = { failed = true }
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline, bar.searchButtonItem.itemControl.animationView == nil, !failed {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        XCTAssertFalse(failed, "the renderer rejected the file")
+        XCTAssertNotNil(bar.searchButtonItem.itemControl.animationView, "the renderer is ready with the file")
+        window.isHidden = true
+    }
+
+    @MainActor func testTheBuiltInLottieFileIsOneWhiteStrokeLoop() throws {
+        let url = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.lottie))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        XCTAssertEqual(json["op"] as? Int, 36)
+        XCTAssertEqual(json["w"] as? Int, 24)
+        XCTAssertNil(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.pag), "no PAG file ships")
     }
 
     func testEngineChoice() {

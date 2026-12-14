@@ -84,12 +84,25 @@ public final class CYLSearchResources: NSObject {
         }
     }
 
-    // The built-in animated search icon of the Rive engine: the SEARCH artboard of icons.riv (white strokes), its state machine
-    // SEARCH_Interactivity and the boolean input `active`, as CYLTabBarController's Rive tab bar plays it.
-    static var riveSearchIconURL: URL? {
-        resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "riv")?.cylAddingAnimationOptions([
-            "artboard": "SEARCH", "stateMachine": "SEARCH_Interactivity", "input": "active",
-        ])
+    // The built-in animated search icons, by engine. Rive: the SEARCH artboard of icons.riv (white strokes), its state machine
+    // SEARCH_Interactivity and the boolean input `active`, as CYLTabBarController's Rive tab bar plays it. Lottie: one white-stroke
+    // layer (the glass circling), a one-colour file, so the item's tint colours it. The other engines have no file yet.
+    static func searchIconAnimationURL(engine: String?) -> URL? {
+        switch engine {
+        case CYLSearchIconEngines.rive:
+            return resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "riv")?.cylAddingAnimationOptions([
+                "artboard": "SEARCH", "stateMachine": "SEARCH_Interactivity", "input": "active",
+            ])
+        case CYLSearchIconEngines.lottie:
+            return resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "json")
+        default:
+            return nil
+        }
+    }
+
+    // Whether the engine's file draws white strokes of its own (Rive), so it needs a dark background behind it.
+    static func searchIconAnimationIsWhite(engine: String?) -> Bool {
+        engine == CYLSearchIconEngines.rive
     }
 
     // The core's own search bar icons: image files, the same on every platform (docs/instructions/resources.md). A
