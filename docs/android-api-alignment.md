@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 578; DONE 520, N/A 32, TODO 26; score 95/100.
+Rows: 578; DONE 521, N/A 32, TODO 25; score 95/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -295,7 +295,7 @@ Rows: 578; DONE 520, N/A 32, TODO 26; score 95/100.
 | `CYLSearchBarView.decodeRestorableState(with:)` | `onRestoreInstanceState` | `onRestoreInstanceState(state)` | DONE |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | framework override (Android recreates views on configuration changes) | N/A |
 | `CYLSearchBarView.tintColorDidChange()` | — | framework override (Android has no inherited tint) | N/A |
-| `CYLSearchBarView.embedsInNavigationBar` | — | `CYLSearchBarView.embedsInNavigationBar` | TODO |
+| `CYLSearchBarView.embedsInNavigationBar` | — | `CYLSearchBarView.embedsInNavigationBar` | DONE |
 | `CYLSearchBarView.didMoveToSuperview()` | — | `CYLSearchBarView.didMoveToSuperview` | TODO |
 | `CYLSearchBarView.didMoveToWindow()` | — | `CYLSearchBarView.didMoveToWindow` | TODO |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | — | `CYLSearchBarView.embedsInToolbar` | DONE |

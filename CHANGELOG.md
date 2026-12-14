@@ -41,6 +41,14 @@ iOS core only: the counterparts of Android and wrapper APIs that iOS lacked (doc
 - Changed: `CYLSearchBarView.backButtonProgress` between 0 and 1 now slides the back arrow part of the way (it showed the
   arrow fully before); 0 and 1 are unchanged.
 
+## Search bar in the navigation bar by default on Android, Flutter and React Native (unreleased), on top of `0.1.5`
+
+- **Behaviour change.** `embedsInNavigationBar` is true by default, as on iOS. Android: a `CYLSearchBarView` placed directly in an
+  `AppCompatActivity` page moves into the toolbar when it is attached; set `embedsInNavigationBar = false` to keep it where you put
+  it. Flutter and React Native: the prop is true by default; pass `false` for a bar that stays in the page. The editing bar and the
+  multi search field never move. HarmonyOS and the mini program keep their explicit entries (`CYLSearchNavigationPage`,
+  `<cyl-search-navigation-bar>`): a component cannot move itself into a page's title there.
+
 ## Flutter and React Native bridges (unreleased), on top of `0.1.5`
 
 - Android side of both wrappers: `CYLSearchBarView.cancelButtonStyle` (`text` default, `icon`), `CYLSearchBarView.searchEngineURLTemplate`

@@ -53,6 +53,7 @@ MANUAL = {
     ('CYLSearchBarItem', 'actualBadgeSuperView()'): '`CYLSearchBarItem.itemView` (the item\'s `CYLTagButton`, which draws the badge)',
     ('CYLSearchBarItemView', 'init(item:)'): '`CYLSearchBarItemView({ item })` (the `@Param item`)',
     ('CYLSearchBarItemView', 'intrinsicContentSize'): 'TODO: N/A on HarmonyOS: ArkUI measures `CYLSearchBarItemView` from its content (36 vp minimum)',
+    ('CYLSearchBarView', 'embedsInNavigationBar'): 'TODO: N/A on HarmonyOS: ArkUI cannot move a component into the title of a page at run time, so there is no default move; `CYLSearchNavigationPage` (the title builder of a `NavDestination`, or a `Navigation` it creates) is the entry and a page declares it',
     ('CYLSearchBarView', 'autocapitalizationType'): 'TODO: N/A on HarmonyOS: ArkUI `TextInput` has no capitalization trait',
     ('CYLSearchBarView', 'autocorrectionType'): 'TODO: N/A on HarmonyOS: ArkUI `TextInput` has no autocorrection trait',
     ('CYLSearchView', 'safeAreaInsetsDidChange()'): 'TODO: N/A on HarmonyOS: ArkUI keeps the page inside the safe area by itself',

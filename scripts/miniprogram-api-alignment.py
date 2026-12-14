@@ -72,6 +72,7 @@ COMPONENT = {
     ('CYLSearchController', 'install(in:)'): '`<cyl-search inline>` (drawn in place, always open)',
     ('CYLSearchController', 'showEmptyView(scenario:)'): '`CYLSearchController.showEmptyViewForScenario`',
     ('CYLSearchNavigationBar', 'position(for:)'): 'N/A: WeChat\'s custom navigation bar always reaches under the status bar (`<cyl-search-navigation-bar>` pads by `statusBarHeight`)',
+    ('CYLSearchBarView', 'embedsInNavigationBar'): 'N/A: a component cannot give a page a navigation bar at run time (`"navigationStyle": "custom"` is page config), so there is no default move; `<cyl-search-navigation-bar>` is the entry and a page declares it',
     ('CYLSearchBarView', 'embedInNavigationBar(of:)'): '`<cyl-search-navigation-bar>` (a page with `"navigationStyle": "custom"` declares it; a page cannot be given a bar at run time)',
     ('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)'): '`CYLSearchTableViewController.searchControllerUpdateResultsFor`',
     ('CYLSearchTableViewController', 'showEmptyView(scenario:)'): '`CYLSearchTableViewController.showEmptyViewForScenario`',
