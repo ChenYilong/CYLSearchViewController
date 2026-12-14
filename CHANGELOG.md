@@ -16,7 +16,11 @@
 =======
 - iOS: `bindLoadState(_:hudContainer:)` and `CYLSearchLoadProgressHUD` show the page load as the `.topBar` HUD of CYLTableViewPlaceHolder along the top edge of the page container. TODO: `Package.swift` and the example project take CYLTableViewPlaceHolder by commit `318bd85` (PR #86, not released); return to a `CYLTableViewPlaceHolder-Swift` version once it is tagged (`scripts/release.sh` refuses a revision pin).
 - Android: the same icon API as iOS: `CYLSearchIconEngines`, `CYLSearchBarView.searchIconLoadProgress`, `preferredSearchIconEngine`, `availableSearchIconEngines`, `resolvedSearchIconEngine`, `searchIconAnimatesFramesWithoutEngine`, `bindLoadState(state)` and `bindLoadState(state, hudContainer)`, `CYLSearchBarView.defaultSearchIcon(context)`, `CYLSearchLoadProgressHUD`, and `CYLSearchPageLoadState.addChangeObserver` / `removeChangeObserver`. The engine the app loaded plays its built-in icon (`src/main/assets/CYLSearchIcon.*`, copies of the iOS bundle) on the default search button; several loaded and none named: the app names one; none: the frames of the static magnifier. GIF is built in. PAG has no file yet.
+<<<<<<< HEAD
 >>>>>>> 1f430f1b (feat(android): ✨ port the search icon engines and load progress)
+=======
+- Flutter and React Native (Android side): `CYLSearchIconEngines` (`lottie`, `gif`, `rive`, `pag`, `svga`, `all`, `available`, and in TypeScript `resolve`), the bar's `searchIconLoadProgress`, `preferredSearchIconEngine` and `searchIconAnimatesFramesWithoutEngine`, `availableSearchIconEngines`, `resolvedSearchIconEngine` and `submittedAddress` (Flutter controller; in TypeScript through `CYLSearchIconEngines` and `CYLSearchURLCompletion.address`), `bindLoadState` (Flutter controller) / `useCYLSearchLoadState` (TypeScript), `CYLSearchLoadProgressHUD` (a widget and a component), `CYLSearchPageLoadState.addChangeObserver` / `removeChangeObserver`, and `CYLSearchURLCompletion.address` with `defaultSearchEngineURLTemplate`. TypeScript also gets the page load state's accessors it lacked in the table. Android only so far; compiled by `flutter analyze` and `tsc --noEmit`, the Kotlin bridge is not built yet.
+>>>>>>> c5c90a70 (feat(crossplatform): ✨ bridge the search icon and load progress)
 
 ## 0.1.5 (unreleased), compared with `0.1.4`
 

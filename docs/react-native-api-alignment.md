@@ -38,7 +38,7 @@ rows with a TypeScript counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [react-native-reverse-api-alignment.md](react-native-reverse-api-alignment.md), 75 | 100 |
 
 <!-- react-native-api-alignment:begin -->
-Rows: 578; counterpart 429, N/A 94, TODO 55; score 90/100 (counterpart or N/A / rows).
+Rows: 578; counterpart 481, N/A 97, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | React Native (TypeScript API) |
 | :--- | :--- | :--- |
@@ -83,9 +83,9 @@ Rows: 578; counterpart 429, N/A 94, TODO 55; score 90/100 (counterpart or N/A / 
 | `CYLSearchBarSearchButtonStyle` | What the default search button of a bar shows. | `CYLSearchBarView.searchButtonStyle` (a string) |
 | `CYLSearchBarSearchButtonStyle.text` | The button shows a title, "Search" localized by default (`searchButtonTitle` changes it). | `CYLSearchBarView.searchButtonStyle` ("text") |
 | `CYLSearchBarSearchButtonStyle.icon` | The button shows an icon in a filled capsule, the core's built-in magnifier by default (`searchButtonImage` changes it). The default. | `CYLSearchBarView.searchButtonStyle` ("icon") |
-| `CYLSearchBarCancelButtonStyle` | The look of the Cancel button of `showsCancelButton`. | TODO |
-| `CYLSearchBarCancelButtonStyle.text` | The word `cancelButtonTitle` (the default). | TODO |
-| `CYLSearchBarCancelButtonStyle.icon` | A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its accessibility label. | TODO |
+| `CYLSearchBarCancelButtonStyle` | The look of the Cancel button of `showsCancelButton`. | `CYLSearchBarView.cancelButtonStyle` (a string) [Android only: the iOS bridge does not read `cancelButtonStyle`] |
+| `CYLSearchBarCancelButtonStyle.text` | The word `cancelButtonTitle` (the default). | `CYLSearchBarView.cancelButtonStyle` ("text") [Android only: the iOS bridge does not read `cancelButtonStyle`] |
+| `CYLSearchBarCancelButtonStyle.icon` | A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its accessibility label. | `CYLSearchBarView.cancelButtonStyle` ("icon") [Android only: the iOS bridge does not read `cancelButtonStyle`] |
 | `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of `showsBackForwardButtons`. | `CYLSearchBarView.backForwardButtonStyle` (a string) |
 | `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle (the default). | `CYLSearchBarView.backForwardButtonStyle` ("flat") |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through: the Liquid Glass material on iOS 26 and later, flat below it. | `CYLSearchBarView.backForwardButtonStyle` ("liquidGlass") |
@@ -129,7 +129,7 @@ Rows: 578; counterpart 429, N/A 94, TODO 55; score 90/100 (counterpart or N/A / 
 | `CYLSearchBarView.submitButton` | A submit button inside the field, shown while there is text; it submits the query like the Search key. | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
 | `CYLSearchBarView.iconButton` | The button shown while `iconified` is YES. VoiceOver reads it as "Search". | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
 | `CYLSearchBarView.searchEngineURLTemplate` | The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. | `CYLSearchBarView.searchEngineURLTemplate` [Android only: the iOS bridge does not read `searchEngineURLTemplate`] |
-| `CYLSearchBarView.submittedAddress` | The address to load for the field's text: a web address is completed, anything else is searched with `searchEngineURLTemplate`. Empty when the field is empty. | TODO |
+| `CYLSearchBarView.submittedAddress` | The address to load for the field's text: a web address is completed, anything else is searched with `searchEngineURLTemplate`. Empty when the field is empty. | `CYLSearchURLCompletion.address` (pass the text your `onTextChange` saw and your `searchEngineURLTemplate`) |
 | `CYLSearchBarView.text` | The text of the field. | `CYLSearchBarView.text` |
 | `CYLSearchBarView.placeholder` | The placeholder, drawn by `placeholderLabel` and kept on the text field for VoiceOver. | `CYLSearchBarView.placeholder` |
 | `CYLSearchBarView.font` | The font of the text, the placeholder and Cancel. The body text style by default, following Dynamic Type; a custom font is used as given (pass a `UIFontMetrics` font to scale it). | `CYLSearchBarAppearance.fontSize` (the size only) |
@@ -149,14 +149,14 @@ Rows: 578; counterpart 429, N/A 94, TODO 55; score 90/100 (counterpart or N/A / 
 | `CYLSearchBarView.fieldBorderWidth` | The field's border width, used with `fieldBorderColor`. 0 by default. | `CYLSearchBarView.fieldBorderWidth` [Android only: the iOS bridge does not read `fieldBorderWidth`] |
 | `CYLSearchBarView.fieldShadowOpacity` | The field's shadow, 0 to 1. 0.06 in a new bar (the navigation field look). | `CYLSearchBarView.fieldShadowOpacity` |
 | `CYLSearchBarView.searchIcon` | The magnifier before the text; nil shows none, as in a new bar (the navigation field look). It stays hidden while the default search button shows (`showsSearchButton`), so a bar has one search affordance. | `CYLSearchBarView.showsSearchIcon` (shown or hidden only; no custom image) |
-| `CYLSearchBarView.defaultSearchIcon` | The core's magnifier, a template image that takes the tint: the icon of a bar that shows one (`searchIcon = CYLSearchBarView.defaultSearchIcon`). | TODO |
-| `CYLSearchBarView.searchIconLoadProgress` | The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's `estimatedProgress`, or follow a… | TODO |
-| `CYLSearchBarView.preferredSearchIconEngine` | The animation engine that plays the search icon, one of `CYLSearchIconEngines` ("Lottie", "GIF", "Rive", "PAG", "SVGA"). nil (the default) takes the engine the app loaded; when the app loaded several, name one here, else none plays. | TODO |
-| `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | TODO |
-| `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | TODO |
-| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | TODO |
-| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state. nil for either unbinds the bar and ends the HUD. | TODO |
-| `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them. | TODO |
+| `CYLSearchBarView.defaultSearchIcon` | The core's magnifier, a template image that takes the tint: the icon of a bar that shows one (`searchIcon = CYLSearchBarView.defaultSearchIcon`). | `CYLSearchBarView.showsSearchIcon` (the core magnifier is the only icon a bar component can show) |
+| `CYLSearchBarView.searchIconLoadProgress` | The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's `estimatedProgress`, or follow a… | `CYLSearchBarView.searchIconLoadProgress` (a prop; `useCYLSearchLoadState` follows a `CYLSearchPageLoadState` instead) [Android only: the iOS bridge does not read `searchIconLoadProgress`] |
+| `CYLSearchBarView.preferredSearchIconEngine` | The animation engine that plays the search icon, one of `CYLSearchIconEngines` ("Lottie", "GIF", "Rive", "PAG", "SVGA"). nil (the default) takes the engine the app loaded; when the app loaded several, name one here, else none plays. | `CYLSearchBarView.preferredSearchIconEngine` [Android only: the iOS bridge does not read `preferredSearchIconEngine`] |
+| `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | `CYLSearchIconEngines.available` (asynchronous) [Android only: the iOS bridge does not implement `available`] |
+| `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | `CYLSearchIconEngines.resolve` (pass the bar prop `preferredSearchIconEngine` and `available()`) |
+| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` [Android only: the iOS bridge does not read `searchIconAnimatesFramesWithoutEngine`] |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state. nil for either unbinds the bar and ends the HUD. | `useCYLSearchLoadState`, `CYLSearchLoadProgressHUD` (the container is the children of the HUD component) |
+| `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them. | `useCYLSearchLoadState` (spread its result on the bar) |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. `secondaryLabelColor` by default. | `CYLSearchBarView.searchIconTintColor` [Android only: the iOS bridge does not read `searchIconTintColor`] |
 | `CYLSearchBarView.trailingAccessoryViews` | Views of yours inside the field after the text, scaled down when they would squeeze it. | `CYLSearchBarView.trailingAccessoryViews` |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | Whether `trailingAccessoryViews` are shown, without animation. YES by default; hidden views give their room to the text. | `CYLSearchBarView.showsTrailingAccessoryViews` |
@@ -279,8 +279,8 @@ Rows: 578; counterpart 429, N/A 94, TODO 55; score 90/100 (counterpart or N/A / 
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.tintColorDidChange()` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.embedsInNavigationBar` | Whether a bar placed directly in a view controller's view moves to the navigation bar when it appears. true by default; set false to keep it where you put it. `embedInNavigationBar(of:)` moves it at once. | `CYLSearchBarView.embedsInNavigationBar` |
-| `CYLSearchBarView.didMoveToSuperview()` | — | TODO |
-| `CYLSearchBarView.didMoveToWindow()` | — | TODO |
+| `CYLSearchBarView.didMoveToSuperview()` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
+| `CYLSearchBarView.didMoveToWindow()` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarState.isEmbeddedInNavigationBar` (from `getState()`) [Android only: the iOS bridge does not implement `isEmbeddedInNavigationBar`] |
 | `CYLSearchBarView.intrinsicContentSize` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
@@ -383,18 +383,18 @@ Rows: 578; counterpart 429, N/A 94, TODO 55; score 90/100 (counterpart or N/A / 
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | Cancel was tapped: the search ends. | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | The swipe begins only while the search is active. | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | The navigation controller's pop gestures wait for the search swipe to fail. | N/A: a UIKit override or conformance; the embedded native view runs it itself |
-| `CYLSearchIconEngines` | The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem. An engine is in the app when the app adds its CYLAnimatedItem subspec (`CYLAnimatedItem/Lottie`, `/GIF`, `/Rive`, `/PAG`, `/SVGA`). | TODO |
-| `CYLSearchIconEngines.lottie` | The Lottie engine (a `.json` or `.lottie` file). | TODO |
-| `CYLSearchIconEngines.gif` | The GIF engine. | TODO |
-| `CYLSearchIconEngines.rive` | The Rive engine (`icons.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`). | TODO |
-| `CYLSearchIconEngines.pag` | The PAG engine. | TODO |
-| `CYLSearchIconEngines.svga` | The SVGA engine. | TODO |
-| `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | TODO |
-| `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | TODO |
-| `CYLSearchLoadProgressHUD` | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | TODO |
-| `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | TODO |
-| `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | TODO |
-| `CYLSearchLoadProgressHUD.stop()` | Stops following the state and ends the bar. | TODO |
+| `CYLSearchIconEngines` | The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem. An engine is in the app when the app adds its CYLAnimatedItem subspec (`CYLAnimatedItem/Lottie`, `/GIF`, `/Rive`, `/PAG`, `/SVGA`). | `CYLSearchIconEngines` |
+| `CYLSearchIconEngines.lottie` | The Lottie engine (a `.json` or `.lottie` file). | `CYLSearchIconEngines.lottie` |
+| `CYLSearchIconEngines.gif` | The GIF engine. | `CYLSearchIconEngines.gif` |
+| `CYLSearchIconEngines.rive` | The Rive engine (`icons.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`). | `CYLSearchIconEngines.rive` |
+| `CYLSearchIconEngines.pag` | The PAG engine. | `CYLSearchIconEngines.pag` |
+| `CYLSearchIconEngines.svga` | The SVGA engine. | `CYLSearchIconEngines.svga` |
+| `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | `CYLSearchIconEngines.all` |
+| `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | `CYLSearchIconEngines.available` [Android only: the iOS bridge does not implement `available`] |
+| `CYLSearchLoadProgressHUD` | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | `CYLSearchLoadProgressHUD` |
+| `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | `CYLSearchLoadProgressHUD` (its props `topBarHeight` and `color`) |
+| `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | `CYLSearchLoadProgressHUD` (the container is its children) |
+| `CYLSearchLoadProgressHUD.stop()` | Stops following the state and ends the bar. | N/A: the component follows the state while it is mounted and stops when it unmounts; a native HUD object has no component counterpart to stop |
 | `CYLSearchNavigationBar` | A navigation bar the core creates for a view controller that has none, holding the search bar as its title view, attached to the top edge so its background reaches under the status bar. | `CYLSearchBarView.embedsInNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar, 44 pt. | `cylSearchNavigationBarStandardHeight` (44 on iOS, 56 on Android) |
 | `CYLSearchNavigationBar.init(frame:)` | — | `CYLSearchBarView.embedsInNavigationBar` |
@@ -412,30 +412,30 @@ Rows: 578; counterpart 429, N/A 94, TODO 55; score 90/100 (counterpart or N/A / 
 | `CYLSearchBarPreset.outlined` | A bordered rounded rectangle (radius 8) with a magnifier. | `CYLSearchBarPreset.outlined` [Android only: the iOS bridge does not implement `outlined`] |
 | `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` [Android only: the iOS bridge does not implement `centeredCapsule`] |
 | `CYLSearchBarView.applyPreset(_:)` | Applies one of the core's looks. Every preset starts from the plain look, so applying another one replaces the first. Call it before `addItem(_:)` and `embedInNavigationBar(of:)`. | `CYLSearchBarView.navigationFieldStyle` (the `navigationField` preset only) |
-| `CYLSearchPageLoadPhase` | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | TODO |
-| `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | TODO |
-| `CYLSearchPageLoadPhase.loading` | A page is loading. | TODO |
-| `CYLSearchPageLoadPhase.finished` | The page finished loading. | TODO |
-| `CYLSearchPageLoadPhase.failed` | The page could not be loaded. | TODO |
-| `CYLSearchPageLoadState` | The state machine of a page load, without views: the events keep the names of the Android `CYLSearchPageLoadCoordinator`. | TODO |
-| `CYLSearchPageLoadState.phase` | Where the load stands. | TODO |
-| `CYLSearchPageLoadState.addChangeObserver(_:)` | Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search icon of `CYLSearchBarView.bindLoadState(_:)`, a progress bar of the page container); keep the token and pass it to `rem… | TODO |
-| `CYLSearchPageLoadState.removeChangeObserver(_:)` | Stops the calls of the observer that `addChangeObserver(_:)` returned `token` for. | TODO |
-| `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; nil before the first page and after the page was left. | TODO |
-| `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | TODO |
-| `CYLSearchPageLoadState.failureDescription` | The description of the failure while `phase` is `.failed`, else nil. | TODO |
-| `CYLSearchPageLoadState.isRefreshing` | True from a pull to refresh until the page finishes, fails or is left. | TODO |
-| `CYLSearchPageLoadState.isLoading` | Whether the field shows its stop button: a page is loading. | TODO |
-| `CYLSearchPageLoadState.showsProgress` | Whether the progress shows: a page is loading, is not at the end yet, and no pull to refresh shows its own indicator. | TODO |
-| `CYLSearchPageLoadState.showsFailure` | Whether the error page shows. | TODO |
-| `CYLSearchPageLoadState.pageStarted(_:)` | A page started loading (`url` may be nil); keeps an error page whose failure arrived before this start. | TODO |
-| `CYLSearchPageLoadState.progressChanged(_:)` | The load progress changed (0 to 1, clamped); progress before the start begins the load. | TODO |
-| `CYLSearchPageLoadState.pageFinished(_:)` | The page finished loading; the end of a failed load keeps the error page. | TODO |
-| `CYLSearchPageLoadState.pageFailed(_:description:)` | The page could not be loaded; `description` is shown by the error page. | TODO |
-| `CYLSearchPageLoadState.pageLeft()` | The page was left: the state is idle again. | TODO |
-| `CYLSearchPageLoadState.addressChanged(_:)` | The address changed without a new load (a fragment, a history step); nil keeps the old one. | TODO |
-| `CYLSearchPageLoadState.refreshStarted()` | A pull to refresh started: the progress hides until the load ends. | TODO |
-| `CYLSearchPageLoadState.retryStarted()` | The retry of a failed load started: the error page leaves at once. | TODO |
+| `CYLSearchPageLoadPhase` | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | `CYLSearchPageLoadPhase` |
+| `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | `CYLSearchPageLoadPhase.Idle` |
+| `CYLSearchPageLoadPhase.loading` | A page is loading. | `CYLSearchPageLoadPhase.Loading` |
+| `CYLSearchPageLoadPhase.finished` | The page finished loading. | `CYLSearchPageLoadPhase.Finished` |
+| `CYLSearchPageLoadPhase.failed` | The page could not be loaded. | `CYLSearchPageLoadPhase.Failed` |
+| `CYLSearchPageLoadState` | The state machine of a page load, without views: the events keep the names of the Android `CYLSearchPageLoadCoordinator`. | `CYLSearchPageLoadState` |
+| `CYLSearchPageLoadState.phase` | Where the load stands. | `CYLSearchPageLoadState.phase` |
+| `CYLSearchPageLoadState.addChangeObserver(_:)` | Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search icon of `CYLSearchBarView.bindLoadState(_:)`, a progress bar of the page container); keep the token and pass it to `rem… | `CYLSearchPageLoadState.addChangeObserver` |
+| `CYLSearchPageLoadState.removeChangeObserver(_:)` | Stops the calls of the observer that `addChangeObserver(_:)` returned `token` for. | `CYLSearchPageLoadState.removeChangeObserver` |
+| `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; nil before the first page and after the page was left. | `CYLSearchPageLoadState.url` |
+| `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | `CYLSearchPageLoadState.progress` |
+| `CYLSearchPageLoadState.failureDescription` | The description of the failure while `phase` is `.failed`, else nil. | `CYLSearchPageLoadState.failureDescription` |
+| `CYLSearchPageLoadState.isRefreshing` | True from a pull to refresh until the page finishes, fails or is left. | `CYLSearchPageLoadState.isRefreshing` |
+| `CYLSearchPageLoadState.isLoading` | Whether the field shows its stop button: a page is loading. | `CYLSearchPageLoadState.isLoading` |
+| `CYLSearchPageLoadState.showsProgress` | Whether the progress shows: a page is loading, is not at the end yet, and no pull to refresh shows its own indicator. | `CYLSearchPageLoadState.showsProgress` |
+| `CYLSearchPageLoadState.showsFailure` | Whether the error page shows. | `CYLSearchPageLoadState.showsFailure` |
+| `CYLSearchPageLoadState.pageStarted(_:)` | A page started loading (`url` may be nil); keeps an error page whose failure arrived before this start. | `CYLSearchPageLoadState.pageStarted` |
+| `CYLSearchPageLoadState.progressChanged(_:)` | The load progress changed (0 to 1, clamped); progress before the start begins the load. | `CYLSearchPageLoadState.progressChanged` |
+| `CYLSearchPageLoadState.pageFinished(_:)` | The page finished loading; the end of a failed load keeps the error page. | `CYLSearchPageLoadState.pageFinished` |
+| `CYLSearchPageLoadState.pageFailed(_:description:)` | The page could not be loaded; `description` is shown by the error page. | `CYLSearchPageLoadState.pageFailed` |
+| `CYLSearchPageLoadState.pageLeft()` | The page was left: the state is idle again. | `CYLSearchPageLoadState.pageLeft` |
+| `CYLSearchPageLoadState.addressChanged(_:)` | The address changed without a new load (a fragment, a history step); nil keeps the old one. | `CYLSearchPageLoadState.addressChanged` |
+| `CYLSearchPageLoadState.refreshStarted()` | A pull to refresh started: the progress hides until the load ends. | `CYLSearchPageLoadState.refreshStarted` |
+| `CYLSearchPageLoadState.retryStarted()` | The retry of a failed load started: the error page leaves at once. | `CYLSearchPageLoadState.retryStarted` |
 | `CYLSearchResources` | Images and localized strings of `CYLSearchViewController.bundle`, the resource bundle of this pod. | `CYLSearchResources` [Android only: the iOS bridge does not implement `CYLSearchResources`] |
 | `CYLSearchResources.resourceBundle` | The resource bundle, found next to this class's framework or in the main bundle; nil when it is missing. | N/A: a native resource bundle; no handle crosses to TypeScript |
 | `CYLSearchResources.historyDidChangeNotification` | Posted after a built-in history store changed (a query was added or removed, or the history cleared), whoever changed it: the object is the store, and `userInfo` holds `"policy"` (the raw value of `CYLSearchSuggestionCachePolicy`) and `"… | `CYLSearchListView.onHistoryChange` |
@@ -494,11 +494,11 @@ Rows: 578; counterpart 429, N/A 94, TODO 55; score 90/100 (counterpart or N/A / 
 | `CYLSearchTagListStyle.applyGrid(columns:to:)` | Turns `list` into a grid of `columns` plain titles per row (CollectionViewClassifyMenu's `gridStyle(itemsPerRow:)`, 17 pt medium text, 36 pt rows 16 pt apart, a tag's own image at its own size), the look of the iOS example's discover top… | `CYLTagListView.columns` |
 | `CYLSearchTagListStyle.backgroundStyle(named:)` | The background style for `name`: Liquid Glass for "liquidGlass" (any case), flat for any other name. | `CYLTagListView.backgroundStyle` (a string) |
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | Sets the background of every tag of `list` by name, the one parameter of a Liquid Glass list: "liquidGlass" (case-insensitive) is the glass material (flat below iOS 26), anything else, "" or "flat" is flat. The list's other style values… | `CYLTagListView.backgroundStyle` |
-| `CYLSearchURLCompletion` | Turns what a person typed into a URL field into the address to load (scheme completion), and says whether a text names a scheme. The same rule on every platform. | TODO |
-| `CYLSearchURLCompletion.completedURL(_:)` | The address for `text`: trimmed; an empty text stays empty; a text with a scheme stays (`localhost:8080` is a host with a port); `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | TODO |
-| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | The default search engine of `address(forText:searchEngineURLTemplate:)`: `{query}` stands for the encoded text. | TODO |
-| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | The address to load for a submitted `text`: a web address is completed as `completedURL` does; anything else is searched with `searchEngineURLTemplate`. An empty text stays empty. | TODO |
-| `CYLSearchURLCompletion.hasScheme(_:)` | Whether `text` already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number. | TODO |
+| `CYLSearchURLCompletion` | Turns what a person typed into a URL field into the address to load (scheme completion), and says whether a text names a scheme. The same rule on every platform. | `CYLSearchURLCompletion` |
+| `CYLSearchURLCompletion.completedURL(_:)` | The address for `text`: trimmed; an empty text stays empty; a text with a scheme stays (`localhost:8080` is a host with a port); `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | `CYLSearchURLCompletion.completedURL` |
+| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | The default search engine of `address(forText:searchEngineURLTemplate:)`: `{query}` stands for the encoded text. | `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` |
+| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | The address to load for a submitted `text`: a web address is completed as `completedURL` does; anything else is searched with `searchEngineURLTemplate`. An empty text stays empty. | `CYLSearchURLCompletion.address` |
+| `CYLSearchURLCompletion.hasScheme(_:)` | Whether `text` already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number. | `CYLSearchURLCompletion.hasScheme` |
 | `CYLSearchSuggestionStyle` | How the suggestions are shown under the search bar (`CYLSearchView.suggestionStyle`). | `CYLSearchView.suggestionStyle` (a string) |
 | `CYLSearchSuggestionStyle.list` | One suggestion per row with its icon, in `suggestionsTableView`. | `CYLSearchView.suggestionStyle` ("list") |
 | `CYLSearchSuggestionStyle.tags` | Tags that wrap like words, in `suggestionsTagView` (CollectionViewClassifyMenu's `CYLTagListView`). | `CYLSearchView.suggestionStyle` ("tags") |

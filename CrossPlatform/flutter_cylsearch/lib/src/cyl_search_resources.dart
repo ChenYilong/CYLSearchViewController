@@ -33,6 +33,35 @@ Future<T?> _call<T>(String method, Map<String, Object?> arguments) async {
   }
 }
 
+/// The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem (iOS
+/// `CYLSearchIconEngines`). An engine is in the app when the app adds its animation library (Android: the Gradle
+/// dependency of the engine). Android only so far.
+abstract final class CYLSearchIconEngines {
+  /// The Lottie engine (a `.json` or `.lottie` file).
+  static const String lottie = 'Lottie';
+
+  /// The GIF engine.
+  static const String gif = 'GIF';
+
+  /// The Rive engine (`CYLSearchIcon.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`).
+  static const String rive = 'Rive';
+
+  /// The PAG engine.
+  static const String pag = 'PAG';
+
+  /// The SVGA engine.
+  static const String svga = 'SVGA';
+
+  /// Every engine type, in the order the bar prefers one when the app names none and only one is in the build.
+  static const List<String> all = [lottie, gif, rive, pag, svga];
+
+  /// The engines the app loaded (iOS and Android `available`); GIF is decoded by the platform, so it is always in the
+  /// list. Empty where the native half is missing.
+  static Future<List<String>> available() async =>
+      (await _call<List<Object?>>('availableSearchIconEngines', const <String, Object?>{}))?.whereType<String>().toList() ??
+      <String>[];
+}
+
 /// The images, strings and built-in history stores of the native search library (iOS `CYLSearchResources`). Android
 /// only so far: elsewhere a string answers its key, an image null and a store stays empty.
 abstract final class CYLSearchResources {

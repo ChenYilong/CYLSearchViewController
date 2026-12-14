@@ -15,7 +15,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
 
-Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / rows).
+Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -128,7 +128,7 @@ Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). Default true. | `CYLSearchBarView.canGoForward` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.cancelButtonFont` | The font of Cancel's title (`cancelButtonFont`). | `CYLSearchBarView.cancelButtonFont` |
-| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default, "text") or a cross in a grey circle ("icon"). | `CYLSearchBarView.cancelButtonStyle` |
+| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default, "text") or a cross in a grey circle ("icon"). | `CYLSearchBarCancelButtonStyle`, `CYLSearchBarCancelButtonStyle.text`, `CYLSearchBarCancelButtonStyle.icon`, `CYLSearchBarView.cancelButtonStyle` |
 | `CYLSearchBarView.cancelMargins` | Cancel's margins, [top, left, bottom, right], at rest and while searching (`cancelButtonMarginsProvider(bar, active)`); a negative left pulls Cancel toward the field. | `CYLSearchBarView.cancelButtonMarginsProvider` |
 | `CYLSearchBarView.centersPlaceholder` | The placeholder and its magnifier sit in the middle of the field at rest and at the start while editing (`centersPlaceholder`). | `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchBarView.clearImage` | An image (a URL, a file URI or a resource name) for the clear button (iOS `clearImage`). | `CYLSearchBarView.clearImage` |
@@ -198,6 +198,7 @@ Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.performFirstLevelTap` | What a tap on the field of a first-level bar does (`performFirstLevelTap()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.performFirstLevelTap()` |
 | `CYLSearchBarView.placeholder` | The placeholder. | `CYLSearchBarAppearance.placeholder`, `CYLSearchBarView.placeholder` |
 | `CYLSearchBarView.placeholderColor` | Colors as "#RRGGBB" or "#AARRGGBB"; empty keeps the appearance's. | `CYLSearchBarView.placeholderColor` |
+| `CYLSearchBarView.preferredSearchIconEngine` | The animation engine that plays the search icon, one of `CYLSearchIconEngines` (`preferredSearchIconEngine`). Empty takes the engine the app loaded; when the app loaded several, name one here, else none plays. Android only so far. | `CYLSearchBarView.preferredSearchIconEngine` |
 | `CYLSearchBarView.preset` | One of the looks the core ships (`applyPreset(_:)`): "navigationField", "pill", "rounded", "outlined" or "centeredCapsule". While it is set it decides the field's look: `searchBarStyle`, `fieldShadowOpacity`, `centersPlaceholder` and `na… | `CYLSearchBarView.saveFieldLook()`, `CYLSearchBarPreset` |
 | `CYLSearchBarView.pushesOnTap` | First-level page (with `embedsInNavigationBar`): the bar is shown whole and a tap on its field does not edit. The native core brings the back button in (animated) and sends `onFirstLevelTap`, where the page pushes the second-level search… | `CYLSearchBarView.pushesOnTap` |
 | `CYLSearchBarView.ref` | The handle: `setActive(true)` starts the search (focus, the keyboard rises), `setActive(false)` ends it; `restartItemAnimation(index)` plays that item's animation again from the start. | N/A: React's way to the native view (a ref and an asked-for snapshot); iOS code holds the view |
@@ -213,6 +214,8 @@ Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.searchButtonTitle` | The title of the default search button (`searchButtonTitle`); empty is the localized "Search". | `CYLSearchBarView.searchButtonTitle` |
 | `CYLSearchBarView.searchEngineURLTemplate` | The search engine a typed phrase is sent to in the URL style: a URL with `{query}` where the phrase goes. Default Google. | `CYLSearchBarView.searchEngineURLTemplate` |
 | `CYLSearchBarView.searchFieldWidth` | "multiple" mode: the width of the field of a new search (iOS `searchFieldWidth`). | `CYLSearchBarView.searchFieldWidth` |
+| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon, the static magnifier is drawn frame by frame while the page loads (`searchIconAnimatesFramesWithoutEngine`). Android only so far. | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` |
+| `CYLSearchBarView.searchIconLoadProgress` | The progress of a page load, 0 to 1, that animates the search icon (`searchIconLoadProgress`): from the start of the load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests. Android only so far. | `CYLSearchBarView.searchIconLoadProgress` |
 | `CYLSearchBarView.searchIconTintColor` | The tint of the magnifier (iOS `searchIconTintColor`). "#RRGGBB" or "#AARRGGBB". | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.searchIndicatorColor` | "multiple" mode: the color of the indicator (iOS `searchIndicatorColor`). "#RRGGBB" or "#AARRGGBB". | `CYLSearchBarView.searchIndicatorColor` |
 | `CYLSearchBarView.searches` | "multiple" mode: the completed searches; a new list replaces the native ones, the last one selected. | `CYLSearchBarView.searches`, `CYLSearchBarView.addSearch(_:)`, `CYLSearchBarView.removeSearch(at:)` |
@@ -230,7 +233,7 @@ Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.showsCancelButtonWhenEditing` | Shows Cancel while the bar is being edited, also when `showsCancelButton` is false (iOS `showsCancelButtonWhenEditing`, as a `UISearchBar` in a search). The core's default is false. | `CYLSearchBarView.showsCancelButtonWhenEditing` |
 | `CYLSearchBarView.showsLeadingView` | — | `CYLSearchBarView.showsLeadingView`, `CYLSearchBarView.setShowsLeadingView(_:animated:)`, `CYLSearchBarView.showsLeadingAccessoryView`, `CYLSearchBarView.setShowsLeadingAccessoryView(_:animated:)` |
 | `CYLSearchBarView.showsSearchButton` | The core's default search button after the field and the items (iOS and Android `showsSearchButton`): true by default; an editing bar (`editingBar`) and `mode="multiple"` never show it. A tap submits the text (`onSubmit`), also when the… | `CYLSearchBarView.showsSearchButton` |
-| `CYLSearchBarView.showsSearchIcon` | Draws the magnifier at the start of the field. | `CYLSearchBarView.searchIcon` |
+| `CYLSearchBarView.showsSearchIcon` | Draws the magnifier at the start of the field. | `CYLSearchBarView.searchIcon`, `CYLSearchBarView.defaultSearchIcon` |
 | `CYLSearchBarView.showsSubmitButton` | Shows the submit button while there is text (iOS `showsSubmitButton`). | `CYLSearchBarView.showsSubmitButton` |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | — | `CYLSearchBarView.showsTrailingAccessoryViews`, `CYLSearchBarView.setShowsTrailingAccessoryViews(_:animated:)`, `CYLSearchBarView.showsTrailingAccessoryView`, `CYLSearchBarView.setShowsTrailingAccessoryView(_:animated:)` |
 | `CYLSearchBarView.showsVoiceButton` | Shows the voice button while the text is empty (iOS `showsVoiceButton`). | `CYLSearchBarView.showsVoiceButton` |
@@ -244,6 +247,15 @@ Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.urlFieldInput` | The URL field preset of a field that holds an address (Android core `applyURLFieldInput()`): the URL keyboard, no capitalization, no correction, Go as the return key, `selectsAllOnFocus`, `showsCancelButtonWhenEditing` and `isURLField`.… | TODO |
 | `CYLSearchBarView.usesDefaultAppearance` | Applies `CYLSearchBarAppearance.default` (`applyDefaultAppearance()`) before the other style options. The options below (`centersPlaceholder` to `onActiveChange`) are members of `CYLSearchBarView` on iOS and Android. | `CYLSearchBarView.applyDefaultAppearance()` |
 | `CYLSearchBarView.voiceImage` | An image (a URL, a file URI or a resource name) for the voice button (iOS `voiceImage`). | `CYLSearchBarView.voiceImage` |
+| `CYLSearchIconEngines` | The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem (`CYLSearchIconEngines`). An engine is in the app when the app adds its animation library. Android only so far. | `CYLSearchIconEngines` |
+| `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | `CYLSearchIconEngines.all` |
+| `CYLSearchIconEngines.available` | The engines the app loaded; GIF is decoded by the platform, so it is always in the list. Empty where the native half is missing. | `CYLSearchBarView.availableSearchIconEngines`, `CYLSearchIconEngines.available` |
+| `CYLSearchIconEngines.gif` | The GIF engine. | `CYLSearchIconEngines.gif` |
+| `CYLSearchIconEngines.lottie` | The Lottie engine (a `.json` or `.lottie` file). | `CYLSearchIconEngines.lottie` |
+| `CYLSearchIconEngines.pag` | The PAG engine. | `CYLSearchIconEngines.pag` |
+| `CYLSearchIconEngines.resolve` | What the bar plays with: `preferred` when it is loaded; else the only engine besides GIF (GIF is built in, not a loaded library, so it plays only when named); else null (none, or several and none named). This is `resolvedSearchIconEngine… | `CYLSearchBarView.resolvedSearchIconEngine` |
+| `CYLSearchIconEngines.rive` | The Rive engine (`CYLSearchIcon.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`). | `CYLSearchIconEngines.rive` |
+| `CYLSearchIconEngines.svga` | The SVGA engine. | `CYLSearchIconEngines.svga` |
 | `CYLSearchListView` | The list of CYLSearchViewController whose first item is the search bar (iOS: a table under a `CYLSearchBarView` that opens the core's `CYLSearchView`; Android: `CYLSearchListView`) with its search: the `rows`, the `results` of the text (… | `CYLSearchController`, `CYLSearchController.init(contentsViewController:resultsViewController:)`, `CYLSearchController.init(contentsViewController:resultsTableViewStyle:)`, `CYLSearchController.init(contentsViewController:)` and 2 more |
 | `CYLSearchListView.centersPlaceholder` | The placeholder is centered at rest (`centersPlaceholder`). | `CYLSearchTableViewController.searchBar`, `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchListView.clearHistory` | Removes every query of the history (the launch view's clear button). | `CYLSearchController.historyStore`, `CYLSearchView.clearSuggestionCache()` |
@@ -279,6 +291,31 @@ Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchListView.suggestionCachePolicy` | Where submitted queries are kept (`suggestionCachePolicy`): "none" (default), "userDefaults", "database" or "sandboxFile". | `CYLSearchView.suggestionCachePolicy` (of the controller's search page) |
 | `CYLSearchListView.suggestions` | The launch area (the core's suggestion area, shown under the bar while the text is empty): these tags while there is no history, then the history, with its title and clear button (`suggestions`, `showsSuggestionsForEmptyQuery`). | `CYLSearchController.suggestions` |
 | `CYLSearchListView.supportsSwipeToDismissSearch` | A swipe from the edge ends the search (`supportsSwipeToDismissSearch`; Android: the predictive back swipe). | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
+| `CYLSearchLoadProgressHUD` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD`, `CYLSearchLoadProgressHUD.hud`, `CYLSearchLoadProgressHUD.init(state:container:)` |
+| `CYLSearchPageLoadPhase` | — | `CYLSearchPageLoadPhase` |
+| `CYLSearchPageLoadPhase.Failed` | — | `CYLSearchPageLoadPhase.failed` |
+| `CYLSearchPageLoadPhase.Finished` | — | `CYLSearchPageLoadPhase.finished` |
+| `CYLSearchPageLoadPhase.Idle` | — | `CYLSearchPageLoadPhase.idle` |
+| `CYLSearchPageLoadPhase.Loading` | — | `CYLSearchPageLoadPhase.loading` |
+| `CYLSearchPageLoadState` | — | `CYLSearchPageLoadState` |
+| `CYLSearchPageLoadState.addChangeObserver` | — | `CYLSearchPageLoadState.addChangeObserver(_:)` |
+| `CYLSearchPageLoadState.addressChanged` | — | `CYLSearchPageLoadState.addressChanged(_:)` |
+| `CYLSearchPageLoadState.failureDescription` | — | `CYLSearchPageLoadState.failureDescription` |
+| `CYLSearchPageLoadState.isLoading` | — | `CYLSearchPageLoadState.isLoading` |
+| `CYLSearchPageLoadState.isRefreshing` | — | `CYLSearchPageLoadState.isRefreshing` |
+| `CYLSearchPageLoadState.pageFailed` | — | `CYLSearchPageLoadState.pageFailed(_:description:)` |
+| `CYLSearchPageLoadState.pageFinished` | — | `CYLSearchPageLoadState.pageFinished(_:)` |
+| `CYLSearchPageLoadState.pageLeft` | — | `CYLSearchPageLoadState.pageLeft()` |
+| `CYLSearchPageLoadState.pageStarted` | — | `CYLSearchPageLoadState.pageStarted(_:)` |
+| `CYLSearchPageLoadState.phase` | — | `CYLSearchPageLoadState.phase` |
+| `CYLSearchPageLoadState.progress` | — | `CYLSearchPageLoadState.progress` |
+| `CYLSearchPageLoadState.progressChanged` | — | `CYLSearchPageLoadState.progressChanged(_:)` |
+| `CYLSearchPageLoadState.refreshStarted` | — | `CYLSearchPageLoadState.refreshStarted()` |
+| `CYLSearchPageLoadState.removeChangeObserver` | — | `CYLSearchPageLoadState.removeChangeObserver(_:)` |
+| `CYLSearchPageLoadState.retryStarted` | — | `CYLSearchPageLoadState.retryStarted()` |
+| `CYLSearchPageLoadState.showsFailure` | — | `CYLSearchPageLoadState.showsFailure` |
+| `CYLSearchPageLoadState.showsProgress` | — | `CYLSearchPageLoadState.showsProgress` |
+| `CYLSearchPageLoadState.url` | — | `CYLSearchPageLoadState.url` |
 | `CYLSearchResources` | The images, strings and built-in history stores of the native search library (`CYLSearchResources`). Android only so far: elsewhere a string answers its key, an image null and a store stays empty. | `CYLSearchResources` |
 | `CYLSearchResources.image` | An image of the native library by its iOS name ("CYLSearchNoResults") as a data URI for `Image`; null when it is missing (`image(named:)`). | `CYLSearchResources.image(named:)`, `CYLSearchResources.imagePNGData(named:)` |
 | `CYLSearchResources.localizedString` | The library's text of `key` in `language` (for example "zh-Hans"), or in the app's language without one; the key itself when it is missing (`localizedString(forKey:)` and `localizedString(forKey:language:)`). | `CYLSearchResources.localizedString(forKey:)`, `CYLSearchResources.localizedString(forKey:language:)` |
@@ -288,6 +325,11 @@ Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchSuggestionCache.cachedQueries` | The cached queries, newest first. | `CYLSearchSuggestionCache.cachedQueries`, `CYLSearchMirroredSuggestionCache.cachedQueries()` |
 | `CYLSearchSuggestionCache.removeAllQueries` | Removes every cached query. | `CYLSearchSuggestionCache.removeAllQueries`, `CYLSearchMirroredSuggestionCache.removeAllQueries()` |
 | `CYLSearchSuggestionCache.removeQuery` | Removes `query`. | `CYLSearchSuggestionCache.removeQuery`, `CYLSearchMirroredSuggestionCache.removeQuery(_:)` |
+| `CYLSearchURLCompletion` | — | `CYLSearchURLCompletion` |
+| `CYLSearchURLCompletion.address` | — | `CYLSearchBarView.submittedAddress`, `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` |
+| `CYLSearchURLCompletion.completedURL` | — | `CYLSearchURLCompletion.completedURL(_:)` |
+| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | — | `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` |
+| `CYLSearchURLCompletion.hasScheme` | — | `CYLSearchURLCompletion.hasScheme(_:)` |
 | `CYLSearchView` | The search page of CYLSearchViewController (iOS `CYLSearchView`, Android `CYLSearchView`): its search bar at the top, the suggestions (a list or tags, the cached queries first), the `results` of the current query with pull-to-refresh (`r… | `CYLSearchViewDelegate`, `CYLSearchView`, `CYLSearchView.init(frame:)`, `CYLSearchView.install(in:)` and 5 more |
 | `CYLSearchView.addQuery` | Adds a query at the front of the page's cache, as a submit does (`historyStore.addQuery(_:)`). Android only so far. | `CYLSearchSuggestionCache.addQuery`, `CYLSearchMirroredSuggestionCache.addQuery(_:)` |
 | `CYLSearchView.alwaysShowsSearchResultsController` | Lists `results` even while the query is empty. | `CYLSearchController.alwaysShowsSearchResultsController` |
@@ -430,3 +472,4 @@ Rows: 411; counterpart 369, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `cylSplitMatch` | The text split around the first match of `query`, case and diacritic insensitive like the core's `highlightsResultMatches` (`range(of:options: [.caseInsensitive, .diacriticInsensitive])`): `match` is the text of the result as written, no… | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
 | `cylTagSubtitles` | The `tagSubtitles` of a tag list for `count` tags: one entry per tag, "" where a tag has no subtitle, so a list shorter or longer than the tags never misaligns the callouts. | N/A: the logic of the TypeScript components, exported for their tests; the iOS core does this inside its views |
 | `setCylDefaultSearchBarAppearance` | Sets the app-wide style of the bars with `usesDefaultAppearance` (a change to iOS `CYLSearchBarAppearance.default`). A bar takes the value there is when it is created; what is left out keeps the core's own default. | `CYLSearchBarAppearance.default` |
+| `useCYLSearchLoadState` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchBarView.bindLoadState(_:)` |

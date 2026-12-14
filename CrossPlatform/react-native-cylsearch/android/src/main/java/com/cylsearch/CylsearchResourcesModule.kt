@@ -1,6 +1,7 @@
 package com.cylsearch
 
 import android.util.Base64
+import com.cyl.search.CYLSearchIconEngines
 import com.cyl.search.CYLSearchResources
 import com.cyl.search.CYLSearchSuggestionCachePolicy
 import com.facebook.react.bridge.Arguments
@@ -15,6 +16,9 @@ class CylsearchResourcesModule(context: ReactApplicationContext) : NativeCylsear
 
   override fun localizedString(key: String, language: String, promise: Promise) =
     promise.resolve(CYLSearchResources.localizedString(reactApplicationContext, key, language))
+
+  override fun availableSearchIconEngines(promise: Promise) =
+    promise.resolve(Arguments.createArray().apply { CYLSearchIconEngines.available.forEach { pushString(it) } })
 
   override fun image(name: String, promise: Promise) {
     val data = CYLSearchResources.imagePNGData(reactApplicationContext, name)

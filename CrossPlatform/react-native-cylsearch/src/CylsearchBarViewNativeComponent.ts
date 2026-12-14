@@ -80,6 +80,24 @@ export interface NativeProps extends ViewProps {
    */
   cancelButtonStyle?: CodegenTypes.WithDefault<string, 'text'>;
   /**
+   * The progress of a page load, 0 to 1, that animates the search icon (`searchIconLoadProgress`): from the start of the
+   * load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests. Android only so far.
+   */
+  searchIconLoadProgress?: CodegenTypes.WithDefault<CodegenTypes.Double, 0>;
+  /**
+   * The animation engine that plays the search icon, one of `CYLSearchIconEngines` (`preferredSearchIconEngine`). Empty
+   * takes the engine the app loaded; when the app loaded several, name one here, else none plays. Android only so far.
+   */
+  preferredSearchIconEngine?: CodegenTypes.WithDefault<string, ''>;
+  /**
+   * Whether, when no engine plays the icon, the static magnifier is drawn frame by frame while the page loads
+   * (`searchIconAnimatesFramesWithoutEngine`). Android only so far.
+   */
+  searchIconAnimatesFramesWithoutEngine?: CodegenTypes.WithDefault<
+    boolean,
+    true
+  >;
+  /**
    * The search engine a typed phrase is sent to in the URL style: a URL with `{query}` where the phrase goes. Default
    * Google.
    */
