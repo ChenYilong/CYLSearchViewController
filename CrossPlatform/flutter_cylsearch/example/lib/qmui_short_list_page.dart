@@ -11,7 +11,7 @@ class CYLQMUIShortListPage extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Short list')),
         body: CYLSearchListView(
-          searchBar: const CYLSearchBarView(placeholder: 'Search'),
+          searchBar: const CYLSearchBarView(placeholder: 'Search', embedsInNavigationBar: false),
           itemCount: 3,
           itemBuilder: (context, index) => ListTile(title: Text('Row ${index + 1}')),
         ),

@@ -1545,6 +1545,8 @@ class CYLSearchBarView @JvmOverloads constructor(
             observeAppearLifecycle(base as? LifecycleOwner)
             focusIfAppearing()
         }
+        // One turn later: the page has finished adding its views, and the bar is not re-parented in the middle of an attach.
+        if (embedsInNavigationBar && !embedsInToolbar) post { embedByDefault() }
     }
 
     /**
@@ -3362,6 +3364,24 @@ class CYLSearchBarView @JvmOverloads constructor(
      */
     var embedsInToolbar: Boolean = false
         private set
+
+    /**
+     * Whether a bar placed directly in an activity's content moves to the toolbar when it is attached (iOS
+     * `embedsInNavigationBar`). True by default; set false to keep it where you put it. `embedInToolbar` moves it at once.
+     * Not moved: a bar already in a toolbar, in a multi search field (`CYLSearchBarMode.Multiple`), in a scroll container or a
+     * list, or anywhere but directly in the page (the activity's content, or a vertical `LinearLayout` that is the page); the
+     * core's own bars (the search page's field, an editing bar) are in the core's containers. Debug builds log a bar that
+     * stays outside a toolbar while neither this property nor `embedInToolbar` was used.
+     */
+    var embedsInNavigationBar: Boolean
+        get() = embedsInNavigationBarChoice ?: true
+        set(value) {
+            embedsInNavigationBarChoice = value
+        }
+
+    // null until the integrator sets `embedsInNavigationBar`: only then is the automatic move left unreported.
+    internal var embedsInNavigationBarChoice: Boolean? = null
+    internal var reportedNavigationBarPlacement: Boolean = false
 
     companion object {
         private const val NO_SELECTION = -1

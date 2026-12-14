@@ -47,7 +47,6 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
 
   init {
     bar.delegate = this
-    attachBar()
   }
 
   private var toolbar: Toolbar? = null
@@ -56,7 +55,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
    * `embedsInNavigationBar`: the bar sits in a toolbar (the Android navigation bar) the view creates and the core sizes it
    * (CYLSearchBarView.embedInToolbar): the bar fills the width beside the back arrow, with no width or margin from here.
    */
-  var embedsInNavigationBar: Boolean = false
+  var embedsInNavigationBar: Boolean = true
     set(value) {
       if (field != value) {
         field = value
@@ -88,6 +87,8 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
         removeView(it)
         toolbar = null
       }
+      // Kept where this view put it: the core must not move it into the activity's toolbar.
+      bar.embedsInNavigationBar = false
       addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
   }
@@ -635,4 +636,9 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   }
 
   private fun JSONObject.toMap(): Map<String, Any?> = keys().asSequence().associateWith { key -> plain(opt(key)) }
+
+  // Last: attachBar reads the properties declared above, which are initialised in declaration order.
+  init {
+    attachBar()
+  }
 }

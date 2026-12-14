@@ -157,6 +157,14 @@ void main() {
       expect(cylSearchBarViewParameters(const CYLSearchBarView(), pageDepth: 1)['pageDepth'], 1);
     });
 
+    test('embedsInNavigationBar is on by default, as on iOS; false, the editing bar and multiple mode send false', () {
+      expect(const CYLSearchBarView().embedsInNavigationBar, true);
+      expect(cylSearchBarViewParameters(const CYLSearchBarView())['embedsInNavigationBar'], true);
+      expect(cylSearchBarViewParameters(const CYLSearchBarView(embedsInNavigationBar: false))['embedsInNavigationBar'], false);
+      expect(cylSearchBarViewParameters(const CYLSearchBarView(editingBar: true))['embedsInNavigationBar'], false);
+      expect(cylSearchBarViewParameters(const CYLSearchBarView(mode: CYLSearchBarMode.multiple))['embedsInNavigationBar'], false);
+    });
+
     test('sends its parameters and forwards its events', () {
       final events = <String>[];
       final bar = CYLSearchBarView(
@@ -176,7 +184,7 @@ void main() {
             'text': null,
             'showsCancelButton': true,
             'fieldShadowOpacity': 0.12,
-            'embedsInNavigationBar': false,
+            'embedsInNavigationBar': true,
             'showsBackButton': false,
             'animatesBackButton': true,
             'pushesOnTap': false,

@@ -204,9 +204,10 @@ export interface NativeProps extends ViewProps {
   pageDepth?: CodegenTypes.WithDefault<CodegenTypes.Int32, -1>;
   /**
    * The bar sits in a navigation bar the core creates (`CYLSearchNavigationBar`, 44 pt high, the field 36 pt) instead of
-   * being a plain view: the page always has its search bar in a navigation bar. Default false.
+   * being a plain view: the page always has its search bar in a navigation bar. Default true, as on iOS; pass false to keep
+   * the bar a plain view where it is laid out.
    */
-  embedsInNavigationBar?: CodegenTypes.WithDefault<boolean, false>;
+  embedsInNavigationBar?: CodegenTypes.WithDefault<boolean, true>;
   /**
    * With `embedsInNavigationBar`: the navigation bar has the back button of a second-level page on its leading side and
    * the search bar takes the width that is left; a tap reports `onBackButtonTap` (the host closes the page). Default

@@ -5290,3 +5290,28 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
   commit, both navigation styles (2026-12-13, commit bd17484): ![address bar in the navigation bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/2026-12-13_iOS-26.5_iPhone17Pro-sim_Xcode27.2_bd17484_address-bar-in-navigation-bar.png)
 - Score: 90 of 100. TODO (5 points): screenshots of the CYLSearch example pages. TODO (5 points): Android, HarmonyOS, mini program,
   Flutter and React Native still need the explicit call or prop.
+
+## TODO (2026-12-14): the search bar is in the navigation bar by default on every platform
+
+- Context: pull request 64 made `embedsInNavigationBar` true by default on iOS and left the other platforms opt-in. Branch
+  `feat/embed-default-all-platforms`, base `master`.
+- Prompt (verbatim): "对齐iOS端，iOS端上，是embedsInNavigationBar 默认 true 。Android、鸿蒙、小程序、Flutter、RN 改为与iOS一致的"默认嵌入"；Flutter/RN 的 iOS 栏要采用iOS已经实现的默认的embedsInNavigationBar 设为 true	默认值；"
+- Prompt (English): "Align with iOS, where embedsInNavigationBar is true by default: Android, HarmonyOS, the mini program, Flutter and React Native change to the same default embedding; the Flutter and React Native iOS bars take the iOS default of true."
+- Acceptance (100): Android core moves a page bar by default with a test; Flutter and React Native default true on Dart, TypeScript, Android and iOS, with every in-page example bar passing false; alignment tables regenerated; HarmonyOS and the mini program either implement the default or state the platform limit.
+  Acceptance (60): the Flutter and React Native defaults with their tests.
+
+## DONE (2026-12-14): default embedding on Android, Flutter and React Native
+
+- Result: `CYLSearchBarView.embedsInNavigationBar` (Android, `CYLSearchBarEmbedByDefault.kt`); the default is true in Dart, TypeScript, the RN Android view (initialised after its fields, `defaultBoolean = true`) and the codegen spec; the wrappers send false for the editing bar and the multi search field; the examples pass false for in-page bars. HarmonyOS and the mini program: N/A rows with the reason.
+- Local: Flutter `flutter test test/cyl_search_view_test.dart` 26 pass; React Native jest 101 pass and `tsc` clean; the 7 alignment generators and `test_wrapper_api_alignment.py` pass; `check-public-api-comments.sh` ok.
+- Score: 85 of 100. TODO: Robolectric test and Kotlin of the wrappers unverified until GitHub CI; iOS wrapper code is untouched (`?? false` in the Flutter iOS plugin reads a value Dart always sends; the React Native iOS view reads the codegen default), the Mac session verifies it on a simulator; fragment pages on Android; HarmonyOS and the mini program have no literal default (owner decision whether to wrap pages in `CYLSearchNavigationPage` by default).
+
+
+## DONE (2026-12-15): follow-up of the default embedding (PR #66 CI, Android device, HarmonyOS and mini program decision)
+
+- Request (verbatim): "全做" after the TODO list of the score 90 reply (iOS wrapper simulator check, HarmonyOS and mini program default decision, merge, HarmonyOS build and back/forward look, the copied-text tag, Release RAM push, N/A rows, SonarCloud marks).
+- GitHub CI of PR #66 at `f5505761`: 16 of 16 pass (Android after rerunning a Maven Central 429, Flutter, React Native, the four macOS jobs, tables, SonarCloud). The Kotlin of both Android wrappers compiles there.
+- Android emulator (CYL_Second_API_37, debug build of this branch, `:app:installDebug`): the example runs; the reserved "Text that you copied" tag shows on the Address page when the field holds a query and the clipboard holds text (the keyboard clipboard chip shows the same text), and a tap loads the copied text ("Loaded: https://CYLcopiedSample"). The tag does not show while the launch view with "Recent searches" owns the space under an empty field (by design, `launchVisible` overrides the suggestions). `cmd clipboard` is not available on this image: copy with select-all (`input keycombination 113 29`) and `KEYCODE_COPY` (278).
+- Decision (HarmonyOS, mini program): keep N/A. ArkUI's `isEmbedded` is set only by `CYLSearchNavigationPage`, and a mini program page needs `"navigationStyle": "custom"` in its own JSON; a component cannot move itself into a page title in either. The example pages already use the two navigation components.
+- Not done: iOS wrapper simulator check (Mac), HarmonyOS hvigor build and back/forward look on the emulator, merge (needs an explicit order), Release RAM push (needs the typed phrase). Screenshots are in `C:/w/embed-shots/` and not pushed to the image repo.
+- Score: 90 of 100.

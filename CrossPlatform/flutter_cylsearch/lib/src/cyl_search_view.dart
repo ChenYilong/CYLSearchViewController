@@ -1571,7 +1571,7 @@ class CYLSearchBarView extends StatefulWidget {
     this.searchButtonImage,
     this.searchButtonHandler,
     this.focusesOnAppear = false,
-    this.embedsInNavigationBar = false,
+    this.embedsInNavigationBar = true,
     this.showsBackButton = false,
     this.onBackPressed,
     this.animatesBackButton = true,
@@ -1859,7 +1859,8 @@ class CYLSearchBarView extends StatefulWidget {
 
   /// The bar sits in a navigation bar the core creates (`CYLSearchNavigationBar`, 44 pt high, the field 36 pt) instead of
   /// being a plain view: the page always has its search bar in a navigation bar. Place it as the `Scaffold.appBar` of
-  /// a `PreferredSize` 44 pt high. Read when the platform view is created. Default false.
+  /// a `PreferredSize` 44 pt high. Read when the platform view is created. Default true, as on iOS; pass false to keep the bar a
+  /// plain view where it is laid out. The editing bar ([editingBar]) and [CYLSearchBarMode.multiple] are never embedded.
   final bool embedsInNavigationBar;
 
   /// With [embedsInNavigationBar]: the navigation bar has the back button of a second-level page on its leading side and
@@ -2369,7 +2370,8 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget,
       'hasSearchButtonHandler': widget.searchButtonHandler != null,
       'focusesOnAppear': widget.focusesOnAppear,
       'pageDepth': pageDepth,
-      'embedsInNavigationBar': widget.embedsInNavigationBar,
+      // The editing bar and the multi search field are never moved into a navigation bar (iOS and Android core rule).
+      'embedsInNavigationBar': widget.embedsInNavigationBar && !widget.editingBar && widget.mode != CYLSearchBarMode.multiple,
       'showsBackButton': widget.showsBackButton,
       'animatesBackButton': widget.animatesBackButton,
       'pushesOnTap': widget.pushesOnTap,

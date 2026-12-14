@@ -579,6 +579,7 @@ function SearchBarDemo() {
         {discoverStrings()['tab.searchBar']}
       </Text>
       <CYLSearchBarView
+        embedsInNavigationBar={false}
         style={styles.bar}
         placeholder="Streamer, room ID or song"
         showsCancelButton

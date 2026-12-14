@@ -136,6 +136,7 @@ export function SearchBarStylesDemo({ onClose }: { onClose: () => void }) {
       </Pressable>
       {/* The bar sits above the sections in its own row: it never covers a row. */}
       <CYLSearchBarView
+        embedsInNavigationBar={false}
         ref={bar}
         style={styles.bar}
         usesDefaultAppearance

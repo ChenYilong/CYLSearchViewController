@@ -487,11 +487,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     }
 
     /**
-     * `embedsInNavigationBar` (read at creation): the bar sits in a toolbar, the Android navigation bar, and the core fills the
+     * `embedsInNavigationBar` (read at creation, true unless Dart sends false): the bar sits in a toolbar, the Android navigation bar, and the core fills the
      * width beside the back arrow (CYLSearchBarView.embedInToolbar); `showsBackButton` adds the arrow, a tap calls Dart's
      * `onBackPressed` (method `didTapBackButton`). The platform view is then the toolbar.
      */
-    private val toolbar: androidx.appcompat.widget.Toolbar? = if (arguments["embedsInNavigationBar"] == true) {
+    private val toolbar: androidx.appcompat.widget.Toolbar? = if (arguments["embedsInNavigationBar"] != false) {
         androidx.appcompat.widget.Toolbar(context).also { target ->
             bar.embedInToolbar(target)
             // The core owns the back button and the width (CYLSearchBarView.showBackButton / hideBackButton): the arrow follows the
@@ -508,6 +508,8 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             if (arguments["pushesOnTap"] == true) bar.onFirstLevelTap = { channel.invokeMethod("didTapFirstLevel", null) }
         }
     } else {
+        // Kept where Dart put it: the core must not move it into the activity's toolbar (CYLSearchBarView.embedsInNavigationBar).
+        bar.embedsInNavigationBar = false
         null
     }
 

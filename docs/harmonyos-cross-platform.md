@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 97/100 (565 of 581 rows; API 540/556, demos 25/25; TODO left 16).
+Score: 97/100 (566 of 581 rows; API 541/556, demos 25/25; TODO left 15).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -468,7 +468,7 @@ Score: 97/100 (565 of 581 rows; API 540/556, demos 25/25; TODO left 16).
 | `CYLSearchBarView.decodeRestorableState(with:)` | `CYLSearchBarView.decodeRestorableState` |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | TODO: N/A on HarmonyOS: system colors (`sys.color.*`) follow the color mode by themselves |
 | `CYLSearchBarView.tintColorDidChange()` | TODO: N/A on HarmonyOS: system colors follow the theme by themselves (`searchIndicatorColor` overrides) |
-| `CYLSearchBarView.embedsInNavigationBar` | TODO |
+| `CYLSearchBarView.embedsInNavigationBar` | TODO: N/A on HarmonyOS: ArkUI cannot move a component into the title of a page at run time, so there is no default move; `CYLSearchNavigationPage` (the title builder of a `NavDestination`, or a `Navigation` it creates) is the entry and a page declares it |
 | `CYLSearchBarView.didMoveToSuperview()` | TODO |
 | `CYLSearchBarView.didMoveToWindow()` | TODO |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | `CYLSearchBarView.isEmbeddedInNavigationBar` |
