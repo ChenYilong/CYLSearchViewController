@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 573; implemented or N/A 540, TODO 33; score 94/100.
+Rows: 578; implemented or N/A 540, TODO 38; score 93/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -149,6 +149,7 @@ Rows: 573; implemented or N/A 540, TODO 33; score 94/100.
 | `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | TODO |
 | `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | TODO |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state. nil for either unbinds the bar and ends the HUD. | TODO |
 | `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them. | TODO |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. `secondaryLabelColor` by default. | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.trailingAccessoryViews` | Views of yours inside the field after the text, scaled down when they would squeeze it. | `CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`) |
@@ -384,6 +385,10 @@ Rows: 573; implemented or N/A 540, TODO 33; score 94/100.
 | `CYLSearchIconEngines.svga` | The SVGA engine. | TODO |
 | `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | TODO |
 | `CYLSearchIconEngines.available` | The engines the app loaded: those whose CYLAnimatedItem subspec is in the build. | TODO |
+| **class `CYLSearchLoadProgressHUD`** | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | TODO |
+| `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | TODO |
+| `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | TODO |
+| `CYLSearchLoadProgressHUD.stop()` | Stops following the state and ends the bar. | TODO |
 | **class `CYLSearchNavigationBar`** | A navigation bar the core creates for a view controller that has none, holding the search bar as its title view, attached to the top edge so its background reaches under the status bar. | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar, 44 pt. | `CYLSearchNavigationBar.standardHeight` |
 | `CYLSearchNavigationBar.init(frame:)` | — | `new CYLSearchNavigationBar(…)` |

@@ -9,6 +9,7 @@
 
 import CollectionViewClassifyMenu
 @testable import CYLSearchViewController
+import CYLTableViewPlaceHolder
 import UIKit
 import XCTest
 @testable import CYLSearchExample
@@ -588,6 +589,20 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertNotNil(bar.searchButtonItem.image)
     }
 
+    @MainActor func testTheDefaultButtonAnimatesEvenWithoutALeadingIcon() {
+        let bar = CYLSearchBarView(frame: .zero)
+        XCTAssertNil(bar.searchIcon)
+        let resting = bar.searchButtonItem.image
+        bar.searchIconLoadProgress = 0.5
+        XCTAssertTrue(bar.isSearchIconAnimating)
+        bar.showSearchIconFrame(phase: 0)
+        let first = bar.searchButtonItem.image
+        bar.showSearchIconFrame(phase: 0.5)
+        XCTAssertNotEqual(bar.searchButtonItem.image?.pngData(), first?.pngData())
+        bar.searchIconLoadProgress = 0
+        XCTAssertEqual(bar.searchButtonItem.image?.pngData(), resting?.pngData())
+    }
+
     func testFramesCanBeSwitchedOff() {
         let bar = makeBar()
         bar.searchIconAnimatesFramesWithoutEngine = false
@@ -627,6 +642,24 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         XCTAssertEqual(seen.last, 0.4)
         XCTAssertEqual(bar.searchIconLoadProgress, 0.8)
         XCTAssertNotNil(CYLSearchBarView.defaultSearchIcon)
+    }
+
+    @MainActor func testTheLoadProgressHUDFollowsTheStateInTheContainer() {
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let state = CYLSearchPageLoadState()
+        let bar = makeBar()
+        bar.bindLoadState(state, hudContainer: container)
+        state.pageStarted("page")
+        state.progressChanged(0.4)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0.4, "the icon follows the same state")
+        let hud = container.subviews.compactMap { $0 as? CYLPlaceholderHUD }.first
+        XCTAssertNotNil(hud, "the HUD is in the page container")
+        XCTAssertEqual(hud?.progressStyle, .topBar)
+        XCTAssertEqual(hud?.progress ?? 0, 0.4, accuracy: 0.001)
+        state.pageFinished(nil)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0)
+        bar.bindLoadState(nil, hudContainer: nil)
+        XCTAssertEqual(state.phase, .finished)
     }
 
     func testEngineChoice() {

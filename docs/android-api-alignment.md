@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 573; DONE 520, N/A 32, TODO 21; score 96/100.
+Rows: 578; DONE 520, N/A 32, TODO 26; score 95/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -172,6 +172,7 @@ Rows: 573; DONE 520, N/A 32, TODO 21; score 96/100.
 | `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchIconEngines.available` | `CYLSearchBarView.availableSearchIconEngines` | TODO |
 | `CYLSearchBarView.resolvedSearchIconEngine` | `preferredSearchIconEngine`, or the only one loaded | `CYLSearchBarView.resolvedSearchIconEngine` | TODO |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | — | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | — | `CYLSearchBarView.bindLoadState` | TODO |
 | `CYLSearchBarView.bindLoadState(_:)` | — | `CYLSearchBarView.bindLoadState` | TODO |
 | `CYLSearchBarView.searchIconTintColor` | — | `CYLSearchBarView.searchIconTintColor` | DONE |
 | `CYLSearchBarView.trailingAccessoryViews` | — | `CYLSearchBarView.trailingAccessoryViews` | DONE |
@@ -407,6 +408,10 @@ Rows: 573; DONE 520, N/A 32, TODO 21; score 96/100.
 | `CYLSearchIconEngines.svga` | — | `CYLSearchIconEngines.svga` | TODO |
 | `CYLSearchIconEngines.all` | — | `CYLSearchIconEngines.all` | TODO |
 | `CYLSearchIconEngines.available` | — | `CYLSearchIconEngines.available` | DONE |
+| **class `CYLSearchLoadProgressHUD`** | — | CYLSearchLoadProgressHUD | TODO |
+| `CYLSearchLoadProgressHUD.hud` | `progressStyle` is `.topBar` | `CYLSearchLoadProgressHUD.hud` | TODO |
+| `CYLSearchLoadProgressHUD.init(state:container:)` | — | — | TODO |
+| `CYLSearchLoadProgressHUD.stop()` | — | `CYLSearchLoadProgressHUD.stop` | TODO |
 | **class `CYLSearchNavigationBar`** | — | CYLSearchNavigationBar | DONE |
 | `CYLSearchNavigationBar.standardHeight` | — | `CYLSearchNavigationBar.STANDARD_HEIGHT` | DONE |
 | `CYLSearchNavigationBar.init(frame:)` | — | constructor(context) | DONE |

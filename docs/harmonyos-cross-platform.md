@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 94/100 (565 of 598 rows; API 540/573, demos 25/25; TODO left 33).
+Score: 93/100 (565 of 603 rows; API 540/578, demos 25/25; TODO left 38).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -353,6 +353,7 @@ Score: 94/100 (565 of 598 rows; API 540/573, demos 25/25; TODO left 33).
 | `CYLSearchBarView.availableSearchIconEngines` | TODO |
 | `CYLSearchBarView.resolvedSearchIconEngine` | TODO |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | TODO |
 | `CYLSearchBarView.bindLoadState(_:)` | TODO |
 | `CYLSearchBarView.searchIconTintColor` | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.trailingAccessoryViews` | `CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`) |
@@ -588,6 +589,10 @@ Score: 94/100 (565 of 598 rows; API 540/573, demos 25/25; TODO left 33).
 | `CYLSearchIconEngines.svga` | TODO |
 | `CYLSearchIconEngines.all` | TODO |
 | `CYLSearchIconEngines.available` | TODO |
+| **class `CYLSearchLoadProgressHUD`** | TODO |
+| `CYLSearchLoadProgressHUD.hud` | TODO |
+| `CYLSearchLoadProgressHUD.init(state:container:)` | TODO |
+| `CYLSearchLoadProgressHUD.stop()` | TODO |
 | **class `CYLSearchNavigationBar`** | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | `CYLSearchNavigationBar.standardHeight` |
 | `CYLSearchNavigationBar.init(frame:)` | `new CYLSearchNavigationBar(…)` |

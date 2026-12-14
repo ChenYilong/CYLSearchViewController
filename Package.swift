@@ -22,7 +22,9 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1"),
         .package(url: "https://github.com/ChenYilong/CYLTabBarController-Swift.git", from: "1.100.2", traits: []),
-        .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git", from: "2.0.0"),
+        // TODO: return to `CYLTableViewPlaceHolder-Swift` `from:` a version once CYLTableViewPlaceHolder PR #86 (the iOS top bar HUD) is tagged
+        // and the mirror has it; until then the commit of that PR (owner, 2026-12-14). A commit pin cannot be released as a tag.
+        .package(url: "https://github.com/ChenYilong/CYLTableViewPlaceHolder.git", revision: "318bd85d006bf878ff5dde94795db71b1703f705"),
         .package(url: "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git", from: "1.4.0"),
     ],
     targets: [
@@ -32,7 +34,7 @@ let package = Package(
                 .product(name: "CollectionViewClassifyMenu", package: "CollectionViewClassifyMenu-Swift"),
                 .product(name: "CYLAnimatedItem", package: "CYLTabBarController-Swift"),
                 .product(name: "CYLBadge", package: "CYLTabBarController-Swift"),
-                .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder-Swift"),
+                .product(name: "CYLTableViewPlaceHolder", package: "CYLTableViewPlaceHolder"),
                 .product(name: "CYLDeallocBlockExecutor", package: "CYLDeallocBlockExecutor-Swift"),
             ],
             // The sources and the resource bundle sit in different folders (the podspec's layout), so the target is the

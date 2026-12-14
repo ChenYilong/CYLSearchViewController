@@ -7,6 +7,7 @@
   `availableSearchIconEngines` and `resolvedSearchIconEngine` choose among the engines of CYLAnimatedItem
   (`CYLSearchIconEngines`: Lottie, GIF, Rive, PAG, SVGA); without an engine the static magnifier is drawn frame by frame
   (`searchIconAnimatesFramesWithoutEngine`); `CYLSearchBarView.defaultSearchIcon` is the core magnifier. The built-in resources per engine follow in a later stage.
+- iOS: `bindLoadState(_:hudContainer:)` and `CYLSearchLoadProgressHUD` show the page load as the `.topBar` HUD of CYLTableViewPlaceHolder along the top edge of the page container. TODO: `Package.swift` and the example project take CYLTableViewPlaceHolder by commit `318bd85` (PR #86, not released); return to a `CYLTableViewPlaceHolder-Swift` version once it is tagged (`scripts/release.sh` refuses a revision pin).
 
 ## 0.1.5 (unreleased), compared with `0.1.4`
 

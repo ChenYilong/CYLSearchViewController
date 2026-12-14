@@ -664,6 +664,20 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     private weak var boundLoadState: CYLSearchPageLoadState?
     private var loadStateObserver: NSObject?
+    private var loadProgressHUD: CYLSearchLoadProgressHUD?
+
+    /**
+     * As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of
+     * `hudContainer`, the view that wraps the web page, follows the same state. nil for either unbinds the bar and ends the HUD.
+     */
+    @objc public func bindLoadState(_ state: CYLSearchPageLoadState?, hudContainer: UIView?) {
+        loadProgressHUD?.stop()
+        loadProgressHUD = nil
+        bindLoadState(state)
+        if let state, let hudContainer {
+            loadProgressHUD = CYLSearchLoadProgressHUD(state: state, container: hudContainer)
+        }
+    }
 
     // Whether the resolved engine plays a built-in icon resource now. No resource ships yet (a later stage), so the frames play.
     private var engineIconPlays: Bool { false }
@@ -688,7 +702,9 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     // unchanged, and the icon still moves. At 0 or 1 it rests as `searchIcon`.
     private func updateSearchIconAnimation() {
         let loading = searchIconLoadProgress > 0 && searchIconLoadProgress < 1
-        let animates = loading && !engineIconPlays && searchIconAnimatesFramesWithoutEngine && searchIcon != nil
+        // The leading magnifier or, when the default search button shows instead, its icon: either one is enough.
+        let hasIcon = searchIcon != nil || (showsDefaultSearchButton && searchButtonStyle == .icon)
+        let animates = loading && !engineIconPlays && searchIconAnimatesFramesWithoutEngine && hasIcon
         if animates {
             startSearchIconLoop()
         } else {
