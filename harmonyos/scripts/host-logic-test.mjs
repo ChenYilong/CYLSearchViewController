@@ -1511,3 +1511,40 @@ describe('launch view of an address page (CYLSearchLaunchSectionsTest)', () => {
     assert.match(list, /if \(list === undefined\)/, 'made once: a style of the app stays');
   });
 });
+
+// The search icon engines, the load state observers and the address of a submitted text (the Android
+// CYLSearchIconEnginesTest, CYLSearchPageLoadStateTest and CYLSearchURLCompletionTest cases).
+describe('search icon engines, load observers and submitted address', () => {
+  const { CYLSearchIconEngines, CYLSearchPageLoadState, CYLSearchURLCompletion } = logic;
+  it('resolvesThePreferredEngineOrTheOnlyLoadedOne', () => {
+    assert.equal(CYLSearchIconEngines.resolve('Rive', ['GIF', 'Rive']), 'Rive');
+    assert.equal(CYLSearchIconEngines.resolve('Lottie', ['GIF']), undefined);
+    assert.equal(CYLSearchIconEngines.resolve('', ['GIF', 'Lottie']), 'Lottie');
+    assert.equal(CYLSearchIconEngines.resolve(undefined, ['GIF', 'Lottie', 'Rive']), undefined);
+    assert.equal(CYLSearchIconEngines.resolve(undefined, ['GIF']), undefined);
+  });
+  it('listsTheRegisteredEnginesAndGif', () => {
+    CYLSearchIconEngines.setRegisteredEngines(['rive']);
+    assert.deepEqual(CYLSearchIconEngines.available(), ['GIF', 'Rive']);
+  });
+  it('tellsObserversOnlyOfChanges', () => {
+    const state = new CYLSearchPageLoadState();
+    const seen = [];
+    const token = state.addChangeObserver((s) => seen.push(`${s.phase}:${s.progress}`));
+    state.pageStarted('https://a.b/');
+    state.progressChanged(0.5);
+    state.progressChanged(0.5);
+    assert.deepEqual(seen, ['Loading:0', 'Loading:0.5']);
+    state.removeChangeObserver(token);
+    state.pageFinished(null);
+    assert.equal(seen.length, 2);
+    assert.equal(state.phase, 'Finished');
+  });
+  it('searchesATextThatIsNoAddress', () => {
+    assert.equal(CYLSearchURLCompletion.address('  ', undefined), '');
+    assert.equal(CYLSearchURLCompletion.address('example.com'), 'https://example.com');
+    assert.equal(CYLSearchURLCompletion.address('hello world'), 'https://www.google.com/search?q=hello%20world');
+    assert.equal(CYLSearchURLCompletion.address("it's", 'https://x.y/?q={query}'), 'https://x.y/?q=it%27s');
+    assert.equal(CYLSearchURLCompletion.address('localhost:8080'), 'http://localhost:8080');
+  });
+});

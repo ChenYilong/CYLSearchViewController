@@ -724,6 +724,17 @@ export class CYLSearchView {
    */
   @Trace showsEmptyResultsPlaceholder: boolean = false;
   /**
+   * Whether the suggestion tags list the reserved "Text that you copied" tag first when the field is empty and the clipboard
+   * holds text: false by default. ArkTS reads the clipboard through `pasteboard` only on a request of the page, so the page
+   * reads it and sets `copiedText`; a tap on the tag searches that text.
+   */
+  @Trace showsCopiedTextTag: boolean = false;
+  /**
+   * The text the clipboard holds, as the page read it; undefined when it holds none. The tag shows only when it is not blank.
+   */
+  copiedText: string | undefined = undefined;
+  private copiedTagShown: boolean = false;
+  /**
    * The color of the line under the search bar; undefined uses the system divider color.
    */
   @Trace dividerColor: ResourceColor | undefined = undefined;
@@ -964,11 +975,29 @@ export class CYLSearchView {
     };
     list.menuDelegate = delegate;
     list.tagClickHandler = (index: number, _: CYLTag) => {
+      if (this.copiedTagShown) {
+        if (index === 0) {
+          this.searchCopiedText();
+          return;
+        }
+        index -= 1;
+      }
       const suggestion = this.filteredSuggestions[index];
       if (suggestion !== undefined) {
         this.suggestionSelected(suggestion, index);
       }
     };
+  }
+
+  // A tap on the copied text tag: the clipboard text, trimmed, is the query and is submitted.
+  private searchCopiedText(): void {
+    const text = this.copiedText?.trim() ?? '';
+    if (text.length === 0) {
+      return;
+    }
+    this.textChangedSinceShow = true;
+    this.searchBarView.setText(text, false);
+    this.searchBarView.submit();
   }
 
   /**
@@ -1883,10 +1912,13 @@ export class CYLSearchView {
       this.showsAllForEmptyQuery, (suggestion: string, query: string) => this.matches(suggestion, query));
     this.showsCachedQueries = filtered.showsCachedQueries;
     this.filteredSuggestions = filtered.suggestions;
-    const titles = JSON.stringify(filtered.suggestions);
+    this.copiedTagShown = this.showsCopiedTextTag && query.trim().length === 0 && (this.copiedText?.trim().length ?? 0) > 0;
+    const tagTitles = this.copiedTagShown ? [this.resolvedTitle($r('app.string.cyl_search_copiedText'), 'search.copiedText')]
+      .concat(filtered.suggestions) : filtered.suggestions;
+    const titles = JSON.stringify(tagTitles);
     if (titles !== this.lastTagTitles) {
       this.lastTagTitles = titles;
-      this.suggestionsTagView.setTagsWithTitles(filtered.suggestions);
+      this.suggestionsTagView.setTagsWithTitles(tagTitles);
     }
     this.updatePlaceholders();
   }

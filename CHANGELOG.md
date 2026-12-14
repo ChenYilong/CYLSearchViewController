@@ -20,7 +20,11 @@
 >>>>>>> 1f430f1b (feat(android): ✨ port the search icon engines and load progress)
 =======
 - Flutter and React Native (Android side): `CYLSearchIconEngines` (`lottie`, `gif`, `rive`, `pag`, `svga`, `all`, `available`, and in TypeScript `resolve`), the bar's `searchIconLoadProgress`, `preferredSearchIconEngine` and `searchIconAnimatesFramesWithoutEngine`, `availableSearchIconEngines`, `resolvedSearchIconEngine` and `submittedAddress` (Flutter controller; in TypeScript through `CYLSearchIconEngines` and `CYLSearchURLCompletion.address`), `bindLoadState` (Flutter controller) / `useCYLSearchLoadState` (TypeScript), `CYLSearchLoadProgressHUD` (a widget and a component), `CYLSearchPageLoadState.addChangeObserver` / `removeChangeObserver`, and `CYLSearchURLCompletion.address` with `defaultSearchEngineURLTemplate`. TypeScript also gets the page load state's accessors it lacked in the table. Android only so far; compiled by `flutter analyze` and `tsc --noEmit`, the Kotlin bridge is not built yet.
+<<<<<<< HEAD
 >>>>>>> c5c90a70 (feat(crossplatform): ✨ bridge the search icon and load progress)
+=======
+- HarmonyOS: `CYLSearchIconEngines`, `CYLSearchBarView.searchIconLoadProgress`, `preferredSearchIconEngine`, `availableSearchIconEngines()`, `resolvedSearchIconEngine()`, `searchIconAnimatesFramesWithoutEngine`, `bindLoadState(state, hud)`, `defaultSearchIcon`, `searchEngineURLTemplate` and `submittedAddress()`, `cancelButtonStyle` (`CYLSearchBarCancelButtonStyle`), `CYLSearchLoadProgressHUD` with `CYLSearchLoadProgressHUDView`, `CYLSearchPageLoadState.addChangeObserver` / `removeChangeObserver`, `CYLSearchURLCompletion.address` and `CYLSearchView.showsCopiedTextTag` with `copiedText`. The engine icons are copied to the rawfile folder (the engine view plays them; PAG has no file). Host logic tested with `harmonyos/scripts/host-logic-test.mjs`; not built with hvigor. The frame loop of the static icon is not drawn.
+>>>>>>> be5a6134 (feat(harmonyos): ✨ port the search icon engines and progress)
 
 ## 0.1.5 (unreleased), compared with `0.1.4`
 
