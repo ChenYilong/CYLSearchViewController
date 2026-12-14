@@ -5,6 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-15): Android navigation bar under the status bar, fixed in the core
+
+- Branch: `fix/android-navigation-bar-status-inset`.
+- Context: CYLWebViewController's Android browser drew the address field under the status bar in an edge-to-edge window; the owner wants the core to handle it, with nothing for the host to do.
+- Prompt (verbatim): "导航栏安全区应在cylsearch core中修复 无须集成方调整"
+- Prompt (English): The navigation bar's safe area is to be fixed in the CYLSearch core, the integrator does not adjust anything.
+- Acceptance (100): `CYLSearchNavigationBar` pads its content by the status bar at the top of the window, also when it holds the search bar through `embedInToolbar`; a bar lower in the window adds nothing; unit tests; seen on the emulator in a host with no inset code; changelog.
+- Status: DONE, 100. 3 new unit tests (`CYLSearchNavigationBarInsetTest`), seen on the API 37 emulator in CYLWebViewController's browser (both styles), with no inset code in the host. Not run: iOS (not affected), Flutter and React Native hosts on a device.
+
 ## TODO (2026-12-12): an integration skill for third parties
 
 - Context: this repository is the integration point of four libraries (CYLTabBarController, CollectionViewClassifyMenu, CYLTableViewPlaceHolder and the CYLSearchViewController core). Its own skills (`.agents/skills/cyl-*`) are written for contributors to this repository; an app developer who only wants to use the libraries has no skill.

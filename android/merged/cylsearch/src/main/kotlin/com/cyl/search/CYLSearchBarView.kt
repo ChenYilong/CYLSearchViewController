@@ -3095,6 +3095,12 @@ class CYLSearchBarView @JvmOverloads constructor(
                     androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout(),
                 )
                 view.setPadding(safe.left, view.paddingTop, safe.right, view.paddingBottom)
+                // The top: a bar the core made keeps its content below the status bar when it is at the window's top.
+                (view as? CYLSearchNavigationBar)?.applyStatusBarInset(
+                    insets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.statusBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout(),
+                    ).top,
+                )
                 insets
             }
             androidx.core.view.ViewCompat.requestApplyInsets(toolbar)
