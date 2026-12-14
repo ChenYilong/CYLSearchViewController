@@ -76,6 +76,8 @@ the other platforms (`TODO`): docs/web-view-support.md.
   `CYLSearchView` (React Native: `CYLSearchViewSettings`) `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`,
   `showsLaunchViewUntilTextChanges`, `urlFieldInput`, `selectsAllOnFocus`, `isURLField`.
 
+- Android: `CYLSearchNavigationBar` keeps its content below the status bar and the display cutout by itself when it is at the top of an edge-to-edge window (Android 15 and later draw under the status bar), also after `CYLSearchBarView.embedInToolbar`. A bar lower in the window adds nothing. A host does nothing.
+
 ## 0.1.4, compared with `0.1.3`
 
 No public API changed; file name only.
