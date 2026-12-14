@@ -86,7 +86,7 @@ public final class CYLSearchResources: NSObject {
 
     // The built-in animated search icons, by engine. Rive: the SEARCH artboard of icons.riv (white strokes), its state machine
     // SEARCH_Interactivity and the boolean input `active`, as CYLTabBarController's Rive tab bar plays it. Lottie: one white-stroke
-    // layer (the glass circling), a one-colour file, so the item's tint colours it. The other engines have no file yet.
+    // layer (the glass circling), a one-colour file, so the item's tint colours it. SVGA: the 96 x 96 tab search icon (Apache-2.0, see NOTICE.md in the bundle). GIF and PAG have no file yet.
     static func searchIconAnimationURL(engine: String?) -> URL? {
         switch engine {
         case CYLSearchIconEngines.rive:
@@ -95,6 +95,8 @@ public final class CYLSearchResources: NSObject {
             ])
         case CYLSearchIconEngines.lottie:
             return resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "json")
+        case CYLSearchIconEngines.svga:
+            return resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "svga")
         default:
             return nil
         }

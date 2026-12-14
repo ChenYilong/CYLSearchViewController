@@ -713,6 +713,10 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
         XCTAssertEqual(json["op"] as? Int, 36)
         XCTAssertEqual(json["w"] as? Int, 24)
+        let svga = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.svga))
+        XCTAssertEqual(svga.pathExtension, "svga")
+        XCTAssertGreaterThan(try Data(contentsOf: svga).count, 1000, "the SVGA file ships")
+        XCTAssertNil(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.gif), "no GIF file ships")
         XCTAssertNil(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.pag), "no PAG file ships")
     }
 
