@@ -5,14 +5,14 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
-## TODO (2026-12-14): the `scripts` tag (script rules and registry)
+## DONE (2026-12-14): the `scripts` tag (script rules and registry)
 
 - Context: branch `feat/ios-back-forward` (PR 61). The root already has `scripts/` (about 60 files, `scripts/instructions.md`); no tag recorded what they do. `AGENTS.md` and `instructions.md` are at 199 of 200 lines.
 - Requirements: find the instruction and skill files and classify the content (new tag `scripts`, tag file in `docs/instructions/` because the 200-line limit); write in English; the tag file must be read in full before any script operation; a root scripts folder holds every script used in this project; the tag records what each script does; before creating a script look in the tag for an existing one; after a script task evaluate whether to delete it, and a kept script is documented with when, how to use, how to change and how to pass parameters; do the instruction once in this task.
 - Prompt (verbatim): "执行脚本 操作前，必须全文阅读脚本 对应的tag文件。再进行脚本操作。 请在根目录创建脚本文件夹，并在脚本tag中记录脚本作用，你在本项目中使用的脚本文件，应总是保存在该文件夹内，创建脚本文件时应总是先查脚本tag，找有没有已经建好的脚本文件。执行完脚本任务后，需要评估是否有必要删除脚本，如果该脚本有保存起来供以后的任务 比如ci 或者测试使用的场景，保留脚本前一并在文档中标注以后什么场景下如何使用该脚本，如何修改 如何传参数以完成以后的任务。" (preceded by the standard instruction-file classification prompt, see `docs/instructions/meta.md`)
 - Prompt (English): Before any script operation, read the script tag's file in full. Create the scripts folder in the root, record each script's purpose in the scripts tag; scripts used in this project are always saved in that folder; before creating a script check the tag for an existing one. After a script task, decide whether to delete the script; a script kept for later tasks (CI, tests) is documented first: when to use it, how, how to change it and how to pass parameters.
 - Acceptance (100): `docs/instructions/scripts.md` (rules, registry of every script in `scripts/` with purpose, usage, parameters), a `scripts` category in `AGENTS.md` and `instructions.md` (same tag, both at most 200 lines), the skill `cyl-scripts`, `meta.md` and `skills.md` updated, links resolve. Acceptance (60): the tag file and both headings exist.
-- Status: in progress. Linux session, nothing built or run (documents only).
+- Status: DONE (2026-12-14), score 100/100 on the acceptance list: `docs/instructions/scripts.md` (8 rules, registry of all files in `scripts/` and `scripts/release-ram/`), category `scripts` in `AGENTS.md` and `instructions.md` (200 lines each, identical bodies, to fit it the memory, docs-lookup and file-scope bullets were merged, no text dropped), skill `cyl-scripts`, `meta.md`, `skills.md` and `cyl-docs` updated; all relative links resolve. Not run: the scripts themselves (registry usage lines come from their headers; the ones without a `Usage:` comment are inferred from their shebang and arguments).
 
 ## TODO (2026-12-12): an integration skill for third parties
 

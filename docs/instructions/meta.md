@@ -41,5 +41,6 @@ Written for the older Objective-C tree: where one differs from the rules of this
 - `issue-1317`: [issue-1317.md](issue-1317.md)
 - `cyl-tabbar`: [cyl-tabbar.md](cyl-tabbar.md)
 - `verification`: [verification.md](verification.md)
+- `scripts`: [scripts.md](scripts.md) (added 2026-12-14; registry of `scripts/`, read in full before any script operation)
 - `task-log`: [task-log.md](task-log.md)
 - `commit-readiness`: [commit-readiness.md](commit-readiness.md)

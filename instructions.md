@@ -42,6 +42,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 | `cyl-commit` | Writing any commit message: `git cz` style, English only, the author line, the checks before committing |
 | `cyl-accessibility-i18n` | Screen readers and localization in any code; writing UI tests that find controls by their labels |
 | `cyl-harmonyos-setup` | Preparing DevEco Studio and the HarmonyOS emulator: SDK paths, virtualization, Huawei ID, region `CN` in `country.region.xml` |
+| `cyl-scripts` | Running, creating, keeping or deleting any script: read the scripts tag first, look in its registry, `scripts/` is the only folder, document a kept script |
 | `swift-api-design-guidelines`, `swift-language`, `swift-concurrency`, `swift-testing`, `swift-architecture`, `uikit`, `uikit-layouting` | Writing or translating Swift, and UIKit views, controllers and layout (third-party, pinned in `.agents/skills.json`) |
 
 ## How these files are organized (tag: `meta`)
@@ -119,6 +120,10 @@ The content is grouped by tag. Every category below has a short summary; its ful
 - After a simulator or emulator run, terminate the app and stop only the device you started; boot it again when needed. Skill: `cyl-simulator-run`.
 - Details: [docs/instructions/testing.md](docs/instructions/testing.md) (Verification; Emulators and simulators: restart when hung).
 
+## Scripts (tag: `scripts`)
+
+- **Before any script operation, read [docs/instructions/scripts.md](docs/instructions/scripts.md) in full.** All scripts live in the root `scripts/` folder; check the tag's registry before creating one; after the task decide whether to delete it, and document a kept one (when, how, how to change it, parameters). Skill: `cyl-scripts`.
+
 ## CI/CD: never idle while CI runs (tag: `ci-cd`)
 
 - Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push or pull request that changes only documents skips the jobs at job level (job `changes`, `scripts/ci-changes.sh`; never a skip marker, never cancel a documents-only run): nothing to watch. Pull git over HTTP/1.1, not HTTP/2 (large repositories). Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). A documents-only change that runs the full CI: use the checklist "documents-only gating defects" in docs/instructions/ci-cd.md. After every commit and push, stop or report useless CI runs of open pull requests (docs/instructions/ci-cd.md, "Stop CI runs"). SonarCloud (automatic analysis, `.sonarcloud.properties`): fix new findings of the pull request. Read docs/instructions/ci-cd.md in full before any CI/CD operation; create the `release` environment and add workflow files to `master` yourself (the `gh` login has the `workflow` scope); pub.dev: first version by hand, then automated publishing (`release.yml` job `pub-dev` when the variable `PUB_DEV_ENABLED` is `true`; no required environment); report local CI before GitHub CI (Item | State table). Dry run `bash scripts/local-ci.sh` with every push for CI, fix until green before GitHub reports, post `build/local-ci/summary.md` on the pull request; when GitHub fails, find why local missed it and align the YAML and `local-ci.sh` (ci-cd.md, 2026-12-10). After an all-green local run: advisor review (default model without one) posted on the pull request, then fix, rerun, reply to every comment.
@@ -179,13 +184,11 @@ The content is grouped by tag. Every category below has a short summary; its ful
 ## Memory: read before learn-codebase (tag: `memory`)
 
 - **Before running claude-mem's learn-codebase, or exporting or committing its output, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in full.**
-- Output goes to `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The repository is public: draft outside that folder, remove private information and mark unverified claims before the files move in.
-- Details: [docs/instructions/memory.md](docs/instructions/memory.md).
+- Output goes to `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The repository is public: draft outside that folder, remove private information and mark unverified claims before the files move in. Details: [docs/instructions/memory.md](docs/instructions/memory.md).
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)
 
-- When a prompt mentions a related document without naming it, find it in memory and the conversation context first (prefer the file mentioned most often and most recently); if still unclear, create a new document instead of searching for one.
-- Never scan the contents of every file under `docs/`, and never read a document under `docs/` in full unless the owner explicitly names that document and asks for a full read, or authorizes it. Details: [docs-lookup](docs/instructions/docs-lookup.md).
+- When a prompt mentions a related document without naming it, find it in memory and the conversation context first (prefer the file mentioned most often and most recently); if still unclear, create a new document instead of searching for one. Never scan the contents of every file under `docs/`, and never read a document under `docs/` in full unless the owner explicitly names that document and asks for a full read, or authorizes it. Details: [docs-lookup](docs/instructions/docs-lookup.md).
 
 ## Reply greeting (tag: `reply-greeting`)
 
@@ -193,7 +196,5 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## File read scope (tag: `file-scope`)
 
-- By default, read only files inside the Git project named in the reply greeting (`Hi, <OS>/<folder>:`, tag `reply-greeting`).
-- Never read, search or scan files outside that project without the owner's authorization: ask first, naming the path and the reason.
-- This covers every way of reading, including searches, scripts and subagents, and also applies when another rule points outside the project, except the image-repository path of tag `assets` (the owner authorized it on 2026-12-02).
-- Enforced by the vault `PreToolUse` hook `file_scope.py`, partly: see the full rule for what it does not catch. Details: [file-scope](docs/instructions/file-scope.md).
+- By default, read only files inside the Git project named in the reply greeting (`Hi, <OS>/<folder>:`, tag `reply-greeting`). Never read, search or scan files outside that project without the owner's authorization: ask first, naming the path and the reason.
+- This covers every way of reading, including searches, scripts and subagents, and also applies when another rule points outside the project, except the image-repository path of tag `assets` (the owner authorized it on 2026-12-02). Enforced by the vault `PreToolUse` hook `file_scope.py`, partly: see the full rule for what it does not catch. Details: [file-scope](docs/instructions/file-scope.md).
