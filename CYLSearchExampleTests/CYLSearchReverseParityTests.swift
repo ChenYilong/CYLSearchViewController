@@ -565,7 +565,8 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
             let frame = CYLSearchIconFrames.image(of: icon, phase: Double(i) / Double(CYLSearchIconFrames.frameCount))
             XCTAssertEqual(frame.size, icon.size)
             guard let cg = frame.cgImage else { return XCTFail("no image") }
-            let w = cg.width, h = cg.height
+            let w = cg.width
+            let h = cg.height
             let bytes = CFDataGetBytePtr(cg.dataProvider!.data!)!
             let bpr = cg.bytesPerRow
             let alpha = { (x: Int, y: Int) in bytes[y * bpr + x * 4 + 3] }
@@ -714,13 +715,13 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         guard let dir = ProcessInfo.processInfo.environment["CYL_ICON_SHOTS"] else { throw XCTSkip("CYL_ICON_SHOTS not set") }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
         let ids = CYLTabBarItemAnimatorRegistry.animators().map { "\($0.identifier) \($0.fileExtensions)" }
-        try "available: \(CYLSearchIconEngines.available) registry: \(ids)".write(toFile: dir + "/available.txt", atomically: true, encoding: .utf8)
+        try "available: \(CYLSearchIconEngines.available) registry: \(ids)".write(toFile: (dir as NSString).appendingPathComponent("available.txt"), atomically: true, encoding: .utf8)
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
         window.frame = CGRect(x: 0, y: 0, width: 320, height: 120)
         window.windowLevel = .alert + 1
         window.backgroundColor = .white
-        try "scene: \(scene != nil)".write(toFile: dir + "/scene.txt", atomically: true, encoding: .utf8)
+        try "scene: \(scene != nil)".write(toFile: (dir as NSString).appendingPathComponent("scene.txt"), atomically: true, encoding: .utf8)
         window.isHidden = false
         for engine in CYLSearchIconEngines.all {
             let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 30, width: 320, height: 44))
@@ -738,7 +739,8 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
                 try png.write(to: URL(fileURLWithPath: "\(dir)/\(engine)-\(i).png"))
                 let item = bar.searchButtonItem.itemControl
                 let line = "\(engine)-\(i) url=\(String(describing: item.animationURL?.lastPathComponent)) view=\(String(describing: item.animationView)) hidden=\(item.animationView?.isHidden ?? true) frame=\(String(describing: item.animationView?.frame)) playing=\(String(describing: item.animationPlayer?.isPlaying)) loops=\(item.animationLoops) frames=\(bar.isSearchIconAnimating)\n"
-                if let h = FileHandle(forWritingAtPath: dir + "/diag.txt") { h.seekToEndOfFile(); h.write(Data(line.utf8)) } else { try line.write(toFile: dir + "/diag.txt", atomically: true, encoding: .utf8) }
+                let diag = (dir as NSString).appendingPathComponent("diag.txt")
+                if let h = FileHandle(forWritingAtPath: diag) { h.seekToEndOfFile(); h.write(Data(line.utf8)) } else { try line.write(toFile: diag, atomically: true, encoding: .utf8) }
             }
             bar.removeFromSuperview()
         }
