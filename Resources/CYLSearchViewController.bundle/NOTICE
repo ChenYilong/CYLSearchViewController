@@ -20,3 +20,11 @@ CYLSearchTableViewController.swift are ported to Swift from QMUI_iOS
 QMUICommonTableViewController (Search)), Copyright (C) 2016-2021 THL A29 Limited, a
 Tencent company, https://github.com/Tencent/QMUI_iOS, MIT License. Its notice and
 terms are reproduced in LICENSE.QMUI; every ported file keeps the original header.
+
+CYLSearchIcon.svga is an unchanged copy of tab_search.svga (from tab_search_select.svga)
+of https://github.com/kongpf8848/Animation, app/src/main/assets/svga, licensed under
+the Apache License, Version 2.0 (the repository's license). The repository does not name
+the icon's original author. The library owner approved shipping it on 2026-12-14; replace
+it if its origin is ever disputed. CYLSearchIcon.json is original work of this library.
+
+CYLSearchIcon.gif is original work of this library (scripts/generate-search-icon-gif.swift).

@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 556; DONE 520, N/A 32, TODO 4; score 99/100.
+Rows: 578; DONE 521, N/A 32, TODO 25; score 95/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -166,6 +166,14 @@ Rows: 556; DONE 520, N/A 32, TODO 4; score 99/100.
 | `CYLSearchBarView.fieldBorderWidth` | — | `CYLSearchBarView.fieldBorderWidth` | DONE |
 | `CYLSearchBarView.fieldShadowOpacity` | — | `CYLSearchBarView.fieldShadowOpacity` | DONE |
 | `CYLSearchBarView.searchIcon` | `showsSearchButton` | `CYLSearchBarView.searchIcon` | DONE |
+| `CYLSearchBarView.defaultSearchIcon` | `searchIcon = CYLSearchBarView.defaultSearchIcon` | `CYLSearchBarView.defaultSearchIcon` | TODO |
+| `CYLSearchBarView.searchIconLoadProgress` | — | `CYLSearchBarView.searchIconLoadProgress` | TODO |
+| `CYLSearchBarView.preferredSearchIconEngine` | — | `CYLSearchBarView.preferredSearchIconEngine` | TODO |
+| `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchIconEngines.available` | `CYLSearchBarView.availableSearchIconEngines` | TODO |
+| `CYLSearchBarView.resolvedSearchIconEngine` | `preferredSearchIconEngine`, or the only one loaded | `CYLSearchBarView.resolvedSearchIconEngine` | TODO |
+| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | — | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | — | `CYLSearchBarView.bindLoadState` | TODO |
+| `CYLSearchBarView.bindLoadState(_:)` | — | `CYLSearchBarView.bindLoadState` | TODO |
 | `CYLSearchBarView.searchIconTintColor` | — | `CYLSearchBarView.searchIconTintColor` | DONE |
 | `CYLSearchBarView.trailingAccessoryViews` | — | `CYLSearchBarView.trailingAccessoryViews` | DONE |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | — | `CYLSearchBarView.showsTrailingAccessoryViews` | DONE |
@@ -392,6 +400,18 @@ Rows: 556; DONE 520, N/A 32, TODO 4; score 99/100.
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | — | `CYLSearchView.searchBarViewCancelButtonClicked` | DONE |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | — | none: Android has no gesture recognizers; the back gesture starts in `OnBackPressedCallback.handleOnBackStarted` | N/A |
 | `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | — | none: Android has no gesture recognizers to order; the system back gesture goes to `OnBackPressedCallback` | N/A |
+| **class `CYLSearchIconEngines`** | `CYLAnimatedItem/Lottie`, `/GIF`, `/Rive`, `/PAG`, `/SVGA` | CYLSearchIconEngines | TODO |
+| `CYLSearchIconEngines.lottie` | — | `CYLSearchIconEngines.lottie` | TODO |
+| `CYLSearchIconEngines.gif` | — | `CYLSearchIconEngines.gif` | TODO |
+| `CYLSearchIconEngines.rive` | `icons.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active` | `CYLSearchIconEngines.rive` | TODO |
+| `CYLSearchIconEngines.pag` | — | `CYLSearchIconEngines.pag` | TODO |
+| `CYLSearchIconEngines.svga` | — | `CYLSearchIconEngines.svga` | TODO |
+| `CYLSearchIconEngines.all` | — | `CYLSearchIconEngines.all` | TODO |
+| `CYLSearchIconEngines.available` | — | `CYLSearchIconEngines.available` | DONE |
+| **class `CYLSearchLoadProgressHUD`** | — | CYLSearchLoadProgressHUD | TODO |
+| `CYLSearchLoadProgressHUD.hud` | `progressStyle` is `.topBar` | `CYLSearchLoadProgressHUD.hud` | TODO |
+| `CYLSearchLoadProgressHUD.init(state:container:)` | — | — | TODO |
+| `CYLSearchLoadProgressHUD.stop()` | — | `CYLSearchLoadProgressHUD.stop` | TODO |
 | **class `CYLSearchNavigationBar`** | — | CYLSearchNavigationBar | DONE |
 | `CYLSearchNavigationBar.standardHeight` | — | `CYLSearchNavigationBar.STANDARD_HEIGHT` | DONE |
 | `CYLSearchNavigationBar.init(frame:)` | — | constructor(context) | DONE |
@@ -416,6 +436,8 @@ Rows: 556; DONE 520, N/A 32, TODO 4; score 99/100.
 | `CYLSearchPageLoadPhase.failed` | — | `CYLSearchPageLoadPhase.Failed` | DONE |
 | **class `CYLSearchPageLoadState`** | — | CYLSearchPageLoadState | DONE |
 | `CYLSearchPageLoadState.phase` | — | `CYLSearchPageLoadState.phase` | DONE |
+| `CYLSearchPageLoadState.addChangeObserver(_:)` | — | `CYLSearchPageLoadState.addChangeObserver` | TODO |
+| `CYLSearchPageLoadState.removeChangeObserver(_:)` | — | `CYLSearchPageLoadState.removeChangeObserver` | TODO |
 | `CYLSearchPageLoadState.url` | — | `CYLSearchPageLoadState.url` | DONE |
 | `CYLSearchPageLoadState.progress` | — | `CYLSearchPageLoadState.progress` | DONE |
 | `CYLSearchPageLoadState.failureDescription` | — | `CYLSearchPageLoadState.failureDescription` | DONE |

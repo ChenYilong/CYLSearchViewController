@@ -9,8 +9,10 @@
 
 import CollectionViewClassifyMenu
 @testable import CYLSearchViewController
+import CYLTableViewPlaceHolder
 import UIKit
 import XCTest
+import ImageIO
 @testable import CYLSearchExample
 
 /**
@@ -515,5 +517,265 @@ final class CYLSearchCopiedTextTests: CYLSearchExampleTestCase {
 
     func testTagTitleIsLocalized() {
         XCTAssertFalse(CYLSearchResources.localizedString(forKey: "search.copiedText").isEmpty)
+    }
+}
+
+final class CYLSearchIconLoadProgressTests: XCTestCase {
+
+    private static let noEngine = "None"
+
+    // A new bar has no search icon (the navigation field look): give it the magnifier.
+    private func makeBar() -> CYLSearchBarView {
+        let bar = CYLSearchBarView(frame: .zero)
+        bar.searchIcon = CYLSearchBarView.defaultSearchIcon
+        // The example loads an engine, which would play the built-in file: name none, so that the frame loop is what is tested.
+        bar.preferredSearchIconEngine = Self.noEngine
+        return bar
+    }
+
+    func testNoLoadLeavesTheStaticIcon() {
+        let bar = makeBar()
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+        bar.searchIconLoadProgress = 1
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+    }
+
+    func testALoadStartsATimeLoopThatStopsAtTheEnds() {
+        let bar = makeBar()
+        XCTAssertFalse(bar.isSearchIconAnimating)
+        bar.searchIconLoadProgress = 0.4
+        XCTAssertTrue(bar.isSearchIconAnimating)
+        bar.showSearchIconFrame(phase: 0.0)
+        let first = bar.searchIconView.image
+        XCTAssertFalse(first === bar.searchIcon)
+        bar.showSearchIconFrame(phase: 0.5)
+        XCTAssertNotEqual(bar.searchIconView.image?.pngData(), first?.pngData(), "the icon moves with time at the same progress")
+        bar.searchIconLoadProgress = 0.4001
+        XCTAssertTrue(bar.isSearchIconAnimating, "a progress change does not restart the loop")
+        bar.searchIconLoadProgress = 0
+        XCTAssertFalse(bar.isSearchIconAnimating)
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+        bar.searchIconLoadProgress = 1
+        XCTAssertFalse(bar.isSearchIconAnimating)
+    }
+
+    func testAFrameIsAsLargeAsTheIconAndKeepsTheGlyphInside() {
+        let icon = CYLSearchBarView.defaultSearchIcon!
+        for i in 0..<CYLSearchIconFrames.frameCount {
+            let frame = CYLSearchIconFrames.image(of: icon, phase: Double(i) / Double(CYLSearchIconFrames.frameCount))
+            XCTAssertEqual(frame.size, icon.size)
+            guard let cg = frame.cgImage else { return XCTFail("no image") }
+            let w = cg.width
+            let h = cg.height
+            let bytes = CFDataGetBytePtr(cg.dataProvider!.data!)!
+            let bpr = cg.bytesPerRow
+            let alpha = { (x: Int, y: Int) in bytes[y * bpr + x * 4 + 3] }
+            for x in 0..<w { XCTAssertEqual(alpha(x, 0), 0, "top edge clear in frame \(i)"); XCTAssertEqual(alpha(x, h - 1), 0, "bottom edge clear in frame \(i)") }
+            for y in 0..<h { XCTAssertEqual(alpha(0, y), 0, "left edge clear in frame \(i)"); XCTAssertEqual(alpha(w - 1, y), 0, "right edge clear in frame \(i)") }
+        }
+    }
+
+    @MainActor func testTheDefaultSearchButtonIconAnimatesAndRests() {
+        let bar = CYLSearchBarView(frame: .zero)
+        XCTAssertTrue(bar.showsSearchButton)
+        let resting = bar.searchButtonItem.image
+        XCTAssertNotNil(resting)
+        bar.searchIconLoadProgress = 0.3
+        bar.showSearchIconFrame(phase: 0)
+        let early = bar.searchButtonItem.image
+        XCTAssertFalse(early === resting, "the button's image is a frame while the page loads")
+        bar.showSearchIconFrame(phase: 0.5)
+        XCTAssertNotEqual(bar.searchButtonItem.image?.pngData(), early?.pngData())
+        bar.searchIconLoadProgress = 1
+        XCTAssertEqual(bar.searchButtonItem.image?.pngData(), resting?.pngData(), "the resting icon returns at the end")
+        bar.searchIconLoadProgress = 0.5
+        bar.searchButtonImage = UIImage(systemName: "star")
+        XCTAssertFalse(bar.searchButtonItem.image === resting, "a rebuilt button keeps playing")
+        bar.searchIconLoadProgress = 0
+        XCTAssertNotNil(bar.searchButtonItem.image)
+    }
+
+    @MainActor func testTheDefaultButtonAnimatesEvenWithoutALeadingIcon() {
+        let bar = CYLSearchBarView(frame: .zero)
+        bar.preferredSearchIconEngine = Self.noEngine
+        XCTAssertNil(bar.searchIcon)
+        let resting = bar.searchButtonItem.image
+        bar.searchIconLoadProgress = 0.5
+        XCTAssertTrue(bar.isSearchIconAnimating)
+        bar.showSearchIconFrame(phase: 0)
+        let first = bar.searchButtonItem.image
+        bar.showSearchIconFrame(phase: 0.5)
+        XCTAssertNotEqual(bar.searchButtonItem.image?.pngData(), first?.pngData())
+        bar.searchIconLoadProgress = 0
+        XCTAssertEqual(bar.searchButtonItem.image?.pngData(), resting?.pngData())
+    }
+
+    func testFramesCanBeSwitchedOff() {
+        let bar = makeBar()
+        bar.searchIconAnimatesFramesWithoutEngine = false
+        bar.searchIconLoadProgress = 0.5
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+    }
+
+    func testBoundLoadStateDrivesTheIconThroughThePhases() {
+        let bar = makeBar()
+        let state = CYLSearchPageLoadState()
+        bar.bindLoadState(state)
+        state.pageStarted("page")
+        state.progressChanged(0.5)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0.5)
+        state.pageFinished(nil)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0)
+        XCTAssertTrue(bar.searchIconView.image === bar.searchIcon)
+        state.progressChanged(0.3)
+        bar.bindLoadState(nil)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0)
+        state.progressChanged(0.7)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0, "an unbound bar ignores the state")
+    }
+
+    func testALoadStateHasManyObservers() {
+        let state = CYLSearchPageLoadState()
+        let bar = makeBar()
+        bar.bindLoadState(state)
+        var seen: [Float] = []
+        let token = state.addChangeObserver { seen.append($0.progress) }
+        state.pageStarted("page")
+        state.progressChanged(0.4)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0.4)
+        XCTAssertEqual(seen.last, 0.4)
+        state.removeChangeObserver(token)
+        state.progressChanged(0.8)
+        XCTAssertEqual(seen.last, 0.4)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0.8)
+        XCTAssertNotNil(CYLSearchBarView.defaultSearchIcon)
+    }
+
+    @MainActor func testTheLoadProgressHUDFollowsTheStateInTheContainer() {
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let state = CYLSearchPageLoadState()
+        let bar = makeBar()
+        bar.bindLoadState(state, hudContainer: container)
+        state.pageStarted("page")
+        state.progressChanged(0.4)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0.4, "the icon follows the same state")
+        let hud = container.subviews.compactMap { $0 as? CYLPlaceholderHUD }.first
+        XCTAssertNotNil(hud, "the HUD is in the page container")
+        XCTAssertEqual(hud?.progressStyle, .topBar)
+        XCTAssertEqual(hud?.progress ?? 0, 0.4, accuracy: 0.001)
+        state.pageFinished(nil)
+        XCTAssertEqual(bar.searchIconLoadProgress, 0)
+        bar.bindLoadState(nil, hudContainer: nil)
+        XCTAssertEqual(state.phase, .finished)
+    }
+
+    @MainActor private func assertEnginePlays(_ engine: String, file: String, contains: String? = nil) throws {
+        try XCTSkipUnless(CYLSearchIconEngines.available.contains(engine), "no \(engine) engine in this build")
+        let bar = CYLSearchBarView(frame: .zero)
+        bar.preferredSearchIconEngine = engine
+        XCTAssertEqual(bar.resolvedSearchIconEngine, engine)
+        bar.searchIconLoadProgress = 0.4
+        let url = try XCTUnwrap(bar.searchButtonItem.animationURL, "the built-in \(engine) icon plays while the page loads")
+        XCTAssertEqual(url.lastPathComponent, file)
+        if let contains { XCTAssertTrue(url.absoluteString.contains(contains)) }
+        XCTAssertFalse(bar.isSearchIconAnimating, "the engine plays, not the frame loop")
+        bar.searchIconLoadProgress = 1
+        XCTAssertNil(bar.searchButtonItem.animationURL, "the engine stops at the end")
+    }
+
+    @MainActor func testTheRiveEnginePlaysTheDefaultButtonIconForTheLoad() throws {
+        try assertEnginePlays(CYLSearchIconEngines.rive, file: "CYLSearchIcon.riv", contains: "SEARCH_Interactivity")
+    }
+
+    @MainActor func testTheLottieEnginePlaysTheDefaultButtonIconForTheLoad() throws {
+        try assertEnginePlays(CYLSearchIconEngines.lottie, file: "CYLSearchIcon.json")
+    }
+
+    @MainActor func testTheLottieRendererAcceptsTheBuiltInFile() throws {
+        try XCTSkipUnless(CYLSearchIconEngines.available.contains(CYLSearchIconEngines.lottie), "no Lottie engine in this build")
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 320, height: 44))
+        bar.preferredSearchIconEngine = CYLSearchIconEngines.lottie
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        window.addSubview(bar)
+        window.isHidden = false
+        bar.searchIconLoadProgress = 0.5
+        var failed = false
+        bar.searchButtonItem.itemControl.onAnimationFailed = { failed = true }
+        let deadline = Date().addingTimeInterval(3)
+        while Date() < deadline, bar.searchButtonItem.itemControl.animationView == nil, !failed {
+            RunLoop.current.run(until: Date().addingTimeInterval(0.05))
+        }
+        XCTAssertFalse(failed, "the renderer rejected the file")
+        XCTAssertNotNil(bar.searchButtonItem.itemControl.animationView, "the renderer is ready with the file")
+        window.isHidden = true
+    }
+
+    // Writes what the bar shows, per engine and moment, to CYL_ICON_SHOTS (when set), to look at the icons on screen.
+    @MainActor func testSnapshotsOfEveryEngineIcon() throws {
+        guard let dir = ProcessInfo.processInfo.environment["CYL_ICON_SHOTS"] else { throw XCTSkip("CYL_ICON_SHOTS not set") }
+        try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
+        let ids = CYLTabBarItemAnimatorRegistry.animators().map { "\($0.identifier) \($0.fileExtensions)" }
+        try "available: \(CYLSearchIconEngines.available) registry: \(ids)".write(toFile: (dir as NSString).appendingPathComponent("available.txt"), atomically: true, encoding: .utf8)
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
+        window.frame = CGRect(x: 0, y: 0, width: 320, height: 120)
+        window.windowLevel = .alert + 1
+        window.backgroundColor = .white
+        try "scene: \(scene != nil)".write(toFile: (dir as NSString).appendingPathComponent("scene.txt"), atomically: true, encoding: .utf8)
+        window.isHidden = false
+        for engine in CYLSearchIconEngines.all {
+            let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 30, width: 320, height: 44))
+            bar.preferredSearchIconEngine = engine
+            bar.showsSearchButton = true
+            bar.searchIcon = CYLSearchBarView.defaultSearchIcon
+            window.addSubview(bar)
+            bar.layoutIfNeeded()
+            bar.searchIconLoadProgress = 0.5
+            for (i, wait) in [0.3, 0.4, 0.4, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2].enumerated() {
+                RunLoop.current.run(until: Date().addingTimeInterval(wait))
+                let png = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in
+                    window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+                }
+                try png.write(to: URL(fileURLWithPath: "\(dir)/\(engine)-\(i).png"))
+                let item = bar.searchButtonItem.itemControl
+                let line = "\(engine)-\(i) url=\(String(describing: item.animationURL?.lastPathComponent)) view=\(String(describing: item.animationView)) hidden=\(item.animationView?.isHidden ?? true) frame=\(String(describing: item.animationView?.frame)) playing=\(String(describing: item.animationPlayer?.isPlaying)) loops=\(item.animationLoops) frames=\(bar.isSearchIconAnimating)\n"
+                let diag = (dir as NSString).appendingPathComponent("diag.txt")
+                if let h = FileHandle(forWritingAtPath: diag) { h.seekToEndOfFile(); h.write(Data(line.utf8)) } else { try line.write(toFile: diag, atomically: true, encoding: .utf8) }
+            }
+            bar.removeFromSuperview()
+        }
+        window.isHidden = true
+    }
+
+    @MainActor func testTheBuiltInLottieFileIsOneWhiteStrokeLoop() throws {
+        let url = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.lottie))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        XCTAssertEqual(json["op"] as? Int, 36)
+        XCTAssertEqual(json["w"] as? Int, 24)
+        let svga = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.svga))
+        XCTAssertEqual(svga.pathExtension, "svga")
+        XCTAssertGreaterThan(try Data(contentsOf: svga).count, 1000, "the SVGA file ships")
+        let gif = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.gif))
+        XCTAssertEqual(CGImageSourceGetCount(try XCTUnwrap(CGImageSourceCreateWithURL(gif as CFURL, nil))), 24)
+        XCTAssertNil(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.pag), "no PAG file ships")
+    }
+
+    func testEngineChoice() {
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: []))
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive"]), "Rive")
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive", "SVGA"]), "several engines: the app names one")
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: "svga", available: ["Rive", "SVGA"]), "SVGA")
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: "PAG", available: ["Rive"]), "a named engine that is not loaded plays nothing")
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: nil, available: ["Lottie", "GIF"]), "Lottie", "GIF is built in: it does not count")
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: ["GIF"]), "no loaded library: the frame loop plays")
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive", "GIF"]), "Rive")
+        XCTAssertNil(CYLSearchIconEngines.resolve(preferred: nil, available: ["Rive", "SVGA", "GIF"]))
+        XCTAssertEqual(CYLSearchIconEngines.resolve(preferred: "GIF", available: ["Lottie", "GIF"]), "GIF", "a named GIF plays")
+    }
+
+    func testFramesLoopWithThePhase() {
+        XCTAssertEqual(CYLSearchIconFrames.index(forPhase: 0), 0)
+        XCTAssertEqual(CYLSearchIconFrames.index(forPhase: 1), 0, "a whole loop starts again")
+        XCTAssertEqual(CYLSearchIconFrames.index(forPhase: 0.999), CYLSearchIconFrames.frameCount - 1)
     }
 }
