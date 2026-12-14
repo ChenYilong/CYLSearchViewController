@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 578; DONE 521, N/A 32, TODO 25; score 95/100.
+Rows: 585; DONE 523, N/A 32, TODO 30; score 94/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -172,7 +172,8 @@ Rows: 578; DONE 521, N/A 32, TODO 25; score 95/100.
 | `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchIconEngines.available` | `CYLSearchBarView.availableSearchIconEngines` | TODO |
 | `CYLSearchBarView.resolvedSearchIconEngine` | `preferredSearchIconEngine`, or the only one loaded | `CYLSearchBarView.resolvedSearchIconEngine` | TODO |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | — | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | TODO |
-| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | — | `CYLSearchBarView.bindLoadState` | TODO |
+| `CYLSearchBarView.loadRetryHandler` | — | `CYLSearchBarView.loadRetryHandler` | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | `CYLSearchLoadErrorPage`, Retry calls `loadRetryHandler` | `CYLSearchBarView.bindLoadState` | TODO |
 | `CYLSearchBarView.bindLoadState(_:)` | — | `CYLSearchBarView.bindLoadState` | TODO |
 | `CYLSearchBarView.searchIconTintColor` | — | `CYLSearchBarView.searchIconTintColor` | DONE |
 | `CYLSearchBarView.trailingAccessoryViews` | — | `CYLSearchBarView.trailingAccessoryViews` | DONE |
@@ -408,6 +409,12 @@ Rows: 578; DONE 521, N/A 32, TODO 25; score 95/100.
 | `CYLSearchIconEngines.svga` | — | `CYLSearchIconEngines.svga` | TODO |
 | `CYLSearchIconEngines.all` | — | `CYLSearchIconEngines.all` | TODO |
 | `CYLSearchIconEngines.available` | — | `CYLSearchIconEngines.available` | DONE |
+| **class `CYLSearchLoadErrorPage`** | `CYLSearchPageLoadState.showsFailure` | CYLSearchLoadErrorPage | TODO |
+| `CYLSearchLoadErrorPage.retryHandler` | — | `CYLSearchLoadErrorPage.retryHandler` | DONE |
+| `CYLSearchLoadErrorPage.scenario` | — | `CYLSearchLoadErrorPage.scenario` | DONE |
+| `CYLSearchLoadErrorPage.isShowing` | — | `CYLSearchLoadErrorPage.isShowing` | TODO |
+| `CYLSearchLoadErrorPage.init(state:container:)` | — | — | TODO |
+| `CYLSearchLoadErrorPage.stop()` | — | `CYLSearchLoadErrorPage.stop` | TODO |
 | **class `CYLSearchLoadProgressHUD`** | — | CYLSearchLoadProgressHUD | TODO |
 | `CYLSearchLoadProgressHUD.hud` | `progressStyle` is `.topBar` | `CYLSearchLoadProgressHUD.hud` | TODO |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | — | — | TODO |

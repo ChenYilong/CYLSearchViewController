@@ -40,7 +40,7 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [flutter-reverse-api-alignment.md](flutter-reverse-api-alignment.md), 75 | 100 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 578; counterpart 459, N/A 88, TODO 31; score 94/100 (counterpart or N/A / rows).
+Rows: 585; counterpart 459, N/A 88, TODO 38; score 93/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -157,7 +157,8 @@ Rows: 578; counterpart 459, N/A 88, TODO 31; score 94/100 (counterpart or N/A / 
 | `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | TODO |
 | `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | TODO |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | TODO |
-| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state. nil for either unbinds the bar and ends the HUD. | TODO |
+| `CYLSearchBarView.loadRetryHandler` | Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page shows only for a bar bound with `bindLoadState(_:hudContainer:)`. | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state; a failed load also covers it with the error pa… | TODO |
 | `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them. | TODO |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. `secondaryLabelColor` by default. | `CYLSearchBarView.searchIconTintColor` [Android only: the iOS bridge does not read `searchIconTintColor`] |
 | `CYLSearchBarView.trailingAccessoryViews` | Views of yours inside the field after the text, scaled down when they would squeeze it. | `CYLSearchBarView.trailingAccessoryViews` |
@@ -393,6 +394,12 @@ Rows: 578; counterpart 459, N/A 88, TODO 31; score 94/100 (counterpart or N/A / 
 | `CYLSearchIconEngines.svga` | The SVGA engine. | TODO |
 | `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | TODO |
 | `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | TODO |
+| `CYLSearchLoadErrorPage` | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | TODO |
+| `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | TODO |
+| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default. Set it before the failure. | TODO |
+| `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | TODO |
+| `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | TODO |
+| `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | TODO |
 | `CYLSearchLoadProgressHUD` | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | TODO |
 | `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | TODO |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | TODO |

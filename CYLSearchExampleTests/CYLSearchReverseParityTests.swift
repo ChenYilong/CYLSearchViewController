@@ -747,6 +747,31 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         window.isHidden = true
     }
 
+    @MainActor func testAFailedLoadShowsTheErrorPageAndRetryReloads() throws {
+        let state = CYLSearchPageLoadState()
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 320, height: 480))
+        let bar = CYLSearchBarView(frame: .zero)
+        var reloads = 0
+        bar.loadRetryHandler = { reloads += 1 }
+        bar.bindLoadState(state, hudContainer: container)
+        func errorPage() -> UIView? { container.subviews.first { $0.accessibilityIdentifier == "CYLSearchLoadErrorPage" } }
+        XCTAssertNil(errorPage(), "no failure, no error page")
+        state.pageStarted("https://example.com")
+        XCTAssertNil(errorPage())
+        state.pageFailed("https://example.com", description: "offline")
+        let page = try XCTUnwrap(errorPage(), "a failed load shows the error page")
+        let placeholder = try XCTUnwrap(page.subviews.compactMap { $0 as? CYLPlaceholderStackView }.first)
+        XCTAssertTrue(placeholder.performAction(.retry), "the scenario has a Retry action")
+        XCTAssertEqual(reloads, 1, "the app reloads")
+        XCTAssertEqual(state.phase, .loading, "the retry started")
+        XCTAssertNil(errorPage(), "the error page leaves at once")
+        state.pageFailed("https://example.com", description: nil)
+        XCTAssertNotNil(errorPage())
+        state.pageLeft()
+        XCTAssertNil(errorPage(), "a page that is left shows none")
+        bar.bindLoadState(nil, hudContainer: nil)
+    }
+
     @MainActor func testTheBuiltInLottieFileIsOneWhiteStrokeLoop() throws {
         let url = try XCTUnwrap(CYLSearchResources.searchIconAnimationURL(engine: CYLSearchIconEngines.lottie))
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])

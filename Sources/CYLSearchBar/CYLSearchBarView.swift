@@ -665,17 +665,32 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     private weak var boundLoadState: CYLSearchPageLoadState?
     private var loadStateObserver: NSObject?
     private var loadProgressHUD: CYLSearchLoadProgressHUD?
+    private var loadErrorPage: CYLSearchLoadErrorPage?
+
+    /**
+     * Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`):
+     * the app reloads the page here. The error page shows only for a bar bound with `bindLoadState(_:hudContainer:)`.
+     */
+    @objc public var loadRetryHandler: (() -> Void)? {
+        didSet { loadErrorPage?.retryHandler = loadRetryHandler }
+    }
 
     /**
      * As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of
-     * `hudContainer`, the view that wraps the web page, follows the same state. nil for either unbinds the bar and ends the HUD.
+     * `hudContainer`, the view that wraps the web page, follows the same state; a failed load also covers it with the error page
+     * (`CYLSearchLoadErrorPage`, Retry calls `loadRetryHandler`). nil for either unbinds the bar and ends the HUD and the error page.
      */
     @objc public func bindLoadState(_ state: CYLSearchPageLoadState?, hudContainer: UIView?) {
         loadProgressHUD?.stop()
         loadProgressHUD = nil
+        loadErrorPage?.stop()
+        loadErrorPage = nil
         bindLoadState(state)
         if let state, let hudContainer {
             loadProgressHUD = CYLSearchLoadProgressHUD(state: state, container: hudContainer)
+            let page = CYLSearchLoadErrorPage(state: state, container: hudContainer)
+            page.retryHandler = loadRetryHandler
+            loadErrorPage = page
         }
     }
 

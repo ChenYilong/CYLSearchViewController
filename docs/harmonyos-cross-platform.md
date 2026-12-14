@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 93/100 (566 of 603 rows; API 541/578, demos 25/25; TODO left 37).
+Score: 92/100 (566 of 610 rows; API 541/585, demos 25/25; TODO left 44).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -353,6 +353,7 @@ Score: 93/100 (566 of 603 rows; API 541/578, demos 25/25; TODO left 37).
 | `CYLSearchBarView.availableSearchIconEngines` | TODO |
 | `CYLSearchBarView.resolvedSearchIconEngine` | TODO |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | TODO |
+| `CYLSearchBarView.loadRetryHandler` | TODO |
 | `CYLSearchBarView.bindLoadState(_:hudContainer:)` | TODO |
 | `CYLSearchBarView.bindLoadState(_:)` | TODO |
 | `CYLSearchBarView.searchIconTintColor` | `CYLSearchBarView.searchIconTintColor` |
@@ -589,6 +590,12 @@ Score: 93/100 (566 of 603 rows; API 541/578, demos 25/25; TODO left 37).
 | `CYLSearchIconEngines.svga` | TODO |
 | `CYLSearchIconEngines.all` | TODO |
 | `CYLSearchIconEngines.available` | TODO |
+| **class `CYLSearchLoadErrorPage`** | TODO |
+| `CYLSearchLoadErrorPage.retryHandler` | TODO |
+| `CYLSearchLoadErrorPage.scenario` | TODO |
+| `CYLSearchLoadErrorPage.isShowing` | TODO |
+| `CYLSearchLoadErrorPage.init(state:container:)` | TODO |
+| `CYLSearchLoadErrorPage.stop()` | TODO |
 | **class `CYLSearchLoadProgressHUD`** | TODO |
 | `CYLSearchLoadProgressHUD.hud` | TODO |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | TODO |
