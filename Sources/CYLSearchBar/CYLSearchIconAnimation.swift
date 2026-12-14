@@ -47,10 +47,12 @@ public final class CYLSearchIconEngines: NSObject {
     @objc public static let all = [lottie, gif, rive, pag, svga]
 
     /**
-     * The engines the app loaded: those whose CYLAnimatedItem subspec is in the build.
+     * The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose
+     * CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager.
      */
     @objc public static var available: [String] {
-        all.filter { CYLAnimationTypeIsAvailable($0) }
+        let registered = Set(CYLTabBarItemAnimatorRegistry.animators().map { $0.identifier.lowercased() })
+        return all.filter { registered.contains($0.lowercased()) || CYLAnimationTypeIsAvailable($0) }
     }
 
     /**

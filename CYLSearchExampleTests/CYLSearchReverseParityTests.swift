@@ -713,7 +713,8 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
     @MainActor func testSnapshotsOfEveryEngineIcon() throws {
         guard let dir = ProcessInfo.processInfo.environment["CYL_ICON_SHOTS"] else { throw XCTSkip("CYL_ICON_SHOTS not set") }
         try FileManager.default.createDirectory(atPath: dir, withIntermediateDirectories: true)
-        try "available: \(CYLSearchIconEngines.available)".write(toFile: dir + "/available.txt", atomically: true, encoding: .utf8)
+        let ids = CYLTabBarItemAnimatorRegistry.animators().map { "\($0.identifier) \($0.fileExtensions)" }
+        try "available: \(CYLSearchIconEngines.available) registry: \(ids)".write(toFile: dir + "/available.txt", atomically: true, encoding: .utf8)
         let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
         let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow()
         window.frame = CGRect(x: 0, y: 0, width: 320, height: 120)
@@ -729,7 +730,7 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
             window.addSubview(bar)
             bar.layoutIfNeeded()
             bar.searchIconLoadProgress = 0.5
-            for (i, wait) in [0.3, 0.4, 0.4].enumerated() {
+            for (i, wait) in [0.3, 0.4, 0.4, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2].enumerated() {
                 RunLoop.current.run(until: Date().addingTimeInterval(wait))
                 let png = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in
                     window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
