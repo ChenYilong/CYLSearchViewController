@@ -7,9 +7,11 @@
  * `onChange(hud)` runs after each change, for the page's `setData`.
  */
 class CYLSearchLoadProgressHUD {
+  visible = false;
+
+  fraction = 0;
+
   constructor(state, onChange) {
-    this.visible = false;
-    this.fraction = 0;
     this.onChange = onChange;
     this.state = state;
     this.token = -1;

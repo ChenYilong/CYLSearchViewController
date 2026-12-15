@@ -842,6 +842,15 @@ class CYLSearchBarItem {
  * Sizes are in px, durations in seconds, as points and seconds on iOS.
  */
 class CYLSearchBarView {
+  /** The progress of a page load, 0 to 1, that `bindLoadState` keeps; the search icon plays its engine animation. */
+  searchIconLoadProgress = 0;
+
+  /** The engine that plays the search icon (a `CYLSearchIconEngines` value); empty lets the bar choose. */
+  preferredSearchIconEngine = '';
+
+  /** Whether a bar without an engine animates the static icon by frames; true by default (the mini program keeps the setting only). */
+  searchIconAnimatesFramesWithoutEngine = true;
+
   /**
    * A bar with the default look (iOS `-initWithFrame:`).
    */
@@ -945,12 +954,6 @@ class CYLSearchBarView {
     this.cancelButtonStyle = CYLSearchBarCancelButtonStyle.text;
     /** The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. */
     this.searchEngineURLTemplate = CYLSearchURLCompletion.defaultSearchEngineURLTemplate;
-    /** The progress of a page load, 0 to 1, that `bindLoadState` keeps; the search icon plays its engine animation. */
-    this.searchIconLoadProgress = 0;
-    /** The engine that plays the search icon (a `CYLSearchIconEngines` value); empty lets the bar choose. */
-    this.preferredSearchIconEngine = '';
-    /** Whether a bar without an engine animates the static icon by frames; true by default (the mini program keeps the setting only). */
-    this.searchIconAnimatesFramesWithoutEngine = true;
     this.loadStateToken = -1;
     this.boundLoadState = undefined;
     /** The localized "Stop" of the stop button (`isLoading`); the component sets it from the string table. */
