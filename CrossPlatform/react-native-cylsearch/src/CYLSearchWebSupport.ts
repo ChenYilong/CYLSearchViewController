@@ -36,7 +36,7 @@ function isLocalOrLiteralHost(host: string): boolean {
 function encodeQuery(text: string): string {
   return encodeURIComponent(text).replace(
     /[!'()*]/g,
-    (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()
+    (c) => '%' + (c.codePointAt(0) ?? 0).toString(16).toUpperCase()
   );
 }
 
