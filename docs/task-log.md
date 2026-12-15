@@ -5,6 +5,14 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-15): Android search button always at the end of the field
+
+- Branch: `fix/android-search-button-last`.
+- Prompt (verbatim): "调整cylsearch 搜索按钮总是布局在最末端修复"
+- Prompt (English): Adjust CYLSearch so the search button is always laid out at the very end; fix it.
+- Acceptance (100): the clear button is before the search button in the field while editing; unit test; seen on the emulator; changelog.
+- Status: DONE, 100. `CYLSearchBarSearchButtonLastTest`; 240 Android unit tests pass; seen on the API 37 emulator in CYLWebViewController's browser (tab bar style, editing): clear button, then the search button at the end. Not run: iOS (not affected), Flutter and React Native hosts.
+
 ## DONE (2026-12-15): Android navigation bar under the status bar, fixed in the core
 
 - Branch: `fix/android-navigation-bar-status-inset`.

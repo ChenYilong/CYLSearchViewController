@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (603 of 603 rows; API 578/578, demos 25/25; TODO left 0).
+Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -353,6 +353,7 @@ Score: 100/100 (603 of 603 rows; API 578/578, demos 25/25; TODO left 0).
 | `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchBarView.availableSearchIconEngines` |
 | `CYLSearchBarView.resolvedSearchIconEngine` | `CYLSearchBarView.resolvedSearchIconEngine` |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` |
+| `CYLSearchBarView.loadRetryHandler` | TODO |
 | `CYLSearchBarView.bindLoadState(_:hudContainer:)` | `CYLSearchBarView.bindLoadState` |
 | `CYLSearchBarView.bindLoadState(_:)` | `CYLSearchBarView.bindLoadState` |
 | `CYLSearchBarView.searchIconTintColor` | `CYLSearchBarView.searchIconTintColor` |
@@ -589,6 +590,12 @@ Score: 100/100 (603 of 603 rows; API 578/578, demos 25/25; TODO left 0).
 | `CYLSearchIconEngines.svga` | `CYLSearchIconEngines.svga` |
 | `CYLSearchIconEngines.all` | `CYLSearchIconEngines.all` |
 | `CYLSearchIconEngines.available` | `CYLSearchIconEngines.available` |
+| **class `CYLSearchLoadErrorPage`** | TODO |
+| `CYLSearchLoadErrorPage.retryHandler` | TODO |
+| `CYLSearchLoadErrorPage.scenario` | TODO |
+| `CYLSearchLoadErrorPage.isShowing` | TODO |
+| `CYLSearchLoadErrorPage.init(state:container:)` | TODO |
+| `CYLSearchLoadErrorPage.stop()` | TODO |
 | **class `CYLSearchLoadProgressHUD`** | `CYLSearchLoadProgressHUD` |
 | `CYLSearchLoadProgressHUD.hud` | `CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (ArkUI has no HUD view object; `CYLSearchLoadProgressHUDView` draws them as a 3 vp bar) |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | `new CYLSearchLoadProgressHUD(state)` (no container: the page places `CYLSearchLoadProgressHUDView`) |
@@ -610,6 +617,9 @@ Score: 100/100 (603 of 603 rows; API 578/578, demos 25/25; TODO left 0).
 | `CYLSearchBarPreset.outlined` | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | `CYLSearchBarView.applyPreset` |
+| **class `CYLSearchPageLifecycle`** | TODO |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | TODO |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | TODO |
 | **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.idle` | `CYLSearchPageLoadPhase.Idle` |
 | `CYLSearchPageLoadPhase.loading` | `CYLSearchPageLoadPhase.Loading` |

@@ -2335,6 +2335,8 @@ class CYLSearchBarView @JvmOverloads constructor(
         textField.imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         textField.contentDescription = CYLSearchResources.localizedString(context, "search.field")
         textContainer.addView(textField, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // The clear button comes before the accessories, so the search button (the last view of `accessoryContainer`) is always the last of the field.
+        fieldView.addView(clearButton)
         fieldView.addView(accessoryContainer, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         (fieldView as CYLFieldLayout).trailingGroup = accessoryContainer
         accessoryContainer.orientation = LinearLayout.HORIZONTAL
@@ -2348,7 +2350,6 @@ class CYLSearchBarView @JvmOverloads constructor(
         submitButton.setOnClickListener { submit() }
         clearButton.contentDescription = CYLSearchResources.localizedString(context, "search.clear")
         clearButton.setOnClickListener { clearTapped() }
-        fieldView.addView(clearButton)
 
         cancelButton.visibility = GONE
         cancelButton.gravity = Gravity.CENTER

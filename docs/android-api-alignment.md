@@ -39,7 +39,6 @@ Score = (DONE + N/A) / rows × 100, recomputed by the script after each change.
 | 2026-11-24 | Regenerated against the Swift core of PR #11 (443 rows): 83 before (71 `TODO`). The iOS types that Android merged into one class are mapped by the script (`ALIASES`: `CYLSearchBar` is `CYLSearchBarView`, `CYLSearchController` and its delegate are `CYLSearchView` and `CYLSearchViewDelegate`, `CYLSearchTableViewController` is `CYLSearchListView`), and their members are looked for in that class's file only. New in the core: `CYLSearchNavigationBar`, `CYLSearchHeaderSnapper` (internal), the Appearance fields `textFieldBackgroundImage`, `barBackgroundImage`, `barBorderColor`, `hidesBarBackground`, the bar's `usedAsTableHeaderView`, `alwaysEnablesCancelButton`, `backgroundView`, `segmentedControl` (`scopeButtonTitles`), `backgroundImage`, `textFieldBackgroundImage`, and in `CYLSearchView` `showsSuggestionsLaunchView`, `hidesNavigationBarDuringPresentation`, `alwaysShowsSearchResultsController`, the two status bar providers, `installSearchBar`, `setSnapsHeader`, `snapsHeaderSearchBar`, `resultsHeaderTitleProvider`, `resultsHeaderTextColor`, `suggestionCacheFooterTitle`, `searchViewDidLoadResultsTableView`; `CYLSearchResources.observeHistoryDidChange`, `CYLSearchTagListHeader.refreshImage`, `CYLSearchTagListStyle.applyDefaultStyle` and `applyBackgroundStyle`. N/A (9, each with its reason in the table): no system search controller, appearance transitions, gesture recognizers, `UITableView.Style`, Liquid Glass, and the UIKit conformances of the navigation bar. Not compiled or run (no JDK 17 for AGP on this Mac); the host tests are in `CYLSearchControllerAlignmentTest` | 100 | 100 |
 | 2026-11-29 | Parser fix: 18 public declarations had no row (`@objc public` types, `override` / `lazy` / `internal(set)` members, `default`), so the table had 444 of 462; `isEmbeddedInNavigationBar` is open | 99 |
 | 2026-11-29 | `isEmbeddedInNavigationBar` mapped to `embedsInToolbar`, which Android already had (the script lacked the rename) | 100 |
-| 2026-12-15 | Regenerated against the iOS icon and page load work (578 rows): 95 before (25 `TODO`). New in the core: `CYLSearchIconEngines`, the icon properties of `CYLSearchBarView` (`searchIconLoadProgress`, `preferredSearchIconEngine`, `availableSearchIconEngines`, `resolvedSearchIconEngine`, `searchIconAnimatesFramesWithoutEngine`, `bindLoadState`, `defaultSearchIcon(context)`), `CYLSearchLoadProgressHUD`, and `addChangeObserver` / `removeChangeObserver` of `CYLSearchPageLoadState`. Already there under another name (mapped in `RENAMES`): `CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE` and `addressFor`. `didMoveToWindow` is `onAttachedToWindow`; `didMoveToSuperview` is N/A. Built-in icon files (`src/main/assets`, copies of the iOS bundle): Lottie, Rive, SVGA, GIF; PAG has none (missing on iOS too). `CYLSearchPageLoadCoordinator` exists in this repository (the CYLWeb claim is right). Compiled with `:cylsearch:compileDebugKotlin :app:compileDebugKotlin` and `CYLSearchIconEnginesTest` (7 tests); the engine playback of Lottie, Rive and SVGA is not run on a device | 100 |
 
 Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
@@ -56,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 578; DONE 545, N/A 33, TODO 0; score 100/100.
+Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -173,7 +172,8 @@ Rows: 578; DONE 545, N/A 33, TODO 0; score 100/100.
 | `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchIconEngines.available` | `CYLSearchBarView.availableSearchIconEngines` | DONE |
 | `CYLSearchBarView.resolvedSearchIconEngine` | `preferredSearchIconEngine`, or the only one loaded | `CYLSearchBarView.resolvedSearchIconEngine` | DONE |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | — | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | DONE |
-| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | — | `CYLSearchBarView.bindLoadState` | DONE |
+| `CYLSearchBarView.loadRetryHandler` | — | `CYLSearchBarView.loadRetryHandler` | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | `CYLSearchLoadErrorPage`, Retry calls `loadRetryHandler` | `CYLSearchBarView.bindLoadState` | DONE |
 | `CYLSearchBarView.bindLoadState(_:)` | — | `CYLSearchBarView.bindLoadState` | DONE |
 | `CYLSearchBarView.searchIconTintColor` | — | `CYLSearchBarView.searchIconTintColor` | DONE |
 | `CYLSearchBarView.trailingAccessoryViews` | — | `CYLSearchBarView.trailingAccessoryViews` | DONE |
@@ -409,6 +409,12 @@ Rows: 578; DONE 545, N/A 33, TODO 0; score 100/100.
 | `CYLSearchIconEngines.svga` | — | `CYLSearchIconEngines.svga` | DONE |
 | `CYLSearchIconEngines.all` | — | `CYLSearchIconEngines.all` | DONE |
 | `CYLSearchIconEngines.available` | — | `CYLSearchIconEngines.available` | DONE |
+| **class `CYLSearchLoadErrorPage`** | `CYLSearchPageLoadState.showsFailure` | CYLSearchLoadErrorPage | TODO |
+| `CYLSearchLoadErrorPage.retryHandler` | — | `CYLSearchLoadErrorPage.retryHandler` | DONE |
+| `CYLSearchLoadErrorPage.scenario` | — | `CYLSearchLoadErrorPage.scenario` | DONE |
+| `CYLSearchLoadErrorPage.isShowing` | — | `CYLSearchLoadErrorPage.isShowing` | TODO |
+| `CYLSearchLoadErrorPage.init(state:container:)` | — | — | TODO |
+| `CYLSearchLoadErrorPage.stop()` | — | `CYLSearchLoadErrorPage.stop` | DONE |
 | **class `CYLSearchLoadProgressHUD`** | — | CYLSearchLoadProgressHUD | DONE |
 | `CYLSearchLoadProgressHUD.hud` | `progressStyle` is `.topBar` | `CYLSearchLoadProgressHUD.hud` | DONE |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | — | constructor(state, container) | DONE |
@@ -430,6 +436,9 @@ Rows: 578; DONE 545, N/A 33, TODO 0; score 100/100.
 | `CYLSearchBarPreset.outlined` | — | `CYLSearchBarPreset.Outlined` | DONE |
 | `CYLSearchBarPreset.centeredCapsule` | — | `CYLSearchBarPreset.CenteredCapsule` | DONE |
 | `CYLSearchBarView.applyPreset(_:)` | — | `CYLSearchBarView.applyPreset` | DONE |
+| **class `CYLSearchPageLifecycle`** | — | CYLSearchPageLifecycle | TODO |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | — | `CYLSearchPageLifecycle.onPageDealloc` | TODO |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | — | `CYLSearchPageLifecycle.cancelTeardown` | TODO |
 | **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadState.phase` | CYLSearchPageLoadPhase | DONE |
 | `CYLSearchPageLoadPhase.idle` | — | `CYLSearchPageLoadPhase.Idle` | DONE |
 | `CYLSearchPageLoadPhase.loading` | — | `CYLSearchPageLoadPhase.Loading` | DONE |
