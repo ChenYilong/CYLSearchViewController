@@ -47,6 +47,54 @@ function completedURL(text) {
   return `${isLocalOrLiteralHost(hostOf(rest)) ? 'http' : 'https'}://${rest}`;
 }
 
-const CYLSearchURLCompletion = { completedURL, hasScheme };
+const defaultTemplate = 'https://www.google.com/search?q={query}';
+
+// A text with a scheme, or one without spaces whose host has a dot, has a port, or is local or an IP literal.
+function isWebAddress(text) {
+  if (hasScheme(text)) return true;
+  if (/\s/.test(text)) return false;
+  const rest = text.startsWith('//') ? text.slice(2) : text;
+  const name = hostOf(rest);
+  if (isLocalOrLiteralHost(name)) return true;
+  if (name.includes('.') && !name.startsWith('.') && !name.endsWith('.')) return true;
+  const end = rest.search(/[/?#]/);
+  const head = end < 0 ? rest : rest.slice(0, end);
+  return head.includes(':') && port.test(head.slice(head.lastIndexOf(':') + 1));
+}
+
+// Percent-encoded UTF-8, `!'()*` too (a space is `%20`, not `+`), as the Android core encodes it.
+function encodeQuery(text) {
+  return encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+}
+
+/**
+ * Turns what a person typed into a URL field into the address to load (iOS `CYLSearchURLCompletion`).
+ */
+class CYLSearchURLCompletion {
+  /**
+   * The address for `text`: trimmed; an empty text stays empty; a text with a scheme stays; `//host` gets a scheme; `http://`
+   * for `localhost`, `*.localhost` and IP literals, else `https://`.
+   */
+  static completedURL(text) {
+    return completedURL(text);
+  }
+
+  /** Whether `text` already names a scheme. */
+  static hasScheme(text) {
+    return hasScheme(text);
+  }
+
+  /**
+   * The address to load for a submitted `text`: a web address is completed as `completedURL` does; anything else is
+   * searched with `searchEngineURLTemplate` (`{query}` is the encoded text). An empty text stays empty.
+   */
+  static address(text, searchEngineURLTemplate = defaultTemplate) {
+    const trimmed = String(text == null ? '' : text).trim();
+    if (trimmed === '' || isWebAddress(trimmed)) return completedURL(trimmed);
+    return String(searchEngineURLTemplate).split('{query}').join(encodeQuery(trimmed));
+  }
+}
+
+CYLSearchURLCompletion.defaultSearchEngineURLTemplate = defaultTemplate;
 
 module.exports = { CYLSearchURLCompletion };

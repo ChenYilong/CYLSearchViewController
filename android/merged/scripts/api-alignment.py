@@ -39,6 +39,9 @@ RENAMES = {
     'embedInNavigationBar(of:)': 'embedInToolbar', 'historyDidChangeNotification': 'observeHistoryDidChange',
     'isEmbeddedInNavigationBar': 'embedsInToolbar',
     'backgroundStyle(named:)': 'backgroundStyleNamed',
+    # CYLSearchURLCompletion: the default template is a Kotlin constant; the method is `addressFor`.
+    'defaultSearchEngineURLTemplate': 'DEFAULT_SEARCH_ENGINE_URL_TEMPLATE',
+    'address(forText:searchEngineURLTemplate:)': 'addressFor',
 }
 # iOS types whose Android counterpart is another class (docs/search-core-merge.md): iOS type -> (Kotlin class, its file).
 # Their members are looked for in that file only, so a name found elsewhere does not count.
@@ -106,6 +109,7 @@ INITIALIZERS = {
     ('CYLSearchController', 'init(contentsViewController:resultsViewController:)'): (r'class CYLSearchView @JvmOverloads constructor\(\s*context: Context', 'CYLSearchView `constructor(context)`, `contentView`, host in `showSearch(view)`'),
     ('CYLSearchMirroredSuggestionCache', 'init(onChange:String?:)'): (r'class CYLSearchMirroredSuggestionCache\(private val onChange: \(call: String, query: String\?\) -> Unit\)', 'constructor(onChange)'),
     ('CYLSearchViewSettings', 'init(view:loadImage:@escaping:)'): (r'class CYLSearchViewSettings\(\s*private val view: CYLSearchView,\s*private val loadImage:', 'constructor(view, loadImage)'),
+    ('CYLSearchLoadProgressHUD', 'init(state:container:)'): (r'class CYLSearchLoadProgressHUD\(state: CYLSearchPageLoadState, container: ViewGroup\)', 'constructor(state, container)'),
     ('CYLSearchController', 'init(contentsViewController:)'): (r'class CYLSearchView @JvmOverloads constructor\(\s*context: Context', 'CYLSearchView `constructor(context)`, host in `showSearch(view)`'),
 }
 # init(coder:): a view's Kotlin counterpart is the XML constructor; a fragment's is the no-argument constructor the
@@ -143,6 +147,8 @@ OVERRIDES = {
     'viewWillAppear(_:)': (None, 'framework override (iOS clears the tapped result\'s selection on return; the Android result rows keep none)', 'N/A'),
     'viewDidLoad()': (None, 'framework override (Android: `onViewCreated`)', 'N/A'),
     'willMove(toWindow:)': (r'override fun onDetachedFromWindow\(\) \{\s*applySystemBars\(false\)', '`onDetachedFromWindow()` gives the action bar and the status bar back', 'DONE'),
+    'didMoveToWindow()': (r'override fun onAttachedToWindow\(\) \{\s*super\.onAttachedToWindow\(\)', '`onAttachedToWindow()` (the bar embeds itself by default there and resumes the icon animation)', 'DONE'),
+    'didMoveToSuperview()': (None, 'framework override (Android has no superview callback; `onAttachedToWindow` runs once the bar is in the window and posts the default embedding after the page layout, which iOS tells apart with `wasAddedOffScreen`)', 'N/A'),
     'viewDidLayoutSubviews()': (None, 'framework override (Android lays out with its layout classes)', 'N/A'),
 }
 # UIKit protocol conformances: public in Swift only because the protocol requires it.

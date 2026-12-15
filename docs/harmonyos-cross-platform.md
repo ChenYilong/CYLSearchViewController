@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
+Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -281,9 +281,9 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | **enum `CYLSearchBarSearchButtonStyle`** | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | `CYLSearchBarSearchButtonStyle.icon` |
-| **enum `CYLSearchBarCancelButtonStyle`** | TODO |
-| `CYLSearchBarCancelButtonStyle.text` | TODO |
-| `CYLSearchBarCancelButtonStyle.icon` | TODO |
+| **enum `CYLSearchBarCancelButtonStyle`** | `CYLSearchBarCancelButtonStyle` |
+| `CYLSearchBarCancelButtonStyle.text` | `CYLSearchBarCancelButtonStyle.Text` |
+| `CYLSearchBarCancelButtonStyle.icon` | `CYLSearchBarCancelButtonStyle.Icon` |
 | **enum `CYLSearchBarBackForwardButtonStyle`** | `CYLSearchBarBackForwardButtonStyle` |
 | `CYLSearchBarBackForwardButtonStyle.flat` | `CYLSearchBarBackForwardButtonStyle.Flat` |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` |
@@ -326,8 +326,8 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | `CYLSearchBarView.voiceButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.submitButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.iconButton` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
-| `CYLSearchBarView.searchEngineURLTemplate` | TODO |
-| `CYLSearchBarView.submittedAddress` | TODO |
+| `CYLSearchBarView.searchEngineURLTemplate` | `CYLSearchBarView.searchEngineURLTemplate` |
+| `CYLSearchBarView.submittedAddress` | `CYLSearchBarView.submittedAddress` |
 | `CYLSearchBarView.text` | `CYLSearchBarView.text` |
 | `CYLSearchBarView.placeholder` | `CYLSearchBarView.placeholder` |
 | `CYLSearchBarView.font` | `CYLSearchBarView.font` |
@@ -347,15 +347,15 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | `CYLSearchBarView.fieldBorderWidth` | `CYLSearchBarView.fieldBorderWidth` |
 | `CYLSearchBarView.fieldShadowOpacity` | `CYLSearchBarView.fieldShadowOpacity` |
 | `CYLSearchBarView.searchIcon` | `CYLSearchBarView.searchIcon` |
-| `CYLSearchBarView.defaultSearchIcon` | TODO |
-| `CYLSearchBarView.searchIconLoadProgress` | TODO |
-| `CYLSearchBarView.preferredSearchIconEngine` | TODO |
-| `CYLSearchBarView.availableSearchIconEngines` | TODO |
-| `CYLSearchBarView.resolvedSearchIconEngine` | TODO |
-| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | TODO |
+| `CYLSearchBarView.defaultSearchIcon` | `CYLSearchBarView.defaultSearchIcon` |
+| `CYLSearchBarView.searchIconLoadProgress` | `CYLSearchBarView.searchIconLoadProgress` |
+| `CYLSearchBarView.preferredSearchIconEngine` | `CYLSearchBarView.preferredSearchIconEngine` |
+| `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchBarView.availableSearchIconEngines` |
+| `CYLSearchBarView.resolvedSearchIconEngine` | `CYLSearchBarView.resolvedSearchIconEngine` |
+| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` |
 | `CYLSearchBarView.loadRetryHandler` | TODO |
-| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | TODO |
-| `CYLSearchBarView.bindLoadState(_:)` | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | `CYLSearchBarView.bindLoadState` |
+| `CYLSearchBarView.bindLoadState(_:)` | `CYLSearchBarView.bindLoadState` |
 | `CYLSearchBarView.searchIconTintColor` | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.trailingAccessoryViews` | `CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`) |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | `CYLSearchBarView.showsTrailingAccessoryViews` |
@@ -398,7 +398,7 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | `CYLSearchBarView.setShowsCancelButton` |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | `CYLSearchBarView.cancelButtonMarginsProvider` |
 | `CYLSearchBarView.cancelButtonFont` | `CYLSearchBarView.cancelButtonFont` |
-| `CYLSearchBarView.cancelButtonStyle` | TODO |
+| `CYLSearchBarView.cancelButtonStyle` | `CYLSearchBarView.cancelButtonStyle` |
 | `CYLSearchBarView.cancelButtonTitle` | `CYLSearchBarView.cancelButtonTitle` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.clearsTextOnCancel` | `CYLSearchBarView.clearsTextOnCancel` |
@@ -478,8 +478,8 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | TODO: N/A on HarmonyOS: system colors (`sys.color.*`) follow the color mode by themselves |
 | `CYLSearchBarView.tintColorDidChange()` | TODO: N/A on HarmonyOS: system colors follow the theme by themselves (`searchIndicatorColor` overrides) |
 | `CYLSearchBarView.embedsInNavigationBar` | TODO: N/A on HarmonyOS: ArkUI cannot move a component into the title of a page at run time, so there is no default move; `CYLSearchNavigationPage` (the title builder of a `NavDestination`, or a `Navigation` it creates) is the entry and a page declares it |
-| `CYLSearchBarView.didMoveToSuperview()` | TODO |
-| `CYLSearchBarView.didMoveToWindow()` | TODO |
+| `CYLSearchBarView.didMoveToSuperview()` | N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it) |
+| `CYLSearchBarView.didMoveToWindow()` | N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it) |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | `CYLSearchBarView.isEmbeddedInNavigationBar` |
 | `CYLSearchBarView.intrinsicContentSize` | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | TODO: N/A on HarmonyOS: ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height) |
@@ -582,24 +582,24 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | `CYLSearchController.gestureRecognizerShouldBegin` |
 | `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | N/A: ArkUI gives a page no navigation pop gesture recognizer to order against; the search swipe is a `parallelGesture` and the system back gesture arrives as a back event |
-| **class `CYLSearchIconEngines`** | TODO |
-| `CYLSearchIconEngines.lottie` | TODO |
-| `CYLSearchIconEngines.gif` | TODO |
-| `CYLSearchIconEngines.rive` | TODO |
-| `CYLSearchIconEngines.pag` | TODO |
-| `CYLSearchIconEngines.svga` | TODO |
-| `CYLSearchIconEngines.all` | TODO |
-| `CYLSearchIconEngines.available` | TODO |
+| **class `CYLSearchIconEngines`** | `CYLSearchIconEngines` |
+| `CYLSearchIconEngines.lottie` | `CYLSearchIconEngines.lottie` |
+| `CYLSearchIconEngines.gif` | `CYLSearchIconEngines.gif` |
+| `CYLSearchIconEngines.rive` | `CYLSearchIconEngines.rive` |
+| `CYLSearchIconEngines.pag` | `CYLSearchIconEngines.pag` |
+| `CYLSearchIconEngines.svga` | `CYLSearchIconEngines.svga` |
+| `CYLSearchIconEngines.all` | `CYLSearchIconEngines.all` |
+| `CYLSearchIconEngines.available` | `CYLSearchIconEngines.available` |
 | **class `CYLSearchLoadErrorPage`** | TODO |
 | `CYLSearchLoadErrorPage.retryHandler` | TODO |
 | `CYLSearchLoadErrorPage.scenario` | TODO |
 | `CYLSearchLoadErrorPage.isShowing` | TODO |
 | `CYLSearchLoadErrorPage.init(state:container:)` | TODO |
 | `CYLSearchLoadErrorPage.stop()` | TODO |
-| **class `CYLSearchLoadProgressHUD`** | TODO |
-| `CYLSearchLoadProgressHUD.hud` | TODO |
-| `CYLSearchLoadProgressHUD.init(state:container:)` | TODO |
-| `CYLSearchLoadProgressHUD.stop()` | TODO |
+| **class `CYLSearchLoadProgressHUD`** | `CYLSearchLoadProgressHUD` |
+| `CYLSearchLoadProgressHUD.hud` | `CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (ArkUI has no HUD view object; `CYLSearchLoadProgressHUDView` draws them as a 3 vp bar) |
+| `CYLSearchLoadProgressHUD.init(state:container:)` | `new CYLSearchLoadProgressHUD(state)` (no container: the page places `CYLSearchLoadProgressHUDView`) |
+| `CYLSearchLoadProgressHUD.stop()` | `CYLSearchLoadProgressHUD.stop` |
 | **class `CYLSearchNavigationBar`** | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | `CYLSearchNavigationBar.standardHeight` |
 | `CYLSearchNavigationBar.init(frame:)` | `new CYLSearchNavigationBar(…)` |
@@ -621,14 +621,14 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | TODO |
 | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | TODO |
 | **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadPhase` |
-| `CYLSearchPageLoadPhase.idle` | TODO |
-| `CYLSearchPageLoadPhase.loading` | TODO |
-| `CYLSearchPageLoadPhase.finished` | TODO |
-| `CYLSearchPageLoadPhase.failed` | TODO |
+| `CYLSearchPageLoadPhase.idle` | `CYLSearchPageLoadPhase.Idle` |
+| `CYLSearchPageLoadPhase.loading` | `CYLSearchPageLoadPhase.Loading` |
+| `CYLSearchPageLoadPhase.finished` | `CYLSearchPageLoadPhase.Finished` |
+| `CYLSearchPageLoadPhase.failed` | `CYLSearchPageLoadPhase.Failed` |
 | **class `CYLSearchPageLoadState`** | `CYLSearchPageLoadState` |
 | `CYLSearchPageLoadState.phase` | `CYLSearchPageLoadState.phase` |
-| `CYLSearchPageLoadState.addChangeObserver(_:)` | TODO |
-| `CYLSearchPageLoadState.removeChangeObserver(_:)` | TODO |
+| `CYLSearchPageLoadState.addChangeObserver(_:)` | `CYLSearchPageLoadState.addChangeObserver` |
+| `CYLSearchPageLoadState.removeChangeObserver(_:)` | `CYLSearchPageLoadState.removeChangeObserver` |
 | `CYLSearchPageLoadState.url` | `CYLSearchPageLoadState.url` |
 | `CYLSearchPageLoadState.progress` | `CYLSearchPageLoadState.progress` |
 | `CYLSearchPageLoadState.failureDescription` | `CYLSearchPageLoadState.failureDescription` |
@@ -704,8 +704,8 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | `CYLSearchTagListStyle.applyBackgroundStyle` |
 | **class `CYLSearchURLCompletion`** | `CYLSearchURLCompletion` |
 | `CYLSearchURLCompletion.completedURL(_:)` | `CYLSearchURLCompletion.completedURL` |
-| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | TODO |
-| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | TODO |
+| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` |
+| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | `CYLSearchURLCompletion.address` |
 | `CYLSearchURLCompletion.hasScheme(_:)` | `CYLSearchURLCompletion.hasScheme` |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | `CYLSearchSuggestionStyle.list` |
@@ -731,7 +731,7 @@ Score: 92/100 (566 of 613 rows; API 541/588, demos 25/25; TODO left 47).
 | `CYLSearchView.dividerView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the divider (`dividerColor`) |
 | `CYLSearchView.suggestionsTableView` | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the list (`suggestionCellConfiguration`) |
 | `CYLSearchView.suggestionsTagView` | `CYLSearchView.suggestionsTagView` |
-| `CYLSearchView.showsCopiedTextTag` | TODO |
+| `CYLSearchView.showsCopiedTextTag` | `CYLSearchView.showsCopiedTextTag` |
 | `CYLSearchView.suggestionsFoldControl` | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldedRowCount` | `CYLSearchView.suggestionsFoldedRowCount` |
 | `CYLSearchView.suggestionStyle` | `CYLSearchView.suggestionStyle` |

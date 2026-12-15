@@ -220,6 +220,8 @@ for platform in (FL, RN):
     give(platform, 'CYLSearchView.showsVoiceButton', 'CYLSearchView.searchBarView | CYLSearchBarView.showsVoiceButton')
 give(FL, 'CYLSearchBarState.selectedSearchIndex', 'CYLSearchBarView.selectedSearchIndex')
 give(FL, 'CYLSearchNavigationBar', 'CYLSearchNavigationBar')
+mark(FL, 'CYLSearchLoadProgressHUD.child CYLSearchLoadProgressHUD.state',
+     'N/A: the widget own children and state; iOS `init(state:container:)` takes the state and the container the same way')
 mark(FL, 'CYLSearchBarState.new', 'N/A: builds the snapshot a Dart caller reads; iOS has no snapshot, it reads the view')
 mark(FL, 'CYLSearchBarWidgetController.state', 'N/A: asks the native view across the channel; iOS reads its properties')
 mark(FL, 'CYLSearchBarView.controller CYLSearchView.controller',

@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
+Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -77,9 +77,9 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | **enum `CYLSearchBarSearchButtonStyle`** | What the default search button of a bar shows. | `CYLSearchBarSearchButtonStyle` |
 | `CYLSearchBarSearchButtonStyle.text` | The button shows a title, "Search" localized by default (`searchButtonTitle` changes it). | `CYLSearchBarSearchButtonStyle.text` |
 | `CYLSearchBarSearchButtonStyle.icon` | The button shows an icon in a filled capsule, the core's built-in magnifier by default (`searchButtonImage` changes it). The default. | `CYLSearchBarSearchButtonStyle.icon` |
-| **enum `CYLSearchBarCancelButtonStyle`** | The look of the Cancel button of `showsCancelButton`. | TODO |
-| `CYLSearchBarCancelButtonStyle.text` | The word `cancelButtonTitle` (the default). | TODO |
-| `CYLSearchBarCancelButtonStyle.icon` | A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its accessibility label. | TODO |
+| **enum `CYLSearchBarCancelButtonStyle`** | The look of the Cancel button of `showsCancelButton`. | `CYLSearchBarCancelButtonStyle` |
+| `CYLSearchBarCancelButtonStyle.text` | The word `cancelButtonTitle` (the default). | `CYLSearchBarCancelButtonStyle.Text` |
+| `CYLSearchBarCancelButtonStyle.icon` | A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its accessibility label. | `CYLSearchBarCancelButtonStyle.Icon` |
 | **enum `CYLSearchBarBackForwardButtonStyle`** | The look of the back and forward buttons of `showsBackForwardButtons`. | `CYLSearchBarBackForwardButtonStyle` |
 | `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle (the default). | `CYLSearchBarBackForwardButtonStyle.Flat` |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through: the Liquid Glass material on iOS 26 and later, flat below it. | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` |
@@ -122,8 +122,8 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | `CYLSearchBarView.voiceButton` | A microphone inside the field, shown while the text is empty; it calls `-searchBarViewVoiceButtonClicked:`. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.submitButton` | A submit button inside the field, shown while there is text; it submits the query like the Search key. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
 | `CYLSearchBarView.iconButton` | The button shown while `iconified` is YES. VoiceOver reads it as "Search". | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchBarComponent` / `CYLSearchBarItemView` draw it from the properties |
-| `CYLSearchBarView.searchEngineURLTemplate` | The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. | TODO |
-| `CYLSearchBarView.submittedAddress` | The address to load for the field's text: a web address is completed, anything else is searched with `searchEngineURLTemplate`. Empty when the field is empty. | TODO |
+| `CYLSearchBarView.searchEngineURLTemplate` | The search engine of `submittedAddress`: a URL with `{query}` for the encoded text. | `CYLSearchBarView.searchEngineURLTemplate` |
+| `CYLSearchBarView.submittedAddress` | The address to load for the field's text: a web address is completed, anything else is searched with `searchEngineURLTemplate`. Empty when the field is empty. | `CYLSearchBarView.submittedAddress` |
 | `CYLSearchBarView.text` | The text of the field. | `CYLSearchBarView.text` |
 | `CYLSearchBarView.placeholder` | The placeholder, drawn by `placeholderLabel` and kept on the text field for VoiceOver. | `CYLSearchBarView.placeholder` |
 | `CYLSearchBarView.font` | The font of the text, the placeholder and Cancel. The body text style by default, following Dynamic Type; a custom font is used as given (pass a `UIFontMetrics` font to scale it). | `CYLSearchBarView.font` |
@@ -143,15 +143,15 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | `CYLSearchBarView.fieldBorderWidth` | The field's border width, used with `fieldBorderColor`. 0 by default. | `CYLSearchBarView.fieldBorderWidth` |
 | `CYLSearchBarView.fieldShadowOpacity` | The field's shadow, 0 to 1. 0.06 in a new bar (the navigation field look). | `CYLSearchBarView.fieldShadowOpacity` |
 | `CYLSearchBarView.searchIcon` | The magnifier before the text; nil shows none, as in a new bar (the navigation field look). It stays hidden while the default search button shows (`showsSearchButton`), so a bar has one search affordance. | `CYLSearchBarView.searchIcon` |
-| `CYLSearchBarView.defaultSearchIcon` | The core's magnifier, a template image that takes the tint: the icon of a bar that shows one (`searchIcon = CYLSearchBarView.defaultSearchIcon`). | TODO |
-| `CYLSearchBarView.searchIconLoadProgress` | The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's `estimatedProgress`, or follow a… | TODO |
-| `CYLSearchBarView.preferredSearchIconEngine` | The animation engine that plays the search icon, one of `CYLSearchIconEngines` ("Lottie", "GIF", "Rive", "PAG", "SVGA"). nil (the default) takes the engine the app loaded; when the app loaded several, name one here, else none plays. | TODO |
-| `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | TODO |
-| `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | TODO |
-| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | TODO |
+| `CYLSearchBarView.defaultSearchIcon` | The core's magnifier, a template image that takes the tint: the icon of a bar that shows one (`searchIcon = CYLSearchBarView.defaultSearchIcon`). | `CYLSearchBarView.defaultSearchIcon` |
+| `CYLSearchBarView.searchIconLoadProgress` | The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's `estimatedProgress`, or follow a… | `CYLSearchBarView.searchIconLoadProgress` |
+| `CYLSearchBarView.preferredSearchIconEngine` | The animation engine that plays the search icon, one of `CYLSearchIconEngines` ("Lottie", "GIF", "Rive", "PAG", "SVGA"). nil (the default) takes the engine the app loaded; when the app loaded several, name one here, else none plays. | `CYLSearchBarView.preferredSearchIconEngine` |
+| `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | `CYLSearchBarView.availableSearchIconEngines` |
+| `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | `CYLSearchBarView.resolvedSearchIconEngine` |
+| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` |
 | `CYLSearchBarView.loadRetryHandler` | Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page shows only for a bar bound with `bindLoadState(_:hudContainer:)`. | TODO |
-| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state; a failed load also covers it with the error pa… | TODO |
-| `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them. | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state; a failed load also covers it with the error pa… | `CYLSearchBarView.bindLoadState` |
+| `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them. | `CYLSearchBarView.bindLoadState` |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. `secondaryLabelColor` by default. | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.trailingAccessoryViews` | Views of yours inside the field after the text, scaled down when they would squeeze it. | `CYLSearchBarComponent.trailingAccessoryViews` (a `@BuilderParam`) |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | Whether `trailingAccessoryViews` are shown, without animation. YES by default; hidden views give their room to the text. | `CYLSearchBarView.showsTrailingAccessoryViews` |
@@ -194,7 +194,7 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | Shows or hides the Cancel button, optionally sliding and fading it while the field takes or gives up its room (UIKit `setShowsCancelButton:animated:`, the same method as `CYLSearchBar`). Toggling quickly ends in the last requested state. | `CYLSearchBarView.setShowsCancelButton` |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | Returns the margins applied to the Cancel button's frame for the bar's state (`true` while editing); a negative left value moves it left and widens it (the same knob as `CYLSearchBar.cancelButtonMarginsProvider`). | `CYLSearchBarView.cancelButtonMarginsProvider` |
 | `CYLSearchBarView.cancelButtonFont` | The font of the Cancel button's title; `font` when nil (the same knob as `CYLSearchBar.cancelButtonFont`). | `CYLSearchBarView.cancelButtonFont` |
-| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default) or a cross in a grey circle. | TODO |
+| `CYLSearchBarView.cancelButtonStyle` | The look of the Cancel button: its title (the default) or a cross in a grey circle. | `CYLSearchBarView.cancelButtonStyle` |
 | `CYLSearchBarView.cancelButtonTitle` | The Cancel title. The localized "Cancel" by default. | `CYLSearchBarView.cancelButtonTitle` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Taps on Cancel also end editing and clear nothing. YES by default. | `CYLSearchBarView.cancelButtonEndsEditing` |
 | `CYLSearchBarView.clearsTextOnCancel` | Taps on Cancel also clear the text (lapism `setTextClearOnBackPressed`). NO by default. | `CYLSearchBarView.clearsTextOnCancel` |
@@ -274,8 +274,8 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | TODO: N/A on HarmonyOS: system colors (`sys.color.*`) follow the color mode by themselves |
 | `CYLSearchBarView.tintColorDidChange()` | — | TODO: N/A on HarmonyOS: system colors follow the theme by themselves (`searchIndicatorColor` overrides) |
 | `CYLSearchBarView.embedsInNavigationBar` | Whether a bar placed directly in a view controller's view moves to the navigation bar when it appears. true by default; set false to keep it where you put it. `embedInNavigationBar(of:)` moves it at once. | TODO: N/A on HarmonyOS: ArkUI cannot move a component into the title of a page at run time, so there is no default move; `CYLSearchNavigationPage` (the title builder of a `NavDestination`, or a `Navigation` it creates) is the entry and a page declares it |
-| `CYLSearchBarView.didMoveToSuperview()` | — | TODO |
-| `CYLSearchBarView.didMoveToWindow()` | — | TODO |
+| `CYLSearchBarView.didMoveToSuperview()` | — | N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it) |
+| `CYLSearchBarView.didMoveToWindow()` | — | N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it) |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarView.isEmbeddedInNavigationBar` |
 | `CYLSearchBarView.intrinsicContentSize` | — | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | TODO: N/A on HarmonyOS: ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height) |
@@ -378,24 +378,24 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | Cancel was tapped: the search ends. | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | The swipe begins only while the search is active. | `CYLSearchController.gestureRecognizerShouldBegin` |
 | `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | The navigation controller's pop gestures wait for the search swipe to fail. | N/A: ArkUI gives a page no navigation pop gesture recognizer to order against; the search swipe is a `parallelGesture` and the system back gesture arrives as a back event |
-| **class `CYLSearchIconEngines`** | The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem. An engine is in the app when the app adds its CYLAnimatedItem subspec (`CYLAnimatedItem/Lottie`, `/GIF`, `/Rive`, `/PAG`, `/SVGA`). | TODO |
-| `CYLSearchIconEngines.lottie` | The Lottie engine (a `.json` or `.lottie` file). | TODO |
-| `CYLSearchIconEngines.gif` | The GIF engine. | TODO |
-| `CYLSearchIconEngines.rive` | The Rive engine (`icons.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`). | TODO |
-| `CYLSearchIconEngines.pag` | The PAG engine. | TODO |
-| `CYLSearchIconEngines.svga` | The SVGA engine. | TODO |
-| `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | TODO |
-| `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | TODO |
+| **class `CYLSearchIconEngines`** | The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem. An engine is in the app when the app adds its CYLAnimatedItem subspec (`CYLAnimatedItem/Lottie`, `/GIF`, `/Rive`, `/PAG`, `/SVGA`). | `CYLSearchIconEngines` |
+| `CYLSearchIconEngines.lottie` | The Lottie engine (a `.json` or `.lottie` file). | `CYLSearchIconEngines.lottie` |
+| `CYLSearchIconEngines.gif` | The GIF engine. | `CYLSearchIconEngines.gif` |
+| `CYLSearchIconEngines.rive` | The Rive engine (`icons.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`). | `CYLSearchIconEngines.rive` |
+| `CYLSearchIconEngines.pag` | The PAG engine. | `CYLSearchIconEngines.pag` |
+| `CYLSearchIconEngines.svga` | The SVGA engine. | `CYLSearchIconEngines.svga` |
+| `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | `CYLSearchIconEngines.all` |
+| `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | `CYLSearchIconEngines.available` |
 | **class `CYLSearchLoadErrorPage`** | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | TODO |
 | `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | TODO |
 | `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default. Set it before the failure. | TODO |
 | `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | TODO |
 | `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | TODO |
 | `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | TODO |
-| **class `CYLSearchLoadProgressHUD`** | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | TODO |
-| `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | TODO |
-| `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | TODO |
-| `CYLSearchLoadProgressHUD.stop()` | Stops following the state and ends the bar. | TODO |
+| **class `CYLSearchLoadProgressHUD`** | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | `CYLSearchLoadProgressHUD` |
+| `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | `CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (ArkUI has no HUD view object; `CYLSearchLoadProgressHUDView` draws them as a 3 vp bar) |
+| `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | `new CYLSearchLoadProgressHUD(state)` (no container: the page places `CYLSearchLoadProgressHUDView`) |
+| `CYLSearchLoadProgressHUD.stop()` | Stops following the state and ends the bar. | `CYLSearchLoadProgressHUD.stop` |
 | **class `CYLSearchNavigationBar`** | A navigation bar the core creates for a view controller that has none, holding the search bar as its title view, attached to the top edge so its background reaches under the status bar. | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar, 44 pt. | `CYLSearchNavigationBar.standardHeight` |
 | `CYLSearchNavigationBar.init(frame:)` | — | `new CYLSearchNavigationBar(…)` |
@@ -417,14 +417,14 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | Calls `teardown` once, on the thread the page deallocates on; returns the identifier for `cancelTeardown(_:identifier:)`. | TODO |
 | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | Cancels a teardown that `onPageDealloc(_:teardown:)` returned the identifier of; false when it already ran. | TODO |
 | **enum `CYLSearchPageLoadPhase`** | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | `CYLSearchPageLoadPhase` |
-| `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | TODO |
-| `CYLSearchPageLoadPhase.loading` | A page is loading. | TODO |
-| `CYLSearchPageLoadPhase.finished` | The page finished loading. | TODO |
-| `CYLSearchPageLoadPhase.failed` | The page could not be loaded. | TODO |
+| `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | `CYLSearchPageLoadPhase.Idle` |
+| `CYLSearchPageLoadPhase.loading` | A page is loading. | `CYLSearchPageLoadPhase.Loading` |
+| `CYLSearchPageLoadPhase.finished` | The page finished loading. | `CYLSearchPageLoadPhase.Finished` |
+| `CYLSearchPageLoadPhase.failed` | The page could not be loaded. | `CYLSearchPageLoadPhase.Failed` |
 | **class `CYLSearchPageLoadState`** | The state machine of a page load, without views: the events keep the names of the Android `CYLSearchPageLoadCoordinator`. | `CYLSearchPageLoadState` |
 | `CYLSearchPageLoadState.phase` | Where the load stands. | `CYLSearchPageLoadState.phase` |
-| `CYLSearchPageLoadState.addChangeObserver(_:)` | Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search icon of `CYLSearchBarView.bindLoadState(_:)`, a progress bar of the page container); keep the token and pass it to `rem… | TODO |
-| `CYLSearchPageLoadState.removeChangeObserver(_:)` | Stops the calls of the observer that `addChangeObserver(_:)` returned `token` for. | TODO |
+| `CYLSearchPageLoadState.addChangeObserver(_:)` | Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search icon of `CYLSearchBarView.bindLoadState(_:)`, a progress bar of the page container); keep the token and pass it to `rem… | `CYLSearchPageLoadState.addChangeObserver` |
+| `CYLSearchPageLoadState.removeChangeObserver(_:)` | Stops the calls of the observer that `addChangeObserver(_:)` returned `token` for. | `CYLSearchPageLoadState.removeChangeObserver` |
 | `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; nil before the first page and after the page was left. | `CYLSearchPageLoadState.url` |
 | `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | `CYLSearchPageLoadState.progress` |
 | `CYLSearchPageLoadState.failureDescription` | The description of the failure while `phase` is `.failed`, else nil. | `CYLSearchPageLoadState.failureDescription` |
@@ -500,8 +500,8 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | Sets the background of every tag of `list` by name, the one parameter of a Liquid Glass list: "liquidGlass" (case-insensitive) is the glass material (flat below iOS 26), anything else, "" or "flat" is flat. The list's other style values… | `CYLSearchTagListStyle.applyBackgroundStyle` |
 | **class `CYLSearchURLCompletion`** | Turns what a person typed into a URL field into the address to load (scheme completion), and says whether a text names a scheme. The same rule on every platform. | `CYLSearchURLCompletion` |
 | `CYLSearchURLCompletion.completedURL(_:)` | The address for `text`: trimmed; an empty text stays empty; a text with a scheme stays (`localhost:8080` is a host with a port); `//host` gets a scheme; `http://` for `localhost`, `*.localhost` and IP literals, else `https://`. | `CYLSearchURLCompletion.completedURL` |
-| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | The default search engine of `address(forText:searchEngineURLTemplate:)`: `{query}` stands for the encoded text. | TODO |
-| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | The address to load for a submitted `text`: a web address is completed as `completedURL` does; anything else is searched with `searchEngineURLTemplate`. An empty text stays empty. | TODO |
+| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | The default search engine of `address(forText:searchEngineURLTemplate:)`: `{query}` stands for the encoded text. | `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` |
+| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | The address to load for a submitted `text`: a web address is completed as `completedURL` does; anything else is searched with `searchEngineURLTemplate`. An empty text stays empty. | `CYLSearchURLCompletion.address` |
 | `CYLSearchURLCompletion.hasScheme(_:)` | Whether `text` already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number. | `CYLSearchURLCompletion.hasScheme` |
 | **enum `CYLSearchSuggestionStyle`** | How the suggestions are shown under the search bar (`CYLSearchView.suggestionStyle`). | `CYLSearchSuggestionStyle` |
 | `CYLSearchSuggestionStyle.list` | One suggestion per row with its icon, in `suggestionsTableView`. | `CYLSearchSuggestionStyle.list` |
@@ -527,7 +527,7 @@ Rows: 588; implemented or N/A 541, TODO 47; score 92/100.
 | `CYLSearchView.dividerView` | The line under the search bar. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the divider (`dividerColor`) |
 | `CYLSearchView.suggestionsTableView` | The table that lists the suggestions. | TODO: N/A on HarmonyOS: ArkUI has no view objects; `CYLSearchComponent` draws the list (`suggestionCellConfiguration`) |
 | `CYLSearchView.suggestionsTagView` | The tags that show the suggestions when `suggestionStyle` is `CYLSearchSuggestionStyleTags` (CollectionViewClassifyMenu's `CYLTagListView`). Style it directly: `style`, spacing, rows, colors. | `CYLSearchView.suggestionsTagView` |
-| `CYLSearchView.showsCopiedTextTag` | Shows the reserved tag "Text that you copied" first among the tag suggestions while the pasteboard has text (judged without reading it). A tap reads the pasteboard, fills the field and submits like a tapped suggestion. NO by default. | TODO |
+| `CYLSearchView.showsCopiedTextTag` | Shows the reserved tag "Text that you copied" first among the tag suggestions while the pasteboard has text (judged without reading it). A tap reads the pasteboard, fills the field and submits like a tapped suggestion. NO by default. | `CYLSearchView.showsCopiedTextTag` |
 | `CYLSearchView.suggestionsFoldControl` | The fold control of the tag suggestions (CollectionViewClassifyMenu's `CYLMenuFoldControl`). An inline chevron as the last tag by default, as in the example's Discover page: tap it to show every row, again to fold. Position `CYLMenuFoldC… | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldedRowCount` | The rows of tag suggestions shown while folded. 2 by default; 0 shows every row. | `CYLSearchView.suggestionsFoldedRowCount` |
 | `CYLSearchView.suggestionStyle` | How the suggestions are shown: tags (`CYLSearchSuggestionStyleTags`, the default, folded to `suggestionsFoldedRowCount` rows with the fold control as the last tag) or a list (`CYLSearchSuggestionStyleList`). A tapped tag works like a tap… | `CYLSearchView.suggestionStyle` |

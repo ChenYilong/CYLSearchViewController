@@ -28,6 +28,21 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
       if (value.equals("icon", ignoreCase = true)) CYLSearchBarCancelButtonStyle.Icon else CYLSearchBarCancelButtonStyle.Text
   }
 
+  @ReactProp(name = "searchIconLoadProgress", defaultDouble = 0.0)
+  override fun setSearchIconLoadProgress(view: CylsearchBarView, value: Double) {
+    view.searchIconLoadProgress = value.toFloat()
+  }
+
+  @ReactProp(name = "preferredSearchIconEngine")
+  override fun setPreferredSearchIconEngine(view: CylsearchBarView, value: String?) {
+    view.preferredSearchIconEngine = value?.takeIf { it.isNotEmpty() }
+  }
+
+  @ReactProp(name = "searchIconAnimatesFramesWithoutEngine", defaultBoolean = true)
+  override fun setSearchIconAnimatesFramesWithoutEngine(view: CylsearchBarView, value: Boolean) {
+    view.searchIconAnimatesFramesWithoutEngine = value
+  }
+
   @ReactProp(name = "searchEngineURLTemplate")
   override fun setSearchEngineURLTemplate(view: CylsearchBarView, value: String?) {
     view.searchEngineURLTemplate = value ?: CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE

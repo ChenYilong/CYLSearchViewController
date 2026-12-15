@@ -35,8 +35,8 @@ test('the entry exports the three core modules with the iOS names', () => {
 test('src has four components (search bar, search, refresh button, navigation bar) and the core modules', () => {
   const components = fs.readdirSync(src).filter((name) => fs.existsSync(path.join(src, name, 'index.json')));
   assert.deepStrictEqual(components.sort(), ['cyl-search', 'cyl-search-bar', 'cyl-search-navigation-bar', 'cyl-search-refresh-button']);
-  assert.deepStrictEqual(fs.readdirSync(path.join(src, 'core')).sort(), ['CYLSearchBar.js', 'CYLSearchBarView.js', 'CYLSearchController.js', 'CYLSearchNavigationBar.js',
-    'CYLSearchPageLoadState.js', 'CYLSearchResources.js', 'CYLSearchTableViewController.js', 'CYLSearchTagListStyle.js', 'CYLSearchURLCompletion.js',
+  assert.deepStrictEqual(fs.readdirSync(path.join(src, 'core')).sort(), ['CYLSearchBar.js', 'CYLSearchBarView.js', 'CYLSearchController.js', 'CYLSearchIconEngines.js',
+    'CYLSearchLoadProgressHUD.js', 'CYLSearchNavigationBar.js', 'CYLSearchPageLoadState.js', 'CYLSearchResources.js', 'CYLSearchTableViewController.js', 'CYLSearchTagListStyle.js', 'CYLSearchURLCompletion.js',
     'CYLSearchView.js']);
   for (const name of components) {
     for (const extension of ['js', 'json', 'wxml', 'wxss']) assert.ok(fs.existsSync(path.join(src, name, `index.${extension}`)), `${name}.${extension}`);

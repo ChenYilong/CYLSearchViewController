@@ -5,6 +5,7 @@
 const schemeWithAuthority = /^[A-Za-z][A-Za-z0-9+.-]*:\/\//;
 const schemePrefix = /^[A-Za-z][A-Za-z0-9+.-]*:/;
 const port = /^\d{1,5}([/?#].*)?$/s;
+const defaultTemplate = 'https://www.google.com/search?q={query}';
 const ipv4Octet = '(25[0-5]|2[0-4]\\d|1?\\d?\\d)';
 const ipv4 = new RegExp(`^${ipv4Octet}(\\.${ipv4Octet}){3}$`);
 
@@ -31,10 +32,44 @@ function isLocalOrLiteralHost(host: string): boolean {
   );
 }
 
+// The text as the Android core encodes it: percent-encoded UTF-8, `!'()*` too (a space is `%20`, not `+`).
+function encodeQuery(text: string): string {
+  return encodeURIComponent(text).replace(
+    /[!'()*]/g,
+    (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase()
+  );
+}
+
+// A text with a scheme, or one without spaces whose host has a dot, has a port, or is local or an IP literal.
+function isWebAddress(text: string): boolean {
+  if (CYLSearchURLCompletion.hasScheme(text)) {
+    return true;
+  }
+  if (/\s/.test(text)) {
+    return false;
+  }
+  const rest = text.startsWith('//') ? text.slice(2) : text;
+  const name = hostOf(rest);
+  if (isLocalOrLiteralHost(name)) {
+    return true;
+  }
+  if (name.includes('.') && !name.startsWith('.') && !name.endsWith('.')) {
+    return true;
+  }
+  const end = rest.search(/[/?#]/);
+  const head = end < 0 ? rest : rest.slice(0, end);
+  return head.includes(':') && port.test(head.slice(head.lastIndexOf(':') + 1));
+}
+
 /**
  * Turns what a person typed into a URL field into the address to load, and says whether a text names a scheme.
  */
 export const CYLSearchURLCompletion = {
+  /**
+   * The default search engine of `address`: `{query}` stands for the encoded text (`defaultSearchEngineURLTemplate`).
+   */
+  defaultSearchEngineURLTemplate: defaultTemplate,
+
   /**
    * Whether `text` already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number
    * (`about:blank`, `mailto:a@b.c`); `localhost:8080` is a host with a port.
@@ -60,6 +95,22 @@ export const CYLSearchURLCompletion = {
     const rest = trimmed.startsWith('//') ? trimmed.slice(2) : trimmed;
     return `${isLocalOrLiteralHost(hostOf(rest)) ? 'http' : 'https'}://${rest}`;
   },
+
+  /**
+   * The address to load for a submitted `text` (`address(forText:searchEngineURLTemplate:)`): a web address is completed as
+   * `completedURL` does; anything else is searched with `searchEngineURLTemplate`. An empty text stays empty.
+   */
+  address(
+    text: string,
+    searchEngineURLTemplate: string = defaultTemplate
+  ): string {
+    const trimmed = text.trim();
+    if (trimmed === '' || isWebAddress(trimmed)) {
+      return CYLSearchURLCompletion.completedURL(trimmed);
+    }
+    const query = encodeQuery(trimmed);
+    return searchEngineURLTemplate.split('{query}').join(query);
+  },
 };
 
 /** Where the load of a page stands (`CYLSearchPageLoadState.phase`). */
@@ -74,11 +125,62 @@ export type CYLSearchPageLoadPhase =
 
 /** The state machine of a page load, without views: feed it the events of a page and show what it says. */
 export class CYLSearchPageLoadState {
-  phase: CYLSearchPageLoadPhase = CYLSearchPageLoadPhase.Idle;
+  private phaseValue: CYLSearchPageLoadPhase = CYLSearchPageLoadPhase.Idle;
+  private progressValue = 0;
+  private observers: {
+    token: object;
+    handler: (state: CYLSearchPageLoadState) => void;
+  }[] = [];
+
+  /** Where the load stands. */
+  get phase(): CYLSearchPageLoadPhase {
+    return this.phaseValue;
+  }
+
+  /** The load progress, 0 to 1. */
+  get progress(): number {
+    return this.progressValue;
+  }
+
+  /**
+   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed (`addChangeObserver(_:)`). Any number
+   * of observers (the search icon of `useCYLSearchLoadState`, a `CYLSearchLoadProgressHUD`); keep the token and pass it to
+   * `removeChangeObserver`.
+   */
+  addChangeObserver(handler: (state: CYLSearchPageLoadState) => void): object {
+    const token = {};
+    this.observers.push({ token, handler });
+    return token;
+  }
+
+  /** Stops the calls of the observer that `addChangeObserver` returned `token` for (`removeChangeObserver(_:)`). */
+  removeChangeObserver(token: object): void {
+    this.observers = this.observers.filter((entry) => entry.token !== token);
+  }
+
+  private setPhase(value: CYLSearchPageLoadPhase): void {
+    const changed = this.phaseValue !== value;
+    this.phaseValue = value;
+    if (changed) {
+      this.notifyObservers();
+    }
+  }
+
+  private setProgress(value: number): void {
+    const changed = this.progressValue !== value;
+    this.progressValue = value;
+    if (changed) {
+      this.notifyObservers();
+    }
+  }
+
+  // A copy: an observer may add or remove observers while it is called.
+  private notifyObservers(): void {
+    [...this.observers].forEach((entry) => entry.handler(this));
+  }
+
   /** The address of the page that loads, is shown or failed; null before the first page and after it was left. */
   url: string | null = null;
-  /** The load progress, 0 to 1. */
-  progress = 0;
   /** The description of the failure while `phase` is `Failed`, else null. */
   failureDescription: string | null = null;
   /** True from a pull to refresh until the page finishes, fails or is left. */
@@ -113,9 +215,9 @@ export class CYLSearchPageLoadState {
       return;
     }
     if (this.phase !== CYLSearchPageLoadPhase.Loading) {
-      this.progress = 0;
+      this.setProgress(0);
     }
-    this.phase = CYLSearchPageLoadPhase.Loading;
+    this.setPhase(CYLSearchPageLoadPhase.Loading);
     this.failureDescription = null;
     if (url != null) {
       this.url = url;
@@ -130,11 +232,11 @@ export class CYLSearchPageLoadState {
       ? 0
       : Math.min(1, Math.max(0, progress));
     if (value < 1 && this.phase !== CYLSearchPageLoadPhase.Loading) {
-      this.phase = CYLSearchPageLoadPhase.Loading;
+      this.setPhase(CYLSearchPageLoadPhase.Loading);
       this.startReported = false;
     }
     if (this.phase === CYLSearchPageLoadPhase.Loading) {
-      this.progress = value;
+      this.setProgress(value);
     }
   }
 
@@ -145,8 +247,8 @@ export class CYLSearchPageLoadState {
     if (this.phase === CYLSearchPageLoadPhase.Failed) {
       return;
     }
-    this.phase = CYLSearchPageLoadPhase.Finished;
-    this.progress = 1;
+    this.setPhase(CYLSearchPageLoadPhase.Finished);
+    this.setProgress(1);
     if (url != null) {
       this.url = url;
     }
@@ -157,7 +259,7 @@ export class CYLSearchPageLoadState {
       this.startReported && (url == null || url === this.url) ? null : url;
     this.startReported = false;
     this.isRefreshing = false;
-    this.phase = CYLSearchPageLoadPhase.Failed;
+    this.setPhase(CYLSearchPageLoadPhase.Failed);
     this.failureDescription = description;
     if (url != null) {
       this.url = url;
@@ -165,9 +267,9 @@ export class CYLSearchPageLoadState {
   }
 
   pageLeft(): void {
-    this.phase = CYLSearchPageLoadPhase.Idle;
+    this.setPhase(CYLSearchPageLoadPhase.Idle);
     this.url = null;
-    this.progress = 0;
+    this.setProgress(0);
     this.failureDescription = null;
     this.isRefreshing = false;
     this.startReported = false;
@@ -186,8 +288,8 @@ export class CYLSearchPageLoadState {
   }
 
   retryStarted(): void {
-    this.phase = CYLSearchPageLoadPhase.Loading;
-    this.progress = 0;
+    this.setPhase(CYLSearchPageLoadPhase.Loading);
+    this.setProgress(0);
     this.failureDescription = null;
     this.failedBeforeStart = null;
     this.startReported = false;

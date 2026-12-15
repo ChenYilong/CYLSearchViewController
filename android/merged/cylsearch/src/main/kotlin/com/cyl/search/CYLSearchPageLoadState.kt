@@ -35,7 +35,36 @@ class CYLSearchPageLoadState internal constructor() {
      * Where the load stands.
      */
     var phase: CYLSearchPageLoadPhase = CYLSearchPageLoadPhase.Idle
-        private set
+        private set(value) {
+            val changed = field != value
+            field = value
+            if (changed) notifyObservers()
+        }
+
+    private val observers = mutableListOf<Pair<Any, (CYLSearchPageLoadState) -> Unit>>()
+
+    /**
+     * Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search
+     * icon of `CYLSearchBarView.bindLoadState`, a progress bar of the page container); keep the token and pass it to
+     * `removeChangeObserver`.
+     */
+    fun addChangeObserver(handler: (CYLSearchPageLoadState) -> Unit): Any {
+        val token = Any()
+        observers.add(token to handler)
+        return token
+    }
+
+    /**
+     * Stops the calls of the observer that `addChangeObserver` returned `token` for.
+     */
+    fun removeChangeObserver(token: Any) {
+        observers.removeAll { it.first === token }
+    }
+
+    private fun notifyObservers() {
+        // A copy: an observer may add or remove observers while it is called.
+        observers.toList().forEach { it.second(this) }
+    }
 
     /**
      * The address of the page that loads, is shown or failed; null before the first page and after the page was left.
@@ -47,7 +76,11 @@ class CYLSearchPageLoadState internal constructor() {
      * The load progress, 0 to 1.
      */
     var progress: Float = 0f
-        private set
+        private set(value) {
+            val changed = field != value
+            field = value
+            if (changed) notifyObservers()
+        }
 
     /**
      * The description of the failure while `phase` is `Failed`, else null.

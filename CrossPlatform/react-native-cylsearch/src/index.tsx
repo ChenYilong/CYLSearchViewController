@@ -31,7 +31,11 @@ import CylsearchViewNative, {
   type NativeProps as NativeSearchViewProps,
 } from './CylsearchViewNativeComponent';
 
-export { CYLSearchResources } from './CYLSearchResources';
+export { CYLSearchResources, CYLSearchIconEngines } from './CYLSearchResources';
+export {
+  CYLSearchLoadProgressHUD,
+  useCYLSearchLoadState,
+} from './CYLSearchLoadProgress';
 export {
   CYLSearchPageLoadPhase,
   CYLSearchPageLoadState,
