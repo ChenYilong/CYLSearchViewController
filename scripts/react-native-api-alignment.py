@@ -140,10 +140,10 @@ def typescript_index():
     for member in members(block_after(web, r'export const CYLSearchURLCompletion = \{', 'CYLSearchURLCompletion')):
         index[f'CYLSearchURLCompletion.{member}'] = 'field'
     index['CYLSearchPageLoadPhase'] = 'export'
-    for value in re.findall(r'^  (\w+): ', block_after(web, r'export const CYLSearchPageLoadPhase = \{', 'CYLSearchPageLoadPhase'), re.M):
+    for value in re.findall(r'^ {2}(\w+): ', block_after(web, r'export const CYLSearchPageLoadPhase = \{', 'CYLSearchPageLoadPhase'), re.M):
         index[f'CYLSearchPageLoadPhase.{value}'] = 'value'
     index['CYLSearchPageLoadState'] = 'export'
-    for member in re.findall(r'^  (?!private)(?:get )?(\w+)\s*[(:=]', block_after(web, r'export class CYLSearchPageLoadState \{', 'CYLSearchPageLoadState'), re.M):
+    for member in re.findall(r'^ {2}(?!private)(?:get )?(\w+)\s*[(:=]', block_after(web, r'export class CYLSearchPageLoadState \{', 'CYLSearchPageLoadState'), re.M):
         index[f'CYLSearchPageLoadState.{member}'] = 'field'
     progress = wrapper.read(os.path.join(SRC, 'CYLSearchLoadProgress.tsx'))
     for name in re.findall(r'^export (?:const|function) (\w+)', progress, re.M):

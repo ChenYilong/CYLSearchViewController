@@ -697,12 +697,11 @@ class CYLSearchBarView @JvmOverloads constructor(
     internal val isSearchIconAnimating: Boolean
         get() = searchIconLooping
 
-    private val searchIconTicker = object : Runnable {
-        override fun run() {
-            if (!searchIconLooping) return
+    private val searchIconTicker: Runnable = Runnable {
+        if (searchIconLooping) {
             searchIconPhase = (SystemClock.uptimeMillis() - searchIconLoopStart) / 1000.0 / CYLSearchIconFrames.LOOP_DURATION
             showSearchIconFrame(searchIconPhase)
-            postDelayed(this, (CYLSearchIconFrames.LOOP_DURATION * 1000 / CYLSearchIconFrames.FRAME_COUNT).toLong())
+            postDelayed(searchIconTicker, (CYLSearchIconFrames.LOOP_DURATION * 1000 / CYLSearchIconFrames.FRAME_COUNT).toLong())
         }
     }
 
