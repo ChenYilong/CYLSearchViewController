@@ -150,3 +150,9 @@ afterEvaluate {
         }
     }
 }
+
+// Robolectric downloads its android-all jar at run time; Maven Central answers 429 (rate limit) to the CI runners, which
+// failed every Robolectric test. Google's public mirror of Central serves the same files.
+tasks.withType<Test>().configureEach {
+    systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+}
