@@ -736,7 +736,7 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
                 let png = UIGraphicsImageRenderer(bounds: window.bounds).pngData { _ in
                     window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
                 }
-                try png.write(to: URL(fileURLWithPath: "\(dir)/\(engine)-\(i).png"))
+                try png.write(to: URL(fileURLWithPath: dir).appendingPathComponent("\(engine)-\(i).png"))
                 let item = bar.searchButtonItem.itemControl
                 let line = "\(engine)-\(i) url=\(String(describing: item.animationURL?.lastPathComponent)) view=\(String(describing: item.animationView)) hidden=\(item.animationView?.isHidden ?? true) frame=\(String(describing: item.animationView?.frame)) playing=\(String(describing: item.animationPlayer?.isPlaying)) loops=\(item.animationLoops) frames=\(bar.isSearchIconAnimating)\n"
                 let diag = (dir as NSString).appendingPathComponent("diag.txt")
@@ -754,18 +754,24 @@ final class CYLSearchIconLoadProgressTests: XCTestCase {
         var reloads = 0
         bar.loadRetryHandler = { reloads += 1 }
         bar.bindLoadState(state, hudContainer: container)
+        let address = ["https:", "", "example.com"].joined(separator: "/")
         func errorPage() -> UIView? { container.subviews.first { $0.accessibilityIdentifier == "CYLSearchLoadErrorPage" } }
         XCTAssertNil(errorPage(), "no failure, no error page")
-        state.pageStarted("https://example.com")
+        state.pageStarted(address)
         XCTAssertNil(errorPage())
-        state.pageFailed("https://example.com", description: "offline")
+        state.pageFailed(address, description: "The server could not be found.")
         let page = try XCTUnwrap(errorPage(), "a failed load shows the error page")
+        func texts(_ view: UIView) -> [String] {
+            let own = [(view as? UILabel)?.text, (view as? UITextView)?.text, view.accessibilityLabel].compactMap { $0 }
+            return own + view.subviews.flatMap(texts)
+        }
+        XCTAssertTrue(texts(page).contains("The server could not be found."), "the error the web view reported is shown: \(texts(page))")
         let placeholder = try XCTUnwrap(page.subviews.compactMap { $0 as? CYLPlaceholderStackView }.first)
         XCTAssertTrue(placeholder.performAction(.retry), "the scenario has a Retry action")
         XCTAssertEqual(reloads, 1, "the app reloads")
         XCTAssertEqual(state.phase, .loading, "the retry started")
         XCTAssertNil(errorPage(), "the error page leaves at once")
-        state.pageFailed("https://example.com", description: nil)
+        state.pageFailed(address, description: nil)
         XCTAssertNotNil(errorPage())
         state.pageLeft()
         XCTAssertNil(errorPage(), "a page that is left shows none")

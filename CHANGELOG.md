@@ -7,6 +7,7 @@
   `availableSearchIconEngines` and `resolvedSearchIconEngine` choose among the engines of CYLAnimatedItem
   (`CYLSearchIconEngines`: Lottie, GIF, Rive, PAG, SVGA); without an engine the static magnifier is drawn frame by frame
   (`searchIconAnimatesFramesWithoutEngine`); `CYLSearchBarView.defaultSearchIcon` is the core magnifier. The built-in resources per engine follow in a later stage.
+- iOS: the error page shows the state's `failureDescription` as a hint above Retry (was fixed text only).
 - iOS: a failed load shows an error page (`CYLSearchLoadErrorPage`: CYLTableViewPlaceHolder's Retry scenario over the container passed to `bindLoadState(_:hudContainer:)`); Retry calls `retryStarted()` and `CYLSearchBarView.loadRetryHandler`, where the app reloads. Requested by the CYLWeb session so that CYLWeb does not depend on CYLTableViewPlaceHolder.
 - iOS: `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` runs a teardown when a page object deallocates (CYLDeallocBlockExecutor), and the library re-exports `CYLDeallocBlockExecutor`, so an app that names only CYLSearch (CYLWeb) can register per-page cleanup.
 - iOS: GIF is built in (ImageIO), so it no longer counts as a loaded engine when the app names none: a Lottie-only app plays Lottie, an app without an animation library plays the frame loop, and GIF plays when named.

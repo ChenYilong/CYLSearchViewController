@@ -396,7 +396,7 @@ Rows: 588; counterpart 459, N/A 88, TODO 41; score 93/100 (counterpart or N/A / 
 | `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | TODO |
 | `CYLSearchLoadErrorPage` | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | TODO |
 | `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | TODO |
-| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default. Set it before the failure. | TODO |
+| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | TODO |
 | `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | TODO |
 | `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | TODO |
 | `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | TODO |
