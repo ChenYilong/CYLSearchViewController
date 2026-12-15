@@ -5341,3 +5341,15 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - HarmonyOS: the ArkTS API, the icon files in rawfile, `host-logic-test.mjs` 179 pass. Table 93 to 100. The `embedsInNavigationBar` row written `TODO: N/A ...` was already counted as N/A by the generator (it counts a row as TODO only when the cell is exactly `TODO`). Not built with hvigor.
 - Mini program: the same API in `src/core`; table 93 to 100; 5 new tests pass, 43 existing ones of three suites still pass; not opened in DevTools.
 - Not done: iOS semantics (Mac); on-device playback of Lottie, Rive and SVGA; PAG has no icon file; the frame loop of the static icon is drawn on Android only; the HarmonyOS and mini program stop button hides the engine icon while loading, as on Android.
+
+## DONE (2026-12-15): clear 16 SonarCloud minor issues in the parity ports
+
+- Branch `fix/sonar-parity-minor` (from master `a07511af`). Prompt: fix the 16 minor SonarCloud issues of the Mini Program, React Native, the alignment script and the Android bar, with small behaviour-preserving edits and no suppressions.
+- S7757 (class fields instead of constructor assignments): mini program `CYLSearchBarView.js` (`searchIconLoadProgress`, `preferredSearchIconEngine`, `searchIconAnimatesFramesWithoutEngine`), `CYLSearchLoadProgressHUD.js` (`visible`, `fraction`), `CYLSearchPageLoadState.js` (`observers`, `nextToken`). `scripts/miniprogram-api-alignment.py` now also counts a class field declaration as a member, so the generated table is unchanged.
+- S7758 (`codePointAt`): mini program `CYLSearchURLCompletion.js`, React Native `CYLSearchWebSupport.ts`.
+- S6582 (optional chaining): mini program `cyl-search/index.js`, React Native `CYLSearchLoadProgress.tsx`.
+- S6754 (symmetric `useState`): `CYLSearchLoadProgress.tsx` twice, now `useReducer` for the re-render tick.
+- S6759 (read-only props): `CYLSearchLoadProgressHUD` props in `CYLSearchLoadProgress.tsx`.
+- S6326 (regex with several spaces): `scripts/react-native-api-alignment.py` two patterns, `^ {2}`.
+- S6516 (lambda for a functional interface): Android `CYLSearchBarView.kt`, `searchIconTicker` is a `Runnable { }`.
+- Checks: mini program `node --test test/*.test.js` 229 pass, the same 7 example-sync failures as on master; React Native `tsc` clean, lint 0 errors, jest 71 tests pass (`index.test.tsx` fails to parse react-native on master too); all 7 generators run, `git diff -- docs` empty, `test_wrapper_api_alignment.py` OK; `:cylsearch:compileDebugKotlin` BUILD SUCCESSFUL.

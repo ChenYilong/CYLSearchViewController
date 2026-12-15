@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useReducer, type ReactNode } from 'react';
 import { StyleSheet, View, type ColorValue } from 'react-native';
 
 import type { CYLSearchPageLoadState } from './CYLSearchWebSupport';
@@ -13,19 +13,17 @@ export function useCYLSearchLoadState(state: CYLSearchPageLoadState | null): {
   searchIconLoadProgress: number;
   isLoading: boolean;
 } {
-  const [, setVersion] = useState(0);
+  const [, bumpVersion] = useReducer((version: number) => version + 1, 0);
   useEffect(() => {
     if (state == null) {
       return undefined;
     }
-    const token = state.addChangeObserver(() => setVersion((v) => v + 1));
+    const token = state.addChangeObserver(() => bumpVersion());
     return () => state.removeChangeObserver(token);
   }, [state]);
   return {
     searchIconLoadProgress:
-      state != null && state.phase === CYLSearchPageLoadPhase.Loading
-        ? state.progress
-        : 0,
+      state?.phase === CYLSearchPageLoadPhase.Loading ? state.progress : 0,
     isLoading: state?.isLoading ?? false,
   };
 }
@@ -41,15 +39,15 @@ export function CYLSearchLoadProgressHUD({
   children,
   topBarHeight = 3,
   color = '#000000',
-}: {
+}: Readonly<{
   state: CYLSearchPageLoadState;
   children?: ReactNode;
   topBarHeight?: number;
   color?: ColorValue;
-}) {
-  const [, setVersion] = useState(0);
+}>) {
+  const [, bumpVersion] = useReducer((version: number) => version + 1, 0);
   useEffect(() => {
-    const token = state.addChangeObserver(() => setVersion((v) => v + 1));
+    const token = state.addChangeObserver(() => bumpVersion());
     return () => state.removeChangeObserver(token);
   }, [state]);
   return (

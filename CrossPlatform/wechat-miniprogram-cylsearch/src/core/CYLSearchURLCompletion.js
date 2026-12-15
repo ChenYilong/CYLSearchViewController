@@ -64,7 +64,7 @@ function isWebAddress(text) {
 
 // Percent-encoded UTF-8, `!'()*` too (a space is `%20`, not `+`), as the Android core encodes it.
 function encodeQuery(text) {
-  return encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return encodeURIComponent(text).replace(/[!'()*]/g, (c) => `%${c.codePointAt(0).toString(16).toUpperCase()}`);
 }
 
 /**

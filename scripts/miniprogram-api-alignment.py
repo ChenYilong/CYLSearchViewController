@@ -136,6 +136,7 @@ def has_member(text, owner, name):
     patterns = [
         r'^\s+(?:static\s+)?(?:async\s+)?(?:get\s+|set\s+)?' + re.escape(name) + r'\s*\(',   # method, getter, setter
         r'\bthis\.' + re.escape(name) + r'\s*=',                                            # field
+        r'^ {2}' + re.escape(name) + r'\s*[=;]',                                            # class field declaration
     ]
     if any(re.search(p, body, re.M) for p in patterns):
         return True

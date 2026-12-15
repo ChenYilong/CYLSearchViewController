@@ -820,8 +820,8 @@ Component({
     },
     // A tag of the tag list (`tagtap` { item }) or a row of the list style (`data-index`).
     onSuggestionTap(event) {
-      const index = event.detail && event.detail.item !== undefined ? event.detail.item : Number(event.currentTarget.dataset.index);
-      if (event.detail && event.detail.item !== undefined) this.model.suggestionTagSelected(index);
+      const index = event.detail?.item !== undefined ? event.detail.item : Number(event.currentTarget.dataset.index);
+      if (event.detail?.item !== undefined) this.model.suggestionTagSelected(index);
       else this.model.suggestionSelected(this.data.shownSuggestions[index], index);
       this.triggerEvent('textchange', { text: this.model.query });
       this.sync();

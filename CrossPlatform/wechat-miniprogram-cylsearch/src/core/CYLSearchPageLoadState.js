@@ -11,9 +11,11 @@ const CYLSearchPageLoadPhase = Object.freeze({
 });
 
 class CYLSearchPageLoadState {
+  observers = [];
+
+  nextToken = 1;
+
   constructor() {
-    this.observers = [];
-    this.nextToken = 1;
     this.pageLeft();
   }
 
