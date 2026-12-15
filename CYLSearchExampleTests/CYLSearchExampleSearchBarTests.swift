@@ -1267,6 +1267,36 @@ extension CYLSearchExampleSearchBarTests {
         window.isHidden = true
     }
 
+    /// Owner rule (2026-12-15): a page that is the root of its navigation stack has no back item, a pushed page keeps UIKit's.
+    /// The core draws no back of its own on a first-level page.
+    @MainActor
+    func testFirstLevelPageHasNoBackAndAPushedPageKeepsIt() throws {
+        let window = testWindow(CGRect(x: 0, y: 0, width: 402, height: 874))
+        let root = UIViewController()
+        let navigation = UINavigationController(rootViewController: root)
+        window.rootViewController = navigation
+        window.makeKeyAndVisible()
+        let bar = root.cylInstallFirstLevelSearchBar(placeholder: "Search examples")
+        runLoop(0.3)
+        XCTAssertNil(navigation.navigationBar.backItem, "the root page has no back item")
+        XCTAssertTrue(root.navigationItem.leftBarButtonItems?.isEmpty ?? true, "the core adds no leading item")
+        XCTAssertFalse(bar.showsBackForwardButtons, "no web back button on a first-level page by default")
+        navigation.pushViewController(UIViewController(), animated: false)
+        runLoop(0.3)
+        XCTAssertNotNil(navigation.navigationBar.backItem, "a pushed page keeps the back item")
+        XCTAssertFalse(navigation.topViewController?.navigationItem.hidesBackButton ?? true, "the core does not hide it")
+        window.isHidden = true
+    }
+
+    /// The navigation bar the core makes for a host without a navigation controller: back only when asked for.
+    @MainActor
+    func testNavigationBarHasBackOnlyWhenAskedFor() {
+        let plain = CYLSearchNavigationBar.holding(CYLSearchBarView(frame: .zero))
+        XCTAssertNil(plain.backItem, "a first-level bar has no back item")
+        let second = CYLSearchNavigationBar.holding(CYLSearchBarView(frame: .zero), showsBackButton: true)
+        XCTAssertNotNil(second.backItem, "a second-level bar has the back button")
+    }
+
     /// The default search button tapped with empty text submits nothing and closes nothing in a search page (as the Search key).
     @MainActor
     func testDefaultSearchButtonWithEmptyTextDoesNothingInASearchView() {

@@ -23,7 +23,8 @@ public final class CYLSearchLoadErrorPage: NSObject {
     @objc public var retryHandler: (() -> Void)?
 
     /**
-     * The scenario shown for a failed load: a message with a Retry button by default. Set it before the failure.
+     * The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription`
+     * as a hint above the button when there is one. Set it before the failure.
      */
     @objc public var scenario: CYLPlaceholderScenario = .retryButton
 
@@ -58,7 +59,12 @@ public final class CYLSearchLoadErrorPage: NSObject {
 
     private func show() {
         guard !isShowing, let container else { return }
-        let page = CYLPlaceholderStackView(scenario: scenario, actions: [
+        var components = CYLPlaceholderScenarioCatalog.components(for: scenario)
+        // The state's own text (the error the web view reported) goes before the last component, the Retry button.
+        if let text = state?.failureDescription, !text.isEmpty, !components.isEmpty {
+            components.insert(CYLPlaceholderComponent.hint(text: text), at: components.count - 1)
+        }
+        let page = CYLPlaceholderStackView(components: components, actions: [
             .retry: { [weak self] _, _ in self?.retry() },
         ])
         let backdrop = UIView()
