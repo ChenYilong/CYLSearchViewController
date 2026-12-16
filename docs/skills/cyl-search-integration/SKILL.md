@@ -19,6 +19,8 @@ Copy this folder (`docs/skills/cyl-search-integration`) into your app project:
 
 Then ask the agent, for example: "Use the cyl-search-integration skill to add a search page and a tab bar."
 
+Example request: "Use the cyl-search-integration skill to add a search page and a tab bar to my app."
+
 ## 1. What each library gives
 
 | Library (SwiftPM mirror) | Product to link | Use it for |
