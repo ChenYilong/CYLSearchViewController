@@ -62,7 +62,7 @@ The check reads a file outside the repository (`~/.claude-mem/settings.json`); t
 - `notes/CHANGES.md` is an append-only log with one short entry per run: date, commit range, areas re-read, skills updated. It is the only place where dates accumulate.
 - **The notes are unverified.** Nothing was built, run or tested. Defect claims are leads (some are guesses). The ones listed in `docs/task-log.md` were checked again in the source but not reproduced. Check the current code before acting.
 - Each note starts with a header: the commit read, the date, and "unverified". If that commit is far behind `HEAD`, re-read before you trust the note.
-- **Migration (not done yet):** the first snapshot, `learn-codebase-2026-11-29/` (HEAD `ad32984` plus uncommitted changes; 55 files, about 1.4 MB: numbered summaries, `notes/`, `reference/`, `data/`, `docs-knowledge/`), is replaced by `notes/` at the next run: move it with `git mv` (areas such as `01-ios-core`, `02-android-core`, `03-harmony-core` become `notes-<area>-<n>.md`; the numbered summaries are merged into `report.md`), then update the files in place. Git history keeps the old snapshot. Some of its notes are bilingual (a Chinese "unverified" marker next to the English one): the new notes are English only. The move makes claude-mem import the moved files as new revisions (section 4.3).
+- **Migration (done 2026-12-16):** the first snapshot `learn-codebase-2026-11-29/` was deleted when `notes/` was first written; git history keeps it. The notes are English only.
 
 ## 2. A new computer
 

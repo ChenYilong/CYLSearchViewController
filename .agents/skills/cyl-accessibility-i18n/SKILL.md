@@ -68,6 +68,10 @@ await tapLabel(driver, libString('demo.port.open'));        // an icon button, b
 iOS (XCUITest) uses `app.buttons[label]` / `app.cells[label]` with the label from the bundle's strings; Android
 (Espresso / UI Automator) uses `withContentDescription(label)` / `withText(label)` from `R.string`.
 
+iOS lines checked against commit e2b43c20 (2026-12-16): `Sources/CYLSearchBar/CYLSearchView.swift` and `CYLSearchBarView.swift` set `accessibilityLabel`, `isAccessibilityElement`,
+`accessibilityTraits`, post `UIAccessibility` `.announcement` and `.screenChanged`, and `multisearch.item` ("Search %1$lu of %2$lu") is the `accessibilityValue` of each field of the multiple-search bar;
+the bundle has `en`, `ja`, `zh-Hans` and `zh-Hant` `CYLSearchViewController.strings` of 89 lines each. The HarmonyOS and Android statements were not checked.
+
 ## Checks
 
 | Check | Command |
