@@ -8,17 +8,23 @@ description: "Find the public CYLTableViewPlaceHolder and CYLTabBarController AP
 ## CYLSearchBar (this repository's core)
 
 `Sources/CYLSearchBar`, module `CYLSearchViewController` (`@import CYLSearchViewController;` /
-`import CYLSearchViewController`): three files, four public classes. Design: `docs/search-core-merge.md`.
+`import CYLSearchViewController`): 19 Swift files. Design: `docs/search-core-merge.md`.
+Checked against commit e2b43c20 (2026-12-16).
 
 | Need | Public API |
 |:---|:---|
-| A search bar (one field) | `CYLSearchBarView` (`mode = .single`, the default), `CYLSearchBarViewDelegate` |
+| A search bar (one field) | `CYLSearchBarView` (`mode = .single`, the default), `CYLSearchBarViewDelegate` (all methods optional); style: `appearanceStyle` (`CYLSearchBarAppearance`, `applyDefaultAppearance()`), `searchBarStyle` (`.plain`, `.bordered`), `applyPreset(_:)` with `CYLSearchBarPreset`, `applyNavigationFieldStyle()` (a new bar already has this look) |
 | Several searches side by side | `CYLSearchBarView.mode = .multiple`; `searches`, `selectedSearchIndex` (`NSNotFound` when none), `isEditingNewSearch`, `newSearchButton`, `beginNewSearch()`, `completeSearch()`, `addSearch(_:)`, `selectSearch(at:)`, `removeSearch(at:)`; delegate `searchBarView(_:textDidChange:at:)`, `searchBarView(_:didCompleteSearch:at:)`, `searchBarView(_:didRemoveSearchAt:)`, `searchBarView(_:didSelectSearch:at:)` |
-| Buttons inside the bar | `CYLSearchBarItem` |
+| Buttons inside the bar | `CYLSearchBarItem` (`addItem(_:)`, `CYLSearchBarItemStyle`); default search button: `showsSearchButton` (default true), `searchButtonStyle` (`.icon` default, `.text`), `searchButtonHandler`, `searchButtonItem` |
+| Place the bar in a navigation bar | `CYLSearchBarView.embedInNavigationBar(of:)` (the system navigation bar when the controller has one, else a core-made `CYLSearchNavigationBar`); a bar added directly to a view controller's view is moved there by default (`embedsInNavigationBar`, default true; set false to keep it); `CYLSearchNavigationBar.holding(_:)`, `holding(_:showsBackButton:)` with `backHandler` (the bar never pops itself; the host decides) |
+| Back button | In a system navigation bar the system back button is used; the bar's own arrow is `navigationIcon = .arrow`, `showBackButton(animated:)`, `hideBackButton(animated:)`, `backButtonProgress`, `goBack()` (calls the `CYLSearchNavigationBar.backHandler` when the bar sits in one with a back item, else the navigation button tap); `pushesOnTap` + `onFirstLevelTap` for a first-level bar; `focusesOnAppear` focuses only on a second-level or deeper page |
+| Web page load (address bar) | `CYLSearchPageLoadState` (events `pageStarted(_:)`, `progressChanged(_:)`, `pageFinished(_:)`, `pageFailed(_:description:)`, `pageLeft()`, `refreshStarted()`, `retryStarted()`; `phase`, `progress`, `addChangeObserver(_:)`); `CYLSearchBarView.bindLoadState(_:)` animates the search icon, `bindLoadState(_:hudContainer:)` also adds `CYLSearchLoadProgressHUD` (top bar) and `CYLSearchLoadErrorPage` (Retry calls `loadRetryHandler`); `showsBackForwardButtons`, `canGoBack`, `canGoForward`, `submittedAddress`, `searchEngineURLTemplate`; `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
+| Search icon animation engine | `searchIconLoadProgress`, `preferredSearchIconEngine` (nil takes the only loaded engine besides GIF), `resolvedSearchIconEngine`, `availableSearchIconEngines`, `searchIconAnimatesFramesWithoutEngine` (default true: frame-by-frame magnifier when no engine plays); engine names in `CYLSearchIconEngines` (`lottie`, `gif`, `rive`, `pag`, `svga`, `available`) |
+| Bar style values | `CYLSearchBarAppearance` (`defaultAppearance`, copyable) |
 | Search page: suggestions, results, empty placeholders | `CYLSearchView`, `CYLSearchViewDelegate`; `showSearch(in:animated:)`, `closeSearch(animated:completion:)`, `searchOpen` (Objective-C `isSearchOpen`) |
 | Results | `CYLSearchView.resultsDataSource` (`CYLSearchViewDataSource`), `resultsTableView`, `searchResults`, `reloadResults()`; delegate `searchView(_:didSelectResult:)` |
 | Pull-to-refresh (the only refresh API) | `CYLSearchView.refreshHandler`, `beginRefreshing()`, `endRefreshing()`, `isRefreshing`; for any scroll view `CYLSearchView.setRefreshHandler(_:for:)`, `beginRefreshing(in:)`, `endRefreshing(in:)`, `isRefreshing(in:)` |
-| Images, strings, suggestion cache | `CYLSearchResources`, `CYLSearchSuggestionCache`, `CYLSearchSuggestionCachePolicy` |
+| Images, strings, suggestion cache | `CYLSearchResources`, `CYLSearchSuggestionCache` (protocol), `CYLSearchSuggestionCachePolicy` |
 
 ## CYLTableViewPlaceHolder
 

@@ -8,6 +8,7 @@ description: Use when an iOS app (Swift, UIKit, iOS 15+) should integrate CYLSea
 Status: written on Linux on 2026-12-12 from the repository files and `git ls-remote`.
 **Nothing here was built or run on a simulator.** Checked on Linux with Swift 6.1.3: the section 2 snippet and a `CYLTabBarController-Swift` 1.101.2 consumer with `traits: ["Lottie","Rive","SVGA"]` both pass `swift package resolve`. That proves only that the URLs and versions resolve: a negative control with a bogus product name and a bogus trait name also exited 0, so resolve does not check those names. The `CYLPlaceholderView`, `CYLTagListStore`, `CYLTagListCacheItem`, `CYLPlaceholderHUD` and `CYLTagButton` names come from the example's and the core's own use; UIKit code was not compiled. Steps marked UNVERIFIED must be checked by the integrator.
 The working reference is the example app in this repository (`CYLSearchExample/`).
+Checked against commit e2b43c20 (2026-12-16): `Package.swift`, `CYLSearchViewController.podspec`, `Sources/CYLSearchBar`, `CHANGELOG.md` and the newest mirror tags (`git ls-remote --tags`); still nothing built or run.
 
 ## 0. Install this skill
 
@@ -41,15 +42,17 @@ git ls-remote --tags https://github.com/ChenYilong/CYLSearchViewController-Swift
 git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git
 ```
 
-On 2026-12-12 the newest tags were: CYLSearchViewController-Swift 0.1.4, CYLTabBarController-Swift 1.101.2,
-CollectionViewClassifyMenu-Swift 1.0.5, CYLTableViewPlaceHolder-Swift 2.0.3.
+On 2026-12-16 the newest tags were: CYLSearchViewController-Swift 0.1.5, CYLTabBarController-Swift 1.101.2,
+CollectionViewClassifyMenu-Swift 1.0.5, CYLTableViewPlaceHolder-Swift 2.0.4, CYLDeallocBlockExecutor-Swift 1.5.2.
+(On 2026-12-12: CYLSearchViewController-Swift 0.1.4 and CYLTableViewPlaceHolder-Swift 2.0.3.)
 
-Requirements: iOS 15.0 or later; the core manifest uses swift-tools 6.1, so your toolchain must be Swift 6.1 or newer (check your Xcode's `swift --version`).
+Requirements: iOS 15.0 or later (`platforms: [.iOS(.v15)]`); the core manifest uses swift-tools 6.1 (`// swift-tools-version:6.1`) with `swiftLanguageModes: [.v5]`, so your toolchain must be Swift 6.1 or newer (check your Xcode's `swift --version`).
+The core's own floors (`Package.swift` at e2b43c20): CollectionViewClassifyMenu-Swift `from: "1.0.1"`, CYLTabBarController-Swift `from: "1.100.2"` with `traits: []`, CYLTableViewPlaceHolder-Swift `from: "2.0.4"`, CYLDeallocBlockExecutor-Swift `from: "1.4.0"`. It links UIKit and `sqlite3` (the suggestion cache database).
 
 ```swift
 // Package.swift of a local package or an app that uses a manifest
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.4"),
+    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.5"),
 ],
 targets: [
     .target(name: "App", dependencies: [
@@ -112,20 +115,19 @@ Style names: `liquidGlass` or `flatDesign` (the example switches in `CYLDemoAppe
 
 ## 6. Tag lists and tag suggestions
 
-- Search suggestions are tags by default; tune them through `suggestionsTagView` and `CYLSearchTagListStyle` (static `tagBackgroundStyle` `.flat` or `.liquidGlass`, static `tagCornerRadius`, static `styleCustomizer`).
+- Search suggestions are tags by default; tune them through `suggestionsTagView` (and `suggestionsFoldControl`, `suggestionsFoldedRowCount`). `CYLSearchTagListStyle` is a helper you apply to a `CYLTagListView` of your own (`applyDefaultStyle(to:)`, `applyGrid(columns:to:)`, `applyBackgroundStyle(named:to:)`); `CYLSearchView` does not call it. Its statics: `tagBackgroundStyle` (`.flat` default or `.liquidGlass`), `tagCornerRadius`, `styleCustomizer`.
 - A grouped list elsewhere: `CYLTagListView(foldControl: CYLMenuFoldControl(position: .tail, content: .icon))`, tags as `CYLTagButton`, persistence with `CYLTagListStore(policy:name:)` and `CYLTagListCacheItem`, look from `CYLMenuStyle.backgroundStyle`.
   Fold control is the last tag, icon only; long press shows a subtitle bubble.
 
 ## 7. Placeholders
 
 `CYLPlaceholderView(style:text:)` (e.g. `.empty`, `.personOff`), `CYLPlaceholderView(style:message:)`,
-`CYLPlaceholderStackView` (what the core shows for empty states), `CYLPlaceholderScenario`, `CYLPlaceholderHUD.show(status:)`. The core already shows `emptyResultsScenario` (`.noSearchResults`) and
-`emptySuggestionsScenario` (`.noContent`) when `showsEmptyResultsPlaceholder` is on. Art is tinted automatically in dark mode;
+`CYLPlaceholderStackView` (what the core shows for empty states), `CYLPlaceholderScenario`, `CYLPlaceholderHUD.show(status:)`. `CYLSearchView` shows `emptyResultsScenario` (default `.noSearchResults`) when `showsEmptyResultsPlaceholder` is on (off by default; a non-empty `noResultsText` also turns it on) and a non-empty query matches nothing; it shows `emptySuggestionsScenario` (default `.noContent`) when `showsEmptySuggestionsPlaceholder` (on by default) and the query is empty and the history cache is empty. Art is tinted automatically in dark mode;
 do not override its colors.
 
 ## 8. CocoaPods (alternative, UNVERIFIED)
 
-`pod 'CYLSearchViewController'` (podspec version 0.1.4). A git clone of the pods is far larger than SwiftPM
+`pod 'CYLSearchViewController'` (the podspec at e2b43c20 says version 0.1.4, `s.platform = :ios, '15.0'`, `swift_version 5.0`; the 0.1.5 tag's podspec also says 0.1.4). A git clone of the pods is far larger than SwiftPM
 (measured on Linux: 899708 KB git clone vs 9208 KB SwiftPM; see `docs/Swift-Package-Manager.md`). Prefer SwiftPM.
 
 ## 9. Do and do not
