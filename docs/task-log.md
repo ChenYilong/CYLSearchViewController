@@ -5,6 +5,13 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-16): learn-codebase run at e2b43c20, skills refresh, README and integrator steps
+
+- Branch: `docs/learn-codebase-2026-12-16` (from `master` at `e2b43c20`); pull request base: `master`.
+- Request (owner, 2026-12-16, paraphrased; paths left out): stay on master; follow `docs/learn-codebase/README.md` to run learn-codebase and write the outputs to the directory it names; then update the skills files in the mirror ("image repository" read as `ChenYilong/CYLSearchViewController-Swift`; owner confirmed the sync after merge), update the repository README, and give integrators detailed steps for using the skills.
+- Plan: ten read-only agents by area, drafts outside the repository, scan, skills edited only for verified facts, README and `scripts/spm-mirror-README.md` refreshed. The notes in `docs/learn-codebase/notes/` stay uncommitted until the owner approves (guide section 5).
+- Left for later: move or delete the 2026-11-29 snapshot; apply the hand-offs listed in `docs/learn-codebase/notes/CHANGES.md`; sync the mirror after the merge and record the mirror commit.
+
 ## TODO (2026-12-16): learn-codebase guide, skills in the mirror and a Claude plugin (port of CYLTableViewPlaceHolder PR 91)
 
 - Branch: `docs/learn-codebase-single-notes` (from `master` at `cf6dcc1a`); pull request base: `master`. Project `CYLSearchViewController`, owner `ChenYilong`, mirror `ChenYilong/CYLSearchViewController-Swift` (exists; synced by `scripts/sync-spm-mirror.sh`, secret `SWIFT_MIRROR_TOKEN` in `release.yml`).
