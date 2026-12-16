@@ -35,4 +35,6 @@
 
 ### Mirror
 
-- Not synced yet. The sync runs only after the pull request is merged and with the owner's say-so (README section 9). After it: record the mirror commit here and the result of `claude plugin validate .`.
+- Synced 2026-12-16 after PR 81 merged: mirror `master` at `5375d46` (message: `Sync from ChenYilong/CYLSearchViewController@36c460b4... (master)`), pushed with the owner's say-so and the default mirror URL (no token variable was set).
+- Verified: `gh api .../contents/.agents/skills` lists the skills (31 folders), `.claude-plugin` holds `marketplace.json` and `plugin.json`, and `claude plugin validate .` passed on a fresh clone of the mirror.
+- Not verified: `claude plugin marketplace add ...#<tag>` and the install from the real mirror (no tag carries the plugin yet; the next tag will).
