@@ -5367,3 +5367,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 ## DONE (2026-12-15): screenshot of the Android copied-text tag
 
 - Android emulator API 37, light, debug build of commit `f5505761` (2026-12-15): the reserved "Text that you copied" tag shows on the Address page, and a tap loads the copied text. Screenshot: [copied-text tag and tap](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-emulator-api37-20261215-address-page-copied-text-tag-and-tap-at-f5505761.png) (pushed to the image repo as `1174d21`).
+
+## TODO (2026-12-16): merge all open PRs, track what is left
+
+- Context: open PRs were #75 (docs, green, merged) and #73 (tracking PR, one empty commit; its comments held the pending list). No unresolved review threads on either. Single new tracking branch: `chore/pending-tasks-after-pr73`.
+- Requirements: merge all open PRs after CI is green; fix conflicts; move every pending task into one new branch's PR; then start the to-do items.
+- Prompt (verbatim): "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items."
+- Prompt (English): the original is English.
+- Status: #75 and #73 merged; the pending list is in the first comment of PR #76 (the only open PR). Checked: the iOS, Platforms and API alignment runs on master `72fdfa69` are green; `scripts/release.sh 0.1.6` dry run refuses to run off `master` (`error: not on master`), so it was not run from the tracking worktree. Remaining items need a simulator, the Windows peer or the owner (see #76).
