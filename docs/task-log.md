@@ -5,6 +5,20 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-17): merge all open PRs, one draft tracking PR, work its to-do list
+
+- Branch: `chore/tracking-after-pr80` (from `master` at `6bfb4909`); pull request base: `master` (no other pull request is open); the pull request is a draft, not ready for review.
+- Context: every earlier pull request is merged (#73, #75, #76, #78 to #84; #77 closed); none is open. So nothing is left to merge and no review thread is unresolved. The work left over from #76 and the later sessions is tracked here, in this single branch.
+- Requirements: merge all open pull requests after CI is green and fix conflicts; read their descriptions and comments; move pending items to the comment section of ONE new branch; then work the items in that pull request; mark it as draft.
+- Prompt (verbatim):
+
+```text
+Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review.
+```
+
+- Acceptance: 100 = every item in the first comment is done or handed to the owner with a reason, and the pull request stays a draft; 60 = the pull request exists as a draft with the items in its first comment.
+- Status: TODO.
+
 ## TODO (2026-12-16): release version floor, not below CYLTabBarController master (branch `ci/release-min-version`)
 
 - Prompt (verbatim): see docs/instructions/ci-cd.md, "Release version floor" (an English prompt, quoted there in full).
