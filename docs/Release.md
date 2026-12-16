@@ -109,3 +109,7 @@ script, before this change merges. TODO: proven only by the first release after 
   GitHub Releases exist).
 - TODO (history): the first real release (`0.1.1`) is the first run against GitHub. If the push to this repository fails after the mirror was tagged, the script prints the one command to finish.
 
+## Version floor: not below CYLTabBarController (2026-12-16)
+
+- Owner's order: a release version must be at least the `s.version` on line 3 of CYLTabBarController's master podspec (`1.101.2` on 2026-12-16), on every platform. `scripts/release.sh` checks it first and `scripts/publish-platforms.sh` checks it again (the `Release` workflow step is written but not pushed: no `workflow` scope) (rules and test: docs/instructions/ci-cd.md, "Release version floor").
+- So the pending `0.1.6` cannot be tagged any more: release `1.101.2` or higher (rename the CHANGELOG heading first). Registry versions only grow, so the owner confirms the number before `--apply`.

@@ -5,6 +5,14 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-16): release version floor, not below CYLTabBarController master (branch `ci/release-min-version`)
+
+- Prompt (verbatim): see docs/instructions/ci-cd.md, "Release version floor" (an English prompt, quoted there in full).
+- Requirements: before a release, read line 3 of CYLTabBarController's master podspec; the release version must be greater than or equal to it, on every platform; in the release script and the CI/CD workflows.
+- Done: `scripts/check-min-release-version.sh` (+ `scripts/test-min-release-version.sh`, 15 cases pass; the script ran against the real file: 1.101.2 passes, 0.1.6 fails), called from `scripts/release.sh` (check 0) and `scripts/publish-platforms.sh`; the test runs in `scripts/local-ci.sh`; rule in ci-cd.md, summary in `AGENTS.md` and `instructions.md`, skill `cyl-ci-wait`, docs/Release.md. shellcheck clean.
+- TODO: (0) push the two workflow edits (a first step in the `publish` job of `release.yml`, the test step in the `shellcheck` job of `ios.yml`): GitHub refused them, the session's token has no `workflow` scope; they are kept as a patch and apply with `git apply`; (1) the pending release can no longer be `0.1.6`: the owner picks the next version (1.101.2 or higher), then the CHANGELOG heading is renamed and `bash scripts/release.sh <version>` is dry-run again; (2) a real tag run of `release.yml` with the new step (not run); (3) the floor is read from the tab bar's master, so a tab bar release changes the minimum for the next release of this project.
+- Rubric: 100 = a tag run shows the step passing and a lower tag refused; 60 = this change merged. Status: TODO.
+
 ## DONE (2026-12-15): Android search button always at the end of the field
 
 - Branch: `fix/android-search-button-last`.
