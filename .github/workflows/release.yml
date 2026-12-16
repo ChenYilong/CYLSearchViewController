@@ -1,5 +1,6 @@
 # Release on a version tag (e.g. 0.1.0), pushed by scripts/release.sh. Adapted from CYLTabBarController's release.yml. The release is a git tag, a GitHub
 # Release and the Swift package mirror (docs/Release.md). Runs on ubuntu: nothing here builds.
+#   0. The tag is at least the version of CYLTabBarController on master (scripts/check-min-release-version.sh).
 #   1. CHANGELOG.md has a heading for the tag, and the tag points at a commit on master.
 #   2. A GitHub Release with generated notes.
 #   3. The source mirror is normally published by scripts/release.sh itself (same run, same tag). When the secret SWIFT_MIRROR_TOKEN (a token
@@ -34,6 +35,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      # The tag is the version of every platform package: it must not be lower than CYLTabBarController master's podspec version
+      # (scripts/check-min-release-version.sh; docs/instructions/ci-cd.md). Nothing is published before this passes.
+      - name: Version is at least the CYLTabBarController version
+        run: bash scripts/check-min-release-version.sh "$TAG"
 
       - name: Tag has a CHANGELOG entry and is on master
         run: |
