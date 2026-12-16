@@ -16,7 +16,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Skills (tag: `skills`)
 
-`.agents/skills` holds the skills (`.claude/skills` points there). Details: [docs/instructions/skills.md](docs/instructions/skills.md).
+`.agents/skills` holds the skills (`.claude/skills` points there). A new integrator-facing skill is also added to `.claude-plugin/plugin.json` (not exposed otherwise). Details: [docs/instructions/skills.md](docs/instructions/skills.md).
 
 | Skill | Use it when |
 |:---|:---|
@@ -179,7 +179,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 ## Memory: read before learn-codebase (tag: `memory`)
 
 - **Before running claude-mem's learn-codebase, or exporting or committing its output, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in full.**
-- Output goes to `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The repository is public: draft outside that folder, remove private information and mark unverified claims before the files move in.
+- Notes live in one stable set, `docs/learn-codebase/notes/`, updated in place with no dates in names; every request names `OUTPUT_DIR` and `SKILLS_DIR` and a mode (weekly, or release <tag>). Skills are updated while reading and reach the mirror and the Claude plugin (guide sections 8 to 10). The repository is public: remove private information and mark unverified claims first.
 - Details: [docs/instructions/memory.md](docs/instructions/memory.md).
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)
