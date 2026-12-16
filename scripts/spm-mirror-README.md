@@ -28,9 +28,9 @@ claude plugin list
 
 | Skill | Use it for | Example request |
 |:---|:---|:---|
-| `cyl-search-integration` | Adding the search page, tab bar, tag lists and placeholders to an iOS app (Swift, UIKit, iOS 15+) by Swift Package Manager | "Use the cyl-search-integration skill to add a search page and a tab bar." |
-| `cyl-api-map` | Finding the public API of the core (`CYLSearchBarView`, `CYLSearchView`, results, pull-to-refresh, placeholders) | "Which API gives me pull-to-refresh on the search results page?" |
-| `cyl-accessibility-i18n` | Screen readers, localization and finding controls by their labels | "Check that every tappable control of my search page has an accessibility label in the app's language." |
+| `cyl-search-integration` | Adding the search page, tab bar, tag lists and placeholders to an iOS app (Swift, UIKit, iOS 15+) by Swift Package Manager | "Use the cyl-search-integration skill to add a search page and a tab bar to my app." |
+| `cyl-api-map` | Finding the public API of the core (`CYLSearchBarView`, `CYLSearchView`, results, pull-to-refresh, placeholders) | "Use the cyl-api-map skill to find the exact API to show a search page with suggestions and pull-to-refresh." |
+| `cyl-accessibility-i18n` | Screen readers, localization and finding controls by their labels | "Use the cyl-accessibility-i18n skill to check that every control in my search page has an accessibility label and a localized title." |
 
    What the agent should do for `cyl-search-integration`: add this package (product `CYLSearchViewController`) and its companion packages, import the module where the search page lives, register the pages and the tab bar configuration, and build for a simulator. Check the result yourself: open the search page, type a query, tap a suggestion, and switch the device to dark mode and to a second language. Each skill names the commit it was checked against; a skill much older than your tag is a hint to trust the code instead.
 

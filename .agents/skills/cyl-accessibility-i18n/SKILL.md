@@ -5,6 +5,8 @@ description: "Screen readers (visual assistance, blind users) and localization a
 
 # Accessibility, localization and UI automation by label
 
+Example request: "Use the cyl-accessibility-i18n skill to check that every control in my search page has an accessibility label and a localized title."
+
 Rule (user, 2026-11-16): all code of this project supports visual assistance and blind users (screen readers) and
 is internationalized and localized, the HarmonyOS code included. When a gap is found, support it first; then, in
 automated UI tests, locate controls by those features first: by their accessibility labels and localized texts, to

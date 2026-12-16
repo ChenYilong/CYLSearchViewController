@@ -1,9 +1,11 @@
 ---
 name: cyl-api-map
-description: "Find the public CYLTableViewPlaceHolder and CYLTabBarController APIs used by the search example."
+description: "Find the public API of CYLSearchViewController (search bar, search controller, search page, page-load state, resources, history cache) and of the CYLTableViewPlaceHolder and CYLTabBarController APIs its example uses. Use before writing or reviewing code that calls them."
 ---
 
 # Public API map
+
+Example request: "Use the cyl-api-map skill to find the exact API to show a search page with suggestions and pull-to-refresh."
 
 ## CYLSearchBar (this repository's core)
 
@@ -14,6 +16,8 @@ Checked against commit e2b43c20 (2026-12-16).
 | Need | Public API |
 |:---|:---|
 | A search bar (one field) | `CYLSearchBarView` (`mode = .single`, the default), `CYLSearchBarViewDelegate` (all methods optional); style: `appearanceStyle` (`CYLSearchBarAppearance`, `applyDefaultAppearance()`), `searchBarStyle` (`.plain`, `.bordered`), `applyPreset(_:)` with `CYLSearchBarPreset`, `applyNavigationFieldStyle()` (a new bar already has this look) |
+| Search controller around a table (header bar or navigation item) | `CYLSearchController(contentsViewController:)`, `installSearchBar(asHeaderOf:)`, `install(in:)` (navigation item), `showSearch(animated:)`, `closeSearch(animated:)`, `searchResultsDelegate` (weak: keep your own reference), `CYLSearchControllerDelegate` (one required method), `snapsHeaderSearchBar`; table-view-controller form: subclass `CYLSearchTableViewController` (`showsSearchBar`, `setUpSearchBar()`) |
+| Address completion, settings from a dictionary | `CYLSearchURLCompletion` (default engine Google; no scheme allow-list); `CYLSearchViewSettings` (property names as keys; used by the Flutter and React Native hosts) |
 | Several searches side by side | `CYLSearchBarView.mode = .multiple`; `searches`, `selectedSearchIndex` (`NSNotFound` when none), `isEditingNewSearch`, `newSearchButton`, `beginNewSearch()`, `completeSearch()`, `addSearch(_:)`, `selectSearch(at:)`, `removeSearch(at:)`; delegate `searchBarView(_:textDidChange:at:)`, `searchBarView(_:didCompleteSearch:at:)`, `searchBarView(_:didRemoveSearchAt:)`, `searchBarView(_:didSelectSearch:at:)` |
 | Buttons inside the bar | `CYLSearchBarItem` (`addItem(_:)`, `CYLSearchBarItemStyle`); default search button: `showsSearchButton` (default true), `searchButtonStyle` (`.icon` default, `.text`), `searchButtonHandler`, `searchButtonItem` |
 | Place the bar in a navigation bar | `CYLSearchBarView.embedInNavigationBar(of:)` (the system navigation bar when the controller has one, else a core-made `CYLSearchNavigationBar`); a bar added directly to a view controller's view is moved there by default (`embedsInNavigationBar`, default true; set false to keep it); `CYLSearchNavigationBar.holding(_:)`, `holding(_:showsBackButton:)` with `backHandler` (the bar never pops itself; the host decides) |
