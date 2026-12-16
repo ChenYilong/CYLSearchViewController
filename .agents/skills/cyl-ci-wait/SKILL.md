@@ -75,3 +75,7 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
    advisor" or "Review by the default model".
 3. Fix every accepted point, push once, rerun local CI until green, post the new summary.
 4. Reply in every review thread (`.../pulls/<n>/comments/<id>/replies`): the fix commit, or why not.
+
+## Release version floor (2026-12-16)
+
+- A release version (the tag, hence every platform package) must be at least the version on line 3 of `CYLTabBarController.podspec` on the master branch of CYLTabBarController. `scripts/release.sh` and `scripts/publish-platforms.sh` run (the `Release` workflow step is pending, see ci-cd.md) `scripts/check-min-release-version.sh <x.y.z>` and stop below it, or when it cannot read the file. Test: `bash scripts/test-min-release-version.sh`. Details: [ci-cd.md](../../../docs/instructions/ci-cd.md), "Release version floor".

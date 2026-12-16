@@ -8,6 +8,7 @@
 # .github/workflows/release.yml, which creates the GitHub Release (its mirror step is then a no-op). Never `git tag` a release by hand.
 #
 # Checks (any failure stops before a tag is made):
+#   0. The version is at least the version of CYLTabBarController on its master branch (scripts/check-min-release-version.sh; owner, 2026-12-16).
 #   1. The checkout is on master, clean, and equal to origin/master.
 #   2. CHANGELOG.md has a heading "## <version>" (the version source; Swift Package Manager versions are the tags).
 #   3. The Flutter plugin's Package.swift takes the mirror from <version> or older.
@@ -32,6 +33,9 @@ fi
 cd "$(dirname "$0")/.."
 GIT=(git -c http.version=HTTP/1.1)
 fail() { echo "error: $*" >&2; exit 1; }
+
+# The version floor comes first: a release below CYLTabBarController master's podspec version (every platform shares the tag) is never made.
+bash scripts/check-min-release-version.sh "$VERSION" || exit 1
 
 "${GIT[@]}" fetch -q origin master "refs/tags/*:refs/tags/*" 2> /dev/null || fail "cannot fetch origin"
 [ "$(git rev-parse --abbrev-ref HEAD)" = "master" ] || fail "not on master"
