@@ -38,3 +38,34 @@
 - Synced 2026-12-16 after PR 81 merged: mirror `master` at `5375d46` (message: `Sync from ChenYilong/CYLSearchViewController@36c460b4... (master)`), pushed with the owner's say-so and the default mirror URL (no token variable was set).
 - Verified: `gh api .../contents/.agents/skills` lists the skills (31 folders), `.claude-plugin` holds `marketplace.json` and `plugin.json`, and `claude plugin validate .` passed on a fresh clone of the mirror.
 - Not verified: `claude plugin marketplace add ...#<tag>` and the install from the real mirror (no tag carries the plugin yet; the next tag will).
+
+## 2026-12-16, second full read (files `notes-full-*.md`)
+
+A second full pass, by 19 area agents, read every in-scope file in full (each note's table shows lines read equal to lines total). It ran at the tree of PR 78's head (squash-merged as e2b43c20), in parallel with the pass above, and is added unchanged except for the file names (prefix `full-`) and the commit reference. Claims are labeled U or C; nothing was built or run.
+
+Areas: ios-core-1/2, ios-example-1/2/3, android-core-1/2/3, harmonyos-1/2/3, miniprogram-1/2/3 (+ part2 of 1), react-native-1/2, flutter-1/2, scripts-ci-1.
+
+Not read: five vendored Android library copies (112 files) and one vendored 3.8 MB yarn release; resource files in some areas were read by script or grep only (the notes say which).
+
+Integrator facts and leads of this pass:
+
+1. iOS 15.0 or later, Swift tools 6.1 (Package.swift:1,17); Android minSdk 23 (Flutter and React Native plugins 24), compileSdk 35; HarmonyOS API 21.
+2. A bar added to a page moves itself into the navigation bar unless `embedsInNavigationBar = false` (iOS, Android, Flutter, React Native).
+3. `focusesOnAppear` focuses only on pages two or more levels deep (iOS, Android, HarmonyOS, Mini Program, React Native).
+4. History is on by default (database policy); `CYLSearchView` closes after a submit unless the delegate returns true or `closesOnSubmit` is false.
+5. Pull-to-refresh: call `endRefreshing()` on every path and capture the owner weakly.
+6. Animated icons need an engine registered by the app on every platform; no PAG file ships.
+7. Flutter and React Native: iOS implements only a subset of the Android props and commands; unsupported ones do nothing, silently.
+8. Mini Program and HarmonyOS dependencies are fetched by scripts (sibling repositories pinned by commit), not installed from a registry.
+
+## Defects and leads (all unverified unless the note says C; none fixed by this run)
+
+- Japanese discover data is byte-identical to English (iOS, Android, HarmonyOS).
+- Stale or wrong comments: `CYLSearchPageLoadState.swift` header, `Package.swift` version comment, `CYLSearchBarSearchButtonStyle.Text` doc (Android), a comment in `CYLSearchExampleViewController.swift`.
+- `CYLSearchView.swift` has an unguarded `filteredSuggestions[indexPath.row]`.
+- `CYLSearchNavigationPage` (HarmonyOS) never passes `stack` to its title bar.
+- Flutter: pubspec Flutter bound too low; `example/ios/RunnerTests` calls a missing method; version numbers differ (0.1.4, 0.1.0, 0.1.3).
+- Scripts: `check-screenshot-labels.sh` legacy loop never runs; `publish-platforms.sh` checks old Maven artifact ids; `ci-changes.sh` reads an unset variable under `set -u`.
+- `package.json` of the Mini Program lists required libraries as optional peers.
+
+Skill changes from this pass: `cyl-api-map` rows (controller, table view controller, URL completion, settings), example request lines in the three plugin skills, mirror README template quotes them verbatim.
