@@ -179,7 +179,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 ## Memory: read before learn-codebase (tag: `memory`)
 
 - **Before running claude-mem's learn-codebase, or exporting or committing its output, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in full.**
-- Output goes to `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The repository is public: draft outside that folder, remove private information and mark unverified claims before the files move in.
+- Output goes to one stable set, `docs/learn-codebase/notes/`, updated in place (no dates in names); a request names `OUTPUT_DIR` and `SKILLS_DIR`, and skills are updated while reading. The repository is public: draft outside that folder, remove private information and mark unverified claims before the files move in.
 - Details: [docs/instructions/memory.md](docs/instructions/memory.md).
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)

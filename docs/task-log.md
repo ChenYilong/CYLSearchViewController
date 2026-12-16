@@ -5,6 +5,16 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-16): learn-codebase guide, skills in the Swift mirror and a Claude plugin (ported from CYLTableViewPlaceHolder PR 91)
+
+- Branch `docs/learn-codebase-skills-mirror` (from `master`; base `master`; the only other open pull request is the tracker #76).
+- Prompt (verbatim): the reusable prompt "Port the learn-codebase guide + skills mirror + claude plugin setup from ChenYilong/CYLTableViewPlaceHolder PR #91 to this project", posted in the comments of that pull request, with PROJECT = CYLSearchViewController, OWNER = ChenYilong, MIRROR = CYLSearchViewController-Swift, SOURCE_BRANCH = master. (The owner pasted it in an English session; it is not copied here in full because it is 100 lines long.)
+- Requirements: guide with preflight, one stable notes set, request format, routine, evaluation, skills updated while reading, mirror and plugin sections, checklist; sync script also ships `.agents/skills` and `.claude-plugin`; mirror front page section; plugin manifests; integrator split; verification; no push to the real mirror.
+- Done: `docs/learn-codebase/README.md` (sections 0 to 2 and 7 to 11, English); `scripts/sync-spm-mirror.sh` (the two paths only when the commit has them; shellcheck clean); `scripts/spm-mirror-README.md`; `.claude-plugin/plugin.json` and `marketplace.json` (`claude plugin validate .` passes and lists exactly `cyl-api-map`, `cyl-search-field`, `cyl-accessibility-i18n`); `AGENTS.md`, `instructions.md` and `docs/instructions/memory.md` now say notes go to `docs/learn-codebase/notes/` (same line count). **This changes what every release pushes to the mirror.**
+- **Integrator split (decision, revisable by the owner):** integrator skills are `cyl-api-map` (public API of the search core; its description still says "used by the search example", to refresh at the next run), `cyl-search-field` (the one search field and its preset) and `cyl-accessibility-i18n` (screen readers and localization). Maintainer skills (still synced to the mirror, not in `plugin.json`): `cyl-xcode-compat` and `cyl-spm-example` (the sample's Xcode project and CI), `cyl-verify`, `cyl-simulator-run`, `cyl-ci-wait`, `cyl-commit`, `cyl-task-start`, `cyl-docs`, `cyl-api-parity`, `cyl-fix-in-core`, `cyl-naming`, `cyl-license`, `cyl-resources`, `cyl-dark-mode`, `cyl-sub-repositories`, `cyl-tabbar-integration`, `cyl-plus-button`, `cyl-new-project`, `cyl-example-taglist`, `cyl-harmonyos-setup`, and the third-party Swift and UIKit skills.
+- UNVERIFIED / TODO: the first real sync to the mirror (owner's say-so and mirror credentials; also check the mirror's default branch and description), installing the plugin from the mirror, the `#<tag>` pin form, how the mirror front page renders; the migration of `learn-codebase-2026-11-29/` into `notes/` (next run); no run has used the new request format yet. Each is verified by the first release or run that follows.
+- Rubric: 100 = skills visible in the mirror and installable with the documented commands; 60 = this change merged. Status: TODO.
+
 ## DONE (2026-12-15): Android search button always at the end of the field
 
 - Branch: `fix/android-search-button-last`.

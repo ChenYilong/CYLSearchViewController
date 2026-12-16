@@ -1,0 +1,14 @@
+{
+  "name": "cylsearchviewcontroller-skills",
+  "version": "0.1.0",
+  "description": "Agent skills for integrating CYLSearchViewController: API map, one search field with the navigation preset, accessibility and localization.",
+  "author": {
+    "name": "ChenYilong",
+    "url": "https://github.com/ChenYilong"
+  },
+  "skills": [
+    "./.agents/skills/cyl-api-map",
+    "./.agents/skills/cyl-search-field",
+    "./.agents/skills/cyl-accessibility-i18n"
+  ]
+}

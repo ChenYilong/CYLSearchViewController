@@ -1,7 +1,7 @@
 #!/bin/bash
 # Usage: scripts/sync-spm-mirror.sh [<branch>] [--tag <version>]     e.g. scripts/sync-spm-mirror.sh master --tag 0.1.0
 #
-# Copies Package.swift, Sources/CYLSearchBar, Resources/CYLSearchViewController.bundle and LICENSE of a PUSHED branch of this repository into
+# Copies Package.swift, Sources/CYLSearchBar, Resources/CYLSearchViewController.bundle, LICENSE, .agents/skills and .claude-plugin (the last two when the commit has them) of a PUSHED branch of this repository into
 # the same-named branch of the source mirror ChenYilong/CYLSearchViewController-Swift, so a project that depends on the mirror clones a few
 # megabytes, not the whole repository (Android, HarmonyOS, Flutter, React Native and the screenshot history are not in it). Adapted from
 # CYLTabBarController/scripts/sync-spm-mirror.sh. Never forces a push; the branch must be on origin, so the mirror never holds a commit that
@@ -36,7 +36,13 @@ fi
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-search-spm-mirror.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
-git archive "$SHA" Package.swift Sources/CYLSearchBar Resources/CYLSearchViewController.bundle LICENSE | tar -x -C "$WORK/archive"
+# The agent skills and their Claude Code plugin manifests travel with the mirror (docs/learn-codebase/README.md, sections 9 and 10);
+# a commit that predates them simply has neither.
+PATHS=(Package.swift Sources/CYLSearchBar Resources/CYLSearchViewController.bundle LICENSE)
+for extra in .agents/skills .claude-plugin; do
+    if git cat-file -e "$SHA:$extra" 2> /dev/null; then PATHS+=("$extra"); fi
+done
+git archive "$SHA" "${PATHS[@]}" | tar -x -C "$WORK/archive"
 
 if "${GIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
     "${GIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"
