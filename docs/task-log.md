@@ -12,6 +12,32 @@ begins and becomes `DONE` when it ends.
 - Plan: ten read-only agents by area, drafts outside the repository, scan, skills edited only for verified facts, README and `scripts/spm-mirror-README.md` refreshed. The notes in `docs/learn-codebase/notes/` stay uncommitted until the owner approves (guide section 5).
 - Left for later: move or delete the 2026-11-29 snapshot; apply the hand-offs listed in `docs/learn-codebase/notes/CHANGES.md`; sync the mirror after the merge and record the mirror commit.
 
+## TODO (2026-12-16): first learn-codebase run with the new guide, skills and integrator steps
+
+- Branch: `docs/learn-codebase-first-run` (child of `docs/learn-codebase-single-notes`, pull request 78; base of this pull request is that branch, as `docs/instructions/git.md` requires, so pull request 78's pending CI queue is not reset; retarget to `master` after 78 merges). Mode: first full run. `OUTPUT_DIR`: `docs/learn-codebase/notes/`; `SKILLS_DIR`: `.agents/skills/`.
+- Context: the guide of pull request 78 defines the run (one stable notes set, skills updated while reading, mirror README refreshed from the verified skills, plugin). The "image repository" of the prompt is read as the Swift mirror `CYLSearchViewController-Swift`: its skills reach it only through `scripts/sync-spm-mirror.sh`, so this task edits the skills and the mirror README template in this repository and does not push to the mirror.
+- Preflight (guide section 0): MISSING for this checkout. The only same-project watch root points at another checkout of this repository; the main checkout has no `docs/learn-codebase` folder (it is on an older branch), so `add_watch_root.py` cannot run there. Shared claude-mem settings were not changed and the worker was not restarted (owner decision). The notes reach claude-mem when a watched checkout pulls them.
+- Requirements: stay on the current branch; run the guide on this branch's code; write the outputs in `OUTPUT_DIR`; update the skills; update the repository README; write detailed integrator steps for using the skills to integrate this project.
+- Prompt (verbatim):
+
+```text
+Keep on master / main branch.  Keep on current branch. Follow the
+  instructions in the project documentation
+  (docs/learn-codebase/README.md) to run the learn-codebase command
+  on current branch. read code of current branch.. In accordance
+  with this documentation, generate the learning outputs in the
+  specified directory. Once generation is complete, update the
+  files relating to ‘skills’ in the image repository, update the
+  repository’s README, and provide detailed steps for integrators
+  on how to use the ‘skills’ to integrate this project; the more
+  detailed, the better.
+```
+
+- Prompt (English): the original is English.
+- Acceptance (100): notes for every area in `notes/` (header: commit read, date, unverified; each file under 64 KB), `report.md` and `CHANGES.md`; every skill change verified in code and logged; `README.md` has a section for integrators; the integrator guide (`docs/skills/cyl-search-integration`) has detailed, step-by-step instructions including the plugin route; mirror README template refreshed; scan for private data clean; checks pass.
+- Acceptance (60): notes for all areas, report and CHANGES written, README section and skill steps updated; verification items listed as TODO.
+- Status: started.
+
 ## TODO (2026-12-16): learn-codebase guide, skills in the mirror and a Claude plugin (port of CYLTableViewPlaceHolder PR 91)
 
 - Branch: `docs/learn-codebase-single-notes` (from `master` at `cf6dcc1a`); pull request base: `master`. Project `CYLSearchViewController`, owner `ChenYilong`, mirror `ChenYilong/CYLSearchViewController-Swift` (exists; synced by `scripts/sync-spm-mirror.sh`, secret `SWIFT_MIRROR_TOKEN` in `release.yml`).
