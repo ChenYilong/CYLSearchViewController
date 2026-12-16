@@ -5,6 +5,72 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-16): learn-codebase guide, skills in the mirror and a Claude plugin (port of CYLTableViewPlaceHolder PR 91)
+
+- Branch: `docs/learn-codebase-single-notes` (from `master` at `cf6dcc1a`); pull request base: `master`. Project `CYLSearchViewController`, owner `ChenYilong`, mirror `ChenYilong/CYLSearchViewController-Swift` (exists; synced by `scripts/sync-spm-mirror.sh`, secret `SWIFT_MIRROR_TOKEN` in `release.yml`).
+- Context: the guide `docs/learn-codebase/README.md` still prescribes one dated folder per run and has no preflight, request format, skills-while-reading or plugin sections. `scripts/sync-spm-mirror.sh` replaces everything in the mirror except `.git` from a fixed path list, so skills pushed by hand would be deleted by the next sync and by every release (`scripts/release.sh` and `.github/workflows/release.yml` both call it). `docs/skills/cyl-search-integration` is the existing third-party integration skill (outside `.agents/skills`). `.agents/skills` is 2.9 MB; `uikit` alone is 2.5 MB (third party, MIT) and five `swift-*` skills are PolyForm-Perimeter-1.0.0 (each folder carries `UPSTREAM-LICENSE`).
+- Requirements: the six steps and the VERIFY and HARD RULES blocks of the prompt below; one branch and one pull request; the pull request changes what every release pushes to the mirror, and says so.
+- Prompt (verbatim; the owner pasted it in the session of 2026-12-16, with the VALUES left as the placeholders shown; they resolve to PROJECT `CYLSearchViewController`, OWNER `ChenYilong`, MIRROR `CYLSearchViewController-Swift`, SOURCE_BRANCH `master`):
+
+```text
+Port the "learn-codebase guide + skills mirror + claude plugin" setup from ChenYilong/CYLTableViewPlaceHolder PR #91 to this project. Read that PR (gh pr view 91 --repo ChenYilong/CYLTableViewPlaceHolder, its diff and its comments) first, then adapt it. Follow this project's own AGENTS.md, CLAUDE.md and instructions.md (branch, pull request, commit rules, bilingual docs, file-size limits) before anything else.
+
+VALUES (fill in; derive what you can from the repository, and ask only if you cannot)
+  PROJECT       = <project name, the git repository's root folder name>
+  OWNER         = <GitHub owner>
+  MIRROR        = <PROJECT>-Swift   (the mirror repository OWNER/<PROJECT>-Swift; it already exists and you can write to it; if this project's mirror has another name or purpose, say so and use it)
+  SOURCE_BRANCH = <the branch pull requests merge into, master or main>
+  INTEGRATOR_SKILLS = <the skills an integrator needs; decide in step 5>
+
+GOAL
+After every learn-codebase run, the notes live in one stable place, the skills in .agents/skills/ are updated while reading, the skills reach the mirror repository, the mirror's README shows how to integrate the component with them, and integrators install them with "claude plugin".
+
+STEPS (do them in this order; one branch from SOURCE_BRANCH and one pull request for all of it)
+
+1. Guide: docs/learn-codebase/README.md (English only; create it if the project has none, otherwise update it and keep its project-specific facts). It must contain:
+   - Section 0, preflight: before a run, check that ~/.claude-mem/settings.json field CLAUDE_MEM_MEMORY_WATCH_ROOTS (a string holding a JSON array) has an entry whose path is <repo>/docs/learn-codebase (or contains OUTPUT_DIR) and whose project is PROJECT. Include a read-only Python script that prints OK or MISSING. On MISSING: stop, append the entry with a backup, restart the claude-mem worker, verify, check again; never create or repair settings.json yourself; never print other projects' paths into notes, commits or pull requests.
+   - One stable set of notes, not one folder per run: OUTPUT_DIR default docs/learn-codebase/notes/ with stable file names (report.md, notes-<area>-<n>.md, CHANGES.md as an append-only log of runs). No dates in folder or file names. Each note starts with a header: commit read, date, "unverified". Keep each file under 64 KB. Migrate an existing dated folder with git mv.
+   - Request format: every request carries OUTPUT_DIR and SKILLS_DIR (default .agents/skills/) plus a mode (weekly, or release <tag>); the learn-codebase skill has no output option, so give both values verbatim to every agent. Check OUTPUT_DIR is inside the repository, not git-ignored, not ~/.claude-mem/deliverables.
+   - Routine: weekly = incremental (git diff --stat <last commit read>..HEAD, re-read only changed areas, skip when nothing changed); before each release = full pass on the release commit plus every area changed since the previous release tag, done before the tag is created.
+   - Evaluation table of "dated folder per run" versus "one set updated in place" (size per year, claude-mem revisions pile up, staleness, review cost) and the recommendation: one set.
+   - Skills are updated WHILE READING, one area at a time: read the area, write its note, verify each fact that changes an integrator's view in the code or by running the check, edit the matching skill at once, log it in CHANGES.md. Unverified leads never go into a skill. One owning agent per skill (conflicts); hand-off lines for other areas' skills. If SKILLS_DIR is write-protected, write a patch file into OUTPUT_DIR and ask the owner; do not work around it.
+   - Table: changed area -> skill to update (build it from this project's real skills and areas).
+   - Privacy/commit rules of the existing guide stay (public repository: clean paths, scan, owner approval before committing notes).
+   - Checklist covering every item above.
+
+2. Mirror sync. READ the project's sync script (for example scripts/sync-spm-mirror.sh) before changing anything: in the original project it REPLACES everything in the mirror except .git from a fixed list of paths, so files pushed by hand are deleted by the next sync and by every release. Extend its archive list with .agents/skills and .claude-plugin, each only when the commit has it (git cat-file -e "$SHA:<path>"), so old commits still work. Run shellcheck. Document in the guide (section 9): mirror name rule <PROJECT>-Swift; skills are edited in the source repository and published from the mirror; every integrator-facing link points at the mirror; after a run: merge the skill pull request first, then run the sync script from the repository root with the mirror token (the project's secret name, never printed), verify with gh api repos/OWNER/MIRROR/contents/.agents/skills, record the mirror commit in CHANGES.md. Never edit the mirror by hand. If no sync script exists, build the smallest one with the same rules (never force-push, only sync a pushed branch, record the source commit in the mirror commit message).
+
+3. Mirror README. The mirror's README.md is generated at each sync from a template in the source repository (for example scripts/spm-mirror-README.md with @SHA@ and @BRANCH@ placeholders). Add an "Integrate with the agent skills" section to that template: install commands pinned to a tag, add the package at the same tag, minimum platform and tool versions read from the manifests, a table of the integrator skills with one example request each (taken from the skill's current SKILL.md), and the update commands. Make "refresh this section from the verified skills" a step of every run in the guide, with four rules: table equals plugin.json skills; versions match the manifests read in this run; no unverified leads; same pull request as the skill edits, then open the mirror front page after the sync and check it.
+
+4. Claude plugin. Create .claude-plugin/plugin.json (name <project-lowercase>-skills, version, description, author, skills = an ARRAY of ./.agents/skills/<name> paths, one per integrator skill; each entry is a directory) and .claude-plugin/marketplace.json (name <project-lowercase>, owner, plugins: [{name, source "./", description, author}]). Run claude plugin validate . and confirm it lists exactly the intended skills. Guide section 10 for integrators: claude plugin marketplace add OWNER/MIRROR#<tag>; claude plugin install <plugin>@<marketplace>; claude plugin list; claude plugin marketplace update; claude plugin update; claude plugin uninstall; skills appear as /<plugin>:<skill>; without the plugin copy .agents/skills from the same tag. A new integrator skill is not exposed until its path is added to plugin.json: write that rule in the guide.
+
+5. Decide INTEGRATOR_SKILLS. Open every SKILL.md description. Skills about this repository's own process (git and commit rules, CI waiting, session roles, scripts, docs upkeep, release, demo or setup of a toolchain) are maintainer skills: they still sync to the mirror but are not listed in plugin.json. Skills about using or integrating the component, its API map, project/deployment settings, accessibility and localization are integrator skills. Record the split and why in the task log; the owner can change it.
+
+6. Task log and docs. Follow this project's rule for tracking work (a TODO entry with date, branch, the verbatim user prompt, requirements, rubric 100/60). Update the docs navigation check if the project has one. Mark what is UNVERIFIED (first real sync, install from the mirror, the #<tag> pin) as TODO with how it will be verified.
+
+VERIFY BEFORE CALLING IT DONE (do not skip; do not push to the real mirror in this pull request)
+  - shellcheck on the changed script.
+  - Dry run against a LOCAL bare repository: git init --bare <tmp>/mirror.git; push the branch to origin; run the sync script with the mirror URL variable pointing at that path (set it inline in the same command so it can never fall back to the real mirror); clone the result; confirm .agents/skills and .claude-plugin sit next to the package files; run claude plugin validate . in the clone.
+  - The project's docs checks (navigation, localization, bilingual rules).
+  - Commit message check for forbidden characters, using perl, because macOS grep has no -P.
+  - PR title and body describe ALL of it, including that it changes what every release pushes to the mirror, and say the source branch.
+
+HARD RULES (each one caused a real problem in the original run)
+  - Work in a git worktree from origin/<SOURCE_BRANCH>; leave the user's checkout and its branch alone.
+  - Never put backticks inside a double-quoted shell string; write file contents and commit messages to files (commit with git commit -F <file>, PR text with --body-file) so nothing is executed by accident.
+  - Never delete a remote branch of an open pull request; never run "git push --delete" in a cleanup line.
+  - gh pr merge cannot take --subject or --body here; merge with the default message, and only when the owner asked and CI is green.
+  - Do not merge, publish to a package registry, push to the mirror, or change repository settings (default branch, description, secrets) without the owner's explicit say-so; list those as owner items.
+  - Public repository: no home paths, user names, machine names, tokens or other projects' names and paths in files, commits or PR text.
+  - English commit messages in the project's commit format, with the project's author line if it has one.
+  - Report faithfully: what was verified, what was not, what needs the owner.
+```
+- Prompt (English): the original is English.
+- Acceptance (100): guide rewritten (sections 0 to 10, migrated notes folder, this repository's facts kept, under 64 KB); sync script archives `.agents/skills`, `docs/skills` and `.claude-plugin` only when the commit has them, shellcheck clean, dry run against a local bare repository shows them next to the package files; mirror README template has the new section and a correct first paragraph; `claude plugin validate .` passes in the clone and lists exactly the integrator skills; `docs/instructions/skills.md`, `memory.md`, `AGENTS.md`, `instructions.md` updated within 200 lines; commit messages pass `scripts/check-commit-message.sh` and the perl check; PR text describes all of it.
+- Acceptance (60): guide, sync script and plugin manifests written, shellcheck clean, dry run passes; the rest listed below as TODOs.
+- Integrator versus maintainer skills (decided 2026-12-16 from the full `SKILL.md` bodies; the owner can change it): integrator = `cyl-search-integration` (the third-party guide for an app that adds the mirror by SwiftPM; kept in `docs/skills/`, so the sync also archives `docs/skills`), `cyl-api-map` (public API of the core), `cyl-accessibility-i18n` (screen readers and localization). Maintainer only (still synced, not in `plugin.json`): `cyl-commit`, `cyl-task-start`, `cyl-ci-wait`, `cyl-docs`, `cyl-verify`, `cyl-simulator-run`, `cyl-harmonyos-setup` (process and toolchain); `cyl-xcode-compat`, `cyl-new-project`, `cyl-spm-example`, `cyl-tabbar-integration`, `cyl-plus-button`, `cyl-example-taglist` (written for the example app's CocoaPods project and configuration, which a SwiftPM user of the mirror does not have); `cyl-sub-repositories`, `cyl-license`, `cyl-resources`, `cyl-fix-in-core`, `cyl-naming`, `cyl-search-field`, `cyl-dark-mode`, `cyl-api-parity` (rules for editing this repository); the third-party `swift-*` and `uikit*` skills (not ours to advertise).
+- Status: started. Nothing was pushed to the real mirror.
+
 ## DONE (2026-12-15): Android search button always at the end of the field
 
 - Branch: `fix/android-search-button-last`.
