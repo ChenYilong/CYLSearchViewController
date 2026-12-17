@@ -5,6 +5,22 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-17): extract and finish the to-dos of the open pull requests; fix the flaky I1 test
+
+- Branch: `fix/i1-frame-sample-wait` (from `master` at `6bfb4909`); pull request base: `master`, because only a change on `master` can turn its iOS run green.
+- Context: the comments of #85 and #86 hand the iOS work to a Mac session: `testI1BarDoesNotJumpOnActivation` took 5 frame samples where it needs more than 10 on a loaded runner (run 49794566470), which also blocks the release dry run. The owner asked to sync the mirror and keep fixing; the mirror is at `604c6d6` from `6bfb4909`, no tag.
+- Requirements: keep the threshold, never skip the test; wait, with a deadline, until enough frames are sampled.
+- Prompts (verbatim):
+
+```text
+阅读所有open pr的评论区， 提取todo，完成todo项
+sync mirror then keep fix
+```
+
+- Translation: read the comment sections of all open pull requests, extract the to-dos and finish them; sync the mirror, then keep fixing.
+- Acceptance: 100 = the iOS run of `master` is green with this change and the release dry run passes; 60 = the pull request's iOS run is green.
+- Status: TODO.
+
 ## TODO (2026-12-16): release version floor, not below CYLTabBarController master (branch `ci/release-min-version`)
 
 - Prompt (verbatim): see docs/instructions/ci-cd.md, "Release version floor" (an English prompt, quoted there in full).
