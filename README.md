@@ -69,7 +69,7 @@ top to bottom: the Search tab (the Issue #1317 reproduction); the Examples tab; 
 suggestions as tags folded to two rows, the chevron as the last tag; the Discover tab; the Themed sample; the
 placeholder styles.
 
-![Key details of the mini program example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/readme-miniprogram-ios-replica.png) (commit 30f9eda, 2026-11-15)
+![Key details of the mini program example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/readme-miniprogram-ios-replica-20261217-at-369a14ff.png) (commit 369a14ff, 2026-12-17)
 
 | Field | Value |
 |:---|:---|
