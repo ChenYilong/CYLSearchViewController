@@ -169,6 +169,7 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
   artifact names at 1.101.1, which do not exist), the mini program `8af9bfccd0df55bb14269a1c329a9b9b6ccc110e`. iOS takes released
   versions through Swift Package Manager (CYLTabBarController 1.100.6). Sources: `android/merged/gradle.properties`,
   `harmonyos/oh-package.json5`, `CrossPlatform/wechat-miniprogram-cylsearch/package.json`.
+- 2026-12-17: Android, the mini program and the Flutter example move to CYLTabBarController `b10d47028f4a5e19f3ba60a362534cfe3fa86a4b` (tag 1.101.2, the same commit as HarmonyOS), so `cyl.tabbar.harmony.tag` is removed. `scripts/check-nonios-pins.sh --offline` passes; the online check fails on merge row P1 until CollectionViewClassifyMenu bundles 1.101.2 (its `master` and `c8e913ff` bundle `ca4caa27`, tag 1.101.1). The owner chose this on purpose. The iOS tag key (`cyl.tabbar.ios.tag`) is the Mac sessions' and stays 1.101.1.
 - 2026-12-12, Android only (docs/web-view-support.md): CYLTableViewPlaceHolder `1b728942a143e0671ae7b54c73c11efd0fce9b40` replaces
   `7ec0a0a6` in `android/merged/gradle.properties` (its branch `feat/webview-support`, draft pull request 82, not on its `master`
   yet: the HUD top bar, the `PageLoadFailed` scenario, `OnEdge` for any content view). Built: `:cylsearch:testDebugUnitTest`.
