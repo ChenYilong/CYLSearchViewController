@@ -5,6 +5,18 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-18): merge all open pull requests, then release the bumped version 1.101.2
+
+- Branch: `chore/release-1.101.2` (from `master` at `5645d0eb`); pull request base: `master`.
+- Request (owner): 
+```text
+releaee new  bump version , merge all open pr first
+```
+- Translation: release a new version with a version bump; merge all open pull requests first.
+- State: #85 and #89 merged with green CI. #90 is open: its CI is red until CollectionViewClassifyMenu bundles CYLTabBarController 1.101.2, and it conflicts with `master`; the owner decides. `release.sh 1.101.2` dry run passed on `091eadc3`.
+- Plan: podspec `s.version` 0.1.4 to 1.101.2; merge when green; dry run again; `--apply` once #90 is decided.
+- Acceptance: 100 = the tag 1.101.2 is on this repository and the mirror and the release workflows pass; 60 = the bump is on `master` and the dry run passes. Status: TODO.
+
 ## TODO (2026-12-17): merge all open PRs, one draft tracking PR, work its to-do list
 
 - Branch: `chore/tracking-after-pr80` (from `master` at `6bfb4909`); pull request base: `master` (no other pull request is open); the pull request is a draft, not ready for review.
