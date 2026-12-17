@@ -5353,3 +5353,11 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - S6326 (regex with several spaces): `scripts/react-native-api-alignment.py` two patterns, `^ {2}`.
 - S6516 (lambda for a functional interface): Android `CYLSearchBarView.kt`, `searchIconTicker` is a `Runnable { }`.
 - Checks: mini program `node --test test/*.test.js` 229 pass, the same 7 example-sync failures as on master; React Native `tsc` clean, lint 0 errors, jest 71 tests pass (`index.test.tsx` fails to parse react-native on master too); all 7 generators run, `git diff -- docs` empty, `test_wrapper_api_alignment.py` OK; `:cylsearch:compileDebugKotlin` BUILD SUCCESSFUL.
+
+## DONE (2026-12-17): mini program AppID and SVGA engine playback check
+
+Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
+
+- The example's `project.config.json` named `touristappid`, which WeChat DevTools rejects (`APPID_ERROR`). It now names `wx5e29c9d33906f074`, the AppID of the CYLTabBar example. The error still appears now and then on a single call; a short wait and a retry passes.
+- Engine playback, checked in the running DevTools with `automation_evaluate`: on `pages/examples/index`, `playAnimation()` on `#svga-demo-tag`, then `cylFrame` and `cylPlaying` of the `cyl-svga` engine read every 40 ms. 24 of 76 samples were playing, the frame went 1, 9, 16, 23, 29 over 960 ms, then stayed at the last frame with `cylPlaying` false (one loop). Screenshots could not show it: one CLI screenshot takes 1 to 2 s, longer than the animation.
+- Only the SVGA engine was checked, not Lottie, Rive or PAG.
