@@ -5,6 +5,12 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-17): make the I1 activation frame sampler elapsed-time based (branch `fix/i1-sampler`)
+
+- Request (owner, 2026-12-17): read the comments of the open pull requests, take out the to-do items and do them.
+- Cause: `testI1BarDoesNotJumpOnActivation` needs more than 10 frame samples; a loaded runner drew 5 in the fixed 1.2 s wait (master run 49794566470).
+- Plan: after the 1.2 s wait keep sampling until there are more than 10 frames, 5 s at most. The threshold and the 0.5 pt check stay. Verified: the 8 tests of `CYLSearchIssueScenarioTests` pass on an iOS 26.5 simulator (not on a loaded runner). Status: DONE.
+
 ## TODO (2026-12-16): release version floor, not below CYLTabBarController master (branch `ci/release-min-version`)
 
 - Prompt (verbatim): see docs/instructions/ci-cd.md, "Release version floor" (an English prompt, quoted there in full).
