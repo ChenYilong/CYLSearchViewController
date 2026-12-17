@@ -50,6 +50,7 @@ authority when it differs.
 | `check-scripts-registry.sh` | Every script is in this registry and every row has its script | Before committing a change under `scripts/` | none | Edit the exclusion list at the top |
 | `public-api-doc-coverage.sh` | Documentation coverage of the public API (macOS, Xcode) | Reporting API documentation gaps | `[built products dir]` | Edit the symbol filter |
 | `test-ci-docs-only.sh` | Tests `ci-docs-only.sh` on a throwaway repository | After changing `ci-docs-only.sh` | none | Add a case (a changed path and its expected answer) |
+| `test-min-release-version.sh` | Tests `check-min-release-version.sh` with local podspec files, no network | After changing `check-min-release-version.sh`; `ios.yml` runs it | none | Add a podspec case and its expected exit status |
 | `test_wrapper_api_alignment.py` | The Flutter and React Native tables are current and map to existing members | After changing a wrapper or its table | none | Add an assertion |
 
 ### CI and local CI
@@ -78,6 +79,7 @@ authority when it differs.
 | Script | Purpose | Use it when | Parameters | Change it by |
 |:---|:---|:---|:---|:---|
 | `release.sh` | Release by git tag; a dry run unless told to apply | Releasing | `<version> [--apply]` | Edit the tag steps |
+| `check-min-release-version.sh` | A release version must be at least the version of CYLTabBarController on its master; stops when it cannot read that version | Called by `release.sh`, `release.yml` and `publish-platforms.sh` before any tag | `<major.minor.patch>`; env `CYL_TABBAR_PODSPEC_FILE` reads a local file instead of the network | Edit the podspec URL or the comparison; rerun `test-min-release-version.sh` |
 | `publish-platforms.sh` | Publishes the platform packages of one tag | Releasing non-iOS packages | `<platform> <x.y.z> [--publish]`; platform `mini-program\|android\|react-native\|all\|harmonyos`; no `--publish` is a dry run | Add a platform function |
 | `publish-android.sh` | Publishes the Android library to Maven Central | Called by `publish-platforms.sh` | needs the Central Portal credentials in the environment | Edit the artifact coordinates |
 | `sync-spm-mirror.sh` | Copies the core of a pushed branch to the `-Swift` mirror | Mirror update (`scripts/spm-mirror-README.md`) | `[<branch>] [--tag <version>]` | Edit the file list |
@@ -100,6 +102,7 @@ authority when it differs.
 | Script | Purpose | Use it when | Parameters | Change it by |
 |:---|:---|:---|:---|:---|
 | `render-search-icons.swift` | Renders `search-icons/*.svg` into the core's bundle as 1x, 2x, 3x PNGs | Changing an icon (skill `cyl-resources`) | `swift scripts/render-search-icons.swift` (macOS) | Add the SVG to `search-icons/` |
+| `generate-search-icon-gif.swift` | Draws the 24-frame, 96 x 96 transparent magnifier GIF of the built-in search icon (macOS, AppKit); a one-off generator | Regenerating the GIF icon (skill `cyl-resources`: copy it byte-identical to every core) | `swift scripts/generate-search-icon-gif.swift <output.gif>` | Edit the frame count, size or stroke constants at the top |
 | `search-icons/` | The project's own 24 x 24 SVG drawings | Input of the script above | none | Replace an SVG, rerun the script, copy the PNGs to every core |
 | `stitch-screenshots.swift` | Stitches screenshots with header and footer (macOS) | Any screenshot for the docs | `[--columns auto\|1\|2\|3] [--screen-height PIXELS] [--gap PIXELS] [--header TEXT] [--footer TEXT] --out OUT.png IN1.png[=caption] ...` | Edit the layout constants |
 | `stitch-screenshots.ps1` | The same for Windows | Same, on Windows | `-Columns -ScreenHeight -Gap -Header -Footer -Out IN1.png[=caption] ...` | Keep it equal to the Swift tool |
