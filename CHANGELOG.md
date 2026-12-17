@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.6 (unreleased), compared with `0.1.5`
+## 1.101.2, compared with `0.1.5`
 
 - iOS: the search icon of `CYLSearchBarView` follows the progress of a page load (stage 1). `searchIconLoadProgress` (0 to 1) or
   `bindLoadState(_:)` with a `CYLSearchPageLoadState` (new `addChangeObserver(_:)` and `removeChangeObserver(_:)`: any number of observers) drive it; `preferredSearchIconEngine`,
@@ -20,7 +20,7 @@
 - HarmonyOS: `CYLSearchIconEngines`, `CYLSearchBarView.searchIconLoadProgress`, `preferredSearchIconEngine`, `availableSearchIconEngines()`, `resolvedSearchIconEngine()`, `searchIconAnimatesFramesWithoutEngine`, `bindLoadState(state, hud)`, `defaultSearchIcon`, `searchEngineURLTemplate` and `submittedAddress()`, `cancelButtonStyle` (`CYLSearchBarCancelButtonStyle`), `CYLSearchLoadProgressHUD` with `CYLSearchLoadProgressHUDView`, `CYLSearchPageLoadState.addChangeObserver` / `removeChangeObserver`, `CYLSearchURLCompletion.address` and `CYLSearchView.showsCopiedTextTag` with `copiedText`. The engine icons are copied to the rawfile folder (the engine view plays them; PAG has no file). Host logic tested with `harmonyos/scripts/host-logic-test.mjs`; not built with hvigor. The frame loop of the static icon is not drawn.
 - Mini Program: the same API as HarmonyOS in `src/core` (`CYLSearchIconEngines`, `CYLSearchLoadProgressHUD`, `bindLoadState`, `submittedAddress()`, `CYLSearchURLCompletion.address`, page load state observers, `cancelButtonStyle`, `showsCopiedTextTag` with `copiedText`); the four icon files are in `src/images`. Tested with one run of `test/search_icon_load.test.js`; not opened in DevTools.
 
-## 0.1.5 (unreleased), compared with `0.1.4`
+## 0.1.5, compared with `0.1.4`
 
 **Behaviour change (iOS).** A `CYLSearchBarView` that is a direct subview of a view controller's view now moves into the
 navigation bar when it appears (`embedsInNavigationBar`, true by default); views laid out below it move to the top of the safe

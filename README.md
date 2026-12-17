@@ -1,23 +1,50 @@
 # CYLSearchViewController
 模仿iPhone短信聊天里的搜索框样式，点击搜索后，搜索框平滑移动到导航栏上。
 
-## Quick start: integrate with the AI agent skill (recommended, first choice)
+## Quick start: integrate with the AI agent skills (recommended, first choice)
 
-The fastest way to add this library, CYLTabBarController, CollectionViewClassifyMenu and CYLTableViewPlaceHolder to your own app is the
-skill [`docs/skills/cyl-search-integration/SKILL.md`](docs/skills/cyl-search-integration/SKILL.md). It tells your AI agent (Claude Code
-and others) the packages and products, the version lookup, the tab bar traits, the search page, the tab bar configuration file, tag
-lists and placeholders, all through Swift Package Manager. The manual steps further down ("Swift Package Manager", "The iOS core")
-are the alternative.
+The repository ships agent skills that tell your AI agent (Claude Code and others) how to add this library, CYLTabBarController,
+CollectionViewClassifyMenu and CYLTableViewPlaceHolder to your own iOS app through Swift Package Manager. Integrators read them from the
+**mirror repository** [`CYLSearchViewController-Swift`](https://github.com/ChenYilong/CYLSearchViewController-Swift), which also holds the
+package itself (a few megabytes, not the whole source repository). The manual steps further down ("Swift Package Manager", "The iOS
+core") are the alternative.
 
-1. Install the skill into your app (run in your app's folder):
-   ```sh
-   mkdir -p .claude/skills/cyl-search-integration && curl -fsSL -o .claude/skills/cyl-search-integration/SKILL.md \
-     https://raw.githubusercontent.com/ChenYilong/CYLSearchViewController/master/docs/skills/cyl-search-integration/SKILL.md
-   ```
-   (Use `.agents/skills/` instead of `.claude/skills/` for agents that read that folder. The `master` URL works once the branch
-   `docs/third-party-skill` is merged; before that replace `master` with `docs/third-party-skill`. Or copy the folder from a clone.)
-2. Ask your agent: "Use the cyl-search-integration skill to add the search page and the tab bar."
-3. Check the result yourself: the skill was written statically and is unverified until run in a real app.
+Requirements: an iOS app (Swift, UIKit, iOS 15.0 or later), Xcode with Swift 6.1 or newer (the manifest uses `swift-tools-version:6.1`),
+and Claude Code for the plugin route. Nothing below was run in a real third-party app yet: check the result yourself.
+
+**Route A: install the skills as a Claude Code plugin (best for Claude Code)**
+
+1. Find the newest tag of the mirror: `git ls-remote --tags https://github.com/ChenYilong/CYLSearchViewController-Swift.git`.
+   Tags `0.1.0` to `0.1.5` were cut before the skills existed and carry no `.claude-plugin`; use the first tag cut after the skills were
+   synced (expected `0.1.6`). Until it exists, use the branch: `#master` instead of `#<tag>` in step 2.
+2. Add the marketplace once, pinned to that tag (run anywhere; `--scope project` writes it into the app's own settings):
+   `claude plugin marketplace add ChenYilong/CYLSearchViewController-Swift#<tag>`
+3. Install the plugin: `claude plugin install cylsearchviewcontroller-skills@cylsearchviewcontroller`, then check it with
+   `claude plugin list`. Restart Claude Code in your app's folder so the skills load.
+4. Ask for the integration. Typed as a command the skills appear as `/cylsearchviewcontroller-skills:<skill>`; Claude also picks one by
+   its description:
+   - `cyl-search-integration`: "Use the cyl-search-integration skill to add the search page and the tab bar to this app."
+   - `cyl-api-map`: "Which API gives me pull-to-refresh on the search results page?"
+   - `cyl-accessibility-i18n`: "Check that every tappable control of my search page has an accessibility label in my app's language."
+5. Review what the agent did: it should add the package `https://github.com/ChenYilong/CYLSearchViewController-Swift.git` (product
+   `CYLSearchViewController`) to your project, import it where the search page lives, and register the pages and the tab bar
+   configuration. Build for a simulator and open the search page; the skill says which steps are still unverified.
+6. After every library upgrade bump the package tag, then update the skills: `claude plugin marketplace update cylsearchviewcontroller`
+   and `claude plugin update cylsearchviewcontroller-skills@cylsearchviewcontroller`. Remove them with
+   `claude plugin uninstall cylsearchviewcontroller-skills@cylsearchviewcontroller`.
+
+**Route B: copy the skill files (any agent that reads a skills folder)**
+
+1. In your app's folder, install the integration skill: `mkdir -p .claude/skills/cyl-search-integration && curl -fsSL -o
+   .claude/skills/cyl-search-integration/SKILL.md
+   https://raw.githubusercontent.com/ChenYilong/CYLSearchViewController-Swift/master/docs/skills/cyl-search-integration/SKILL.md`
+   (use `.agents/skills/` instead of `.claude/skills/` for agents that read that folder).
+2. Optional: copy `cyl-api-map` and `cyl-accessibility-i18n` the same way from `.agents/skills/<name>/SKILL.md` of the mirror (same tag
+   or branch as your package). The other folders in `.agents/skills` are maintainer material for this repository, not for an app.
+3. Ask your agent: "Use the cyl-search-integration skill to add the search page and the tab bar."
+
+Each skill states the commit it was last checked against; if it is far older than the tag you use, trust the code and the example app
+(`CYLSearchExample/`) over the skill.
 
 ## 功能展示
 ![Example screenshot](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/it_is_effect_show__SearchBar.gif)

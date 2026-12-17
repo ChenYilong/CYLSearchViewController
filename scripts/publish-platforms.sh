@@ -33,6 +33,8 @@ PUBLISH=false; [[ "$MODE" = "--publish" ]] && PUBLISH=true
 
 # The tag is the release (scripts/release.sh): CHANGELOG.md names it, and an upload needs it on this repository and the mirror.
 if [[ "$PLATFORM" != harmonyos ]]; then
+  # Every platform package takes the tag as its version: not below CYLTabBarController master (owner, 2026-12-16).
+  bash scripts/check-min-release-version.sh "$VERSION" || exit 1
   grep -q "^## $VERSION" CHANGELOG.md || { echo "error: CHANGELOG.md has no heading \"## $VERSION\"" >&2; exit 1; }
   if $PUBLISH; then
     for url in "$REPO_URL.git" "$MIRROR_URL"; do

@@ -5,6 +5,117 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-16): release version floor, not below CYLTabBarController master (branch `ci/release-min-version`)
+
+- Prompt (verbatim): see docs/instructions/ci-cd.md, "Release version floor" (an English prompt, quoted there in full).
+- Requirements: before a release, read line 3 of CYLTabBarController's master podspec; the release version must be greater than or equal to it, on every platform; in the release script and the CI/CD workflows.
+- Done: `scripts/check-min-release-version.sh` (+ `scripts/test-min-release-version.sh`, 15 cases pass; the script ran against the real file: 1.101.2 passes, 0.1.6 fails), called from `scripts/release.sh` (check 0) and `scripts/publish-platforms.sh`; the test runs in `scripts/local-ci.sh`; rule in ci-cd.md, summary in `AGENTS.md` and `instructions.md`, skill `cyl-ci-wait`, docs/Release.md. shellcheck clean.
+- TODO: (0) push the two workflow edits (a first step in the `publish` job of `release.yml`, the test step in the `shellcheck` job of `ios.yml`): GitHub refused them, the session's token has no `workflow` scope; they are kept as a patch and apply with `git apply`; (1) the pending release can no longer be `0.1.6`: the owner picks the next version (1.101.2 or higher), then the CHANGELOG heading is renamed and `bash scripts/release.sh <version>` is dry-run again; (2) a real tag run of `release.yml` with the new step (not run); (3) the floor is read from the tab bar's master, so a tab bar release changes the minimum for the next release of this project.
+- Rubric: 100 = a tag run shows the step passing and a lower tag refused; 60 = this change merged. Status: TODO.
+
+## TODO (2026-12-16): learn-codebase run at e2b43c20, skills refresh, README and integrator steps
+
+- Branch: `docs/learn-codebase-2026-12-16` (from `master` at `e2b43c20`); pull request base: `master`.
+- Request (owner, 2026-12-16, paraphrased; paths left out): stay on master; follow `docs/learn-codebase/README.md` to run learn-codebase and write the outputs to the directory it names; then update the skills files in the mirror ("image repository" read as `ChenYilong/CYLSearchViewController-Swift`; owner confirmed the sync after merge), update the repository README, and give integrators detailed steps for using the skills.
+- Plan: ten read-only agents by area, drafts outside the repository, scan, skills edited only for verified facts, README and `scripts/spm-mirror-README.md` refreshed. The notes in `docs/learn-codebase/notes/` stay uncommitted until the owner approves (guide section 5).
+- Left for later: move or delete the 2026-11-29 snapshot; apply the hand-offs listed in `docs/learn-codebase/notes/CHANGES.md`; sync the mirror after the merge and record the mirror commit.
+
+## TODO (2026-12-16): first learn-codebase run with the new guide, skills and integrator steps
+
+- Branch: `docs/learn-codebase-first-run` (child of `docs/learn-codebase-single-notes`, pull request 78; base of this pull request is that branch, as `docs/instructions/git.md` requires, so pull request 78's pending CI queue is not reset; retarget to `master` after 78 merges). Mode: first full run. `OUTPUT_DIR`: `docs/learn-codebase/notes/`; `SKILLS_DIR`: `.agents/skills/`.
+- Context: the guide of pull request 78 defines the run (one stable notes set, skills updated while reading, mirror README refreshed from the verified skills, plugin). The "image repository" of the prompt is read as the Swift mirror `CYLSearchViewController-Swift`: its skills reach it only through `scripts/sync-spm-mirror.sh`, so this task edits the skills and the mirror README template in this repository and does not push to the mirror.
+- Preflight (guide section 0): MISSING for this checkout. The only same-project watch root points at another checkout of this repository; the main checkout has no `docs/learn-codebase` folder (it is on an older branch), so `add_watch_root.py` cannot run there. Shared claude-mem settings were not changed and the worker was not restarted (owner decision). The notes reach claude-mem when a watched checkout pulls them.
+- Requirements: stay on the current branch; run the guide on this branch's code; write the outputs in `OUTPUT_DIR`; update the skills; update the repository README; write detailed integrator steps for using the skills to integrate this project.
+- Prompt (verbatim):
+
+```text
+Keep on master / main branch.  Keep on current branch. Follow the
+  instructions in the project documentation
+  (docs/learn-codebase/README.md) to run the learn-codebase command
+  on current branch. read code of current branch.. In accordance
+  with this documentation, generate the learning outputs in the
+  specified directory. Once generation is complete, update the
+  files relating to ‘skills’ in the image repository, update the
+  repository’s README, and provide detailed steps for integrators
+  on how to use the ‘skills’ to integrate this project; the more
+  detailed, the better.
+```
+
+- Prompt (English): the original is English.
+- Acceptance (100): notes for every area in `notes/` (header: commit read, date, unverified; each file under 64 KB), `report.md` and `CHANGES.md`; every skill change verified in code and logged; `README.md` has a section for integrators; the integrator guide (`docs/skills/cyl-search-integration`) has detailed, step-by-step instructions including the plugin route; mirror README template refreshed; scan for private data clean; checks pass.
+- Acceptance (60): notes for all areas, report and CHANGES written, README section and skill steps updated; verification items listed as TODO.
+- Status: started.
+
+## TODO (2026-12-16): learn-codebase guide, skills in the mirror and a Claude plugin (port of CYLTableViewPlaceHolder PR 91)
+
+- Branch: `docs/learn-codebase-single-notes` (from `master` at `cf6dcc1a`); pull request base: `master`. Project `CYLSearchViewController`, owner `ChenYilong`, mirror `ChenYilong/CYLSearchViewController-Swift` (exists; synced by `scripts/sync-spm-mirror.sh`, secret `SWIFT_MIRROR_TOKEN` in `release.yml`).
+- Context: the guide `docs/learn-codebase/README.md` still prescribes one dated folder per run and has no preflight, request format, skills-while-reading or plugin sections. `scripts/sync-spm-mirror.sh` replaces everything in the mirror except `.git` from a fixed path list, so skills pushed by hand would be deleted by the next sync and by every release (`scripts/release.sh` and `.github/workflows/release.yml` both call it). `docs/skills/cyl-search-integration` is the existing third-party integration skill (outside `.agents/skills`). `.agents/skills` is 2.9 MB; `uikit` alone is 2.5 MB (third party, MIT) and five `swift-*` skills are PolyForm-Perimeter-1.0.0 (each folder carries `UPSTREAM-LICENSE`).
+- Requirements: the six steps and the VERIFY and HARD RULES blocks of the prompt below; one branch and one pull request; the pull request changes what every release pushes to the mirror, and says so.
+- Prompt (verbatim; the owner pasted it in the session of 2026-12-16, with the VALUES left as the placeholders shown; they resolve to PROJECT `CYLSearchViewController`, OWNER `ChenYilong`, MIRROR `CYLSearchViewController-Swift`, SOURCE_BRANCH `master`):
+
+```text
+Port the "learn-codebase guide + skills mirror + claude plugin" setup from ChenYilong/CYLTableViewPlaceHolder PR #91 to this project. Read that PR (gh pr view 91 --repo ChenYilong/CYLTableViewPlaceHolder, its diff and its comments) first, then adapt it. Follow this project's own AGENTS.md, CLAUDE.md and instructions.md (branch, pull request, commit rules, bilingual docs, file-size limits) before anything else.
+
+VALUES (fill in; derive what you can from the repository, and ask only if you cannot)
+  PROJECT       = <project name, the git repository's root folder name>
+  OWNER         = <GitHub owner>
+  MIRROR        = <PROJECT>-Swift   (the mirror repository OWNER/<PROJECT>-Swift; it already exists and you can write to it; if this project's mirror has another name or purpose, say so and use it)
+  SOURCE_BRANCH = <the branch pull requests merge into, master or main>
+  INTEGRATOR_SKILLS = <the skills an integrator needs; decide in step 5>
+
+GOAL
+After every learn-codebase run, the notes live in one stable place, the skills in .agents/skills/ are updated while reading, the skills reach the mirror repository, the mirror's README shows how to integrate the component with them, and integrators install them with "claude plugin".
+
+STEPS (do them in this order; one branch from SOURCE_BRANCH and one pull request for all of it)
+
+1. Guide: docs/learn-codebase/README.md (English only; create it if the project has none, otherwise update it and keep its project-specific facts). It must contain:
+   - Section 0, preflight: before a run, check that ~/.claude-mem/settings.json field CLAUDE_MEM_MEMORY_WATCH_ROOTS (a string holding a JSON array) has an entry whose path is <repo>/docs/learn-codebase (or contains OUTPUT_DIR) and whose project is PROJECT. Include a read-only Python script that prints OK or MISSING. On MISSING: stop, append the entry with a backup, restart the claude-mem worker, verify, check again; never create or repair settings.json yourself; never print other projects' paths into notes, commits or pull requests.
+   - One stable set of notes, not one folder per run: OUTPUT_DIR default docs/learn-codebase/notes/ with stable file names (report.md, notes-<area>-<n>.md, CHANGES.md as an append-only log of runs). No dates in folder or file names. Each note starts with a header: commit read, date, "unverified". Keep each file under 64 KB. Migrate an existing dated folder with git mv.
+   - Request format: every request carries OUTPUT_DIR and SKILLS_DIR (default .agents/skills/) plus a mode (weekly, or release <tag>); the learn-codebase skill has no output option, so give both values verbatim to every agent. Check OUTPUT_DIR is inside the repository, not git-ignored, not ~/.claude-mem/deliverables.
+   - Routine: weekly = incremental (git diff --stat <last commit read>..HEAD, re-read only changed areas, skip when nothing changed); before each release = full pass on the release commit plus every area changed since the previous release tag, done before the tag is created.
+   - Evaluation table of "dated folder per run" versus "one set updated in place" (size per year, claude-mem revisions pile up, staleness, review cost) and the recommendation: one set.
+   - Skills are updated WHILE READING, one area at a time: read the area, write its note, verify each fact that changes an integrator's view in the code or by running the check, edit the matching skill at once, log it in CHANGES.md. Unverified leads never go into a skill. One owning agent per skill (conflicts); hand-off lines for other areas' skills. If SKILLS_DIR is write-protected, write a patch file into OUTPUT_DIR and ask the owner; do not work around it.
+   - Table: changed area -> skill to update (build it from this project's real skills and areas).
+   - Privacy/commit rules of the existing guide stay (public repository: clean paths, scan, owner approval before committing notes).
+   - Checklist covering every item above.
+
+2. Mirror sync. READ the project's sync script (for example scripts/sync-spm-mirror.sh) before changing anything: in the original project it REPLACES everything in the mirror except .git from a fixed list of paths, so files pushed by hand are deleted by the next sync and by every release. Extend its archive list with .agents/skills and .claude-plugin, each only when the commit has it (git cat-file -e "$SHA:<path>"), so old commits still work. Run shellcheck. Document in the guide (section 9): mirror name rule <PROJECT>-Swift; skills are edited in the source repository and published from the mirror; every integrator-facing link points at the mirror; after a run: merge the skill pull request first, then run the sync script from the repository root with the mirror token (the project's secret name, never printed), verify with gh api repos/OWNER/MIRROR/contents/.agents/skills, record the mirror commit in CHANGES.md. Never edit the mirror by hand. If no sync script exists, build the smallest one with the same rules (never force-push, only sync a pushed branch, record the source commit in the mirror commit message).
+
+3. Mirror README. The mirror's README.md is generated at each sync from a template in the source repository (for example scripts/spm-mirror-README.md with @SHA@ and @BRANCH@ placeholders). Add an "Integrate with the agent skills" section to that template: install commands pinned to a tag, add the package at the same tag, minimum platform and tool versions read from the manifests, a table of the integrator skills with one example request each (taken from the skill's current SKILL.md), and the update commands. Make "refresh this section from the verified skills" a step of every run in the guide, with four rules: table equals plugin.json skills; versions match the manifests read in this run; no unverified leads; same pull request as the skill edits, then open the mirror front page after the sync and check it.
+
+4. Claude plugin. Create .claude-plugin/plugin.json (name <project-lowercase>-skills, version, description, author, skills = an ARRAY of ./.agents/skills/<name> paths, one per integrator skill; each entry is a directory) and .claude-plugin/marketplace.json (name <project-lowercase>, owner, plugins: [{name, source "./", description, author}]). Run claude plugin validate . and confirm it lists exactly the intended skills. Guide section 10 for integrators: claude plugin marketplace add OWNER/MIRROR#<tag>; claude plugin install <plugin>@<marketplace>; claude plugin list; claude plugin marketplace update; claude plugin update; claude plugin uninstall; skills appear as /<plugin>:<skill>; without the plugin copy .agents/skills from the same tag. A new integrator skill is not exposed until its path is added to plugin.json: write that rule in the guide.
+
+5. Decide INTEGRATOR_SKILLS. Open every SKILL.md description. Skills about this repository's own process (git and commit rules, CI waiting, session roles, scripts, docs upkeep, release, demo or setup of a toolchain) are maintainer skills: they still sync to the mirror but are not listed in plugin.json. Skills about using or integrating the component, its API map, project/deployment settings, accessibility and localization are integrator skills. Record the split and why in the task log; the owner can change it.
+
+6. Task log and docs. Follow this project's rule for tracking work (a TODO entry with date, branch, the verbatim user prompt, requirements, rubric 100/60). Update the docs navigation check if the project has one. Mark what is UNVERIFIED (first real sync, install from the mirror, the #<tag> pin) as TODO with how it will be verified.
+
+VERIFY BEFORE CALLING IT DONE (do not skip; do not push to the real mirror in this pull request)
+  - shellcheck on the changed script.
+  - Dry run against a LOCAL bare repository: git init --bare <tmp>/mirror.git; push the branch to origin; run the sync script with the mirror URL variable pointing at that path (set it inline in the same command so it can never fall back to the real mirror); clone the result; confirm .agents/skills and .claude-plugin sit next to the package files; run claude plugin validate . in the clone.
+  - The project's docs checks (navigation, localization, bilingual rules).
+  - Commit message check for forbidden characters, using perl, because macOS grep has no -P.
+  - PR title and body describe ALL of it, including that it changes what every release pushes to the mirror, and say the source branch.
+
+HARD RULES (each one caused a real problem in the original run)
+  - Work in a git worktree from origin/<SOURCE_BRANCH>; leave the user's checkout and its branch alone.
+  - Never put backticks inside a double-quoted shell string; write file contents and commit messages to files (commit with git commit -F <file>, PR text with --body-file) so nothing is executed by accident.
+  - Never delete a remote branch of an open pull request; never run "git push --delete" in a cleanup line.
+  - gh pr merge cannot take --subject or --body here; merge with the default message, and only when the owner asked and CI is green.
+  - Do not merge, publish to a package registry, push to the mirror, or change repository settings (default branch, description, secrets) without the owner's explicit say-so; list those as owner items.
+  - Public repository: no home paths, user names, machine names, tokens or other projects' names and paths in files, commits or PR text.
+  - English commit messages in the project's commit format, with the project's author line if it has one.
+  - Report faithfully: what was verified, what was not, what needs the owner.
+```
+- Prompt (English): the original is English.
+- Acceptance (100): guide rewritten (sections 0 to 10, migrated notes folder, this repository's facts kept, under 64 KB); sync script archives `.agents/skills`, `docs/skills` and `.claude-plugin` only when the commit has them, shellcheck clean, dry run against a local bare repository shows them next to the package files; mirror README template has the new section and a correct first paragraph; `claude plugin validate .` passes in the clone and lists exactly the integrator skills; `docs/instructions/skills.md`, `memory.md`, `AGENTS.md`, `instructions.md` updated within 200 lines; commit messages pass `scripts/check-commit-message.sh` and the perl check; PR text describes all of it.
+- Acceptance (60): guide, sync script and plugin manifests written, shellcheck clean, dry run passes; the rest listed below as TODOs.
+- Integrator versus maintainer skills (decided 2026-12-16 from the full `SKILL.md` bodies; the owner can change it): integrator = `cyl-search-integration` (the third-party guide for an app that adds the mirror by SwiftPM; kept in `docs/skills/`, so the sync also archives `docs/skills`), `cyl-api-map` (public API of the core), `cyl-accessibility-i18n` (screen readers and localization). Maintainer only (still synced, not in `plugin.json`): `cyl-commit`, `cyl-task-start`, `cyl-ci-wait`, `cyl-docs`, `cyl-verify`, `cyl-simulator-run`, `cyl-harmonyos-setup` (process and toolchain); `cyl-xcode-compat`, `cyl-new-project`, `cyl-spm-example`, `cyl-tabbar-integration`, `cyl-plus-button`, `cyl-example-taglist` (written for the example app's CocoaPods project and configuration, which a SwiftPM user of the mirror does not have); `cyl-sub-repositories`, `cyl-license`, `cyl-resources`, `cyl-fix-in-core`, `cyl-naming`, `cyl-search-field`, `cyl-dark-mode`, `cyl-api-parity` (rules for editing this repository); the third-party `swift-*` and `uikit*` skills (not ours to advertise).
+- Status (2026-12-16): written and pushed, CI pending; score so far 90/100 until CI and the owner items below are done. Nothing was pushed to the real mirror, nothing was merged.
+- Done: guide `docs/learn-codebase/README.md` (sections 0 to 11, 45 KB; the reference guide of the other repository has a truncated section 7 and a duplicated section 8, so sections 7 to 10 were written fresh); sync script (3 optional paths, `@TAG@` in the README template, `-h` range fixed, shellcheck clean); `.claude-plugin/plugin.json` and `marketplace.json` (`claude plugin validate .` lists exactly `cyl-search-integration`, `cyl-api-map`, `cyl-accessibility-i18n`); `AGENTS.md`, `instructions.md` (199 lines each), `docs/instructions/memory.md`, `docs/instructions/skills.md`, `docs/Release.md`.
+- Verified: dry run against a local bare repository (mirror URL set inline): the mirror branch holds `.agents/skills` (30 skills), `docs/skills`, `.claude-plugin` next to `Package.swift`; clone is 4.5 MB; `claude plugin validate .` in the clone passes.
+- TODO (owner): merge this pull request; then tag the next release (`0.1.6` or later) so the first mirror tag has `.claude-plugin`; `vars`/secret `SWIFT_MIRROR_TOKEN` must exist for the release workflow; update the mirror's GitHub description (it says "Package.swift, sources, resource bundle only"); decide whether the third-party skills (five `swift-*` under PolyForm-Perimeter-1.0.0, `uikit*` under MIT) may be redistributed by the mirror or must be excluded from the sync.
+- TODO (UNVERIFIED): the first real sync with skills, `claude plugin marketplace add ChenYilong/CYLSearchViewController-Swift#<tag>` and install from the real mirror, the `#<tag>` pin, the mirror front page rendering; verify by running guide section 10 against the first tag that has `.claude-plugin`. Also not done: the `git mv` of `learn-codebase-2026-11-29/` into `notes/` (it needs a real run, and claude-mem re-imports moved files as new revisions); the `cyl-api-map` and `cyl-accessibility-i18n` example requests in the mirror README are derived from their tables and rules, not quoted from an example sentence; `cyl-api-map` still mentions CocoaPods placeholders.
+
 ## DONE (2026-12-15): Android search button always at the end of the field
 
 - Branch: `fix/android-search-button-last`.
@@ -5333,6 +5444,22 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Not done: iOS wrapper simulator check (Mac), HarmonyOS hvigor build and back/forward look on the emulator, merge (needs an explicit order), Release RAM push (needs the typed phrase). Screenshots are in `C:/w/embed-shots/` and not pushed to the image repo.
 - Score: 90 of 100.
 
+## TODO (2026-12-15): the `scripts` tag: a registry of the root `scripts/` folder, read before any script operation
+
+- Context: `scripts/` already holds the project's scripts (47 files) but no tag describes them; a new script is easily written twice.
+- Requirements: a tag `scripts` (category in `AGENTS.md` and `instructions.md`, full text in `docs/instructions/scripts.md`, a skill); every script kept in
+  `scripts/`; check the registry before writing one; read the tag file in full before any script operation; after a script task decide whether to keep or
+  delete the script, and when it is kept record in the tag file when to use it, how to change it and which parameters it takes; both instruction files
+  stay within 200 lines; written in English.
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行脚本 操作前，必须全文阅读脚本 对应的tag文件。再进行脚本操作。 请在根目录创建脚本文件夹，并在脚本tag中记录脚本作用，你在本项目中使用的脚本文件，应总是保存在该文件夹内，创建脚本文件时应总是先查脚本tag，找有没有已经建好的脚本文件。执行完脚本任务后，需要评估是否有必要删除脚本，如果该脚本有保存起来供以后的任务 比如ci 或者测试使用的场景，保留脚本前一并在文档中标注以后什么场景下如何使用该脚本，如何修改 如何传参数以完成以后的任务。"
+- Prompt (English): "Find this project's instruction files (root agent / Claude / instructions files; first decide where the content below belongs; when an agent or Claude file would pass the 200-line limit, put the text into a fitting file in `docs/instructions`) and skill files (add files when missing, make sure the write succeeds), write in English, and carry out once in this task: before any script operation, read the script's tag file in full, then operate. Create a scripts folder in the root and record each script's purpose in the scripts tag; the script files you use in this project always stay in that folder; when creating a script, check the tag first for an existing one. After a script task, assess whether the script should be deleted; when it is kept for later tasks such as CI or tests, note in the documents, before keeping it, in which later scenario to use it, how to change it and how to pass parameters."
+- Acceptance (100): tag file with a registry of every script (purpose, when, parameters, how to change), the rules, a skill, a heading in both instruction files within 200 lines, a check that fails for a script missing from the registry, run once. Acceptance (60): tag file and both headings.
+- Status: DONE (2026-12-15), score 95 of 100. Result: `docs/instructions/scripts.md` (rules and a registry of all 55 entries of `scripts/`), skill `cyl-scripts`,
+  category `scripts` in `AGENTS.md` and `instructions.md` (the skills table moved into `docs/instructions/skills.md`, so both files are 180 lines),
+  `scripts/check-scripts-registry.sh` (new, kept: it enforces the registry; run it before any change under `scripts/`).
+  Evidence: the check passes on the folder and fails for an unregistered script and for a row without a script (two negative controls); `shellcheck` clean on it.
+  The script operation of this task: the registry was searched first, the check script was written, run, then kept and registered. TODO (5 points): the check is not a CI job.
+
 ## DONE (2026-12-15): API parity of Android, Flutter, React Native, HarmonyOS and the mini program (branch feat/windows-api-parity)
 
 - Request: raise the parity score of every non-iOS platform to at least 90 without relabelling: one deduplicated list of the TODO symbols, each grepped, then DONE with the symbol name, N/A with a real platform limit, or implemented.
@@ -5370,3 +5497,25 @@ Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
 - Cause, found by switching one part at a time with real clicks: the disabled `<input>` inside the field of a not editable or `pushesOnTap` bar swallowed the first tap. Raising the tap cover with `z-index` did not help; removing the input did.
 - Fix: `src/cyl-search-bar/index.wxml` renders the input only for an editable bar that does not push on tap; otherwise a view draws the text (placeholder grey, one line, ellipsis) under the tap cover. `test/cyl-search-bar-wxml.test.js` pins this. Mini program tests 258 pass (the earlier 7 example-sync failures did not show here).
 - Checked by real clicks on the Examples tab: the bar pushes the search page on the first tap, twice in a row (back in between). Not checked: a phone.
+
+## DONE (2026-12-12): Release RAM run on the owner's order, Windows section
+
+- Prompt: the Release RAM order, English only: find the document, read the Windows and macOS sections, run the one that matches this
+  machine, and if a section is missing write the scripts in the repository root and test them, mainly the forced restart of an emulator
+  that is in use. Both sections and the scripts already existed (`docs/Release-RAM.md`, `release-ram.ps1`, `scripts/release-ram/`), so
+  the Windows section was run as written and nothing was rewritten.
+- Result: Copilot app and `explorer.exe` restarted, Android `emulator-5558` and HarmonyOS `Mate 70 Pro` started and booted; a busy
+  Android emulator was refused without `-Force` and restarted with it (51 s). Sessions notified. Record: docs/Release-RAM.md, "Test record (2026-12-12, Windows)".
+- Status: DONE. Not run: the pasted `Free-RAM.ps1 -FreeDisk` commands (they delete files; owner's order needed).
+
+## DONE (2026-12-15): screenshot of the Android copied-text tag
+
+- Android emulator API 37, light, debug build of commit `f5505761` (2026-12-15): the reserved "Text that you copied" tag shows on the Address page, and a tap loads the copied text. Screenshot: [copied-text tag and tap](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-emulator-api37-20261215-address-page-copied-text-tag-and-tap-at-f5505761.png) (pushed to the image repo as `1174d21`).
+
+## TODO (2026-12-16): merge all open PRs, track what is left
+
+- Context: open PRs were #75 (docs, green, merged) and #73 (tracking PR, one empty commit; its comments held the pending list). No unresolved review threads on either. Single new tracking branch: `chore/pending-tasks-after-pr73`.
+- Requirements: merge all open PRs after CI is green; fix conflicts; move every pending task into one new branch's PR; then start the to-do items.
+- Prompt (verbatim): "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items."
+- Prompt (English): the original is English.
+- Status: #75 and #73 merged; the pending list is in the first comment of PR #76 (the only open PR). Checked: the iOS, Platforms and API alignment runs on master `72fdfa69` are green; `scripts/release.sh 0.1.6` dry run refuses to run off `master` (`error: not on master`), so it was not run from the tracking worktree. Remaining items need a simulator, the Windows peer or the owner (see #76).
