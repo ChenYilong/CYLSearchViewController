@@ -1,6 +1,8 @@
 # Folder Instructions
 
 - Inherit the repository's `instructions.md` and `AGENTS.md`.
+- Before any script operation read `docs/instructions/scripts.md` in full (tag `scripts`): it holds the registry of every script here;
+  check it before creating a script, and register a script you keep (`bash scripts/check-scripts-registry.sh`).
 - Keep release and validation scripts non-interactive unless a publishing
   command is explicitly selected. Never publish as part of validation.
 - `latest-cyl-commit.sh` prints the newest CYLTabBarController commit on any

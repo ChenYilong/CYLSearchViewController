@@ -19,6 +19,12 @@ Merge all open PRs into the master/main branch.after ci is green. fix merge conf
 - Acceptance: 100 = every item in the first comment is done or handed to the owner with a reason, and the pull request stays a draft; 60 = the pull request exists as a draft with the items in its first comment.
 - Status: in progress (2026-12-17). Done: SonarCloud gate on master OK; the #79 workflow edits are on master; the mirror was checked read-only; the release dry run of `scripts/release.sh 1.101.2` passes the version floor and stops at the CI gate, because master's own iOS run 49794566470 failed on one timing assertion (`testI1BarDoesNotJumpOnActivation`, 5 samples where it needs more than 10); the failed job was re-run. Handed to the Mac and Windows sessions with the row lists and compile checks only (2026-12-17): the iOS and wrapper parity rows, the iOS flaky-test fix, the Gradle, hvigor and DevTools compile checks. Owner decisions stay in the first comment of the pull request.
 
+## DONE (2026-12-17): make the I1 activation frame sampler elapsed-time based (branch `fix/i1-sampler`)
+
+- Request (owner, 2026-12-17): read the comments of the open pull requests, take out the to-do items and do them.
+- Cause: `testI1BarDoesNotJumpOnActivation` needs more than 10 frame samples; a loaded runner drew 5 in the fixed 1.2 s wait (master run 49794566470).
+- Plan: after the 1.2 s wait keep sampling until there are more than 10 frames, 5 s at most. The threshold and the 0.5 pt check stay. Verified: the 8 tests of `CYLSearchIssueScenarioTests` pass on an iOS 26.5 simulator (not on a loaded runner). Status: DONE.
+
 ## TODO (2026-12-16): release version floor, not below CYLTabBarController master (branch `ci/release-min-version`)
 
 - Prompt (verbatim): see docs/instructions/ci-cd.md, "Release version floor" (an English prompt, quoted there in full).
@@ -5457,6 +5463,22 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Decision (HarmonyOS, mini program): keep N/A. ArkUI's `isEmbedded` is set only by `CYLSearchNavigationPage`, and a mini program page needs `"navigationStyle": "custom"` in its own JSON; a component cannot move itself into a page title in either. The example pages already use the two navigation components.
 - Not done: iOS wrapper simulator check (Mac), HarmonyOS hvigor build and back/forward look on the emulator, merge (needs an explicit order), Release RAM push (needs the typed phrase). Screenshots are in `C:/w/embed-shots/` and not pushed to the image repo.
 - Score: 90 of 100.
+
+## TODO (2026-12-15): the `scripts` tag: a registry of the root `scripts/` folder, read before any script operation
+
+- Context: `scripts/` already holds the project's scripts (47 files) but no tag describes them; a new script is easily written twice.
+- Requirements: a tag `scripts` (category in `AGENTS.md` and `instructions.md`, full text in `docs/instructions/scripts.md`, a skill); every script kept in
+  `scripts/`; check the registry before writing one; read the tag file in full before any script operation; after a script task decide whether to keep or
+  delete the script, and when it is kept record in the tag file when to use it, how to change it and which parameters it takes; both instruction files
+  stay within 200 lines; written in English.
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行脚本 操作前，必须全文阅读脚本 对应的tag文件。再进行脚本操作。 请在根目录创建脚本文件夹，并在脚本tag中记录脚本作用，你在本项目中使用的脚本文件，应总是保存在该文件夹内，创建脚本文件时应总是先查脚本tag，找有没有已经建好的脚本文件。执行完脚本任务后，需要评估是否有必要删除脚本，如果该脚本有保存起来供以后的任务 比如ci 或者测试使用的场景，保留脚本前一并在文档中标注以后什么场景下如何使用该脚本，如何修改 如何传参数以完成以后的任务。"
+- Prompt (English): "Find this project's instruction files (root agent / Claude / instructions files; first decide where the content below belongs; when an agent or Claude file would pass the 200-line limit, put the text into a fitting file in `docs/instructions`) and skill files (add files when missing, make sure the write succeeds), write in English, and carry out once in this task: before any script operation, read the script's tag file in full, then operate. Create a scripts folder in the root and record each script's purpose in the scripts tag; the script files you use in this project always stay in that folder; when creating a script, check the tag first for an existing one. After a script task, assess whether the script should be deleted; when it is kept for later tasks such as CI or tests, note in the documents, before keeping it, in which later scenario to use it, how to change it and how to pass parameters."
+- Acceptance (100): tag file with a registry of every script (purpose, when, parameters, how to change), the rules, a skill, a heading in both instruction files within 200 lines, a check that fails for a script missing from the registry, run once. Acceptance (60): tag file and both headings.
+- Status: DONE (2026-12-15), score 95 of 100. Result: `docs/instructions/scripts.md` (rules and a registry of all 55 entries of `scripts/`), skill `cyl-scripts`,
+  category `scripts` in `AGENTS.md` and `instructions.md` (the skills table moved into `docs/instructions/skills.md`, so both files are 180 lines),
+  `scripts/check-scripts-registry.sh` (new, kept: it enforces the registry; run it before any change under `scripts/`).
+  Evidence: the check passes on the folder and fails for an unregistered script and for a row without a script (two negative controls); `shellcheck` clean on it.
+  The script operation of this task: the registry was searched first, the check script was written, run, then kept and registered. TODO (5 points): the check is not a CI job.
 
 ## DONE (2026-12-15): API parity of Android, Flutter, React Native, HarmonyOS and the mini program (branch feat/windows-api-parity)
 

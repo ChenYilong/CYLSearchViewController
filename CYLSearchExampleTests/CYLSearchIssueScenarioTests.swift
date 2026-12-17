@@ -67,6 +67,9 @@ final class CYLSearchIssueScenarioTests: CYLSearchExampleTestCase {
         let sampler = CYLFrameSampler { samples.append(self.drawnFrame(of: bar, in: window)) }
         search.setActive(true, animated: true)
         runLoop(1.2)
+        // A loaded CI runner draws few frames in a fixed wait (5 seen): keep sampling until there are enough, for 5 s at most.
+        let deadline = Date(timeIntervalSinceNow: 5)
+        while samples.count <= 10 && Date() < deadline { runLoop(0.1) }
         sampler.stop()
         XCTAssertTrue(search.isActive)
         XCTAssertGreaterThan(samples.count, 10, "the animation was sampled")
