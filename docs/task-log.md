@@ -5,6 +5,20 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-17): merge all open PRs, one draft tracking PR, work its to-do list
+
+- Branch: `chore/tracking-after-pr80` (from `master` at `6bfb4909`); pull request base: `master` (no other pull request is open); the pull request is a draft, not ready for review.
+- Context: every earlier pull request is merged (#73, #75, #76, #78 to #84; #77 closed); none is open. So nothing is left to merge and no review thread is unresolved. The work left over from #76 and the later sessions is tracked here, in this single branch.
+- Requirements: merge all open pull requests after CI is green and fix conflicts; read their descriptions and comments; move pending items to the comment section of ONE new branch; then work the items in that pull request; mark it as draft.
+- Prompt (verbatim):
+
+```text
+Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review.
+```
+
+- Acceptance: 100 = every item in the first comment is done or handed to the owner with a reason, and the pull request stays a draft; 60 = the pull request exists as a draft with the items in its first comment.
+- Status: in progress (2026-12-17). Done: SonarCloud gate on master OK; the #79 workflow edits are on master; the mirror was checked read-only; the release dry run of `scripts/release.sh 1.101.2` passes the version floor and stops at the CI gate, because master's own iOS run 49794566470 failed on one timing assertion (`testI1BarDoesNotJumpOnActivation`, 5 samples where it needs more than 10); the failed job was re-run. Handed to the Mac and Windows sessions with the row lists and compile checks only (2026-12-17): the iOS and wrapper parity rows, the iOS flaky-test fix, the Gradle, hvigor and DevTools compile checks. Owner decisions stay in the first comment of the pull request.
+
 ## DONE (2026-12-17): make the I1 activation frame sampler elapsed-time based (branch `fix/i1-sampler`)
 
 - Request (owner, 2026-12-17): read the comments of the open pull requests, take out the to-do items and do them.
