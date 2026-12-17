@@ -5487,6 +5487,23 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - S6516 (lambda for a functional interface): Android `CYLSearchBarView.kt`, `searchIconTicker` is a `Runnable { }`.
 - Checks: mini program `node --test test/*.test.js` 229 pass, the same 7 example-sync failures as on master; React Native `tsc` clean, lint 0 errors, jest 71 tests pass (`index.test.tsx` fails to parse react-native on master too); all 7 generators run, `git diff -- docs` empty, `test_wrapper_api_alignment.py` OK; `:cylsearch:compileDebugKotlin` BUILD SUCCESSFUL.
 
+## DONE (2026-12-17): mini program AppID and SVGA engine playback check
+
+Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
+
+- The example's `project.config.json` named `touristappid`, which WeChat DevTools rejects (`APPID_ERROR`). It now names `wx5e29c9d33906f074`, the AppID of the CYLTabBar example. The error still appears now and then on a single call; a short wait and a retry passes.
+- Engine playback, checked in the running DevTools with `automation_evaluate`: on `pages/examples/index`, `playAnimation()` on `#svga-demo-tag`, then `cylFrame` and `cylPlaying` of the `cyl-svga` engine read every 40 ms. 24 of 76 samples were playing, the frame went 1, 9, 16, 23, 29 over 960 ms, then stayed at the last frame with `cylPlaying` false (one loop). Screenshots could not show it: one CLI screenshot takes 1 to 2 s, longer than the animation.
+- Only the SVGA engine was checked, not Lottie, Rive or PAG.
+
+## DONE (2026-12-17): mini program first-level search bar needed two taps
+
+Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
+
+- Report: the search bar at the top of the new mini program cannot be tapped. Reproduced in WeChat DevTools with real mouse clicks (the automation tap dispatches the event straight to the cover and hid the fault): the tap on the field of a first-level bar did not push the search page on the first tap, only on the next.
+- Cause, found by switching one part at a time with real clicks: the disabled `<input>` inside the field of a not editable or `pushesOnTap` bar swallowed the first tap. Raising the tap cover with `z-index` did not help; removing the input did.
+- Fix: `src/cyl-search-bar/index.wxml` renders the input only for an editable bar that does not push on tap; otherwise a view draws the text (placeholder grey, one line, ellipsis) under the tap cover. `test/cyl-search-bar-wxml.test.js` pins this. Mini program tests 258 pass (the earlier 7 example-sync failures did not show here).
+- Checked by real clicks on the Examples tab: the bar pushes the search page on the first tap, twice in a row (back in between). Not checked: a phone.
+
 ## DONE (2026-12-12): Release RAM run on the owner's order, Windows section
 
 - Prompt: the Release RAM order, English only: find the document, read the Windows and macOS sections, run the one that matches this
