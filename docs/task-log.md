@@ -17,7 +17,7 @@ Merge all open PRs into the master/main branch.after ci is green. fix merge conf
 ```
 
 - Acceptance: 100 = every item in the first comment is done or handed to the owner with a reason, and the pull request stays a draft; 60 = the pull request exists as a draft with the items in its first comment.
-- Status: TODO.
+- Status: in progress (2026-12-17). Done: SonarCloud gate on master OK; the #79 workflow edits are on master; the mirror was checked read-only; the release dry run of `scripts/release.sh 1.101.2` passes the version floor and stops at the CI gate, because master's own iOS run 49794566470 failed on one timing assertion (`testI1BarDoesNotJumpOnActivation`, 5 samples where it needs more than 10); the failed job was re-run. Handed to the Mac and Windows sessions with the row lists and compile checks only (2026-12-17): the iOS and wrapper parity rows, the iOS flaky-test fix, the Gradle, hvigor and DevTools compile checks. Owner decisions stay in the first comment of the pull request.
 
 ## TODO (2026-12-16): release version floor, not below CYLTabBarController master (branch `ci/release-min-version`)
 
