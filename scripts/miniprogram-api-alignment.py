@@ -36,6 +36,7 @@ COMPONENT = {
     ('CYLSearchBarItemView', 'init(item:)'): '`<cyl-search-bar>` draws each item of `items` (`CYLSearchBarItem.itemDictionary()`)',
     ('CYLSearchBarItemView', None): '`<cyl-search-bar-item>` (component)',
     ('CYLSearchBarItemView', 'item'): '`<cyl-search-bar-item item="…">` (its `item` property)',
+    ('CYLSearchLoadProgressHUD', 'hud'): '`CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (no HUD view object; the page draws a bar from them, `onChange` runs `setData`)',
     ('CYLSearchView', 'suggestionCacheTitleLabel'): '`CYLSearchView.suggestionCacheTitle`',
     ('CYLSearchView', 'clearSuggestionCacheButton'): '`CYLSearchView.clearSuggestionCache()` (the header button calls it)',
     # The merged CYLSearchBar core (docs/search-core-merge.md).
@@ -135,6 +136,7 @@ def has_member(text, owner, name):
     patterns = [
         r'^\s+(?:static\s+)?(?:async\s+)?(?:get\s+|set\s+)?' + re.escape(name) + r'\s*\(',   # method, getter, setter
         r'\bthis\.' + re.escape(name) + r'\s*=',                                            # field
+        r'^ {2}' + re.escape(name) + r'\s*[=;]',                                            # class field declaration
     ]
     if any(re.search(p, body, re.M) for p in patterns):
         return True

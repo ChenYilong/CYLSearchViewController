@@ -78,6 +78,9 @@ internal class CYLFlutterBarOptions(
         set("alwaysEnablesCancelButton", { bar.alwaysEnablesCancelButton }, { bar.alwaysEnablesCancelButton = it }, ::bool)
         set("usedAsTableHeaderView", { bar.usedAsTableHeaderView }, { bar.usedAsTableHeaderView = it }, ::bool)
         set("scopeButtonTitles", { bar.scopeButtonTitles }, { bar.scopeButtonTitles = it }, ::strings)
+        set("searchIconLoadProgress", { bar.searchIconLoadProgress }, { bar.searchIconLoadProgress = it }, ::float)
+        set("preferredSearchIconEngine", { bar.preferredSearchIconEngine }, { bar.preferredSearchIconEngine = it }, ::string)
+        set("searchIconAnimatesFramesWithoutEngine", { bar.searchIconAnimatesFramesWithoutEngine }, { bar.searchIconAnimatesFramesWithoutEngine = it }, ::bool)
         image("navigationImage") { bar.navigationImage = it }
         image("voiceImage") { bar.voiceImage = it }
         image("submitImage") { bar.submitImage = it }

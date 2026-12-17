@@ -40,6 +40,9 @@ Component({
     // false hides the "Recent searches" header and its trash button (iOS showsSuggestionCacheHeader).
     showsSuggestionCacheHeader: { type: Boolean, value: true },
     showsEmptyResultsPlaceholder: { type: Boolean, value: false },
+    // The reserved "Text that you copied" tag (iOS showsCopiedTextTag) with the clipboard text the page read (`copiedText`).
+    showsCopiedTextTag: { type: Boolean, value: false },
+    copiedText: { type: String, value: '' },
     // NO keeps the page open after a submitted query (iOS closesOnSubmit, or a delegate that handles the query).
     closesOnSubmit: { type: Boolean, value: true },
     foldedRowCount: { type: Number, value: 2 },
@@ -78,6 +81,7 @@ Component({
     navigationIcon: { type: String, value: 'arrow' },
     showsCancelButton: { type: Boolean, value: false },
     cancelButtonTitle: { type: String, value: '' },
+    cancelButtonStyle: { type: String, value: 'text' },
     showsVoiceButton: { type: Boolean, value: false },
     showsSearchIcon: { type: Boolean, value: false },
     secure: { type: Boolean, value: false },
@@ -183,7 +187,7 @@ Component({
     scrollTop: 0, scrollAnimated: false, swipeX: 0,
   },
   observers: {
-    'showsHistoryAndSuggestionsLaunchView, suggestionsSectionTitle, showsLaunchViewUntilTextChanges, urlFieldInput, isURLField, recentTitle, showsSuggestionsLaunchView, showsLaunchView, scrimColor, dimmingColor, highlightsResultMatches, highlightsMatches, resultMatchHighlightColor, resultsHeaderTextColor, suggestionCacheFooterTitle, noResultsText, foldedRowCount, showsSearchBar, hidesSearchBarWhenEmptyViewShowing, showsEmptyResultsPlaceholder, closesOnSubmit, showsResultsForEmptyQuery, focusesSearchFieldOnShow, showsSuggestionCacheHeader, suggestionStyle, suggestionTextColor, suggestionImageTintColor, dividerColor, emptyResultsScenario, emptySuggestionsScenario': function () {
+    'showsHistoryAndSuggestionsLaunchView, suggestionsSectionTitle, showsLaunchViewUntilTextChanges, urlFieldInput, isURLField, recentTitle, showsSuggestionsLaunchView, showsLaunchView, scrimColor, dimmingColor, highlightsResultMatches, highlightsMatches, resultMatchHighlightColor, resultsHeaderTextColor, suggestionCacheFooterTitle, noResultsText, foldedRowCount, showsSearchBar, hidesSearchBarWhenEmptyViewShowing, showsEmptyResultsPlaceholder, showsCopiedTextTag, copiedText, closesOnSubmit, showsResultsForEmptyQuery, focusesSearchFieldOnShow, showsSuggestionCacheHeader, suggestionStyle, suggestionTextColor, suggestionImageTintColor, dividerColor, emptyResultsScenario, emptySuggestionsScenario': function () {
       if (!this.model) return;
       this.applyProperties();
       this.model.refilter();
@@ -269,6 +273,8 @@ Component({
       model.focusesSearchFieldOnShow = p.focusesSearchFieldOnShow;
       model.showsSuggestionCacheHeader = p.showsSuggestionCacheHeader;
       model.showsEmptyResultsPlaceholder = p.showsEmptyResultsPlaceholder;
+      model.showsCopiedTextTag = p.showsCopiedTextTag;
+      model.copiedText = p.copiedText || undefined;
       // An inline search view never closes, so a submitted query keeps it open.
       model.closesOnSubmit = p.closesOnSubmit && !p.inline;
       model.showsResultsForEmptyQuery = p.showsResultsForEmptyQuery;
@@ -814,8 +820,9 @@ Component({
     },
     // A tag of the tag list (`tagtap` { item }) or a row of the list style (`data-index`).
     onSuggestionTap(event) {
-      const index = event.detail && event.detail.item !== undefined ? event.detail.item : Number(event.currentTarget.dataset.index);
-      this.model.suggestionSelected(this.data.shownSuggestions[index], index);
+      const index = event.detail?.item !== undefined ? event.detail.item : Number(event.currentTarget.dataset.index);
+      if (event.detail?.item !== undefined) this.model.suggestionTagSelected(index);
+      else this.model.suggestionSelected(this.data.shownSuggestions[index], index);
       this.triggerEvent('textchange', { text: this.model.query });
       this.sync();
     },

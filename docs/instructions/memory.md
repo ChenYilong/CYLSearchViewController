@@ -13,7 +13,7 @@ Details of the `memory` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md
   1. Before running claude-mem's learn-codebase (`/claude-mem:learn-codebase`, or any request to learn, prime or re-read
      the whole codebase), and before exporting or committing its output, read the guide in full:
      [../learn-codebase/README.md](../learn-codebase/README.md). A summary or a memory of an earlier reading does not count.
-  2. Name the output path in the prompt: `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The skill has no path setting.
+  2. Name the output in the prompt (changed 2026-12-16): `OUTPUT_DIR` (default `docs/learn-codebase/notes/`, one stable set updated in place, no dates in names), `SKILLS_DIR` (default `.agents/skills/`) and a mode (`weekly`, or `release <tag>`). The skill has no path setting, so every agent gets both values verbatim. Run the guide's section 0 preflight first.
   3. Draft outside `docs/learn-codebase`; before files move in, remove private information, leave raw claude-mem
      observation dumps out and mark unverified claims in every Markdown file. Keep each file within 65,536 bytes.
   4. Commit as the guide's section 5 and [git.md](git.md) require.

@@ -136,7 +136,7 @@ VIEW_OBJECTS = {
 }
 UIKIT_MEMBERS = ('layoutSubviews', 'intrinsicContentSize', 'sizeThatFits', 'traitCollectionDidChange', 'tintColorDidChange',
                  'safeAreaInsetsDidChange', 'encodeRestorableState', 'decodeRestorableState', 'accessibilityPerformEscape',
-                 'gestureRecognizerShouldBegin', 'gestureRecognizer')
+                 'gestureRecognizerShouldBegin', 'gestureRecognizer', 'didMoveToSuperview', 'didMoveToWindow')
 
 
 def native_only(language):

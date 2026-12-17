@@ -6,7 +6,7 @@
 // and the component helpers cyl_search_view_model.js, cyl_tag_fold.js and cyl_search_animation_playback.js.
 'use strict';
 
-const { $r, animateTo, Curve, TextOverflow, CYLSearchSuggestionCachePolicy, cylSuggestionCache, CYLSearchMirroredSuggestionCache } = require('./CYLSearchResources');
+const { $r, animateTo, Curve, TextOverflow, CYLSearchResources, CYLSearchSuggestionCachePolicy, cylSuggestionCache, CYLSearchMirroredSuggestionCache } = require('./CYLSearchResources');
 const { CYLSearchBarView, CYLSearchBarNavigationIcon } = require('./CYLSearchBarView');
 const { CYLSearchURLCompletion } = require('./CYLSearchURLCompletion');
 
@@ -163,6 +163,14 @@ class CYLSearchView {
     this.suggestionsFoldControl = new CYLMenuFoldControl();
     this.suggestionsFoldedRowCount = 2;
     this.showsEmptyResultsPlaceholder = false;
+    /**
+     * Whether the suggestion tags list the reserved "Text that you copied" tag first when the field is empty and the
+     * clipboard holds text; false by default. The page reads the clipboard (`wx.getClipboardData`) and sets `copiedText`;
+     * a tap on the tag searches that text.
+     */
+    this.showsCopiedTextTag = false;
+    /** The text the clipboard holds, as the page read it; undefined when it holds none. */
+    this.copiedText = undefined;
     this.emptyResultsScenario = 'NoSearchResults';
     this.showsEmptySuggestionsPlaceholder = true;
     this.emptySuggestionsScenario = 'NoContent';
@@ -945,8 +953,35 @@ class CYLSearchView {
       defaultVisibleRows: Math.max(0, this.suggestionsFoldedRowCount),
       foldControl: { position: positions[control.position] || 'tail', content: control.content === CYLMenuFoldControlContent.title || control.content === CYLMenuFoldControlContent.iconAndTitle ? control.content : 'icon' },
       style,
-      sections: [{ items: this.filteredSuggestions.map((title) => ({ title: String(title) })) }],
+      sections: [{ items: this.suggestionTagTitles().map((title) => ({ title: String(title) })) }],
     };
+  }
+
+  /** Whether the reserved "Text that you copied" tag is the first tag: enabled, tag style, an empty field, the clipboard holds text. */
+  get copiedTagShown() {
+    return Boolean(this.showsCopiedTextTag) && this.suggestionStyle === 'tags' && this.query.trim().length === 0
+      && typeof this.copiedText === 'string' && this.copiedText.trim().length > 0;
+  }
+
+  /** The titles of the suggestion tags: the copied text tag first when it shows. */
+  suggestionTagTitles() {
+    return this.copiedTagShown
+      ? [CYLSearchResources.localizedString(undefined, 'search.copiedText')].concat(this.filteredSuggestions)
+      : this.filteredSuggestions.slice();
+  }
+
+  /** A tag of the suggestion tags was tapped: the copied text tag searches the clipboard text, any other chooses its suggestion. */
+  suggestionTagSelected(index) {
+    if (this.copiedTagShown) {
+      if (index === 0) {
+        this.textChangedSinceShow = true;
+        this.searchBarView.setText(this.copiedText.trim(), false);
+        this.searchBarView.submit();
+        return;
+      }
+      index -= 1;
+    }
+    this.suggestionSelected(this.filteredSuggestions[index], index);
   }
 }
 

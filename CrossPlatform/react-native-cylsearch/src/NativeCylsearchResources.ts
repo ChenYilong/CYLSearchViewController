@@ -10,6 +10,10 @@ export interface Spec extends TurboModule {
    */
   image(name: string): Promise<string>;
   /**
+   * The animation engines the app loaded (`CYLSearchIconEngines.available`).
+   */
+  availableSearchIconEngines(): Promise<Array<string>>;
+  /**
    * Runs `call` ("cachedQueries", "addQuery", "removeQuery" or "removeAllQueries") on a built-in store and answers
    * its queries.
    */

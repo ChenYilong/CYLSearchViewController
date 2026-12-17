@@ -28,6 +28,7 @@ import com.cyl.search.CYLSearchBarPreset
 import com.cyl.search.CYLSearchBarSearchButtonStyle
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
+import com.cyl.search.CYLSearchIconEngines
 import com.cyl.search.CYLSearchMirroredSuggestionCache
 import com.cyl.search.CYLSearchResources
 import com.cyl.search.CYLSearchSuggestionCachePolicy
@@ -92,6 +93,7 @@ class FlutterCylsearchPlugin : FlutterPlugin {
             "localizedString" -> result.success(
                 CYLSearchResources.localizedString(context, arguments["key"] as? String ?: "", arguments["language"] as? String))
             "image" -> result.success(CYLSearchResources.imagePNGData(context, name))
+            "availableSearchIconEngines" -> result.success(CYLSearchIconEngines.available)
             "suggestionCache" -> {
                 val policy = CYLSearchSuggestionCachePolicy.named(arguments["policy"] as? String, CYLSearchSuggestionCachePolicy.None)
                 val cache = CYLSearchResources.suggestionCache(context, policy, name)
@@ -590,6 +592,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
                 // without an arrow, the navigation button's tap.
                 "goBack" -> bar.backButtonHandler?.invoke() ?: searchBarViewNavigationButtonClicked(bar)
                 "submitFromKeyboard" -> bar.submitFromKeyboard()
+                // The page load, followed by `bindLoadState` in Dart: the icon progress of the core's search icon animation.
+                "setSearchIconLoadProgress" -> bar.searchIconLoadProgress = (callArguments["progress"] as? Number)?.toFloat() ?: 0f
+                "availableSearchIconEngines" -> return@setMethodCallHandler result.success(bar.availableSearchIconEngines)
+                "resolvedSearchIconEngine" -> return@setMethodCallHandler result.success(bar.resolvedSearchIconEngine)
+                "submittedAddress" -> return@setMethodCallHandler result.success(bar.submittedAddress)
                 "state" -> return@setMethodCallHandler result.success(mapOf(
                     "selectedIndex" to bar.selectedIndex,
                     "selectedSearchIndex" to bar.selectedSearchIndex,

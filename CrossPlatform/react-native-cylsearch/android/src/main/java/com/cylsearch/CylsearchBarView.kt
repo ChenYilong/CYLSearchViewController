@@ -145,9 +145,20 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   var searchEngineURLTemplate = CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
     set(value) { field = value; applyBarLook() }
 
+  /** The search icon animation of a page load, kept here for the same reason. */
+  var searchIconLoadProgress = 0f
+    set(value) { field = value; applyBarLook() }
+  var preferredSearchIconEngine: String? = null
+    set(value) { field = value; applyBarLook() }
+  var searchIconAnimatesFramesWithoutEngine = true
+    set(value) { field = value; applyBarLook() }
+
   private fun applyBarLook() {
     bar.cancelButtonStyle = cancelButtonStyle
     bar.searchEngineURLTemplate = searchEngineURLTemplate
+    bar.searchIconLoadProgress = searchIconLoadProgress
+    bar.preferredSearchIconEngine = preferredSearchIconEngine
+    bar.searchIconAnimatesFramesWithoutEngine = searchIconAnimatesFramesWithoutEngine
   }
 
   private fun applyBackForward() {

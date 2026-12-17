@@ -8,6 +8,7 @@ export const reactNative = {
   Platform: { OS: 'android' },
   useColorScheme: () => 'light',
   View: 'View',
+  StyleSheet: { create: <T>(styles: T): T => styles },
   codegenNativeComponent: (name: string) => name,
   codegenNativeCommands: () => ({}),
   TurboModuleRegistry: { get: () => null },

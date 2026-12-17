@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'cyl_search_resources.dart';
+import 'cyl_search_web_support.dart';
 
 /// How the suggestions are shown under the search bar (iOS `CYLSearchSuggestionStyle`).
 enum CYLSearchSuggestionStyle {
@@ -342,6 +343,49 @@ class CYLSearchBarWidgetController extends _CYLPlatformViewController with Chang
 
   /// Ends editing and hides the keyboard (iOS `hideKeyboard()`).
   Future<void> hideKeyboard() => _invokeIfSupported<void>('hideKeyboard');
+
+  /// The engines the app loaded, among [CYLSearchIconEngines.all] (iOS and Android `availableSearchIconEngines`); empty
+  /// without a native view.
+  Future<List<String>> availableSearchIconEngines() async =>
+      (await _invokeIfSupported<List<Object?>>('availableSearchIconEngines'))?.whereType<String>().toList() ?? <String>[];
+
+  /// The engine the icon plays with now ([CYLSearchBarView.preferredSearchIconEngine], or the only one loaded), null
+  /// when none plays it (iOS and Android `resolvedSearchIconEngine`).
+  Future<String?> resolvedSearchIconEngine() => _invokeIfSupported<String>('resolvedSearchIconEngine');
+
+  /// The address the bar's text stands for (iOS and Android `submittedAddress`): a web address completed, any other
+  /// text searched with [CYLSearchBarView.searchEngineURLTemplate]; empty when the field is empty.
+  Future<String> submittedAddress() async => await _invokeIfSupported<String>('submittedAddress') ?? '';
+
+  CYLSearchPageLoadState? _boundLoadState;
+  Object? _loadStateObserver;
+
+  @override
+  void dispose() {
+    bindLoadState(null);
+    super.dispose();
+  }
+
+  /// Makes the search icon follow [state]: its progress while a page loads, at rest in every other phase (iOS and Android
+  /// `bindLoadState`). Null unbinds the bar. A state can have other observers ([CYLSearchPageLoadState.addChangeObserver]).
+  /// For the progress bar along the page, wrap the page in a [CYLSearchLoadProgressHUD] with the same state (iOS
+  /// `bindLoadState(_:hudContainer:)`).
+  void bindLoadState(CYLSearchPageLoadState? state) {
+    final old = _boundLoadState;
+    final token = _loadStateObserver;
+    if (old != null && token != null) old.removeChangeObserver(token);
+    _loadStateObserver = null;
+    _boundLoadState = state;
+    if (state == null) {
+      _invokeIfSupported<void>('setSearchIconLoadProgress', <String, Object?>{'progress': 0.0});
+      return;
+    }
+    void follow(CYLSearchPageLoadState current) => _invokeIfSupported<void>('setSearchIconLoadProgress', <String, Object?>{
+          'progress': current.phase == CYLSearchPageLoadPhase.loading ? current.progress : 0.0,
+        });
+    _loadStateObserver = state.addChangeObserver(follow);
+    follow(state);
+  }
 
   /// Opens or closes the field of an iconified bar (iOS `setIconified(_:animated:)`).
   Future<void> setIconified(bool iconified, {bool animated = true}) =>
@@ -1640,6 +1684,9 @@ class CYLSearchBarView extends StatefulWidget {
     this.alwaysEnablesCancelButton,
     this.usedAsTableHeaderView,
     this.scopeButtonTitles,
+    this.searchIconLoadProgress,
+    this.preferredSearchIconEngine,
+    this.searchIconAnimatesFramesWithoutEngine,
     this.onScopeButtonSelected,
     this.placeholderColor,
     this.textColor,
@@ -2079,6 +2126,20 @@ class CYLSearchBarView extends StatefulWidget {
   /// widget that much more room.
   final List<String>? scopeButtonTitles;
 
+  /// The progress of a page load, 0 to 1, that animates the search icon (Android `searchIconLoadProgress`): from the start
+  /// of the load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests. To follow a [CYLSearchPageLoadState]
+  /// leave it null and call [CYLSearchBarWidgetController.bindLoadState]. Android only so far.
+  final double? searchIconLoadProgress;
+
+  /// The animation engine that plays the search icon, one of [CYLSearchIconEngines] (Android
+  /// `preferredSearchIconEngine`). Null takes the engine the app loaded; when the app loaded several, name one here, else
+  /// none plays. Android only so far.
+  final String? preferredSearchIconEngine;
+
+  /// Whether, when no engine plays the icon, the static magnifier is drawn frame by frame while the page loads (Android
+  /// `searchIconAnimatesFramesWithoutEngine`; native default true). Android only so far.
+  final bool? searchIconAnimatesFramesWithoutEngine;
+
   /// A scope button of [scopeButtonTitles] was selected, by index (the value-changed event of iOS `segmentedControl`,
   /// Android `segmentedControl`'s checked-change listener).
   final ValueChanged<int>? onScopeButtonSelected;
@@ -2442,6 +2503,9 @@ Map<String, Object?> _barOptions(CYLSearchBarView widget) => <String, Object?>{
       if (widget.alwaysEnablesCancelButton != null) 'alwaysEnablesCancelButton': widget.alwaysEnablesCancelButton,
       if (widget.usedAsTableHeaderView != null) 'usedAsTableHeaderView': widget.usedAsTableHeaderView,
       if (widget.scopeButtonTitles != null) 'scopeButtonTitles': widget.scopeButtonTitles,
+      if (widget.searchIconLoadProgress != null) 'searchIconLoadProgress': widget.searchIconLoadProgress,
+      if (widget.preferredSearchIconEngine != null) 'preferredSearchIconEngine': widget.preferredSearchIconEngine,
+      if (widget.searchIconAnimatesFramesWithoutEngine != null) 'searchIconAnimatesFramesWithoutEngine': widget.searchIconAnimatesFramesWithoutEngine,
     };
 
 // The name of a keyboard on the channel.

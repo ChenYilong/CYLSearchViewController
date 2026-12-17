@@ -1,11 +1,13 @@
 #!/bin/bash
 # Usage: scripts/sync-spm-mirror.sh [<branch>] [--tag <version>]     e.g. scripts/sync-spm-mirror.sh master --tag 0.1.0
 #
-# Copies Package.swift, Sources/CYLSearchBar, Resources/CYLSearchViewController.bundle and LICENSE of a PUSHED branch of this repository into
+# Copies Package.swift, Sources/CYLSearchBar, Resources/CYLSearchViewController.bundle and LICENSE of a PUSHED branch of this repository (and,
+# when that commit has them, .agents/skills, docs/skills and .claude-plugin: the agent skills and the Claude plugin manifests) into
 # the same-named branch of the source mirror ChenYilong/CYLSearchViewController-Swift, so a project that depends on the mirror clones a few
 # megabytes, not the whole repository (Android, HarmonyOS, Flutter, React Native and the screenshot history are not in it). Adapted from
 # CYLTabBarController/scripts/sync-spm-mirror.sh. Never forces a push; the branch must be on origin, so the mirror never holds a commit that
-# the source does not. Everything in the mirror is replaced by the archive, and its README.md is written from scripts/spm-mirror-README.md.
+# the source does not. Everything in the mirror is replaced by the archive, so a file pushed to the mirror by hand is deleted by the next sync
+# and by every release; its README.md is written from scripts/spm-mirror-README.md (@SHA@, @BRANCH@ and @TAG@ are filled in).
 # --tag <version> also creates the annotated tag <version> on the mirror commit (the same version as the tag of this repository) and pushes it.
 # The mirror repository is created by the owner (2026-12-03); CYL_SPM_MIRROR_URL replaces its URL (a URL with a token, in CI).
 set -euo pipefail
@@ -15,7 +17,7 @@ TAG=""
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --tag) shift; TAG="${1:?--tag needs a version}" ;;
-        -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
         *) BRANCH="$1" ;;
     esac
     shift
@@ -36,7 +38,14 @@ fi
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/cyl-search-spm-mirror.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
-git archive "$SHA" Package.swift Sources/CYLSearchBar Resources/CYLSearchViewController.bundle LICENSE | tar -x -C "$WORK/archive"
+ARCHIVE_PATHS=(Package.swift Sources/CYLSearchBar Resources/CYLSearchViewController.bundle LICENSE)
+# [EN] Only the paths the commit has, so a commit from before the skills and the plugin existed still syncs.
+for optional in .agents/skills docs/skills .claude-plugin; do
+    if git cat-file -e "$SHA:$optional" 2> /dev/null; then
+        ARCHIVE_PATHS+=("$optional")
+    fi
+done
+git archive "$SHA" "${ARCHIVE_PATHS[@]}" | tar -x -C "$WORK/archive"
 
 if "${GIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
     "${GIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"
@@ -45,7 +54,7 @@ else
     git -C "$WORK/mirror" checkout -q -B "$BRANCH"
 fi
 rsync -a --delete --exclude '.git' "$WORK/archive/" "$WORK/mirror/"
-sed -e "s|@SHA@|$SHA|g" -e "s|@BRANCH@|$BRANCH|g" "$SRC/scripts/spm-mirror-README.md" > "$WORK/mirror/README.md"
+sed -e "s|@SHA@|$SHA|g" -e "s|@BRANCH@|$BRANCH|g" -e "s|@TAG@|${TAG:-no tag in this sync}|g" "$SRC/scripts/spm-mirror-README.md" > "$WORK/mirror/README.md"
 cd "$WORK/mirror"
 git add -A
 if git diff --cached --quiet; then

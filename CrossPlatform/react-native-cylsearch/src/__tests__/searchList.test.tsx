@@ -4,6 +4,7 @@ import { cylSearchListEmptyView } from '../index';
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
+  StyleSheet: { create: <T,>(styles: T): T => styles },
   codegenNativeComponent: (name: string) => name,
   codegenNativeCommands: () => ({}),
   TurboModuleRegistry: { get: () => null },

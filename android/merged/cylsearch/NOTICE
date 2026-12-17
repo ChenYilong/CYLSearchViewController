@@ -19,3 +19,13 @@ CYLSearchView.kt (centered placeholder, field and Cancel margins, accessory view
 swipe to dismiss, header snapping) are ported from QMUI_iOS by Tencent (QMUISearchBar, QMUISearchController,
 UISearchBar+QMUI, UISearchController+QMUI, QMUICommonTableViewController (Search)), licensed under the MIT License; see
 LICENSE.QMUI.
+
+The animated search icons in src/main/assets are byte-identical copies of the iOS bundle's files.
+CYLSearchIcon.svga is an unchanged copy of tab_search.svga (from tab_search_select.svga)
+of https://github.com/kongpf8848/Animation, app/src/main/assets/svga, licensed under
+the Apache License, Version 2.0 (the repository's license). The repository does not name
+the icon's original author. The library owner approved shipping it on 2026-12-14; replace
+it if its origin is ever disputed. CYLSearchIcon.json is original work of this library.
+
+CYLSearchIcon.gif is original work of this library (scripts/generate-search-icon-gif.swift).
+There is no CYLSearchIcon.pag: no PAG file is shipped yet, so the PAG engine plays the frames of the static magnifier.

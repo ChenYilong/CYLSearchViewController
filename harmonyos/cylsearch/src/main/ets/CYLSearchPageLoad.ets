@@ -29,10 +29,55 @@ function cylIsLocalOrLiteralHost(host: string): boolean {
     (name.startsWith('[') && name.endsWith(']'));
 }
 
+const CYL_DEFAULT_SEARCH_ENGINE_URL_TEMPLATE: string = 'https://www.google.com/search?q={query}';
+
+// A text with a scheme, or one without spaces whose host has a dot, has a port, or is local or an IP literal.
+function cylIsWebAddress(text: string): boolean {
+  if (CYLSearchURLCompletion.hasScheme(text)) {
+    return true;
+  }
+  if (/\s/.test(text)) {
+    return false;
+  }
+  const rest: string = text.startsWith('//') ? text.substring(2) : text;
+  const name: string = cylURLHostOf(rest);
+  if (cylIsLocalOrLiteralHost(name)) {
+    return true;
+  }
+  if (name.includes('.') && !name.startsWith('.') && !name.endsWith('.')) {
+    return true;
+  }
+  const end: number = rest.search(/[/?#]/);
+  const head: string = end < 0 ? rest : rest.substring(0, end);
+  return head.includes(':') && CYL_PORT.test(head.substring(head.lastIndexOf(':') + 1));
+}
+
+// The text as the Android core encodes it: percent-encoded UTF-8, `!'()*` too (a space is `%20`, not `+`).
+function cylEncodeQuery(text: string): string {
+  return encodeURIComponent(text).replace(/[!'()*]/g, (c: string): string => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+}
+
 /**
  * Turns what a person typed into a URL field into the address to load, and says whether a text names a scheme.
  */
 class CYLSearchURLCompletion {
+  /**
+   * The default search engine of `address`: `{query}` stands for the encoded text (iOS `defaultSearchEngineURLTemplate`).
+   */
+  static readonly defaultSearchEngineURLTemplate: string = CYL_DEFAULT_SEARCH_ENGINE_URL_TEMPLATE;
+
+  /**
+   * The address to load for a submitted `text` (iOS `address(forText:searchEngineURLTemplate:)`): a web address is
+   * completed as `completedURL` does; anything else is searched with `searchEngineURLTemplate`. An empty text stays empty.
+   */
+  static address(text: string, searchEngineURLTemplate: string = CYL_DEFAULT_SEARCH_ENGINE_URL_TEMPLATE): string {
+    const trimmed: string = text.trim();
+    if (trimmed === '' || cylIsWebAddress(trimmed)) {
+      return CYLSearchURLCompletion.completedURL(trimmed);
+    }
+    return searchEngineURLTemplate.split('{query}').join(cylEncodeQuery(trimmed));
+  }
+
   /**
    * Whether `text` already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number
    * (`about:blank`, `mailto:a@b.c`); `localhost:8080` is a host with a port.
@@ -62,6 +107,54 @@ class CYLSearchURLCompletion {
 }
 
 /**
+ * The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem (iOS
+ * `CYLSearchIconEngines`). An engine is in the app when the app registered it with CYLAnimatedItem's type registry.
+ */
+class CYLSearchIconEngines {
+  /** The Lottie engine (a `.json` or `.lottie` file). */
+  static readonly lottie: string = 'Lottie';
+  /** The GIF engine. */
+  static readonly gif: string = 'GIF';
+  /** The Rive engine (`CYLSearchIcon.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`). */
+  static readonly rive: string = 'Rive';
+  /** The PAG engine. */
+  static readonly pag: string = 'PAG';
+  /** The SVGA engine. */
+  static readonly svga: string = 'SVGA';
+  /** Every engine type, in the order the bar prefers one when the app names none and only one is in the build. */
+  static readonly all: string[] = ['Lottie', 'GIF', 'Rive', 'PAG', 'SVGA'];
+  private static registered: string[] = [];
+
+  /**
+   * Tells the core which engines the app registered (`CYLAnimatedItemTypeRegistry.registeredTypes()` of cyl-animated-item):
+   * ArkTS has no way to ask another package at run time without importing it, so the app passes the list once at start.
+   */
+  static setRegisteredEngines(names: string[]): void {
+    CYLSearchIconEngines.registered = names.slice();
+  }
+
+  /**
+   * The engines the app loaded: those it registered, and GIF, which the platform decodes.
+   */
+  static available(): string[] {
+    return CYLSearchIconEngines.all.filter((name: string): boolean =>
+      name === CYLSearchIconEngines.gif || CYLSearchIconEngines.registered.some((r: string): boolean => r.toLowerCase() === name.toLowerCase()));
+  }
+
+  /**
+   * What the bar plays with: `preferred` when it is loaded; else the only engine besides GIF (GIF is built in, not a
+   * loaded library, so it plays only when named); else undefined (none, or several and none named).
+   */
+  static resolve(preferred: string | undefined, available: string[]): string | undefined {
+    if (preferred !== undefined && preferred !== '') {
+      return available.find((name: string): boolean => name.toLowerCase() === preferred.toLowerCase());
+    }
+    const loaded: string[] = available.filter((name: string): boolean => name.toLowerCase() !== 'gif');
+    return loaded.length === 1 ? loaded[0] : undefined;
+  }
+}
+
+/**
  * Where the load of a page stands (`CYLSearchPageLoadState.phase`).
  */
 class CYLSearchPageLoadPhase {
@@ -74,13 +167,72 @@ class CYLSearchPageLoadPhase {
 /**
  * The state machine of a page load, without views: feed it the events of a page and show what it says.
  */
+class CYLSearchPageLoadObserver {
+  token: number = 0;
+  handler: (state: CYLSearchPageLoadState) => void;
+
+  constructor(token: number, handler: (state: CYLSearchPageLoadState) => void) {
+    this.token = token;
+    this.handler = handler;
+  }
+}
+
 class CYLSearchPageLoadState {
+  private phaseValue: string = CYLSearchPageLoadPhase.Idle;
+  private progressValue: number = 0;
+  private observers: CYLSearchPageLoadObserver[] = [];
+  private nextToken: number = 1;
+
   /** Where the load stands (a `CYLSearchPageLoadPhase` value). */
-  phase: string = CYLSearchPageLoadPhase.Idle;
+  get phase(): string {
+    return this.phaseValue;
+  }
+
+  /** The load progress, 0 to 1. */
+  get progress(): number {
+    return this.progressValue;
+  }
+
+  /**
+   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed (iOS `addChangeObserver(_:)`). Any
+   * number of observers (the search icon of `CYLSearchBarView.bindLoadState`, a `CYLSearchLoadProgressHUD`); keep the
+   * token and pass it to `removeChangeObserver`.
+   */
+  addChangeObserver(handler: (state: CYLSearchPageLoadState) => void): number {
+    const token: number = this.nextToken;
+    this.nextToken += 1;
+    this.observers.push(new CYLSearchPageLoadObserver(token, handler));
+    return token;
+  }
+
+  /** Stops the calls of the observer that `addChangeObserver` returned `token` for (iOS `removeChangeObserver(_:)`). */
+  removeChangeObserver(token: number): void {
+    this.observers = this.observers.filter((entry: CYLSearchPageLoadObserver): boolean => entry.token !== token);
+  }
+
+  private setPhase(value: string): void {
+    const changed: boolean = this.phaseValue !== value;
+    this.phaseValue = value;
+    if (changed) {
+      this.notifyObservers();
+    }
+  }
+
+  private setProgress(value: number): void {
+    const changed: boolean = this.progressValue !== value;
+    this.progressValue = value;
+    if (changed) {
+      this.notifyObservers();
+    }
+  }
+
+  // A copy: an observer may add or remove observers while it is called.
+  private notifyObservers(): void {
+    this.observers.slice().forEach((entry: CYLSearchPageLoadObserver): void => entry.handler(this));
+  }
+
   /** The address of the page that loads, is shown or failed; null before the first page and after it was left. */
   url: string | null = null;
-  /** The load progress, 0 to 1. */
-  progress: number = 0;
   /** The description of the failure while `phase` is `Failed`, else null. */
   failureDescription: string | null = null;
   /** True from a pull to refresh until the page finishes, fails or is left. */
@@ -112,9 +264,9 @@ class CYLSearchPageLoadState {
       return;
     }
     if (this.phase !== CYLSearchPageLoadPhase.Loading) {
-      this.progress = 0;
+      this.setProgress(0);
     }
-    this.phase = CYLSearchPageLoadPhase.Loading;
+    this.setPhase(CYLSearchPageLoadPhase.Loading);
     this.failureDescription = null;
     if (url !== null) {
       this.url = url;
@@ -127,11 +279,11 @@ class CYLSearchPageLoadState {
     }
     const value: number = Number.isNaN(progress) ? 0 : Math.min(1, Math.max(0, progress));
     if (value < 1 && this.phase !== CYLSearchPageLoadPhase.Loading) {
-      this.phase = CYLSearchPageLoadPhase.Loading;
+      this.setPhase(CYLSearchPageLoadPhase.Loading);
       this.startReported = false;
     }
     if (this.phase === CYLSearchPageLoadPhase.Loading) {
-      this.progress = value;
+      this.setProgress(value);
     }
   }
 
@@ -142,8 +294,8 @@ class CYLSearchPageLoadState {
     if (this.phase === CYLSearchPageLoadPhase.Failed) {
       return;
     }
-    this.phase = CYLSearchPageLoadPhase.Finished;
-    this.progress = 1;
+    this.setPhase(CYLSearchPageLoadPhase.Finished);
+    this.setProgress(1);
     if (url !== null) {
       this.url = url;
     }
@@ -153,7 +305,7 @@ class CYLSearchPageLoadState {
     this.failedBeforeStart = this.startReported && (url === null || url === this.url) ? null : url;
     this.startReported = false;
     this.isRefreshing = false;
-    this.phase = CYLSearchPageLoadPhase.Failed;
+    this.setPhase(CYLSearchPageLoadPhase.Failed);
     this.failureDescription = description;
     if (url !== null) {
       this.url = url;
@@ -161,9 +313,9 @@ class CYLSearchPageLoadState {
   }
 
   pageLeft(): void {
-    this.phase = CYLSearchPageLoadPhase.Idle;
+    this.setPhase(CYLSearchPageLoadPhase.Idle);
     this.url = null;
-    this.progress = 0;
+    this.setProgress(0);
     this.failureDescription = null;
     this.isRefreshing = false;
     this.startReported = false;
@@ -182,8 +334,8 @@ class CYLSearchPageLoadState {
   }
 
   retryStarted(): void {
-    this.phase = CYLSearchPageLoadPhase.Loading;
-    this.progress = 0;
+    this.setPhase(CYLSearchPageLoadPhase.Loading);
+    this.setProgress(0);
     this.failureDescription = null;
     this.failedBeforeStart = null;
     this.startReported = false;
@@ -191,4 +343,71 @@ class CYLSearchPageLoadState {
 }
 // MARK: - Pure logic (end)
 
-export { CYLSearchPageLoadPhase, CYLSearchPageLoadState, CYLSearchURLCompletion };
+/**
+ * The progress bar of a page load (iOS `CYLSearchLoadProgressHUD`): follows a `CYLSearchPageLoadState` and says whether the
+ * bar shows and how far it is. Draw it with `CYLSearchLoadProgressHUDView`, at the top of the page.
+ */
+@ObservedV2
+class CYLSearchLoadProgressHUD {
+  /** Whether the progress bar shows: a page loads, not at the end, and no pull to refresh shows its own indicator. */
+  @Trace visible: boolean = false;
+  /** How far the bar is, 0 to 1. */
+  @Trace fraction: number = 0;
+  private state: CYLSearchPageLoadState | undefined = undefined;
+  private token: number = -1;
+
+  constructor(state?: CYLSearchPageLoadState) {
+    if (state !== undefined) {
+      this.bind(state);
+    }
+  }
+
+  /** Follows `state` (iOS `init(state:container:)`); a second call replaces the first. */
+  bind(state: CYLSearchPageLoadState): void {
+    this.stop();
+    this.state = state;
+    const apply = (value: CYLSearchPageLoadState): void => {
+      this.visible = value.showsProgress;
+      this.fraction = value.progress;
+    };
+    this.token = state.addChangeObserver(apply);
+    apply(state);
+  }
+
+  /** Stops following the state and hides the bar (iOS `stop()`). */
+  stop(): void {
+    if (this.state !== undefined) {
+      this.state.removeChangeObserver(this.token);
+    }
+    this.state = undefined;
+    this.token = -1;
+    this.visible = false;
+    this.fraction = 0;
+  }
+}
+
+/**
+ * Draws a `CYLSearchLoadProgressHUD`: a 3 vp bar at the top of its parent.
+ */
+@ComponentV2
+struct CYLSearchLoadProgressHUDView {
+  /** The model to draw. */
+  @Require @Param hud: CYLSearchLoadProgressHUD;
+  /** The bar's color. */
+  @Param color: ResourceColor = $r('sys.color.ohos_id_color_emphasize');
+
+  build() {
+    if (this.hud.visible) {
+      Progress({ value: this.hud.fraction * 100, total: 100, type: ProgressType.Linear })
+        .width('100%')
+        .height(3)
+        .color(this.color)
+        .accessibilityLevel('no')
+    }
+  }
+}
+
+export {
+  CYLSearchIconEngines, CYLSearchLoadProgressHUD, CYLSearchLoadProgressHUDView, CYLSearchPageLoadPhase,
+  CYLSearchPageLoadState, CYLSearchURLCompletion
+};

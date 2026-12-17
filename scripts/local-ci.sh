@@ -106,8 +106,9 @@ android_missing() { # JDK 17 and an Android SDK, from the environment or the usu
 }
 
 # Workflow scripts with no local equivalent, and why (the parity check accepts them).
-# publish-screenshots.sh pushes to the screenshots branch; publish-platforms.sh uploads packages; sync-spm-mirror.sh pushes the mirror.
-NOT_LOCAL="scripts/publish-screenshots.sh scripts/publish-platforms.sh scripts/sync-spm-mirror.sh"
+# publish-screenshots.sh pushes to the screenshots branch; publish-platforms.sh uploads packages; sync-spm-mirror.sh pushes the mirror;
+# check-min-release-version.sh reads CYLTabBarController master over the network at release time (its test runs above).
+NOT_LOCAL="scripts/publish-screenshots.sh scripts/publish-platforms.sh scripts/sync-spm-mirror.sh scripts/check-min-release-version.sh"
 
 parity() { # every script call (script and first argument) of every workflow is a step command here, or in NOT_LOCAL
   local missing=0 call commands
@@ -138,6 +139,7 @@ step "Changes (scripts/ci-changes.sh)" env HEAD_SHA="$HEAD_SHA" bash scripts/ci-
 # ios.yml, job shellcheck
 step "shellcheck" sh -c 'shellcheck scripts/*.sh'
 step "shellcheck: scripts/test-ci-docs-only.sh" bash scripts/test-ci-docs-only.sh
+step "shellcheck: scripts/test-min-release-version.sh" bash scripts/test-min-release-version.sh
 step "shellcheck: scripts/check-podspec-parity.sh" sh scripts/check-podspec-parity.sh
 # ios.yml, job comments
 step "Public API comments: scripts/check-public-api-comments.sh" scripts/check-public-api-comments.sh

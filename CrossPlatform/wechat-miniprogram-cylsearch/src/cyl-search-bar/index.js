@@ -84,6 +84,8 @@ Component({
     // height (wx.onKeyboardHeightChange); the field does not push the page.
     pinsToKeyboard: { type: Boolean, value: false },
     cancelButtonTitle: { type: String, value: '' },
+    // The look of the Cancel button (iOS cancelButtonStyle): "text" (its title) or "icon" (a cross in a grey circle).
+    cancelButtonStyle: { type: String, value: 'text' },
     items: { type: Array, value: [], observer: 'onItemsChange' },
     // The default search button (iOS showsSearchButton, searchButtonStyle "icon" (the default) or "text", searchButtonTitle,
     // searchButtonImage): kept after the field and the items, a divider before it when an item precedes it; false for an
