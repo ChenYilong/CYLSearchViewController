@@ -16,33 +16,14 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Skills (tag: `skills`)
 
-`.agents/skills` holds the skills (`.claude/skills` points there). Details: [docs/instructions/skills.md](docs/instructions/skills.md).
+`.agents/skills` holds the skills (`.claude/skills` points there). A new integrator-facing skill is also added to `.claude-plugin/plugin.json` (not exposed otherwise). Details: [docs/instructions/skills.md](docs/instructions/skills.md).
 
-| Skill | Use it when |
-|:---|:---|
-| `cyl-tabbar-integration` | Adding or changing a `CYLTabBarController` in the example (configuration file, plus child view controller, latest commit) |
-| `cyl-plus-button` | Writing or changing the plus button: configuration keys, title alignment, Liquid Glass limits |
-| `cyl-new-project` | Creating or extending an example project |
-| `cyl-api-map` | Finding the public API of `CYLTableViewPlaceHolder` and `CYLTabBarController` |
-| `cyl-xcode-compat` | Touching the `.xcodeproj`, Podfile or deployment targets |
-| `cyl-sub-repositories` | Adding or updating a sibling project as a sub-repository (CollectionViewClassifyMenu, CYLTableViewPlaceHolder): commit pin, core option, example, every platform |
-| `cyl-license` | Any package published to a registry (CocoaPods, Maven/Gradle, npm, pub, ohpm): the MIT `LICENSE` inside its resource bundle, the manifest field, the check |
-| `cyl-task-start` | Starting, scoring and finishing any task: check other sessions, `TODO` and branch at the top, the `docs/` entry with acceptance criteria, scoring until it passes, missing points as `TODO`s at the end; restarting a hung emulator |
-| `cyl-docs` | Editing `README.md` or `docs/` |
-| `cyl-verify` | Building, testing, running the simulator; real pointer input for scrolling and drag gestures |
-| `cyl-ci-wait` | Waiting for a CI result (pushed commit, pull request check, workflow run): run the equivalent jobs locally meanwhile, compare, fix |
-| `cyl-simulator-run` | Before running a simulator or emulator: the run rules; after the test or screenshot run, terminate the app and stop the simulator process at once, boot again when needed |
-| `cyl-api-parity` | Comparing two platforms' APIs: the parity table (source API, description, target counterpart, `TODO` by default), its score, and the loop to 100 |
-| `cyl-example-taglist` | A demo or example needs a table-view-like grouped list: show it as ClassifyMenu's tag list (sections, adaptive width, wrapping titles, 3-row fold whose control is the tail tag, icon only, long-press subtitle bubble) |
-| `cyl-search-field` | Any search or text field in the core or an example, on any platform: `CYLSearchBarView` with the navigation field preset, never a system search bar |
-| `cyl-resources` | Adding, changing, copying or comparing a core's images, icons or other resource files: iOS first, identical copies in every core, provenance, the check |
-| `cyl-dark-mode` | Anything drawn in light and dark: placeholder art, icons, colors; art that is invisible or not tinted in dark mode |
-| `cyl-fix-in-core` | Fixing any issue or bug: in the core (code published to a package registry) first; example-layer fixes only after asking, with the reason documented; the content below the search bar and its scrolling belong to the core |
-| `cyl-naming` | Adding or renaming any type, function, member, constant or component: when `CYL` / `cyl_` is required, and the SonarCloud naming rules |
-| `cyl-commit` | Writing any commit message: `git cz` style, English only, the author line, the checks before committing |
-| `cyl-accessibility-i18n` | Screen readers and localization in any code; writing UI tests that find controls by their labels |
-| `cyl-harmonyos-setup` | Preparing DevEco Studio and the HarmonyOS emulator: SDK paths, virtualization, Huawei ID, region `CN` in `country.region.xml` |
-| `swift-api-design-guidelines`, `swift-language`, `swift-concurrency`, `swift-testing`, `swift-architecture`, `uikit`, `uikit-layouting` | Writing or translating Swift, and UIKit views, controllers and layout (third-party, pinned in `.agents/skills.json`) |
+Skills (what each is for and when to use it: the table in the tag file): `cyl-tabbar-integration`, `cyl-plus-button`, `cyl-new-project`, `cyl-api-map`, `cyl-xcode-compat`, `cyl-sub-repositories`, `cyl-license`, `cyl-task-start`, `cyl-docs`, `cyl-verify`, `cyl-ci-wait`, `cyl-simulator-run`, `cyl-api-parity`, `cyl-example-taglist`, `cyl-search-field`, `cyl-resources`, `cyl-dark-mode`, `cyl-fix-in-core`, `cyl-naming`, `cyl-commit`, `cyl-accessibility-i18n`, `cyl-harmonyos-setup`, `swift-api-design-guidelines`, `swift-language`, `swift-concurrency`, `swift-testing`, `swift-architecture`, `uikit`, `uikit-layouting`, `cyl-scripts`.
+
+## Scripts (tag: `scripts`)
+
+- **Before any script operation (run, write, change, delete), read [docs/instructions/scripts.md](docs/instructions/scripts.md) in full.** Every script lives in the root `scripts/`; check its registry before creating one.
+- After the task, delete the script, or keep it with a registry row (when to use it, parameters, how to change it); `bash scripts/check-scripts-registry.sh` must pass. Skill: `cyl-scripts`.
 
 ## How these files are organized (tag: `meta`)
 
@@ -121,7 +102,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## CI/CD: never idle while CI runs (tag: `ci-cd`)
 
-- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push or pull request that changes only documents skips the jobs at job level (job `changes`, `scripts/ci-changes.sh`; never a skip marker, never cancel a documents-only run): nothing to watch. Pull git over HTTP/1.1, not HTTP/2 (large repositories). Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). A documents-only change that runs the full CI: use the checklist "documents-only gating defects" in docs/instructions/ci-cd.md. After every commit and push, stop or report useless CI runs of open pull requests (docs/instructions/ci-cd.md, "Stop CI runs"). SonarCloud (automatic analysis, `.sonarcloud.properties`): fix new findings of the pull request. Read docs/instructions/ci-cd.md in full before any CI/CD operation; create the `release` environment and add workflow files to `master` yourself (the `gh` login has the `workflow` scope); pub.dev: first version by hand, then automated publishing (`release.yml` job `pub-dev` when the variable `PUB_DEV_ENABLED` is `true`; no required environment); report local CI before GitHub CI (Item | State table). Dry run `bash scripts/local-ci.sh` with every push for CI, fix until green before GitHub reports, post `build/local-ci/summary.md` on the pull request; when GitHub fails, find why local missed it and align the YAML and `local-ci.sh` (ci-cd.md, 2026-12-10). After an all-green local run: advisor review (default model without one) posted on the pull request, then fix, rerun, reply to every comment.
+- Every time a task waits for a CI result, run the equivalent checks on this machine at the same time, compare job by job, watch the run for up to one hour (one background watcher) and keep fixing CI errors, and report both results; never poll GitHub in a foreground loop; query CI through the GitHub MCP first (curl is rate limited: an error answer is UNKNOWN, never "finished"). A push or pull request that changes only documents skips the jobs at job level (job `changes`, `scripts/ci-changes.sh`; never a skip marker, never cancel a documents-only run): nothing to watch. Pull git over HTTP/1.1, not HTTP/2 (large repositories). A release version must be at least CYLTabBarController master's podspec version (`scripts/check-min-release-version.sh`, in `release.sh` and `publish-platforms.sh`). Skill: `cyl-ci-wait`. Details: [docs/instructions/ci-cd.md](docs/instructions/ci-cd.md). A documents-only change that runs the full CI: use the checklist "documents-only gating defects" in docs/instructions/ci-cd.md. After every commit and push, stop or report useless CI runs of open pull requests (docs/instructions/ci-cd.md, "Stop CI runs"). SonarCloud (automatic analysis, `.sonarcloud.properties`): fix new findings of the pull request. Read docs/instructions/ci-cd.md in full before any CI/CD operation; create the `release` environment and add workflow files to `master` yourself (the `gh` login has the `workflow` scope); pub.dev: first version by hand, then automated publishing (`release.yml` job `pub-dev` when the variable `PUB_DEV_ENABLED` is `true`; no required environment); report local CI before GitHub CI (Item | State table). Dry run `bash scripts/local-ci.sh` with every push for CI, fix until green before GitHub reports, post `build/local-ci/summary.md` on the pull request; when GitHub fails, find why local missed it and align the YAML and `local-ci.sh` (ci-cd.md, 2026-12-10). After an all-green local run: advisor review (default model without one) posted on the pull request, then fix, rerun, reply to every comment.
 
 ## Documentation, screenshots and parity tables (tag: `docs`)
 
@@ -179,7 +160,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 ## Memory: read before learn-codebase (tag: `memory`)
 
 - **Before running claude-mem's learn-codebase, or exporting or committing its output, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in full.**
-- Output goes to `docs/learn-codebase/learn-codebase-<YYYY-MM-DD>/`. The repository is public: draft outside that folder, remove private information and mark unverified claims before the files move in.
+- Notes live in one stable set, `docs/learn-codebase/notes/`, updated in place with no dates in names; every request names `OUTPUT_DIR` and `SKILLS_DIR` and a mode (weekly, or release <tag>). Skills are updated while reading and reach the mirror and the Claude plugin (guide sections 8 to 10). The repository is public: remove private information and mark unverified claims first.
 - Details: [docs/instructions/memory.md](docs/instructions/memory.md).
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)

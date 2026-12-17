@@ -5,6 +5,8 @@ description: "Screen readers (visual assistance, blind users) and localization a
 
 # Accessibility, localization and UI automation by label
 
+Example request: "Use the cyl-accessibility-i18n skill to check that every control in my search page has an accessibility label and a localized title."
+
 Rule (user, 2026-11-16): all code of this project supports visual assistance and blind users (screen readers) and
 is internationalized and localized, the HarmonyOS code included. When a gap is found, support it first; then, in
 automated UI tests, locate controls by those features first: by their accessibility labels and localized texts, to
@@ -67,6 +69,10 @@ await tapLabel(driver, libString('demo.port.open'));        // an icon button, b
 
 iOS (XCUITest) uses `app.buttons[label]` / `app.cells[label]` with the label from the bundle's strings; Android
 (Espresso / UI Automator) uses `withContentDescription(label)` / `withText(label)` from `R.string`.
+
+iOS lines checked against commit e2b43c20 (2026-12-16): `Sources/CYLSearchBar/CYLSearchView.swift` and `CYLSearchBarView.swift` set `accessibilityLabel`, `isAccessibilityElement`,
+`accessibilityTraits`, post `UIAccessibility` `.announcement` and `.screenChanged`, and `multisearch.item` ("Search %1$lu of %2$lu") is the `accessibilityValue` of each field of the multiple-search bar;
+the bundle has `en`, `ja`, `zh-Hans` and `zh-Hant` `CYLSearchViewController.strings` of 89 lines each. The HarmonyOS and Android statements were not checked.
 
 ## Checks
 

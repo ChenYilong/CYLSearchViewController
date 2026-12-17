@@ -57,11 +57,13 @@
       </view>
       <view wx:if="{{showsSearchIcon && !searchButton.visible && !editingBar && searchIconTintColor && !centered}}" class="cyl-mask-icon cyl-mask-search cyl-field-icon" style="background-color: {{searchIconTintColor}}" aria-hidden="true" />
       <image wx:elif="{{showsSearchIcon && !searchButton.visible && !editingBar && searchIcon && !centered}}" class="cyl-field-icon" src="{{searchIcon}}" aria-hidden="true" />
-      <input class="cyl-input" value="{{text}}" placeholder="{{centered ? '' : placeholder}}" placeholder-style="{{placeholderStyle}}" aria-label="{{placeholder || labels.search}}"
+      <input wx:if="{{editable && !pushesOnTap}}" class="cyl-input" value="{{text}}" placeholder="{{centered ? '' : placeholder}}" placeholder-style="{{placeholderStyle}}" aria-label="{{placeholder || labels.search}}"
         style="{{inputStyle}}" focus="{{inputFocus}}" password="{{secure}}" maxlength="{{maximumTextLength > 0 ? maximumTextLength : -1}}"
         confirm-type="{{editingBar ? 'done' : returnKeyType}}" cursor-color="{{cursorColor}}" disabled="{{!editable || pushesOnTap}}" hold-keyboard="{{holdsKeyboard}}"
         selection-start="{{selectionStart}}" selection-end="{{selectionEnd}}"
         adjust-position="{{!pinsToKeyboard}}" bindinput="onInput" bindconfirm="onConfirm" bindfocus="onFocus" bindblur="onBlur" />
+      <!-- Not editable, or a first-level bar: a disabled <input> in the field swallowed the first tap in WeChat DevTools (2026-12-17), so the text is drawn by a view and the cover below takes the tap. -->
+      <view wx:else class="cyl-input cyl-input-static" style="{{inputStyle}}" aria-hidden="true"><text class="cyl-input-static-text {{text ? '' : 'cyl-input-static-placeholder'}}" style="{{text ? '' : placeholderStyle}}">{{text || (centered ? '' : placeholder)}}</text></view>
       <view wx:if="{{!editable || pushesOnTap}}" class="cyl-tap-cover" role="button" aria-label="{{placeholder || labels.search}}" bindtap="onNotEditableTap" />
       <view wx:if="{{showsClearButton && focused && text}}" class="cyl-field-button" role="button" aria-label="{{labels.clear}}" catchtap="onClear">
         <image wx:if="{{clearIcon}}" class="cyl-clear-image" src="{{clearIcon}}" mode="aspectFit" aria-hidden="true" />

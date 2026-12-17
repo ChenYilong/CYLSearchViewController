@@ -355,3 +355,27 @@ cannot start. It did not cause this failure (freeing 4 GB changed nothing) but k
 | `-Keywords PowerShell -DryRun` (the script's own shell) | nothing listed: protected |
 | `-Keywords 'Microsoft Corporation' -DryRun` | at first it listed `lsass`, `winlogon`, `dwm` and `svchost`; after the guard (session 0 and the Windows folder skipped) only user apps such as `Widgets` and `msedgewebview2`. Use narrow keywords |
 | Closing a real Baidu, Copilot or JetBrains app | not exercised: none was running |
+
+### Test record (2026-12-12, Windows): run on the owner's order, forced restart of a busy emulator
+
+The owner said that no emulator was being debugged. Before the run: no emulator, no `adb` device, `C:/w/heavy.lock` free, Obsidian,
+Android Studio, Chrome, Edge and `llama-server` not running, no File Explorer window open, 205 GB free on `C:`. The section above was
+read and run as written, no script was changed: `pwsh -File ./release-ram.ps1 -Apply -Force -RestartShell -Keep emulator-5556`.
+
+| Case | Result |
+|:---|:---|
+| Dry run first | listed only the Copilot app (241 MB) and the two emulator starts |
+| Copilot app (`copilotapp`, 9 processes) | asked to close, still alive after 8 s, killed |
+| `explorer.exe` restart | pass |
+| Android `emulator-5558` (`CYL_Second_API_37`) not running | started, `sys.boot_completed` 1 |
+| HarmonyOS `Mate 70 Pro` not running | started; `hdc list targets` shows `127.0.0.1:5555`, `bootevent.boot.completed` true |
+| Android emulator in use (`adb shell uiautomator events` running), `restart-emulators.ps1 -Platform android` without `-Force` | refused: "looks busy; nothing was stopped"; the emulator kept running |
+| The same with `-Force` | `[busy]` reported, `emu kill` did not stop it within 20 s, the process was killed, the stale `multiinstance.lock` removed, started again and booted; 51 s in all |
+
+After the run the owner's message was sent to the 16 interactive Windows sessions and the Remote Control macOS sessions that were
+not offline (cloud sessions and offline ones were skipped). Not exercised: closing Obsidian, Android Studio, Chrome, Edge,
+a Baidu or JetBrains app (none was running), a hung (suspended) emulator, an emulator of another session.
+
+Not run: the `Free-RAM.ps1 -FreeDisk` commands that the owner pasted with this order. They belong to the CYLDeallocBlockExecutor
+repository (`Free-RAM.ps1` in its worktree), delete models, Downloads and the Chrome cache (`-OneDrive` also the OneDrive folders)
+and are not part of the Release RAM steps; they need the owner's explicit order.
