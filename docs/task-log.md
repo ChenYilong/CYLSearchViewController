@@ -5444,6 +5444,22 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - Not done: iOS wrapper simulator check (Mac), HarmonyOS hvigor build and back/forward look on the emulator, merge (needs an explicit order), Release RAM push (needs the typed phrase). Screenshots are in `C:/w/embed-shots/` and not pushed to the image repo.
 - Score: 90 of 100.
 
+## TODO (2026-12-15): the `scripts` tag: a registry of the root `scripts/` folder, read before any script operation
+
+- Context: `scripts/` already holds the project's scripts (47 files) but no tag describes them; a new script is easily written twice.
+- Requirements: a tag `scripts` (category in `AGENTS.md` and `instructions.md`, full text in `docs/instructions/scripts.md`, a skill); every script kept in
+  `scripts/`; check the registry before writing one; read the tag file in full before any script operation; after a script task decide whether to keep or
+  delete the script, and when it is kept record in the tag file when to use it, how to change it and which parameters it takes; both instruction files
+  stay within 200 lines; written in English.
+- Prompt (verbatim): "找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令： 执行脚本 操作前，必须全文阅读脚本 对应的tag文件。再进行脚本操作。 请在根目录创建脚本文件夹，并在脚本tag中记录脚本作用，你在本项目中使用的脚本文件，应总是保存在该文件夹内，创建脚本文件时应总是先查脚本tag，找有没有已经建好的脚本文件。执行完脚本任务后，需要评估是否有必要删除脚本，如果该脚本有保存起来供以后的任务 比如ci 或者测试使用的场景，保留脚本前一并在文档中标注以后什么场景下如何使用该脚本，如何修改 如何传参数以完成以后的任务。"
+- Prompt (English): "Find this project's instruction files (root agent / Claude / instructions files; first decide where the content below belongs; when an agent or Claude file would pass the 200-line limit, put the text into a fitting file in `docs/instructions`) and skill files (add files when missing, make sure the write succeeds), write in English, and carry out once in this task: before any script operation, read the script's tag file in full, then operate. Create a scripts folder in the root and record each script's purpose in the scripts tag; the script files you use in this project always stay in that folder; when creating a script, check the tag first for an existing one. After a script task, assess whether the script should be deleted; when it is kept for later tasks such as CI or tests, note in the documents, before keeping it, in which later scenario to use it, how to change it and how to pass parameters."
+- Acceptance (100): tag file with a registry of every script (purpose, when, parameters, how to change), the rules, a skill, a heading in both instruction files within 200 lines, a check that fails for a script missing from the registry, run once. Acceptance (60): tag file and both headings.
+- Status: DONE (2026-12-15), score 95 of 100. Result: `docs/instructions/scripts.md` (rules and a registry of all 55 entries of `scripts/`), skill `cyl-scripts`,
+  category `scripts` in `AGENTS.md` and `instructions.md` (the skills table moved into `docs/instructions/skills.md`, so both files are 180 lines),
+  `scripts/check-scripts-registry.sh` (new, kept: it enforces the registry; run it before any change under `scripts/`).
+  Evidence: the check passes on the folder and fails for an unregistered script and for a row without a script (two negative controls); `shellcheck` clean on it.
+  The script operation of this task: the registry was searched first, the check script was written, run, then kept and registered. TODO (5 points): the check is not a CI job.
+
 ## DONE (2026-12-15): API parity of Android, Flutter, React Native, HarmonyOS and the mini program (branch feat/windows-api-parity)
 
 - Request: raise the parity score of every non-iOS platform to at least 90 without relabelling: one deduplicated list of the TODO symbols, each grepped, then DONE with the symbol name, N/A with a real platform limit, or implemented.
