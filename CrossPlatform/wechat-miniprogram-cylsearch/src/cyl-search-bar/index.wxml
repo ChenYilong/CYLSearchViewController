@@ -117,7 +117,7 @@
     </view>
     <!-- Cancel stays in the tree so that showing and hiding it can animate (iOS setShowsCancelButton(_:animated:)). -->
     <view class="cyl-cancel {{cancelAnimated ? 'cyl-cancel-animated' : ''}} {{(cancelShown || editingBar) ? '' : 'cyl-cancel-hidden'}} {{(cancelEnabled || editingBar) ? '' : 'cyl-cancel-disabled'}}" role="button"
-      aria-hidden="{{!(cancelShown || editingBar)}}" aria-disabled="{{!(cancelEnabled || editingBar)}}" style="{{cancelStyle}}" bindtap="onCancel">{{cancelButtonTitle || appearanceCancelTitle || labels.cancel}}</view>
+      aria-hidden="{{!(cancelShown || editingBar)}}" aria-disabled="{{!(cancelEnabled || editingBar)}}" style="{{cancelStyle}}" bindtap="onCancel" aria-label="{{cancelButtonTitle || appearanceCancelTitle || labels.cancel}}"><block wx:if="{{cancelButtonStyle === 'icon'}}"><text class="cyl-cancel-icon">✕</text></block><block wx:else>{{cancelButtonTitle || appearanceCancelTitle || labels.cancel}}</block></view>
   </block>
   <view wx:if="{{showsBackForwardButtons}}" class="cyl-bf cyl-bf-forward cyl-bf-{{backForwardButtonStyle === 'liquidGlass' ? 'glass' : 'flat'}} {{canGoForward ? '' : 'cyl-bf-disabled'}}"
     role="button" aria-label="Forward" aria-disabled="{{!canGoForward}}" bindtap="onForwardTap">&#x203A;</view>

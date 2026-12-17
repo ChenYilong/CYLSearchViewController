@@ -29,8 +29,35 @@ bool _isLocalOrLiteralHost(String host) {
       (name.startsWith('[') && name.endsWith(']'));
 }
 
+// A text with a scheme, or one without spaces whose host has a dot, has a port, or is local or an IP literal.
+bool _isWebAddress(String text) {
+  if (CYLSearchURLCompletion.hasScheme(text)) return true;
+  if (text.contains(RegExp(r'\s'))) return false;
+  final rest = text.startsWith('//') ? text.substring(2) : text;
+  final name = _hostOf(rest);
+  if (_isLocalOrLiteralHost(name)) return true;
+  if (name.contains('.') && !name.startsWith('.') && !name.endsWith('.')) return true;
+  final end = rest.indexOf(RegExp(r'[/?#]'));
+  final head = end < 0 ? rest : rest.substring(0, end);
+  return head.contains(':') && _port.hasMatch(head.substring(head.lastIndexOf(':') + 1));
+}
+
 /// Turns what a person typed into a URL field into the address to load, and says whether a text names a scheme.
 abstract final class CYLSearchURLCompletion {
+  /// The default search engine of [address]: `{query}` stands for the encoded text (iOS
+  /// `defaultSearchEngineURLTemplate`).
+  static const String defaultSearchEngineURLTemplate = 'https://www.google.com/search?q={query}';
+
+  /// The address to load for a submitted [text] (iOS `address(forText:searchEngineURLTemplate:)`): a web address is
+  /// completed as [completedURL] does; anything else is searched with [searchEngineURLTemplate]. An empty text stays
+  /// empty.
+  static String address(String text, {String searchEngineURLTemplate = defaultSearchEngineURLTemplate}) {
+    final trimmed = text.trim();
+    if (trimmed.isEmpty || _isWebAddress(trimmed)) return completedURL(trimmed);
+    final query = Uri.encodeQueryComponent(trimmed).replaceAll('+', '%20');
+    return searchEngineURLTemplate.replaceAll('{query}', query);
+  }
+
   /// Whether [text] already names a scheme: `name://…`, or `name:…` when what follows the colon is not a port number
   /// (`about:blank`, `mailto:a@b.c`); `localhost:8080` is a host with a port.
   static bool hasScheme(String text) {
@@ -52,18 +79,59 @@ abstract final class CYLSearchURLCompletion {
 }
 
 /// Where the load of a page stands ([CYLSearchPageLoadState.phase]).
-enum CYLSearchPageLoadPhase { idle, loading, finished, failed }
+enum CYLSearchPageLoadPhase {
+  idle,
+  loading,
+  finished,
+  failed,
+}
 
 /// The state machine of a page load, without views: feed it the events of a page and show what it says.
 class CYLSearchPageLoadState {
+  CYLSearchPageLoadPhase _phase = CYLSearchPageLoadPhase.idle;
+  double _progress = 0;
+  final _observers = <(Object, void Function(CYLSearchPageLoadState))>[];
+
   /// Where the load stands.
-  CYLSearchPageLoadPhase phase = CYLSearchPageLoadPhase.idle;
+  CYLSearchPageLoadPhase get phase => _phase;
+
+  /// The load progress, 0 to 1.
+  double get progress => _progress;
+
+  /// Calls [handler], on the thread of the event, after [phase] or [progress] changed (iOS `addChangeObserver(_:)`).
+  /// Any number of observers (the search icon of `CYLSearchBarWidgetController.bindLoadState`, a
+  /// [CYLSearchLoadProgressHUD]); keep the token and pass it to [removeChangeObserver].
+  Object addChangeObserver(void Function(CYLSearchPageLoadState state) handler) {
+    final token = Object();
+    _observers.add((token, handler));
+    return token;
+  }
+
+  /// Stops the calls of the observer that [addChangeObserver] returned [token] for (iOS `removeChangeObserver(_:)`).
+  void removeChangeObserver(Object token) => _observers.removeWhere((entry) => identical(entry.$1, token));
+
+  void _setPhase(CYLSearchPageLoadPhase value) {
+    final changed = _phase != value;
+    _phase = value;
+    if (changed) _notify();
+  }
+
+  void _setProgress(double value) {
+    final changed = _progress != value;
+    _progress = value;
+    if (changed) _notify();
+  }
+
+  // A copy: an observer may add or remove observers while it is called.
+  void _notify() {
+    final copy = [..._observers];
+    for (final entry in copy) {
+      entry.$2(this);
+    }
+  }
 
   /// The address of the page that loads, is shown or failed; null before the first page and after it was left.
   String? url;
-
-  /// The load progress, 0 to 1.
-  double progress = 0;
 
   /// The description of the failure while [phase] is `failed`, else null.
   String? failureDescription;
@@ -88,8 +156,8 @@ class CYLSearchPageLoadState {
     _failedBeforeStart = null;
     _startReported = true;
     if (keepsFailure) return;
-    if (phase != CYLSearchPageLoadPhase.loading) progress = 0;
-    phase = CYLSearchPageLoadPhase.loading;
+    if (phase != CYLSearchPageLoadPhase.loading) _setProgress(0);
+    _setPhase(CYLSearchPageLoadPhase.loading);
     failureDescription = null;
     if (url != null) this.url = url;
   }
@@ -98,10 +166,10 @@ class CYLSearchPageLoadState {
     if (phase == CYLSearchPageLoadPhase.failed) return;
     final value = progress.isNaN ? 0.0 : progress.clamp(0.0, 1.0).toDouble();
     if (value < 1 && phase != CYLSearchPageLoadPhase.loading) {
-      phase = CYLSearchPageLoadPhase.loading;
+      _setPhase(CYLSearchPageLoadPhase.loading);
       _startReported = false;
     }
-    if (phase == CYLSearchPageLoadPhase.loading) this.progress = value;
+    if (phase == CYLSearchPageLoadPhase.loading) _setProgress(value);
   }
 
   void pageFinished(String? url) {
@@ -109,8 +177,8 @@ class CYLSearchPageLoadState {
     _startReported = false;
     isRefreshing = false;
     if (phase == CYLSearchPageLoadPhase.failed) return;
-    phase = CYLSearchPageLoadPhase.finished;
-    progress = 1;
+    _setPhase(CYLSearchPageLoadPhase.finished);
+    _setProgress(1);
     if (url != null) this.url = url;
   }
 
@@ -118,15 +186,15 @@ class CYLSearchPageLoadState {
     _failedBeforeStart = _startReported && (url == null || url == this.url) ? null : url;
     _startReported = false;
     isRefreshing = false;
-    phase = CYLSearchPageLoadPhase.failed;
+    _setPhase(CYLSearchPageLoadPhase.failed);
     failureDescription = description;
     if (url != null) this.url = url;
   }
 
   void pageLeft() {
-    phase = CYLSearchPageLoadPhase.idle;
+    _setPhase(CYLSearchPageLoadPhase.idle);
     url = null;
-    progress = 0;
+    _setProgress(0);
     failureDescription = null;
     isRefreshing = false;
     _startReported = false;
@@ -143,8 +211,8 @@ class CYLSearchPageLoadState {
   }
 
   void retryStarted() {
-    phase = CYLSearchPageLoadPhase.loading;
-    progress = 0;
+    _setPhase(CYLSearchPageLoadPhase.loading);
+    _setProgress(0);
     failureDescription = null;
     _failedBeforeStart = null;
     _startReported = false;

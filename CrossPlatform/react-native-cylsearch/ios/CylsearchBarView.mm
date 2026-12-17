@@ -45,6 +45,8 @@ using namespace facebook::react;
     _props = defaultProps;
     _bar = [[CYLSearchBarView alloc] initWithFrame:self.bounds];
     _bar.delegate = self;
+    // This view places the bar itself (in its own navigation bar, or plain): the core must not move it again.
+    _bar.embedsInNavigationBar = NO;
     self.contentView = _bar;
   }
   return self;
@@ -365,6 +367,7 @@ using namespace facebook::react;
     _bar = [[CYLSearchBarView alloc] initWithFrame:self.bounds];
   }
   _bar.delegate = self;
+  _bar.embedsInNavigationBar = NO;
   self.contentView = _bar;
 }
 

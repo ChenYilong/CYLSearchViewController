@@ -236,6 +236,7 @@ class _CYLContactRemarkPageState extends State<CYLContactRemarkPage> {
               child: SizedBox(
                 height: 56,
                 child: CYLSearchBarView(
+                  embedsInNavigationBar: false,
                   placeholder: cylContactText('remarkName'),
                   navigationFieldStyle: true,
                   // The one text-style search button of the example (the default is the icon).
@@ -466,6 +467,7 @@ class _CYLContactTagEditorPageState extends State<CYLContactTagEditorPage> {
               SizedBox(
                 height: 56,
                 child: CYLSearchBarView(
+                  embedsInNavigationBar: false,
                   key: ValueKey<String>('CYLContactTagsSearch$_searchGeneration'),
                   placeholder: cylContactText('search'),
                   navigationFieldStyle: true,

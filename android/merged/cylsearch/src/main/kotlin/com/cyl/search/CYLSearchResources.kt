@@ -9,6 +9,7 @@ import android.graphics.Canvas
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.graphics.drawable.Drawable
+import android.net.Uri
 import android.util.Log
 import androidx.core.content.ContextCompat
 import java.io.ByteArrayOutputStream
@@ -24,6 +25,22 @@ import org.json.JSONArray
 object CYLSearchResources {
 
     private const val TAG = "CYLSearchViewController"
+
+    /**
+     * The built-in animated search icon of `engine` (iOS `searchIconAnimationURL(engine:)`): a file of the library's assets,
+     * the same bytes as the iOS bundle's `CYLSearchIcon` files. Rive plays the `SEARCH` artboard of its state machine
+     * `SEARCH_Interactivity` with the boolean input `active`. null for PAG, which has no file yet.
+     */
+    internal fun searchIconAnimationUri(engine: String?): Uri? = when (engine) {
+        CYLSearchIconEngines.rive -> Uri.parse("file:///android_asset/CYLSearchIcon.riv#artboard=SEARCH&input=active&stateMachine=SEARCH_Interactivity")
+        CYLSearchIconEngines.lottie -> Uri.parse("file:///android_asset/CYLSearchIcon.json")
+        CYLSearchIconEngines.gif -> Uri.parse("file:///android_asset/CYLSearchIcon.gif")
+        CYLSearchIconEngines.svga -> Uri.parse("file:///android_asset/CYLSearchIcon.svga")
+        else -> null
+    }
+
+    // Whether the engine's file draws white strokes of its own (Rive), so it needs a dark background behind it.
+    internal fun searchIconAnimationIsWhite(engine: String?): Boolean = engine == CYLSearchIconEngines.rive
 
     /**
      * The resources that hold the images and strings (iOS `resourceBundle`): the app's resources, which include this

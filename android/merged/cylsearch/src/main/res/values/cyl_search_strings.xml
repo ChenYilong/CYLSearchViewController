@@ -85,4 +85,6 @@
     <!-- tagList.refresh: the accessibility label of the built-in refresh icon of a tag list header. -->
     <string name="cyl_search_tagList_refresh">Refresh</string>
     <string name="cyl_navigationBar_back">Back</string>
+    <string name="cyl_search_copiedText">Text that you copied</string>
+    <string name="cyl_search_copiedTextEmpty">Nothing to paste</string>
 </resources>

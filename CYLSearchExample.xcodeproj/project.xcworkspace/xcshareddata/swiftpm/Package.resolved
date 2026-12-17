@@ -1,5 +1,5 @@
 {
-  "originHash" : "b256b376d2f6298d5d160d7af720d794a52fc6a72fa588f5efc3e5db11c506e9",
+  "originHash" : "5b1983305c0daa85772f5204ac8934030735c361a4050f04e637012942cef4fa",
   "pins" : [
     {
       "identity" : "collectionviewclassifymenu-swift",
@@ -33,8 +33,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git",
       "state" : {
-        "revision" : "bcac92beadbca292e8d7fd2e6e1978256d07602f",
-        "version" : "2.0.0"
+        "revision" : "3b9806ae8273d5b40e32c4bc2f0c782dda2550c5",
+        "version" : "2.0.4"
       }
     },
     {
@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/rive-app/rive-ios.git",
       "state" : {
-        "revision" : "1cc05ff11cf9a7d1cf25a3987b40225769f98e66",
-        "version" : "6.31.0"
+        "revision" : "964cdee02262651f991a5bd21703f546d804e393",
+        "version" : "6.32.0"
       }
     },
     {

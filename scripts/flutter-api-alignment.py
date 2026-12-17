@@ -401,6 +401,26 @@ ANDROID_ONLY |= {f'{bar}.{name}' for name in ('showsCancelButtonWhenEditing', 'a
                                                'usedAsTableHeaderView', 'scopeButtonTitles')} | {
     f'{calls}.goBack', f'{calls}.submitFromKeyboard', f'{driver}.listsContent', f'{page}.clearsQueryOnClose'}
 
+# The search icon that follows a page load, the engines, the HUD and the address of the field (Android bridge and Dart only).
+ICON = f'{bar}.searchIconLoadProgress'
+to(bar, 'searchIconLoadProgress', ICON, 'a parameter; `bindLoadState` follows a `CYLSearchPageLoadState` instead')
+to(bar, 'preferredSearchIconEngine', f'{bar}.preferredSearchIconEngine')
+to(bar, 'searchIconAnimatesFramesWithoutEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine')
+to(bar, 'availableSearchIconEngines', f'{calls}.availableSearchIconEngines', 'asynchronous')
+to(bar, 'resolvedSearchIconEngine', f'{calls}.resolvedSearchIconEngine', 'asynchronous')
+to(bar, 'defaultSearchIcon', f'{bar}.showsSearchIcon', 'the core magnifier is the only icon a Dart bar can show')
+to(bar, 'submittedAddress', f'{calls}.submittedAddress', 'asynchronous')
+to(bar, 'bindLoadState(_:)', f'{calls}.bindLoadState')
+to(bar, 'bindLoadState(_:hudContainer:)', f'{calls}.bindLoadState CYLSearchLoadProgressHUD', 'the container is the child of the HUD widget')
+to('CYLSearchLoadProgressHUD', 'hud', 'CYLSearchLoadProgressHUD.topBarHeight CYLSearchLoadProgressHUD.color', 'the look of the bar')
+to('CYLSearchLoadProgressHUD', 'init(state:container:)', 'CYLSearchLoadProgressHUD.new', 'the container is its `child`')
+MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '
+                                                 '(`State.dispose`); a native HUD object has no widget counterpart to stop')
+to('CYLSearchURLCompletion', 'address(forText:searchEngineURLTemplate:)', 'CYLSearchURLCompletion.address')
+ANDROID_ONLY |= {f'{bar}.searchIconLoadProgress', f'{bar}.preferredSearchIconEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine',
+                 f'{calls}.availableSearchIconEngines', f'{calls}.resolvedSearchIconEngine', f'{calls}.submittedAddress',
+                 f'{calls}.bindLoadState', 'CYLSearchIconEngines.available'}
+
 
 def main():
     index = dart_index()

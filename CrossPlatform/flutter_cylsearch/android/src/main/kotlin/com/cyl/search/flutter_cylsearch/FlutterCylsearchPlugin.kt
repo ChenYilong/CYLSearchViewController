@@ -19,6 +19,8 @@ import com.cyl.placeholder.CYLPlaceholderView
 import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.search.CYLSearchBarAppearance
 import com.cyl.search.CYLSearchBarBackForwardButtonStyle
+import com.cyl.search.CYLSearchBarCancelButtonStyle
+import com.cyl.search.CYLSearchURLCompletion
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
 import com.cyl.search.CYLSearchBarStyle
@@ -26,6 +28,7 @@ import com.cyl.search.CYLSearchBarPreset
 import com.cyl.search.CYLSearchBarSearchButtonStyle
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
+import com.cyl.search.CYLSearchIconEngines
 import com.cyl.search.CYLSearchMirroredSuggestionCache
 import com.cyl.search.CYLSearchResources
 import com.cyl.search.CYLSearchSuggestionCachePolicy
@@ -90,6 +93,7 @@ class FlutterCylsearchPlugin : FlutterPlugin {
             "localizedString" -> result.success(
                 CYLSearchResources.localizedString(context, arguments["key"] as? String ?: "", arguments["language"] as? String))
             "image" -> result.success(CYLSearchResources.imagePNGData(context, name))
+            "availableSearchIconEngines" -> result.success(CYLSearchIconEngines.available)
             "suggestionCache" -> {
                 val policy = CYLSearchSuggestionCachePolicy.named(arguments["policy"] as? String, CYLSearchSuggestionCachePolicy.None)
                 val cache = CYLSearchResources.suggestionCache(context, policy, name)
@@ -284,6 +288,7 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         searchView.emptyResultsScenario =
             if (arguments["emptyResultsScenario"] == "noContent") CYLPlaceholderScenario.NoContent else CYLPlaceholderScenario.NoSearchResults
         searchView.showsEmptyResultsPlaceholder = arguments["showsEmptyResultsPlaceholder"] as? Boolean ?: false
+        searchView.showsCopiedTextTag = arguments["showsCopiedTextTag"] as? Boolean ?: false
         val policy = when (arguments["suggestionCachePolicy"]) {
             "none" -> CYLSearchSuggestionCachePolicy.None
             "userDefaults" -> CYLSearchSuggestionCachePolicy.UserDefaults
@@ -484,11 +489,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     }
 
     /**
-     * `embedsInNavigationBar` (read at creation): the bar sits in a toolbar, the Android navigation bar, and the core fills the
+     * `embedsInNavigationBar` (read at creation, true unless Dart sends false): the bar sits in a toolbar, the Android navigation bar, and the core fills the
      * width beside the back arrow (CYLSearchBarView.embedInToolbar); `showsBackButton` adds the arrow, a tap calls Dart's
      * `onBackPressed` (method `didTapBackButton`). The platform view is then the toolbar.
      */
-    private val toolbar: androidx.appcompat.widget.Toolbar? = if (arguments["embedsInNavigationBar"] == true) {
+    private val toolbar: androidx.appcompat.widget.Toolbar? = if (arguments["embedsInNavigationBar"] != false) {
         androidx.appcompat.widget.Toolbar(context).also { target ->
             bar.embedInToolbar(target)
             // The core owns the back button and the width (CYLSearchBarView.showBackButton / hideBackButton): the arrow follows the
@@ -505,6 +510,8 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             if (arguments["pushesOnTap"] == true) bar.onFirstLevelTap = { channel.invokeMethod("didTapFirstLevel", null) }
         }
     } else {
+        // Kept where Dart put it: the core must not move it into the activity's toolbar (CYLSearchBarView.embedsInNavigationBar).
+        bar.embedsInNavigationBar = false
         null
     }
 
@@ -585,6 +592,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
                 // without an arrow, the navigation button's tap.
                 "goBack" -> bar.backButtonHandler?.invoke() ?: searchBarViewNavigationButtonClicked(bar)
                 "submitFromKeyboard" -> bar.submitFromKeyboard()
+                // The page load, followed by `bindLoadState` in Dart: the icon progress of the core's search icon animation.
+                "setSearchIconLoadProgress" -> bar.searchIconLoadProgress = (callArguments["progress"] as? Number)?.toFloat() ?: 0f
+                "availableSearchIconEngines" -> return@setMethodCallHandler result.success(bar.availableSearchIconEngines)
+                "resolvedSearchIconEngine" -> return@setMethodCallHandler result.success(bar.resolvedSearchIconEngine)
+                "submittedAddress" -> return@setMethodCallHandler result.success(bar.submittedAddress)
                 "state" -> return@setMethodCallHandler result.success(mapOf(
                     "selectedIndex" to bar.selectedIndex,
                     "selectedSearchIndex" to bar.selectedSearchIndex,
@@ -723,6 +735,9 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         bar.canGoForward = arguments["canGoForward"] as? Boolean ?: true
         bar.backForwardButtonStyle =
             if (arguments["backForwardButtonStyle"] == "liquidGlass") CYLSearchBarBackForwardButtonStyle.LiquidGlass else CYLSearchBarBackForwardButtonStyle.Flat
+        bar.cancelButtonStyle =
+            if (arguments["cancelButtonStyle"] == "icon") CYLSearchBarCancelButtonStyle.Icon else CYLSearchBarCancelButtonStyle.Text
+        bar.searchEngineURLTemplate = arguments["searchEngineURLTemplate"] as? String ?: CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`),
         // else the core submits (`didSubmit`).
         bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true

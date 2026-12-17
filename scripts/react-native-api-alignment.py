@@ -55,7 +55,7 @@ def members(block):
                 if '@deprecated' not in doc:
                     found.append(m.group(1))
                 doc = ''
-        code = re.sub(r"'[^']*'", "''", text.split('//')[0])
+        code = re.sub(r"'[^']*'", "''", re.split(r'(?:^|\s)//', text)[0])
         depth += sum(code.count(c) for c in '{(<[') - sum(code.count(c) for c in '})]') - len(re.findall(r'(?<!=)>', code))
     return found
 
@@ -130,6 +130,23 @@ def typescript_index():
         for member in members(block_after(stores, pattern, name)):
             index[f'{name}.{member}'] = 'field'
     for name in re.findall(r'^export (?:const|function) (\w+)', types, re.M):
+        index[name] = 'export'
+    # The search icon engines (CYLSearchResources.ts), the page load support and its components.
+    index['CYLSearchIconEngines'] = 'export'
+    for member in members(block_after(stores, r'export const CYLSearchIconEngines = \{', 'CYLSearchIconEngines')):
+        index[f'CYLSearchIconEngines.{member}'] = 'field'
+    web = wrapper.read(os.path.join(SRC, 'CYLSearchWebSupport.ts'))
+    index['CYLSearchURLCompletion'] = 'export'
+    for member in members(block_after(web, r'export const CYLSearchURLCompletion = \{', 'CYLSearchURLCompletion')):
+        index[f'CYLSearchURLCompletion.{member}'] = 'field'
+    index['CYLSearchPageLoadPhase'] = 'export'
+    for value in re.findall(r'^ {2}(\w+): ', block_after(web, r'export const CYLSearchPageLoadPhase = \{', 'CYLSearchPageLoadPhase'), re.M):
+        index[f'CYLSearchPageLoadPhase.{value}'] = 'value'
+    index['CYLSearchPageLoadState'] = 'export'
+    for member in re.findall(r'^ {2}(?!private)(?:get )?(\w+)\s*[(:=]', block_after(web, r'export class CYLSearchPageLoadState \{', 'CYLSearchPageLoadState'), re.M):
+        index[f'CYLSearchPageLoadState.{member}'] = 'field'
+    progress = wrapper.read(os.path.join(SRC, 'CYLSearchLoadProgress.tsx'))
+    for name in re.findall(r'^export (?:const|function) (\w+)', progress, re.M):
         index[name] = 'export'
     return index
 
@@ -263,6 +280,7 @@ for owner, ref, cases in (('CYLSearchBarItemStyle', f'{item}.style', ('icon', 'd
                           ('CYLSearchBarSearchButtonStyle', f'{bar}.searchButtonStyle', ('text', 'icon')),
                           ('CYLSearchBarBackForwardButtonStyle', f'{bar}.backForwardButtonStyle', ('flat', 'liquidGlass')),
                           ('CYLSearchBarStyle', f'{bar}.searchBarStyle', ('plain', 'bordered')),
+                          ('CYLSearchBarCancelButtonStyle', f'{bar}.cancelButtonStyle', ('text', 'icon')),
                           ('CYLSearchSuggestionStyle', 'CYLSearchView.suggestionStyle', ('list', 'tags'))):
     to(owner, owner, ref, 'a string')
     for case in cases:
@@ -517,6 +535,26 @@ to(settings_class, 'state()', f'{page}.getState')
 ANDROID_ONLY |= {f'{bar}.{name}' for name in ('onScopeChange',)} | {
     f'{page}.{name}' for name in ('clearsQueryOnClose', 'hidesNavigationBarDuringPresentation')} | {
     f'{listing}.opensSearchViewOnTap'}
+
+# The search icon that follows a page load, the engines, the HUD and the address of the field (Android bridge and TypeScript only).
+engines, load_state = 'CYLSearchIconEngines', 'CYLSearchPageLoadState'
+to(bar, 'searchIconLoadProgress', f'{bar}.searchIconLoadProgress', 'a prop; `useCYLSearchLoadState` follows a `CYLSearchPageLoadState` instead')
+to(bar, 'preferredSearchIconEngine', f'{bar}.preferredSearchIconEngine')
+to(bar, 'searchIconAnimatesFramesWithoutEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine')
+to(bar, 'availableSearchIconEngines', f'{engines}.available', 'asynchronous')
+to(bar, 'resolvedSearchIconEngine', f'{engines}.resolve', 'pass the bar prop `preferredSearchIconEngine` and `available()`')
+to(bar, 'defaultSearchIcon', f'{bar}.showsSearchIcon', 'the core magnifier is the only icon a bar component can show')
+to(bar, 'submittedAddress', 'CYLSearchURLCompletion.address', 'pass the text your `onTextChange` saw and your `searchEngineURLTemplate`')
+to(bar, 'bindLoadState(_:)', 'useCYLSearchLoadState', 'spread its result on the bar')
+to(bar, 'bindLoadState(_:hudContainer:)', 'useCYLSearchLoadState CYLSearchLoadProgressHUD', 'the container is the children of the HUD component')
+to('CYLSearchLoadProgressHUD', 'hud', 'CYLSearchLoadProgressHUD', 'its props `topBarHeight` and `color`')
+to('CYLSearchLoadProgressHUD', 'init(state:container:)', 'CYLSearchLoadProgressHUD', 'the container is its children')
+MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the component follows the state while it is mounted and stops when it unmounts; '
+                                                 'a native HUD object has no component counterpart to stop')
+for case in ('idle', 'loading', 'finished', 'failed'):
+    to('CYLSearchPageLoadPhase', f'CYLSearchPageLoadPhase.{case}', f'CYLSearchPageLoadPhase.{case.capitalize()}')
+ANDROID_ONLY |= {f'{bar}.searchIconLoadProgress', f'{bar}.preferredSearchIconEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine',
+                 f'{engines}.available'}
 
 
 

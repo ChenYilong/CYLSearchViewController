@@ -156,6 +156,15 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
     private let suggestionArea = CYLSearchSuggestionArea()
 
     /**
+     * Shows the reserved tag "Text that you copied" first among the tag suggestions while the pasteboard has text (judged
+     * without reading it). A tap reads the pasteboard, fills the field and submits like a tapped suggestion. NO by default.
+     */
+    @objc public var showsCopiedTextTag: Bool {
+        get { suggestionArea.showsCopiedText }
+        set { suggestionArea.showsCopiedText = newValue; updateSuggestionsVisibility() }
+    }
+
+    /**
      * The fold control of the tag suggestions (CollectionViewClassifyMenu's `CYLMenuFoldControl`). An inline chevron as
      * the last tag by default, as in the example's Discover page: tap it to show every row, again to fold. Position
      * `CYLMenuFoldControlPositionNone` shows every tag without a control.
@@ -669,6 +678,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         pageView.backgroundColor = .systemBackground
         pageView.clipsToBounds = true
         addSubview(pageView)
+        searchBarView.isPlacedByCore = true
         searchBarView.navigationIcon = .arrow
         searchBarView.fieldBackgroundColor = .clear
         searchBarView.delegate = self
@@ -696,6 +706,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         suggestionArea.onHeightChange = { [weak self] in self?.setNeedsLayout() }
         suggestionArea.onSelect = { [weak self] index, _ in self?.selectSuggestion(at: index) }
         suggestionArea.onClear = { [weak self] in self?.clearSuggestionCache() }
+        suggestionArea.onCopiedTextTap = { [weak self] in self?.copiedTextTapped() }
         suggestionArea.install(in: pageView)
         rebuildSuggestionCache()
         // The history signal: another view or controller changed the history while this search is open.
@@ -737,8 +748,9 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         }
         let safe = safeAreaInsets
         let width = bounds.width
-        let barHeight = searchBarView.intrinsicContentSize.height
-        let dividerHeight = 1 / max(1, traitCollection.displayScale)
+        // A host with its own field hides this one (and the divider): the list then starts at the top of the safe area.
+        let barHeight = searchBarView.isHidden ? 0 : searchBarView.intrinsicContentSize.height
+        let dividerHeight = dividerView.isHidden ? 0 : 1 / max(1, traitCollection.displayScale)
         let top = safe.top + barHeight + dividerHeight
         let bottom = bounds.height
         // One search surface at a time: the scrim or the candidate area. A page with something to show (results,
@@ -1141,9 +1153,12 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
                                                          filter: suggestionFilter)
         showsCachedQueries = resolution.showsHistory
         filteredSuggestions = resolution.titles
-        suggestionsVisible = !filteredSuggestions.isEmpty
+        // The copied text tag stands alone when the field is empty and there is no history or suggestion (Chrome shows it then).
+        let copiedTagAlone = suggestionStyle == .tags && trimmed.isEmpty && filteredSuggestions.isEmpty && suggestionArea.copiedTextAvailable
+        suggestionsVisible = !filteredSuggestions.isEmpty || copiedTagAlone
         emptyResultsVisible = showsEmptyResults && !trimmed.isEmpty && filteredSuggestions.isEmpty
         emptySuggestionsVisible = showsEmptySuggestionsPlaceholder && suggestionCache != nil && trimmed.isEmpty && filteredSuggestions.isEmpty
+            && !copiedTagAlone
         updateSuggestionsVisibility()
     }
 
@@ -1375,6 +1390,33 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
             return
         }
         selectSuggestion(at: indexPath.row)
+    }
+
+    /**
+     * The reserved tag was tapped: reads the pasteboard now (the first read), then searches for its text like a tapped
+     * suggestion, or tells briefly that there is nothing to paste.
+     */
+    private func copiedTextTapped() {
+        guard let text = CYLSearchCopiedText.text(from: UIPasteboard.general.string) else {
+            showCopiedTextMessage(CYLSearchResources.localizedString(forKey: "search.copiedTextEmpty"))
+            return
+        }
+        searchBarView.text = text
+        queryChanged(text)
+        searchBarView.submit()
+    }
+
+    private func showCopiedTextMessage(_ message: String) {
+        let label = UILabel()
+        label.text = message
+        label.font = .preferredFont(forTextStyle: .footnote)
+        label.textColor = .secondaryLabel
+        label.textAlignment = .center
+        label.accessibilityIdentifier = "CYLSearchCopiedTextMessage"
+        label.frame = CGRect(x: 0, y: suggestionsTagView.frame.minY, width: bounds.width, height: 32)
+        addSubview(label)
+        UIAccessibility.post(notification: .announcement, argument: message)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2) { [weak label] in label?.removeFromSuperview() }
     }
 
     /**

@@ -457,6 +457,7 @@ class _CYLSearchBarDemoPageState extends State<CYLSearchBarDemoPage> {
             SizedBox(
               height: 52,
               child: CYLSearchBarView(
+                embedsInNavigationBar: false,
                 placeholder: 'Streamer, room ID or song',
                 showsCancelButton: true,
                 fieldShadowOpacity: 0.12,

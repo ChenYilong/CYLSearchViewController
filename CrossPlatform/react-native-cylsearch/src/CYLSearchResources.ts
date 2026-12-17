@@ -80,6 +80,61 @@ export const CYLSearchResources = {
 };
 
 /**
+ * The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem
+ * (`CYLSearchIconEngines`). An engine is in the app when the app adds its animation library. Android only so far.
+ */
+export const CYLSearchIconEngines = {
+  /**
+   * The Lottie engine (a `.json` or `.lottie` file).
+   */
+  lottie: 'Lottie',
+  /**
+   * The GIF engine.
+   */
+  gif: 'GIF',
+  /**
+   * The Rive engine (`CYLSearchIcon.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`).
+   */
+  rive: 'Rive',
+  /**
+   * The PAG engine.
+   */
+  pag: 'PAG',
+  /**
+   * The SVGA engine.
+   */
+  svga: 'SVGA',
+  /**
+   * Every engine type, in the order the bar prefers one when the app names none and only one is in the build.
+   */
+  all: ['Lottie', 'GIF', 'Rive', 'PAG', 'SVGA'],
+  /**
+   * The engines the app loaded; GIF is decoded by the platform, so it is always in the list. Empty where the native half
+   * is missing.
+   */
+  available: async (): Promise<string[]> =>
+    (await NativeResources?.availableSearchIconEngines()) ?? [],
+  /**
+   * What the bar plays with: `preferred` when it is loaded; else the only engine besides GIF (GIF is built in, not a
+   * loaded library, so it plays only when named); else null (none, or several and none named). This is
+   * `resolvedSearchIconEngine`: pass the bar's `preferredSearchIconEngine` and `available()`.
+   */
+  resolve: (
+    preferred: string | null | undefined,
+    available: readonly string[]
+  ): string | null => {
+    if (preferred) {
+      return (
+        available.find((e) => e.toLowerCase() === preferred.toLowerCase()) ??
+        null
+      );
+    }
+    const loaded = available.filter((e) => e.toLowerCase() !== 'gif');
+    return loaded.length === 1 ? loaded[0]! : null;
+  },
+};
+
+/**
  * Runs the native page's calls on a store of the app one after the other and gives `push` its list after each one.
  */
 export function cylSuggestionCacheSync(

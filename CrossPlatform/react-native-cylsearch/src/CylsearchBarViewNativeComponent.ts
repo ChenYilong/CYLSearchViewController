@@ -76,6 +76,36 @@ export interface NativeProps extends ViewProps {
    */
   backForwardButtonStyle?: CodegenTypes.WithDefault<string, 'flat'>;
   /**
+   * The look of the Cancel button: its title (the default, "text") or a cross in a grey circle ("icon").
+   */
+  cancelButtonStyle?: CodegenTypes.WithDefault<string, 'text'>;
+  /**
+   * The progress of a page load, 0 to 1, that animates the search icon (`searchIconLoadProgress`): from the start of the
+   * load (above 0) to its end (1) the icon plays, and at 0 or 1 it rests. Android only so far.
+   */
+  searchIconLoadProgress?: CodegenTypes.WithDefault<CodegenTypes.Double, 0>;
+  /**
+   * The animation engine that plays the search icon, one of `CYLSearchIconEngines` (`preferredSearchIconEngine`). Empty
+   * takes the engine the app loaded; when the app loaded several, name one here, else none plays. Android only so far.
+   */
+  preferredSearchIconEngine?: CodegenTypes.WithDefault<string, ''>;
+  /**
+   * Whether, when no engine plays the icon, the static magnifier is drawn frame by frame while the page loads
+   * (`searchIconAnimatesFramesWithoutEngine`). Android only so far.
+   */
+  searchIconAnimatesFramesWithoutEngine?: CodegenTypes.WithDefault<
+    boolean,
+    true
+  >;
+  /**
+   * The search engine a typed phrase is sent to in the URL style: a URL with `{query}` where the phrase goes. Default
+   * Google.
+   */
+  searchEngineURLTemplate?: CodegenTypes.WithDefault<
+    string,
+    'https://www.google.com/search?q={query}'
+  >;
+  /**
    * The back button was tapped (`searchBarViewBackButtonClicked`): the host calls its web view's `goBack`. Not sent while
    * `canGoBack` is false.
    */
@@ -192,9 +222,10 @@ export interface NativeProps extends ViewProps {
   pageDepth?: CodegenTypes.WithDefault<CodegenTypes.Int32, -1>;
   /**
    * The bar sits in a navigation bar the core creates (`CYLSearchNavigationBar`, 44 pt high, the field 36 pt) instead of
-   * being a plain view: the page always has its search bar in a navigation bar. Default false.
+   * being a plain view: the page always has its search bar in a navigation bar. Default true, as on iOS; pass false to keep
+   * the bar a plain view where it is laid out.
    */
-  embedsInNavigationBar?: CodegenTypes.WithDefault<boolean, false>;
+  embedsInNavigationBar?: CodegenTypes.WithDefault<boolean, true>;
   /**
    * With `embedsInNavigationBar`: the navigation bar has the back button of a second-level page on its leading side and
    * the search bar takes the width that is left; a tap reports `onBackButtonTap` (the host closes the page). Default

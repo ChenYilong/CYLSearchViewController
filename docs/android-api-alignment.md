@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
+Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -100,6 +100,9 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | **enum `CYLSearchBarSearchButtonStyle`** | — | CYLSearchBarSearchButtonStyle | DONE |
 | `CYLSearchBarSearchButtonStyle.text` | `searchButtonTitle` changes it | `CYLSearchBarSearchButtonStyle.Text` | DONE |
 | `CYLSearchBarSearchButtonStyle.icon` | `searchButtonImage` changes it | `CYLSearchBarSearchButtonStyle.Icon` | DONE |
+| **enum `CYLSearchBarCancelButtonStyle`** | — | CYLSearchBarCancelButtonStyle | DONE |
+| `CYLSearchBarCancelButtonStyle.text` | — | `CYLSearchBarCancelButtonStyle.Text` | DONE |
+| `CYLSearchBarCancelButtonStyle.icon` | — | `CYLSearchBarCancelButtonStyle.Icon` | DONE |
 | **enum `CYLSearchBarBackForwardButtonStyle`** | — | CYLSearchBarBackForwardButtonStyle | DONE |
 | `CYLSearchBarBackForwardButtonStyle.flat` | — | `CYLSearchBarBackForwardButtonStyle.Flat` | DONE |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | — | `CYLSearchBarBackForwardButtonStyle.LiquidGlass` | DONE |
@@ -142,6 +145,8 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.voiceButton` | — | `CYLSearchBarView.voiceButton` | DONE |
 | `CYLSearchBarView.submitButton` | — | `CYLSearchBarView.submitButton` | DONE |
 | `CYLSearchBarView.iconButton` | — | `CYLSearchBarView.iconButton` | DONE |
+| `CYLSearchBarView.searchEngineURLTemplate` | — | `CYLSearchBarView.searchEngineURLTemplate` | DONE |
+| `CYLSearchBarView.submittedAddress` | — | `CYLSearchBarView.submittedAddress` | DONE |
 | `CYLSearchBarView.text` | — | `CYLSearchBarView.text` | DONE |
 | `CYLSearchBarView.placeholder` | — | `CYLSearchBarView.placeholder` | DONE |
 | `CYLSearchBarView.font` | pass a `UIFontMetrics` font to scale it | `CYLSearchBarView.font` | DONE |
@@ -161,6 +166,15 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.fieldBorderWidth` | — | `CYLSearchBarView.fieldBorderWidth` | DONE |
 | `CYLSearchBarView.fieldShadowOpacity` | — | `CYLSearchBarView.fieldShadowOpacity` | DONE |
 | `CYLSearchBarView.searchIcon` | `showsSearchButton` | `CYLSearchBarView.searchIcon` | DONE |
+| `CYLSearchBarView.defaultSearchIcon` | `searchIcon = CYLSearchBarView.defaultSearchIcon` | `CYLSearchBarView.defaultSearchIcon` | DONE |
+| `CYLSearchBarView.searchIconLoadProgress` | — | `CYLSearchBarView.searchIconLoadProgress` | DONE |
+| `CYLSearchBarView.preferredSearchIconEngine` | — | `CYLSearchBarView.preferredSearchIconEngine` | DONE |
+| `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchIconEngines.available` | `CYLSearchBarView.availableSearchIconEngines` | DONE |
+| `CYLSearchBarView.resolvedSearchIconEngine` | `preferredSearchIconEngine`, or the only one loaded | `CYLSearchBarView.resolvedSearchIconEngine` | DONE |
+| `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | — | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | DONE |
+| `CYLSearchBarView.loadRetryHandler` | — | `CYLSearchBarView.loadRetryHandler` | TODO |
+| `CYLSearchBarView.bindLoadState(_:hudContainer:)` | `CYLSearchLoadErrorPage`, Retry calls `loadRetryHandler` | `CYLSearchBarView.bindLoadState` | DONE |
+| `CYLSearchBarView.bindLoadState(_:)` | — | `CYLSearchBarView.bindLoadState` | DONE |
 | `CYLSearchBarView.searchIconTintColor` | — | `CYLSearchBarView.searchIconTintColor` | DONE |
 | `CYLSearchBarView.trailingAccessoryViews` | — | `CYLSearchBarView.trailingAccessoryViews` | DONE |
 | `CYLSearchBarView.showsTrailingAccessoryViews` | — | `CYLSearchBarView.showsTrailingAccessoryViews` | DONE |
@@ -203,6 +217,7 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.setShowsCancelButton(_:animated:)` | UIKit `setShowsCancelButton:animated:`, the same method as `CYLSearchBar` | `CYLSearchBarView.setShowsCancelButton` | DONE |
 | `CYLSearchBarView.cancelButtonMarginsProvider` | `true` while editing | `CYLSearchBarView.cancelButtonMarginsProvider` | DONE |
 | `CYLSearchBarView.cancelButtonFont` | — | `CYLSearchBarView.cancelButtonFont` | DONE |
+| `CYLSearchBarView.cancelButtonStyle` | — | `CYLSearchBarView.cancelButtonStyle` | DONE |
 | `CYLSearchBarView.cancelButtonTitle` | — | `CYLSearchBarView.cancelButtonTitle` | DONE |
 | `CYLSearchBarView.cancelButtonEndsEditing` | — | `CYLSearchBarView.cancelButtonEndsEditing` | DONE |
 | `CYLSearchBarView.clearsTextOnCancel` | lapism `setTextClearOnBackPressed` | `CYLSearchBarView.clearsTextOnCancel` | DONE |
@@ -281,6 +296,9 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarView.decodeRestorableState(with:)` | `onRestoreInstanceState` | `onRestoreInstanceState(state)` | DONE |
 | `CYLSearchBarView.traitCollectionDidChange(_:)` | — | framework override (Android recreates views on configuration changes) | N/A |
 | `CYLSearchBarView.tintColorDidChange()` | — | framework override (Android has no inherited tint) | N/A |
+| `CYLSearchBarView.embedsInNavigationBar` | — | `CYLSearchBarView.embedsInNavigationBar` | DONE |
+| `CYLSearchBarView.didMoveToSuperview()` | — | framework override (Android has no superview callback; `onAttachedToWindow` runs once the bar is in the window and posts the default embedding after the page layout, which iOS tells apart with `wasAddedOffScreen`) | N/A |
+| `CYLSearchBarView.didMoveToWindow()` | — | `onAttachedToWindow()` (the bar embeds itself by default there and resumes the icon animation) | DONE |
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | — | `CYLSearchBarView.embedsInToolbar` | DONE |
 | `CYLSearchBarView.intrinsicContentSize` | — | framework override (Android: measured height, `minimumHeight`) | N/A |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | framework override (Android: `onMeasure`) | N/A |
@@ -383,6 +401,24 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchController.searchBarViewCancelButtonClicked(_:)` | — | `CYLSearchView.searchBarViewCancelButtonClicked` | DONE |
 | `CYLSearchController.gestureRecognizerShouldBegin(_:)` | — | none: Android has no gesture recognizers; the back gesture starts in `OnBackPressedCallback.handleOnBackStarted` | N/A |
 | `CYLSearchController.gestureRecognizer(_:shouldBeRequiredToFailBy:)` | — | none: Android has no gesture recognizers to order; the system back gesture goes to `OnBackPressedCallback` | N/A |
+| **class `CYLSearchIconEngines`** | `CYLAnimatedItem/Lottie`, `/GIF`, `/Rive`, `/PAG`, `/SVGA` | CYLSearchIconEngines | DONE |
+| `CYLSearchIconEngines.lottie` | — | `CYLSearchIconEngines.lottie` | DONE |
+| `CYLSearchIconEngines.gif` | — | `CYLSearchIconEngines.gif` | DONE |
+| `CYLSearchIconEngines.rive` | `icons.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active` | `CYLSearchIconEngines.rive` | DONE |
+| `CYLSearchIconEngines.pag` | — | `CYLSearchIconEngines.pag` | DONE |
+| `CYLSearchIconEngines.svga` | — | `CYLSearchIconEngines.svga` | DONE |
+| `CYLSearchIconEngines.all` | — | `CYLSearchIconEngines.all` | DONE |
+| `CYLSearchIconEngines.available` | — | `CYLSearchIconEngines.available` | DONE |
+| **class `CYLSearchLoadErrorPage`** | `CYLSearchPageLoadState.showsFailure` | CYLSearchLoadErrorPage | TODO |
+| `CYLSearchLoadErrorPage.retryHandler` | — | `CYLSearchLoadErrorPage.retryHandler` | DONE |
+| `CYLSearchLoadErrorPage.scenario` | — | `CYLSearchLoadErrorPage.scenario` | DONE |
+| `CYLSearchLoadErrorPage.isShowing` | — | `CYLSearchLoadErrorPage.isShowing` | TODO |
+| `CYLSearchLoadErrorPage.init(state:container:)` | — | — | TODO |
+| `CYLSearchLoadErrorPage.stop()` | — | `CYLSearchLoadErrorPage.stop` | DONE |
+| **class `CYLSearchLoadProgressHUD`** | — | CYLSearchLoadProgressHUD | DONE |
+| `CYLSearchLoadProgressHUD.hud` | `progressStyle` is `.topBar` | `CYLSearchLoadProgressHUD.hud` | DONE |
+| `CYLSearchLoadProgressHUD.init(state:container:)` | — | constructor(state, container) | DONE |
+| `CYLSearchLoadProgressHUD.stop()` | — | `CYLSearchLoadProgressHUD.stop` | DONE |
 | **class `CYLSearchNavigationBar`** | — | CYLSearchNavigationBar | DONE |
 | `CYLSearchNavigationBar.standardHeight` | — | `CYLSearchNavigationBar.STANDARD_HEIGHT` | DONE |
 | `CYLSearchNavigationBar.init(frame:)` | — | constructor(context) | DONE |
@@ -400,6 +436,9 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchBarPreset.outlined` | — | `CYLSearchBarPreset.Outlined` | DONE |
 | `CYLSearchBarPreset.centeredCapsule` | — | `CYLSearchBarPreset.CenteredCapsule` | DONE |
 | `CYLSearchBarView.applyPreset(_:)` | — | `CYLSearchBarView.applyPreset` | DONE |
+| **class `CYLSearchPageLifecycle`** | — | CYLSearchPageLifecycle | TODO |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | — | `CYLSearchPageLifecycle.onPageDealloc` | TODO |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | — | `CYLSearchPageLifecycle.cancelTeardown` | TODO |
 | **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadState.phase` | CYLSearchPageLoadPhase | DONE |
 | `CYLSearchPageLoadPhase.idle` | — | `CYLSearchPageLoadPhase.Idle` | DONE |
 | `CYLSearchPageLoadPhase.loading` | — | `CYLSearchPageLoadPhase.Loading` | DONE |
@@ -407,6 +446,8 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchPageLoadPhase.failed` | — | `CYLSearchPageLoadPhase.Failed` | DONE |
 | **class `CYLSearchPageLoadState`** | — | CYLSearchPageLoadState | DONE |
 | `CYLSearchPageLoadState.phase` | — | `CYLSearchPageLoadState.phase` | DONE |
+| `CYLSearchPageLoadState.addChangeObserver(_:)` | — | `CYLSearchPageLoadState.addChangeObserver` | DONE |
+| `CYLSearchPageLoadState.removeChangeObserver(_:)` | — | `CYLSearchPageLoadState.removeChangeObserver` | DONE |
 | `CYLSearchPageLoadState.url` | — | `CYLSearchPageLoadState.url` | DONE |
 | `CYLSearchPageLoadState.progress` | — | `CYLSearchPageLoadState.progress` | DONE |
 | `CYLSearchPageLoadState.failureDescription` | — | `CYLSearchPageLoadState.failureDescription` | DONE |
@@ -482,6 +523,8 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchTagListStyle.applyBackgroundStyle(named:to:)` | — | `CYLSearchTagListStyle.applyBackgroundStyle` | DONE |
 | **class `CYLSearchURLCompletion`** | — | CYLSearchURLCompletion | DONE |
 | `CYLSearchURLCompletion.completedURL(_:)` | `localhost:8080` is a host with a port | `CYLSearchURLCompletion.completedURL` | DONE |
+| `CYLSearchURLCompletion.defaultSearchEngineURLTemplate` | — | `CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE` | DONE |
+| `CYLSearchURLCompletion.address(forText:searchEngineURLTemplate:)` | — | `CYLSearchURLCompletion.addressFor` | DONE |
 | `CYLSearchURLCompletion.hasScheme(_:)` | — | `CYLSearchURLCompletion.hasScheme` | DONE |
 | **enum `CYLSearchSuggestionStyle`** | `CYLSearchView.suggestionStyle` | CYLSearchSuggestionStyle | DONE |
 | `CYLSearchSuggestionStyle.list` | — | `CYLSearchSuggestionStyle.List` | DONE |
@@ -507,6 +550,7 @@ Rows: 544; DONE 512, N/A 32, TODO 0; score 100/100.
 | `CYLSearchView.dividerView` | — | `CYLSearchView.dividerView` | DONE |
 | `CYLSearchView.suggestionsTableView` | — | `CYLSearchView.suggestionsTableView` | DONE |
 | `CYLSearchView.suggestionsTagView` | CollectionViewClassifyMenu's `CYLTagListView` | `CYLSearchView.suggestionsTagView` | DONE |
+| `CYLSearchView.showsCopiedTextTag` | — | `CYLSearchView.showsCopiedTextTag` | DONE |
 | `CYLSearchView.suggestionsFoldControl` | CollectionViewClassifyMenu's `CYLMenuFoldControl` | `CYLSearchView.suggestionsFoldControl` | DONE |
 | `CYLSearchView.suggestionsFoldedRowCount` | — | `CYLSearchView.suggestionsFoldedRowCount` | DONE |
 | `CYLSearchView.suggestionStyle` | `CYLSearchSuggestionStyleTags`, the default, folded to `suggestionsFoldedRowCount` rows with the fold control as the last tag; `CYLSearchSuggestionStyleList` | `CYLSearchView.suggestionStyle` | DONE |

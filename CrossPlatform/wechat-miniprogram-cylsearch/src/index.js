@@ -28,3 +28,5 @@ Object.assign(module.exports, require('./core/CYLSearchTagListStyle'));
 // Web view support (URL field scheme completion, the state machine of a page load), ported from the Android core.
 Object.assign(module.exports, require('./core/CYLSearchURLCompletion'));
 Object.assign(module.exports, require('./core/CYLSearchPageLoadState'));
+Object.assign(module.exports, require('./core/CYLSearchIconEngines'));
+Object.assign(module.exports, require('./core/CYLSearchLoadProgressHUD'));

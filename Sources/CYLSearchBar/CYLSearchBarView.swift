@@ -120,6 +120,21 @@ public enum CYLSearchBarSearchButtonStyle: Int {
 }
 
 /**
+ * The look of the Cancel button of `showsCancelButton`.
+ */
+@objc(CYLSearchBarCancelButtonStyle)
+public enum CYLSearchBarCancelButtonStyle: Int {
+    /**
+     * The word `cancelButtonTitle` (the default).
+     */
+    case text = 0
+    /**
+     * A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its accessibility label.
+     */
+    case icon = 1
+}
+
+/**
  * The look of the back and forward buttons of `showsBackForwardButtons`.
  */
 @objc(CYLSearchBarBackForwardButtonStyle)
@@ -412,6 +427,19 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     // MARK: - Text
 
     /**
+     * The search engine of `submittedAddress`: a URL with `{query}` for the encoded text.
+     */
+    @objc public var searchEngineURLTemplate = CYLSearchURLCompletion.defaultSearchEngineURLTemplate
+
+    /**
+     * The address to load for the field's text: a web address is completed, anything else is searched with
+     * `searchEngineURLTemplate`. Empty when the field is empty.
+     */
+    @objc public var submittedAddress: String {
+        CYLSearchURLCompletion.address(forText: text ?? "", searchEngineURLTemplate: searchEngineURLTemplate)
+    }
+
+    /**
      * The text of the field.
      */
     @objc public var text: String? {
@@ -585,8 +613,210 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * default search button shows (`showsSearchButton`), so a bar has one search affordance.
      */
     @objc public var searchIcon: UIImage? = CYLSearchResources.magnifierIcon {
-        didSet { searchIconView.image = searchIcon; updateButtonImages() }
+        didSet { updateSearchIconAnimation(); updateButtonImages() }
     }
+
+    // MARK: - Search icon animation
+
+    /**
+     * The core's magnifier, a template image that takes the tint: the icon of a bar that shows one (`searchIcon = CYLSearchBarView.defaultSearchIcon`).
+     */
+    @objc public static var defaultSearchIcon: UIImage? { CYLSearchResources.magnifierIcon }
+
+    /**
+     * The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the
+     * icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's `estimatedProgress`, or follow a
+     * `CYLSearchPageLoadState` with `bindLoadState(_:)`.
+     */
+    @objc public var searchIconLoadProgress: Float = 0 {
+        didSet {
+            guard searchIconLoadProgress != oldValue else { return }
+            updateSearchIconAnimation()
+        }
+    }
+
+    /**
+     * The animation engine that plays the search icon, one of `CYLSearchIconEngines` ("Lottie", "GIF", "Rive", "PAG", "SVGA"). nil (the
+     * default) takes the engine the app loaded; when the app loaded several, name one here, else none plays.
+     */
+    @objc public var preferredSearchIconEngine: String? {
+        didSet { updateSearchIconAnimation() }
+    }
+
+    /**
+     * The engines the app loaded (`CYLSearchIconEngines.available`).
+     */
+    @objc public var availableSearchIconEngines: [String] { CYLSearchIconEngines.available }
+
+    /**
+     * The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it.
+     */
+    @objc public var resolvedSearchIconEngine: String? {
+        CYLSearchIconEngines.resolve(preferred: preferredSearchIconEngine, available: availableSearchIconEngines)
+    }
+
+    /**
+     * Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default.
+     */
+    @objc public var searchIconAnimatesFramesWithoutEngine = true {
+        didSet { updateSearchIconAnimation() }
+    }
+
+    private weak var boundLoadState: CYLSearchPageLoadState?
+    private var loadStateObserver: NSObject?
+    private var loadProgressHUD: CYLSearchLoadProgressHUD?
+    private var loadErrorPage: CYLSearchLoadErrorPage?
+
+    /**
+     * Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`):
+     * the app reloads the page here. The error page shows only for a bar bound with `bindLoadState(_:hudContainer:)`.
+     */
+    @objc public var loadRetryHandler: (() -> Void)? {
+        didSet { loadErrorPage?.retryHandler = loadRetryHandler }
+    }
+
+    /**
+     * As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of
+     * `hudContainer`, the view that wraps the web page, follows the same state; a failed load also covers it with the error page
+     * (`CYLSearchLoadErrorPage`, Retry calls `loadRetryHandler`). nil for either unbinds the bar and ends the HUD and the error page.
+     */
+    @objc public func bindLoadState(_ state: CYLSearchPageLoadState?, hudContainer: UIView?) {
+        loadProgressHUD?.stop()
+        loadProgressHUD = nil
+        loadErrorPage?.stop()
+        loadErrorPage = nil
+        bindLoadState(state)
+        if let state, let hudContainer {
+            loadProgressHUD = CYLSearchLoadProgressHUD(state: state, container: hudContainer)
+            let page = CYLSearchLoadErrorPage(state: state, container: hudContainer)
+            page.retryHandler = loadRetryHandler
+            loadErrorPage = page
+        }
+    }
+
+    // Whether an engine plays the default search button's icon: the resolved engine with a built-in file (Rive, Lottie; the other
+    // engines' files are not shipped yet and fall back to the frames). A file of white strokes needs a dark pill behind it (in dark
+    // mode the pill is white): there the frames play. The leading magnifier always plays the frames.
+    private var engineIconPlays: Bool {
+        guard searchButtonStyle == .icon, showsDefaultSearchButton, let engine = resolvedSearchIconEngine,
+              searchIconAnimationURL(for: engine) != nil else { return false }
+        return !CYLSearchResources.searchIconAnimationIsWhite(engine: engine) || searchButtonBackgroundIsDark
+    }
+
+    private func searchIconAnimationURL(for engine: String?) -> URL? {
+        CYLSearchResources.searchIconAnimationURL(engine: engine)
+    }
+
+    private var searchButtonBackgroundIsDark: Bool {
+        guard let color = searchButtonItem.backgroundColor?.resolvedColor(with: traitCollection) else { return false }
+        var white: CGFloat = 0
+        var alpha: CGFloat = 0
+        guard color.getWhite(&white, alpha: &alpha) else { return false }
+        return alpha > 0.5 && white < 0.5
+    }
+
+    /**
+     * Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar.
+     * A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them.
+     */
+    @objc public func bindLoadState(_ state: CYLSearchPageLoadState?) {
+        if let old = boundLoadState, let token = loadStateObserver { old.removeChangeObserver(token) }
+        loadStateObserver = nil
+        boundLoadState = state
+        guard let state else { searchIconLoadProgress = 0; return }
+        let follow: (CYLSearchPageLoadState) -> Void = { [weak self] state in
+            self?.searchIconLoadProgress = state.phase == .loading ? state.progress : 0
+        }
+        loadStateObserver = state.addChangeObserver(follow)
+        follow(state)
+    }
+
+    // While a page loads (progress above 0 and below 1) the icon plays a loop in time: the server may wait with the progress
+    // unchanged, and the icon still moves. At 0 or 1 it rests as `searchIcon`.
+    private func updateSearchIconAnimation() {
+        let loading = searchIconLoadProgress > 0 && searchIconLoadProgress < 1
+        // The leading magnifier or, when the default search button shows instead, its icon: either one is enough.
+        let hasIcon = searchIcon != nil || (showsDefaultSearchButton && searchButtonStyle == .icon)
+        let engineLoops = loading && engineIconPlays
+        updateSearchButtonEngineIcon(plays: engineLoops)
+        let animates = loading && !engineLoops && searchIconAnimatesFramesWithoutEngine && hasIcon
+        if animates {
+            startSearchIconLoop()
+        } else {
+            stopSearchIconLoop()
+        }
+        showSearchIconFrame(phase: animates ? searchIconPhase : nil)
+    }
+
+    // The engine plays the default search button's icon for the whole load (`input` active, looping) and stops at its end.
+    private func updateSearchButtonEngineIcon(plays: Bool) {
+        let item = searchButtonItem
+        if plays {
+            guard item.animationURL == nil, let url = searchIconAnimationURL(for: resolvedSearchIconEngine) else { return }
+            item.animationLoops = true
+            item.animationURL = url
+            // Setting the URL only prepares the player (the file is read on the next turn): it plays when it is ready.
+            let control = item.itemControl
+            control.onAnimationLoaded = { [weak control, weak self] in
+                guard self?.searchButtonEnginePlays == true else { return }
+                control?.restartAnimation()
+            }
+            control.restartAnimation()
+        } else if searchButtonEnginePlays {
+            item.itemControl.onAnimationLoaded = nil
+            item.animationURL = nil
+            item.animationLoops = false
+        }
+        searchButtonEnginePlays = plays
+    }
+
+    private var searchButtonEnginePlays = false
+    private var searchIconTimer: Timer?
+    private var searchIconLoopStart = Date()
+
+    // The share of the loop that has run; the tests set it.
+    var searchIconPhase: Double = 0
+
+    var isSearchIconAnimating: Bool { searchIconTimer != nil }
+
+    private func startSearchIconLoop() {
+        guard searchIconTimer == nil else { return }
+        searchIconLoopStart = Date()
+        let timer = Timer(timeInterval: CYLSearchIconFrames.loopDuration / Double(CYLSearchIconFrames.frameCount), repeats: true) { [weak self] timer in
+            guard let self else { timer.invalidate(); return }
+            self.searchIconPhase = Date().timeIntervalSince(self.searchIconLoopStart) / CYLSearchIconFrames.loopDuration
+            self.showSearchIconFrame(phase: self.searchIconPhase)
+        }
+        RunLoop.main.add(timer, forMode: .common)
+        searchIconTimer = timer
+    }
+
+    private func stopSearchIconLoop() {
+        searchIconTimer?.invalidate()
+        searchIconTimer = nil
+        searchIconPhase = 0
+    }
+
+    // `phase` nil: the resting icon. The default search button shows the icon while the leading magnifier hides: its image takes
+    // the same frames, and the resting icon again when the load ends (only if the frames were drawn, so an image the app set stays).
+    func showSearchIconFrame(phase: Double?) {
+        if let phase, let icon = searchIcon {
+            searchIconView.image = CYLSearchIconFrames.image(of: icon, phase: phase)
+        } else {
+            searchIconView.image = searchIcon
+        }
+        guard searchButtonStyle == .icon else { return }
+        let resting = searchButtonImage ?? CYLSearchResources.magnifierIcon
+        if let phase, showsDefaultSearchButton, let resting {
+            searchButtonItem.image = CYLSearchIconFrames.image(of: resting, phase: phase)
+            searchButtonShowsFrame = true
+        } else if searchButtonShowsFrame {
+            searchButtonItem.image = resting
+            searchButtonShowsFrame = false
+        }
+    }
+
+    private var searchButtonShowsFrame = false
 
     private var customSearchIconTintColor: UIColor?
 
@@ -848,7 +1078,10 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         old.itemControl.removeFromSuperview()
         old.searchBarView = nil
         searchButtonItem = item
+        searchButtonShowsFrame = false
+        searchButtonEnginePlays = false
         rebuildItemStack()
+        updateSearchIconAnimation()
     }
 
     private func searchButtonTapped() {
@@ -1234,6 +1467,13 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         didSet { applyStyle() }
     }
 
+    /**
+     * The look of the Cancel button: its title (the default) or a cross in a grey circle.
+     */
+    @objc public var cancelButtonStyle = CYLSearchBarCancelButtonStyle.text {
+        didSet { if cancelButtonStyle != oldValue { applyStyle() } }
+    }
+
     private var customCancelButtonTitle: String?
 
     /**
@@ -1353,6 +1593,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     public static func editingBar(placeholder: String?, actionTitle: String) -> CYLSearchBarView {
         let bar = CYLSearchBarView(frame: .zero)
         bar.isEditingBar = true
+        bar.isPlacedByCore = true
         bar.searchIcon = nil
         bar.placeholder = placeholder
         bar.showsCancelButton = true
@@ -2412,15 +2653,28 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         voiceButton.tintColor = searchIconTintColor
         clearButton.tintColor = searchIconTintColor
         // A configuration updates the title at once (a legacy button could keep drawing the previous one).
-        var configuration = cancelButton.configuration ?? .plain()
-        configuration.attributedTitle = AttributedString(NSAttributedString(string: cancelButtonTitle, attributes: [.font: cancelFont]))
-        configuration.titleLineBreakMode = .byClipping
-        cancelButton.configuration = configuration
+        cancelButton.configuration = cancelConfiguration()
         // The title may be drawn smaller to fit; VoiceOver and the large content viewer still get the whole title.
         cancelButton.accessibilityLabel = cancelButtonTitle
         cancelButton.largeContentTitle = cancelButtonTitle
         multiSearchView.applyStyle()
         setNeedsLayout()
+    }
+
+    private func cancelConfiguration() -> UIButton.Configuration {
+        if cancelButtonStyle == .icon {
+            var configuration = UIButton.Configuration.filled()
+            configuration.image = UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 15, weight: .semibold))
+            configuration.baseBackgroundColor = .tertiarySystemFill
+            configuration.baseForegroundColor = .secondaryLabel
+            configuration.cornerStyle = .capsule
+            configuration.contentInsets = .zero
+            return configuration
+        }
+        var configuration = Self.plainConfiguration(insets: NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+        configuration.attributedTitle = AttributedString(NSAttributedString(string: cancelButtonTitle, attributes: [.font: cancelFont]))
+        configuration.titleLineBreakMode = .byClipping
+        return configuration
     }
 
     private var cancelFont: UIFont {
@@ -2452,6 +2706,43 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     // MARK: - Layout
+
+    /**
+     * Whether a bar placed directly in a view controller's view moves to the navigation bar when it appears. true by
+     * default; set false to keep it where you put it. `embedInNavigationBar(of:)` moves it at once.
+     */
+    @objc public var embedsInNavigationBar: Bool {
+        get { embedsInNavigationBarChoice ?? true }
+        set { embedsInNavigationBarChoice = newValue }
+    }
+
+    // nil until the integrator sets `embedsInNavigationBar`: only then is the automatic move left unreported.
+    var embedsInNavigationBarChoice: Bool?
+    var reportedNavigationBarPlacement = false
+    // A bar the core lays out itself (the search page's field, an editing bar) is never moved or reported.
+    var isPlacedByCore = false
+    // A search controller moves its bar while it is presented: it goes to a navigation bar through `install(in:)` only.
+    var isOwnedBySearchController = false
+
+    // Whether the bar was added to a view that was not on screen yet, as in `viewDidLoad`.
+    private var wasAddedOffScreen = false
+
+    override public func didMoveToSuperview() {
+        super.didMoveToSuperview()
+        wasAddedOffScreen = superview != nil && superview?.window == nil
+    }
+
+    override public func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil, isPageSearchBar else { return }
+        if wasAddedOffScreen {
+            // The page is appearing and its layout is complete: moving now lets the bar arrive with the push animation.
+            embedByDefault()
+        } else {
+            // Added to a page on screen: the caller constrains the bar after adding it, so wait for that.
+            DispatchQueue.main.async { [weak self] in self?.embedByDefault() }
+        }
+    }
 
     /**
      * True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width.
@@ -2545,7 +2836,16 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         // At large text sizes the text keeps at least this share of the bar; Cancel and the accessory views shrink first.
         let available = max(0, trailing - leading)
         let minimumTextWidth = max(44, floor(available * Self.minimumTextShare))
-        if showsCancelButtonNow && !isIconified {
+        if showsCancelButtonNow && !isIconified && cancelButtonStyle == .icon {
+            // A circle of the field's height, never larger than the text's share leaves.
+            let side = min(fieldHeight, max(0, available - minimumTextWidth))
+            cancelButton.frame = CGRect(x: trailing - side, y: y + floor((fieldHeight - side) / 2), width: side, height: side).inset(
+                by: CYLSearchBarAppearance.margins(of: cancelButtonMarginsProvider, bar: self, active: isSearchActive,
+                                                   resting: .zero))
+            // UIKit keeps the cross where it sat in the button's former size until the button is told to lay out again.
+            cancelButton.setNeedsLayout()
+            trailing -= side + Self.spacing
+        } else if showsCancelButtonNow && !isIconified {
             // The title's own width: a button's fitting size can lag behind a title or font set in the same pass.
             let titleWidth = CYLSearchBarAppearance.textWidth(cancelButtonTitle, font: cancelFont)
             let maximumWidth = max(44, floor(available * Self.maximumCancelShare))

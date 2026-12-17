@@ -60,3 +60,10 @@ Every new integration rule updates, in the same change, `AGENTS.md`,
 
 Every new integration rule updates, in the same change, `AGENTS.md`,
 `instructions.md`, and the affected skills.
+
+## Integrator skills and the Claude plugin (added 2026-12-16)
+
+- `.claude-plugin/plugin.json` lists the **integrator-facing** skills one by one (`skills` is an array of directories: `./.agents/skills/<name>`, or `./docs/skills/<name>` for the third-party guide). Today: `cyl-search-integration`, `cyl-api-map`, `cyl-accessibility-i18n`. Every other skill in `.agents/skills` is maintainer process for this repository: it still reaches the mirror, but the plugin does not load it.
+- **A new integrator skill is not exposed until its path is added to `plugin.json`**, in the same pull request as the skill. Check with `claude plugin validate .`: it must list exactly the intended skills. The skill table of the mirror README template (`scripts/spm-mirror-README.md`) must equal that list.
+- `scripts/sync-spm-mirror.sh` publishes `.agents/skills`, `docs/skills` and `.claude-plugin` to the mirror (each only when the commit has it) and replaces everything else there; never edit the mirror by hand. The whole flow (edit, merge, sync, verify, install) is in sections 8 to 10 of [../learn-codebase/README.md](../learn-codebase/README.md).
+- The split was decided on 2026-12-16 from the full skill texts (record: `docs/task-log.md`); the owner can change it.

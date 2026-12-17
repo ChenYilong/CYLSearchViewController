@@ -7,6 +7,9 @@ import {
 } from 'cyl-collection-view-classify-menu';
 import { CYLBadgeAppearance } from 'cyl-badge';
 import { CYLSearchResources } from './CYLSearchResources';
+import {
+  CYLSearchIconEngines, CYLSearchLoadProgressHUD, CYLSearchPageLoadState, CYLSearchURLCompletion
+} from './CYLSearchPageLoad';
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.
 
@@ -1283,6 +1286,31 @@ export class CYLSearchBarItem {
   }
 }
 
+// The built-in search icon file of an engine (`CYLSearchIcon.*` in the rawfile folder of the core), the asset URL the
+// item's engine view plays; Rive names its artboard and state machine in the fragment as on the other platforms.
+function cylSearchIconEngineFile(engine: string | undefined): string | undefined {
+  switch (engine) {
+    case 'Lottie':
+      return 'asset:CYLSearchIcon.json';
+    case 'GIF':
+      return 'asset:CYLSearchIcon.gif';
+    case 'Rive':
+      return 'asset:CYLSearchIcon.riv#artboard=SEARCH&input=active&stateMachine=SEARCH_Interactivity';
+    case 'SVGA':
+      return 'asset:CYLSearchIcon.svga';
+    default:
+      return undefined;
+  }
+}
+
+/**
+ * The look of the Cancel button (`cancelButtonStyle`): `Text` is its title (the default), `Icon` a cross in a grey circle.
+ */
+export enum CYLSearchBarCancelButtonStyle {
+  Text = 0,
+  Icon = 1
+}
+
 /**
  * The look of the back and forward buttons (`backForwardButtonStyle`): `Flat` is a solid circle, `LiquidGlass` a
  * translucent, lightly bordered circle that lets the page behind show through.
@@ -1826,6 +1854,90 @@ export class CYLSearchBarView {
    * still gets the text as typed. False by default (Android `isURLField`).
    */
   isURLField: boolean = false;
+  /**
+   * The look of the Cancel button: its title (the default) or a cross in a grey circle (`CYLSearchBarCancelButtonStyle`).
+   */
+  @Trace cancelButtonStyle: CYLSearchBarCancelButtonStyle = CYLSearchBarCancelButtonStyle.Text;
+  /**
+   * The search engine of `submittedAddress`: a URL with `{query}` for the encoded text.
+   */
+  searchEngineURLTemplate: string = CYLSearchURLCompletion.defaultSearchEngineURLTemplate;
+  /**
+   * The progress of a page load, 0 to 1, that `bindLoadState` keeps; the search icon plays its engine animation between
+   * 0 and 1 (the frame loop of the static icon is not drawn on HarmonyOS).
+   */
+  @Trace searchIconLoadProgress: number = 0;
+  /**
+   * The engine that plays the search icon (a `CYLSearchIconEngines` value); empty lets the bar choose (`resolvedSearchIconEngine`).
+   */
+  @Trace preferredSearchIconEngine: string = '';
+  /**
+   * Whether a bar that has no engine to play the icon animates the static icon by frames: true by default. HarmonyOS
+   * keeps the setting; ArkUI draws the engine icon only.
+   */
+  searchIconAnimatesFramesWithoutEngine: boolean = true;
+  private loadStateToken: number = -1;
+  private boundLoadState: CYLSearchPageLoadState | undefined = undefined;
+
+  /**
+   * The core's magnifier, a template image that takes the tint: the icon of a bar that shows one (`searchIcon = CYLSearchBarView.defaultSearchIcon`).
+   */
+  static get defaultSearchIcon(): Resource {
+    return $r('app.media.cyl_search_magnifier');
+  }
+
+  /**
+   * The address to load for the field's text: a web address is completed, anything else is searched with
+   * `searchEngineURLTemplate`. Empty when the field is empty.
+   */
+  submittedAddress(): string {
+    return CYLSearchURLCompletion.address(this.text, this.searchEngineURLTemplate);
+  }
+
+  /**
+   * The engines the app loaded (`CYLSearchIconEngines.available()`).
+   */
+  availableSearchIconEngines(): string[] {
+    return CYLSearchIconEngines.available();
+  }
+
+  /**
+   * The engine that plays the icon: `preferredSearchIconEngine` when loaded, else the only loaded engine besides GIF, else
+   * undefined (the static icon).
+   */
+  resolvedSearchIconEngine(): string | undefined {
+    return CYLSearchIconEngines.resolve(this.preferredSearchIconEngine, CYLSearchIconEngines.available());
+  }
+
+  /**
+   * Follows a page load: `isLoading` is true while the state loads and `searchIconLoadProgress` is its progress; a second
+   * call replaces the first binding. `hud`, when given, shows the progress as well (a `CYLSearchLoadProgressHUD` that the
+   * page draws with `CYLSearchLoadProgressHUDView`).
+   */
+  bindLoadState(state: CYLSearchPageLoadState, hud?: CYLSearchLoadProgressHUD): void {
+    this.unbindLoadState();
+    this.boundLoadState = state;
+    const apply = (value: CYLSearchPageLoadState): void => {
+      this.isLoading = value.isLoading;
+      this.searchIconLoadProgress = value.isLoading ? value.progress : 0;
+    };
+    this.loadStateToken = state.addChangeObserver(apply);
+    apply(state);
+    if (hud !== undefined) {
+      hud.bind(state);
+    }
+  }
+
+  /**
+   * Stops following the state of `bindLoadState`.
+   */
+  unbindLoadState(): void {
+    if (this.boundLoadState !== undefined) {
+      this.boundLoadState.removeChangeObserver(this.loadStateToken);
+    }
+    this.boundLoadState = undefined;
+    this.loadStateToken = -1;
+  }
 
   /**
    * The URL field preset, for a field that holds an address: the URL keyboard (`InputType.URL`), Go as the return key
@@ -1874,7 +1986,7 @@ export class CYLSearchBarView {
   get searchButtonItem(): CYLSearchBarItem {
     const signature = `${this.searchButtonStyle}|${this.searchButtonTitle ?? ''}|${this.defaultSearchButtonTitle}|` +
       `${this.searchButtonImage === undefined ? 0 : 1}|${this.searchButtonLookRevision}|` +
-      `${this.isLoading ? this.defaultStopButtonTitle : ''}`;
+      `${this.isLoading ? this.defaultStopButtonTitle : ''}|${this.resolvedSearchIconEngine() ?? ''}`;
     if (this.searchButtonModel === undefined || signature !== this.searchButtonSignature) {
       this.searchButtonSignature = signature;
       const item = this.makeSearchButtonItem();
@@ -2012,6 +2124,10 @@ export class CYLSearchBarView {
     const item = new CYLSearchBarItem(look.itemStyle, look.title,
       look.usesBuiltInImage ? builtInImage : this.searchButtonImage);
     item.itemAccessibilityIdentifier = 'CYLSearchBarSearchButton';
+    const engineFile = this.isLoading || !look.usesBuiltInImage ? undefined : cylSearchIconEngineFile(this.resolvedSearchIconEngine());
+    if (engineFile !== undefined) {
+      item.animationURL = engineFile;
+    }
     item.cornerRadius = look.cornerRadius;
     item.itemHeight = look.itemHeight;
     item.contentInsets = look.contentInsets;
@@ -3994,6 +4110,19 @@ export struct CYLSearchBarComponent {
         }
         this.field()
         if (this.searchBarView.cancelButtonVisible) {
+          if (this.searchBarView.cancelButtonStyle === CYLSearchBarCancelButtonStyle.Icon) {
+            SymbolGlyph($r('sys.symbol.xmark_circle_fill'))
+              .fontSize(20)
+              .fontColor([this.tint()])
+              .constraintSize({ minWidth: 44, minHeight: 44 })
+              .enabled(this.searchBarView.cancelButtonEnabled)
+              .margin(this.insetsMargin(this.searchBarView.resolvedCancelButtonMargins))
+              .transition(TransitionEffect.OPACITY)
+              .accessibilityText(this.resolvedText(this.searchBarView.cancelButtonTitle))
+              .onClick(() => {
+                this.searchBarView.cancelTapped();
+              })
+          } else {
           Text(this.searchBarView.cancelButtonTitle)
             .fontSize(this.searchBarView.cancelButtonFont ?? this.searchBarView.font)
             .fontColor(this.tint())
@@ -4007,6 +4136,7 @@ export struct CYLSearchBarComponent {
             .onClick(() => {
               this.searchBarView.cancelTapped();
             })
+          }
         }
         if (this.searchBarView.showsBackForwardButtons) {
           this.backForwardButton('›', false)

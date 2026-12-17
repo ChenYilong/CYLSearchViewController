@@ -84,6 +84,31 @@ public final class CYLSearchResources: NSObject {
         }
     }
 
+    // The built-in animated search icons, by engine. Rive: the SEARCH artboard of icons.riv (white strokes), its state machine
+    // SEARCH_Interactivity and the boolean input `active`, as CYLTabBarController's Rive tab bar plays it. Lottie: one white-stroke
+    // layer (the glass circling), a one-colour file, so the item's tint colours it. SVGA: the 96 x 96 tab search icon (Apache-2.0, see NOTICE.md in the bundle). GIF: 24 frames drawn by scripts/generate-search-icon-gif.swift (original work). PAG has no file yet.
+    static func searchIconAnimationURL(engine: String?) -> URL? {
+        switch engine {
+        case CYLSearchIconEngines.rive:
+            return resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "riv")?.cylAddingAnimationOptions([
+                "artboard": "SEARCH", "stateMachine": "SEARCH_Interactivity", "input": "active",
+            ])
+        case CYLSearchIconEngines.lottie:
+            return resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "json")
+        case CYLSearchIconEngines.gif:
+            return resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "gif")
+        case CYLSearchIconEngines.svga:
+            return resourceBundle?.url(forResource: "CYLSearchIcon", withExtension: "svga")
+        default:
+            return nil
+        }
+    }
+
+    // Whether the engine's file draws white strokes of its own (Rive), so it needs a dark background behind it.
+    static func searchIconAnimationIsWhite(engine: String?) -> Bool {
+        engine == CYLSearchIconEngines.rive
+    }
+
     // The core's own search bar icons: image files, the same on every platform (docs/instructions/resources.md). A
     // template, so they take the tint as the SF Symbols did. The SF Symbol shows only when the bundle is missing.
     static var magnifierIcon: UIImage? {

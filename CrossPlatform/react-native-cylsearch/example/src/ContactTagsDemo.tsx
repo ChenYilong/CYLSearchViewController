@@ -259,6 +259,7 @@ export function ContactTagsDemo({
         </Text>
         {/* The remark name: the core field with the navigation preset (one input look), not a TextInput. */}
         <CYLSearchBarView
+          embedsInNavigationBar={false}
           style={styles.nameField}
           navigationFieldStyle
           searchButtonStyle="text"
@@ -480,6 +481,7 @@ function Editor({
       <KeyboardAvoidingView style={styles.fill} behavior="padding">
         {/* The search field is this library's CYLSearchBarView. */}
         <CYLSearchBarView
+          embedsInNavigationBar={false}
           style={styles.search}
           navigationFieldStyle
           placeholder={text('search')}

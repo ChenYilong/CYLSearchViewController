@@ -36,6 +36,7 @@ COMPONENT = {
     ('CYLSearchBarItemView', 'init(item:)'): '`<cyl-search-bar>` draws each item of `items` (`CYLSearchBarItem.itemDictionary()`)',
     ('CYLSearchBarItemView', None): '`<cyl-search-bar-item>` (component)',
     ('CYLSearchBarItemView', 'item'): '`<cyl-search-bar-item item="…">` (its `item` property)',
+    ('CYLSearchLoadProgressHUD', 'hud'): '`CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (no HUD view object; the page draws a bar from them, `onChange` runs `setData`)',
     ('CYLSearchView', 'suggestionCacheTitleLabel'): '`CYLSearchView.suggestionCacheTitle`',
     ('CYLSearchView', 'clearSuggestionCacheButton'): '`CYLSearchView.clearSuggestionCache()` (the header button calls it)',
     # The merged CYLSearchBar core (docs/search-core-merge.md).
@@ -72,6 +73,7 @@ COMPONENT = {
     ('CYLSearchController', 'install(in:)'): '`<cyl-search inline>` (drawn in place, always open)',
     ('CYLSearchController', 'showEmptyView(scenario:)'): '`CYLSearchController.showEmptyViewForScenario`',
     ('CYLSearchNavigationBar', 'position(for:)'): 'N/A: WeChat\'s custom navigation bar always reaches under the status bar (`<cyl-search-navigation-bar>` pads by `statusBarHeight`)',
+    ('CYLSearchBarView', 'embedsInNavigationBar'): 'N/A: a component cannot give a page a navigation bar at run time (`"navigationStyle": "custom"` is page config), so there is no default move; `<cyl-search-navigation-bar>` is the entry and a page declares it',
     ('CYLSearchBarView', 'embedInNavigationBar(of:)'): '`<cyl-search-navigation-bar>` (a page with `"navigationStyle": "custom"` declares it; a page cannot be given a bar at run time)',
     ('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)'): '`CYLSearchTableViewController.searchControllerUpdateResultsFor`',
     ('CYLSearchTableViewController', 'showEmptyView(scenario:)'): '`CYLSearchTableViewController.showEmptyViewForScenario`',
@@ -134,6 +136,7 @@ def has_member(text, owner, name):
     patterns = [
         r'^\s+(?:static\s+)?(?:async\s+)?(?:get\s+|set\s+)?' + re.escape(name) + r'\s*\(',   # method, getter, setter
         r'\bthis\.' + re.escape(name) + r'\s*=',                                            # field
+        r'^ {2}' + re.escape(name) + r'\s*[=;]',                                            # class field declaration
     ]
     if any(re.search(p, body, re.M) for p in patterns):
         return True

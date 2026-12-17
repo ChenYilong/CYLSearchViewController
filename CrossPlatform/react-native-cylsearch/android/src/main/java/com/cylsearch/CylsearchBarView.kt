@@ -12,6 +12,8 @@ import com.cyl.search.CYLSearchBarAppearance
 import com.cyl.search.CYLSearchBarItem
 import com.cyl.search.CYLSearchBarMode
 import com.cyl.search.CYLSearchBarBackForwardButtonStyle
+import com.cyl.search.CYLSearchBarCancelButtonStyle
+import com.cyl.search.CYLSearchURLCompletion
 import com.cyl.search.CYLSearchBarPreset
 import com.cyl.search.CYLSearchBarStyle
 import com.cyl.search.CYLSearchBarView
@@ -45,7 +47,6 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
 
   init {
     bar.delegate = this
-    attachBar()
   }
 
   private var toolbar: Toolbar? = null
@@ -54,7 +55,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
    * `embedsInNavigationBar`: the bar sits in a toolbar (the Android navigation bar) the view creates and the core sizes it
    * (CYLSearchBarView.embedInToolbar): the bar fills the width beside the back arrow, with no width or margin from here.
    */
-  var embedsInNavigationBar: Boolean = false
+  var embedsInNavigationBar: Boolean = true
     set(value) {
       if (field != value) {
         field = value
@@ -86,6 +87,8 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
         removeView(it)
         toolbar = null
       }
+      // Kept where this view put it: the core must not move it into the activity's toolbar.
+      bar.embedsInNavigationBar = false
       addView(bar, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
     }
   }
@@ -135,6 +138,28 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     set(value) { field = value; applyBackForward() }
   var backForwardButtonStyle = CYLSearchBarBackForwardButtonStyle.Flat
     set(value) { field = value; applyBackForward() }
+
+  /** The Cancel button look and the search engine, kept here so a bar made later (`editingBar`) gets them too. */
+  var cancelButtonStyle = CYLSearchBarCancelButtonStyle.Text
+    set(value) { field = value; applyBarLook() }
+  var searchEngineURLTemplate = CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
+    set(value) { field = value; applyBarLook() }
+
+  /** The search icon animation of a page load, kept here for the same reason. */
+  var searchIconLoadProgress = 0f
+    set(value) { field = value; applyBarLook() }
+  var preferredSearchIconEngine: String? = null
+    set(value) { field = value; applyBarLook() }
+  var searchIconAnimatesFramesWithoutEngine = true
+    set(value) { field = value; applyBarLook() }
+
+  private fun applyBarLook() {
+    bar.cancelButtonStyle = cancelButtonStyle
+    bar.searchEngineURLTemplate = searchEngineURLTemplate
+    bar.searchIconLoadProgress = searchIconLoadProgress
+    bar.preferredSearchIconEngine = preferredSearchIconEngine
+    bar.searchIconAnimatesFramesWithoutEngine = searchIconAnimatesFramesWithoutEngine
+  }
 
   private fun applyBackForward() {
     bar.showsBackForwardButtons = showsBackForwardButtons
@@ -211,6 +236,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
     bar = if (editing) CYLSearchBarView.editingBar(reactContext, placeholder, actionTitle) else CYLSearchBarView(reactContext).also { it.placeholder = placeholder }
     bar.delegate = this
     applyBackForward()
+    applyBarLook()
     if (editing) {
       bar.editingSubmitHandler = { view, text ->
         emit("topEditingSubmit", "text" to text)
@@ -621,4 +647,9 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   }
 
   private fun JSONObject.toMap(): Map<String, Any?> = keys().asSequence().associateWith { key -> plain(opt(key)) }
+
+  // Last: attachBar reads the properties declared above, which are initialised in declaration order.
+  init {
+    attachBar()
+  }
 }

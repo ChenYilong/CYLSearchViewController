@@ -128,6 +128,24 @@ Every example's Discover "topics" header shows the refresh icon, never ClassifyM
 
 The Discover search bar must sit in the navigation bar of the current view; a view without one gets a navigation bar created by the core. The core guarantees it by one entry point per platform; an example never lays the bar out by hand.
 - **iOS** `CYLSearchBarView`: `@objc @discardableResult func embedInNavigationBar(of viewController: UIViewController) -> UINavigationBar`. The view controller has a `navigationController`: the bar becomes `navigationItem.titleView` and the controller's navigation bar is returned. It has none: the core installs a `CYLSearchNavigationBar` (a `UINavigationBar` holding this bar as its title view, background under the status bar) at the top of the view controller's view and returns it. After the call a navigation bar always exists. Unit tests for both branches: the bar exists, and the content below starts at or after the bar's maxY (the bar never covers a view). Measure the title view frame on iOS 17.5, 26.5 and 27.2; do not assume the sizing.
+- **iOS default (2026-12-13)**: no call is needed. A bar that is a direct subview of a view controller's view moves to the
+  navigation bar when it appears (`embedsInNavigationBar`, true by default); it stays put with `false`, in a container, a table
+  header or a search controller, when the navigation bar is hidden or already has a title view, and DEBUG builds log it.
+  Same default on the other platforms (2026-12-14, owner: "align with iOS: embedsInNavigationBar true by default"):
+  - **Android** `CYLSearchBarView.embedsInNavigationBar` (true by default; `CYLSearchBarEmbedByDefault.kt`): a bar that is a
+    direct child of an `AppCompatActivity` page (the content frame, or the view set as content) moves into the toolbar one
+    main-thread turn after it is attached (`embedInToolbar(activity, page)`; a toolbar is created at the top of a vertical
+    `LinearLayout` page, so the content stays below it). Not moved: `false`, a bar already in a toolbar, `CYLSearchBarMode.Multiple`,
+    a scroll container or list, any container that is not the page, a page that does not stack its children, a plain `Activity`.
+    Debug builds log a bar left outside when neither API was called.
+  - **Flutter, React Native**: the prop `embedsInNavigationBar` is true by default (Dart, TypeScript, the Android views, and the
+    codegen default that the iOS views read); the editing bar and `mode: multiple` always send false. The examples pass `false`
+    for every bar that stays in the page, as the five iOS pages do. The Flutter and React Native iOS bars now take the true default.
+  - TODO (limits): **HarmonyOS** and the **mini program** cannot move a component into a page's title at run time, so the
+    default has no literal equal there: the entry stays `CYLSearchNavigationPage` and `<cyl-search-navigation-bar>`, which a page
+    declares (rows marked N/A in the alignment tables). Android fragment pages (a bar inside a fragment's view, under a container)
+    are not moved: they call `embedInToolbar` or use the page's own toolbar. Not run locally: the Robolectric test
+    `CYLSearchBarEmbedByDefaultTest` and the Kotlin of the two Android wrappers (GitHub CI compiles them); not seen on a device.
 - **Bridges (Flutter, React Native)**: the existing bar view gets a prop `embedsInNavigationBar` (Flutter `embedsInNavigationBar`); the native view then renders the `CYLSearchNavigationBar`, so iOS has one code path. Flutter places it as `Scaffold.appBar` (`PreferredSize`), React Native reserves its height under the safe area.
 - **Android** `CYLSearchBarView`: `embedInToolbar(activity/fragment)`: use the existing `Toolbar` / action bar, otherwise create a `MaterialToolbar` at the top of the content and put the bar in it.
 - **HarmonyOS**: a `NavDestination` title builder; a page without a `Navigation` is wrapped in one by the core.

@@ -62,6 +62,19 @@ class CYLSearchURLCompletionTest {
     }
 
     @Test
+    fun submittedTextThatIsNoAddressIsSearched() {
+        fun address(text: String) = CYLSearchURLCompletion.addressFor(text, "https://s.example/?q={query}")
+        assertEquals("https://s.example/?q=swift", address("swift"))
+        assertEquals("https://s.example/?q=a%20%26%20b", address("a & b"))
+        assertEquals("https://s.example/?q=%E4%B8%AD%E6%96%87", address("中文"))
+        assertEquals("https://example.com/a", address("example.com/a"))
+        assertEquals("http://localhost:8080", address("localhost:8080"))
+        assertEquals("https://myhost:3000/x", address("myhost:3000/x"))
+        assertEquals("https://a.b/c d", address("https://a.b/c d"))
+        assertEquals("", address("  "))
+    }
+
+    @Test
     fun whitespaceIsTrimmedAndAnEmptyTextStaysEmpty() {
         assertEquals("https://example.com", completed("  example.com \n"))
         assertEquals("https://example.com", completed(" https://example.com "))

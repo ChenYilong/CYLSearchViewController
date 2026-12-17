@@ -77,6 +77,10 @@ export interface NativeProps extends ViewProps {
    */
   showsEmptyResultsPlaceholder?: boolean;
   /**
+   * Shows the reserved "Text that you copied" tag while the clipboard holds text (Android core). Default false.
+   */
+  showsCopiedTextTag?: boolean;
+  /**
    * "noSearchResults" or "noContent".
    */
   emptyResultsScenario?: string;

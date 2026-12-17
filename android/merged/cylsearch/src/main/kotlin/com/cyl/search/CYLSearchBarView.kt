@@ -15,10 +15,13 @@ import android.graphics.drawable.Animatable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
+import android.content.res.Configuration
 import android.graphics.drawable.LayerDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.Parcelable
+import android.os.SystemClock
+import androidx.core.graphics.ColorUtils
 import android.text.Editable
 import android.text.InputFilter
 import android.text.InputType
@@ -303,6 +306,17 @@ interface CYLSearchBarViewDelegate {
 }
 
 /**
+ * The look of the Cancel button of `showsCancelButton` (iOS `CYLSearchBarCancelButtonStyle`).
+ */
+enum class CYLSearchBarCancelButtonStyle {
+    /** The word `cancelButtonTitle` (the default). */
+    Text,
+
+    /** A cross in a grey circle after the field, as tall as the field; `cancelButtonTitle` is its content description. */
+    Icon,
+}
+
+/**
  * A configurable search bar (iOS `CYLSearchBarView`): a rounded field with a magnifier, text and clear button, views
  * of the host inside the field after the text (a camera, a "Search" button) or before the field (a back button), and
  * an optional Cancel button. `mode = Multiple` turns it into several searches side by side. Sizes are in dp,
@@ -572,7 +586,175 @@ class CYLSearchBarView @JvmOverloads constructor(
         set(value) {
             field = value
             updateButtonImages()
+            updateSearchIconAnimation()
         }
+
+    // Search icon animation
+
+    /**
+     * The progress of a page load, 0 to 1, that animates the search icon: from the start of the load (above 0) to its end (1) the
+     * icon plays, and at 0 or 1 it rests as `searchIcon`. Feed it from the web view's progress, or follow a
+     * `CYLSearchPageLoadState` with `bindLoadState`.
+     */
+    var searchIconLoadProgress: Float = 0f
+        set(value) {
+            if (field == value) return
+            field = value
+            updateSearchIconAnimation()
+        }
+
+    /**
+     * The animation engine that plays the search icon, one of `CYLSearchIconEngines` ("Lottie", "GIF", "Rive", "PAG", "SVGA"). null (the
+     * default) takes the engine the app loaded; when the app loaded several, name one here, else none plays.
+     */
+    var preferredSearchIconEngine: String? = null
+        set(value) {
+            field = value
+            updateSearchIconAnimation()
+        }
+
+    /**
+     * The engines the app loaded (`CYLSearchIconEngines.available`).
+     */
+    val availableSearchIconEngines: List<String>
+        get() = CYLSearchIconEngines.available
+
+    /**
+     * The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), null when none plays it.
+     */
+    val resolvedSearchIconEngine: String?
+        get() = CYLSearchIconEngines.resolve(preferredSearchIconEngine, availableSearchIconEngines)
+
+    /**
+     * Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame
+     * by frame while the page loads. true by default.
+     */
+    var searchIconAnimatesFramesWithoutEngine: Boolean = true
+        set(value) {
+            field = value
+            updateSearchIconAnimation()
+        }
+
+    private var boundLoadState: CYLSearchPageLoadState? = null
+    private var loadStateObserver: Any? = null
+    private var loadProgressHUD: CYLSearchLoadProgressHUD? = null
+
+    /**
+     * As `bindLoadState(state)`, and a load progress bar (the `TopBar` HUD of CYLTableViewPlaceHolder) along the top edge of
+     * `hudContainer`, the view that wraps the web page, follows the same state. null for either unbinds the bar and ends the HUD.
+     */
+    fun bindLoadState(state: CYLSearchPageLoadState?, hudContainer: ViewGroup?) {
+        loadProgressHUD?.stop()
+        loadProgressHUD = null
+        bindLoadState(state)
+        if (state != null && hudContainer != null) {
+            loadProgressHUD = CYLSearchLoadProgressHUD(state, hudContainer)
+        }
+    }
+
+    /**
+     * Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. null unbinds the bar.
+     * A state can have other observers (`CYLSearchPageLoadState.addChangeObserver`): binding does not replace them.
+     */
+    fun bindLoadState(state: CYLSearchPageLoadState?) {
+        boundLoadState?.let { old -> loadStateObserver?.let { old.removeChangeObserver(it) } }
+        loadStateObserver = null
+        boundLoadState = state
+        if (state == null) {
+            searchIconLoadProgress = 0f
+            return
+        }
+        val follow = { current: CYLSearchPageLoadState ->
+            searchIconLoadProgress = if (current.phase == CYLSearchPageLoadPhase.Loading) current.progress else 0f
+        }
+        loadStateObserver = state.addChangeObserver(follow)
+        follow(state)
+    }
+
+    // Whether an engine plays the default search button's icon: the resolved engine with a built-in file (Lottie, Rive, SVGA,
+    // GIF; PAG has none and falls back to the frames). A file of white strokes needs a dark pill behind it: there the frames
+    // play otherwise. The leading magnifier always plays the frames. While `isLoading` the button is the stop button.
+    private val engineIconPlays: Boolean
+        get() {
+            if (searchButtonStyle != CYLSearchBarSearchButtonStyle.Icon || !showsDefaultSearchButton || isLoading) return false
+            val engine = resolvedSearchIconEngine ?: return false
+            if (CYLSearchResources.searchIconAnimationUri(engine) == null) return false
+            return !CYLSearchResources.searchIconAnimationIsWhite(engine) || searchButtonBackgroundIsDark
+        }
+
+    private val searchButtonBackgroundIsDark: Boolean
+        get() = searchButtonItem.backgroundColor?.let { Color.alpha(it) > 127 && ColorUtils.calculateLuminance(it) < 0.5 } ?: false
+
+    // Declared before `searchButtonItem`, whose first value reads it.
+    private var searchButtonEnginePlays = false
+    private var searchButtonShowsFrame = false
+    private var searchIconLoopStart = 0L
+    private var searchIconLooping = false
+
+    // The share of the loop that has run; the tests set it.
+    internal var searchIconPhase: Double = 0.0
+
+    internal val isSearchIconAnimating: Boolean
+        get() = searchIconLooping
+
+    private val searchIconTicker: Runnable = Runnable {
+        if (searchIconLooping) {
+            searchIconPhase = (SystemClock.uptimeMillis() - searchIconLoopStart) / 1000.0 / CYLSearchIconFrames.LOOP_DURATION
+            showSearchIconFrame(searchIconPhase)
+            postDelayed(searchIconTicker, (CYLSearchIconFrames.LOOP_DURATION * 1000 / CYLSearchIconFrames.FRAME_COUNT).toLong())
+        }
+    }
+
+    // While a page loads (progress above 0 and below 1) the icon plays a loop in time: the server may wait with the progress
+    // unchanged, and the icon still moves. At 0 or 1 it rests as `searchIcon`.
+    private fun updateSearchIconAnimation() {
+        val loading = searchIconLoadProgress > 0f && searchIconLoadProgress < 1f
+        // The leading magnifier or, when the default search button shows instead, its icon: either one is enough.
+        val hasIcon = searchIcon != null || (showsDefaultSearchButton && searchButtonStyle == CYLSearchBarSearchButtonStyle.Icon)
+        val engineLoops = loading && engineIconPlays
+        val animates = loading && !engineLoops && searchIconAnimatesFramesWithoutEngine && hasIcon
+        if (animates) startSearchIconLoop() else stopSearchIconLoop()
+        showSearchIconFrame(if (animates) searchIconPhase else null)
+        updateSearchButtonEngineIcon(engineLoops)
+    }
+
+    // The engine plays the default search button's icon for the whole load (looping) and stops at its end.
+    private fun updateSearchButtonEngineIcon(plays: Boolean) {
+        if (plays == searchButtonEnginePlays) return
+        searchButtonEnginePlays = plays
+        rebuildSearchButton()
+        // The new item's view is made on the next layout: play when it exists.
+        if (plays) post { searchButtonItem.restartAnimation() }
+    }
+
+    private fun startSearchIconLoop() {
+        if (searchIconLooping) return
+        searchIconLooping = true
+        searchIconLoopStart = SystemClock.uptimeMillis()
+        post(searchIconTicker)
+    }
+
+    private fun stopSearchIconLoop() {
+        searchIconLooping = false
+        removeCallbacks(searchIconTicker)
+        searchIconPhase = 0.0
+    }
+
+    // `phase` null: the resting icon. The default search button shows the icon while the leading magnifier hides: its image takes
+    // the same frames, and the resting icon again when the load ends (only if the frames were drawn, so an image the app set stays).
+    private fun showSearchIconFrame(phase: Double?) {
+        val icon = searchIcon
+        searchIconView.setImageDrawable(if (phase != null && icon != null) CYLSearchIconFrames.image(context, icon, phase) else icon)
+        if (searchButtonStyle != CYLSearchBarSearchButtonStyle.Icon || isLoading) return
+        val resting = searchButtonImage ?: ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_search)
+        if (phase != null && showsDefaultSearchButton && resting != null) {
+            searchButtonItem.image = CYLSearchIconFrames.image(context, resting, phase)
+            searchButtonShowsFrame = true
+        } else if (searchButtonShowsFrame) {
+            searchButtonItem.image = resting
+            searchButtonShowsFrame = false
+        }
+    }
 
     /**
      * The magnifier's tint. The theme's secondary text color when null.
@@ -801,6 +983,7 @@ class CYLSearchBarView @JvmOverloads constructor(
             if (field == value) return
             field = value
             rebuildSearchButton()
+            updateSearchIconAnimation()
         }
 
     /**
@@ -887,6 +1070,13 @@ class CYLSearchBarView @JvmOverloads constructor(
                 itemHeight = 28f
                 contentInsets = floatArrayOf(16f, 0f, 16f, 0f)
                 imageSize = SizeF(16f, 16f)
+                // The engine of the app plays its built-in icon for the whole load (`updateSearchButtonEngineIcon`).
+                if (searchButtonEnginePlays && !isLoading) {
+                    CYLSearchResources.searchIconAnimationUri(resolvedSearchIconEngine)?.let {
+                        animationURL = it
+                        animationLoops = true
+                    }
+                }
             }
         }
         item.itemAccessibilityIdentifier = SEARCH_BUTTON_ID
@@ -904,6 +1094,7 @@ class CYLSearchBarView @JvmOverloads constructor(
         old.itemView?.let { (it.parent as? ViewGroup)?.removeView(it) }
         old.searchBarView = null
         searchButtonItem = item
+        searchButtonShowsFrame = false
         updateAccessories()
     }
 
@@ -1061,6 +1252,28 @@ class CYLSearchBarView @JvmOverloads constructor(
             field = value
             applyIconifiedVisibility()
         }
+
+    /**
+     * The look of the Cancel button: its title (the default) or a cross in a grey circle.
+     */
+    var cancelButtonStyle: CYLSearchBarCancelButtonStyle = CYLSearchBarCancelButtonStyle.Text
+        set(value) {
+            field = value
+            applyStyle()
+            applyLayout()
+        }
+
+    /**
+     * The search engine of `submittedAddress`: a URL with `{query}` for the encoded text.
+     */
+    var searchEngineURLTemplate: String = CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
+
+    /**
+     * The address to load for the field's text: a web address is completed, anything else is searched with
+     * `searchEngineURLTemplate`. Empty when the field is empty.
+     */
+    val submittedAddress: String
+        get() = CYLSearchURLCompletion.addressFor(text.orEmpty(), searchEngineURLTemplate)
 
     /**
      * The Cancel title. The localized "Cancel" when null.
@@ -1501,6 +1714,7 @@ class CYLSearchBarView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
+        updateSearchIconAnimation()
         var base: Context? = context
         while (base is ContextWrapper && base !is ComponentActivity) {
             base = base.baseContext
@@ -1511,6 +1725,8 @@ class CYLSearchBarView @JvmOverloads constructor(
             observeAppearLifecycle(base as? LifecycleOwner)
             focusIfAppearing()
         }
+        // One turn later: the page has finished adding its views, and the bar is not re-parented in the middle of an attach.
+        if (embedsInNavigationBar && !embedsInToolbar) post { embedByDefault() }
     }
 
     /**
@@ -1555,6 +1771,9 @@ class CYLSearchBarView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        // The frame loop stops with the window and starts again when the bar is attached while a page loads.
+        searchIconLooping = false
+        removeCallbacks(searchIconTicker)
         stopObservingOutsideTouches()
         stopObservingAppearLifecycle()
         multiSearchBackCallback.remove()
@@ -2115,6 +2334,8 @@ class CYLSearchBarView @JvmOverloads constructor(
         textField.imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_EXTRACT_UI
         textField.contentDescription = CYLSearchResources.localizedString(context, "search.field")
         textContainer.addView(textField, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT))
+        // The clear button comes before the accessories, so the search button (the last view of `accessoryContainer`) is always the last of the field.
+        fieldView.addView(clearButton)
         fieldView.addView(accessoryContainer, LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT))
         (fieldView as CYLFieldLayout).trailingGroup = accessoryContainer
         accessoryContainer.orientation = LinearLayout.HORIZONTAL
@@ -2128,7 +2349,6 @@ class CYLSearchBarView @JvmOverloads constructor(
         submitButton.setOnClickListener { submit() }
         clearButton.contentDescription = CYLSearchResources.localizedString(context, "search.clear")
         clearButton.setOnClickListener { clearTapped() }
-        fieldView.addView(clearButton)
 
         cancelButton.visibility = GONE
         cancelButton.gravity = Gravity.CENTER
@@ -2225,6 +2445,21 @@ class CYLSearchBarView @JvmOverloads constructor(
         button.alpha = if (enabled) 1f else 0.35f
         button.setTextColor(if (night) Color.WHITE else Color.BLACK)
         button.background = backForwardBackground(glass, night)
+    }
+
+    // A grey circle with the built-in cross, in the colors of the current day or night mode.
+    private fun cancelIconBackground(): LayerDrawable {
+        val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val circle = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(if (night) Color.rgb(0x3A, 0x3A, 0x3C) else Color.rgb(0xE9, 0xE9, 0xEB))
+        }
+        val cross = requireNotNull(ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_close)).mutate()
+        cross.setTint(if (night) Color.rgb(0xAE, 0xAE, 0xB2) else Color.rgb(0x63, 0x63, 0x66))
+        return LayerDrawable(arrayOf(circle, cross)).apply {
+            val inset = dp(9f)
+            setLayerInset(1, inset, inset, inset, inset)
+        }
     }
 
     private fun backForwardBackground(glass: Boolean, night: Boolean): GradientDrawable = GradientDrawable().apply {
@@ -2550,8 +2785,14 @@ class CYLSearchBarView @JvmOverloads constructor(
         cancelButton.setTextSize(TypedValue.COMPLEX_UNIT_SP, cancelButtonFontSize ?: size)
         cancelButton.typeface = cancelButtonFont ?: font ?: Typeface.DEFAULT
         cancelButton.setTextColor(tintColor ?: themeColor(android.R.attr.colorAccent))
-        cancelButton.text = cancelButtonTitle
         cancelButton.contentDescription = cancelButtonTitle
+        if (cancelButtonStyle == CYLSearchBarCancelButtonStyle.Icon) {
+            cancelButton.text = ""
+            cancelButton.background = cancelIconBackground()
+        } else {
+            cancelButton.text = cancelButtonTitle
+            cancelButton.background = null
+        }
         if (android.os.Build.VERSION.SDK_INT >= 29) {
             (cursorColor ?: tintColor)?.let { textField.textCursorDrawable?.setTint(it) }
         }
@@ -2650,8 +2891,16 @@ class CYLSearchBarView @JvmOverloads constructor(
             it.height = fieldPixels
             cancelButton.layoutParams = it
         }
-        cancelButton.minWidth = dp(44f)
-        cancelButton.setPadding(dp(4f), 0, dp(4f), 0)
+        if (cancelButtonStyle == CYLSearchBarCancelButtonStyle.Icon) {
+            // A circle: as wide as the field is high.
+            cancelButton.minWidth = fieldPixels
+            cancelButton.maxWidth = fieldPixels
+            cancelButton.setPadding(0, 0, 0, 0)
+        } else {
+            cancelButton.minWidth = dp(44f)
+            cancelButton.maxWidth = Int.MAX_VALUE
+            cancelButton.setPadding(dp(4f), 0, dp(4f), 0)
+        }
         iconButton.layoutParams = LayoutParams(touch, touch, Gravity.CENTER_VERTICAL or when (iconPosition) {
             CYLSearchBarIconPosition.Trailing -> Gravity.END
             CYLSearchBarIconPosition.Center -> Gravity.CENTER_HORIZONTAL
@@ -3030,6 +3279,12 @@ class CYLSearchBarView @JvmOverloads constructor(
                     androidx.core.view.WindowInsetsCompat.Type.systemBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout(),
                 )
                 view.setPadding(safe.left, view.paddingTop, safe.right, view.paddingBottom)
+                // The top: a bar the core made keeps its content below the status bar when it is at the window's top.
+                (view as? CYLSearchNavigationBar)?.applyStatusBarInset(
+                    insets.getInsets(
+                        androidx.core.view.WindowInsetsCompat.Type.statusBars() or androidx.core.view.WindowInsetsCompat.Type.displayCutout(),
+                    ).top,
+                )
                 insets
             }
             androidx.core.view.ViewCompat.requestApplyInsets(toolbar)
@@ -3300,7 +3555,32 @@ class CYLSearchBarView @JvmOverloads constructor(
     var embedsInToolbar: Boolean = false
         private set
 
+    /**
+     * Whether a bar placed directly in an activity's content moves to the toolbar when it is attached (iOS
+     * `embedsInNavigationBar`). True by default; set false to keep it where you put it. `embedInToolbar` moves it at once.
+     * Not moved: a bar already in a toolbar, in a multi search field (`CYLSearchBarMode.Multiple`), in a scroll container or a
+     * list, or anywhere but directly in the page (the activity's content, or a vertical `LinearLayout` that is the page); the
+     * core's own bars (the search page's field, an editing bar) are in the core's containers. Debug builds log a bar that
+     * stays outside a toolbar while neither this property nor `embedInToolbar` was used.
+     */
+    var embedsInNavigationBar: Boolean
+        get() = embedsInNavigationBarChoice ?: true
+        set(value) {
+            embedsInNavigationBarChoice = value
+        }
+
+    // null until the integrator sets `embedsInNavigationBar`: only then is the automatic move left unreported.
+    internal var embedsInNavigationBarChoice: Boolean? = null
+    internal var reportedNavigationBarPlacement: Boolean = false
+
     companion object {
+        /**
+         * The core's magnifier, a template image that takes the tint: the icon of a bar that shows one
+         * (`searchIcon = CYLSearchBarView.defaultSearchIcon(context)`; iOS `defaultSearchIcon`).
+         */
+        @JvmStatic
+        fun defaultSearchIcon(context: Context): Drawable? = ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_search)
+
         private const val NO_SELECTION = -1
         private const val SEARCH_BUTTON_ID = "CYLSearchBarSearchButton"
 
