@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
+Score: 99/100 (609 of 613 rows; API 584/588, demos 25/25; TODO left 4).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -353,7 +353,7 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchBarView.availableSearchIconEngines` |
 | `CYLSearchBarView.resolvedSearchIconEngine` | `CYLSearchBarView.resolvedSearchIconEngine` |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` |
-| `CYLSearchBarView.loadRetryHandler` | TODO |
+| `CYLSearchBarView.loadRetryHandler` | `CYLSearchBarView.loadRetryHandler` |
 | `CYLSearchBarView.bindLoadState(_:hudContainer:)` | `CYLSearchBarView.bindLoadState` |
 | `CYLSearchBarView.bindLoadState(_:)` | `CYLSearchBarView.bindLoadState` |
 | `CYLSearchBarView.searchIconTintColor` | `CYLSearchBarView.searchIconTintColor` |
@@ -590,12 +590,12 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchIconEngines.svga` | `CYLSearchIconEngines.svga` |
 | `CYLSearchIconEngines.all` | `CYLSearchIconEngines.all` |
 | `CYLSearchIconEngines.available` | `CYLSearchIconEngines.available` |
-| **class `CYLSearchLoadErrorPage`** | TODO |
-| `CYLSearchLoadErrorPage.retryHandler` | TODO |
+| **class `CYLSearchLoadErrorPage`** | `CYLSearchLoadErrorPage` |
+| `CYLSearchLoadErrorPage.retryHandler` | `CYLSearchLoadErrorPage.retryHandler` |
 | `CYLSearchLoadErrorPage.scenario` | TODO |
-| `CYLSearchLoadErrorPage.isShowing` | TODO |
-| `CYLSearchLoadErrorPage.init(state:container:)` | TODO |
-| `CYLSearchLoadErrorPage.stop()` | TODO |
+| `CYLSearchLoadErrorPage.isShowing` | `CYLSearchLoadErrorPage.isShowing` |
+| `CYLSearchLoadErrorPage.init(state:container:)` | `new CYLSearchLoadErrorPage(…)` |
+| `CYLSearchLoadErrorPage.stop()` | `CYLSearchLoadErrorPage.stop` |
 | **class `CYLSearchLoadProgressHUD`** | `CYLSearchLoadProgressHUD` |
 | `CYLSearchLoadProgressHUD.hud` | `CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (ArkUI has no HUD view object; `CYLSearchLoadProgressHUDView` draws them as a 3 vp bar) |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | `new CYLSearchLoadProgressHUD(state)` (no container: the page places `CYLSearchLoadProgressHUDView`) |

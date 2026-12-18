@@ -341,6 +341,58 @@ class CYLSearchPageLoadState {
     this.startReported = false;
   }
 }
+/**
+ * The error page of a page that failed to load, without views (iOS `CYLSearchLoadErrorPage`): follows a
+ * `CYLSearchPageLoadState`, says whether the error page shows (`isShowing`), and runs the Retry action: the state leaves the
+ * failure at once (`retryStarted()`), then `retryHandler` reloads the page. The container draws the placeholder while `isShowing`.
+ */
+class CYLSearchLoadErrorPage {
+  /** Called after the Retry action started the retry; the app reloads the page here. */
+  retryHandler: (() => void) | undefined = undefined;
+  private showing: boolean = false;
+  private state: CYLSearchPageLoadState | undefined = undefined;
+  private token: number = -1;
+
+  /** An error page that follows `state` until `stop()` (iOS `init(state:container:)`, without the container). */
+  constructor(state: CYLSearchPageLoadState) {
+    this.state = state;
+    this.token = state.addChangeObserver((value: CYLSearchPageLoadState): void => {
+      this.showing = value.showsFailure;
+    });
+    this.showing = state.showsFailure;
+  }
+
+  /** Whether the error page shows now. */
+  get isShowing(): boolean {
+    return this.showing;
+  }
+
+  /** The description of the failure to show as a hint above the Retry button, else null. */
+  get failureDescription(): string | null {
+    return this.state !== undefined && this.showing ? this.state.failureDescription : null;
+  }
+
+  /** The Retry action: the state leaves the failure, then `retryHandler` runs. Nothing happens while no error page shows. */
+  retry(): void {
+    if (this.state === undefined || !this.showing) {
+      return;
+    }
+    this.state.retryStarted();
+    if (this.retryHandler !== undefined) {
+      this.retryHandler();
+    }
+  }
+
+  /** Stops following the state and hides the error page (iOS `stop()`). */
+  stop(): void {
+    if (this.state !== undefined) {
+      this.state.removeChangeObserver(this.token);
+    }
+    this.state = undefined;
+    this.token = -1;
+    this.showing = false;
+  }
+}
 // MARK: - Pure logic (end)
 
 /**
@@ -408,6 +460,6 @@ struct CYLSearchLoadProgressHUDView {
 }
 
 export {
-  CYLSearchIconEngines, CYLSearchLoadProgressHUD, CYLSearchLoadProgressHUDView, CYLSearchPageLoadPhase,
+  CYLSearchIconEngines, CYLSearchLoadErrorPage, CYLSearchLoadProgressHUD, CYLSearchLoadProgressHUDView, CYLSearchPageLoadPhase,
   CYLSearchPageLoadState, CYLSearchURLCompletion
 };

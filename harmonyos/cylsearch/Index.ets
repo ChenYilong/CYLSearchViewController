@@ -50,6 +50,7 @@ export {
   CYLSearchIconEngines,
   CYLSearchLoadProgressHUD,
   CYLSearchLoadProgressHUDView,
+  CYLSearchLoadErrorPage,
   CYLSearchPageLoadPhase,
   CYLSearchPageLoadState,
   CYLSearchURLCompletion

@@ -1548,3 +1548,46 @@ describe('search icon engines, load observers and submitted address', () => {
     assert.equal(CYLSearchURLCompletion.address('localhost:8080'), 'http://localhost:8080');
   });
 });
+
+describe('CYLSearchLoadErrorPage', () => {
+  const { CYLSearchLoadErrorPage, CYLSearchPageLoadState } = logic;
+  it('showsOnlyWhileTheLoadHasFailed', () => {
+    const state = new CYLSearchPageLoadState();
+    const page = new CYLSearchLoadErrorPage(state);
+    assert.equal(page.isShowing, false);
+    state.pageStarted('https://a.b/');
+    state.pageFailed('https://a.b/', 'offline');
+    assert.equal(page.isShowing, true);
+    assert.equal(page.failureDescription, 'offline');
+    state.pageStarted('https://c.d/');
+    assert.equal(page.isShowing, false);
+    assert.equal(page.failureDescription, null);
+  });
+  it('retryLeavesTheFailureThenCallsTheHandler', () => {
+    const state = new CYLSearchPageLoadState();
+    const page = new CYLSearchLoadErrorPage(state);
+    const order = [];
+    page.retryHandler = () => order.push(`handler:${state.phase}`);
+    page.retry();
+    assert.deepEqual(order, []);
+    state.pageFailed('https://a.b/', null);
+    page.retry();
+    assert.deepEqual(order, ['handler:Loading']);
+    assert.equal(page.isShowing, false);
+  });
+  it('stopFollowsNoMore', () => {
+    const state = new CYLSearchPageLoadState();
+    const page = new CYLSearchLoadErrorPage(state);
+    state.pageFailed(null, null);
+    assert.equal(page.isShowing, true);
+    page.stop();
+    assert.equal(page.isShowing, false);
+    state.pageFailed(null, null);
+    assert.equal(page.isShowing, false);
+  });
+  it('startsShowingWhenTheStateHadFailedAlready', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageFailed(null, 'x');
+    assert.equal(new CYLSearchLoadErrorPage(state).isShowing, true);
+  });
+});

@@ -5,6 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-18): close the HarmonyOS parity rows of PR #69 (branch `claude/keen-turing-qhxdfg`)
+
+- Context: the HarmonyOS table had 59 rows marked TODO; ten were open work (`CYLSearchLoadErrorPage`, `loadRetryHandler`, `CYLSearchPageLifecycle`). The N/A rows (UIKit-only) are the owner's to sign off.
+- Requirements: port the error-page model and `loadRetryHandler` to ArkTS from iOS; Node tests; regenerate the tables.
+- Prompt (verbatim): "go ahead and open the HarmonyOS parity PR"
+- Prompt (English): same.
+- Acceptance: 100 = every open row filled and a DevEco build passes; 60 = model and bar property filled, Node tests pass, tables regenerated.
+- Status: model `CYLSearchLoadErrorPage` and `CYLSearchBarView.loadRetryHandler` / `loadErrorPage` done; 4 Node tests, 183 pass; score 99/100 (4 TODO). Not built (no DevEco on Linux). Missing: `CYLSearchLoadErrorPage.scenario` and the ArkUI drawing (needs the placeholder package's API, to verify with hvigor on the Windows session); `CYLSearchPageLifecycle` x3 (no deallocation hook in ArkTS; N/A is the owner's call). Score now: about 70/100 against 100 (60 met).
+
 ## TODO (2026-12-18): merge all open pull requests, then release the bumped version 1.101.2
 
 - Branch: `chore/release-1.101.2` (from `master` at `5645d0eb`); pull request base: `master`.
