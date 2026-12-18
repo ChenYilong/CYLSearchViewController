@@ -393,6 +393,9 @@ class CYLSearchLoadErrorPage {
     this.showing = false;
   }
 }
+/** The unregister token of one teardown (ArkTS has no untyped object literals). */
+class CYLTeardownToken {
+}
 /**
  * Runs a teardown when a page object (a web view, a page component model) is collected: remove its observers, handlers and
  * refresh handler there. The teardown must not capture the page itself (iOS `CYLSearchPageLifecycle`).
@@ -405,7 +408,7 @@ class CYLSearchPageLifecycle {
   private static nextIdentifier: number = 1;
   private static pending: Map<number, () => void> = new Map<number, () => void>();
   /** One unregister token per teardown: cancelling one must not drop another teardown of the same page. */
-  private static tokens: Map<number, object> = new Map<number, object>();
+  private static tokens: Map<number, CYLTeardownToken> = new Map<number, CYLTeardownToken>();
   private static registry: FinalizationRegistry<number> | undefined = undefined;
 
   /** Calls `teardown` once after `page` is collected; returns the identifier for `cancelTeardown` (iOS `onPageDealloc(_:teardown:)`). */
@@ -423,7 +426,7 @@ class CYLSearchPageLifecycle {
         CYLSearchPageLifecycle.runPending(id);
       });
     }
-    const token: object = {};
+    const token: CYLTeardownToken = new CYLTeardownToken();
     CYLSearchPageLifecycle.tokens.set(identifier, token);
     CYLSearchPageLifecycle.registry.register(page, identifier, token);
     return identifier;
@@ -432,7 +435,7 @@ class CYLSearchPageLifecycle {
   /** Cancels the teardown that `onPageDealloc` returned `identifier` for; false when it already ran or was cancelled (iOS `cancelTeardown(_:identifier:)`). */
   static cancelTeardown(page: object, identifier: number): boolean {
     const wasPending: boolean = CYLSearchPageLifecycle.pending.delete(identifier);
-    const token: object | undefined = CYLSearchPageLifecycle.tokens.get(identifier);
+    const token: CYLTeardownToken | undefined = CYLSearchPageLifecycle.tokens.get(identifier);
     CYLSearchPageLifecycle.tokens.delete(identifier);
     if (wasPending && token !== undefined && CYLSearchPageLifecycle.registry !== undefined) {
       CYLSearchPageLifecycle.registry.unregister(token);
