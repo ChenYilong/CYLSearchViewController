@@ -393,6 +393,9 @@ class CYLSearchLoadErrorPage {
     this.showing = false;
   }
 }
+/** The unregister token of one teardown (ArkTS has no untyped object literals). */
+class CYLTeardownToken {
+}
 /**
  * Runs a teardown when a page object (a web view, a page component model) is collected: remove its observers, handlers and
  * refresh handler there. The teardown must not capture the page itself (iOS `CYLSearchPageLifecycle`).
@@ -404,27 +407,38 @@ class CYLSearchLoadErrorPage {
 class CYLSearchPageLifecycle {
   private static nextIdentifier: number = 1;
   private static pending: Map<number, () => void> = new Map<number, () => void>();
+  /** One unregister token per teardown: cancelling one must not drop another teardown of the same page. */
+  private static tokens: Map<number, CYLTeardownToken> = new Map<number, CYLTeardownToken>();
   private static registry: FinalizationRegistry<number> | undefined = undefined;
 
   /** Calls `teardown` once after `page` is collected; returns the identifier for `cancelTeardown` (iOS `onPageDealloc(_:teardown:)`). */
   static onPageDealloc(page: object, teardown: () => void): number {
     const identifier: number = CYLSearchPageLifecycle.nextIdentifier;
     CYLSearchPageLifecycle.nextIdentifier += 1;
+    if (typeof FinalizationRegistry === 'undefined') {
+      // No registry on this runtime: the teardown can never run by collection, so keep nothing (the closure may capture the page)
+      // and let cancelTeardown report false.
+      return identifier;
+    }
     CYLSearchPageLifecycle.pending.set(identifier, teardown);
     if (CYLSearchPageLifecycle.registry === undefined) {
       CYLSearchPageLifecycle.registry = new FinalizationRegistry<number>((id: number): void => {
         CYLSearchPageLifecycle.runPending(id);
       });
     }
-    CYLSearchPageLifecycle.registry.register(page, identifier, page);
+    const token: CYLTeardownToken = new CYLTeardownToken();
+    CYLSearchPageLifecycle.tokens.set(identifier, token);
+    CYLSearchPageLifecycle.registry.register(page, identifier, token);
     return identifier;
   }
 
   /** Cancels the teardown that `onPageDealloc` returned `identifier` for; false when it already ran or was cancelled (iOS `cancelTeardown(_:identifier:)`). */
   static cancelTeardown(page: object, identifier: number): boolean {
     const wasPending: boolean = CYLSearchPageLifecycle.pending.delete(identifier);
-    if (wasPending && CYLSearchPageLifecycle.registry !== undefined) {
-      CYLSearchPageLifecycle.registry.unregister(page);
+    const token: CYLTeardownToken | undefined = CYLSearchPageLifecycle.tokens.get(identifier);
+    CYLSearchPageLifecycle.tokens.delete(identifier);
+    if (wasPending && token !== undefined && CYLSearchPageLifecycle.registry !== undefined) {
+      CYLSearchPageLifecycle.registry.unregister(token);
     }
     return wasPending;
   }
@@ -436,6 +450,7 @@ class CYLSearchPageLifecycle {
       return false;
     }
     CYLSearchPageLifecycle.pending.delete(identifier);
+    CYLSearchPageLifecycle.tokens.delete(identifier);
     teardown();
     return true;
   }
