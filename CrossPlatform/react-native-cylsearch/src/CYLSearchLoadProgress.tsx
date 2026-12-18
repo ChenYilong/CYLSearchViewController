@@ -1,5 +1,14 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
-import { StyleSheet, View, type ColorValue } from 'react-native';
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useColorScheme,
+  type ColorValue,
+} from 'react-native';
+
+import CylsearchPlaceholderViewNative from './CylsearchPlaceholderViewNativeComponent';
 
 import type { CYLSearchPageLoadState } from './CYLSearchWebSupport';
 import { CYLSearchPageLoadPhase } from './CYLSearchWebSupport';
@@ -70,7 +79,86 @@ export function CYLSearchLoadProgressHUD({
   );
 }
 
+/**
+ * UNVERIFIED (static, not run on a device): the error page of a page that failed to load (`CYLSearchLoadErrorPage`). While
+ * `state.showsFailure` it covers its children (the view that wraps the web page) with a message, the state's
+ * `failureDescription` as a hint and a Retry button. The button calls `state.retryStarted()` (the page leaves at once) and
+ * then `onRetry`, where the app reloads (iOS `retryHandler`, `loadRetryHandler`). `placeholderStyle` is the native placeholder
+ * image (iOS `scenario`); `message` and `retryTitle` are the texts: the JS side has no localization files, so the app passes
+ * its localized strings (the English defaults are not localized). It follows `state` until it unmounts.
+ */
+export function CYLSearchLoadErrorPage({
+  state,
+  children,
+  onRetry,
+  message = 'The page could not be loaded.',
+  retryTitle = 'Retry',
+  placeholderStyle = 'empty',
+}: Readonly<{
+  state: CYLSearchPageLoadState;
+  children?: ReactNode;
+  onRetry?: () => void;
+  message?: string;
+  retryTitle?: string;
+  placeholderStyle?: string;
+}>) {
+  const scheme = useColorScheme();
+  const [, bumpVersion] = useReducer((version: number) => version + 1, 0);
+  useEffect(() => {
+    const token = state.addChangeObserver(() => bumpVersion());
+    return () => state.removeChangeObserver(token);
+  }, [state]);
+  return (
+    <View style={styles.container}>
+      {children}
+      {state.showsFailure ? (
+        <View style={styles.errorPage} testID="CYLSearchLoadErrorPage">
+          <CylsearchPlaceholderViewNative
+            colorScheme={scheme === 'dark' ? 'dark' : 'light'}
+            placeholderStyle={placeholderStyle}
+            text={message}
+          />
+          {state.failureDescription ? (
+            <Text style={styles.hint}>{state.failureDescription}</Text>
+          ) : null}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={retryTitle}
+            onPress={() => {
+              state.retryStarted();
+              onRetry?.();
+            }}
+            style={styles.retry}
+          >
+            <Text style={styles.retryTitle}>{retryTitle}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  errorPage: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#FFFFFF',
+  },
+  hint: { marginTop: 8, marginHorizontal: 24, textAlign: 'center' },
+  retry: {
+    marginTop: 16,
+    paddingHorizontal: 24,
+    paddingVertical: 10,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+  },
+  retryTitle: { color: '#007AFF' },
   container: { flex: 1 },
   bar: { position: 'absolute', top: 0, left: 0 },
 });

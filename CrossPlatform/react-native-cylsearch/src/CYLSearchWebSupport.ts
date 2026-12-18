@@ -295,3 +295,46 @@ export class CYLSearchPageLoadState {
     this.startReported = false;
   }
 }
+
+/**
+ * UNVERIFIED (static): runs a teardown when a page object (a web view ref, a page model) is collected (iOS
+ * `CYLSearchPageLifecycle`). It uses `FinalizationRegistry` (Hermes support is for the owner to check): the teardown runs
+ * asynchronously after the collection, not on the thread the page is freed on as on iOS, and not at all when the app exits
+ * first. The teardown must not capture the page itself.
+ */
+export class CYLSearchPageLifecycle {
+  private static nextIdentifier = 1;
+  private static readonly pending = new Map<number, () => void>();
+  private static registry: FinalizationRegistry<number> | undefined;
+
+  /** Calls `teardown` once after `page` is collected; returns the identifier for `cancelTeardown`. */
+  static onPageDealloc(page: object, teardown: () => void): number {
+    const identifier = CYLSearchPageLifecycle.nextIdentifier++;
+    CYLSearchPageLifecycle.pending.set(identifier, teardown);
+    CYLSearchPageLifecycle.registry ??= new FinalizationRegistry<number>((id) =>
+      CYLSearchPageLifecycle.runPending(id)
+    );
+    CYLSearchPageLifecycle.registry.register(page, identifier, page);
+    return identifier;
+  }
+
+  /** Cancels the teardown that `onPageDealloc` returned `identifier` for; false when it already ran or was cancelled. */
+  static cancelTeardown(page: object, identifier: number): boolean {
+    const wasPending = CYLSearchPageLifecycle.pending.delete(identifier);
+    if (wasPending) {
+      CYLSearchPageLifecycle.registry?.unregister(page);
+    }
+    return wasPending;
+  }
+
+  /** The registry's callback: runs the teardown of `identifier` if it is still pending, at most once. */
+  static runPending(identifier: number): boolean {
+    const teardown = CYLSearchPageLifecycle.pending.get(identifier);
+    if (teardown === undefined) {
+      return false;
+    }
+    CYLSearchPageLifecycle.pending.delete(identifier);
+    teardown();
+    return true;
+  }
+}
