@@ -1,7 +1,7 @@
 // UNVERIFIED (static, not run): the error page and the page lifecycle's deterministic part.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_cylsearch/cyl_search_view_controller.dart';
+import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
 
 void main() {
   testWidgets('shows only while the load has failed and Retry calls the handler after retryStarted', (tester) async {
