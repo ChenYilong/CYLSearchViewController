@@ -5,7 +5,7 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
-## TODO (2026-12-18): read the example and ci-cd tag files in full; mobai first for simulator work in a local CI dry run
+## DONE (2026-12-18): read the example and ci-cd tag files in full; mobai first for simulator work in a local CI dry run
 
 - Branch: `docs/read-tag-before-example-and-ci` (from `master` at `861be0a8`); pull request base: `master`.
 - Prompt (verbatim):
@@ -21,7 +21,9 @@ begins and becomes `DONE` when it ends.
 - Translation: find the instruction files (root agent, Claude and instructions files; decide where the text belongs; when a root file would pass 200 lines, put it into a fitting file of `docs/instructions`) and the skill files; create files when missing; write in English; carry out the instruction once in this task: read the example tag file in full before any example operation; read the ci-cd tag file in full before any CI/CD operation; during a local CI dry run use mobai first for simulator work, and when it is not installed on this machine install it and use it for simulator debugging, screenshots and so on: `brew install mobai-app/tap/simslim`.
 - Classification: the example rule is already rule 17 of `docs/instructions/example-demos.md` and the ci-cd rule is item 1 of the 2026-12-07 section of `docs/instructions/ci-cd.md` (also in the `AGENTS.md` and `instructions.md` lines of both tags); the mobai preference is new: tag `ci-cd` (dry run local CI) with the skills `cyl-ci-wait` and `cyl-simulator-run`. `AGENTS.md` and `instructions.md` are at 180 lines, so only one sentence is added to the `ci-cd` line; the text goes into `ci-cd.md`.
 - Applied once in this task: `docs/instructions/ci-cd.md` (414 lines) and `docs/instructions/example-demos.md` (271 lines) were read in full before the work. `simslim` and `mobai` were not installed on this machine.
-- Acceptance: 100 = the rule is in the tag file, the root summaries and both skills, `simslim` is installed and one simulator action of a local CI dry run ran through it, evidence in the entry; 60 = the rule is written. Status: TODO.
+- Acceptance: 100 = the rule is in the tag file, the root summaries and both skills, `simslim` is installed and one simulator action of a local CI dry run ran through it, evidence in the entry; 60 = the rule is written. Status: DONE (60 reached, 100 not: the full macOS local CI was not run).
+- Evidence: `simslim 0.18.0` at `/opt/homebrew/bin/simslim` (arm64). Run on a throwaway iPhone 17 / iOS 26.5 simulator: `simctl create`, `simslim on` (173/173 managed launchd labels disabled), booted, `xcrun simctl io screenshot` (584856 bytes), `simslim shutdown`, `simslim delete`; no device left (`simctl list devices | grep -c` = 0). `simslim doctor` needs `--requires <ids>`. `brew install` from this shell's Intel `brew` stopped with "The arm64 architecture is required".
+- Local CI: `bash scripts/local-ci.sh --quick` on `8969ad0e` with the changes uncommitted: 21 passed, 1 failed, 2 not run. The failure "committed tables up to date" compares the tree with its committed state, so an uncommitted tree fails it by design; to be confirmed on the commit by GitHub. Not run: Android (no JDK 17), Flutter (not installed), the four macOS jobs (`--quick`).
 
 ## TODO (2026-12-18): merge all open pull requests, then release the bumped version 1.101.2
 
