@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
+Rows: 616; implemented or N/A 587, TODO 29; score 95/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -93,6 +93,7 @@ Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
 | `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:` | Editing ended. | `CYLSearchBarViewDelegate.searchBarViewDidEndEditing` |
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | The text changed (typing, the clear button, Cancel with `clearsTextOnCancel`). | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | The keyboard's Search key. | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | The stop button was tapped: the default search button while `isLoading` is true (a web view's `stopLoading`). Optional: without it nothing happens. | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | Cancel was tapped. | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false. | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false. | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
@@ -167,6 +168,10 @@ Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
 | `CYLSearchBarView.searchButtonTitle` | The title of the default search button (also its accessibility label in the icon style); nil is the localized "Search". | `CYLSearchBarView.searchButtonTitle` |
 | `CYLSearchBarView.searchButtonImage` | The icon of the default search button in the `.icon` style; nil is the core's built-in magnifier (the core image `CYLSearchMagnifier`). | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | Called instead of the default action when the default search button is tapped. | `CYLSearchBarView.searchButtonHandler` |
+| `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading: false by default. While true the default search button is a stop button (a clear icon in the `.icon` style, the localized "Stop" in the `.text` style) and a tap tells the delegate `sear… | `CYLSearchBarView.isLoading` |
+| `CYLSearchBarView.selectsAllOnFocus` | Whether the whole text is selected when the field gets the focus, as a browser's address field does, so typing replaces the address: false by default. | `CYLSearchBarView.selectsAllOnFocus` |
+| `CYLSearchBarView.isURLField` | Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted text in its history as the completed address (`CYLSearchURLCompletion.completedURL`), not as typed; its delegate still get… | `CYLSearchBarView.isURLField` |
+| `CYLSearchBarView.applyURLFieldInput()` | The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as the return key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it combi… | `CYLSearchBarView.applyURLFieldInput` |
 | `CYLSearchBarView.searchButtonItem` | The default search button as an item, for its tint, its badge or its accessibility identifier. It is not in `items`. Replaced (with the tint and identifier kept) when the style, title or icon changes. | `CYLSearchBarView.searchButtonItem` |
 | `CYLSearchBarView.setSearchButtonLook(_:)` | The look of the default search button from plain values, for the cross-platform wrappers: the keys of the look of `CYLSearchBarItem.item(dictionary:)` (colors as an ARGB number or "#RRGGBB" / "#AARRGGBB", lengths in points, insets `[left… | `CYLSearchBarView.setSearchButtonLook` |
 | `CYLSearchBarView.itemViews` | The views of `items` (`CYLTagButton`s), in the same order. | `CYLSearchBarView.itemViews` |
@@ -440,6 +445,25 @@ Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
 | `CYLSearchPageLoadState.addressChanged(_:)` | The address changed without a new load (a fragment, a history step); nil keeps the old one. | `CYLSearchPageLoadState.addressChanged` |
 | `CYLSearchPageLoadState.refreshStarted()` | A pull to refresh started: the progress hides until the load ends. | `CYLSearchPageLoadState.refreshStarted` |
 | `CYLSearchPageLoadState.retryStarted()` | The retry of a failed load started: the error page leaves at once. | `CYLSearchPageLoadState.retryStarted` |
+| **class `CYLSearchPageLoadCoordinator`** | Drives what a page shows while it loads, together: the address field (`CYLSearchBarView`: its text, its stop button, its back and forward buttons), the progress (`CYLSearchLoadProgressHUD`, a bar along the top edge), the error page (`CYL… | TODO |
+| `CYLSearchPageLoadCoordinator.container` | The view around the page: the progress bar and the error page are added to it. | TODO |
+| `CYLSearchPageLoadCoordinator.scrollView` | The view that scrolls the page (the web view's scroll view), for pull to refresh; nil for a page without it. | TODO |
+| `CYLSearchPageLoadCoordinator.searchBarView` | The address field, or nil: its text follows the page's address (not while the person edits it), its `isLoading` the load, and `historyChanged(canGoBack:canGoForward:)` sets its `canGoBack` and `canGoForward`. | TODO |
+| `CYLSearchPageLoadCoordinator.state` | The state the views show: the phase, the address, the progress, the failure. | TODO |
+| `CYLSearchPageLoadCoordinator.progressHUD` | The progress bar over `container` (the `.topBar` style of CYLTableViewPlaceHolder's HUD): change its look through its `hud`. | TODO |
+| `CYLSearchPageLoadCoordinator.errorPage` | The error page, shown over `container` while the load failed (`CYLSearchLoadErrorPage.isShowing`). | TODO |
+| `CYLSearchPageLoadCoordinator.retryHandler` | Called by the error page's Retry button and by `retry()`: load the failed address again here (a web view's `reload`). | TODO |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | Non-nil adds pull to refresh to `scrollView`, nil removes it. Called on each pull: reload the page here; the indicator ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft()`. No progress bar shows during a pull, which… | TODO |
+| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | A coordinator for the page in `container`, with the scroll view of the page and the address field when it has them. | TODO |
+| `CYLSearchPageLoadCoordinator.pageStarted(_:)` | A page starts to load, a reload too (a web view's `didStartProvisionalNavigation`): the error page goes away, the field shows `url` and its stop button, the progress bar starts. A start that follows a failure of the same address reported… | TODO |
+| `CYLSearchPageLoadCoordinator.progressChanged(_:)` | The load progress, 0 to 1 (a web view's `estimatedProgress`). Progress below 1 that arrives before `pageStarted(_:)` starts the loading state too. Ignored while the error page shows. | TODO |
+| `CYLSearchPageLoadCoordinator.pageFinished(_:)` | The load ended (a web view's `didFinish`): the progress bar and the refresh indicator end, the field shows its search button again. After `pageFailed(_:description:)` the error page stays. | TODO |
+| `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` | The page could not be loaded (a web view's `didFail` or `didFailProvisionalNavigation` for the main frame): the error page covers `container` with `description`; its Retry button calls `retry()`'s steps. | TODO |
+| `CYLSearchPageLoadCoordinator.pageLeft()` | The page is gone and nothing loads (the web view is released or hidden): the progress bar, the error page and the refresh indicator go away and the field leaves its loading state. The field keeps its text. | TODO |
+| `CYLSearchPageLoadCoordinator.addressChanged(_:)` | The address of the page changed without a new load being reported (a redirect, Back, a change of the fragment): the field shows it, unless the person is editing. | TODO |
+| `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` | Whether the page can go back and forward in its history (a web view's `canGoBack` and `canGoForward`): enables the field's back and forward buttons (`showsBackForwardButtons`). | TODO |
+| `CYLSearchPageLoadCoordinator.retry()` | What the error page's Retry button does: the error page goes away, the loading state starts, `retryHandler` is called. | TODO |
+| `CYLSearchPageLoadCoordinator.beginRefreshing()` | Shows the refresh indicator of `scrollView` and calls `refreshHandler`, like a pull. Nothing without `refreshHandler`. | TODO |
 | **class `CYLSearchResources`** | Images and localized strings of `CYLSearchViewController.bundle`, the resource bundle of this pod. | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | The resource bundle, found next to this class's framework or in the main bundle; nil when it is missing. | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | Posted after a built-in history store changed (a query was added or removed, or the history cleared), whoever changed it: the object is the store, and `userInfo` holds `"policy"` (the raw value of `CYLSearchSuggestionCachePolicy`) and `"… | `CYLSearchResources.historyDidChangeNotification` |
@@ -576,6 +600,10 @@ Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
 | `CYLSearchView.emptySuggestionsScenario` | The scenario of that placeholder. `CYLPlaceholderScenarioNoContent` by default. | `CYLSearchView.emptySuggestionsScenario` |
 | `CYLSearchView.emptySuggestionsView` | The placeholder shown for an empty cache, created the first time it is shown; nil before. | `CYLSearchView.emptySuggestionsView` |
 | `CYLSearchView.focusesSearchFieldOnShow` | Focuses the search field when the search opens, which raises the keyboard. YES by default. NO opens the search with the suggestion list (or the empty placeholder) and the keyboard down; the field is focused when the person taps it. | `CYLSearchView.focusesSearchFieldOnShow` |
+| `CYLSearchView.launchTagView` | The tag list of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView`), created the first time it is read. Style it directly; like `suggestionsTagView` it starts… | `CYLSearchView.launchTagView` |
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | Whether the built-in launch view lists the history and the suggestions together, as the two sections of one tag list (`launchTagView`): the submitted queries of `suggestionCache`, newest first, under the title of `suggestionCacheTitleLab… | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` |
+| `CYLSearchView.suggestionsSectionTitle` | The title of the suggestions section of that launch view. nil (the default) is the localized "Popular searches". | `CYLSearchView.suggestionsSectionTitle` |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | Whether the launch view also shows while the field has text, until the person changes that text (typing, deleting, the clear button, a tapped suggestion): the search can open with a text in the field, selected when the bar's `selectsAllO… | `CYLSearchView.showsLaunchViewUntilTextChanges` |
 | `CYLSearchView.searchOpen` | YES while the search view is open (MaterialSearchView `isSearchOpen`). | `CYLSearchView.isSearchOpen` |
 | `CYLSearchView.isActive` | Whether the search is active, changed without animation (`CYLSearchController.isActive`); the same state as `searchOpen`: YES opens the search view, NO closes it. | `CYLSearchView.isActive` |
 | `CYLSearchView.setActive(_:animated:)` | Opens or closes the search view (`CYLSearchController.setActive(_:animated:)`), like `showSearch(animated:)` and `closeSearch(animated:)`. | `CYLSearchView.setActive` |

@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
+Rows: 616; DONE 574, N/A 33, TODO 9; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -116,6 +116,7 @@ Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 | `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:` | — | `CYLSearchBarViewDelegate.searchBarViewDidEndEditing` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | typing, the clear button, Cancel with `clearsTextOnCancel` | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` | DONE |
+| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` | DONE |
@@ -190,6 +191,10 @@ Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 | `CYLSearchBarView.searchButtonTitle` | — | `CYLSearchBarView.searchButtonTitle` | DONE |
 | `CYLSearchBarView.searchButtonImage` | — | `CYLSearchBarView.searchButtonImage` | DONE |
 | `CYLSearchBarView.searchButtonHandler` | — | `CYLSearchBarView.searchButtonHandler` | DONE |
+| `CYLSearchBarView.isLoading` | `searchButtonHandler` is not called; `showsSearchButton` false, an editing bar, `CYLSearchBarModeMultiple` | `CYLSearchBarView.isLoading` | DONE |
+| `CYLSearchBarView.selectsAllOnFocus` | — | `CYLSearchBarView.selectsAllOnFocus` | DONE |
+| `CYLSearchBarView.isURLField` | `CYLSearchURLCompletion.completedURL` | `CYLSearchBarView.isURLField` | DONE |
+| `CYLSearchBarView.applyURLFieldInput()` | — | `CYLSearchBarView.applyURLFieldInput` | DONE |
 | `CYLSearchBarView.searchButtonItem` | — | `CYLSearchBarView.searchButtonItem` | DONE |
 | `CYLSearchBarView.setSearchButtonLook(_:)` | colors as an ARGB number or "#RRGGBB" / "#AARRGGBB", lengths in points, insets `[left, top, right, bottom]`, adjustments `[x, y]`, `imageSize` `[width, height]`: `selectedImage`, `itemAccessibilityLabel`, `tintColor`, `backgroundColor`, `selectedBackgroundColor`, `borderColor`, `badgeColor`, `cornerRadius`, `borderWidth`, `itemHeight`, `badgeSize`, `imageSize`, `contentInsets`, `badgeContentInsets`, `imagePositionAdjustment`, `titlePositionAdjustment`, `badgePositionAdjustment`, `titleTextAttributes`, `badgeTextAttributes` | `CYLSearchBarView.setSearchButtonLook` | DONE |
 | `CYLSearchBarView.itemViews` | `CYLTagButton`s | `CYLSearchBarView.itemViews` | DONE |
@@ -463,6 +468,25 @@ Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 | `CYLSearchPageLoadState.addressChanged(_:)` | — | `CYLSearchPageLoadState.addressChanged` | DONE |
 | `CYLSearchPageLoadState.refreshStarted()` | — | `CYLSearchPageLoadState.refreshStarted` | DONE |
 | `CYLSearchPageLoadState.retryStarted()` | — | `CYLSearchPageLoadState.retryStarted` | DONE |
+| **class `CYLSearchPageLoadCoordinator`** | `CYLSearchBarView`: its text, its stop button, its back and forward buttons; `CYLSearchLoadProgressHUD`, a bar along the top edge; `CYLSearchLoadErrorPage`, with Retry | CYLSearchPageLoadCoordinator | DONE |
+| `CYLSearchPageLoadCoordinator.container` | — | `CYLSearchPageLoadCoordinator.container` | DONE |
+| `CYLSearchPageLoadCoordinator.scrollView` | — | `CYLSearchPageLoadCoordinator.scrollView` | DONE |
+| `CYLSearchPageLoadCoordinator.searchBarView` | — | `CYLSearchPageLoadCoordinator.searchBarView` | DONE |
+| `CYLSearchPageLoadCoordinator.state` | — | `CYLSearchPageLoadCoordinator.state` | DONE |
+| `CYLSearchPageLoadCoordinator.progressHUD` | — | `CYLSearchPageLoadCoordinator.progressHUD` | DONE |
+| `CYLSearchPageLoadCoordinator.errorPage` | `CYLSearchLoadErrorPage.isShowing` | `CYLSearchPageLoadCoordinator.errorPage` | TODO |
+| `CYLSearchPageLoadCoordinator.retryHandler` | — | `CYLSearchPageLoadCoordinator.retryHandler` | DONE |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | — | `CYLSearchPageLoadCoordinator.refreshHandler` | DONE |
+| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | — | — | TODO |
+| `CYLSearchPageLoadCoordinator.pageStarted(_:)` | — | `CYLSearchPageLoadCoordinator.pageStarted` | DONE |
+| `CYLSearchPageLoadCoordinator.progressChanged(_:)` | — | `CYLSearchPageLoadCoordinator.progressChanged` | DONE |
+| `CYLSearchPageLoadCoordinator.pageFinished(_:)` | — | `CYLSearchPageLoadCoordinator.pageFinished` | DONE |
+| `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` | — | `CYLSearchPageLoadCoordinator.pageFailed` | DONE |
+| `CYLSearchPageLoadCoordinator.pageLeft()` | — | `CYLSearchPageLoadCoordinator.pageLeft` | DONE |
+| `CYLSearchPageLoadCoordinator.addressChanged(_:)` | — | `CYLSearchPageLoadCoordinator.addressChanged` | DONE |
+| `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` | `showsBackForwardButtons` | `CYLSearchPageLoadCoordinator.historyChanged` | DONE |
+| `CYLSearchPageLoadCoordinator.retry()` | — | `CYLSearchPageLoadCoordinator.retry` | DONE |
+| `CYLSearchPageLoadCoordinator.beginRefreshing()` | — | `CYLSearchPageLoadCoordinator.beginRefreshing` | DONE |
 | **class `CYLSearchResources`** | — | CYLSearchResources | DONE |
 | `CYLSearchResources.resourceBundle` | — | `CYLSearchResources.resourceBundle` | DONE |
 | `CYLSearchResources.historyDidChangeNotification` | — | `CYLSearchResources.observeHistoryDidChange` | DONE |
@@ -599,6 +623,10 @@ Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 | `CYLSearchView.emptySuggestionsScenario` | — | `CYLSearchView.emptySuggestionsScenario` | DONE |
 | `CYLSearchView.emptySuggestionsView` | — | `CYLSearchView.emptySuggestionsView` | DONE |
 | `CYLSearchView.focusesSearchFieldOnShow` | — | `CYLSearchView.focusesSearchFieldOnShow` | DONE |
+| `CYLSearchView.launchTagView` | `showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView` | `CYLSearchView.launchTagView` | DONE |
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | `launchTagView`; `searchView:didSelectSuggestion:atIndex:`, `submitsOnSuggestionSelection` | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | DONE |
+| `CYLSearchView.suggestionsSectionTitle` | — | `CYLSearchView.suggestionsSectionTitle` | DONE |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | `showsHistoryAndSuggestionsLaunchView` | `CYLSearchView.showsLaunchViewUntilTextChanges` | DONE |
 | `CYLSearchView.searchOpen` | MaterialSearchView `isSearchOpen` | `CYLSearchView.isSearchOpen` | DONE |
 | `CYLSearchView.isActive` | `CYLSearchController.isActive` | `CYLSearchView.isActive` | DONE |
 | `CYLSearchView.setActive(_:animated:)` | — | `CYLSearchView.setActive` | DONE |

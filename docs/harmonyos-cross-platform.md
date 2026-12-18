@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
+Score: 95/100 (612 of 641 rows; API 587/616, demos 25/25; TODO left 29).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -297,6 +297,7 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:` | `CYLSearchBarViewDelegate.searchBarViewDidEndEditing` |
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
@@ -371,6 +372,10 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchBarView.searchButtonTitle` | `CYLSearchBarView.searchButtonTitle` |
 | `CYLSearchBarView.searchButtonImage` | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | `CYLSearchBarView.searchButtonHandler` |
+| `CYLSearchBarView.isLoading` | `CYLSearchBarView.isLoading` |
+| `CYLSearchBarView.selectsAllOnFocus` | `CYLSearchBarView.selectsAllOnFocus` |
+| `CYLSearchBarView.isURLField` | `CYLSearchBarView.isURLField` |
+| `CYLSearchBarView.applyURLFieldInput()` | `CYLSearchBarView.applyURLFieldInput` |
 | `CYLSearchBarView.searchButtonItem` | `CYLSearchBarView.searchButtonItem` |
 | `CYLSearchBarView.setSearchButtonLook(_:)` | `CYLSearchBarView.setSearchButtonLook` |
 | `CYLSearchBarView.itemViews` | `CYLSearchBarView.itemViews` |
@@ -644,6 +649,25 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchPageLoadState.addressChanged(_:)` | `CYLSearchPageLoadState.addressChanged` |
 | `CYLSearchPageLoadState.refreshStarted()` | `CYLSearchPageLoadState.refreshStarted` |
 | `CYLSearchPageLoadState.retryStarted()` | `CYLSearchPageLoadState.retryStarted` |
+| **class `CYLSearchPageLoadCoordinator`** | TODO |
+| `CYLSearchPageLoadCoordinator.container` | TODO |
+| `CYLSearchPageLoadCoordinator.scrollView` | TODO |
+| `CYLSearchPageLoadCoordinator.searchBarView` | TODO |
+| `CYLSearchPageLoadCoordinator.state` | TODO |
+| `CYLSearchPageLoadCoordinator.progressHUD` | TODO |
+| `CYLSearchPageLoadCoordinator.errorPage` | TODO |
+| `CYLSearchPageLoadCoordinator.retryHandler` | TODO |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | TODO |
+| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | TODO |
+| `CYLSearchPageLoadCoordinator.pageStarted(_:)` | TODO |
+| `CYLSearchPageLoadCoordinator.progressChanged(_:)` | TODO |
+| `CYLSearchPageLoadCoordinator.pageFinished(_:)` | TODO |
+| `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` | TODO |
+| `CYLSearchPageLoadCoordinator.pageLeft()` | TODO |
+| `CYLSearchPageLoadCoordinator.addressChanged(_:)` | TODO |
+| `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` | TODO |
+| `CYLSearchPageLoadCoordinator.retry()` | TODO |
+| `CYLSearchPageLoadCoordinator.beginRefreshing()` | TODO |
 | **class `CYLSearchResources`** | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | `CYLSearchResources.historyDidChangeNotification` |
@@ -780,6 +804,10 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchView.emptySuggestionsScenario` | `CYLSearchView.emptySuggestionsScenario` |
 | `CYLSearchView.emptySuggestionsView` | `CYLSearchView.emptySuggestionsView` |
 | `CYLSearchView.focusesSearchFieldOnShow` | `CYLSearchView.focusesSearchFieldOnShow` |
+| `CYLSearchView.launchTagView` | `CYLSearchView.launchTagView` |
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` |
+| `CYLSearchView.suggestionsSectionTitle` | `CYLSearchView.suggestionsSectionTitle` |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | `CYLSearchView.showsLaunchViewUntilTextChanges` |
 | `CYLSearchView.searchOpen` | `CYLSearchView.isSearchOpen` |
 | `CYLSearchView.isActive` | `CYLSearchView.isActive` |
 | `CYLSearchView.setActive(_:animated:)` | `CYLSearchView.setActive` |
