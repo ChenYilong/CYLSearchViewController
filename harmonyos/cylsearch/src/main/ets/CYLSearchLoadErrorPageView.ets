@@ -1,0 +1,63 @@
+// UNVERIFIED (static, not built): the drawing of `CYLSearchLoadErrorPage`. It uses only placeholder calls that this library already
+// makes (`initWithScenario`, `initWithComponents`, `setHandler`, `CYLPlaceholderActions.Retry`) and `CYLPlaceholderScenario.PageLoadFailed`
+// / `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)` named in Index.ets; build it with hvigor before relying on it.
+import {
+  CYLPlaceholderActions,
+  CYLPlaceholderScenario,
+  CYLPlaceholderScenarioCatalog,
+  CYLPlaceholderStackView,
+  CYLPlaceholderStackViewModel
+} from 'cyl-table-view-place-holder';
+import { CYLSearchLoadErrorPage } from './CYLSearchPageLoad';
+
+/**
+ * Hosts the V1 `CYLPlaceholderStackView` inside a V2 component (the pattern of `CYLSearchPlaceholderHost`).
+ */
+@Component
+struct CYLSearchLoadErrorPageHost {
+  @State model: CYLPlaceholderStackViewModel = CYLPlaceholderStackViewModel.initWithScenario(
+    CYLPlaceholderScenario.PageLoadFailed);
+
+  build() {
+    CYLPlaceholderStackView({ model: this.model })
+  }
+}
+
+/**
+ * Draws a `CYLSearchLoadErrorPage` (iOS: the placeholder over the container) while `page.isShowing`: `scenario` (iOS
+ * `CYLSearchLoadErrorPage.scenario`, `PageLoadFailed` by default; set it before the failure) with a Retry button that calls
+ * `page.retry()`. The page's `failureDescription` goes in as the detail of the failed-load components. Place it over the page
+ * in a `Stack` and pass `showing` from the state's change observer (this view draws what it is given).
+ */
+@ComponentV2
+export struct CYLSearchLoadErrorPageView {
+  /** The error page to draw. */
+  @Require @Param page: CYLSearchLoadErrorPage;
+  /** Whether the error page shows now (the host sets it from `page.isShowing` in the state's change observer). */
+  @Param showing: boolean = false;
+  /** The scenario of a failed load. */
+  @Param scenario: CYLPlaceholderScenario = CYLPlaceholderScenario.PageLoadFailed;
+
+  private makeModel(): CYLPlaceholderStackViewModel {
+    const detail: string | null = this.page.failureDescription;
+    const model: CYLPlaceholderStackViewModel = detail !== null && detail.length > 0 ?
+      CYLPlaceholderStackViewModel.initWithComponents(CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail), null) :
+      CYLPlaceholderStackViewModel.initWithScenario(this.scenario);
+    model.setHandler((_: CYLPlaceholderStackViewModel, __: string) => {
+      this.page.retry();
+    }, CYLPlaceholderActions.Retry);
+    return model;
+  }
+
+  build() {
+    if (this.showing) {
+      Column() {
+        CYLSearchLoadErrorPageHost({ model: this.makeModel() })
+      }
+      .width('100%')
+      .height('100%')
+      .justifyContent(FlexAlign.Center)
+      .backgroundColor($r('sys.color.ohos_id_color_background'))
+    }
+  }
+}

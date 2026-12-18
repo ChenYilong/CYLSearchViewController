@@ -393,6 +393,53 @@ class CYLSearchLoadErrorPage {
     this.showing = false;
   }
 }
+/**
+ * Runs a teardown when a page object (a web view, a page component model) is collected: remove its observers, handlers and
+ * refresh handler there. The teardown must not capture the page itself (iOS `CYLSearchPageLifecycle`).
+ *
+ * UNVERIFIED (static, not built): built on `FinalizationRegistry`; whether ArkTS on API 21 has it is for the owner to check. The
+ * teardown runs asynchronously after the page was collected, on the thread of the registry, not on the thread the page is
+ * freed on as on iOS, and not at all when the app exits first.
+ */
+class CYLSearchPageLifecycle {
+  private static nextIdentifier: number = 1;
+  private static pending: Map<number, () => void> = new Map<number, () => void>();
+  private static registry: FinalizationRegistry<number> | undefined = undefined;
+
+  /** Calls `teardown` once after `page` is collected; returns the identifier for `cancelTeardown` (iOS `onPageDealloc(_:teardown:)`). */
+  static onPageDealloc(page: object, teardown: () => void): number {
+    const identifier: number = CYLSearchPageLifecycle.nextIdentifier;
+    CYLSearchPageLifecycle.nextIdentifier += 1;
+    CYLSearchPageLifecycle.pending.set(identifier, teardown);
+    if (CYLSearchPageLifecycle.registry === undefined) {
+      CYLSearchPageLifecycle.registry = new FinalizationRegistry<number>((id: number): void => {
+        CYLSearchPageLifecycle.runPending(id);
+      });
+    }
+    CYLSearchPageLifecycle.registry.register(page, identifier, page);
+    return identifier;
+  }
+
+  /** Cancels the teardown that `onPageDealloc` returned `identifier` for; false when it already ran or was cancelled (iOS `cancelTeardown(_:identifier:)`). */
+  static cancelTeardown(page: object, identifier: number): boolean {
+    const wasPending: boolean = CYLSearchPageLifecycle.pending.delete(identifier);
+    if (wasPending && CYLSearchPageLifecycle.registry !== undefined) {
+      CYLSearchPageLifecycle.registry.unregister(page);
+    }
+    return wasPending;
+  }
+
+  /** The registry's callback: runs the teardown of `identifier` if it is still pending, at most once. */
+  static runPending(identifier: number): boolean {
+    const teardown: (() => void) | undefined = CYLSearchPageLifecycle.pending.get(identifier);
+    if (teardown === undefined) {
+      return false;
+    }
+    CYLSearchPageLifecycle.pending.delete(identifier);
+    teardown();
+    return true;
+  }
+}
 // MARK: - Pure logic (end)
 
 /**
@@ -460,6 +507,6 @@ struct CYLSearchLoadProgressHUDView {
 }
 
 export {
-  CYLSearchIconEngines, CYLSearchLoadErrorPage, CYLSearchLoadProgressHUD, CYLSearchLoadProgressHUDView, CYLSearchPageLoadPhase,
+  CYLSearchIconEngines, CYLSearchLoadErrorPage, CYLSearchLoadProgressHUD, CYLSearchLoadProgressHUDView, CYLSearchPageLifecycle, CYLSearchPageLoadPhase,
   CYLSearchPageLoadState, CYLSearchURLCompletion
 };

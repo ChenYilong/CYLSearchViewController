@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 588; implemented or N/A 584, TODO 4; score 99/100.
+Rows: 588; implemented or N/A 588, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -388,9 +388,9 @@ Rows: 588; implemented or N/A 584, TODO 4; score 99/100.
 | `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | `CYLSearchIconEngines.available` |
 | **class `CYLSearchLoadErrorPage`** | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | `CYLSearchLoadErrorPage` |
 | `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | `CYLSearchLoadErrorPage.retryHandler` |
-| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | TODO |
+| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | `CYLSearchLoadErrorPageView.scenario` (UNVERIFIED, static: a `@Param` of the view that draws the error page; the model has no placeholder import) |
 | `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | `CYLSearchLoadErrorPage.isShowing` |
-| `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | `new CYLSearchLoadErrorPage(…)` |
+| `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | `new CYLSearchLoadErrorPage(state)` (no container: the page places `CYLSearchLoadErrorPageView`) |
 | `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | `CYLSearchLoadErrorPage.stop` |
 | **class `CYLSearchLoadProgressHUD`** | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | `CYLSearchLoadProgressHUD` |
 | `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | `CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (ArkUI has no HUD view object; `CYLSearchLoadProgressHUDView` draws them as a 3 vp bar) |
@@ -413,9 +413,9 @@ Rows: 588; implemented or N/A 584, TODO 4; score 99/100.
 | `CYLSearchBarPreset.outlined` | A bordered rounded rectangle (radius 8) with a magnifier. | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | Applies one of the core's looks. Every preset starts from the plain look, so applying another one replaces the first. Call it before `addItem(_:)` and `embedInNavigationBar(of:)`. | `CYLSearchBarView.applyPreset` |
-| **class `CYLSearchPageLifecycle`** | Runs a teardown when a page object (a web view, a page view controller) deallocates: remove its KVO observers, script handlers and refresh handler there. The teardown must not capture the page itself. | TODO |
-| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | Calls `teardown` once, on the thread the page deallocates on; returns the identifier for `cancelTeardown(_:identifier:)`. | TODO |
-| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | Cancels a teardown that `onPageDealloc(_:teardown:)` returned the identifier of; false when it already ran. | TODO |
+| **class `CYLSearchPageLifecycle`** | Runs a teardown when a page object (a web view, a page view controller) deallocates: remove its KVO observers, script handlers and refresh handler there. The teardown must not capture the page itself. | `CYLSearchPageLifecycle` |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | Calls `teardown` once, on the thread the page deallocates on; returns the identifier for `cancelTeardown(_:identifier:)`. | `CYLSearchPageLifecycle.onPageDealloc` |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | Cancels a teardown that `onPageDealloc(_:teardown:)` returned the identifier of; false when it already ran. | `CYLSearchPageLifecycle.cancelTeardown` |
 | **enum `CYLSearchPageLoadPhase`** | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | `CYLSearchPageLoadPhase.Idle` |
 | `CYLSearchPageLoadPhase.loading` | A page is loading. | `CYLSearchPageLoadPhase.Loading` |

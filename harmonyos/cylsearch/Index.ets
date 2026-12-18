@@ -45,12 +45,14 @@ export {
   CYLSearchViewDelegate,
   CYLSearchViewSettings
 } from './src/main/ets/CYLSearchView';
+export { CYLSearchLoadErrorPageView } from './src/main/ets/CYLSearchLoadErrorPageView';
 export { CYLSearchBar } from './src/main/ets/CYLSearchBar';
 export {
   CYLSearchIconEngines,
   CYLSearchLoadProgressHUD,
   CYLSearchLoadProgressHUDView,
   CYLSearchLoadErrorPage,
+  CYLSearchPageLifecycle,
   CYLSearchPageLoadPhase,
   CYLSearchPageLoadState,
   CYLSearchURLCompletion

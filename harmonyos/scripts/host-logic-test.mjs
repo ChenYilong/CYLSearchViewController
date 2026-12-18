@@ -1591,3 +1591,28 @@ describe('CYLSearchLoadErrorPage', () => {
     assert.equal(new CYLSearchLoadErrorPage(state).isShowing, true);
   });
 });
+
+describe('CYLSearchPageLifecycle', () => {
+  const { CYLSearchPageLifecycle } = logic;
+  it('runsATeardownAtMostOnce', () => {
+    let calls = 0;
+    const id = CYLSearchPageLifecycle.onPageDealloc({}, () => { calls += 1; });
+    assert.equal(CYLSearchPageLifecycle.runPending(id), true);
+    assert.equal(CYLSearchPageLifecycle.runPending(id), false);
+    assert.equal(calls, 1);
+  });
+  it('cancelReturnsFalseOnceTheTeardownRan', () => {
+    const page = {};
+    const id = CYLSearchPageLifecycle.onPageDealloc(page, () => {});
+    CYLSearchPageLifecycle.runPending(id);
+    assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, id), false);
+  });
+  it('aCancelledTeardownNeverRuns', () => {
+    let calls = 0;
+    const page = {};
+    const id = CYLSearchPageLifecycle.onPageDealloc(page, () => { calls += 1; });
+    assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, id), true);
+    assert.equal(CYLSearchPageLifecycle.runPending(id), false);
+    assert.equal(calls, 0);
+  });
+});
