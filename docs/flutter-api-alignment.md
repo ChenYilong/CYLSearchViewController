@@ -40,7 +40,7 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [flutter-reverse-api-alignment.md](flutter-reverse-api-alignment.md), 75 | 100 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 588; counterpart 487, N/A 91, TODO 10; score 98/100 (counterpart or N/A / rows).
+Rows: 588; counterpart 496, N/A 92, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -157,7 +157,7 @@ Rows: 588; counterpart 487, N/A 91, TODO 10; score 98/100 (counterpart or N/A / 
 | `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | `CYLSearchBarWidgetController.availableSearchIconEngines` (asynchronous) [Android only: the iOS bridge does not read `availableSearchIconEngines`] |
 | `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | `CYLSearchBarWidgetController.resolvedSearchIconEngine` (asynchronous) [Android only: the iOS bridge does not read `resolvedSearchIconEngine`] |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` [Android only: the iOS bridge does not read `searchIconAnimatesFramesWithoutEngine`] |
-| `CYLSearchBarView.loadRetryHandler` | Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page shows only for a bar bound with `bindLoadState(_:hudContainer:)`. | TODO |
+| `CYLSearchBarView.loadRetryHandler` | Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page shows only for a bar bound with `bindLoadState(_:hudContainer:)`. | `CYLSearchLoadErrorPage.retryHandler` (UNVERIFIED: the error page is a widget placed over the web view, not a bar member) |
 | `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state; a failed load also covers it with the error pa… | `CYLSearchBarWidgetController.bindLoadState`, `CYLSearchLoadProgressHUD` (the container is the child of the HUD widget) [Android only: the iOS bridge does not implement `bindLoadState`] |
 | `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them. | `CYLSearchBarWidgetController.bindLoadState` [Android only: the iOS bridge does not implement `bindLoadState`] |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. `secondaryLabelColor` by default. | `CYLSearchBarView.searchIconTintColor` [Android only: the iOS bridge does not read `searchIconTintColor`] |
@@ -394,12 +394,12 @@ Rows: 588; counterpart 487, N/A 91, TODO 10; score 98/100 (counterpart or N/A / 
 | `CYLSearchIconEngines.svga` | The SVGA engine. | `CYLSearchIconEngines.svga` |
 | `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | `CYLSearchIconEngines.all` |
 | `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | `CYLSearchIconEngines.available` [Android only: the iOS bridge does not implement `available`] |
-| `CYLSearchLoadErrorPage` | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | TODO |
-| `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | TODO |
-| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | TODO |
-| `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | TODO |
-| `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | TODO |
-| `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | TODO |
+| `CYLSearchLoadErrorPage` | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | `CYLSearchLoadErrorPage` |
+| `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | `CYLSearchLoadErrorPage.retryHandler` |
+| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | `CYLSearchLoadErrorPage.message`, `CYLSearchLoadErrorPage.retryTitle` (UNVERIFIED: the texts of the failed load (the package has no localization files; the app passes its own)) |
+| `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | `CYLSearchLoadErrorPage.state` (it shows while `CYLSearchPageLoadState.showsFailure`) [Android only: the iOS bridge does not read `state`] |
+| `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | `CYLSearchLoadErrorPage.new` (the container is its `child`) |
+| `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | N/A: the widget follows the state while it is in the tree and stops when it leaves (`State.dispose`); a native error page object has no widget counterpart to stop |
 | `CYLSearchLoadProgressHUD` | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | `CYLSearchLoadProgressHUD` |
 | `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | `CYLSearchLoadProgressHUD.topBarHeight`, `CYLSearchLoadProgressHUD.color` (the look of the bar) |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | `CYLSearchLoadProgressHUD.new` (the container is its `child`) |
@@ -421,9 +421,9 @@ Rows: 588; counterpart 487, N/A 91, TODO 10; score 98/100 (counterpart or N/A / 
 | `CYLSearchBarPreset.outlined` | A bordered rounded rectangle (radius 8) with a magnifier. | `CYLSearchBarPreset.outlined` [Android only: the iOS bridge does not implement `outlined`] |
 | `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` [Android only: the iOS bridge does not implement `centeredCapsule`] |
 | `CYLSearchBarView.applyPreset(_:)` | Applies one of the core's looks. Every preset starts from the plain look, so applying another one replaces the first. Call it before `addItem(_:)` and `embedInNavigationBar(of:)`. | `CYLSearchBarView.navigationFieldStyle` (the `navigationField` preset only) |
-| `CYLSearchPageLifecycle` | Runs a teardown when a page object (a web view, a page view controller) deallocates: remove its KVO observers, script handlers and refresh handler there. The teardown must not capture the page itself. | TODO |
-| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | Calls `teardown` once, on the thread the page deallocates on; returns the identifier for `cancelTeardown(_:identifier:)`. | TODO |
-| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | Cancels a teardown that `onPageDealloc(_:teardown:)` returned the identifier of; false when it already ran. | TODO |
+| `CYLSearchPageLifecycle` | Runs a teardown when a page object (a web view, a page view controller) deallocates: remove its KVO observers, script handlers and refresh handler there. The teardown must not capture the page itself. | `CYLSearchPageLifecycle` |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | Calls `teardown` once, on the thread the page deallocates on; returns the identifier for `cancelTeardown(_:identifier:)`. | `CYLSearchPageLifecycle.onPageDealloc` (UNVERIFIED: `Finalizer`, asynchronous) |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | Cancels a teardown that `onPageDealloc(_:teardown:)` returned the identifier of; false when it already ran. | `CYLSearchPageLifecycle.cancelTeardown` |
 | `CYLSearchPageLoadPhase` | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | `CYLSearchPageLoadPhase.idle` |
 | `CYLSearchPageLoadPhase.loading` | A page is loading. | `CYLSearchPageLoadPhase.loading` |

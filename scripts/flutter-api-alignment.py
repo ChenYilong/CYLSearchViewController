@@ -416,6 +416,17 @@ to('CYLSearchLoadProgressHUD', 'hud', 'CYLSearchLoadProgressHUD.topBarHeight CYL
 to('CYLSearchLoadProgressHUD', 'init(state:container:)', 'CYLSearchLoadProgressHUD.new', 'the container is its `child`')
 MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '
                                                  '(`State.dispose`); a native HUD object has no widget counterpart to stop')
+# UNVERIFIED (static, not analyzed): the error page widget and the page lifecycle.
+err = 'CYLSearchLoadErrorPage'
+to(bar, 'loadRetryHandler', f'{err}.retryHandler', 'UNVERIFIED: the error page is a widget placed over the web view, not a bar member')
+to(err, 'retryHandler', f'{err}.retryHandler')
+to(err, 'scenario', f'{err}.message {err}.retryTitle', 'UNVERIFIED: the texts of the failed load (the package has no localization files; the app passes its own)')
+to(err, 'isShowing', f'{err}.state', 'it shows while `CYLSearchPageLoadState.showsFailure`')
+to(err, 'init(state:container:)', f'{err}.new', 'the container is its `child`')
+MANUAL[(err, 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '
+                           '(`State.dispose`); a native error page object has no widget counterpart to stop')
+to('CYLSearchPageLifecycle', 'onPageDealloc(_:teardown:)', 'CYLSearchPageLifecycle.onPageDealloc', 'UNVERIFIED: `Finalizer`, asynchronous')
+to('CYLSearchPageLifecycle', 'cancelTeardown(_:identifier:)', 'CYLSearchPageLifecycle.cancelTeardown')
 to('CYLSearchURLCompletion', 'address(forText:searchEngineURLTemplate:)', 'CYLSearchURLCompletion.address')
 ANDROID_ONLY |= {f'{bar}.searchIconLoadProgress', f'{bar}.preferredSearchIconEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine',
                  f'{calls}.availableSearchIconEngines', f'{calls}.resolvedSearchIconEngine', f'{calls}.submittedAddress',

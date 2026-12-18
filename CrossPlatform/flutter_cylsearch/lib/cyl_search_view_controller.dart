@@ -7,5 +7,7 @@ library;
 export 'src/cyl_search_resources.dart';
 export 'src/cyl_search_view.dart';
 export 'src/cyl_search_list_view.dart';
+export 'src/cyl_search_load_error_page.dart';
 export 'src/cyl_search_load_progress_hud.dart';
+export 'src/cyl_search_page_lifecycle.dart';
 export 'src/cyl_search_web_support.dart';
