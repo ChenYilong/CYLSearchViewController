@@ -38,6 +38,20 @@ export struct CYLSearchLoadErrorPageView {
   /** The scenario of a failed load. */
   @Param scenario: CYLPlaceholderScenario = CYLPlaceholderScenario.PageLoadFailed;
 
+  /** Built when the error page starts to show, so the failure description of that failure reaches the placeholder. */
+  @Local model: CYLPlaceholderStackViewModel = CYLPlaceholderStackViewModel.initWithScenario(CYLPlaceholderScenario.PageLoadFailed);
+
+  @Monitor('showing')
+  onShowingChanged(): void {
+    if (this.showing) {
+      this.model = this.makeModel();
+    }
+  }
+
+  aboutToAppear(): void {
+    this.model = this.makeModel();
+  }
+
   private makeModel(): CYLPlaceholderStackViewModel {
     const detail: string | null = this.page.failureDescription;
     const model: CYLPlaceholderStackViewModel = detail !== null && detail.length > 0 ?
@@ -52,7 +66,7 @@ export struct CYLSearchLoadErrorPageView {
   build() {
     if (this.showing) {
       Column() {
-        CYLSearchLoadErrorPageHost({ model: this.makeModel() })
+        CYLSearchLoadErrorPageHost({ model: this.model })
       }
       .width('100%')
       .height('100%')

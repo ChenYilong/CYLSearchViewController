@@ -1607,6 +1607,17 @@ describe('CYLSearchPageLifecycle', () => {
     CYLSearchPageLifecycle.runPending(id);
     assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, id), false);
   });
+  it('cancellingOneTeardownKeepsTheOtherOfTheSamePage', () => {
+    const page = {};
+    let first = 0;
+    let second = 0;
+    const a = CYLSearchPageLifecycle.onPageDealloc(page, () => { first += 1; });
+    const b = CYLSearchPageLifecycle.onPageDealloc(page, () => { second += 1; });
+    assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, a), true);
+    assert.equal(CYLSearchPageLifecycle.runPending(a), false);
+    assert.equal(CYLSearchPageLifecycle.runPending(b), true);
+    assert.equal([first, second].join(), '0,1');
+  });
   it('aCancelledTeardownNeverRuns', () => {
     let calls = 0;
     const page = {};
