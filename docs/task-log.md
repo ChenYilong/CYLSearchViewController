@@ -22,6 +22,30 @@ dry-run the release script for
 - Release dry run `scripts/release.sh 1.101.2` on `861be0a8`: the version floor passes, then "no successful iOS run" (run 50188051511 queued). No `--apply`.
 - Plan: (1) find which iOS TODO rows already exist in `Sources/CYLSearchBar`; regenerate the table; (2) implement the rows that are still missing in the Swift core, compile check only; (3) hand the Windows rows to the Windows session.
 - Acceptance: 100 = the iOS tables at 100 with a compile check, the Windows rows handed off; 60 = the iOS table regenerated and the missing rows listed. Status: TODO.
+## DONE (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
+
+- Prompt (verbatim, the instruction part): "执行example 操作前，必须全文阅读example 对应的tag文件。 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim"
+- Prompt (English): before any example operation read the example tag file in full; before any CI/CD operation read the ci-cd tag file in full; when dry-running local CI prefer mobai for simulator operations, install it when missing (`brew install mobai-app/tap/simslim`) and prefer it for simulator debugging, screenshots and the like.
+- Classification: tag `ci-cd`, pointer from `example-demos`; the text is in `docs/instructions/ci-cd.md` ("Simulators in a local CI dry run"), one clause in `AGENTS.md` and `instructions.md` (180 lines each), skills `cyl-ci-wait` and `cyl-simulator-run`.
+- Done: `simslim 0.18.0` installed (arm64); both tag files read in full; `scripts/local-ci.sh` slims its own simulator. Finding: simslim only turns off simulator background services (173 of 173 on a probe simulator, first slimming about 2 minutes); it takes no screenshots, so screenshots stay `xcrun simctl io`.
+- Local dry run, full (`bash scripts/local-ci.sh`, simulator "slimmed with simslim"): Swift package core, Example build, analyze, no warnings in Sources/, Unit tests and Example screenshots pass. Two rows failed and were fixed in this branch: the committed tables (they reference the iOS sources, regenerated) and the HarmonyOS string parity (the Japanese `search.stop` differed from Android). On the final commit `6c7e33a4`: `bash scripts/local-ci.sh --quick` 22 passed, 0 failed, 2 not run (no JDK 17, no Flutter on this Mac); the macOS jobs were not repeated after the last two commits (a strings file and regenerated tables).
+- Effect on the tables: the reverse tables of Flutter and React Native went from 97 to 98 (11 to 5 TODO rows); the forward tables lost one point (Flutter 97, React Native 97, mini program 97, HarmonyOS 98) because iOS gained 10 rows the other platforms must port.
+- Status: DONE.
+
+## DONE (2026-12-18): close the real iOS gaps of section A of docs/ios-api-alignment.md
+
+- Branch: `feat/ios-url-field-launch-view` (from `master` at `861be0a8`).
+- Request (owner): regenerate section A (about 24 of 34 `TODO` rows are stale), then implement the real gaps:
+  `CYLSearchBarView.isLoading`, `isURLField`, `applyURLFieldInput`, `selectsAllOnFocus`, the delegate callback
+  `searchBarViewStopButtonClicked`, and the `CYLSearchView` launch view members `launchTagView`,
+  `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges`.
+  `CYLSearchPageLoadCoordinator` stays `TODO` (owner decision pending).
+- Translation: bring the iOS core to parity with the Android core for these members; a row is done only because the code exists.
+- Acceptance: 100 = all nine members exist, the table regenerated, the library compiles, the public API comment check passes;
+  60 = the table regenerated and the bar members exist.
+- Status: DONE (2026-12-18). Section A 98 -> 99 (470 of 471 rows); the library builds (`BUILD SUCCEEDED`) and
+  `scripts/check-public-api-comments.sh` passes. `CYLSearchController` keeps its own launch view (not forwarded). Left `TODO`:
+  `CYLSearchPageLoadCoordinator` (owner decision). Not verified: runtime behaviour (no simulator run, no tests, by request).
 
 ## TODO (2026-12-18): merge all open pull requests, then release the bumped version 1.101.2
 
@@ -5530,6 +5554,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - S6326 (regex with several spaces): `scripts/react-native-api-alignment.py` two patterns, `^ {2}`.
 - S6516 (lambda for a functional interface): Android `CYLSearchBarView.kt`, `searchIconTicker` is a `Runnable { }`.
 - Checks: mini program `node --test test/*.test.js` 229 pass, the same 7 example-sync failures as on master; React Native `tsc` clean, lint 0 errors, jest 71 tests pass (`index.test.tsx` fails to parse react-native on master too); all 7 generators run, `git diff -- docs` empty, `test_wrapper_api_alignment.py` OK; `:cylsearch:compileDebugKotlin` BUILD SUCCESSFUL.
+
+## DONE (2026-12-18): assessment of HarmonyOS in the Flutter and React Native wrappers
+
+Windows. New `docs/harmonyos-in-flutter-and-react-native.md`. Step 1 (read from the sources): neither wrapper supports HarmonyOS. Flutter declares `android` and `ios` only and its `_platformView` shows "not available on <platform>" for any other target; React Native declares `ios` and `android` in the codegen config and renders the same native components on every OS (its `supported = Platform.OS === 'android'` flag only gates the imperative handle commands and two overlays, an existing iOS parity gap, not platform support). The ArkTS core (`harmonyos/cylsearch`, 9,876 lines) is separate and published by itself, with an API made for wrappers (`CYLSearchBarItem.item`, `backHandler`). Step 2: feasible as a third native shell over the shared Dart and TypeScript layers (estimated 1,100 to 2,700 lines); the deciding fact is a version gap read from public pages (accessed 2026-12-18): the Flutter fork lists 3.35.7 to 3.44 against our 3.50.0 SDK, the React Native port 0.72, 0.77 and 0.82 (in progress) against our 0.88.0; nothing was built. Recommendation: say it in the READMEs now, spike Flutter with the bar only in its own package, decide on React Native later.
 
 ## DONE (2026-12-17): mini program AppID and SVGA engine playback check
 

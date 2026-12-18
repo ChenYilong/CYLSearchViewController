@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 95/100 (612 of 641 rows; API 587/616, demos 25/25; TODO left 29).
+Score: 95/100 (613 of 642 rows; API 588/617, demos 25/25; TODO left 29).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -297,8 +297,8 @@ Score: 95/100 (612 of 641 rows; API 587/616, demos 25/25; TODO left 29).
 | `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:` | `CYLSearchBarViewDelegate.searchBarViewDidEndEditing` |
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
-| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewNavigationButtonClicked` |
@@ -780,6 +780,11 @@ Score: 95/100 (612 of 641 rows; API 587/616, demos 25/25; TODO left 29).
 | `CYLSearchView.isRefreshing(in:)` | `CYLSearchView.isRefreshing` |
 | `CYLSearchView.dividerColor` | `CYLSearchView.dividerColor` |
 | `CYLSearchView.contentView` | `CYLSearchView.contentView` |
+| `CYLSearchView.launchView` | `CYLSearchView.launchView` |
+| `CYLSearchView.launchTagView` | `CYLSearchView.launchTagView` |
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` |
+| `CYLSearchView.suggestionsSectionTitle` | `CYLSearchView.suggestionsSectionTitle` |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | `CYLSearchView.showsLaunchViewUntilTextChanges` |
 | `CYLSearchView.scrimColor` | `CYLSearchView.scrimColor` |
 | `CYLSearchView.suggestions` | `CYLSearchView.suggestions` |
 | `CYLSearchView.suggestionFilter` | `CYLSearchView.suggestionFilter` |
@@ -804,10 +809,6 @@ Score: 95/100 (612 of 641 rows; API 587/616, demos 25/25; TODO left 29).
 | `CYLSearchView.emptySuggestionsScenario` | `CYLSearchView.emptySuggestionsScenario` |
 | `CYLSearchView.emptySuggestionsView` | `CYLSearchView.emptySuggestionsView` |
 | `CYLSearchView.focusesSearchFieldOnShow` | `CYLSearchView.focusesSearchFieldOnShow` |
-| `CYLSearchView.launchTagView` | `CYLSearchView.launchTagView` |
-| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` |
-| `CYLSearchView.suggestionsSectionTitle` | `CYLSearchView.suggestionsSectionTitle` |
-| `CYLSearchView.showsLaunchViewUntilTextChanges` | `CYLSearchView.showsLaunchViewUntilTextChanges` |
 | `CYLSearchView.searchOpen` | `CYLSearchView.isSearchOpen` |
 | `CYLSearchView.isActive` | `CYLSearchView.isActive` |
 | `CYLSearchView.setActive(_:animated:)` | `CYLSearchView.setActive` |

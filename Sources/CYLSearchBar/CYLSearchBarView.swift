@@ -209,17 +209,16 @@ public protocol CYLSearchBarViewDelegate: NSObjectProtocol {
     optional func searchBarViewSearchButtonClicked(_ searchBarView: CYLSearchBarView)
 
     /**
-     * The stop button was tapped: the default search button while `isLoading` is true (a web view's `stopLoading`).
-     * Optional: without it nothing happens.
-     */
-    @objc(searchBarViewStopButtonClicked:)
-    optional func searchBarViewStopButtonClicked(_ searchBarView: CYLSearchBarView)
-
-    /**
      * Cancel was tapped.
      */
     @objc(searchBarViewCancelButtonClicked:)
     optional func searchBarViewCancelButtonClicked(_ searchBarView: CYLSearchBarView)
+
+    /**
+     * The stop button was tapped: the default search button while `isLoading` is YES (a web view's `stopLoading`).
+     */
+    @objc(searchBarViewStopButtonClicked:)
+    optional func searchBarViewStopButtonClicked(_ searchBarView: CYLSearchBarView)
 
     /**
      * The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false.
@@ -1024,37 +1023,38 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      */
     @objc public var searchButtonHandler: ((CYLSearchBarView) -> Void)?
 
+    // MARK: - URL field
+
     /**
-     * Whether the page of the field's address is loading: false by default. While true the default search button is a stop
-     * button (a clear icon in the `.icon` style, the localized "Stop" in the `.text` style) and a tap tells the delegate
-     * `searchBarViewStopButtonClicked` instead of searching (`searchButtonHandler` is not called). A bar without the default
-     * search button (`showsSearchButton` false, an editing bar, `CYLSearchBarModeMultiple`) shows no stop button.
+     * Whether the page of the field's address is loading: NO by default. While YES the default search button is a stop button (a
+     * cross in the `.icon` style, the localized "Stop" in the `.text` style) and a tap tells the delegate
+     * `-searchBarViewStopButtonClicked:` instead of searching (`searchButtonHandler` is not called). A bar without the default
+     * search button (`showsSearchButton` NO, an editing bar, `CYLSearchBarModeMultiple`) shows no stop button.
      */
     @objc public var isLoading = false {
         didSet {
             guard isLoading != oldValue else { return }
             rebuildSearchButton()
-            updateSearchIconAnimation()
         }
     }
 
     /**
-     * Whether the whole text is selected when the field gets the focus, as a browser's address field does, so typing replaces
-     * the address: false by default.
+     * Whether the whole text is selected when the field gets the focus, as a browser's address field does, so typing replaces the
+     * address: NO by default.
      */
     @objc public var selectsAllOnFocus = false
 
     /**
-     * Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted text in
-     * its history as the completed address (`CYLSearchURLCompletion.completedURL`), not as typed; its delegate still gets the
-     * text as typed. False by default.
+     * Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted text in its
+     * history as the completed address (`CYLSearchURLCompletion.completedURL(_:)`), not as typed; its delegate still gets the text
+     * as typed. NO by default.
      */
     @objc public var isURLField = false
 
     /**
-     * The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as the
-     * return key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it combines
-     * with any look of the bar. Complete the typed text with `CYLSearchURLCompletion.completedURL`.
+     * The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as the return
+     * key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it combines with any
+     * look of the bar. Complete the typed text with `CYLSearchURLCompletion.completedURL(_:)`.
      */
     @objc public func applyURLFieldInput() {
         isURLField = true
@@ -1073,14 +1073,15 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     @objc public private(set) lazy var searchButtonItem: CYLSearchBarItem = makeSearchButtonItem()
 
     private func makeSearchButtonItem() -> CYLSearchBarItem {
-        let title = isLoading ? CYLSearchResources.localizedString(forKey: "search.stop")
+        let title = isLoading
+            ? CYLSearchResources.localizedString(forKey: "search.stop")
             : searchButtonTitle ?? CYLSearchResources.localizedString(forKey: "search.button")
         let item: CYLSearchBarItem
         switch searchButtonStyle {
         case .text:
             item = CYLSearchBarItem(style: .text, title: title, image: nil)
         case .icon:
-            item = CYLSearchBarItem(style: .icon, title: title, image: isLoading ? UIImage(systemName: "xmark") : searchButtonImage ?? CYLSearchResources.magnifierIcon)
+            item = CYLSearchBarItem(style: .icon, title: title, image: isLoading ? Self.stopIcon : searchButtonImage ?? CYLSearchResources.magnifierIcon)
             // A filled capsule with the icon in the inverse color, at the end of the field (black with a white magnifier in light
             // mode, white with a black one in dark mode): one CYLAnimatedItemView, the icon and its background and corner together.
             item.backgroundColor = .label
@@ -1132,6 +1133,11 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         searchButtonEnginePlays = false
         rebuildItemStack()
         updateSearchIconAnimation()
+    }
+
+    // The cross of the stop button, as the Cancel button's icon style draws it.
+    private static var stopIcon: UIImage? {
+        UIImage(systemName: "xmark", withConfiguration: UIImage.SymbolConfiguration(pointSize: 12, weight: .semibold))
     }
 
     private func searchButtonTapped() {
@@ -3142,7 +3148,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         relayoutForActiveState()
         startObservingOutsideTouches()
         if selectsAllOnFocus {
-            // After the caret is placed: selecting inside the delegate call is overwritten by it.
+            // After the system placed the caret, which would drop the selection.
             DispatchQueue.main.async { [weak textField] in textField?.selectAll(nil) }
         }
         delegate?.searchBarViewDidBeginEditing?(self)

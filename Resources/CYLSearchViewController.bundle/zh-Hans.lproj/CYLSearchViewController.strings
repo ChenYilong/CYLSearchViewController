@@ -89,3 +89,5 @@
 "search.forward" = "前进";
 "search.copiedText" = "你复制的文字";
 "search.copiedTextEmpty" = "没有可粘贴的内容";
+"search.stop" = "停止";
+"search.popular" = "热门搜索";

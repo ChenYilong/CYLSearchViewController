@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 616; DONE 574, N/A 33, TODO 9; score 98/100.
+Rows: 617; DONE 575, N/A 33, TODO 9; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -116,8 +116,8 @@ Rows: 616; DONE 574, N/A 33, TODO 9; score 98/100.
 | `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:` | — | `CYLSearchBarViewDelegate.searchBarViewDidEndEditing` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | typing, the clear button, Cancel with `clearsTextOnCancel` | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` | DONE |
-| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` | DONE |
+| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | — | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` | DONE |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | `navigationIcon`, `navigationImage` | `CYLSearchBarViewDelegate.searchBarViewNavigationButtonClicked` | DONE |
@@ -191,9 +191,9 @@ Rows: 616; DONE 574, N/A 33, TODO 9; score 98/100.
 | `CYLSearchBarView.searchButtonTitle` | — | `CYLSearchBarView.searchButtonTitle` | DONE |
 | `CYLSearchBarView.searchButtonImage` | — | `CYLSearchBarView.searchButtonImage` | DONE |
 | `CYLSearchBarView.searchButtonHandler` | — | `CYLSearchBarView.searchButtonHandler` | DONE |
-| `CYLSearchBarView.isLoading` | `searchButtonHandler` is not called; `showsSearchButton` false, an editing bar, `CYLSearchBarModeMultiple` | `CYLSearchBarView.isLoading` | DONE |
+| `CYLSearchBarView.isLoading` | `searchButtonHandler` is not called; `showsSearchButton` NO, an editing bar, `CYLSearchBarModeMultiple` | `CYLSearchBarView.isLoading` | DONE |
 | `CYLSearchBarView.selectsAllOnFocus` | — | `CYLSearchBarView.selectsAllOnFocus` | DONE |
-| `CYLSearchBarView.isURLField` | `CYLSearchURLCompletion.completedURL` | `CYLSearchBarView.isURLField` | DONE |
+| `CYLSearchBarView.isURLField` | — | `CYLSearchBarView.isURLField` | DONE |
 | `CYLSearchBarView.applyURLFieldInput()` | — | `CYLSearchBarView.applyURLFieldInput` | DONE |
 | `CYLSearchBarView.searchButtonItem` | — | `CYLSearchBarView.searchButtonItem` | DONE |
 | `CYLSearchBarView.setSearchButtonLook(_:)` | colors as an ARGB number or "#RRGGBB" / "#AARRGGBB", lengths in points, insets `[left, top, right, bottom]`, adjustments `[x, y]`, `imageSize` `[width, height]`: `selectedImage`, `itemAccessibilityLabel`, `tintColor`, `backgroundColor`, `selectedBackgroundColor`, `borderColor`, `badgeColor`, `cornerRadius`, `borderWidth`, `itemHeight`, `badgeSize`, `imageSize`, `contentInsets`, `badgeContentInsets`, `imagePositionAdjustment`, `titlePositionAdjustment`, `badgePositionAdjustment`, `titleTextAttributes`, `badgeTextAttributes` | `CYLSearchBarView.setSearchButtonLook` | DONE |
@@ -599,6 +599,11 @@ Rows: 616; DONE 574, N/A 33, TODO 9; score 98/100.
 | `CYLSearchView.isRefreshing(in:)` | — | `CYLSearchView.isRefreshing` | DONE |
 | `CYLSearchView.dividerColor` | lapism `setDividerColor` | `CYLSearchView.dividerColor` | DONE |
 | `CYLSearchView.contentView` | lapism `addView` | `CYLSearchView.contentView` | DONE |
+| `CYLSearchView.launchView` | QMUI `launchView` | `CYLSearchView.launchView` | DONE |
+| `CYLSearchView.launchTagView` | `showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView` | `CYLSearchView.launchTagView` | DONE |
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | `launchTagView` | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | DONE |
+| `CYLSearchView.suggestionsSectionTitle` | — | `CYLSearchView.suggestionsSectionTitle` | DONE |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | — | `CYLSearchView.showsLaunchViewUntilTextChanges` | DONE |
 | `CYLSearchView.scrimColor` | lapism `setScrimColor`; `systemBackgroundColor` by default | `CYLSearchView.scrimColor` | DONE |
 | `CYLSearchView.suggestions` | MaterialSearchView `setSuggestions` | `CYLSearchView.suggestions` | DONE |
 | `CYLSearchView.suggestionFilter` | — | `CYLSearchView.suggestionFilter` | DONE |
@@ -623,10 +628,6 @@ Rows: 616; DONE 574, N/A 33, TODO 9; score 98/100.
 | `CYLSearchView.emptySuggestionsScenario` | — | `CYLSearchView.emptySuggestionsScenario` | DONE |
 | `CYLSearchView.emptySuggestionsView` | — | `CYLSearchView.emptySuggestionsView` | DONE |
 | `CYLSearchView.focusesSearchFieldOnShow` | — | `CYLSearchView.focusesSearchFieldOnShow` | DONE |
-| `CYLSearchView.launchTagView` | `showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView` | `CYLSearchView.launchTagView` | DONE |
-| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | `launchTagView`; `searchView:didSelectSuggestion:atIndex:`, `submitsOnSuggestionSelection` | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | DONE |
-| `CYLSearchView.suggestionsSectionTitle` | — | `CYLSearchView.suggestionsSectionTitle` | DONE |
-| `CYLSearchView.showsLaunchViewUntilTextChanges` | `showsHistoryAndSuggestionsLaunchView` | `CYLSearchView.showsLaunchViewUntilTextChanges` | DONE |
 | `CYLSearchView.searchOpen` | MaterialSearchView `isSearchOpen` | `CYLSearchView.isSearchOpen` | DONE |
 | `CYLSearchView.isActive` | `CYLSearchController.isActive` | `CYLSearchView.isActive` | DONE |
 | `CYLSearchView.setActive(_:animated:)` | — | `CYLSearchView.setActive` | DONE |
