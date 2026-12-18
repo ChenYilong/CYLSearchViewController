@@ -67,6 +67,12 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
    `local-ci.sh`, or change the workflow YAML; `NOT_LOCAL` for GitHub-only steps). The script's first step fails when a workflow runs a
    script it does not run.
 
+## Simulator work in the dry run: simslim first (2026-12-18)
+
+Read [ci-cd.md](../../../docs/instructions/ci-cd.md) in full first. Simulator steps of `bash scripts/local-ci.sh` and your own debugging
+or screenshots use `simslim` first (`which simslim`; else `brew install mobai-app/tap/simslim`, arm64 Homebrew). Screenshots:
+`xcrun simctl io`. Stop and delete only your own simulator. Report which steps used `simslim`. Rule: `ci-cd.md`, "Simulators in a local CI dry run".
+
 ## Review after an all-green local run (2026-12-10)
 
 1. When `bash scripts/local-ci.sh` is all green, ask the advisor to review the pull request (no advisor: the default model reviews

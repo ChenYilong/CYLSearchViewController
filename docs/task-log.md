@@ -5,6 +5,25 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-18): read the example and ci-cd tag files in full; mobai first for simulator work in a local CI dry run
+
+- Branch: `docs/read-tag-before-example-and-ci` (from `master` at `861be0a8`); pull request base: `master`.
+- Prompt (verbatim):
+
+```text
+找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+执行example 操作前，必须全文阅读example 对应的tag文件。
+
+执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim
+```
+
+- Translation: find the instruction files (root agent, Claude and instructions files; decide where the text belongs; when a root file would pass 200 lines, put it into a fitting file of `docs/instructions`) and the skill files; create files when missing; write in English; carry out the instruction once in this task: read the example tag file in full before any example operation; read the ci-cd tag file in full before any CI/CD operation; during a local CI dry run use mobai first for simulator work, and when it is not installed on this machine install it and use it for simulator debugging, screenshots and so on: `brew install mobai-app/tap/simslim`.
+- Classification: the example rule is already rule 17 of `docs/instructions/example-demos.md` and the ci-cd rule is item 1 of the 2026-12-07 section of `docs/instructions/ci-cd.md` (also in the `AGENTS.md` and `instructions.md` lines of both tags); the mobai preference is new: tag `ci-cd` (dry run local CI) with the skills `cyl-ci-wait` and `cyl-simulator-run`. `AGENTS.md` and `instructions.md` are at 180 lines, so only one sentence is added to the `ci-cd` line; the text goes into `ci-cd.md`.
+- Applied once in this task: `docs/instructions/ci-cd.md` (414 lines) and `docs/instructions/example-demos.md` (271 lines) were read in full before the work. `simslim` and `mobai` were not installed on this machine.
+- Acceptance: 100 = the rule is in the tag file, the root summaries and both skills, `simslim` is installed and one simulator action of a local CI dry run ran through it, evidence in the entry; 60 = the rule is written. Status: DONE (60 reached, 100 not: the full macOS local CI was not run).
+- Evidence: `simslim 0.18.0` at `/opt/homebrew/bin/simslim` (arm64). Run on a throwaway iPhone 17 / iOS 26.5 simulator: `simctl create`, `simslim on` (173/173 managed launchd labels disabled), booted, `xcrun simctl io screenshot` (584856 bytes), `simslim shutdown`, `simslim delete`; no device left (`simctl list devices | grep -c` = 0). `simslim doctor` needs `--requires <ids>`. `brew install` from this shell's Intel `brew` stopped with "The arm64 architecture is required".
+- Local CI: `bash scripts/local-ci.sh --quick` on `8969ad0e` with the changes uncommitted: 21 passed, 1 failed, 2 not run. The failure "committed tables up to date" compares the tree with its committed state, so an uncommitted tree fails it by design; to be confirmed on the commit by GitHub. Not run: Android (no JDK 17), Flutter (not installed), the four macOS jobs (`--quick`).
 ## DONE (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
 
 - Prompt (verbatim, the instruction part): "执行example 操作前，必须全文阅读example 对应的tag文件。 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim"
