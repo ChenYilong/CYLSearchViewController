@@ -263,7 +263,7 @@ only the `holding` path sets it.
 Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 <!-- miniprogram-api-alignment:begin -->
-Rows: 598; implemented or N/A 586, TODO 12; score 97/100.
+Rows: 598; implemented or N/A 598, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | Mini program |
 | :--- | :--- | :--- |
@@ -381,7 +381,7 @@ Rows: 598; implemented or N/A 586, TODO 12; score 97/100.
 | `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | `CYLSearchBarView.availableSearchIconEngines` |
 | `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), nil when none plays it. | `CYLSearchBarView.resolvedSearchIconEngine` |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. true by default. | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` |
-| `CYLSearchBarView.loadRetryHandler` | Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page shows only for a bar bound with `bindLoadState(_:hudContainer:)`. | TODO |
+| `CYLSearchBarView.loadRetryHandler` | Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page shows only for a bar bound with `bindLoadState(_:hudContainer:)`. | `CYLSearchBarView.loadRetryHandler` |
 | `CYLSearchBarView.bindLoadState(_:hudContainer:)` | As `bindLoadState(_:)`, and a load progress bar (the `.topBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the same state; a failed load also covers it with the error pa… | `CYLSearchBarView.bindLoadState` |
 | `CYLSearchBarView.bindLoadState(_:)` | Makes the search icon follow `state`: its progress while a page loads, at rest in every other phase. nil unbinds the bar. A state can have other observers (`CYLSearchPageLoadState.addChangeObserver(_:)`): binding does not replace them. | `CYLSearchBarView.bindLoadState` |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. `secondaryLabelColor` by default. | `CYLSearchBarView.searchIconTintColor` |
@@ -622,12 +622,12 @@ Rows: 598; implemented or N/A 586, TODO 12; score 97/100.
 | `CYLSearchIconEngines.svga` | The SVGA engine. | `CYLSearchIconEngines.svga` |
 | `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | `CYLSearchIconEngines.all` |
 | `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | `CYLSearchIconEngines.available` |
-| **class `CYLSearchLoadErrorPage`** | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | TODO |
-| `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | TODO |
-| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | TODO |
-| `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | TODO |
-| `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | TODO |
-| `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | TODO |
+| **class `CYLSearchLoadErrorPage`** | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | `CYLSearchLoadErrorPage` |
+| `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | `CYLSearchLoadErrorPage.retryHandler` |
+| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | `CYLSearchLoadErrorPage.scenario` |
+| `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | `CYLSearchLoadErrorPage.isShowing` |
+| `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | `new CYLSearchLoadErrorPage(…)` |
+| `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | `CYLSearchLoadErrorPage.stop` |
 | **class `CYLSearchLoadProgressHUD`** | Shows the load of a page as a thin bar along the top edge of `container` (the view that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left. It follows the state as… | `CYLSearchLoadProgressHUD` |
 | `CYLSearchLoadProgressHUD.hud` | The HUD that draws the bar (`progressStyle` is `.topBar`): set its `foregroundColor` or `topBarHeight` to restyle it. | `CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (no HUD view object; the page draws a bar from them, `onChange` runs `setData`) |
 | `CYLSearchLoadProgressHUD.init(state:container:)` | A bar in `container` that follows `state` until `stop()` or until this object goes. | `new CYLSearchLoadProgressHUD(…)` |
@@ -649,9 +649,9 @@ Rows: 598; implemented or N/A 586, TODO 12; score 97/100.
 | `CYLSearchBarPreset.outlined` | A bordered rounded rectangle (radius 8) with a magnifier. | `CYLSearchBarPreset.outlined` |
 | `CYLSearchBarPreset.centeredCapsule` | A bordered full capsule with a magnifier, a soft shadow and a centered placeholder. | `CYLSearchBarPreset.centeredCapsule` |
 | `CYLSearchBarView.applyPreset(_:)` | Applies one of the core's looks. Every preset starts from the plain look, so applying another one replaces the first. Call it before `addItem(_:)` and `embedInNavigationBar(of:)`. | `CYLSearchBarView.applyPreset` |
-| **class `CYLSearchPageLifecycle`** | Runs a teardown when a page object (a web view, a page view controller) deallocates: remove its KVO observers, script handlers and refresh handler there. The teardown must not capture the page itself. | TODO |
-| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | Calls `teardown` once, on the thread the page deallocates on; returns the identifier for `cancelTeardown(_:identifier:)`. | TODO |
-| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | Cancels a teardown that `onPageDealloc(_:teardown:)` returned the identifier of; false when it already ran. | TODO |
+| **class `CYLSearchPageLifecycle`** | Runs a teardown when a page object (a web view, a page view controller) deallocates: remove its KVO observers, script handlers and refresh handler there. The teardown must not capture the page itself. | `CYLSearchPageLifecycle` |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | Calls `teardown` once, on the thread the page deallocates on; returns the identifier for `cancelTeardown(_:identifier:)`. | `CYLSearchPageLifecycle.onPageDealloc` |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | Cancels a teardown that `onPageDealloc(_:teardown:)` returned the identifier of; false when it already ran. | `CYLSearchPageLifecycle.cancelTeardown` |
 | **enum `CYLSearchPageLoadPhase`** | Where the load of a page stands (`CYLSearchPageLoadState.phase`). | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.idle` | No page: nothing was loaded yet, or the page was left. | `CYLSearchPageLoadPhase.Idle` |
 | `CYLSearchPageLoadPhase.loading` | A page is loading. | `CYLSearchPageLoadPhase.Loading` |
@@ -788,8 +788,8 @@ Rows: 598; implemented or N/A 586, TODO 12; score 97/100.
 | `CYLSearchView.isRefreshing(in:)` | YES while a scroll view set up with `+setRefreshHandler:forScrollView:` refreshes. | `CYLSearchView.isRefreshing` |
 | `CYLSearchView.dividerColor` | The color of `dividerView` (lapism `setDividerColor`). `separatorColor` by default; clear hides it. | `CYLSearchView.dividerColor` |
 | `CYLSearchView.contentView` | A view of yours shown under the divider, behind the suggestions (lapism `addView`): a results list, a history, anything. Nil by default. | `CYLSearchView.contentView` |
-| `CYLSearchView.launchView` | A view of yours under the search bar while the query is empty (QMUI `launchView`): recent searches, hot topics. It fills the space under the bar, replaces the cached-query list and the empty placeholders while it shows, and is hidden as… | TODO |
-| `CYLSearchView.launchTagView` | The tag list of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView`), created the first time it is read. Style it directly; it has no background of its own (th… | TODO |
+| `CYLSearchView.launchView` | A view of yours under the search bar while the query is empty (QMUI `launchView`): recent searches, hot topics. It fills the space under the bar, replaces the cached-query list and the empty placeholders while it shows, and is hidden as… | `<cyl-search>` slot `launch-view` (your own view under the bar while the query is empty) |
+| `CYLSearchView.launchTagView` | The tag list of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView`), created the first time it is read. Style it directly; it has no background of its own (th… | `CYLSearchView.launchTagConfigurations()` (one `<cyl-tag-list>` configuration per section; the component draws the lists) |
 | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | Whether the built-in launch view lists the history and the suggestions together, as the two sections of one tag list (`launchTagView`): the submitted queries of `suggestionCache`, newest first, under the title of `suggestionCacheTitleLab… | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` |
 | `CYLSearchView.suggestionsSectionTitle` | The title of the suggestions section of that launch view. Nil (the default) is the localized "Popular searches". | `CYLSearchView.suggestionsSectionTitle` |
 | `CYLSearchView.showsLaunchViewUntilTextChanges` | Whether a launch view also shows while the field has text, until the person changes that text (typing, deleting, the clear button, a tapped suggestion): the search can open with a text in the field, selected when the bar's `selectsAllOnF… | `CYLSearchView.showsLaunchViewUntilTextChanges` |

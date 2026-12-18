@@ -13,9 +13,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 98 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
 
-Rows: 454; counterpart 418, N/A 31, TODO 5; score 98/100 (counterpart or N/A / rows).
+Rows: 464; counterpart 430, N/A 31, TODO 3; score 99/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -189,7 +189,7 @@ Rows: 454; counterpart 418, N/A 31, TODO 5; score 98/100 (counterpart or N/A / r
 | `CYLSearchBarView.onRemoveSearch` | "multiple" mode: the search at `index` was removed. | `CYLSearchBarViewDelegate.-searchBarView:didRemoveSearchAtIndex:` |
 | `CYLSearchBarView.onScopeChange` | The scope bar of `scopeButtonTitles` selected the title at `index` (iOS `segmentedControl`, its value-changed event). Android only so far. | `CYLSearchBarView.segmentedControl` |
 | `CYLSearchBarView.onSelectSearch` | "multiple" mode: the search at `index` was selected by a tap. | `CYLSearchBarViewDelegate.-searchBarView:didSelectSearch:atIndex:` |
-| `CYLSearchBarView.onStopButtonClicked` | The stop button was tapped (`searchBarViewStopButtonClicked`): the host calls its web view's `stopLoading`. Sent only while `isLoading` is true. | TODO |
+| `CYLSearchBarView.onStopButtonClicked` | The stop button was tapped (`searchBarViewStopButtonClicked`): the host calls its web view's `stopLoading`. Sent only while `isLoading` is true. | `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` |
 | `CYLSearchBarView.onSubmit` | — | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:`, `CYLSearchBarView.delegate` |
 | `CYLSearchBarView.onTapWhileNotEditable` | The bar was tapped while `isEditable` is false (`searchBarViewDidTapWhileNotEditable(_:)`). Android only so far. | `CYLSearchBarViewDelegate.-searchBarViewDidTapWhileNotEditable:` |
 | `CYLSearchBarView.onTextChange` | The text changed: `index` is the search being typed in "multiple" mode, -1 in "single" mode. | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:`, `CYLSearchBarViewDelegate.-searchBarView:textDidChange:atIndex:`, `CYLSearchBarView.delegate` |
@@ -244,7 +244,7 @@ Rows: 454; counterpart 418, N/A 31, TODO 5; score 98/100 (counterpart or N/A / r
 | `CYLSearchBarView.trailingAccessoryViews` | — | `CYLSearchBarView.trailingAccessoryViews`, `CYLSearchBarView.trailingAccessoryView` |
 | `CYLSearchBarView.trailingAccessoryViewsMargins` | The space around each of `trailingAccessoryViews`, on top of the 8 pt gap (iOS `trailingAccessoryViewsMargins`, Android `trailingAccessoryViewMargins`). | `CYLSearchBarView.trailingAccessoryViewsMargins`, `CYLSearchBarView.trailingAccessoryViewMargins` |
 | `CYLSearchBarView.unselectedSearchAlpha` | "multiple" mode: the opacity of unselected searches (iOS `unselectedSearchAlpha`). | `CYLSearchBarView.unselectedSearchAlpha` |
-| `CYLSearchBarView.urlFieldInput` | The URL field preset of a field that holds an address (Android core `applyURLFieldInput()`): the URL keyboard, no capitalization, no correction, Go as the return key, `selectsAllOnFocus`, `showsCancelButtonWhenEditing` and `isURLField`.… | TODO |
+| `CYLSearchBarView.urlFieldInput` | The URL field preset of a field that holds an address (Android core `applyURLFieldInput()`): the URL keyboard, no capitalization, no correction, Go as the return key, `selectsAllOnFocus`, `showsCancelButtonWhenEditing` and `isURLField`.… | `CYLSearchBarView.applyURLFieldInput()` |
 | `CYLSearchBarView.usesDefaultAppearance` | Applies `CYLSearchBarAppearance.default` (`applyDefaultAppearance()`) before the other style options. The options below (`centersPlaceholder` to `onActiveChange`) are members of `CYLSearchBarView` on iOS and Android. | `CYLSearchBarView.applyDefaultAppearance()` |
 | `CYLSearchBarView.voiceImage` | An image (a URL, a file URI or a resource name) for the voice button (iOS `voiceImage`). | `CYLSearchBarView.voiceImage` |
 | `CYLSearchIconEngines` | The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem (`CYLSearchIconEngines`). An engine is in the app when the app adds its animation library. Android only so far. | `CYLSearchIconEngines` |
@@ -291,7 +291,17 @@ Rows: 454; counterpart 418, N/A 31, TODO 5; score 98/100 (counterpart or N/A / r
 | `CYLSearchListView.suggestionCachePolicy` | Where submitted queries are kept (`suggestionCachePolicy`): "none" (default), "userDefaults", "database" or "sandboxFile". | `CYLSearchView.suggestionCachePolicy` (of the controller's search page) |
 | `CYLSearchListView.suggestions` | The launch area (the core's suggestion area, shown under the bar while the text is empty): these tags while there is no history, then the history, with its title and clear button (`suggestions`, `showsSuggestionsForEmptyQuery`). | `CYLSearchController.suggestions` |
 | `CYLSearchListView.supportsSwipeToDismissSearch` | A swipe from the edge ends the search (`supportsSwipeToDismissSearch`; Android: the predictive back swipe). | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
+| `CYLSearchLoadErrorPage` | — | `CYLSearchLoadErrorPage`, `CYLSearchLoadErrorPage.init(state:container:)` |
+| `CYLSearchLoadErrorPage.message` | — | TODO |
+| `CYLSearchLoadErrorPage.onRetry` | — | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
+| `CYLSearchLoadErrorPage.placeholderStyle` | — | `CYLSearchLoadErrorPage.scenario` |
+| `CYLSearchLoadErrorPage.retryTitle` | — | TODO |
+| `CYLSearchLoadErrorPage.state` | — | `CYLSearchLoadErrorPage.isShowing` |
 | `CYLSearchLoadProgressHUD` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD`, `CYLSearchLoadProgressHUD.hud`, `CYLSearchLoadProgressHUD.init(state:container:)` |
+| `CYLSearchPageLifecycle` | — | `CYLSearchPageLifecycle` |
+| `CYLSearchPageLifecycle.cancelTeardown` | — | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
+| `CYLSearchPageLifecycle.onPageDealloc` | — | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
+| `CYLSearchPageLifecycle.runPending` | — | TODO |
 | `CYLSearchPageLoadPhase` | — | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.Failed` | — | `CYLSearchPageLoadPhase.failed` |
 | `CYLSearchPageLoadPhase.Finished` | — | `CYLSearchPageLoadPhase.finished` |
@@ -350,7 +360,7 @@ Rows: 454; counterpart 418, N/A 31, TODO 5; score 98/100 (counterpart or N/A / r
 | `CYLSearchView.hideEmptyView` | Removes that placeholder. | `CYLSearchController.hideEmptyView()` |
 | `CYLSearchView.hidesNavigationBarDuringPresentation` | Hides the navigation bar (Android: the action bar) of the screen under the page while the search is open (iOS `hidesNavigationBarDuringPresentation`). Left out, each core keeps its own default (iOS false, Android true). | `CYLSearchView.hidesNavigationBarDuringPresentation` |
 | `CYLSearchView.highlightsResultMatches` | The first match of the text in each result is drawn in `resultMatchHighlightColor` (the tint color by default), case and diacritic insensitive (`highlightsResultMatches`). | `CYLSearchView.highlightsResultMatches` |
-| `CYLSearchView.isURLField` | Whether the field of the page's search bar holds an address (Android `searchBarView.isURLField`): a submitted text is recorded in the history as the completed address (`CYLSearchURLCompletion.completedURL`), while `onSubmit` still gets t… | TODO |
+| `CYLSearchView.isURLField` | Whether the field of the page's search bar holds an address (Android `searchBarView.isURLField`): a submitted text is recorded in the history as the completed address (`CYLSearchURLCompletion.completedURL`), while `onSubmit` still gets t… | `CYLSearchView.searchBarView`, `CYLSearchBarView.isURLField` |
 | `CYLSearchView.launchView` | A view of yours under the bar while the query is empty, in place of what the page lists there (iOS `launchView`). It is drawn over the native view. Android only so far. | `CYLSearchController.launchView`, `CYLSearchView.launchView` |
 | `CYLSearchView.onClose` | The back arrow or Cancel closed the search: pop the screen here. | `CYLSearchViewDelegate.-searchViewDidClose:`, `CYLSearchView.delegate` |
 | `CYLSearchView.onFocusChange` | The field started or stopped editing. | `CYLSearchViewDelegate.-searchView:didChangeFocus:` |
@@ -372,7 +382,7 @@ Rows: 454; counterpart 418, N/A 31, TODO 5; score 98/100 (counterpart or N/A / r
 | `CYLSearchView.results` | The results of the current query (the core's `resultsDataSource`): listed under the bar instead of the suggestions while the query is not empty. Update them in `onTextChange` / `onSubmit`. | `CYLSearchViewDataSource`, `CYLSearchViewDataSource.-searchView:resultsForQuery:`, `CYLSearchView.resultsDataSource`, `CYLSearchView.searchResults` and 1 more |
 | `CYLSearchView.resultsHeaderTextColor` | The color of the results header text. | `CYLSearchView.resultsHeaderTextColor`, `CYLSearchViewSettings.apply(_:)` |
 | `CYLSearchView.resultsHeaderTitleProvider` | What the header above the results says for a query (iOS `resultsHeaderTitleProvider`); null shows no header. It is asked in JavaScript as the query changes. | `CYLSearchView.resultsHeaderTitleProvider` |
-| `CYLSearchView.selectsAllOnFocus` | Whether the whole text of the page's search bar is selected when the field gets the focus (Android `searchBarView.selectsAllOnFocus`). Left out, it is what `urlFieldInput` sets, else the core's default, false. | TODO |
+| `CYLSearchView.selectsAllOnFocus` | Whether the whole text of the page's search bar is selected when the field gets the focus (Android `searchBarView.selectsAllOnFocus`). Left out, it is what `urlFieldInput` sets, else the core's default, false. | `CYLSearchView.searchBarView`, `CYLSearchBarView.selectsAllOnFocus` |
 | `CYLSearchView.setActive` | Opens or closes the search (`setActive(_:animated:)`). | `CYLSearchView.setActive(_:animated:)` |
 | `CYLSearchView.showEmptyView` | Shows CYLTableViewPlaceHolder's placeholder under the bar; nothing happens while the query is empty. | `CYLSearchController.showEmptyView(text:detailText:buttonTitle:buttonAction:)`, `CYLSearchController.showEmptyView(scenario:)` |
 | `CYLSearchView.showSuggestions` | Lists the suggestions that match the query. | `CYLSearchView.showSuggestions()` |
@@ -403,7 +413,7 @@ Rows: 454; counterpart 418, N/A 31, TODO 5; score 98/100 (counterpart or N/A / r
 | `CYLSearchView.suggestionsFoldControlPosition` | The tag suggestions' fold control: "none", "inline" (default), "bottom", "topTrailing" or "topLeading". | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldedRowCount` | The rows of tag suggestions shown while folded; 0 shows every row. | `CYLSearchView.suggestionsFoldedRowCount` |
 | `CYLSearchView.suggestionsSectionTitle` | The title of the suggestions section of that launch view (Android `suggestionsSectionTitle`); left out, it is the localized "Popular searches". | `CYLSearchView.suggestionsSectionTitle` |
-| `CYLSearchView.urlFieldInput` | The URL field preset on the page's search bar (Android `searchBarView.applyURLFieldInput()`): the URL keyboard, no capitalization, no correction, Go as the return key, `selectsAllOnFocus`, Cancel while editing and `isURLField`. It is app… | TODO |
+| `CYLSearchView.urlFieldInput` | The URL field preset on the page's search bar (Android `searchBarView.applyURLFieldInput()`): the URL keyboard, no capitalization, no correction, Go as the return key, `selectsAllOnFocus`, Cancel while editing and `isURLField`. It is app… | `CYLSearchView.searchBarView`, `CYLSearchBarView.applyURLFieldInput()` |
 | `CYLSearchViewState` | What the native search page shows now (`getState()`). | `CYLSearchView` (iOS reads the properties of the view) |
 | `CYLSearchViewState.filteredSuggestions` | The suggestions that match the current query. | `CYLSearchView.filteredSuggestions` |
 | `CYLSearchViewState.history` | The submitted queries of the page's cache, newest first (`historyStore.cachedQueries()`). | `CYLSearchView.suggestionCache`, `CYLSearchSuggestionCache.cachedQueries` |

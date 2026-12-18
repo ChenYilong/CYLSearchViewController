@@ -5,6 +5,14 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-18): close the HarmonyOS parity rows of PR #69 (branch `claude/keen-turing-qhxdfg`)
+
+- Context: the HarmonyOS table had 59 rows marked TODO; ten were open work (`CYLSearchLoadErrorPage`, `loadRetryHandler`, `CYLSearchPageLifecycle`). The N/A rows (UIKit-only) are the owner's to sign off.
+- Requirements: port the error-page model and `loadRetryHandler` to ArkTS from iOS; Node tests; regenerate the tables.
+- Prompt (verbatim): "go ahead and open the HarmonyOS parity PR"
+- Prompt (English): same.
+- Acceptance: 100 = every open row filled and a DevEco build passes; 60 = model and bar property filled, Node tests pass, tables regenerated.
+- Status (2026-12-18, static first): HarmonyOS, React Native, mini program, Flutter and Android now carry `CYLSearchLoadErrorPage`, `loadRetryHandler` and `CYLSearchPageLifecycle`; every new symbol is marked `UNVERIFIED (static, not built)`. Tables: HarmonyOS 588/0 TODO, mini program 588/0, Android 588/0, Flutter 588/0, RN 588/0. Linux checks: HarmonyOS host tests 186 pass, RN jest 108 pass, mini program 264 pass, `local-ci.sh --quick` only the known SC2015 note and the jobs needing JDK/Flutter. Not done: iOS rows of `docs/ios-api-alignment.md` (34) and the reverse-table extras (14 each) go to the Mac session; builds and emulator runs go to the Windows session. Score now: 75/100 (100 needs the hand-off tests passing; 60 met).
 ## DONE (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
 
 - Prompt (verbatim, the instruction part): "执行example 操作前，必须全文阅读example 对应的tag文件。 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim"
@@ -5580,3 +5588,7 @@ Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
 - Prompt (verbatim): "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items."
 - Prompt (English): the original is English.
 - Status: #75 and #73 merged; the pending list is in the first comment of PR #76 (the only open PR). Checked: the iOS, Platforms and API alignment runs on master `72fdfa69` are green; `scripts/release.sh 0.1.6` dry run refuses to run off `master` (`error: not on master`), so it was not run from the tracking worktree. Remaining items need a simulator, the Windows peer or the owner (see #76).
+
+## TODO (2026-12-18, built with hvigor, not run on the emulator): fixes for the review of PR 93 (HarmonyOS load error page and lifecycle)
+
+Windows, `harmonyos/cylsearch`. Built with `hvigorw assembleHap` on Windows (DevEco Studio 6.0.1; the first build failed on an untyped object literal for the token, now a typed `CYLTeardownToken` class; it is BUILD SUCCESSFUL and the `FinalizationRegistry` code compiles; run-time behaviour not yet seen on the emulator): `CYLSearchPageLifecycle` gives each teardown its own unregister token (cancelling one no longer drops another teardown of the same page) and guards a runtime without `FinalizationRegistry`; `CYLSearchLoadErrorPageView` builds its placeholder model when `showing` turns true, so the failure description reaches it. Review of PR 94 (2026-12-18) applied on top: the `FinalizationRegistry` guard now runs before the teardown is stored (nothing is kept and `cancelTeardown` is false without a registry), and two tests replace the registry to see the tokens: `cancelUnregistersOnlyItsOwnToken` and `withoutAFinalizationRegistryNothingIsKeptAndCancelIsFalse`; both fail on PR 93's code (187 pass, 2 fail there) and pass here (189 of 189). Still To Do: hvigor build and the emulator run, which move the rows from UNVERIFIED to verified.

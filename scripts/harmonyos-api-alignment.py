@@ -56,6 +56,8 @@ MANUAL = {
     ('CYLSearchPageLoadPhase', 'CYLSearchPageLoadPhase.loading'): '`CYLSearchPageLoadPhase.Loading`',
     ('CYLSearchPageLoadPhase', 'CYLSearchPageLoadPhase.finished'): '`CYLSearchPageLoadPhase.Finished`',
     ('CYLSearchPageLoadPhase', 'CYLSearchPageLoadPhase.failed'): '`CYLSearchPageLoadPhase.Failed`',
+    ('CYLSearchLoadErrorPage', 'scenario'): '`CYLSearchLoadErrorPageView.scenario` (UNVERIFIED, static: a `@Param` of the view that draws the error page; the model has no placeholder import)',
+    ('CYLSearchLoadErrorPage', 'init(state:container:)'): '`new CYLSearchLoadErrorPage(state)` (no container: the page places `CYLSearchLoadErrorPageView`)',
     ('CYLSearchLoadProgressHUD', 'hud'): '`CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (ArkUI has no HUD view object; `CYLSearchLoadProgressHUDView` draws them as a 3 vp bar)',
     ('CYLSearchLoadProgressHUD', 'init(state:container:)'): '`new CYLSearchLoadProgressHUD(state)` (no container: the page places `CYLSearchLoadProgressHUDView`)',
     ('CYLSearchBarView', 'didMoveToSuperview()'): 'N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it)',

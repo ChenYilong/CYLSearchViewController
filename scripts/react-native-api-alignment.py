@@ -148,6 +148,13 @@ def typescript_index():
     progress = wrapper.read(os.path.join(SRC, 'CYLSearchLoadProgress.tsx'))
     for name in re.findall(r'^export (?:const|function) (\w+)', progress, re.M):
         index[name] = 'export'
+    # UNVERIFIED (static): the props of the error page component and the statics of the page lifecycle.
+    for prop in ('state', 'onRetry', 'message', 'retryTitle', 'placeholderStyle'):
+        if re.search(rf'^  {prop}\??[:,= ]', progress.split('export function CYLSearchLoadErrorPage', 1)[-1], re.M):
+            index[f'CYLSearchLoadErrorPage.{prop}'] = 'field'
+    index['CYLSearchPageLifecycle'] = 'export'
+    for member in re.findall(r'^  static (\w+)\(', web, re.M):
+        index[f'CYLSearchPageLifecycle.{member}'] = 'field'
     return index
 
 
@@ -551,6 +558,21 @@ to('CYLSearchLoadProgressHUD', 'hud', 'CYLSearchLoadProgressHUD', 'its props `to
 to('CYLSearchLoadProgressHUD', 'init(state:container:)', 'CYLSearchLoadProgressHUD', 'the container is its children')
 MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the component follows the state while it is mounted and stops when it unmounts; '
                                                  'a native HUD object has no component counterpart to stop')
+# The iOS URL field rows of PR 97: the wrappers' stop-button event and URL field preset.
+to('CYLSearchBarViewDelegate', '-searchBarViewStopButtonClicked:', f'{bar}.onStopButtonClicked', 'the host calls its web view\'s `stopLoading`')
+to(bar, 'applyURLFieldInput()', f'{bar}.urlFieldInput', 'a parameter; the page has the same one')
+# UNVERIFIED (static): the error page and the page lifecycle.
+err = 'CYLSearchLoadErrorPage'
+to(bar, 'loadRetryHandler', f'{err}.onRetry', 'UNVERIFIED: the error page is a component placed over the web view, not a bar member')
+to(err, 'retryHandler', f'{err}.onRetry')
+to(err, 'scenario', f'{err}.placeholderStyle', 'UNVERIFIED: the native placeholder image; `message` and `retryTitle` are the texts')
+to(err, 'isShowing', f'{err}.state', 'it shows while `CYLSearchPageLoadState.showsFailure`')
+to(err, 'init(state:container:)', err, 'the container is its children')
+MANUAL[(err, 'stop()')] = ('N/A: the component follows the state while it is mounted and stops when it unmounts; '
+                           'a native error page object has no component counterpart to stop')
+life = 'CYLSearchPageLifecycle'
+to(life, 'onPageDealloc(_:teardown:)', f'{life}.onPageDealloc', 'UNVERIFIED: `FinalizationRegistry`, asynchronous')
+to(life, 'cancelTeardown(_:identifier:)', f'{life}.cancelTeardown')
 for case in ('idle', 'loading', 'finished', 'failed'):
     to('CYLSearchPageLoadPhase', f'CYLSearchPageLoadPhase.{case}', f'CYLSearchPageLoadPhase.{case.capitalize()}')
 ANDROID_ONLY |= {f'{bar}.searchIconLoadProgress', f'{bar}.preferredSearchIconEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine',

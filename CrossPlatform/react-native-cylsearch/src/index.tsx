@@ -33,10 +33,12 @@ import CylsearchViewNative, {
 
 export { CYLSearchResources, CYLSearchIconEngines } from './CYLSearchResources';
 export {
+  CYLSearchLoadErrorPage,
   CYLSearchLoadProgressHUD,
   useCYLSearchLoadState,
 } from './CYLSearchLoadProgress';
 export {
+  CYLSearchPageLifecycle,
   CYLSearchPageLoadPhase,
   CYLSearchPageLoadState,
   CYLSearchURLCompletion,
