@@ -409,6 +409,88 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
     }
 
     /**
+     * A view of yours under the search bar while the query is empty (QMUI `launchView`): recent searches, hot topics. It fills
+     * the space under the bar, replaces the cached-query list and the empty placeholders while it shows, and is hidden as soon
+     * as the person types. Nil by default.
+     */
+    @objc public var launchView: UIView? {
+        didSet {
+            guard oldValue !== launchView else { return }
+            oldValue?.removeFromSuperview()
+            // Another launch view, or none, ends the built-in one with two sections.
+            if listsHistoryAndSuggestions && launchView !== launchTagView { listsHistoryAndSuggestions = false }
+            if let launchView {
+                launchView.removeFromSuperview()
+                pageView.insertSubview(launchView, belowSubview: resultsTableView)
+            }
+            refilter()
+        }
+    }
+
+    private var launchVisible = false
+    private var listsHistoryAndSuggestions = false
+    private var textChangedSinceShow = false
+    private var launchSections: [CYLSearchLaunchSection] = []
+    private var listedLaunchSections: [CYLSearchLaunchSection]?
+
+    private lazy var launchSectionsSource: CYLSearchLaunchSectionsSource = {
+        let source = CYLSearchLaunchSectionsSource()
+        source.onSelect = { [weak self] title, index in self?.selectSuggestion(title, at: index) }
+        source.onClear = { [weak self] in self?.clearSuggestionCache() }
+        return source
+    }()
+
+    /**
+     * The tag list of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`;
+     * CollectionViewClassifyMenu's `CYLTagListView`), created the first time it is read. Style it directly; it has no
+     * background of its own (the page's `backgroundColor` shows).
+     */
+    @objc public private(set) lazy var launchTagView: CYLTagListView = {
+        let list = CYLTagListView(frame: .zero)
+        list.selectionMode = .none
+        list.menuDataSource = launchSectionsSource
+        list.menuDelegate = launchSectionsSource
+        list.accessibilityIdentifier = "CYLSearchLaunchTagView"
+        CYLSearchSuggestionArea.hidesTopEdgeEffect(in: list)
+        return list
+    }()
+
+    /**
+     * Whether the built-in launch view lists the history and the suggestions together, as the two sections of one tag list
+     * (`launchTagView`): the submitted queries of `suggestionCache`, newest first, under the title of
+     * `suggestionCacheTitleLabel` ("Recent searches") with the list's clear button, which calls `-clearSuggestionCache`, then
+     * `suggestions` under `suggestionsSectionTitle`. A section with nothing to list is left out; with both empty the launch view
+     * does not show. A tap on a tag does what a tap on a suggestion does (`-searchView:didSelectSuggestion:atIndex:`,
+     * `submitsOnSuggestionSelection`). NO by default. YES replaces a `launchView` of yours; setting `launchView` turns it off.
+     */
+    @objc public var showsHistoryAndSuggestionsLaunchView: Bool {
+        get { listsHistoryAndSuggestions }
+        set {
+            guard listsHistoryAndSuggestions != newValue else { return }
+            if newValue {
+                launchView = launchTagView
+                listsHistoryAndSuggestions = true
+                refilter()
+            } else {
+                launchView = nil
+            }
+        }
+    }
+
+    /**
+     * The title of the suggestions section of that launch view. Nil (the default) is the localized "Popular searches".
+     */
+    @objc public var suggestionsSectionTitle: String? { didSet { refilter() } }
+
+    /**
+     * Whether a launch view also shows while the field has text, until the person changes that text (typing, deleting, the
+     * clear button, a tapped suggestion): the search can open with a text in the field, selected when the bar's
+     * `selectsAllOnFocus` is on, over the launch view. Set the text before `-showSearch`; a text set from code does not count
+     * as a change. NO by default: a launch view shows only while the query is empty.
+     */
+    @objc public var showsLaunchViewUntilTextChanges = false { didSet { refilter() } }
+
+    /**
      * The color that dims the host below the search bar while the page has nothing to show (lapism `setScrimColor`).
      * Nil (none) by default. Results, suggestions and placeholders fill the view instead, with `backgroundColor`
      * (`systemBackgroundColor` by default): the scrim and the candidate area never show together.
@@ -767,6 +849,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         dividerView.frame = CGRect(x: 0, y: safe.top + barHeight, width: width, height: dividerHeight)
         let below = CGRect(x: safe.left, y: top, width: width - safe.left - safe.right, height: max(0, pageHeight - top))
         contentView?.frame = below
+        launchView?.frame = below
         resultsTableView.frame = below
         // The cached queries' header takes the top of the list area; the list starts under it.
         let headerHeight = cacheHeaderHeight
@@ -844,6 +927,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
             return
         }
         presentationState.send(.willPresent)
+        textChangedSinceShow = false
         hideNavigationBarForSearch(animated: animated)
         isHidden = false
         accessibilityViewIsModal = true
@@ -1124,14 +1208,25 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
      * while the page is only the search bar (a host may show a view of its own there).
      */
     @objc public var listsContent: Bool {
-        resultsVisible || suggestionsVisible || emptyResultsVisible || emptySuggestionsVisible
+        resultsVisible || suggestionsVisible || emptyResultsVisible || emptySuggestionsVisible || launchVisible
     }
 
     private func refilter() {
         let query = searchBarView.text ?? ""
         let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        // A launch view that stays over a text the person has not changed yet keeps the results and the suggestions away.
+        let launchHoldsText = launchView != nil && !trimmed.isEmpty && showsLaunchViewUntilTextChanges && !textChangedSinceShow
+        if listsHistoryAndSuggestions {
+            let cached = suggestionCache?.cachedQueries() ?? []
+            launchSections = [
+                CYLSearchLaunchSection(title: suggestionCacheTitleLabel.text ?? "", tags: cached, isHistory: true),
+                CYLSearchLaunchSection(title: suggestionsSectionTitle ?? CYLSearchResources.localizedString(forKey: "search.popular"),
+                                       tags: suggestions, isHistory: false),
+            ].filter { !$0.tags.isEmpty }
+            launchSectionsSource.sections = launchSections
+        }
         // A results data source and a query: the results replace the suggestions.
-        if let resultsDataSource, !trimmed.isEmpty {
+        if let resultsDataSource, !trimmed.isEmpty, !launchHoldsText {
             searchResults = resultsDataSource.searchView(self, resultsForQuery: query)
             resultsVisible = true
             showsCachedQueries = false
@@ -1139,6 +1234,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
             suggestionsVisible = false
             emptyResultsVisible = showsEmptyResults && searchResults.isEmpty
             emptySuggestionsVisible = false
+            launchVisible = false
             updateSuggestionsVisibility()
             updateResultsHeader()
             return
@@ -1159,6 +1255,14 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         emptyResultsVisible = showsEmptyResults && !trimmed.isEmpty && filteredSuggestions.isEmpty
         emptySuggestionsVisible = showsEmptySuggestionsPlaceholder && suggestionCache != nil && trimmed.isEmpty && filteredSuggestions.isEmpty
             && !copiedTagAlone
+        // The launch view owns the space under the bar while the query is empty.
+        launchVisible = launchView != nil && (trimmed.isEmpty || launchHoldsText) && (!listsHistoryAndSuggestions || !launchSections.isEmpty)
+        if launchVisible {
+            suggestionsVisible = false
+            showsCachedQueries = false
+            emptyResultsVisible = false
+            emptySuggestionsVisible = false
+        }
         updateSuggestionsVisibility()
     }
 
@@ -1187,6 +1291,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         emptyResultsVisible = false
         emptySuggestionsVisible = false
         showsCachedQueries = false
+        launchVisible = false
         updateSuggestionsVisibility()
     }
 
@@ -1202,6 +1307,11 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         showOrHide(emptySuggestionsSlot, visible: emptySuggestionsVisible, scenario: emptySuggestionsScenario,
                    identifier: "CYLSearchEmptySuggestions")
         suggestionCacheHeaderView.isHidden = !(suggestionsVisible && showsCachedQueries && showsSuggestionCacheHeader)
+        launchView?.isHidden = !launchVisible
+        if listsHistoryAndSuggestions, launchVisible, listedLaunchSections != launchSections {
+            listedLaunchSections = launchSections
+            launchTagView.reloadMenuData()
+        }
         resultsTableView.isHidden = !resultsVisible
         resultsTableView.reloadData()
         suggestionsTableView.reloadData()
@@ -1266,6 +1376,7 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
      * Filters the suggestions and reports the change.
      */
     public func searchBarView(_ searchBarView: CYLSearchBarView, textDidChange text: String) {
+        textChangedSinceShow = true
         queryChanged(text)
     }
 
@@ -1282,7 +1393,8 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         }
         // Every submitted query is cached, so the list shows it the next time.
         isRecordingHistory = true
-        suggestionCache?.addQuery(text)
+        // A URL field records the address the text stands for, so the history never holds two spellings of one page.
+        suggestionCache?.addQuery(searchBarView.isURLField ? CYLSearchURLCompletion.completedURL(text) : text)
         suggestionCache.map(CYLSearchSuggestionStore.announceChange(of:))
         isRecordingHistory = false
         let handled = delegate?.searchView?(self, didSubmitText: text) ?? false
@@ -1426,7 +1538,12 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
         guard filteredSuggestions.indices.contains(index) else {
             return
         }
-        let suggestion = filteredSuggestions[index]
+        selectSuggestion(filteredSuggestions[index], at: index)
+    }
+
+    // A tapped suggestion of the list or of the built-in launch view; `index` counts through the launch view's sections.
+    private func selectSuggestion(_ suggestion: String, at index: Int) {
+        textChangedSinceShow = true
         searchBarView.text = suggestion
         delegate?.searchView?(self, didSelectSuggestion: suggestion, at: UInt(index))
         // Setting the text in code sends no change from the bar: the results follow the tapped tag, then it is submitted.
@@ -1608,5 +1725,46 @@ public final class CYLSearchViewSettings: NSObject {
         case "truncatingmiddle": return .byTruncatingMiddle
         default: return nil
         }
+    }
+}
+
+/**
+ * One section of the built-in two-section launch view of a `CYLSearchView`: the history (with the clear button) or the suggestions.
+ */
+struct CYLSearchLaunchSection: Equatable {
+    let title: String
+    let tags: [String]
+    let isHistory: Bool
+}
+
+/**
+ * Feeds `CYLSearchView.launchTagView` its sections and reports a tapped tag (with its index counted through the sections) and the
+ * clear button of the history section.
+ */
+final class CYLSearchLaunchSectionsSource: NSObject, CYLMenuDataSource, CYLMenuDelegate {
+
+    var sections: [CYLSearchLaunchSection] = []
+    var onSelect: ((String, Int) -> Void)?
+    var onClear: (() -> Void)?
+
+    func numberOfSectionsInMenu() -> Int { sections.count }
+
+    func menuNumberOfItems(inSection section: Int) -> Int { sections[section].tags.count }
+
+    func menuTitle(forSection section: Int) -> String { sections[section].title }
+
+    func menuTitleForItem(at indexPath: IndexPath) -> String { sections[indexPath.section].tags[indexPath.item] }
+
+    func menuShowsClearButton(forSection section: Int) -> Bool { sections[section].isHistory }
+
+    func menu(_ menu: Any, didSelectItemAt indexPath: IndexPath) {
+        guard sections.indices.contains(indexPath.section), sections[indexPath.section].tags.indices.contains(indexPath.item) else { return }
+        let tag = sections[indexPath.section].tags[indexPath.item]
+        // The index counts through the sections, as the tags are read.
+        onSelect?(tag, sections[..<indexPath.section].reduce(0) { $0 + $1.tags.count } + indexPath.item)
+    }
+
+    func menu(_ menu: Any, didTapClearButtonInSection section: Int) {
+        onClear?()
     }
 }

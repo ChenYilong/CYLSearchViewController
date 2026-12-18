@@ -87,3 +87,5 @@
 "search.forward" = "Forward";
 "search.copiedText" = "Text that you copied";
 "search.copiedTextEmpty" = "Nothing to paste";
+"search.stop" = "Stop";
+"search.popular" = "Popular searches";
