@@ -12,7 +12,7 @@ begins and becomes `DONE` when it ends.
 - Prompt (verbatim): "go ahead and open the HarmonyOS parity PR"
 - Prompt (English): same.
 - Acceptance: 100 = every open row filled and a DevEco build passes; 60 = model and bar property filled, Node tests pass, tables regenerated.
-- Status: model `CYLSearchLoadErrorPage` and `CYLSearchBarView.loadRetryHandler` / `loadErrorPage` done; 4 Node tests, 183 pass; score 99/100 (4 TODO). Not built (no DevEco on Linux). Missing: `CYLSearchLoadErrorPage.scenario` and the ArkUI drawing (needs the placeholder package's API, to verify with hvigor on the Windows session); `CYLSearchPageLifecycle` x3 (no deallocation hook in ArkTS; N/A is the owner's call). Score now: about 70/100 against 100 (60 met).
+- Status (2026-12-18, static first): HarmonyOS, React Native, mini program, Flutter and Android now carry `CYLSearchLoadErrorPage`, `loadRetryHandler` and `CYLSearchPageLifecycle`; every new symbol is marked `UNVERIFIED (static, not built)`. Tables: HarmonyOS 588/0 TODO, mini program 588/0, Android 588/0, Flutter 588/0, RN 588/0. Linux checks: HarmonyOS host tests 186 pass, RN jest 108 pass, mini program 264 pass, `local-ci.sh --quick` only the known SC2015 note and the jobs needing JDK/Flutter. Not done: iOS rows of `docs/ios-api-alignment.md` (34) and the reverse-table extras (14 each) go to the Mac session; builds and emulator runs go to the Windows session. Score now: 75/100 (100 needs the hand-off tests passing; 60 met).
 
 ## TODO (2026-12-18): merge all open pull requests, then release the bumped version 1.101.2
 
