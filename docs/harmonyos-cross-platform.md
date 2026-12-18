@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
+Score: 98/100 (613 of 623 rows; API 588/598, demos 25/25; TODO left 10).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -298,6 +298,7 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | `CYLSearchBarViewDelegate.searchBarViewNavigationButtonClicked` |
@@ -371,6 +372,10 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchBarView.searchButtonTitle` | `CYLSearchBarView.searchButtonTitle` |
 | `CYLSearchBarView.searchButtonImage` | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | `CYLSearchBarView.searchButtonHandler` |
+| `CYLSearchBarView.isLoading` | `CYLSearchBarView.isLoading` |
+| `CYLSearchBarView.selectsAllOnFocus` | `CYLSearchBarView.selectsAllOnFocus` |
+| `CYLSearchBarView.isURLField` | `CYLSearchBarView.isURLField` |
+| `CYLSearchBarView.applyURLFieldInput()` | `CYLSearchBarView.applyURLFieldInput` |
 | `CYLSearchBarView.searchButtonItem` | `CYLSearchBarView.searchButtonItem` |
 | `CYLSearchBarView.setSearchButtonLook(_:)` | `CYLSearchBarView.setSearchButtonLook` |
 | `CYLSearchBarView.itemViews` | `CYLSearchBarView.itemViews` |
@@ -756,6 +761,11 @@ Score: 98/100 (603 of 613 rows; API 578/588, demos 25/25; TODO left 10).
 | `CYLSearchView.isRefreshing(in:)` | `CYLSearchView.isRefreshing` |
 | `CYLSearchView.dividerColor` | `CYLSearchView.dividerColor` |
 | `CYLSearchView.contentView` | `CYLSearchView.contentView` |
+| `CYLSearchView.launchView` | `CYLSearchView.launchView` |
+| `CYLSearchView.launchTagView` | `CYLSearchView.launchTagView` |
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` |
+| `CYLSearchView.suggestionsSectionTitle` | `CYLSearchView.suggestionsSectionTitle` |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | `CYLSearchView.showsLaunchViewUntilTextChanges` |
 | `CYLSearchView.scrimColor` | `CYLSearchView.scrimColor` |
 | `CYLSearchView.suggestions` | `CYLSearchView.suggestions` |
 | `CYLSearchView.suggestionFilter` | `CYLSearchView.suggestionFilter` |
