@@ -85,7 +85,7 @@
 "tagList.refresh" = "更新";
 "navigationBar.back" = "戻る";
 "search.button" = "検索";
-"search.stop" = "停止";
+"search.stop" = "中止";
 "search.forward" = "進む";
 "search.copiedText" = "コピーしたテキスト";
 "search.copiedTextEmpty" = "貼り付ける内容がありません";
