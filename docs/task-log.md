@@ -5,6 +5,24 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-18): all-platform interface score to 100: iOS rows on this Mac, hand-off of the rest
+
+- Branch: `feat/ios-parity-100` (from `master` at `861be0a8`); pull request base: `master`; draft until the checks pass.
+- Prompts (verbatim):
+
+```text
+continue TODO (missing points): advisor opus
+advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接
+dry-run the release script for
+使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件
+```
+
+- Translation: the advisor reviews the current all-platform interface scores with a plan; the default model implements the advice right away; raise the scores to 100 and forward fitting tasks to other sessions directly; dry-run the release script; test on the local machine (iOS on the Mac, the rest on the Windows machine); forward tasks without waiting for CI; integrators run their own tests, so only compile checks, not the full suites.
+- Scores on `master` 861be0a8: Flutter, React Native, HarmonyOS, mini program forward tables 98 each (10 rows: `loadRetryHandler`, `CYLSearchLoadErrorPage`, `CYLSearchPageLifecycle`; PR 93 carries them); reverse tables Flutter and React Native 97 (11 rows each); Android table 98 (7 rows); iOS table 96, section A 92 (34 rows, probably stale).
+- Release dry run `scripts/release.sh 1.101.2` on `861be0a8`: the version floor passes, then "no successful iOS run" (run 50188051511 queued). No `--apply`.
+- Plan: (1) find which iOS TODO rows already exist in `Sources/CYLSearchBar`; regenerate the table; (2) implement the rows that are still missing in the Swift core, compile check only; (3) hand the Windows rows to the Windows session.
+- Acceptance: 100 = the iOS tables at 100 with a compile check, the Windows rows handed off; 60 = the iOS table regenerated and the missing rows listed. Status: TODO.
+
 ## TODO (2026-12-18): merge all open pull requests, then release the bumped version 1.101.2
 
 - Branch: `chore/release-1.101.2` (from `master` at `5645d0eb`); pull request base: `master`.
