@@ -5,13 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
-## TODO (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
+## DONE (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
 
 - Prompt (verbatim, the instruction part): "执行example 操作前，必须全文阅读example 对应的tag文件。 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim"
 - Prompt (English): before any example operation read the example tag file in full; before any CI/CD operation read the ci-cd tag file in full; when dry-running local CI prefer mobai for simulator operations, install it when missing (`brew install mobai-app/tap/simslim`) and prefer it for simulator debugging, screenshots and the like.
 - Classification: tag `ci-cd`, pointer from `example-demos`; the text is in `docs/instructions/ci-cd.md` ("Simulators in a local CI dry run"), one clause in `AGENTS.md` and `instructions.md` (180 lines each), skills `cyl-ci-wait` and `cyl-simulator-run`.
 - Done: `simslim 0.18.0` installed (arm64); both tag files read in full; `scripts/local-ci.sh` slims its own simulator. Finding: simslim only turns off simulator background services (173 of 173 on a probe simulator, first slimming about 2 minutes); it takes no screenshots, so screenshots stay `xcrun simctl io`.
-- Status: TODO until the local dry run on the final commit is recorded here.
+- Local dry run, full (`bash scripts/local-ci.sh`, simulator "slimmed with simslim"): Swift package core, Example build, analyze, no warnings in Sources/, Unit tests and Example screenshots pass. Two rows failed and were fixed in this branch: the committed tables (they reference the iOS sources, regenerated) and the HarmonyOS string parity (the Japanese `search.stop` differed from Android). On the final commit `6c7e33a4`: `bash scripts/local-ci.sh --quick` 22 passed, 0 failed, 2 not run (no JDK 17, no Flutter on this Mac); the macOS jobs were not repeated after the last two commits (a strings file and regenerated tables).
+- Effect on the tables: the reverse tables of Flutter and React Native went from 97 to 98 (11 to 5 TODO rows); the forward tables lost one point (Flutter 97, React Native 97, mini program 97, HarmonyOS 98) because iOS gained 10 rows the other platforms must port.
+- Status: DONE.
 
 ## DONE (2026-12-18): close the real iOS gaps of section A of docs/ios-api-alignment.md
 
