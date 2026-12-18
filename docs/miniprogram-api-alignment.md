@@ -263,7 +263,7 @@ only the `holding` path sets it.
 Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 <!-- miniprogram-api-alignment:begin -->
-Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
+Rows: 598; implemented or N/A 586, TODO 12; score 97/100.
 
 | iOS public API | Doc comment | Mini program |
 | :--- | :--- | :--- |
@@ -325,6 +325,7 @@ Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | The text changed (typing, the clear button, Cancel with `clearsTextOnCancel`). | `CYLSearchBarViewDelegate.searchBarViewTextDidChange` |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | The keyboard's Search key. | `CYLSearchBarViewDelegate.searchBarViewSearchButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | Cancel was tapped. | `CYLSearchBarViewDelegate.searchBarViewCancelButtonClicked` |
+| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | The stop button was tapped: the default search button while `isLoading` is YES (a web view's `stopLoading`). | `CYLSearchBarViewDelegate.searchBarViewStopButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false. | `CYLSearchBarViewDelegate.searchBarViewBackButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false. | `CYLSearchBarViewDelegate.searchBarViewForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | The navigation button before the field (`navigationIcon`, `navigationImage`). | `CYLSearchBarViewDelegate.searchBarViewNavigationButtonClicked` |
@@ -398,6 +399,10 @@ Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
 | `CYLSearchBarView.searchButtonTitle` | The title of the default search button (also its accessibility label in the icon style); nil is the localized "Search". | `CYLSearchBarView.searchButtonTitle` |
 | `CYLSearchBarView.searchButtonImage` | The icon of the default search button in the `.icon` style; nil is the core's built-in magnifier (the core image `CYLSearchMagnifier`). | `CYLSearchBarView.searchButtonImage` |
 | `CYLSearchBarView.searchButtonHandler` | Called instead of the default action when the default search button is tapped. | `CYLSearchBarView.searchButtonHandler` |
+| `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading: NO by default. While YES the default search button is a stop button (a cross in the `.icon` style, the localized "Stop" in the `.text` style) and a tap tells the delegate `-searchBarVie… | `CYLSearchBarView.isLoading` |
+| `CYLSearchBarView.selectsAllOnFocus` | Whether the whole text is selected when the field gets the focus, as a browser's address field does, so typing replaces the address: NO by default. | `CYLSearchBarView.selectsAllOnFocus` |
+| `CYLSearchBarView.isURLField` | Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted text in its history as the completed address (`CYLSearchURLCompletion.completedURL(_:)`), not as typed; its delegate still… | `CYLSearchBarView.isURLField` |
+| `CYLSearchBarView.applyURLFieldInput()` | The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as the return key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it combi… | `CYLSearchBarView.applyURLFieldInput` |
 | `CYLSearchBarView.searchButtonItem` | The default search button as an item, for its tint, its badge or its accessibility identifier. It is not in `items`. Replaced (with the tint and identifier kept) when the style, title or icon changes. | `CYLSearchBarView.searchButtonItem` |
 | `CYLSearchBarView.setSearchButtonLook(_:)` | The look of the default search button from plain values, for the cross-platform wrappers: the keys of the look of `CYLSearchBarItem.item(dictionary:)` (colors as an ARGB number or "#RRGGBB" / "#AARRGGBB", lengths in points, insets `[left… | `CYLSearchBarView.setSearchButtonLook` |
 | `CYLSearchBarView.itemViews` | The views of `items` (`CYLTagButton`s), in the same order. | N/A: the mini program has no view objects; `<cyl-search-bar>` draws each item of `items` with `<cyl-tag-button>` |
@@ -783,6 +788,11 @@ Rows: 588; implemented or N/A 578, TODO 10; score 98/100.
 | `CYLSearchView.isRefreshing(in:)` | YES while a scroll view set up with `+setRefreshHandler:forScrollView:` refreshes. | `CYLSearchView.isRefreshing` |
 | `CYLSearchView.dividerColor` | The color of `dividerView` (lapism `setDividerColor`). `separatorColor` by default; clear hides it. | `CYLSearchView.dividerColor` |
 | `CYLSearchView.contentView` | A view of yours shown under the divider, behind the suggestions (lapism `addView`): a results list, a history, anything. Nil by default. | `CYLSearchView.contentView` |
+| `CYLSearchView.launchView` | A view of yours under the search bar while the query is empty (QMUI `launchView`): recent searches, hot topics. It fills the space under the bar, replaces the cached-query list and the empty placeholders while it shows, and is hidden as… | TODO |
+| `CYLSearchView.launchTagView` | The tag list of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView`), created the first time it is read. Style it directly; it has no background of its own (th… | TODO |
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | Whether the built-in launch view lists the history and the suggestions together, as the two sections of one tag list (`launchTagView`): the submitted queries of `suggestionCache`, newest first, under the title of `suggestionCacheTitleLab… | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` |
+| `CYLSearchView.suggestionsSectionTitle` | The title of the suggestions section of that launch view. Nil (the default) is the localized "Popular searches". | `CYLSearchView.suggestionsSectionTitle` |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | Whether a launch view also shows while the field has text, until the person changes that text (typing, deleting, the clear button, a tapped suggestion): the search can open with a text in the field, selected when the bar's `selectsAllOnF… | `CYLSearchView.showsLaunchViewUntilTextChanges` |
 | `CYLSearchView.scrimColor` | The color that dims the host below the search bar while the page has nothing to show (lapism `setScrimColor`). Nil (none) by default. Results, suggestions and placeholders fill the view instead, with `backgroundColor` (`systemBackgroundC… | `CYLSearchView.scrimColor` |
 | `CYLSearchView.suggestions` | The suggestions to filter as the text changes (MaterialSearchView `setSuggestions`). | `CYLSearchView.suggestions` |
 | `CYLSearchView.suggestionFilter` | Decides whether a suggestion matches the query. Nil uses a case- and diacritic-insensitive "contains" test. An empty query matches nothing unless `showsSuggestionsForEmptyQuery` is YES. | `CYLSearchView.suggestionFilter` |

@@ -57,7 +57,7 @@ authority when it differs.
 
 | Script | Purpose | Use it when | Parameters | Change it by |
 |:---|:---|:---|:---|:---|
-| `local-ci.sh` | Dry run of the GitHub workflows on this machine; writes `build/local-ci/summary.md` | With every push (tag `ci-cd`) | `[--quick] [--base <commit>]` | Add a `step` line; a workflow script with no local equivalent goes to `NOT_LOCAL` with the reason |
+| `local-ci.sh` | Dry run of the GitHub workflows on this machine (its own simulator is slimmed with `simslim` when installed); writes `build/local-ci/summary.md` | With every push (tag `ci-cd`) | `[--quick] [--base <commit>]` | Add a `step` line; a workflow script with no local equivalent goes to `NOT_LOCAL` with the reason |
 | `ci-platforms.sh` | The Linux jobs of `platforms.yml` | CI, or one platform locally | `harmonyos\|android\|flutter\|react-native\|miniprogram`; the Android run retries only a Robolectric download error | Add a function and a `case` arm; add the job to `platforms.yml` and `local-ci.sh` |
 | `ci-changes.sh` | The `changes` job: is the change documents only | A workflow's first job | `<workflow file>`; env `GH_TOKEN`, `GITHUB_REPOSITORY`, `HEAD_SHA`, `BEFORE`, `BASE_SHA`, `GITHUB_EVENT_NAME` | Edit the path rules in `ci-docs-only.sh` |
 | `ci-docs-only.sh` | Decides whether the change between two commits is documents only | Called by `ci-changes.sh` | `<reference commit> <head commit>` | Edit the document paths; rerun `test-ci-docs-only.sh` |
