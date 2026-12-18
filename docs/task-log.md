@@ -5,6 +5,19 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-18): close the real iOS gaps of section A of docs/ios-api-alignment.md
+
+- Branch: `feat/ios-url-field-launch-view` (from `master` at `861be0a8`).
+- Request (owner): regenerate section A (about 24 of 34 `TODO` rows are stale), then implement the real gaps:
+  `CYLSearchBarView.isLoading`, `isURLField`, `applyURLFieldInput`, `selectsAllOnFocus`, the delegate callback
+  `searchBarViewStopButtonClicked`, and the `CYLSearchView` launch view members `launchTagView`,
+  `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges`.
+  `CYLSearchPageLoadCoordinator` stays `TODO` (owner decision pending).
+- Translation: bring the iOS core to parity with the Android core for these members; a row is done only because the code exists.
+- Acceptance: 100 = all nine members exist, the table regenerated, the library compiles, the public API comment check passes;
+  60 = the table regenerated and the bar members exist.
+- Status: TODO.
+
 ## TODO (2026-12-18): merge all open pull requests, then release the bumped version 1.101.2
 
 - Branch: `chore/release-1.101.2` (from `master` at `5645d0eb`); pull request base: `master`.
