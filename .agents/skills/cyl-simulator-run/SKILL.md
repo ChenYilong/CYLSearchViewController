@@ -37,3 +37,7 @@ again when you need them. Never leave the app running or the simulator booted af
 - Never `xcrun simctl shutdown all` or kill another session's device: stop only the UDID or serial you started (other
   sessions share the machine; tell them first when one of theirs hangs, see `cyl-task-start`).
 - Never leave a booted simulator, a running emulator or an app in the foreground "for later".
+
+## Slim your own simulator (2026-12-18)
+
+For a local CI dry run, or when several simulators run at once, slim your own simulator: `command -v simslim || brew install mobai-app/tap/simslim`, then `simslim on <udid> --preserve-boot-state` (`simslim off <udid>` restores it). It turns off background services only; screenshots stay `xcrun simctl io <udid> screenshot`. Never slim, watch or restore a simulator you did not create. Full rule: `docs/instructions/ci-cd.md`, "Simulators in a local CI dry run".

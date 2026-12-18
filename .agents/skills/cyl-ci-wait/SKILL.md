@@ -71,7 +71,7 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
 
 Read [ci-cd.md](../../../docs/instructions/ci-cd.md) in full first. Simulator steps of `bash scripts/local-ci.sh` and your own debugging
 or screenshots use `simslim` first (`which simslim`; else `brew install mobai-app/tap/simslim`, arm64 Homebrew). Screenshots:
-`xcrun simctl io`. Stop and delete only your own simulator. Report which steps used `simslim`. Rule: `ci-cd.md`, "Local CI dry run: simslim first".
+`xcrun simctl io`. Stop and delete only your own simulator. Report which steps used `simslim`. Rule: `ci-cd.md`, "Simulators in a local CI dry run".
 
 ## Review after an all-green local run (2026-12-10)
 
@@ -85,3 +85,9 @@ or screenshots use `simslim` first (`which simslim`; else `brew install mobai-ap
 ## Release version floor (2026-12-16)
 
 - A release version (the tag, hence every platform package) must be at least the version on line 3 of `CYLTabBarController.podspec` on the master branch of CYLTabBarController. `scripts/release.sh` and `scripts/publish-platforms.sh` run (the `Release` workflow step is pending, see ci-cd.md) `scripts/check-min-release-version.sh <x.y.z>` and stop below it, or when it cannot read the file. Test: `bash scripts/test-min-release-version.sh`. Details: [ci-cd.md](../../../docs/instructions/ci-cd.md), "Release version floor".
+
+## Simulators in a local CI dry run (2026-12-18)
+
+- Read `ci-cd.md` in full before any CI/CD operation and `example-demos.md` in full before any example operation (once per task while unchanged).
+- Install the simulator slimmer when missing: `command -v simslim || brew install mobai-app/tap/simslim`. `scripts/local-ci.sh` slims its own simulator with `simslim on <udid> --preserve-boot-state` (about 2 minutes the first time) and notes it in the `Simulator` row; a failure leaves the simulator stock and does not fail the run.
+- simslim does not take screenshots: use `xcrun simctl io <udid> screenshot`. Never run `simslim` on a simulator you did not create. Details: `ci-cd.md`, "Simulators in a local CI dry run".

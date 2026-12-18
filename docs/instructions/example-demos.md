@@ -270,5 +270,5 @@ project code draws or animates it.
   20. The other platforms have no mirror (the mirrors carry none of their files). Their sync scripts fetch only the pinned commit,
       shallow and sparse ([dependencies.md](dependencies.md)); a script never clones a whole repository or its history.
   21. A simulator run of an iOS example inside a local CI dry run (build, launch, debug, screenshot) uses `simslim` first, as the
-      `ci-cd` tag says (docs/instructions/ci-cd.md, "Local CI dry run: simslim first", 2026-12-18); the screenshot itself is
+      `ci-cd` tag says (docs/instructions/ci-cd.md, "Simulators in a local CI dry run", 2026-12-18); the screenshot itself is
       `xcrun simctl io <udid> screenshot`.

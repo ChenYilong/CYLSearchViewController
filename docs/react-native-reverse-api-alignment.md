@@ -13,9 +13,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 98 |
 
-Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / rows).
+Rows: 454; counterpart 418, N/A 31, TODO 5; score 98/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -157,9 +157,9 @@ Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.iconifiedByDefault` | Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`). | `CYLSearchBarView.iconifiedByDefault` |
 | `CYLSearchBarView.isEditable` | Whether a tap may start editing; false uses the bar as a button, reported by `onTapWhileNotEditable` (a fixed answer to `searchBarViewShouldBeginEditing(_:)`). Default true. | `CYLSearchBarViewDelegate.-searchBarViewShouldBeginEditing:` |
 | `CYLSearchBarView.isIconified` | Shows only a search button instead of the field (iOS `isIconified`). The native view follows a new value; the user opens and closes the field in between, reported by `onIconifiedChange`. | `CYLSearchBarView.isIconified` |
-| `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading (`isLoading`): while true the default search button is a stop button and a tap sends `onStopButtonClicked` instead of `onSubmit` or `onSearchButtonTap`. A bar without the default search… | TODO |
+| `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading (`isLoading`): while true the default search button is a stop button and a tap sends `onStopButtonClicked` instead of `onSubmit` or `onSearchButtonTap`. A bar without the default search… | `CYLSearchBarView.isLoading` |
 | `CYLSearchBarView.isSecureTextEntry` | Hides the typed characters (iOS `isSecureTextEntry`). | `CYLSearchBarView.isSecureTextEntry` |
-| `CYLSearchBarView.isURLField` | Whether the field holds an address (`isURLField`); the search page then records a submitted text in its history as the completed address (`CYLSearchURLCompletion.completedURL`). The native bar writes the value it gets; the `CYLSearchBarV… | TODO |
+| `CYLSearchBarView.isURLField` | Whether the field holds an address (`isURLField`); the search page then records a submitted text in its history as the completed address (`CYLSearchURLCompletion.completedURL`). The native bar writes the value it gets; the `CYLSearchBarV… | `CYLSearchBarView.isURLField` |
 | `CYLSearchBarView.itemTintColor` | The icon and title color of items without their own (iOS `itemTintColor`). "#RRGGBB" or "#AARRGGBB". | `CYLSearchBarView.itemTintColor` |
 | `CYLSearchBarView.items` | The items appended after the text, in order. | `CYLSearchBarView.items`, `CYLSearchBarView.addItem(_:)`, `CYLSearchBarView.insertItem(_:at:)`, `CYLSearchBarView.addItem(style:title:image:index:handler:)` and 3 more |
 | `CYLSearchBarView.keyboardType` | The keyboard (iOS `keyboardType`). | `CYLSearchBarView.keyboardType` |
@@ -222,7 +222,7 @@ Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchBarView.searchingCancelMargins` | — | `CYLSearchBarView.cancelButtonMarginsProvider` |
 | `CYLSearchBarView.searchingFieldMargins` | — | `CYLSearchBarView.textFieldMarginsProvider`, `CYLSearchBarView.textFieldMargins` |
 | `CYLSearchBarView.selectSearch` | "multiple" mode: selects a search (`selectSearch(at:)`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.selectSearch(at:)` |
-| `CYLSearchBarView.selectsAllOnFocus` | Whether the whole text is selected when the field gets the focus, as a browser's address field does (`selectsAllOnFocus`). The native bar writes the value it gets; the `CYLSearchBarView` component sends the value of `urlFieldInput` while… | TODO |
+| `CYLSearchBarView.selectsAllOnFocus` | Whether the whole text is selected when the field gets the focus, as a browser's address field does (`selectsAllOnFocus`). The native bar writes the value it gets; the `CYLSearchBarView` component sends the value of `urlFieldInput` while… | `CYLSearchBarView.selectsAllOnFocus` |
 | `CYLSearchBarView.setActive` | Starts (focus, the keyboard rises) or ends the search from code (`isActive`). | `CYLSearchBarView.showKeyboard()`, `CYLSearchBarView.becomeFirstResponder()` |
 | `CYLSearchBarView.setIconified` | Opens or closes the field of an iconified bar (`setIconified(_:animated:)`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.setIconified(_:animated:)` |
 | `CYLSearchBarView.setText` | Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.setText(_:submit:)` |
@@ -351,7 +351,7 @@ Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchView.hidesNavigationBarDuringPresentation` | Hides the navigation bar (Android: the action bar) of the screen under the page while the search is open (iOS `hidesNavigationBarDuringPresentation`). Left out, each core keeps its own default (iOS false, Android true). | `CYLSearchView.hidesNavigationBarDuringPresentation` |
 | `CYLSearchView.highlightsResultMatches` | The first match of the text in each result is drawn in `resultMatchHighlightColor` (the tint color by default), case and diacritic insensitive (`highlightsResultMatches`). | `CYLSearchView.highlightsResultMatches` |
 | `CYLSearchView.isURLField` | Whether the field of the page's search bar holds an address (Android `searchBarView.isURLField`): a submitted text is recorded in the history as the completed address (`CYLSearchURLCompletion.completedURL`), while `onSubmit` still gets t… | TODO |
-| `CYLSearchView.launchView` | A view of yours under the bar while the query is empty, in place of what the page lists there (iOS `launchView`). It is drawn over the native view. Android only so far. | `CYLSearchController.launchView` |
+| `CYLSearchView.launchView` | A view of yours under the bar while the query is empty, in place of what the page lists there (iOS `launchView`). It is drawn over the native view. Android only so far. | `CYLSearchController.launchView`, `CYLSearchView.launchView` |
 | `CYLSearchView.onClose` | The back arrow or Cancel closed the search: pop the screen here. | `CYLSearchViewDelegate.-searchViewDidClose:`, `CYLSearchView.delegate` |
 | `CYLSearchView.onFocusChange` | The field started or stopped editing. | `CYLSearchViewDelegate.-searchView:didChangeFocus:` |
 | `CYLSearchView.onNavigationButtonTap` | The back arrow was tapped; with it the search stays open. | `CYLSearchViewDelegate.-searchViewNavigationButtonClicked:` |
@@ -379,8 +379,8 @@ Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchView.showsCopiedTextTag` | Shows the reserved "Text that you copied" tag while the clipboard holds text (Android core). Default false. | `CYLSearchView.showsCopiedTextTag` |
 | `CYLSearchView.showsEmptyResultsPlaceholder` | Shows CYLTableViewPlaceHolder's placeholder while a query matches nothing. | `CYLSearchView.showsEmptyResultsPlaceholder` |
 | `CYLSearchView.showsEmptySuggestionsPlaceholder` | Whether a placeholder shows while the query is empty and nothing is cached. | `CYLSearchView.showsEmptySuggestionsPlaceholder` |
-| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | Makes the built-in launch view one tag list with two sections (Android `showsHistoryAndSuggestionsLaunchView`): the submitted queries, newest first, with the clear button, then `suggestions` under `suggestionsSectionTitle`. A section wit… | TODO |
-| `CYLSearchView.showsLaunchViewUntilTextChanges` | Whether a launch view also shows while the field has text, until the person changes that text (Android `showsLaunchViewUntilTextChanges`): the page can open with `query` in the field, selected with `selectsAllOnFocus`, over the launch vi… | TODO |
+| `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | Makes the built-in launch view one tag list with two sections (Android `showsHistoryAndSuggestionsLaunchView`): the submitted queries, newest first, with the clear button, then `suggestions` under `suggestionsSectionTitle`. A section wit… | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` |
+| `CYLSearchView.showsLaunchViewUntilTextChanges` | Whether a launch view also shows while the field has text, until the person changes that text (Android `showsLaunchViewUntilTextChanges`): the page can open with `query` in the field, selected with `selectsAllOnFocus`, over the launch vi… | `CYLSearchView.showsLaunchViewUntilTextChanges` |
 | `CYLSearchView.showsResults` | Lists `results` (sets the core's `resultsDataSource`); false keeps the suggestions only. | `CYLSearchView.resultsDataSource` (set it, or leave it nil) |
 | `CYLSearchView.showsSuggestionCacheHeader` | Shows the header above the cached queries (the title and the trash button); false takes it away, for a page that clears the history with its own control (iOS `showsSuggestionCacheHeader`). | `CYLSearchView.showsSuggestionCacheHeader` |
 | `CYLSearchView.showsSuggestionsForEmptyQuery` | Lists every suggestion while the query is empty. | `CYLSearchView.showsSuggestionsForEmptyQuery` |
@@ -402,7 +402,7 @@ Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchView.suggestionsFoldControlContent` | What it shows: "icon" (default), "title" or "iconAndTitle". | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldControlPosition` | The tag suggestions' fold control: "none", "inline" (default), "bottom", "topTrailing" or "topLeading". | `CYLSearchView.suggestionsFoldControl` |
 | `CYLSearchView.suggestionsFoldedRowCount` | The rows of tag suggestions shown while folded; 0 shows every row. | `CYLSearchView.suggestionsFoldedRowCount` |
-| `CYLSearchView.suggestionsSectionTitle` | The title of the suggestions section of that launch view (Android `suggestionsSectionTitle`); left out, it is the localized "Popular searches". | TODO |
+| `CYLSearchView.suggestionsSectionTitle` | The title of the suggestions section of that launch view (Android `suggestionsSectionTitle`); left out, it is the localized "Popular searches". | `CYLSearchView.suggestionsSectionTitle` |
 | `CYLSearchView.urlFieldInput` | The URL field preset on the page's search bar (Android `searchBarView.applyURLFieldInput()`): the URL keyboard, no capitalization, no correction, Go as the return key, `selectsAllOnFocus`, Cancel while editing and `isURLField`. It is app… | TODO |
 | `CYLSearchViewState` | What the native search page shows now (`getState()`). | `CYLSearchView` (iOS reads the properties of the view) |
 | `CYLSearchViewState.filteredSuggestions` | The suggestions that match the current query. | `CYLSearchView.filteredSuggestions` |
