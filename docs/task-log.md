@@ -5,6 +5,23 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-18): all-platform interface score to 100: iOS rows on this Mac, hand-off of the rest
+
+- Branch: `feat/ios-parity-100` (from `master` at `861be0a8`); pull request base: `master`; draft until the checks pass.
+- Prompts (verbatim):
+
+```text
+continue TODO (missing points): advisor opus
+advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接
+dry-run the release script for
+使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件
+```
+
+- Translation: the advisor reviews the current all-platform interface scores with a plan; the default model implements the advice right away; raise the scores to 100 and forward fitting tasks to other sessions directly; dry-run the release script; test on the local machine (iOS on the Mac, the rest on the Windows machine); forward tasks without waiting for CI; integrators run their own tests, so only compile checks, not the full suites.
+- Scores on `master` 861be0a8: Flutter, React Native, HarmonyOS, mini program forward tables 98 each (10 rows: `loadRetryHandler`, `CYLSearchLoadErrorPage`, `CYLSearchPageLifecycle`; PR 93 carries them); reverse tables Flutter and React Native 97 (11 rows each); Android table 98 (7 rows); iOS table 96, section A 92 (34 rows, probably stale).
+- Release dry run `scripts/release.sh 1.101.2` on `861be0a8`: the version floor passes, then "no successful iOS run" (run 50188051511 queued). No `--apply`.
+- Plan: (1) find which iOS TODO rows already exist in `Sources/CYLSearchBar`; regenerate the table; (2) implement the rows that are still missing in the Swift core, compile check only; (3) hand the Windows rows to the Windows session.
+- Acceptance: 100 = the iOS tables at 100 with a compile check, the Windows rows handed off; 60 = the iOS table regenerated and the missing rows listed. Status: TODO.
 ## DONE (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
 
 - Prompt (verbatim, the instruction part): "执行example 操作前，必须全文阅读example 对应的tag文件。 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim"
@@ -5580,3 +5597,7 @@ Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
 - Prompt (verbatim): "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items."
 - Prompt (English): the original is English.
 - Status: #75 and #73 merged; the pending list is in the first comment of PR #76 (the only open PR). Checked: the iOS, Platforms and API alignment runs on master `72fdfa69` are green; `scripts/release.sh 0.1.6` dry run refuses to run off `master` (`error: not on master`), so it was not run from the tracking worktree. Remaining items need a simulator, the Windows peer or the owner (see #76).
+
+## DONE (2026-12-18): regenerate the committed alignment tables of PR 95
+
+Windows. The `tables` job failed on `feat/ios-parity-100` because the eight generated docs were from before the 28 new iOS rows (588 to 616 rows). Ran the seven generators of `.github/workflows/api-alignment.yml` and committed the result; no hand edits. Scores now: Android 98, HarmonyOS 95, mini program 95, Flutter 94, React Native 94, React Native reverse 98; the new TODO rows on the non-iOS platforms are the real work left.
