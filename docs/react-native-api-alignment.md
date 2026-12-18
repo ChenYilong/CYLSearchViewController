@@ -38,7 +38,7 @@ rows with a TypeScript counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [react-native-reverse-api-alignment.md](react-native-reverse-api-alignment.md), 75 | 100 |
 
 <!-- react-native-api-alignment:begin -->
-Rows: 598; counterpart 497, N/A 98, TODO 3; score 99/100 (counterpart or N/A / rows).
+Rows: 598; counterpart 499, N/A 98, TODO 1; score 99/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | React Native (TypeScript API) |
 | :--- | :--- | :--- |
@@ -100,7 +100,7 @@ Rows: 598; counterpart 497, N/A 98, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:` | The text changed (typing, the clear button, Cancel with `clearsTextOnCancel`). | `CYLSearchBarView.onTextChange` (index -1 in single mode) |
 | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:` | The keyboard's Search key. | `CYLSearchBarView.onSubmit` |
 | `CYLSearchBarViewDelegate.-searchBarViewCancelButtonClicked:` | Cancel was tapped. | `CYLSearchBarView.onCancel` |
-| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | The stop button was tapped: the default search button while `isLoading` is YES (a web view's `stopLoading`). | TODO |
+| `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` | The stop button was tapped: the default search button while `isLoading` is YES (a web view's `stopLoading`). | `CYLSearchBarView.onStopButtonClicked` (the host calls its web view's `stopLoading`) [Android only: the iOS bridge does not read `onStopButtonClicked`] |
 | `CYLSearchBarViewDelegate.-searchBarViewBackButtonClicked:` | The back button of `showsBackForwardButtons` was tapped (a web view's `goBack`). Not called while `canGoBack` is false. | `CYLSearchBarView.onBackButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` | The forward button of `showsBackForwardButtons` was tapped (a web view's `goForward`). Not called while `canGoForward` is false. | `CYLSearchBarView.onForwardButtonClicked` |
 | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` | The navigation button before the field (`navigationIcon`, `navigationImage`). | `CYLSearchBarView.onNavigationButtonTap`, `CYLSearchBarView.onBackButtonTap` (the button of `navigationIcon`, and the back button of `embedsInNavigationBar`) [Android only: the iOS bridge does not read `onNavigationButtonTap`] |
@@ -177,7 +177,7 @@ Rows: 598; counterpart 497, N/A 98, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading: NO by default. While YES the default search button is a stop button (a cross in the `.icon` style, the localized "Stop" in the `.text` style) and a tap tells the delegate `-searchBarVie… | `CYLSearchBarView.isLoading` [Android only: the iOS bridge does not read `isLoading`] |
 | `CYLSearchBarView.selectsAllOnFocus` | Whether the whole text is selected when the field gets the focus, as a browser's address field does, so typing replaces the address: NO by default. | `CYLSearchBarView.selectsAllOnFocus` [Android only: the iOS bridge does not read `selectsAllOnFocus`] |
 | `CYLSearchBarView.isURLField` | Whether the field holds an address; `applyURLFieldInput()` turns it on. A `CYLSearchView` then records a submitted text in its history as the completed address (`CYLSearchURLCompletion.completedURL(_:)`), not as typed; its delegate still… | `CYLSearchBarView.isURLField` [Android only: the iOS bridge does not read `isURLField`] |
-| `CYLSearchBarView.applyURLFieldInput()` | The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as the return key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it combi… | TODO |
+| `CYLSearchBarView.applyURLFieldInput()` | The URL field preset, for a field that holds an address: the URL keyboard, no capitalization, no correction, Go as the return key, the whole text selected on focus and Cancel shown while editing. It sets input behaviour only, so it combi… | `CYLSearchBarView.urlFieldInput` (a parameter; the page has the same one) [Android only: the iOS bridge does not read `urlFieldInput`] |
 | `CYLSearchBarView.searchButtonItem` | The default search button as an item, for its tint, its badge or its accessibility identifier. It is not in `items`. Replaced (with the tint and identifier kept) when the style, title or icon changes. | `CYLSearchBarView.searchButtonItem` [Android only: the iOS bridge does not implement `searchButtonItem`] |
 | `CYLSearchBarView.setSearchButtonLook(_:)` | The look of the default search button from plain values, for the cross-platform wrappers: the keys of the look of `CYLSearchBarItem.item(dictionary:)` (colors as an ARGB number or "#RRGGBB" / "#AARRGGBB", lengths in points, insets `[left… | `CYLSearchBarView.searchButtonItem` (the Android bridge passes it to the core as is) [Android only: the iOS bridge does not implement `searchButtonItem`] |
 | `CYLSearchBarView.itemViews` | The views of `items` (`CYLTagButton`s), in the same order. | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |

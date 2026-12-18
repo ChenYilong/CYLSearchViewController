@@ -210,6 +210,10 @@ for name in ('', '.kind', '.color', '.size', '.label'):
     give(RN, 'CYLSearchBarAccessory' + name, 'CYLSearchBarView.leadingView | CYLSearchBarView.trailingAccessoryViews',
          'iOS takes any `UIView`: its kind, tint, size and accessibility label are your view\'s')
 
+# The iOS URL field rows of PR 97 (stop button, URL field preset, field traits): the wrappers' members of the same names.
+both('CYLSearchView.urlFieldInput', (['CYLSearchView.searchBarView', 'CYLSearchBarView.applyURLFieldInput()'], ''))
+both('CYLSearchView.isURLField', (['CYLSearchView.searchBarView', 'CYLSearchBarView.isURLField'], ''))
+both('CYLSearchView.selectsAllOnFocus', (['CYLSearchView.searchBarView', 'CYLSearchBarView.selectsAllOnFocus'], ''))
 # The search bar and the page.
 give(FL, 'CYLSearchBarWidgetController', 'CYLSearchBarView', 'iOS calls the view itself')
 give(FL, 'CYLSearchBarWidgetController.searches', 'CYLSearchBarView.searches')

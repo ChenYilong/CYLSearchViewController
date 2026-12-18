@@ -37,6 +37,8 @@ COMPONENT = {
     ('CYLSearchBarItemView', None): '`<cyl-search-bar-item>` (component)',
     ('CYLSearchBarItemView', 'item'): '`<cyl-search-bar-item item="…">` (its `item` property)',
     ('CYLSearchLoadProgressHUD', 'hud'): '`CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (no HUD view object; the page draws a bar from them, `onChange` runs `setData`)',
+    ('CYLSearchView', 'launchView'): '`<cyl-search>` slot `launch-view` (your own view under the bar while the query is empty)',
+    ('CYLSearchView', 'launchTagView'): '`CYLSearchView.launchTagConfigurations()` (one `<cyl-tag-list>` configuration per section; the component draws the lists)',
     ('CYLSearchView', 'suggestionCacheTitleLabel'): '`CYLSearchView.suggestionCacheTitle`',
     ('CYLSearchView', 'clearSuggestionCacheButton'): '`CYLSearchView.clearSuggestionCache()` (the header button calls it)',
     # The merged CYLSearchBar core (docs/search-core-merge.md).

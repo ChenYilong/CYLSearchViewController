@@ -558,6 +558,9 @@ to('CYLSearchLoadProgressHUD', 'hud', 'CYLSearchLoadProgressHUD', 'its props `to
 to('CYLSearchLoadProgressHUD', 'init(state:container:)', 'CYLSearchLoadProgressHUD', 'the container is its children')
 MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the component follows the state while it is mounted and stops when it unmounts; '
                                                  'a native HUD object has no component counterpart to stop')
+# The iOS URL field rows of PR 97: the wrappers' stop-button event and URL field preset.
+to('CYLSearchBarViewDelegate', '-searchBarViewStopButtonClicked:', f'{bar}.onStopButtonClicked', 'the host calls its web view\'s `stopLoading`')
+to(bar, 'applyURLFieldInput()', f'{bar}.urlFieldInput', 'a parameter; the page has the same one')
 # UNVERIFIED (static): the error page and the page lifecycle.
 err = 'CYLSearchLoadErrorPage'
 to(bar, 'loadRetryHandler', f'{err}.onRetry', 'UNVERIFIED: the error page is a component placed over the web view, not a bar member')
