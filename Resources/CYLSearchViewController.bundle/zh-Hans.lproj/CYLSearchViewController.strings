@@ -52,6 +52,7 @@
 "demo.port.open" = "打开搜索";
 "demo.port.item" = "第 %ld 项";
 "search.recent" = "最近搜索";
+"search.popular" = "热门搜索";
 "search.clearRecent" = "清除最近搜索";
 "search.recentCleared" = "已清除最近搜索";
 "demo.searchBarStyles" = "搜索栏样式";
@@ -84,6 +85,7 @@
 "tagList.refresh" = "刷新";
 "navigationBar.back" = "返回";
 "search.button" = "搜索";
+"search.stop" = "停止";
 "search.forward" = "前进";
 "search.copiedText" = "你复制的文字";
 "search.copiedTextEmpty" = "没有可粘贴的内容";

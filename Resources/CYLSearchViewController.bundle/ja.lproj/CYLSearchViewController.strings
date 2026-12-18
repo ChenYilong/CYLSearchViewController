@@ -52,6 +52,7 @@
 "demo.port.open" = "検索を開く";
 "demo.port.item" = "項目 %ld";
 "search.recent" = "最近の検索";
+"search.popular" = "人気の検索";
 "search.clearRecent" = "最近の検索を消去";
 "search.recentCleared" = "最近の検索を消去しました";
 "demo.searchBarStyles" = "検索バーのスタイル";
@@ -84,6 +85,7 @@
 "tagList.refresh" = "更新";
 "navigationBar.back" = "戻る";
 "search.button" = "検索";
+"search.stop" = "停止";
 "search.forward" = "進む";
 "search.copiedText" = "コピーしたテキスト";
 "search.copiedTextEmpty" = "貼り付ける内容がありません";

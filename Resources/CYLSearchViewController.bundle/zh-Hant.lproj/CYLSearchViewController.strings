@@ -52,6 +52,7 @@
 "demo.port.open" = "打開搜尋";
 "demo.port.item" = "第 %ld 項";
 "search.recent" = "最近搜尋";
+"search.popular" = "熱門搜尋";
 "search.clearRecent" = "清除最近搜尋";
 "search.recentCleared" = "已清除最近搜尋";
 "demo.searchBarStyles" = "搜尋列樣式";
@@ -84,6 +85,7 @@
 "tagList.refresh" = "重新整理";
 "navigationBar.back" = "返回";
 "search.button" = "搜尋";
+"search.stop" = "停止";
 "search.forward" = "前進";
 "search.copiedText" = "你複製的文字";
 "search.copiedTextEmpty" = "沒有可貼上的內容";

@@ -52,6 +52,7 @@
 "demo.port.open" = "Open search";
 "demo.port.item" = "Item %ld";
 "search.recent" = "Recent searches";
+"search.popular" = "Popular searches";
 "search.clearRecent" = "Clear recent searches";
 "search.recentCleared" = "Recent searches cleared";
 "demo.searchBarStyles" = "Search bar styles";
@@ -84,6 +85,7 @@
 "tagList.refresh" = "Refresh";
 "navigationBar.back" = "Back";
 "search.button" = "Search";
+"search.stop" = "Stop";
 "search.forward" = "Forward";
 "search.copiedText" = "Text that you copied";
 "search.copiedTextEmpty" = "Nothing to paste";
