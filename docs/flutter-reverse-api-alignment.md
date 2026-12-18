@@ -15,7 +15,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
 
-Rows: 497; counterpart 480, N/A 6, TODO 11; score 97/100 (counterpart or N/A / rows).
+Rows: 509; counterpart 489, N/A 6, TODO 14; score 97/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -326,6 +326,13 @@ Rows: 497; counterpart 480, N/A 6, TODO 11; score 97/100 (counterpart or N/A / r
 | `CYLSearchListViewState.footerHeight` | The height of the room below the last row, in logical pixels: the part of the bar that a short list could not scroll out (iOS and Android `footerHeight`). 0 while the bar is not shown or [CYLSearchListView.snapsHeaderSearchBar] is off; r… | `CYLSearchTableViewController.footerHeight` |
 | `CYLSearchListViewState.searchBarHiddenHeight` | The part of the bar that is out of sight above the list, in logical pixels: 0 fully shown, the bar's height fully hidden (iOS and Android `searchBarHiddenHeight`). | `CYLSearchTableViewController.searchBarHiddenHeight` |
 | `CYLSearchListViewState.settleSearchBar` | Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more than half of it is out (iOS `settleSearchBar()`, QMUI #1160). The list does it by itself when a drag ends. | `CYLSearchTableViewController.settleSearchBar()` |
+| `CYLSearchLoadErrorPage` | UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine). The error page of a page that failed to load (iOS and Android `CYLSearchLoadErrorPage`). While [CYLSearchPageLoadState.showsFailure] it covers [child] (the wid… | `CYLSearchLoadErrorPage` |
+| `CYLSearchLoadErrorPage.child` | The widget that wraps the web page. | TODO |
+| `CYLSearchLoadErrorPage.message` | The text of a failed load. | `CYLSearchLoadErrorPage.scenario` |
+| `CYLSearchLoadErrorPage.new` | An error page over [child] that follows [state]. | `CYLSearchLoadErrorPage.init(state:container:)` |
+| `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
+| `CYLSearchLoadErrorPage.retryTitle` | The title of the Retry button; it is also its semantics label. | `CYLSearchLoadErrorPage.scenario` |
+| `CYLSearchLoadErrorPage.state` | The state the error page follows. | `CYLSearchLoadErrorPage.isShowing` |
 | `CYLSearchLoadProgressHUD` | Shows the load of a page as a thin bar along the top edge of [child] (the widget that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left (iOS and Android `CYLSearc… | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD` |
 | `CYLSearchLoadProgressHUD.child` | The widget that wraps the web page. | N/A: the widget own children and state; iOS `init(state:container:)` takes the state and the container the same way |
 | `CYLSearchLoadProgressHUD.color` | The color of the bar; null takes the ambient text color. | `CYLSearchLoadProgressHUD.hud` |
@@ -334,6 +341,11 @@ Rows: 497; counterpart 480, N/A 6, TODO 11; score 97/100 (counterpart or N/A / r
 | `CYLSearchLoadProgressHUD.topBarHeight` | The height of the bar in logical pixels; 3 by default. | `CYLSearchLoadProgressHUD.hud` |
 | `CYLSearchNavigationBar` | The measures of the navigation bar that holds a search bar (iOS and Android `CYLSearchNavigationBar`). | `CYLSearchNavigationBar` |
 | `CYLSearchNavigationBar.standardHeight` | The height of a navigation bar below the status bar: 44 on iOS, 56 on Android, as each native core has it. | `CYLSearchNavigationBar.standardHeight` |
+| `CYLSearchPageLifecycle` | UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine). Runs a teardown when a page object (a controller, a state) is garbage collected (iOS `CYLSearchPageLifecycle`). It uses `Finalizer` (Dart 2.17+): the teardown… | `CYLSearchPageLifecycle` |
+| `CYLSearchPageLifecycle.Function` | — | TODO |
+| `CYLSearchPageLifecycle.cancelTeardown` | Cancels the teardown that [onPageDealloc] returned [identifier] for; false when it already ran or was cancelled. | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
+| `CYLSearchPageLifecycle.onPageDealloc` | Calls [teardown] once after [page] is collected; returns the identifier for [cancelTeardown]. | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
+| `CYLSearchPageLifecycle.runPending` | The finalizer's callback: runs the teardown of [identifier] if it is still pending, at most once. | TODO |
 | `CYLSearchPageLoadPhase` | Where the load of a page stands ([CYLSearchPageLoadState.phase]). | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.failed` | — | `CYLSearchPageLoadPhase.failed` |
 | `CYLSearchPageLoadPhase.finished` | — | `CYLSearchPageLoadPhase.finished` |

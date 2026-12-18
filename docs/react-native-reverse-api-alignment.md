@@ -13,9 +13,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 97 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 96 |
 
-Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / rows).
+Rows: 464; counterpart 419, N/A 31, TODO 14; score 96/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -291,7 +291,17 @@ Rows: 454; counterpart 412, N/A 31, TODO 11; score 97/100 (counterpart or N/A / 
 | `CYLSearchListView.suggestionCachePolicy` | Where submitted queries are kept (`suggestionCachePolicy`): "none" (default), "userDefaults", "database" or "sandboxFile". | `CYLSearchView.suggestionCachePolicy` (of the controller's search page) |
 | `CYLSearchListView.suggestions` | The launch area (the core's suggestion area, shown under the bar while the text is empty): these tags while there is no history, then the history, with its title and clear button (`suggestions`, `showsSuggestionsForEmptyQuery`). | `CYLSearchController.suggestions` |
 | `CYLSearchListView.supportsSwipeToDismissSearch` | A swipe from the edge ends the search (`supportsSwipeToDismissSearch`; Android: the predictive back swipe). | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
+| `CYLSearchLoadErrorPage` | — | `CYLSearchLoadErrorPage`, `CYLSearchLoadErrorPage.init(state:container:)` |
+| `CYLSearchLoadErrorPage.message` | — | TODO |
+| `CYLSearchLoadErrorPage.onRetry` | — | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
+| `CYLSearchLoadErrorPage.placeholderStyle` | — | `CYLSearchLoadErrorPage.scenario` |
+| `CYLSearchLoadErrorPage.retryTitle` | — | TODO |
+| `CYLSearchLoadErrorPage.state` | — | `CYLSearchLoadErrorPage.isShowing` |
 | `CYLSearchLoadProgressHUD` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD`, `CYLSearchLoadProgressHUD.hud`, `CYLSearchLoadProgressHUD.init(state:container:)` |
+| `CYLSearchPageLifecycle` | — | `CYLSearchPageLifecycle` |
+| `CYLSearchPageLifecycle.cancelTeardown` | — | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
+| `CYLSearchPageLifecycle.onPageDealloc` | — | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
+| `CYLSearchPageLifecycle.runPending` | — | TODO |
 | `CYLSearchPageLoadPhase` | — | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.Failed` | — | `CYLSearchPageLoadPhase.failed` |
 | `CYLSearchPageLoadPhase.Finished` | — | `CYLSearchPageLoadPhase.finished` |
