@@ -5,6 +5,14 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
+
+- Prompt (verbatim, the instruction part): "执行example 操作前，必须全文阅读example 对应的tag文件。 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim"
+- Prompt (English): before any example operation read the example tag file in full; before any CI/CD operation read the ci-cd tag file in full; when dry-running local CI prefer mobai for simulator operations, install it when missing (`brew install mobai-app/tap/simslim`) and prefer it for simulator debugging, screenshots and the like.
+- Classification: tag `ci-cd`, pointer from `example-demos`; the text is in `docs/instructions/ci-cd.md` ("Simulators in a local CI dry run"), one clause in `AGENTS.md` and `instructions.md` (180 lines each), skills `cyl-ci-wait` and `cyl-simulator-run`.
+- Done: `simslim 0.18.0` installed (arm64); both tag files read in full; `scripts/local-ci.sh` slims its own simulator. Finding: simslim only turns off simulator background services (173 of 173 on a probe simulator, first slimming about 2 minutes); it takes no screenshots, so screenshots stay `xcrun simctl io`.
+- Status: TODO until the local dry run on the final commit is recorded here.
+
 ## DONE (2026-12-18): close the real iOS gaps of section A of docs/ios-api-alignment.md
 
 - Branch: `feat/ios-url-field-launch-view` (from `master` at `861be0a8`).
