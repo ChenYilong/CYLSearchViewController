@@ -1618,6 +1618,46 @@ describe('CYLSearchPageLifecycle', () => {
     assert.equal(CYLSearchPageLifecycle.runPending(b), true);
     assert.equal([first, second].join(), '0,1');
   });
+  // The tests below replace FinalizationRegistry, so that the token passed to register and unregister can be seen: the page-level
+  // bug of #93 (unregister(page) dropped every teardown of the page) does not show in the pending map, only in the token.
+  const withRegistry = (fake, body) => {
+    const real = globalThis.FinalizationRegistry;
+    if (fake === undefined) { delete globalThis.FinalizationRegistry; } else { globalThis.FinalizationRegistry = fake; }
+    CYLSearchPageLifecycle.registry = undefined;
+    try { body(); } finally {
+      globalThis.FinalizationRegistry = real;
+      CYLSearchPageLifecycle.registry = undefined;
+    }
+  };
+  it('cancelUnregistersOnlyItsOwnToken', () => {
+    const calls = [];
+    const fake = class {
+      register(target, held, token) { calls.push(['register', token]); }
+      unregister(token) { calls.push(['unregister', token]); }
+    };
+    withRegistry(fake, () => {
+      const page = {};
+      const a = CYLSearchPageLifecycle.onPageDealloc(page, () => {});
+      const b = CYLSearchPageLifecycle.onPageDealloc(page, () => {});
+      assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, a), true);
+      const registers = calls.filter((call) => call[0] === 'register');
+      const unregisters = calls.filter((call) => call[0] === 'unregister');
+      assert.equal(unregisters.length, 1);
+      assert.notEqual(unregisters[0][1], page, 'the page itself is not the token');
+      assert.equal(unregisters[0][1], registers[0][1], 'the token of the cancelled teardown');
+      assert.notEqual(unregisters[0][1], registers[1][1], 'not the token of the other teardown');
+      assert.equal(CYLSearchPageLifecycle.runPending(b), true);
+    });
+  });
+  it('withoutAFinalizationRegistryNothingIsKeptAndCancelIsFalse', () => {
+    withRegistry(undefined, () => {
+      const pendingBefore = CYLSearchPageLifecycle.pending.size;
+      const id = CYLSearchPageLifecycle.onPageDealloc({}, () => {});
+      assert.equal(CYLSearchPageLifecycle.pending.size, pendingBefore, 'the closure is not kept');
+      assert.equal(CYLSearchPageLifecycle.cancelTeardown({}, id), false);
+      assert.equal(CYLSearchPageLifecycle.runPending(id), false);
+    });
+  });
   it('aCancelledTeardownNeverRuns', () => {
     let calls = 0;
     const page = {};

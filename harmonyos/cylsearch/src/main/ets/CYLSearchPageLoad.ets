@@ -412,11 +412,12 @@ class CYLSearchPageLifecycle {
   static onPageDealloc(page: object, teardown: () => void): number {
     const identifier: number = CYLSearchPageLifecycle.nextIdentifier;
     CYLSearchPageLifecycle.nextIdentifier += 1;
-    CYLSearchPageLifecycle.pending.set(identifier, teardown);
     if (typeof FinalizationRegistry === 'undefined') {
-      // No registry on this runtime: the teardown never runs by collection; cancelTeardown still reports it as pending.
+      // No registry on this runtime: the teardown can never run by collection, so keep nothing (the closure may capture the page)
+      // and let cancelTeardown report false.
       return identifier;
     }
+    CYLSearchPageLifecycle.pending.set(identifier, teardown);
     if (CYLSearchPageLifecycle.registry === undefined) {
       CYLSearchPageLifecycle.registry = new FinalizationRegistry<number>((id: number): void => {
         CYLSearchPageLifecycle.runPending(id);

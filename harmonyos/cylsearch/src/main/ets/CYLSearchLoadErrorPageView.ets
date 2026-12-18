@@ -41,6 +41,8 @@ export struct CYLSearchLoadErrorPageView {
   /** Built when the error page starts to show, so the failure description of that failure reaches the placeholder. */
   @Local model: CYLPlaceholderStackViewModel = CYLPlaceholderStackViewModel.initWithScenario(CYLPlaceholderScenario.PageLoadFailed);
 
+  // UNVERIFIED: a new failure while the page is already showing keeps the first failureDescription unless the host sets `showing` to
+  // false and true again; whether the observer can fire that way is for the emulator run.
   @Monitor('showing')
   onShowingChanged(): void {
     if (this.showing) {
