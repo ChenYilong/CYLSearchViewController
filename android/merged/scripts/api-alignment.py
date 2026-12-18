@@ -110,6 +110,7 @@ INITIALIZERS = {
     ('CYLSearchMirroredSuggestionCache', 'init(onChange:String?:)'): (r'class CYLSearchMirroredSuggestionCache\(private val onChange: \(call: String, query: String\?\) -> Unit\)', 'constructor(onChange)'),
     ('CYLSearchViewSettings', 'init(view:loadImage:@escaping:)'): (r'class CYLSearchViewSettings\(\s*private val view: CYLSearchView,\s*private val loadImage:', 'constructor(view, loadImage)'),
     ('CYLSearchLoadProgressHUD', 'init(state:container:)'): (r'class CYLSearchLoadProgressHUD\(state: CYLSearchPageLoadState, container: ViewGroup\)', 'constructor(state, container)'),
+    ('CYLSearchLoadErrorPage', 'init(state:container:)'): (r'class CYLSearchLoadErrorPage\(state: CYLSearchPageLoadState, container: ViewGroup\)', 'constructor(state, container)'),
     ('CYLSearchController', 'init(contentsViewController:)'): (r'class CYLSearchView @JvmOverloads constructor\(\s*context: Context', 'CYLSearchView `constructor(context)`, host in `showSearch(view)`'),
 }
 # init(coder:): a view's Kotlin counterpart is the XML constructor; a fragment's is the no-argument constructor the

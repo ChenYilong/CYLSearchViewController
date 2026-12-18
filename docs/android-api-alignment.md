@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
+Rows: 588; DONE 555, N/A 33, TODO 0; score 100/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -172,7 +172,7 @@ Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 | `CYLSearchBarView.availableSearchIconEngines` | `CYLSearchIconEngines.available` | `CYLSearchBarView.availableSearchIconEngines` | DONE |
 | `CYLSearchBarView.resolvedSearchIconEngine` | `preferredSearchIconEngine`, or the only one loaded | `CYLSearchBarView.resolvedSearchIconEngine` | DONE |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | — | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | DONE |
-| `CYLSearchBarView.loadRetryHandler` | — | `CYLSearchBarView.loadRetryHandler` | TODO |
+| `CYLSearchBarView.loadRetryHandler` | — | `CYLSearchBarView.loadRetryHandler` | DONE |
 | `CYLSearchBarView.bindLoadState(_:hudContainer:)` | `CYLSearchLoadErrorPage`, Retry calls `loadRetryHandler` | `CYLSearchBarView.bindLoadState` | DONE |
 | `CYLSearchBarView.bindLoadState(_:)` | — | `CYLSearchBarView.bindLoadState` | DONE |
 | `CYLSearchBarView.searchIconTintColor` | — | `CYLSearchBarView.searchIconTintColor` | DONE |
@@ -409,11 +409,11 @@ Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 | `CYLSearchIconEngines.svga` | — | `CYLSearchIconEngines.svga` | DONE |
 | `CYLSearchIconEngines.all` | — | `CYLSearchIconEngines.all` | DONE |
 | `CYLSearchIconEngines.available` | — | `CYLSearchIconEngines.available` | DONE |
-| **class `CYLSearchLoadErrorPage`** | `CYLSearchPageLoadState.showsFailure` | CYLSearchLoadErrorPage | TODO |
+| **class `CYLSearchLoadErrorPage`** | `CYLSearchPageLoadState.showsFailure` | CYLSearchLoadErrorPage | DONE |
 | `CYLSearchLoadErrorPage.retryHandler` | — | `CYLSearchLoadErrorPage.retryHandler` | DONE |
 | `CYLSearchLoadErrorPage.scenario` | — | `CYLSearchLoadErrorPage.scenario` | DONE |
-| `CYLSearchLoadErrorPage.isShowing` | — | `CYLSearchLoadErrorPage.isShowing` | TODO |
-| `CYLSearchLoadErrorPage.init(state:container:)` | — | — | TODO |
+| `CYLSearchLoadErrorPage.isShowing` | — | `CYLSearchLoadErrorPage.isShowing` | DONE |
+| `CYLSearchLoadErrorPage.init(state:container:)` | — | constructor(state, container) | DONE |
 | `CYLSearchLoadErrorPage.stop()` | — | `CYLSearchLoadErrorPage.stop` | DONE |
 | **class `CYLSearchLoadProgressHUD`** | — | CYLSearchLoadProgressHUD | DONE |
 | `CYLSearchLoadProgressHUD.hud` | `progressStyle` is `.topBar` | `CYLSearchLoadProgressHUD.hud` | DONE |
@@ -436,9 +436,9 @@ Rows: 588; DONE 548, N/A 33, TODO 7; score 98/100.
 | `CYLSearchBarPreset.outlined` | — | `CYLSearchBarPreset.Outlined` | DONE |
 | `CYLSearchBarPreset.centeredCapsule` | — | `CYLSearchBarPreset.CenteredCapsule` | DONE |
 | `CYLSearchBarView.applyPreset(_:)` | — | `CYLSearchBarView.applyPreset` | DONE |
-| **class `CYLSearchPageLifecycle`** | — | CYLSearchPageLifecycle | TODO |
-| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | — | `CYLSearchPageLifecycle.onPageDealloc` | TODO |
-| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | — | `CYLSearchPageLifecycle.cancelTeardown` | TODO |
+| **class `CYLSearchPageLifecycle`** | — | CYLSearchPageLifecycle | DONE |
+| `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` | — | `CYLSearchPageLifecycle.onPageDealloc` | DONE |
+| `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` | — | `CYLSearchPageLifecycle.cancelTeardown` | DONE |
 | **enum `CYLSearchPageLoadPhase`** | `CYLSearchPageLoadState.phase` | CYLSearchPageLoadPhase | DONE |
 | `CYLSearchPageLoadPhase.idle` | — | `CYLSearchPageLoadPhase.Idle` | DONE |
 | `CYLSearchPageLoadPhase.loading` | — | `CYLSearchPageLoadPhase.Loading` | DONE |
