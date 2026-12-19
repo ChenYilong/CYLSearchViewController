@@ -245,3 +245,5 @@ The shared commit named above (`62e40c0`) is history. Current pins of these plat
 - Android (`android/merged`, cold `.cyl-deps`, JDK 17, Gradle 9.4.1, 2026-12-09): `./gradlew help` checked out the three pins in 71 s, 1 commit
   each (CYLTabBarController 14 MB, CYLTableViewPlaceHolder 7.6 MB, ClassifyMenu 6.3 MB); `:cylsearch:testDebugUnitTest` then passed (99 s).
   No cold time of the old clone was taken on this Mac.
+
+- 2026-12-19: the pin of CollectionViewClassifyMenu (Android `cyl.classifymenu.commit`, mini program `collectionViewClassifyMenuCommit`) moves from `c8e913ff` to `115218cc` (branch `chore/repin-cyltabbar-1.101.2` of that repository, unmerged), which bundles tab bar 1.101.2 (`b10d4702`); `scripts/check-nonios-pins.sh` passes. Repin to its `master` commit once that branch is merged.
