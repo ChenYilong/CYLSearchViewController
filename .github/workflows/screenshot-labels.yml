@@ -30,7 +30,8 @@ jobs:
           HEAD: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            # [EN] Also when `before` is gone from the clone (after a force push): fall back to the merge-base below.
             # [EN] The first push of a new branch has no earlier commit (`before` is all zeros): compare with where the branch
             #      left the default branch, not with the very first commit, which would flag every screenshot ever added.
             BASE=$(git merge-base "origin/$DEFAULT_BRANCH" "$HEAD" 2>/dev/null || git rev-list --max-parents=0 "$HEAD" | tail -n 1)

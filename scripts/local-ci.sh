@@ -106,8 +106,9 @@ android_missing() { # JDK 17 and an Android SDK, from the environment or the usu
 }
 
 # Workflow scripts with no local equivalent, and why (the parity check accepts them).
-# publish-screenshots.sh pushes to the screenshots branch; publish-platforms.sh uploads packages; sync-spm-mirror.sh pushes the mirror.
-NOT_LOCAL="scripts/publish-screenshots.sh scripts/publish-platforms.sh scripts/sync-spm-mirror.sh"
+# publish-screenshots.sh pushes to the screenshots branch; publish-platforms.sh uploads packages; sync-spm-mirror.sh pushes the mirror;
+# check-min-release-version.sh reads CYLTabBarController master over the network at release time (its test runs above).
+NOT_LOCAL="scripts/publish-screenshots.sh scripts/publish-platforms.sh scripts/sync-spm-mirror.sh scripts/check-min-release-version.sh"
 
 parity() { # every script call (script and first argument) of every workflow is a step command here, or in NOT_LOCAL
   local missing=0 call commands
@@ -138,6 +139,7 @@ step "Changes (scripts/ci-changes.sh)" env HEAD_SHA="$HEAD_SHA" bash scripts/ci-
 # ios.yml, job shellcheck
 step "shellcheck" sh -c 'shellcheck scripts/*.sh'
 step "shellcheck: scripts/test-ci-docs-only.sh" bash scripts/test-ci-docs-only.sh
+step "shellcheck: scripts/test-min-release-version.sh" bash scripts/test-min-release-version.sh
 step "shellcheck: scripts/check-podspec-parity.sh" sh scripts/check-podspec-parity.sh
 # ios.yml, job comments
 step "Public API comments: scripts/check-public-api-comments.sh" scripts/check-public-api-comments.sh
@@ -170,8 +172,20 @@ platform_step "Mini program tests" "$(need node npm)" bash scripts/ci-platforms.
 if [ "$QUICK" = 0 ]; then
   SIM="cyl-local-ci-$$"
   SIM_OK=1
-  xcrun simctl create "$SIM" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5 > /dev/null \
+  SIM_UDID=$(xcrun simctl create "$SIM" com.apple.CoreSimulator.SimDeviceType.iPhone-17 com.apple.CoreSimulator.SimRuntime.iOS-26-5) \
     || SIM_OK=0
+  # simslim (brew install mobai-app/tap/simslim) turns off the background services a simulator does not need, so more simulators run on one
+  # Mac. It touches only this run's own simulator (deleted at exit); a failure leaves it stock and never fails the run. Screenshots stay
+  # `xcrun simctl io`. Skipped, with the reason in the summary, when simslim is not installed.
+  SLIM_NOTE="simslim not installed (brew install mobai-app/tap/simslim): stock simulator"
+  if [ "$SIM_OK" = 1 ] && command -v simslim > /dev/null 2>&1; then
+    if simslim on "$SIM_UDID" --preserve-boot-state > "$OUT/simslim.log" 2>&1; then
+      SLIM_NOTE="slimmed with simslim"
+    else
+      SLIM_NOTE="simslim failed (see $OUT/simslim.log): stock simulator"
+    fi
+  fi
+  echo "Simulator: $SLIM_NOTE"
   # ios.yml, jobs core, example, unit-tests, screenshots (macOS)
   step "Swift package core: scripts/ci-build-core.sh" scripts/ci-build-core.sh
   step "Example build: scripts/ci-build-example.sh build" scripts/ci-build-example.sh build
@@ -195,6 +209,7 @@ fi
   echo "|:---|:---|"
   printf '%s' "$ROWS"
   [ "$QUICK" = 0 ] || echo "| Swift package core, Example build and analyze, Unit tests, Example screenshots | not run (--quick) |"
+  [ "$QUICK" = 1 ] || echo "| Simulator | ${SLIM_NOTE%% (*} |"
   echo "| Publish screenshots | GitHub only (pushes to the screenshots branch) |"
 } > "$OUT/summary.md"
 echo

@@ -10,6 +10,10 @@
 .cyl-field-icon { flex: none; width: 18px; height: 18px; margin-right: 6px; }
 .cyl-input { flex: 1; min-width: 0; color: #000; }
 .cyl-tap-cover { position: absolute; top: 0; right: 0; bottom: 0; left: 0; }
+/* The text of a field that is not editable (no <input>): one line, cut with an ellipsis, centred in the field height. */
+.cyl-input-static { display: flex; align-items: center; overflow: hidden; }
+.cyl-input-static-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cyl-input-static-placeholder { color: rgba(60, 60, 67, 0.6); }
 .cyl-field-button, .cyl-navigation { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; }
 .cyl-navigation { margin-right: 4px; }
 /* The navigation button's own slot: it leaves and comes back with the leading view, animated or not. */
