@@ -24,6 +24,7 @@ Every time a task has to wait for a CI result (a pushed commit, a pull request c
 | CI job or workflow | Local equivalent |
 |:---|:---|
 | shellcheck | `shellcheck scripts/*.sh` exactly as the workflow runs it: default severity, style findings such as SC2181 fail the job (`-S warning` hides them) |
+| shellcheck job, registry step (2026-12-21) | `bash scripts/check-scripts-registry.sh`: every script is in `docs/instructions/scripts.md` and every row has its script; the `shellcheck` job of `ios.yml` runs it, so a script added without a registry row fails the pull request |
 | actionlint | `actionlint` on the changed workflow files |
 | Public API comments | `sh scripts/check-public-api-comments.sh` |
 | Screenshot labels | `sh scripts/check-screenshot-labels.sh $(git merge-base origin/master HEAD) HEAD` |
