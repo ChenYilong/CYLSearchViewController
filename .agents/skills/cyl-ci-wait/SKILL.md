@@ -71,7 +71,7 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
 
 Read [ci-cd.md](../../../docs/instructions/ci-cd.md) in full first. Simulator steps of `bash scripts/local-ci.sh` and your own debugging
 or screenshots use `simslim` first (`which simslim`; else `brew install mobai-app/tap/simslim`, arm64 Homebrew). Screenshots:
-`xcrun simctl io`. Stop and delete only your own simulator. Report which steps used `simslim`. Rule: `ci-cd.md`, "Simulators in a local CI dry run".
+`xcrun simctl io`. `scripts/local-ci.sh` creates, slims and deletes its own simulator: slim and stop only a simulator you created, never another session's. Report which steps used `simslim`. Rule: `ci-cd.md`, "Simulators in a local CI dry run".
 
 ## Review after an all-green local run (2026-12-10)
 
