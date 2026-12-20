@@ -5602,6 +5602,8 @@ Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
 
 Windows. The `tables` job failed on `feat/ios-parity-100` because the eight generated docs were from before the 28 new iOS rows (588 to 616 rows). Ran the seven generators of `.github/workflows/api-alignment.yml` and committed the result; no hand edits. Scores now: Android 98, HarmonyOS 95, mini program 95, Flutter 94, React Native 94, React Native reverse 98; the new TODO rows on the non-iOS platforms are the real work left.
 
+2026-12-21 (review of PR 95): `CYLSearchPageLoadCoordinator.deinit` now removes the pull-to-refresh header it installed (a pull after the release spun for ever), and `CYLSearchPageLoadCoordinatorTests` (six tests: error page and retry, address field, page left, header added and removed, header removed on release, an app's own header kept) is registered in the example project. Not run on this Mac (Xcode 14.2, no iOS 26.5 simulator): GitHub CI runs the suite. TODO (not scored): port the coordinator rows to the other platforms after #93 merges.
+
 ## DONE (2026-12-21): shared CI ran no scripts-registry check
 
 - Prompt (verbatim): "Investigate and fix the \"shared CI gap\" in ChenYilong/CYLSearchViewController (iOS + Android share CI)." The exact gap was not named.

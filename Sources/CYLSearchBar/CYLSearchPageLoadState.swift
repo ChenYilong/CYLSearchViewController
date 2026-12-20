@@ -298,6 +298,11 @@ public final class CYLSearchPageLoadCoordinator: NSObject {
     deinit {
         progressHUD.stop()
         errorPage.stop()
+        // The header's closure only holds `self` weakly: left on a scroll view that outlives the coordinator, a pull would spin
+        // for ever. Only when this coordinator installed it (`refreshHandler`), never a header the app set up itself.
+        if refreshHandler != nil, let scrollView {
+            CYLSearchView.setRefreshHandler(nil, for: scrollView)
+        }
     }
 
     /**
