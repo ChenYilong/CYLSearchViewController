@@ -64,6 +64,8 @@ jobs:
       - run: bash scripts/test-min-release-version.sh
       # Podspec and Package.swift stay in step (docs/Swift-Package-Manager.md, "Feature parity").
       - run: sh scripts/check-podspec-parity.sh
+      # Every script is in the registry and every registry row has its script (docs/instructions/scripts.md); read-only, no network.
+      - run: bash scripts/check-scripts-registry.sh
 
   # AGENTS.md, "Comments on public API": three-line /*! ... */ blocks in the public headers.
   comments:

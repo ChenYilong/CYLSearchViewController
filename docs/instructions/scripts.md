@@ -47,7 +47,7 @@ authority when it differs.
 | `check-podspec-parity.sh` | A podspec and its `Package.swift` do not drift apart | After changing either | none | Add the field pair to compare |
 | `check-public-api-comments.sh` | Public API comments are one three-line block in the language's official form | After adding or changing public API | none | Add a language or path pattern |
 | `check-screenshot-labels.sh` | Screenshots carry a header and a footer and are described by a document | Before committing images (tag `docs`) | none (staged images) or `BASE HEAD` as CI runs it | Edit the label rules at the top |
-| `check-scripts-registry.sh` | Every script is in this registry and every row has its script | Before committing a change under `scripts/` | none | Edit the exclusion list at the top |
+| `check-scripts-registry.sh` | Every script is in this registry and every row has its script | Before committing a change under `scripts/`; the `shellcheck` job of `ios.yml` and `scripts/local-ci.sh` run it | none | Edit the exclusion list at the top |
 | `public-api-doc-coverage.sh` | Documentation coverage of the public API (macOS, Xcode) | Reporting API documentation gaps | `[built products dir]` | Edit the symbol filter |
 | `test-ci-docs-only.sh` | Tests `ci-docs-only.sh` on a throwaway repository | After changing `ci-docs-only.sh` | none | Add a case (a changed path and its expected answer) |
 | `test-min-release-version.sh` | Tests `check-min-release-version.sh` with local podspec files, no network | After changing `check-min-release-version.sh`; `ios.yml` runs it | none | Add a podspec case and its expected exit status |
