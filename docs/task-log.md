@@ -5546,6 +5546,10 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - S6516 (lambda for a functional interface): Android `CYLSearchBarView.kt`, `searchIconTicker` is a `Runnable { }`.
 - Checks: mini program `node --test test/*.test.js` 229 pass, the same 7 example-sync failures as on master; React Native `tsc` clean, lint 0 errors, jest 71 tests pass (`index.test.tsx` fails to parse react-native on master too); all 7 generators run, `git diff -- docs` empty, `test_wrapper_api_alignment.py` OK; `:cylsearch:compileDebugKotlin` BUILD SUCCESSFUL.
 
+## DONE (2026-12-18): assessment of HarmonyOS in the Flutter and React Native wrappers
+
+Windows. New `docs/harmonyos-in-flutter-and-react-native.md`. Step 1 (read from the sources): neither wrapper supports HarmonyOS. Flutter declares `android` and `ios` only and its `_platformView` shows "not available on <platform>" for any other target; React Native declares `ios` and `android` in the codegen config and renders the same native components on every OS (its `supported = Platform.OS === 'android'` flag only gates the imperative handle commands and two overlays, an existing iOS parity gap, not platform support). The ArkTS core (`harmonyos/cylsearch`, 9,876 lines) is separate and published by itself, with an API made for wrappers (`CYLSearchBarItem.item`, `backHandler`). Step 2: feasible as a third native shell over the shared Dart and TypeScript layers (estimated 1,100 to 2,700 lines); the deciding fact is a version gap read from public pages (accessed 2026-12-18): the Flutter fork lists 3.35.7 to 3.44 against our 3.50.0 SDK, the React Native port 0.72, 0.77 and 0.82 (in progress) against our 0.88.0; nothing was built. Recommendation: say it in the READMEs now, spike Flutter with the bar only in its own package, decide on React Native later.
+
 ## DONE (2026-12-17): mini program AppID and SVGA engine playback check
 
 Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
@@ -5588,3 +5592,9 @@ Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
 ## TODO (2026-12-18, built with hvigor, not run on the emulator): fixes for the review of PR 93 (HarmonyOS load error page and lifecycle)
 
 Windows, `harmonyos/cylsearch`. Built with `hvigorw assembleHap` on Windows (DevEco Studio 6.0.1; the first build failed on an untyped object literal for the token, now a typed `CYLTeardownToken` class; it is BUILD SUCCESSFUL and the `FinalizationRegistry` code compiles; run-time behaviour not yet seen on the emulator): `CYLSearchPageLifecycle` gives each teardown its own unregister token (cancelling one no longer drops another teardown of the same page) and guards a runtime without `FinalizationRegistry`; `CYLSearchLoadErrorPageView` builds its placeholder model when `showing` turns true, so the failure description reaches it. Review of PR 94 (2026-12-18) applied on top: the `FinalizationRegistry` guard now runs before the teardown is stored (nothing is kept and `cancelTeardown` is false without a registry), and two tests replace the registry to see the tokens: `cancelUnregistersOnlyItsOwnToken` and `withoutAFinalizationRegistryNothingIsKeptAndCancelIsFalse`; both fail on PR 93's code (187 pass, 2 fail there) and pass here (189 of 189). Still To Do: hvigor build and the emulator run, which move the rows from UNVERIFIED to verified.
+
+## DONE (2026-12-21): shared CI ran no scripts-registry check
+
+- Prompt (verbatim): "Investigate and fix the \"shared CI gap\" in ChenYilong/CYLSearchViewController (iOS + Android share CI)." The exact gap was not named.
+- Finding: AGENTS.md (tag `scripts`) says `bash scripts/check-scripts-registry.sh` must pass, but no workflow and no step of `scripts/local-ci.sh` ran it, so a script without a registry row passed CI on every platform. (`check-commit-message.sh` is a commit-time hook check and `check-maven-gate.sh` asks the network; both stay manual.)
+- Fix: step in the `shellcheck` job of `ios.yml`, matching step in `scripts/local-ci.sh`, rows in `docs/instructions/ci-cd.md` and `scripts/` registry. Checked: registry ok (58 entries), shellcheck and actionlint clean, local-ci parity step passes. Not checked on GitHub yet.
