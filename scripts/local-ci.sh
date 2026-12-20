@@ -141,6 +141,7 @@ step "shellcheck" sh -c 'shellcheck scripts/*.sh'
 step "shellcheck: scripts/test-ci-docs-only.sh" bash scripts/test-ci-docs-only.sh
 step "shellcheck: scripts/test-min-release-version.sh" bash scripts/test-min-release-version.sh
 step "shellcheck: scripts/check-podspec-parity.sh" sh scripts/check-podspec-parity.sh
+step "shellcheck: scripts/check-scripts-registry.sh" bash scripts/check-scripts-registry.sh
 # ios.yml, job comments
 step "Public API comments: scripts/check-public-api-comments.sh" scripts/check-public-api-comments.sh
 step "Public API comments: scripts/check-licenses.sh" scripts/check-licenses.sh
