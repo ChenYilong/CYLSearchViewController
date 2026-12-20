@@ -5601,3 +5601,9 @@ Windows, `CrossPlatform/wechat-miniprogram-cylsearch`.
 ## DONE (2026-12-18): regenerate the committed alignment tables of PR 95
 
 Windows. The `tables` job failed on `feat/ios-parity-100` because the eight generated docs were from before the 28 new iOS rows (588 to 616 rows). Ran the seven generators of `.github/workflows/api-alignment.yml` and committed the result; no hand edits. Scores now: Android 98, HarmonyOS 95, mini program 95, Flutter 94, React Native 94, React Native reverse 98; the new TODO rows on the non-iOS platforms are the real work left.
+
+## DONE (2026-12-21): shared CI ran no scripts-registry check
+
+- Prompt (verbatim): "Investigate and fix the \"shared CI gap\" in ChenYilong/CYLSearchViewController (iOS + Android share CI)." The exact gap was not named.
+- Finding: AGENTS.md (tag `scripts`) says `bash scripts/check-scripts-registry.sh` must pass, but no workflow and no step of `scripts/local-ci.sh` ran it, so a script without a registry row passed CI on every platform. (`check-commit-message.sh` is a commit-time hook check and `check-maven-gate.sh` asks the network; both stay manual.)
+- Fix: step in the `shellcheck` job of `ios.yml`, matching step in `scripts/local-ci.sh`, rows in `docs/instructions/ci-cd.md` and `scripts/` registry. Checked: registry ok (58 entries), shellcheck and actionlint clean, local-ci parity step passes. Not checked on GitHub yet.
