@@ -4,6 +4,8 @@
 'use strict';
 
 const pending = new Map();
+// One unregister token per teardown: cancelling one must not drop another teardown of the same page.
+const tokens = new Map();
 let nextIdentifier = 1;
 let registry;
 
@@ -12,16 +14,23 @@ class CYLSearchPageLifecycle {
   static onPageDealloc(page, teardown) {
     const identifier = nextIdentifier;
     nextIdentifier += 1;
+    // No registry on this runtime: the teardown can never run by collection, so keep nothing (the closure may capture the page)
+    // and let cancelTeardown report false.
+    if (typeof FinalizationRegistry === 'undefined') return identifier;
     pending.set(identifier, teardown);
     if (!registry) registry = new FinalizationRegistry((id) => CYLSearchPageLifecycle.runPending(id));
-    registry.register(page, identifier, page);
+    const token = {};
+    tokens.set(identifier, token);
+    registry.register(page, identifier, token);
     return identifier;
   }
 
   /** Cancels the teardown that `onPageDealloc` returned `identifier` for; false when it already ran or was cancelled. */
   static cancelTeardown(page, identifier) {
     const wasPending = pending.delete(identifier);
-    if (wasPending && registry) registry.unregister(page);
+    const token = tokens.get(identifier);
+    tokens.delete(identifier);
+    if (wasPending && token && registry) registry.unregister(token);
     return wasPending;
   }
 
@@ -30,6 +39,7 @@ class CYLSearchPageLifecycle {
     const teardown = pending.get(identifier);
     if (!teardown) return false;
     pending.delete(identifier);
+    tokens.delete(identifier);
     teardown();
     return true;
   }

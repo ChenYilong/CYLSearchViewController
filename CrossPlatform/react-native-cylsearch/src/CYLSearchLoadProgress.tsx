@@ -112,14 +112,27 @@ export function CYLSearchLoadErrorPage({
     <View style={styles.container}>
       {children}
       {state.showsFailure ? (
-        <View style={styles.errorPage} testID="CYLSearchLoadErrorPage">
+        <View
+          style={[
+            styles.errorPage,
+            scheme === 'dark' ? styles.errorPageDark : styles.errorPageLight,
+          ]}
+          testID="CYLSearchLoadErrorPage"
+        >
           <CylsearchPlaceholderViewNative
             colorScheme={scheme === 'dark' ? 'dark' : 'light'}
             placeholderStyle={placeholderStyle}
             text={message}
           />
           {state.failureDescription ? (
-            <Text style={styles.hint}>{state.failureDescription}</Text>
+            <Text
+              style={[
+                styles.hint,
+                scheme === 'dark' ? styles.hintDark : styles.hintLight,
+              ]}
+            >
+              {state.failureDescription}
+            </Text>
           ) : null}
           <Pressable
             accessibilityRole="button"
@@ -147,9 +160,12 @@ const styles = StyleSheet.create({
     bottom: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
   },
+  errorPageLight: { backgroundColor: '#FFFFFF' },
+  errorPageDark: { backgroundColor: '#000000' },
   hint: { marginTop: 8, marginHorizontal: 24, textAlign: 'center' },
+  hintLight: { color: '#000000' },
+  hintDark: { color: '#FFFFFF' },
   retry: {
     marginTop: 16,
     paddingHorizontal: 24,

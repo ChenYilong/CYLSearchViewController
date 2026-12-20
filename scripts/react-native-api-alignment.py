@@ -150,7 +150,7 @@ def typescript_index():
         index[name] = 'export'
     # UNVERIFIED (static): the props of the error page component and the statics of the page lifecycle.
     for prop in ('state', 'onRetry', 'message', 'retryTitle', 'placeholderStyle'):
-        if re.search(rf'^  {prop}\??[:,= ]', progress.split('export function CYLSearchLoadErrorPage', 1)[-1], re.M):
+        if re.search(rf'^ {{2}}{prop}\??[:,= ]', progress.split('export function CYLSearchLoadErrorPage', 1)[-1], re.M):
             index[f'CYLSearchLoadErrorPage.{prop}'] = 'field'
     index['CYLSearchPageLifecycle'] = 'export'
     for member in re.findall(r'^  static (\w+)\(', web, re.M):

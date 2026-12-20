@@ -49,3 +49,47 @@ test('the page lifecycle runs a teardown at most once and cancels', () => {
   assert.equal(CYLSearchPageLifecycle.runPending(id2), false);
   assert.equal(calls, 1);
 });
+
+test('cancelling one teardown of a page leaves the other teardown registered', () => {
+  const registrations = [];
+  const unregistered = [];
+  const original = global.FinalizationRegistry;
+  global.FinalizationRegistry = class {
+    register(target, held, token) { registrations.push({ held, token }); }
+    unregister(token) { unregistered.push(token); }
+  };
+  try {
+    // A fresh module instance, so the registry is created from the fake.
+    const modulePath = require.resolve('../src/core/CYLSearchPageLifecycle.js');
+    delete require.cache[modulePath];
+    const { CYLSearchPageLifecycle: Lifecycle } = require(modulePath);
+    const page = {};
+    let calls = 0;
+    const first = Lifecycle.onPageDealloc(page, () => { calls += 1; });
+    const second = Lifecycle.onPageDealloc(page, () => { calls += 10; });
+    assert.equal(registrations.length, 2);
+    assert.notEqual(registrations[0].token, registrations[1].token, 'one token per teardown');
+    assert.equal(Lifecycle.cancelTeardown(page, first), true);
+    assert.deepEqual(unregistered, [registrations[0].token], 'only the first registration is dropped');
+    assert.equal(Lifecycle.runPending(second), true);
+    assert.equal(calls, 10);
+  } finally {
+    global.FinalizationRegistry = original;
+  }
+});
+
+test('without FinalizationRegistry the teardown is kept nowhere and cancel reports false', () => {
+  const original = global.FinalizationRegistry;
+  delete global.FinalizationRegistry;
+  try {
+    const modulePath = require.resolve('../src/core/CYLSearchPageLifecycle.js');
+    delete require.cache[modulePath];
+    const { CYLSearchPageLifecycle: Lifecycle } = require(modulePath);
+    const page = {};
+    const id = Lifecycle.onPageDealloc(page, () => { throw new Error('must not run'); });
+    assert.equal(Lifecycle.runPending(id), false);
+    assert.equal(Lifecycle.cancelTeardown(page, id), false);
+  } finally {
+    global.FinalizationRegistry = original;
+  }
+});

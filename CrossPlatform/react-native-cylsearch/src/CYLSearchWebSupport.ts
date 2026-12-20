@@ -305,24 +305,35 @@ export class CYLSearchPageLoadState {
 export class CYLSearchPageLifecycle {
   private static nextIdentifier = 1;
   private static readonly pending = new Map<number, () => void>();
+  /** One unregister token per teardown: cancelling one must not drop another teardown of the same page. */
+  private static readonly tokens = new Map<number, object>();
   private static registry: FinalizationRegistry<number> | undefined;
 
   /** Calls `teardown` once after `page` is collected; returns the identifier for `cancelTeardown`. */
   static onPageDealloc(page: object, teardown: () => void): number {
     const identifier = CYLSearchPageLifecycle.nextIdentifier++;
+    if (typeof FinalizationRegistry === 'undefined') {
+      // No registry on this runtime: the teardown can never run by collection, so keep nothing (the closure may capture the
+      // page) and let cancelTeardown report false.
+      return identifier;
+    }
     CYLSearchPageLifecycle.pending.set(identifier, teardown);
     CYLSearchPageLifecycle.registry ??= new FinalizationRegistry<number>((id) =>
       CYLSearchPageLifecycle.runPending(id)
     );
-    CYLSearchPageLifecycle.registry.register(page, identifier, page);
+    const token = {};
+    CYLSearchPageLifecycle.tokens.set(identifier, token);
+    CYLSearchPageLifecycle.registry.register(page, identifier, token);
     return identifier;
   }
 
   /** Cancels the teardown that `onPageDealloc` returned `identifier` for; false when it already ran or was cancelled. */
-  static cancelTeardown(page: object, identifier: number): boolean {
+  static cancelTeardown(_page: object, identifier: number): boolean {
     const wasPending = CYLSearchPageLifecycle.pending.delete(identifier);
-    if (wasPending) {
-      CYLSearchPageLifecycle.registry?.unregister(page);
+    const token = CYLSearchPageLifecycle.tokens.get(identifier);
+    CYLSearchPageLifecycle.tokens.delete(identifier);
+    if (wasPending && token !== undefined) {
+      CYLSearchPageLifecycle.registry?.unregister(token);
     }
     return wasPending;
   }
@@ -334,6 +345,7 @@ export class CYLSearchPageLifecycle {
       return false;
     }
     CYLSearchPageLifecycle.pending.delete(identifier);
+    CYLSearchPageLifecycle.tokens.delete(identifier);
     teardown();
     return true;
   }

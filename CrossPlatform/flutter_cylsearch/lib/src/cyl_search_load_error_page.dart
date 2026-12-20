@@ -84,31 +84,36 @@ class _CYLSearchLoadErrorPageState extends State<CYLSearchLoadErrorPage> {
   Widget build(BuildContext context) {
     final state = widget.state;
     final hint = state.failureDescription;
+    // The page covers the web view: light on dark in a dark theme, never a fixed white page under light text.
+    final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return Stack(
       children: [
         widget.child,
         if (state.showsFailure)
           Positioned.fill(
             child: ColoredBox(
-              color: const Color(0xFFFFFFFF),
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(widget.message, textAlign: TextAlign.center),
-                    if (hint != null && hint.isNotEmpty) Text(hint, textAlign: TextAlign.center),
-                    Semantics(
-                      button: true,
-                      label: widget.retryTitle,
-                      child: GestureDetector(
-                        onTap: _retry,
-                        child: Padding(
-                          padding: const EdgeInsets.all(12),
-                          child: Text(widget.retryTitle),
+              color: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+              child: DefaultTextStyle.merge(
+                style: TextStyle(color: dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000)),
+                child: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(widget.message, textAlign: TextAlign.center),
+                      if (hint != null && hint.isNotEmpty) Text(hint, textAlign: TextAlign.center),
+                      Semantics(
+                        button: true,
+                        label: widget.retryTitle,
+                        child: GestureDetector(
+                          onTap: _retry,
+                          child: Padding(
+                            padding: const EdgeInsets.all(12),
+                            child: Text(widget.retryTitle),
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

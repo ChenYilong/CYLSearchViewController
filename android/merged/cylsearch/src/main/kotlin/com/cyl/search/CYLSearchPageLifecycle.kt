@@ -1,5 +1,7 @@
 package com.cyl.search
 
+import android.os.Handler
+import android.os.Looper
 import java.lang.ref.PhantomReference
 import java.lang.ref.ReferenceQueue
 import java.util.concurrent.ConcurrentHashMap
@@ -9,8 +11,9 @@ import java.util.concurrent.atomic.AtomicLong
  * UNVERIFIED (static, not compiled).
  *
  * Runs a teardown when a page object (a web view, a fragment) is garbage collected: remove its listeners and handlers there
- * (iOS `CYLSearchPageLifecycle`). The teardown runs on a daemon thread after the collection, not at once as on iOS, and not at
- * all when the process ends first. It must not capture the page itself.
+ * (iOS `CYLSearchPageLifecycle`). The watcher thread is a daemon; the teardown itself runs on the main thread (a `Handler` of
+ * the main looper) after the collection, so it may touch views, not at once as on iOS, and not at all when the process ends
+ * first. An exception of a teardown is caught and never stops the watcher. It must not capture the page itself.
  */
 object CYLSearchPageLifecycle {
     private val queue = ReferenceQueue<Any>()
@@ -29,9 +32,12 @@ object CYLSearchPageLifecycle {
         pending[identifier] = PhantomReference(page, queue) to teardown
         if (watcher == null) {
             watcher = Thread {
+                val main = Handler(Looper.getMainLooper())
                 while (true) {
                     val reference = queue.remove()
-                    pending.entries.firstOrNull { it.value.first === reference }?.let { runPending(it.key) }
+                    val identifier = pending.entries.firstOrNull { it.value.first === reference }?.key ?: continue
+                    // A failing teardown must not end the watcher: `watcher` is never restarted.
+                    main.post { runCatching { runPending(identifier) } }
                 }
             }.also { it.isDaemon = true; it.start() }
         }

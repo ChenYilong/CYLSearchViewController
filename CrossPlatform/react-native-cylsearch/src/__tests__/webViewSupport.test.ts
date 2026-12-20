@@ -372,4 +372,34 @@ describe('CYLSearchPageLifecycle (UNVERIFIED registry, deterministic part)', () 
     expect(CYLSearchPageLifecycle.cancelTeardown(target, id)).toBe(false);
     expect(CYLSearchPageLifecycle.runPending(id)).toBe(false);
   });
+  it('cancellingOneTeardownOfAPageKeepsTheOtherRegistered', () => {
+    const target = {};
+    const first = CYLSearchPageLifecycle.onPageDealloc(target, () => undefined);
+    const second = CYLSearchPageLifecycle.onPageDealloc(
+      target,
+      () => undefined
+    );
+    // The registry exists now; watch which registrations are dropped (one unregister token per teardown).
+    const registry = (
+      CYLSearchPageLifecycle as unknown as {
+        registry: FinalizationRegistry<number>;
+      }
+    ).registry;
+    const unregistered: unknown[] = [];
+    const original = registry.unregister.bind(registry);
+    registry.unregister = (token: object) => {
+      unregistered.push(token);
+      return original(token);
+    };
+    try {
+      expect(CYLSearchPageLifecycle.cancelTeardown(target, first)).toBe(true);
+      expect(unregistered).toHaveLength(1);
+      expect(unregistered[0]).not.toBe(target);
+      expect(CYLSearchPageLifecycle.cancelTeardown(target, second)).toBe(true);
+      expect(unregistered).toHaveLength(2);
+      expect(unregistered[1]).not.toBe(unregistered[0]);
+    } finally {
+      registry.unregister = original;
+    }
+  });
 });

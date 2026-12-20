@@ -37,4 +37,16 @@ void main() {
     expect(CYLSearchPageLifecycle.cancelTeardown(other, id2), isTrue);
     expect(calls, 1);
   });
+
+  test('cancelling one teardown of a page keeps the other teardown', () {
+    var calls = 0;
+    final page = Object();
+    final first = CYLSearchPageLifecycle.onPageDealloc(page, () => calls += 1);
+    final second = CYLSearchPageLifecycle.onPageDealloc(page, () => calls += 10);
+    expect(CYLSearchPageLifecycle.cancelTeardown(page, first), isTrue);
+    // The second teardown is still pending and runs once (the finalizer would call runPending the same way).
+    expect(CYLSearchPageLifecycle.runPending(second), isTrue);
+    expect(CYLSearchPageLifecycle.cancelTeardown(page, second), isFalse);
+    expect(calls, 10);
+  });
 }
