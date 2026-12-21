@@ -8,8 +8,6 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 
 /**
- * UNVERIFIED (static, not compiled).
- *
  * Runs a teardown when a page object (a web view, a fragment) is garbage collected: remove its listeners and handlers there
  * (iOS `CYLSearchPageLifecycle`). The watcher thread is a daemon; the teardown itself runs on the main thread (a `Handler` of
  * the main looper) after the collection, so it may touch views, not at once as on iOS, and not at all when the process ends

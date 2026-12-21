@@ -313,7 +313,7 @@ def dart_comments(module):
                 if depth == 1 and owner:
                     constructor = re.match(r'^(?:const |factory )?' + owner + r'(?:\.(\w+))?\(', text)
                     member = (re.search(r'\bFunction\(.*\)\?? (\w+);', text)
-                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(\w+)\s*(?:;|\(|=>|=|\{|<)', text)
+                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(?!Function\b|\w+<[^=;]*\bFunction\()(\w+)\s*(?:;|\(|=>|=|\{|<)', text)
                               or re.match(r'^(\w+),?$', text))
                     key = (f'{owner}.{constructor.group(1) or "new"}' if constructor
                            else f'{owner}.{member.group(1)}' if member else None)

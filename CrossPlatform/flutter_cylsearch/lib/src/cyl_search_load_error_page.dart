@@ -2,8 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import 'cyl_search_web_support.dart';
 
-/// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
-///
 /// The error page of a page that failed to load (iOS and Android `CYLSearchLoadErrorPage`). While
 /// [CYLSearchPageLoadState.showsFailure] it covers [child] (the widget that wraps the web page) with [message], the state's
 /// `failureDescription` as a hint and a Retry button. The button calls [CYLSearchPageLoadState.retryStarted] (the page leaves

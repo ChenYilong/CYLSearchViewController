@@ -5,6 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-22): pending work after pull requests 95, 93 and 96 (branch `chore/pending-tasks-after-pr93`)
+
+- Context: pull requests 95 (`5417f1a7`), 93 (`f0578ab5`) and 96 (`5159ae91`) were squash-merged into `master`; 90 was merged before (`fff97f65`). This branch is the only one that tracks what they left open; the checklist is the description of its draft pull request.
+- Requirements: read every description, comment and review thread; carry over each missing point; then do what can be done and verified on this Mac.
+- Prompt (verbatim): "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
+- Prompt (English): the original is English.
+- Acceptance: 100 = every item of the checklist is done or signed off by the owner; 60 = the checklist exists and every item that needs only this Mac is done.
+- Done here: the `ios-alignment:begin` marker is back and `docs/ios-api-alignment.md` is regenerated with the ClassifyMenu checkout; the Flutter table generators no longer report a member named after a type (`CYLSearchPageLifecycle.Function`); the `UNVERIFIED` markers are gone from the Android and Flutter error page and lifecycle code, which is compiled and unit tested (not run on a device); the full local CI dry run owed by pull request 96 ran (entry below).
+
 ## DONE (2026-12-18): simslim steps in the simulator skills and example rule 21 (branch `docs/read-tag-before-example-and-ci`)
 
 - Branch: `docs/read-tag-before-example-and-ci`; pull request base: `master`. The rule itself (tag `ci-cd`, `docs/instructions/ci-cd.md`, "Simulators in a local CI dry run") came with #97; see the next entry. This entry covers only what this pull request adds: the steps in the skills `cyl-ci-wait` and `cyl-simulator-run` and rule 21 of `docs/instructions/example-demos.md`, each one line plus a link, so the rule has one home.
@@ -22,6 +31,7 @@ begins and becomes `DONE` when it ends.
 - Acceptance: 100 = the rule is in the tag file, both skills and the example rule, and one full local CI dry run slimmed its own simulator; 60 = the rule and the skill steps are written. Status: DONE (60 reached; the 40 missing points are the TODO below).
 - Evidence: `simslim 0.18.0` (arm64) slimmed a throwaway simulator (173 of 173 services disabled), booted it and took an `xcrun simctl io` screenshot; the simulator was deleted. `bash scripts/local-ci.sh --quick`: 21 passed, 1 failed ("committed tables up to date", only because the tree was uncommitted), 2 not run (no JDK 17, no Flutter). GitHub CI is green at the head of the pull request.
 - TODO (40 points): run the full `bash scripts/local-ci.sh` (without `--quick`) on an arm64 Mac with `simslim` installed, and record the `Simulator` row of its summary.
+- DONE (2026-12-21, the 40 points): the full `bash scripts/local-ci.sh` ran on an arm64 Mac (Xcode 27.2) at `4206fb4f`: 31 passed, 0 failed, 0 not run; `Simulator` row: "slimmed with simslim" (pull request 93, comment 7904472551).
 
 ## TODO (2026-12-18): close the HarmonyOS parity rows of PR #69 (branch `claude/keen-turing-qhxdfg`)
 

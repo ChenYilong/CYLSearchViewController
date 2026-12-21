@@ -1,5 +1,3 @@
-/// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
-///
 /// Runs a teardown when a page object (a controller, a state) is garbage collected (iOS `CYLSearchPageLifecycle`). It uses
 /// `Finalizer` (Dart 2.17+): the teardown runs asynchronously after the collection, not at once as on iOS, and not at all
 /// when the app exits first. The teardown must not capture the page itself.

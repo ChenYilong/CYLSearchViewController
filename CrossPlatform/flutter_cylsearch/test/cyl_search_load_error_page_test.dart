@@ -1,4 +1,4 @@
-// UNVERIFIED (static, not run): the error page and the page lifecycle's deterministic part.
+// The error page and the page lifecycle's deterministic part.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';

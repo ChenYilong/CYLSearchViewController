@@ -62,7 +62,7 @@ def dart_index():
                 else:
                     constructor = re.match(r'^(?:const |factory )?' + owner + r'(?:\.(\w+))?\(', text)
                     member = (re.match(r'^(?:static )?(?:final )?[^=;]*?\bFunction\(.*\)\?? (\w+);', text)
-                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(\w+)\s*(?:;|\(|=>|=|\{|<)', text))
+                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(?!Function\b|\w+<[^=;]*\bFunction\()(\w+)\s*(?:;|\(|=>|=|\{|<)', text))
                     if constructor:
                         index[f'{owner}.{constructor.group(1) or "new"}'] = 'constructor'
                     elif member and not member.group(1).startswith('_') and not text.startswith(('return ', '@')):

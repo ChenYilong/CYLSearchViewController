@@ -9,8 +9,6 @@ import com.cyl.placeholder.CYLPlaceholderScenarioCatalog
 import com.cyl.placeholder.CYLPlaceholderStackView
 
 /**
- * UNVERIFIED (static, not compiled: written without a Gradle run; the CI `android` job compiles it).
- *
  * Covers `container` (the view that wraps the web page) with CYLTableViewPlaceHolder's `PageLoadFailed` components while the
  * state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its
  * Retry action calls `CYLSearchPageLoadState.retryStarted()` (the page leaves at once) and then `retryHandler`, where the app
