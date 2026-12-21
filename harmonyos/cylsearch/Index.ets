@@ -57,6 +57,8 @@ export {
   CYLSearchPageLoadState,
   CYLSearchURLCompletion
 } from './src/main/ets/CYLSearchPageLoad';
+export { CYLSearchPageLoadCoordinator } from './src/main/ets/CYLSearchPageLoadCoordinator';
+export type { CYLSearchPageRefresh } from './src/main/ets/CYLSearchPageLoadCoordinator';
 export {
   CYLSearchController,
   CYLSearchControllerDelegate,

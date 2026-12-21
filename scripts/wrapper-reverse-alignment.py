@@ -260,6 +260,8 @@ for name in ('submitsOnSuggestionSelection', 'suggestionCacheName', 'suggestionC
 mark(RN, 'CYLSearchListView.resultsQuery', 'N/A: drops results that arrive late across the bridge; the iOS data '
      'source is asked with the query')
 
+mark(RN, 'CYLSearchPageLoadCoordinator.stop', 'N/A: iOS releases the coordinator instead (`deinit` removes the refresh header)')
+
 # React Native helpers the module exports for itself and its tests.
 mark(RN, 'cylAccessoriesJSON cylAccessoryJSON cylAppearanceJSON cylFontJSON cylSearchBarItemsJSON cylSearchButtonLookJSON '
      'cylSearchViewSettingsJSON cylInsetsArray', 'N/A: turns a value into what crosses to the native view; iOS code '

@@ -60,6 +60,8 @@ MANUAL = {
     ('CYLSearchLoadErrorPage', 'init(state:container:)'): '`new CYLSearchLoadErrorPage(state)` (no container: the page places `CYLSearchLoadErrorPageView`)',
     ('CYLSearchLoadProgressHUD', 'hud'): '`CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (ArkUI has no HUD view object; `CYLSearchLoadProgressHUDView` draws them as a 3 vp bar)',
     ('CYLSearchLoadProgressHUD', 'init(state:container:)'): '`new CYLSearchLoadProgressHUD(state)` (no container: the page places `CYLSearchLoadProgressHUDView`)',
+    ('CYLSearchPageLoadCoordinator', 'container'): 'TODO: N/A on HarmonyOS: no view object to add views to; the page places `CYLSearchLoadProgressHUDView` and `CYLSearchLoadErrorPageView`',
+    ('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)'): '`new CYLSearchPageLoadCoordinator(scrollView, searchBarView)` (UNVERIFIED, static; no container)',
     ('CYLSearchBarView', 'didMoveToSuperview()'): 'N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it)',
     ('CYLSearchBarView', 'didMoveToWindow()'): 'N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it)',
     ('CYLSearchBarItemView', 'intrinsicContentSize'): 'TODO: N/A on HarmonyOS: ArkUI measures `CYLSearchBarItemView` from its content (36 vp minimum)',

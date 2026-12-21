@@ -420,6 +420,11 @@ MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the widget follows the s
 # The iOS URL field rows of PR 97: the wrappers' stop-button event and URL field preset.
 to('CYLSearchBarViewDelegate', '-searchBarViewStopButtonClicked:', f'{bar}.onStopButtonClicked', 'the host calls its web view\'s `stopLoading`')
 to(bar, 'applyURLFieldInput()', f'{bar}.urlFieldInput', 'a parameter; the page has the same one')
+# UNVERIFIED (static): the page load coordinator, where its members are not named like iOS.
+pl = 'CYLSearchPageLoadCoordinator'
+to(pl, 'container', f'{pl}.progressHUD {pl}.errorPage', 'UNVERIFIED: the container is the `child` of the two widgets')
+to(pl, 'scrollView', f'{pl}.onRefresh', 'UNVERIFIED: give it to the `RefreshIndicator` of your scroll view')
+to(pl, 'init(container:scrollView:searchBarView:)', f'{pl}.new', 'UNVERIFIED: no arguments; the views are widgets')
 # UNVERIFIED (static, not analyzed): the error page widget and the page lifecycle.
 err = 'CYLSearchLoadErrorPage'
 to(bar, 'loadRetryHandler', f'{err}.retryHandler', 'UNVERIFIED: the error page is a widget placed over the web view, not a bar member')

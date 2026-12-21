@@ -259,11 +259,12 @@ export class CYLSearchPageLoadState {
       this.startReported && (url == null || url === this.url) ? null : url;
     this.startReported = false;
     this.isRefreshing = false;
-    this.setPhase(CYLSearchPageLoadPhase.Failed);
+    // The text and the address first: the observers run when the phase changes, and the error page reads them then.
     this.failureDescription = description;
     if (url != null) {
       this.url = url;
     }
+    this.setPhase(CYLSearchPageLoadPhase.Failed);
   }
 
   pageLeft(): void {

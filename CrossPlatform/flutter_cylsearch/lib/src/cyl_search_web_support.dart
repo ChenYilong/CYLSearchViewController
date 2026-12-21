@@ -186,9 +186,10 @@ class CYLSearchPageLoadState {
     _failedBeforeStart = _startReported && (url == null || url == this.url) ? null : url;
     _startReported = false;
     isRefreshing = false;
-    _setPhase(CYLSearchPageLoadPhase.failed);
+    // The text and the address first: the observers run when the phase changes, and the error page reads them then.
     failureDescription = description;
     if (url != null) this.url = url;
+    _setPhase(CYLSearchPageLoadPhase.failed);
   }
 
   void pageLeft() {

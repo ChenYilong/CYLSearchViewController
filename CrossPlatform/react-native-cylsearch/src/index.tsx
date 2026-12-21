@@ -43,6 +43,7 @@ export {
   CYLSearchPageLoadState,
   CYLSearchURLCompletion,
 } from './CYLSearchWebSupport';
+export { CYLSearchPageLoadCoordinator } from './CYLSearchPageLoadCoordinator';
 export type {
   CYLSearchSuggestionCache,
   CYLSearchSuggestionCachePolicy,

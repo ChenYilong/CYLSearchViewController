@@ -71,6 +71,8 @@ MEMBERS = {
     ('CYLSearchTableViewController', 'searchController'): ('CYLSearchListView', 'searchView', 'CYLSearchListView'),
     ('CYLSearchTableViewController', 'searchBar'): ('CYLSearchListView', 'searchBarView', 'CYLSearchListView'),
     ('CYLSearchTableViewController', 'searchController(_:updateResultsFor:)'): ('CYLSearchListView', 'updateResultsForSearchString', 'CYLSearchListView'),
+    # Android draws the error page itself: its view, null while nothing failed.
+    ('CYLSearchPageLoadCoordinator', 'errorPage'): ('CYLSearchPageLoadCoordinator', 'failureView', 'CYLSearchPageLoadCoordinator'),
     # A Kotlin constant is upper case: the companion's `AUTOMATIC_CORNER_RADIUS` (-1, the same rule as iOS).
     ('CYLSearchBarItem', 'automaticCornerRadius'): ('CYLSearchBarItem', 'AUTOMATIC_CORNER_RADIUS', 'CYLSearchBarView'),
     # The Flutter and React Native names that iOS took over (2026-12-12): Android keeps its own names for the same values.
@@ -111,6 +113,7 @@ INITIALIZERS = {
     ('CYLSearchViewSettings', 'init(view:loadImage:@escaping:)'): (r'class CYLSearchViewSettings\(\s*private val view: CYLSearchView,\s*private val loadImage:', 'constructor(view, loadImage)'),
     ('CYLSearchLoadProgressHUD', 'init(state:container:)'): (r'class CYLSearchLoadProgressHUD\(state: CYLSearchPageLoadState, container: ViewGroup\)', 'constructor(state, container)'),
     ('CYLSearchLoadErrorPage', 'init(state:container:)'): (r'class CYLSearchLoadErrorPage\(state: CYLSearchPageLoadState, container: ViewGroup\)', 'constructor(state, container)'),
+    ('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)'): (r'class CYLSearchPageLoadCoordinator @JvmOverloads constructor\(', 'constructor(container, scrollView, searchBarView)'),
     ('CYLSearchController', 'init(contentsViewController:)'): (r'class CYLSearchView @JvmOverloads constructor\(\s*context: Context', 'CYLSearchView `constructor(context)`, host in `showSearch(view)`'),
 }
 # init(coder:): a view's Kotlin counterpart is the XML constructor; a fragment's is the no-argument constructor the
