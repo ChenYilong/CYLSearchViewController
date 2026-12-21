@@ -102,8 +102,9 @@ class CYLSearchPageLoadState {
     this.failedBeforeStart = this.startReported && (url == null || url === this.url) ? null : url ?? null;
     this.startReported = false;
     this.isRefreshing = false;
-    this.setPhase(CYLSearchPageLoadPhase.Failed);
+    // Before the phase: an observer called by the phase change reads the description.
     this.failureDescription = description == null ? null : description;
+    this.setPhase(CYLSearchPageLoadPhase.Failed);
     if (url != null) this.url = url;
   }
 

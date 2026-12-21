@@ -638,6 +638,18 @@ class CYLSearchBarView @JvmOverloads constructor(
     private var boundLoadState: CYLSearchPageLoadState? = null
     private var loadStateObserver: Any? = null
     private var loadProgressHUD: CYLSearchLoadProgressHUD? = null
+    private var loadErrorPage: CYLSearchLoadErrorPage? = null
+
+    /**
+     * UNVERIFIED (static, not compiled): called when the Retry button of the error page of a failed load was tapped (after
+     * `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page shows only for a bar bound with
+     * `bindLoadState(state, hudContainer)`.
+     */
+    var loadRetryHandler: (() -> Unit)? = null
+        set(value) {
+            field = value
+            loadErrorPage?.retryHandler = value
+        }
 
     /**
      * As `bindLoadState(state)`, and a load progress bar (the `TopBar` HUD of CYLTableViewPlaceHolder) along the top edge of
@@ -646,9 +658,12 @@ class CYLSearchBarView @JvmOverloads constructor(
     fun bindLoadState(state: CYLSearchPageLoadState?, hudContainer: ViewGroup?) {
         loadProgressHUD?.stop()
         loadProgressHUD = null
+        loadErrorPage?.stop()
+        loadErrorPage = null
         bindLoadState(state)
         if (state != null && hudContainer != null) {
             loadProgressHUD = CYLSearchLoadProgressHUD(state, hudContainer)
+            loadErrorPage = CYLSearchLoadErrorPage(state, hudContainer).also { it.retryHandler = loadRetryHandler }
         }
     }
 

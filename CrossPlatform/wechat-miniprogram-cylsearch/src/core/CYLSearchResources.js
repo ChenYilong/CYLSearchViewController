@@ -8,7 +8,8 @@
 'use strict';
 
 // Generated from harmonyos/cylsearch/src/main/resources/*/element/string.json (the Android strings). Do not edit.
-// ("cyl_search_popular" and "cyl_search_stop" were copied by hand from those files on 2026-12-13: no generator is in the repository.)
+// ("cyl_search_popular" and "cyl_search_stop" were copied by hand from those files on 2026-12-13: no generator is in the repository.
+// "cyl_search_retry" is not in those files: written by hand for the load error page, which has no Android string.)
 const STRINGS = {
  "en": {
   "cyl_multisearch_add": "New search",
@@ -30,6 +31,7 @@ const STRINGS = {
   "cyl_search_stop": "Stop",
   "cyl_search_recent": "Recent searches",
   "cyl_search_recentCleared": "Recent searches cleared",
+  "cyl_search_retry": "Retry",
   "cyl_search_submit": "Search",
   "cyl_search_suggestions": "Suggestions",
   "cyl_search_title": "Search",
@@ -56,6 +58,7 @@ const STRINGS = {
   "cyl_search_stop": "中止",
   "cyl_search_recent": "最近の検索",
   "cyl_search_recentCleared": "最近の検索を消去しました",
+  "cyl_search_retry": "再試行",
   "cyl_search_submit": "検索",
   "cyl_search_suggestions": "候補",
   "cyl_search_title": "検索",
@@ -82,6 +85,7 @@ const STRINGS = {
   "cyl_search_stop": "停止",
   "cyl_search_recent": "最近搜索",
   "cyl_search_recentCleared": "已清除最近搜索",
+  "cyl_search_retry": "重试",
   "cyl_search_submit": "搜索",
   "cyl_search_suggestions": "搜索建议",
   "cyl_search_title": "搜索",
@@ -108,6 +112,7 @@ const STRINGS = {
   "cyl_search_stop": "停止",
   "cyl_search_recent": "最近搜尋",
   "cyl_search_recentCleared": "已清除最近搜尋",
+  "cyl_search_retry": "重試",
   "cyl_search_submit": "搜尋",
   "cyl_search_suggestions": "搜尋建議",
   "cyl_search_title": "搜尋",

@@ -8,7 +8,7 @@ import {
 import { CYLBadgeAppearance } from 'cyl-badge';
 import { CYLSearchResources } from './CYLSearchResources';
 import {
-  CYLSearchIconEngines, CYLSearchLoadProgressHUD, CYLSearchPageLoadState, CYLSearchURLCompletion
+  CYLSearchIconEngines, CYLSearchLoadErrorPage, CYLSearchLoadProgressHUD, CYLSearchPageLoadState, CYLSearchURLCompletion
 } from './CYLSearchPageLoad';
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.
@@ -1878,6 +1878,31 @@ export class CYLSearchBarView {
   searchIconAnimatesFramesWithoutEngine: boolean = true;
   private loadStateToken: number = -1;
   private boundLoadState: CYLSearchPageLoadState | undefined = undefined;
+  private loadErrorPageValue: CYLSearchLoadErrorPage | undefined = undefined;
+  private loadRetryHandlerValue: (() => void) | undefined = undefined;
+
+  /**
+   * Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`):
+   * the app reloads the page here. The error page exists only for a bar bound with `bindLoadState`.
+   */
+  get loadRetryHandler(): (() => void) | undefined {
+    return this.loadRetryHandlerValue;
+  }
+
+  set loadRetryHandler(handler: (() => void) | undefined) {
+    this.loadRetryHandlerValue = handler;
+    if (this.loadErrorPageValue !== undefined) {
+      this.loadErrorPageValue.retryHandler = handler;
+    }
+  }
+
+  /**
+   * The error page of the bound state (`CYLSearchLoadErrorPage`): the container draws its placeholder while `isShowing`;
+   * undefined while no state is bound.
+   */
+  get loadErrorPage(): CYLSearchLoadErrorPage | undefined {
+    return this.loadErrorPageValue;
+  }
 
   /**
    * The core's magnifier, a template image that takes the tint: the icon of a bar that shows one (`searchIcon = CYLSearchBarView.defaultSearchIcon`).
@@ -1923,6 +1948,8 @@ export class CYLSearchBarView {
     };
     this.loadStateToken = state.addChangeObserver(apply);
     apply(state);
+    this.loadErrorPageValue = new CYLSearchLoadErrorPage(state);
+    this.loadErrorPageValue.retryHandler = this.loadRetryHandlerValue;
     if (hud !== undefined) {
       hud.bind(state);
     }
@@ -1937,6 +1964,10 @@ export class CYLSearchBarView {
     }
     this.boundLoadState = undefined;
     this.loadStateToken = -1;
+    if (this.loadErrorPageValue !== undefined) {
+      this.loadErrorPageValue.stop();
+    }
+    this.loadErrorPageValue = undefined;
   }
 
   /**

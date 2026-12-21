@@ -67,7 +67,17 @@ function checkout(name, commit, folders) {
   let head = '';
   try { head = git('rev-parse', 'HEAD'); } catch (error) { head = ''; }
   if (head !== commit || !folders.every((folder) => fs.existsSync(path.join(dir, folder)))) {
-    git('fetch', '--depth', '1', '--filter=blob:none', 'origin', commit);
+    // A stalled connection ends after a minute and the fetch is tried again (a runner timed out for 5 minutes once, 2026-12-18).
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        git('-c', 'http.lowSpeedLimit=1000', '-c', 'http.lowSpeedTime=60', 'fetch', '--depth', '1', '--filter=blob:none', 'origin', commit);
+        break;
+      } catch (error) {
+        if (attempt === 3) throw error;
+        console.log(`fetch of ${name} ${commit} failed (attempt ${attempt} of 3), trying again`);
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5000 * attempt);
+      }
+    }
     git('checkout', '--force', 'FETCH_HEAD');
   }
   return dir;

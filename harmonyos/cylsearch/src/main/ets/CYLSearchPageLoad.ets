@@ -1,7 +1,8 @@
 // Web view support of the Android core on HarmonyOS, without views: the scheme completion of a URL field
 // (`CYLSearchURLCompletion`) and the state machine of a page load (`CYLSearchPageLoadState`, `CYLSearchPageLoadPhase`). The
 // events keep the names of the Android `CYLSearchPageLoadCoordinator`; a container reports them from its `Web` component and
-// shows what the state says. The coordinator itself (HUD, error page, refresh) is not ported: see docs/web-view-support.md.
+// shows what the state says. The coordinator (HUD, error page, refresh) is `CYLSearchPageLoadCoordinator`, in
+// CYLSearchPageLoadCoordinator.ets.
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.
 
@@ -341,6 +342,120 @@ class CYLSearchPageLoadState {
     this.startReported = false;
   }
 }
+/**
+ * The error page of a page that failed to load, without views (iOS `CYLSearchLoadErrorPage`): follows a
+ * `CYLSearchPageLoadState`, says whether the error page shows (`isShowing`), and runs the Retry action: the state leaves the
+ * failure at once (`retryStarted()`), then `retryHandler` reloads the page. The container draws the placeholder while `isShowing`.
+ */
+class CYLSearchLoadErrorPage {
+  /** Called after the Retry action started the retry; the app reloads the page here. */
+  retryHandler: (() => void) | undefined = undefined;
+  private showing: boolean = false;
+  private state: CYLSearchPageLoadState | undefined = undefined;
+  private token: number = -1;
+
+  /** An error page that follows `state` until `stop()` (iOS `init(state:container:)`, without the container). */
+  constructor(state: CYLSearchPageLoadState) {
+    this.state = state;
+    this.token = state.addChangeObserver((value: CYLSearchPageLoadState): void => {
+      this.showing = value.showsFailure;
+    });
+    this.showing = state.showsFailure;
+  }
+
+  /** Whether the error page shows now. */
+  get isShowing(): boolean {
+    return this.showing;
+  }
+
+  /** The description of the failure to show as a hint above the Retry button, else null. */
+  get failureDescription(): string | null {
+    return this.state !== undefined && this.showing ? this.state.failureDescription : null;
+  }
+
+  /** The Retry action: the state leaves the failure, then `retryHandler` runs. Nothing happens while no error page shows. */
+  retry(): void {
+    if (this.state === undefined || !this.showing) {
+      return;
+    }
+    this.state.retryStarted();
+    if (this.retryHandler !== undefined) {
+      this.retryHandler();
+    }
+  }
+
+  /** Stops following the state and hides the error page (iOS `stop()`). */
+  stop(): void {
+    if (this.state !== undefined) {
+      this.state.removeChangeObserver(this.token);
+    }
+    this.state = undefined;
+    this.token = -1;
+    this.showing = false;
+  }
+}
+/** The unregister token of one teardown (ArkTS has no untyped object literals). */
+class CYLTeardownToken {
+}
+/**
+ * Runs a teardown when a page object (a web view, a page component model) is collected: remove its observers, handlers and
+ * refresh handler there. The teardown must not capture the page itself (iOS `CYLSearchPageLifecycle`).
+ *
+ * UNVERIFIED (static, not built): built on `FinalizationRegistry`; whether ArkTS on API 21 has it is for the owner to check. The
+ * teardown runs asynchronously after the page was collected, on the thread of the registry, not on the thread the page is
+ * freed on as on iOS, and not at all when the app exits first.
+ */
+class CYLSearchPageLifecycle {
+  private static nextIdentifier: number = 1;
+  private static pending: Map<number, () => void> = new Map<number, () => void>();
+  /** One unregister token per teardown: cancelling one must not drop another teardown of the same page. */
+  private static tokens: Map<number, CYLTeardownToken> = new Map<number, CYLTeardownToken>();
+  private static registry: FinalizationRegistry<number> | undefined = undefined;
+
+  /** Calls `teardown` once after `page` is collected; returns the identifier for `cancelTeardown` (iOS `onPageDealloc(_:teardown:)`). */
+  static onPageDealloc(page: object, teardown: () => void): number {
+    const identifier: number = CYLSearchPageLifecycle.nextIdentifier;
+    CYLSearchPageLifecycle.nextIdentifier += 1;
+    if (typeof FinalizationRegistry === 'undefined') {
+      // No registry on this runtime: the teardown can never run by collection, so keep nothing (the closure may capture the page)
+      // and let cancelTeardown report false.
+      return identifier;
+    }
+    CYLSearchPageLifecycle.pending.set(identifier, teardown);
+    if (CYLSearchPageLifecycle.registry === undefined) {
+      CYLSearchPageLifecycle.registry = new FinalizationRegistry<number>((id: number): void => {
+        CYLSearchPageLifecycle.runPending(id);
+      });
+    }
+    const token: CYLTeardownToken = new CYLTeardownToken();
+    CYLSearchPageLifecycle.tokens.set(identifier, token);
+    CYLSearchPageLifecycle.registry.register(page, identifier, token);
+    return identifier;
+  }
+
+  /** Cancels the teardown that `onPageDealloc` returned `identifier` for; false when it already ran or was cancelled (iOS `cancelTeardown(_:identifier:)`). */
+  static cancelTeardown(page: object, identifier: number): boolean {
+    const wasPending: boolean = CYLSearchPageLifecycle.pending.delete(identifier);
+    const token: CYLTeardownToken | undefined = CYLSearchPageLifecycle.tokens.get(identifier);
+    CYLSearchPageLifecycle.tokens.delete(identifier);
+    if (wasPending && token !== undefined && CYLSearchPageLifecycle.registry !== undefined) {
+      CYLSearchPageLifecycle.registry.unregister(token);
+    }
+    return wasPending;
+  }
+
+  /** The registry's callback: runs the teardown of `identifier` if it is still pending, at most once. */
+  static runPending(identifier: number): boolean {
+    const teardown: (() => void) | undefined = CYLSearchPageLifecycle.pending.get(identifier);
+    if (teardown === undefined) {
+      return false;
+    }
+    CYLSearchPageLifecycle.pending.delete(identifier);
+    CYLSearchPageLifecycle.tokens.delete(identifier);
+    teardown();
+    return true;
+  }
+}
 // MARK: - Pure logic (end)
 
 /**
@@ -408,6 +523,6 @@ struct CYLSearchLoadProgressHUDView {
 }
 
 export {
-  CYLSearchIconEngines, CYLSearchLoadProgressHUD, CYLSearchLoadProgressHUDView, CYLSearchPageLoadPhase,
+  CYLSearchIconEngines, CYLSearchLoadErrorPage, CYLSearchLoadProgressHUD, CYLSearchLoadProgressHUDView, CYLSearchPageLifecycle, CYLSearchPageLoadPhase,
   CYLSearchPageLoadState, CYLSearchURLCompletion
 };
