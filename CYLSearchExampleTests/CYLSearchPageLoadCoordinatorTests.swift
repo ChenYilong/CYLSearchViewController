@@ -13,8 +13,13 @@ import XCTest
 @MainActor
 final class CYLSearchPageLoadCoordinatorTests: XCTestCase {
 
+    /// The coordinator holds its container weakly (like the page it covers), so the test keeps every container alive.
+    private var containers: [UIView] = []
+
     private func makeContainer() -> UIView {
-        UIView(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 375, height: 600))
+        containers.append(container)
+        return container
     }
 
     func testFailureShowsTheErrorPageAndRetryHidesItAndCallsTheHandlerOnce() {
