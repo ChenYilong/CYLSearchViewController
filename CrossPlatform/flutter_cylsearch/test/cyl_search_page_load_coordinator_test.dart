@@ -23,7 +23,21 @@ void main() {
     coordinator.pageFinished(page);
     coordinator.searchBarView.onBeginEditing();
     coordinator.addressChanged('https://example.com/redirected');
+    // Null leaves the native field as it is; the new address arrives with the first event after editing.
+    expect(coordinator.searchBarView.text, isNull);
+    coordinator.searchBarView.onEndEditing();
+    coordinator.progressChanged(0.5);
+    expect(coordinator.searchBarView.text, 'https://example.com/redirected');
+  });
+
+  test('an address is handed to the field once, so a rebuild keeps the typed text', () {
+    final coordinator = CYLSearchPageLoadCoordinator();
+    coordinator.pageStarted(page);
+    coordinator.progressChanged(0.2);
+    // Not read yet: the address is still there for the first rebuild.
     expect(coordinator.searchBarView.text, page);
+    coordinator.progressChanged(0.4);
+    expect(coordinator.searchBarView.text, isNull);
   });
 
   testWidgets('the Retry button calls the handler once', (tester) async {
@@ -52,6 +66,7 @@ void main() {
     coordinator.pageFailed(page, 'refused');
     coordinator.pageLeft();
     expect(coordinator.state.showsFailure, isFalse);
+    // The first read still hands over the address; nothing replaces it with an empty text.
     expect(coordinator.searchBarView.text, page);
   });
 

@@ -39,6 +39,7 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
 
   String? _shownURL;
   String? _text;
+  bool _textTaken = false;
   bool _editing = false;
   bool _canGoBack = true;
   bool _canGoForward = true;
@@ -46,15 +47,19 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
   Completer<void>? _refresh;
 
   /// What the address field takes: its text follows the address, except while the person edits it. Pass the values to a
-  /// `CYLSearchBarView`.
-  CYLSearchPageAddressBarValues get searchBarView => (
-        text: _text,
-        isLoading: state.isLoading,
-        canGoBack: _canGoBack,
-        canGoForward: _canGoForward,
-        onBeginEditing: _beganEditing,
-        onEndEditing: _endedEditing,
-      );
+  /// `CYLSearchBarView`. `text` is a new address only until it was read and the next event came, else null: the native bar
+  /// puts a non-null text over what the person typed on every rebuild.
+  CYLSearchPageAddressBarValues get searchBarView {
+    _textTaken = _text != null;
+    return (
+      text: _text,
+      isLoading: state.isLoading,
+      canGoBack: _canGoBack,
+      canGoForward: _canGoForward,
+      onBeginEditing: _beganEditing,
+      onEndEditing: _endedEditing,
+    );
+  }
 
   /// The progress bar over [child].
   Widget progressHUD({required Widget child}) => CYLSearchLoadProgressHUD(state: state, child: child);
@@ -141,7 +146,10 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
     retryHandler?.call();
   }
 
-  void _beganEditing() => _editing = true;
+  void _beganEditing() {
+    _editing = true;
+    _text = null;
+  }
 
   void _endedEditing() => _editing = false;
 
@@ -160,6 +168,9 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
     if (url != null && url != _shownURL && !_editing) {
       _shownURL = url;
       _text = url;
+      _textTaken = false;
+    } else if (_textTaken) {
+      _text = null;
     }
     if (!state.isRefreshing) _endRefresh();
     notifyListeners();
