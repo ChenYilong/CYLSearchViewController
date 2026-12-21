@@ -5,6 +5,16 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-21): port `CYLSearchPageLoadCoordinator` to HarmonyOS, React Native, Flutter and the mini program
+
+- Branch: `ChenYilong/feat-static-cross-platform` (pull request 93's head `958f9cf` with `feat/ios-parity-100` of pull request 95 merged; pull request base: `claude/keen-turing-qhxdfg`, draft).
+- Context: the regenerated forward tables show 19 new TODO rows on HarmonyOS, the mini program, Flutter and React Native (the coordinator of pull request 95) and 2 mapping rows on Android, which already has the class.
+- Requirements: implement without stubs, tests written alongside, registered in every build and manifest file, behaviour read from Android (`CYLSearchPageLoadCoordinator.kt`), every new symbol marked `UNVERIFIED (static, not built)`; no build or test before one pushed commit and a test manifest; then run the manifest once.
+- Prompt (verbatim, the task part): "write the remaining cross-platform code statically now; all testing happens once, at the end. Do not wait for CI or other sessions."
+- Prompt (English): same.
+- Acceptance: 100 = the four forward tables have no coordinator TODO row, the manifest passes on this Mac, the draft pull request lists the manual checklist; 60 = code, tests and tables pushed with the manifest.
+- Status: TODO.
+
 ## TODO (2026-12-18): close the HarmonyOS parity rows of PR #69 (branch `claude/keen-turing-qhxdfg`)
 
 - Context: the HarmonyOS table had 59 rows marked TODO; ten were open work (`CYLSearchLoadErrorPage`, `loadRetryHandler`, `CYLSearchPageLifecycle`). The N/A rows (UIKit-only) are the owner's to sign off.
@@ -13,6 +23,24 @@ begins and becomes `DONE` when it ends.
 - Prompt (English): same.
 - Acceptance: 100 = every open row filled and a DevEco build passes; 60 = model and bar property filled, Node tests pass, tables regenerated.
 - Status (2026-12-18, static first): HarmonyOS, React Native, mini program, Flutter and Android now carry `CYLSearchLoadErrorPage`, `loadRetryHandler` and `CYLSearchPageLifecycle`; every new symbol is marked `UNVERIFIED (static, not built)`. Tables: HarmonyOS 588/0 TODO, mini program 588/0, Android 588/0, Flutter 588/0, RN 588/0. Linux checks: HarmonyOS host tests 186 pass, RN jest 108 pass, mini program 264 pass, `local-ci.sh --quick` only the known SC2015 note and the jobs needing JDK/Flutter. Not done: iOS rows of `docs/ios-api-alignment.md` (34) and the reverse-table extras (14 each) go to the Mac session; builds and emulator runs go to the Windows session. Score now: 75/100 (100 needs the hand-off tests passing; 60 met).
+
+## TODO (2026-12-18): all-platform interface score to 100: iOS rows on this Mac, hand-off of the rest
+
+- Branch: `feat/ios-parity-100` (from `master` at `861be0a8`); pull request base: `master`; draft until the checks pass.
+- Prompts (verbatim):
+
+```text
+continue TODO (missing points): advisor opus
+advisor点评目前全平台接口实现得分 以及下一步计划与建议。并立即让默认模型sonnet按照建议去实现。将得分优化到100转发合适任务给其他session 直接
+dry-run the release script for
+使用本机环境进行测试，iOS在macos机器，其余在windows机器。转发任务给相应session无需等待ci结果。集成方自己测试，只保留编译检查，不跑上面这完整套件
+```
+
+- Translation: the advisor reviews the current all-platform interface scores with a plan; the default model implements the advice right away; raise the scores to 100 and forward fitting tasks to other sessions directly; dry-run the release script; test on the local machine (iOS on the Mac, the rest on the Windows machine); forward tasks without waiting for CI; integrators run their own tests, so only compile checks, not the full suites.
+- Scores on `master` 861be0a8: Flutter, React Native, HarmonyOS, mini program forward tables 98 each (10 rows: `loadRetryHandler`, `CYLSearchLoadErrorPage`, `CYLSearchPageLifecycle`; PR 93 carries them); reverse tables Flutter and React Native 97 (11 rows each); Android table 98 (7 rows); iOS table 96, section A 92 (34 rows, probably stale).
+- Release dry run `scripts/release.sh 1.101.2` on `861be0a8`: the version floor passes, then "no successful iOS run" (run 50188051511 queued). No `--apply`.
+- Plan: (1) find which iOS TODO rows already exist in `Sources/CYLSearchBar`; regenerate the table; (2) implement the rows that are still missing in the Swift core, compile check only; (3) hand the Windows rows to the Windows session.
+- Acceptance: 100 = the iOS tables at 100 with a compile check, the Windows rows handed off; 60 = the iOS table regenerated and the missing rows listed. Status: TODO.
 ## DONE (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
 
 - Prompt (verbatim, the instruction part): "执行example 操作前，必须全文阅读example 对应的tag文件。 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim"
@@ -5595,6 +5623,12 @@ Windows, `harmonyos/cylsearch`. Built with `hvigorw assembleHap` on Windows (Dev
 
 2026-12-21 (review of PR 93, second round): one unregister token per teardown in the lifecycle of the mini program, React Native and Flutter (as HarmonyOS), with the `typeof FinalizationRegistry` guard on the first two; the Android watcher posts the teardown to the main looper and survives a failing teardown; the React Native and Flutter error pages follow the dark scheme; `docs/ios-api-alignment.md` is back to `master`'s text (its generator needs the ClassifyMenu checkout and master lost its begin marker in #97); the two SonarCloud findings are fixed. Tests: mini program (node, run here), React Native, Flutter and Android JVM (CI only: no JDK 17 or Flutter here). TODO (not scored): restore the `<!-- ios-alignment:begin -->` marker on `master` and regenerate `docs/ios-api-alignment.md` with the checkout (needs its own pull request); draw the load error page in the mini program (the model has no wxml yet); `UNVERIFIED` markers stay until a build of each platform has run its code (Android and Flutter CI compile it; HarmonyOS needs hvigor).
 
+
+## DONE (2026-12-18): regenerate the committed alignment tables of PR 95
+
+Windows. The `tables` job failed on `feat/ios-parity-100` because the eight generated docs were from before the 28 new iOS rows (588 to 616 rows). Ran the seven generators of `.github/workflows/api-alignment.yml` and committed the result; no hand edits. Scores now: Android 98, HarmonyOS 95, mini program 95, Flutter 94, React Native 94, React Native reverse 98; the new TODO rows on the non-iOS platforms are the real work left.
+
+2026-12-21 (review of PR 95): `CYLSearchPageLoadCoordinator.deinit` now removes the pull-to-refresh header it installed (a pull after the release spun for ever), and `CYLSearchPageLoadCoordinatorTests` (six tests: error page and retry, address field, page left, header added and removed, header removed on release, an app's own header kept) is registered in the example project. Not run on this Mac (Xcode 14.2, no iOS 26.5 simulator): GitHub CI runs the suite. TODO (not scored): port the coordinator rows to the other platforms after #93 merges.
 
 ## DONE (2026-12-21): shared CI ran no scripts-registry check
 
