@@ -26,8 +26,8 @@ final class CYLSearchPageLoadCoordinatorTests: XCTestCase {
         let coordinator = CYLSearchPageLoadCoordinator(container: makeContainer())
         var retries = 0
         coordinator.retryHandler = { retries += 1 }
-        coordinator.pageStarted("https://example.com/a")
-        coordinator.pageFailed("https://example.com/a", description: "offline")
+        coordinator.pageStarted("example.com/a")
+        coordinator.pageFailed("example.com/a", description: "offline")
         XCTAssertTrue(coordinator.errorPage.isShowing)
         coordinator.retry()
         XCTAssertFalse(coordinator.errorPage.isShowing, "retry clears the error page at once")
@@ -38,29 +38,29 @@ final class CYLSearchPageLoadCoordinatorTests: XCTestCase {
     func testPageStartedShowsTheAddressInTheField() {
         let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 375, height: 56))
         let coordinator = CYLSearchPageLoadCoordinator(container: makeContainer(), searchBarView: bar)
-        coordinator.pageStarted("https://example.com/a")
-        XCTAssertEqual(bar.text, "https://example.com/a")
+        coordinator.pageStarted("example.com/a")
+        XCTAssertEqual(bar.text, "example.com/a")
         XCTAssertTrue(bar.isLoading)
-        coordinator.pageFinished("https://example.com/a")
+        coordinator.pageFinished("example.com/a")
         XCTAssertFalse(bar.isLoading)
     }
 
     func testPageLeftEndsTheLoadingStateAndKeepsTheFieldText() {
         let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 375, height: 56))
         let coordinator = CYLSearchPageLoadCoordinator(container: makeContainer(), searchBarView: bar)
-        coordinator.pageStarted("https://example.com/b")
-        coordinator.pageFailed("https://example.com/b", description: "offline")
+        coordinator.pageStarted("example.com/b")
+        coordinator.pageFailed("example.com/b", description: "offline")
         coordinator.pageLeft()
         XCTAssertFalse(coordinator.errorPage.isShowing)
         XCTAssertFalse(bar.isLoading)
-        XCTAssertEqual(bar.text, "https://example.com/b")
+        XCTAssertEqual(bar.text, "example.com/b")
     }
 
     func testRefreshHandlerAddsAndRemovesTheHeader() {
         let scrollView = UIScrollView()
         let coordinator = CYLSearchPageLoadCoordinator(container: makeContainer(), scrollView: scrollView)
         XCTAssertNil(scrollView.cylHeader)
-        coordinator.refreshHandler = {}
+        coordinator.refreshHandler = { /* the test only needs a handler to exist */ }
         XCTAssertNotNil(scrollView.cylHeader)
         coordinator.refreshHandler = nil
         XCTAssertNil(scrollView.cylHeader)
@@ -70,7 +70,7 @@ final class CYLSearchPageLoadCoordinatorTests: XCTestCase {
         let scrollView = UIScrollView()
         autoreleasepool {
             let coordinator = CYLSearchPageLoadCoordinator(container: makeContainer(), scrollView: scrollView)
-            coordinator.refreshHandler = {}
+            coordinator.refreshHandler = { /* the test only needs a handler to exist */ }
             XCTAssertNotNil(scrollView.cylHeader)
         }
         XCTAssertNil(scrollView.cylHeader, "a pull after the release would spin for ever")
@@ -78,7 +78,7 @@ final class CYLSearchPageLoadCoordinatorTests: XCTestCase {
 
     func testReleasingTheCoordinatorKeepsAHeaderTheAppSetUp() {
         let scrollView = UIScrollView()
-        CYLSearchView.setRefreshHandler({}, for: scrollView)
+        CYLSearchView.setRefreshHandler({ /* the test only needs a handler to exist */ }, for: scrollView)
         autoreleasepool {
             _ = CYLSearchPageLoadCoordinator(container: makeContainer(), scrollView: scrollView)
         }
