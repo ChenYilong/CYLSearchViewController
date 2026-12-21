@@ -156,7 +156,7 @@ def typescript_index():
         if re.search(rf'^ {{2}}{prop}\??[:,= ]', progress.split('export function CYLSearchLoadErrorPage', 1)[-1], re.M):
             index[f'CYLSearchLoadErrorPage.{prop}'] = 'field'
     index['CYLSearchPageLifecycle'] = 'export'
-    for member in re.findall(r'^  static (\w+)\(', web, re.M):
+    for member in re.findall(r'^ {2}static (\w+)\(', web, re.M):
         index[f'CYLSearchPageLifecycle.{member}'] = 'field'
     return index
 
