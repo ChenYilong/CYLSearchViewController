@@ -1,0 +1,12 @@
+/* Covers the page; the colors follow the theme (system background and label colors, light and dark), none is fixed. */
+.cyl-load-error { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; background: #fff; }
+.cyl-load-error-message { font-size: 17px; color: #000; text-align: center; }
+.cyl-load-error-hint { margin-top: 8px; font-size: 13px; color: rgba(60, 60, 67, 0.6); text-align: center; }
+.cyl-load-error-retry { margin-top: 20px; min-width: 44px; min-height: 44px; line-height: 44px; padding: 0 20px; font-size: 17px; color: #007aff; text-align: center; }
+
+@media (prefers-color-scheme: dark) {
+  .cyl-load-error { background: #000; }
+  .cyl-load-error-message { color: #fff; }
+  .cyl-load-error-hint { color: rgba(235, 235, 245, 0.6); }
+  .cyl-load-error-retry { color: #0a84ff; }
+}

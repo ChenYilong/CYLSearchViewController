@@ -3,6 +3,7 @@
 /* eslint-disable no-script-url -- the Android case list includes a javascript: address that must stay a scheme */
 import { describe, expect, it } from '@jest/globals';
 import {
+  CYLSearchPageLifecycle,
   CYLSearchPageLoadPhase,
   CYLSearchPageLoadState,
   CYLSearchURLCompletion,
@@ -349,5 +350,56 @@ describe('CYLSearchURLCompletion and CYLSearchPageLoadState', () => {
     assert.equal(state.phase, CYLSearchPageLoadPhase.Finished);
     state.addressChanged(null);
     assert.equal(state.url, 'https://example.com/#section');
+  });
+});
+
+describe('CYLSearchPageLifecycle (UNVERIFIED registry, deterministic part)', () => {
+  it('runsATeardownAtMostOnce', () => {
+    let calls = 0;
+    const id = CYLSearchPageLifecycle.onPageDealloc({}, () => {
+      calls += 1;
+    });
+    expect(CYLSearchPageLifecycle.runPending(id)).toBe(true);
+    expect(CYLSearchPageLifecycle.runPending(id)).toBe(false);
+    expect(calls).toBe(1);
+  });
+  it('aCancelledTeardownNeverRuns', () => {
+    const target = {};
+    const id = CYLSearchPageLifecycle.onPageDealloc(target, () => {
+      throw new Error('must not run');
+    });
+    expect(CYLSearchPageLifecycle.cancelTeardown(target, id)).toBe(true);
+    expect(CYLSearchPageLifecycle.cancelTeardown(target, id)).toBe(false);
+    expect(CYLSearchPageLifecycle.runPending(id)).toBe(false);
+  });
+  it('cancellingOneTeardownOfAPageKeepsTheOtherRegistered', () => {
+    const target = {};
+    const first = CYLSearchPageLifecycle.onPageDealloc(target, () => undefined);
+    const second = CYLSearchPageLifecycle.onPageDealloc(
+      target,
+      () => undefined
+    );
+    // The registry exists now; watch which registrations are dropped (one unregister token per teardown).
+    const registry = (
+      CYLSearchPageLifecycle as unknown as {
+        registry: FinalizationRegistry<number>;
+      }
+    ).registry;
+    const unregistered: unknown[] = [];
+    const original = registry.unregister.bind(registry);
+    registry.unregister = (token: object) => {
+      unregistered.push(token);
+      return original(token);
+    };
+    try {
+      expect(CYLSearchPageLifecycle.cancelTeardown(target, first)).toBe(true);
+      expect(unregistered).toHaveLength(1);
+      expect(unregistered[0]).not.toBe(target);
+      expect(CYLSearchPageLifecycle.cancelTeardown(target, second)).toBe(true);
+      expect(unregistered).toHaveLength(2);
+      expect(unregistered[1]).not.toBe(unregistered[0]);
+    } finally {
+      registry.unregister = original;
+    }
   });
 });

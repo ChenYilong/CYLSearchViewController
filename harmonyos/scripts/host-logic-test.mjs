@@ -1548,3 +1548,122 @@ describe('search icon engines, load observers and submitted address', () => {
     assert.equal(CYLSearchURLCompletion.address('localhost:8080'), 'http://localhost:8080');
   });
 });
+
+describe('CYLSearchLoadErrorPage', () => {
+  const { CYLSearchLoadErrorPage, CYLSearchPageLoadState } = logic;
+  it('showsOnlyWhileTheLoadHasFailed', () => {
+    const state = new CYLSearchPageLoadState();
+    const page = new CYLSearchLoadErrorPage(state);
+    assert.equal(page.isShowing, false);
+    state.pageStarted('https://a.b/');
+    state.pageFailed('https://a.b/', 'offline');
+    assert.equal(page.isShowing, true);
+    assert.equal(page.failureDescription, 'offline');
+    state.pageStarted('https://c.d/');
+    assert.equal(page.isShowing, false);
+    assert.equal(page.failureDescription, null);
+  });
+  it('retryLeavesTheFailureThenCallsTheHandler', () => {
+    const state = new CYLSearchPageLoadState();
+    const page = new CYLSearchLoadErrorPage(state);
+    const order = [];
+    page.retryHandler = () => order.push(`handler:${state.phase}`);
+    page.retry();
+    assert.deepEqual(order, []);
+    state.pageFailed('https://a.b/', null);
+    page.retry();
+    assert.deepEqual(order, ['handler:Loading']);
+    assert.equal(page.isShowing, false);
+  });
+  it('stopFollowsNoMore', () => {
+    const state = new CYLSearchPageLoadState();
+    const page = new CYLSearchLoadErrorPage(state);
+    state.pageFailed(null, null);
+    assert.equal(page.isShowing, true);
+    page.stop();
+    assert.equal(page.isShowing, false);
+    state.pageFailed(null, null);
+    assert.equal(page.isShowing, false);
+  });
+  it('startsShowingWhenTheStateHadFailedAlready', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageFailed(null, 'x');
+    assert.equal(new CYLSearchLoadErrorPage(state).isShowing, true);
+  });
+});
+
+describe('CYLSearchPageLifecycle', () => {
+  const { CYLSearchPageLifecycle } = logic;
+  it('runsATeardownAtMostOnce', () => {
+    let calls = 0;
+    const id = CYLSearchPageLifecycle.onPageDealloc({}, () => { calls += 1; });
+    assert.equal(CYLSearchPageLifecycle.runPending(id), true);
+    assert.equal(CYLSearchPageLifecycle.runPending(id), false);
+    assert.equal(calls, 1);
+  });
+  it('cancelReturnsFalseOnceTheTeardownRan', () => {
+    const page = {};
+    const id = CYLSearchPageLifecycle.onPageDealloc(page, () => {});
+    CYLSearchPageLifecycle.runPending(id);
+    assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, id), false);
+  });
+  it('cancellingOneTeardownKeepsTheOtherOfTheSamePage', () => {
+    const page = {};
+    let first = 0;
+    let second = 0;
+    const a = CYLSearchPageLifecycle.onPageDealloc(page, () => { first += 1; });
+    const b = CYLSearchPageLifecycle.onPageDealloc(page, () => { second += 1; });
+    assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, a), true);
+    assert.equal(CYLSearchPageLifecycle.runPending(a), false);
+    assert.equal(CYLSearchPageLifecycle.runPending(b), true);
+    assert.equal([first, second].join(), '0,1');
+  });
+  // The tests below replace FinalizationRegistry, so that the token passed to register and unregister can be seen: the page-level
+  // bug of #93 (unregister(page) dropped every teardown of the page) does not show in the pending map, only in the token.
+  const withRegistry = (fake, body) => {
+    const real = globalThis.FinalizationRegistry;
+    if (fake === undefined) { delete globalThis.FinalizationRegistry; } else { globalThis.FinalizationRegistry = fake; }
+    CYLSearchPageLifecycle.registry = undefined;
+    try { body(); } finally {
+      globalThis.FinalizationRegistry = real;
+      CYLSearchPageLifecycle.registry = undefined;
+    }
+  };
+  it('cancelUnregistersOnlyItsOwnToken', () => {
+    const calls = [];
+    const fake = class {
+      register(target, held, token) { calls.push(['register', token]); }
+      unregister(token) { calls.push(['unregister', token]); }
+    };
+    withRegistry(fake, () => {
+      const page = {};
+      const a = CYLSearchPageLifecycle.onPageDealloc(page, () => {});
+      const b = CYLSearchPageLifecycle.onPageDealloc(page, () => {});
+      assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, a), true);
+      const registers = calls.filter((call) => call[0] === 'register');
+      const unregisters = calls.filter((call) => call[0] === 'unregister');
+      assert.equal(unregisters.length, 1);
+      assert.notEqual(unregisters[0][1], page, 'the page itself is not the token');
+      assert.equal(unregisters[0][1], registers[0][1], 'the token of the cancelled teardown');
+      assert.notEqual(unregisters[0][1], registers[1][1], 'not the token of the other teardown');
+      assert.equal(CYLSearchPageLifecycle.runPending(b), true);
+    });
+  });
+  it('withoutAFinalizationRegistryNothingIsKeptAndCancelIsFalse', () => {
+    withRegistry(undefined, () => {
+      const pendingBefore = CYLSearchPageLifecycle.pending.size;
+      const id = CYLSearchPageLifecycle.onPageDealloc({}, () => {});
+      assert.equal(CYLSearchPageLifecycle.pending.size, pendingBefore, 'the closure is not kept');
+      assert.equal(CYLSearchPageLifecycle.cancelTeardown({}, id), false);
+      assert.equal(CYLSearchPageLifecycle.runPending(id), false);
+    });
+  });
+  it('aCancelledTeardownNeverRuns', () => {
+    let calls = 0;
+    const page = {};
+    const id = CYLSearchPageLifecycle.onPageDealloc(page, () => { calls += 1; });
+    assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, id), true);
+    assert.equal(CYLSearchPageLifecycle.runPending(id), false);
+    assert.equal(calls, 0);
+  });
+});

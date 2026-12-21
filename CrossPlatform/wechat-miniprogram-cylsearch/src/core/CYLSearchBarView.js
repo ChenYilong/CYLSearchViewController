@@ -8,6 +8,7 @@
 const { $r, animateTo, Curve, InputType, EnterKeyType, CYLSearchResources } = require('./CYLSearchResources');
 const { CYLSearchIconEngines } = require('./CYLSearchIconEngines');
 const { CYLSearchURLCompletion } = require('./CYLSearchURLCompletion');
+const { CYLSearchLoadErrorPage } = require('./CYLSearchLoadErrorPage');
 
 /**
  * The look of the Cancel button (iOS `CYLSearchBarCancelButtonStyle`): its title (the default) or a cross in a grey circle.
@@ -1506,9 +1507,10 @@ class CYLSearchBarView {
 
   /**
    * Follows a page load: `isLoading` is true while the state loads and `searchIconLoadProgress` is its progress; a second
-   * call replaces the first. `hud`, when given (a `CYLSearchLoadProgressHUD`), follows the state as well.
+   * call replaces the first. `hud`, when given (a `CYLSearchLoadProgressHUD`), follows the state as well. UNVERIFIED (static, not
+   * run in the WeChat developer tool): `onErrorPageChange`, when given, is the `onChange` of the `loadErrorPage` (for `setData`).
    */
-  bindLoadState(state, hud) {
+  bindLoadState(state, hud, onErrorPageChange) {
     this.unbindLoadState();
     this.boundLoadState = state;
     const apply = (value) => {
@@ -1518,6 +1520,8 @@ class CYLSearchBarView {
     this.loadStateToken = state.addChangeObserver(apply);
     apply(state);
     if (hud && typeof hud.bind === 'function') hud.bind(state);
+    this.loadErrorPage = new CYLSearchLoadErrorPage(state, onErrorPageChange);
+    this.loadErrorPage.retryHandler = this.loadRetryHandler;
   }
 
   /** Stops following the state of `bindLoadState`. */
@@ -1525,6 +1529,22 @@ class CYLSearchBarView {
     if (this.boundLoadState) this.boundLoadState.removeChangeObserver(this.loadStateToken);
     this.boundLoadState = undefined;
     this.loadStateToken = -1;
+    if (this.loadErrorPage) this.loadErrorPage.stop();
+    this.loadErrorPage = undefined;
+  }
+
+  /**
+   * UNVERIFIED (static): called when the Retry button of the error page of a failed load was tapped (after
+   * `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page (`loadErrorPage`, a
+   * `CYLSearchLoadErrorPage` the page draws) exists only for a bar bound with `bindLoadState`.
+   */
+  get loadRetryHandler() {
+    return this.loadRetryHandlerValue;
+  }
+
+  set loadRetryHandler(handler) {
+    this.loadRetryHandlerValue = handler;
+    if (this.loadErrorPage) this.loadErrorPage.retryHandler = handler;
   }
 
   makeSearchButtonItem() {
