@@ -3,12 +3,12 @@
 //  CYLSearchViewController
 //
 //  The state machine of a page load, ported from the Android core (`CYLSearchPageLoadState.kt`). No view: a container feeds
-//  it the events of a page (a `WKWebView` navigation delegate and its `estimatedProgress`) and shows what it says. The
-//  coordinator that drives the field, the progress HUD, the error page and pull to refresh is not ported yet
-//  (docs/web-view-support.md). Foundation only.
+//  it the events of a page (a `WKWebView` navigation delegate and its `estimatedProgress`) and shows what it says.
+//  `CYLSearchPageLoadCoordinator`, at the end of this file, drives the field, the progress HUD, the error page and pull to
+//  refresh from it, as the Android coordinator does.
 //
 
-import Foundation
+import UIKit
 
 /**
  * Where the load of a page stands (`CYLSearchPageLoadState.phase`).
@@ -203,5 +203,208 @@ public final class CYLSearchPageLoadState: NSObject {
         failureDescription = nil
         failedBeforeStart = nil
         startReported = false
+    }
+}
+
+/**
+ * Drives what a page shows while it loads, together: the address field (`CYLSearchBarView`: its text, its stop button, its
+ * back and forward buttons), the progress (`CYLSearchLoadProgressHUD`, a bar along the top edge), the error page
+ * (`CYLSearchLoadErrorPage`, with Retry) and pull to refresh (`CYLSearchView.setRefreshHandler(_:for:)`). The owner of the
+ * page (a web view's container) reports the page's events: `pageStarted(_:)`, `progressChanged(_:)`, `pageFinished(_:)`,
+ * `pageFailed(_:description:)`, `pageLeft()`, and `addressChanged(_:)` / `historyChanged(canGoBack:canGoForward:)` for the
+ * field. The coordinator knows no web view class and sets no delegate: the owner stays the field's delegate, and reloads or
+ * stops in `retryHandler`, `refreshHandler` and `searchBarViewStopButtonClicked(_:)`. Call every method on the main thread.
+ */
+@objc(CYLSearchPageLoadCoordinator)
+public final class CYLSearchPageLoadCoordinator: NSObject {
+
+    /**
+     * The view around the page: the progress bar and the error page are added to it.
+     */
+    @objc public private(set) weak var container: UIView?
+
+    /**
+     * The view that scrolls the page (the web view's scroll view), for pull to refresh; nil for a page without it.
+     */
+    @objc public private(set) weak var scrollView: UIScrollView?
+
+    /**
+     * The address field, or nil: its text follows the page's address (not while the person edits it), its `isLoading` the
+     * load, and `historyChanged(canGoBack:canGoForward:)` sets its `canGoBack` and `canGoForward`.
+     */
+    @objc public weak var searchBarView: CYLSearchBarView? {
+        didSet {
+            shownURL = nil
+            render()
+        }
+    }
+
+    /**
+     * The state the views show: the phase, the address, the progress, the failure.
+     */
+    @objc public let state = CYLSearchPageLoadState()
+
+    /**
+     * The progress bar over `container` (the `.topBar` style of CYLTableViewPlaceHolder's HUD): change its look through its
+     * `hud`.
+     */
+    @objc public let progressHUD: CYLSearchLoadProgressHUD
+
+    /**
+     * The error page, shown over `container` while the load failed (`CYLSearchLoadErrorPage.isShowing`).
+     */
+    @objc public let errorPage: CYLSearchLoadErrorPage
+
+    /**
+     * Called by the error page's Retry button and by `retry()`: load the failed address again here (a web view's `reload`).
+     */
+    @objc public var retryHandler: (() -> Void)?
+
+    /**
+     * Non-nil adds pull to refresh to `scrollView`, nil removes it. Called on each pull: reload the page here; the indicator
+     * ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft()`. No progress bar shows during a pull, which has
+     * its own indicator.
+     */
+    @objc public var refreshHandler: (() -> Void)? {
+        didSet {
+            guard let scrollView else { return }
+            if refreshHandler == nil {
+                CYLSearchView.setRefreshHandler(nil, for: scrollView)
+            } else {
+                CYLSearchView.setRefreshHandler({ [weak self] in self?.pulled() }, for: scrollView)
+            }
+        }
+    }
+
+    private var shownURL: String?
+
+    /**
+     * A coordinator for the page in `container`, with the scroll view of the page and the address field when it has them.
+     */
+    @objc public init(container: UIView, scrollView: UIScrollView? = nil, searchBarView: CYLSearchBarView? = nil) {
+        self.container = container
+        self.scrollView = scrollView
+        self.searchBarView = searchBarView
+        progressHUD = CYLSearchLoadProgressHUD(state: state, container: container)
+        errorPage = CYLSearchLoadErrorPage(state: state, container: container)
+        super.init()
+        errorPage.retryHandler = { [weak self] in
+            self?.render()
+            self?.retryHandler?()
+        }
+        render()
+    }
+
+    deinit {
+        progressHUD.stop()
+        errorPage.stop()
+        // The header's closure only holds `self` weakly: left on a scroll view that outlives the coordinator, a pull would spin
+        // for ever. Only when this coordinator installed it (`refreshHandler`), never a header the app set up itself.
+        if refreshHandler != nil, let scrollView {
+            CYLSearchView.setRefreshHandler(nil, for: scrollView)
+        }
+    }
+
+    /**
+     * A page starts to load, a reload too (a web view's `didStartProvisionalNavigation`): the error page goes away, the field
+     * shows `url` and its stop button, the progress bar starts. A start that follows a failure of the same address reported
+     * before it keeps the error page.
+     */
+    @objc public func pageStarted(_ url: String?) {
+        state.pageStarted(url)
+        render()
+    }
+
+    /**
+     * The load progress, 0 to 1 (a web view's `estimatedProgress`). Progress below 1 that arrives before `pageStarted(_:)`
+     * starts the loading state too. Ignored while the error page shows.
+     */
+    @objc public func progressChanged(_ progress: Float) {
+        state.progressChanged(progress)
+        render()
+    }
+
+    /**
+     * The load ended (a web view's `didFinish`): the progress bar and the refresh indicator end, the field shows its search
+     * button again. After `pageFailed(_:description:)` the error page stays.
+     */
+    @objc public func pageFinished(_ url: String?) {
+        state.pageFinished(url)
+        render()
+    }
+
+    /**
+     * The page could not be loaded (a web view's `didFail` or `didFailProvisionalNavigation` for the main frame): the error
+     * page covers `container` with `description`; its Retry button calls `retry()`'s steps.
+     */
+    @objc public func pageFailed(_ url: String?, description: String?) {
+        state.pageFailed(url, description: description)
+        render()
+    }
+
+    /**
+     * The page is gone and nothing loads (the web view is released or hidden): the progress bar, the error page and the
+     * refresh indicator go away and the field leaves its loading state. The field keeps its text.
+     */
+    @objc public func pageLeft() {
+        state.pageLeft()
+        render()
+    }
+
+    /**
+     * The address of the page changed without a new load being reported (a redirect, Back, a change of the fragment): the field
+     * shows it, unless the person is editing.
+     */
+    @objc public func addressChanged(_ url: String?) {
+        state.addressChanged(url)
+        render()
+    }
+
+    /**
+     * Whether the page can go back and forward in its history (a web view's `canGoBack` and `canGoForward`): enables the
+     * field's back and forward buttons (`showsBackForwardButtons`).
+     */
+    @objc public func historyChanged(canGoBack: Bool, canGoForward: Bool) {
+        guard let bar = searchBarView else { return }
+        bar.canGoBack = canGoBack
+        bar.canGoForward = canGoForward
+    }
+
+    /**
+     * What the error page's Retry button does: the error page goes away, the loading state starts, `retryHandler` is called.
+     */
+    @objc public func retry() {
+        state.retryStarted()
+        render()
+        retryHandler?()
+    }
+
+    /**
+     * Shows the refresh indicator of `scrollView` and calls `refreshHandler`, like a pull. Nothing without `refreshHandler`.
+     */
+    @objc public func beginRefreshing() {
+        if let scrollView { CYLSearchView.beginRefreshing(in: scrollView) }
+    }
+
+    private func pulled() {
+        state.refreshStarted()
+        render()
+        refreshHandler?()
+    }
+
+    // Shows the state in the field and the refresh indicator; the progress bar and the error page follow the state themselves.
+    private func render() {
+        if let bar = searchBarView {
+            bar.isLoading = state.isLoading
+            // Only an address the field has not shown yet: between a submit and the start of its page the state still holds the
+            // old address, and the text the owner put into the field stays.
+            if let url = state.url, url != shownURL, !bar.textField.isFirstResponder {
+                shownURL = url
+                bar.text = url
+            }
+        }
+        if let scrollView, !state.isRefreshing, CYLSearchView.isRefreshing(in: scrollView) {
+            CYLSearchView.endRefreshing(in: scrollView)
+        }
     }
 }

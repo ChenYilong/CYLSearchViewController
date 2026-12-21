@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (623 of 623 rows; API 598/598, demos 25/25; TODO left 0).
+Score: 97/100 (623 of 642 rows; API 598/617, demos 25/25; TODO left 19).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -649,6 +649,25 @@ Score: 100/100 (623 of 623 rows; API 598/598, demos 25/25; TODO left 0).
 | `CYLSearchPageLoadState.addressChanged(_:)` | `CYLSearchPageLoadState.addressChanged` |
 | `CYLSearchPageLoadState.refreshStarted()` | `CYLSearchPageLoadState.refreshStarted` |
 | `CYLSearchPageLoadState.retryStarted()` | `CYLSearchPageLoadState.retryStarted` |
+| **class `CYLSearchPageLoadCoordinator`** | TODO |
+| `CYLSearchPageLoadCoordinator.container` | TODO |
+| `CYLSearchPageLoadCoordinator.scrollView` | TODO |
+| `CYLSearchPageLoadCoordinator.searchBarView` | TODO |
+| `CYLSearchPageLoadCoordinator.state` | TODO |
+| `CYLSearchPageLoadCoordinator.progressHUD` | TODO |
+| `CYLSearchPageLoadCoordinator.errorPage` | TODO |
+| `CYLSearchPageLoadCoordinator.retryHandler` | TODO |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | TODO |
+| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | TODO |
+| `CYLSearchPageLoadCoordinator.pageStarted(_:)` | TODO |
+| `CYLSearchPageLoadCoordinator.progressChanged(_:)` | TODO |
+| `CYLSearchPageLoadCoordinator.pageFinished(_:)` | TODO |
+| `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` | TODO |
+| `CYLSearchPageLoadCoordinator.pageLeft()` | TODO |
+| `CYLSearchPageLoadCoordinator.addressChanged(_:)` | TODO |
+| `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` | TODO |
+| `CYLSearchPageLoadCoordinator.retry()` | TODO |
+| `CYLSearchPageLoadCoordinator.beginRefreshing()` | TODO |
 | **class `CYLSearchResources`** | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | `CYLSearchResources.historyDidChangeNotification` |
