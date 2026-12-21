@@ -1,4 +1,4 @@
-// UNVERIFIED (static): the cases of the Android CYLSearchPageLoadCoordinatorTest and the iOS
+// The cases of the Android CYLSearchPageLoadCoordinatorTest and the iOS
 // CYLSearchPageLoadCoordinatorTests, on what the coordinator hands to the widgets.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';

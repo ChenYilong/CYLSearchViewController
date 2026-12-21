@@ -6,7 +6,7 @@ import 'cyl_search_load_error_page.dart';
 import 'cyl_search_load_progress_hud.dart';
 import 'cyl_search_web_support.dart';
 
-/// What the address field of a [CYLSearchPageLoadCoordinator] takes. UNVERIFIED (static, not built).
+/// What the address field of a [CYLSearchPageLoadCoordinator] takes.
 typedef CYLSearchPageAddressBarValues = ({
   String? text,
   bool isLoading,
@@ -16,8 +16,6 @@ typedef CYLSearchPageAddressBarValues = ({
   VoidCallback onEndEditing,
 });
 
-/// UNVERIFIED (static, not built).
-///
 /// Drives what a page shows while it loads, together (iOS and Android `CYLSearchPageLoadCoordinator`): the address field
 /// ([searchBarView]), the progress ([progressHUD]), the error page ([errorPage], with Retry) and pull to refresh
 /// ([onRefresh]). The container is the `child` of those two widgets. The app reports the web view's events: [pageStarted],

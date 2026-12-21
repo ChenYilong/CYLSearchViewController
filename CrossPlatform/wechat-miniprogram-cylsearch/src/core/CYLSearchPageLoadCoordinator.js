@@ -1,5 +1,5 @@
 // CYLSearchPageLoadCoordinator for the mini program (iOS and Android `CYLSearchPageLoadCoordinator`).
-// UNVERIFIED (static, not built): not run in WeChat DevTools when written.
+// Tested under Node; not run in WeChat DevTools.
 'use strict';
 
 const { CYLSearchPageLoadState } = require('./CYLSearchPageLoadState');
@@ -8,8 +8,6 @@ const { CYLSearchLoadErrorPage } = require('./CYLSearchLoadErrorPage');
 const { CYLSearchView } = require('./CYLSearchView');
 
 /**
- * UNVERIFIED (static, not built).
- *
  * Drives what a page shows while it loads, together: the address field (a `CYLSearchBarView`: its text, its stop button, its
  * back and forward buttons), the progress (`progressHUD`), the error page (`errorPage`, with Retry) and pull to refresh of
  * `scrollView` (a `<cyl-search>` instance, a `CYLSearchView` or any target of `CYLSearchView.setRefreshHandler`). The page

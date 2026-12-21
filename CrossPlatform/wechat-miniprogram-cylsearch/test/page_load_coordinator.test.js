@@ -1,4 +1,4 @@
-// UNVERIFIED (static): the cases of the Android CYLSearchPageLoadCoordinatorTest and the iOS
+// The cases of the Android CYLSearchPageLoadCoordinatorTest and the iOS
 // CYLSearchPageLoadCoordinatorTests, with stand-ins for the field and the refresh target.
 'use strict';
 const test = require('node:test');

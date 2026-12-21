@@ -1,4 +1,4 @@
-// UNVERIFIED (static): the cases of the Android CYLSearchPageLoadCoordinatorTest and the iOS
+// The cases of the Android CYLSearchPageLoadCoordinatorTest and the iOS
 // CYLSearchPageLoadCoordinatorTests, on the props the coordinator hands out.
 import { describe, expect, it, jest } from '@jest/globals';
 import { CYLSearchPageLoadCoordinator } from '../CYLSearchPageLoadCoordinator';

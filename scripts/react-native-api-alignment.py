@@ -145,7 +145,7 @@ def typescript_index():
     index['CYLSearchPageLoadState'] = 'export'
     for member in re.findall(r'^ {2}(?!private)(?:get )?(\w+)\s*[(:=]', block_after(web, r'export class CYLSearchPageLoadState \{', 'CYLSearchPageLoadState'), re.M):
         index[f'CYLSearchPageLoadState.{member}'] = 'field'
-    # UNVERIFIED (static): the members of the page load coordinator.
+    # The members of the page load coordinator.
     coordinator = wrapper.read(os.path.join(SRC, 'CYLSearchPageLoadCoordinator.ts'))
     index['CYLSearchPageLoadCoordinator'] = 'export'
     for member in re.findall(r'^ {2}(?:readonly )?(?:get )?(\w+)\s*[(:=;]', block_after(coordinator, r'export class CYLSearchPageLoadCoordinator \{', 'CYLSearchPageLoadCoordinator'), re.M):
@@ -567,11 +567,11 @@ MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the component follows th
 # The iOS URL field rows of PR 97: the wrappers' stop-button event and URL field preset.
 to('CYLSearchBarViewDelegate', '-searchBarViewStopButtonClicked:', f'{bar}.onStopButtonClicked', 'the host calls its web view\'s `stopLoading`')
 to(bar, 'applyURLFieldInput()', f'{bar}.urlFieldInput', 'a parameter; the page has the same one')
-# UNVERIFIED (static): the page load coordinator, where its members are not named like iOS.
+# The page load coordinator, where its members are not named like iOS.
 pl = 'CYLSearchPageLoadCoordinator'
-to(pl, 'container', f'{pl}.progressHUD {pl}.errorPage', 'UNVERIFIED: the container is the children of the two components')
-to(pl, 'scrollView', f'{pl}.refreshControl', 'UNVERIFIED: the props of your scroll view\'s `RefreshControl`')
-to(pl, 'init(container:scrollView:searchBarView:)', pl, 'UNVERIFIED: no views to pass; they take the coordinator\'s props')
+to(pl, 'container', f'{pl}.progressHUD {pl}.errorPage', 'the container is the children of the two components')
+to(pl, 'scrollView', f'{pl}.refreshControl', 'the props of your scroll view\'s `RefreshControl`')
+to(pl, 'init(container:scrollView:searchBarView:)', pl, 'no views to pass; they take the coordinator\'s props')
 # UNVERIFIED (static): the error page and the page lifecycle.
 err = 'CYLSearchLoadErrorPage'
 to(bar, 'loadRetryHandler', f'{err}.onRetry', 'UNVERIFIED: the error page is a component placed over the web view, not a bar member')

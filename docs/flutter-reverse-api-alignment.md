@@ -346,7 +346,7 @@ Rows: 527; counterpart 518, N/A 6, TODO 3; score 99/100 (counterpart or N/A / ro
 | `CYLSearchPageLifecycle.cancelTeardown` | Cancels the teardown that [onPageDealloc] returned [identifier] for; false when it already ran or was cancelled. | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
 | `CYLSearchPageLifecycle.onPageDealloc` | Calls [teardown] once after [page] is collected; returns the identifier for [cancelTeardown]. | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
 | `CYLSearchPageLifecycle.runPending` | The finalizer's callback: runs the teardown of [identifier] if it is still pending, at most once. | TODO |
-| `CYLSearchPageLoadCoordinator` | UNVERIFIED (static, not built). Drives what a page shows while it loads, together (iOS and Android `CYLSearchPageLoadCoordinator`): the address field ([searchBarView]), the progress ([progressHUD]), the error page ([errorPage], with Retr… | `CYLSearchPageLoadCoordinator` |
+| `CYLSearchPageLoadCoordinator` | Drives what a page shows while it loads, together (iOS and Android `CYLSearchPageLoadCoordinator`): the address field ([searchBarView]), the progress ([progressHUD]), the error page ([errorPage], with Retry) and pull to refresh ([onRefre… | `CYLSearchPageLoadCoordinator` |
 | `CYLSearchPageLoadCoordinator.addressChanged` | The address changed without a new load (a redirect, Back, a fragment). | `CYLSearchPageLoadCoordinator.addressChanged(_:)` |
 | `CYLSearchPageLoadCoordinator.beginRefreshing` | Starts a refresh and calls [refreshHandler], like a pull. Nothing without a handler or while refreshing. | `CYLSearchPageLoadCoordinator.beginRefreshing()` |
 | `CYLSearchPageLoadCoordinator.errorPage` | The error page over [child]: its Retry button leaves the failure, then [retryHandler] runs. | `CYLSearchPageLoadCoordinator.container`, `CYLSearchPageLoadCoordinator.errorPage` |
@@ -362,7 +362,7 @@ Rows: 527; counterpart 518, N/A 6, TODO 3; score 99/100 (counterpart or N/A / ro
 | `CYLSearchPageLoadCoordinator.refreshHandler` | Called on each pull of [onRefresh] and by [beginRefreshing]: reload the page here; the refresh ends with [pageFinished], [pageFailed] or [pageLeft]. | `CYLSearchPageLoadCoordinator.refreshHandler` |
 | `CYLSearchPageLoadCoordinator.retry` | What the error page's Retry button does: the loading state starts, [retryHandler] is called. | `CYLSearchPageLoadCoordinator.retry()` |
 | `CYLSearchPageLoadCoordinator.retryHandler` | Called by the error page's Retry button and by [retry]: load the failed address again here. | `CYLSearchPageLoadCoordinator.retryHandler` |
-| `CYLSearchPageLoadCoordinator.searchBarView` | What the address field takes: its text follows the address, except while the person edits it. Pass the values to a `CYLSearchBarView`. | `CYLSearchPageLoadCoordinator.searchBarView` |
+| `CYLSearchPageLoadCoordinator.searchBarView` | What the address field takes: its text follows the address, except while the person edits it. Pass the values to a `CYLSearchBarView`. `text` is a new address only until it was read and the next event came, else null: the native bar puts… | `CYLSearchPageLoadCoordinator.searchBarView` |
 | `CYLSearchPageLoadCoordinator.state` | The state the views show: the phase, the address, the progress, the failure. | `CYLSearchPageLoadCoordinator.state` |
 | `CYLSearchPageLoadPhase` | Where the load of a page stands ([CYLSearchPageLoadState.phase]). | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.failed` | — | `CYLSearchPageLoadPhase.failed` |

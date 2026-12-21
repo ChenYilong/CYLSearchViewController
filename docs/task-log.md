@@ -13,7 +13,8 @@ begins and becomes `DONE` when it ends.
 - Prompt (verbatim, the task part): "write the remaining cross-platform code statically now; all testing happens once, at the end. Do not wait for CI or other sessions."
 - Prompt (English): same.
 - Acceptance: 100 = the four forward tables have no coordinator TODO row, the manifest passes on this Mac, the draft pull request lists the manual checklist; 60 = code, tests and tables pushed with the manifest.
-- Status: TODO.
+- Status (2026-12-21): code pushed in `e44c717`, Flutter text fix in `f050cbb`; draft pull request 99. Score 90. Manifest on this Mac: `bash scripts/ci-platforms.sh harmonyos` (host logic 197/197) and `miniprogram` (275/275) passed on `e44c717`; `react-native` exited 1 on `e44c717` because watchman was unreachable, then lint, typecheck, `jest --watchman=false` (116/116) and prepare passed; `flutter` passed on `f050cbb` (analyze clean, 122 package and 13 example tests; on `e44c717` the example step stalled once and was stopped after 30 minutes, cause unknown).
+- TODO (manual, owner): HarmonyOS ArkTS build and emulator (coordinator stays UNVERIFIED); WeChat DevTools; React Native and Flutter on a device (native field text and loading state); Android tests (no Java runtime on this Mac); iOS tests of pull request 95 (`bash scripts/unit-tests.sh`, not run here).
 
 ## TODO (2026-12-18): close the HarmonyOS parity rows of PR #69 (branch `claude/keen-turing-qhxdfg`)
 

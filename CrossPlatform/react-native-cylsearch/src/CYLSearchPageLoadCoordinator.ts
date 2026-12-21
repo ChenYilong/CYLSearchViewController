@@ -1,11 +1,9 @@
-// UNVERIFIED (static, not built): the page load coordinator (iOS and Android `CYLSearchPageLoadCoordinator`) as plain
+// The page load coordinator (iOS and Android `CYLSearchPageLoadCoordinator`) as plain
 // TypeScript. A bar, a refresh control and the error page are props and components here, so the coordinator hands out their
 // props and calls `onChange` when the app has to render again.
 import { CYLSearchPageLoadState } from './CYLSearchWebSupport';
 
 /**
- * UNVERIFIED (static, not built).
- *
  * Drives what a page shows while it loads, together: the address field (spread `searchBarView` on a `CYLSearchBarView`), the
  * progress (spread `progressHUD` on a `CYLSearchLoadProgressHUD`), the error page (spread `errorPage` on a
  * `CYLSearchLoadErrorPage`) and pull to refresh (give `refreshControl` to the `RefreshControl` of your scroll view). The

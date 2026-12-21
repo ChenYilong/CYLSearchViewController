@@ -29,7 +29,7 @@ TRAILING_SLOT = '`<cyl-search-bar>` slot `trailing` (multiple slots)'
 # Rows HarmonyOS fills with an ArkUI component parameter: the mini program component that takes their place.
 COMPONENT = {
     ('CYLSearchPageLoadCoordinator', 'container'): 'N/A: no view object to add views to; the page draws the bar and the error page from `progressHUD` and `errorPage`',
-    ('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)'): '`new CYLSearchPageLoadCoordinator(scrollView, searchBarView, onChange)` (UNVERIFIED, static; no container)',
+    ('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)'): '`new CYLSearchPageLoadCoordinator(scrollView, searchBarView, onChange)` (no container)',
     ('CYLSearchView', 'showSearch(in:animated:)'): '`<cyl-search>` declared in the page, then `CYLSearchView.showSearch` (a component cannot be installed into a page at run time)',
     ('CYLSearchController', 'gestureRecognizer(_:shouldBeRequiredToFailBy:)'): 'N/A: WeChat\'s swipe back belongs to the client; a page cannot order its own gestures against it',
     ('CYLSearchBarItem', 'automaticCornerRadius'): '`CYLSearchBarItemCornerRadiusAutomatic` (exported with the bar item)',
