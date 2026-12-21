@@ -569,8 +569,8 @@ err = 'CYLSearchLoadErrorPage'
 to(bar, 'loadRetryHandler', f'{err}.onRetry', 'UNVERIFIED: the error page is a component placed over the web view, not a bar member')
 to(err, 'retryHandler', f'{err}.onRetry')
 to(err, 'scenario', f'{err}.placeholderStyle', 'UNVERIFIED: the native placeholder image; `message` and `retryTitle` are the texts')
-to(err, 'isShowing', f'{err}.state', 'it shows while `CYLSearchPageLoadState.showsFailure`')
-to(err, 'init(state:container:)', err, 'the container is its children')
+to(err, 'isShowing', 'CYLSearchPageLoadState.showsFailure', 'the component follows the state you give it')
+to(err, 'init(state:container:)', f'{err} {err}.state', 'the container is its children')
 MANUAL[(err, 'stop()')] = ('N/A: the component follows the state while it is mounted and stops when it unmounts; '
                            'a native error page object has no component counterpart to stop')
 # UNVERIFIED (static): the page load coordinator; the views it creates on iOS are components over the same state.

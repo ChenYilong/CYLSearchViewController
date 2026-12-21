@@ -425,8 +425,8 @@ err = 'CYLSearchLoadErrorPage'
 to(bar, 'loadRetryHandler', f'{err}.retryHandler', 'UNVERIFIED: the error page is a widget placed over the web view, not a bar member')
 to(err, 'retryHandler', f'{err}.retryHandler')
 to(err, 'scenario', f'{err}.message {err}.retryTitle', 'UNVERIFIED: the texts of the failed load (the package has no localization files; the app passes its own)')
-to(err, 'isShowing', f'{err}.state', 'it shows while `CYLSearchPageLoadState.showsFailure`')
-to(err, 'init(state:container:)', f'{err}.new', 'the container is its `child`')
+to(err, 'isShowing', 'CYLSearchPageLoadState.showsFailure', 'the widget follows the state you give it')
+to(err, 'init(state:container:)', f'{err}.new {err}.state', 'the container is its `child`')
 MANUAL[(err, 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '
                            '(`State.dispose`); a native error page object has no widget counterpart to stop')
 to('CYLSearchPageLifecycle', 'onPageDealloc(_:teardown:)', 'CYLSearchPageLifecycle.onPageDealloc', 'UNVERIFIED: `Finalizer`, asynchronous')

@@ -296,7 +296,7 @@ Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchLoadErrorPage.onRetry` | — | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
 | `CYLSearchLoadErrorPage.placeholderStyle` | — | `CYLSearchLoadErrorPage.scenario` |
 | `CYLSearchLoadErrorPage.retryTitle` | — | TODO |
-| `CYLSearchLoadErrorPage.state` | — | `CYLSearchLoadErrorPage.isShowing` |
+| `CYLSearchLoadErrorPage.state` | — | `CYLSearchLoadErrorPage.init(state:container:)` |
 | `CYLSearchLoadProgressHUD` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD`, `CYLSearchLoadProgressHUD.hud`, `CYLSearchLoadProgressHUD.init(state:container:)` and 2 more |
 | `CYLSearchPageLifecycle` | — | `CYLSearchPageLifecycle` |
 | `CYLSearchPageLifecycle.cancelTeardown` | — | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
@@ -337,7 +337,7 @@ Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchPageLoadState.refreshStarted` | — | `CYLSearchPageLoadState.refreshStarted()` |
 | `CYLSearchPageLoadState.removeChangeObserver` | — | `CYLSearchPageLoadState.removeChangeObserver(_:)` |
 | `CYLSearchPageLoadState.retryStarted` | — | `CYLSearchPageLoadState.retryStarted()` |
-| `CYLSearchPageLoadState.showsFailure` | — | `CYLSearchPageLoadState.showsFailure` |
+| `CYLSearchPageLoadState.showsFailure` | — | `CYLSearchLoadErrorPage.isShowing`, `CYLSearchPageLoadState.showsFailure` |
 | `CYLSearchPageLoadState.showsProgress` | — | `CYLSearchPageLoadState.showsProgress` |
 | `CYLSearchPageLoadState.url` | — | `CYLSearchPageLoadState.url` |
 | `CYLSearchResources` | The images, strings and built-in history stores of the native search library (`CYLSearchResources`). Android only so far: elsewhere a string answers its key, an image null and a store stays empty. | `CYLSearchResources` |

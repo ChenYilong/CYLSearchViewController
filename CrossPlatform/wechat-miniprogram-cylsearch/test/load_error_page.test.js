@@ -93,3 +93,16 @@ test('without FinalizationRegistry the teardown is kept nowhere and cancel repor
     global.FinalizationRegistry = original;
   }
 });
+
+test('collecting the page runs its teardown once', async () => {
+  require('node:v8').setFlagsFromString('--expose-gc');
+  const collect = require('node:vm').runInNewContext('gc');
+  let calls = 0;
+  // The page is only reachable inside this function, so a collection can take it.
+  (() => { CYLSearchPageLifecycle.onPageDealloc({}, () => { calls += 1; }); })();
+  for (let attempt = 0; attempt < 50 && calls === 0; attempt += 1) {
+    collect();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.equal(calls, 1);
+});

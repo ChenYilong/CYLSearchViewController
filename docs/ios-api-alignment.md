@@ -218,7 +218,7 @@ Rows: 481; matched 480, TODO 1; score 99/100.
 | `CYLSearchBarView.availableSearchIconEngines` | The engines the app loaded (`CYLSearchIconEngines.available`). | `CYLSearchBarView.availableSearchIconEngines` |
 | `CYLSearchBarView.resolvedSearchIconEngine` | The engine the icon plays with now (`preferredSearchIconEngine`, or the only one loaded), null when none plays it. | `CYLSearchBarView.resolvedSearchIconEngine` |
 | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` | Whether, when no engine plays the icon (none loaded, or none named among several), the static `searchIcon` is drawn frame by frame while the page loads. | `CYLSearchBarView.searchIconAnimatesFramesWithoutEngine` |
-| `CYLSearchBarView.loadRetryHandler` | UNVERIFIED (static, not compiled): called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`): the app reloads the p | `CYLSearchBarView.loadRetryHandler` |
+| `CYLSearchBarView.loadRetryHandler` | Called when the Retry button of the error page of a failed load was tapped (after `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. | `CYLSearchBarView.loadRetryHandler` |
 | `CYLSearchBarView.bindLoadState` | As `bindLoadState(state)`, and a load progress bar (the `TopBar` HUD of CYLTableViewPlaceHolder) along the top edge of `hudContainer`, the view that wraps the web page, follows the | `CYLSearchBarView.bindLoadState(_:hudContainer:)` |
 | `CYLSearchBarView.searchIconTintColor` | The magnifier's tint. | `CYLSearchBarView.searchIconTintColor` |
 | `CYLSearchBarView.trailingAccessoryViews` | Views of yours inside the field after the text. | `CYLSearchBarView.trailingAccessoryViews` |
@@ -399,7 +399,7 @@ Rows: 481; matched 480, TODO 1; score 99/100.
 | `CYLSearchListView.settleSearchBar` | Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more than half of it is out (QMUI #1160). | `CYLSearchTableViewController.settleSearchBar()` |
 | `CYLSearchListView.showEmptyView` | Puts CYLTableViewPlaceHolder's "no results" placeholder over the list, with a title, an optional detail and an optional button (iOS `showEmptyView`); the bar leaves the list when ` | `CYLSearchTableViewController.showEmptyView(text:detailText:)` |
 | `CYLSearchListView.hideEmptyView` | Removes the placeholder; the bar comes back hidden when `hidesSearchBarInitially` is true. | `CYLSearchTableViewController.hideEmptyView()` |
-| **class `CYLSearchLoadErrorPage`** | UNVERIFIED (static, not compiled: written without a Gradle run; the CI `android` job compiles it). | **class `CYLSearchLoadErrorPage`** |
+| **class `CYLSearchLoadErrorPage`** | Covers `container` (the view that wraps the web page) with CYLTableViewPlaceHolder's `PageLoadFailed` components while the state has failed (`CYLSearchPageLoadState.showsFailure`)  | **class `CYLSearchLoadErrorPage`** |
 | `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | `CYLSearchLoadErrorPage.retryHandler` |
 | `CYLSearchLoadErrorPage.scenario` | The error page's view while it shows, else null: the placeholder with the failure's description and address as detail. | `CYLSearchLoadErrorPage.scenario` |
 | `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | `CYLSearchLoadErrorPage.isShowing` |
@@ -410,7 +410,7 @@ Rows: 481; matched 480, TODO 1; score 99/100.
 | **class `CYLSearchNavigationBar`** | A toolbar the core creates for a screen that has none, holding the search bar in the space the navigation icon leaves (iOS `CYLSearchNavigationBar`, a `UINavigationBar` holding the | **class `CYLSearchNavigationBar`** |
 | `CYLSearchNavigationBar.backHandler` | Called when the back button is tapped (a bar made with `showsBackButton`); the bar itself never navigates, the host decides (a Flutter route pops, a React Native screen closes). | `CYLSearchNavigationBar.backHandler` |
 | **enum `CYLSearchBarPreset`** | The looks of a search bar the core ships, one per tab of the example (`CYLSearchBarView.applyPreset`); the same names on every platform (iOS `CYLSearchBarPreset`). | **enum `CYLSearchBarPreset`** |
-| **object `CYLSearchPageLifecycle`** | UNVERIFIED (static, not compiled). | **class `CYLSearchPageLifecycle`** |
+| **object `CYLSearchPageLifecycle`** | Runs a teardown when a page object (a web view, a fragment) is garbage collected: remove its listeners and handlers there (iOS `CYLSearchPageLifecycle`). | **class `CYLSearchPageLifecycle`** |
 | `CYLSearchPageLifecycle.onPageDealloc` | Calls `teardown` once after `page` is collected; returns the identifier for `cancelTeardown`. | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
 | `CYLSearchPageLifecycle.cancelTeardown` | Cancels the teardown that `onPageDealloc` returned `identifier` for; false when it already ran or was cancelled. | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
 | `CYLSearchPageLifecycle.runPending` | The watcher's callback: runs the teardown of `identifier` if it is still pending, at most once. | TODO |
