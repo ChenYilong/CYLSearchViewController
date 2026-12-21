@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 97/100 (623 of 642 rows; API 598/617, demos 25/25; TODO left 19).
+Score: 100/100 (642 of 642 rows; API 617/617, demos 25/25; TODO left 0).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -649,25 +649,25 @@ Score: 97/100 (623 of 642 rows; API 598/617, demos 25/25; TODO left 19).
 | `CYLSearchPageLoadState.addressChanged(_:)` | `CYLSearchPageLoadState.addressChanged` |
 | `CYLSearchPageLoadState.refreshStarted()` | `CYLSearchPageLoadState.refreshStarted` |
 | `CYLSearchPageLoadState.retryStarted()` | `CYLSearchPageLoadState.retryStarted` |
-| **class `CYLSearchPageLoadCoordinator`** | TODO |
-| `CYLSearchPageLoadCoordinator.container` | TODO |
-| `CYLSearchPageLoadCoordinator.scrollView` | TODO |
-| `CYLSearchPageLoadCoordinator.searchBarView` | TODO |
-| `CYLSearchPageLoadCoordinator.state` | TODO |
-| `CYLSearchPageLoadCoordinator.progressHUD` | TODO |
-| `CYLSearchPageLoadCoordinator.errorPage` | TODO |
-| `CYLSearchPageLoadCoordinator.retryHandler` | TODO |
-| `CYLSearchPageLoadCoordinator.refreshHandler` | TODO |
-| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | TODO |
-| `CYLSearchPageLoadCoordinator.pageStarted(_:)` | TODO |
-| `CYLSearchPageLoadCoordinator.progressChanged(_:)` | TODO |
-| `CYLSearchPageLoadCoordinator.pageFinished(_:)` | TODO |
-| `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` | TODO |
-| `CYLSearchPageLoadCoordinator.pageLeft()` | TODO |
-| `CYLSearchPageLoadCoordinator.addressChanged(_:)` | TODO |
-| `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` | TODO |
-| `CYLSearchPageLoadCoordinator.retry()` | TODO |
-| `CYLSearchPageLoadCoordinator.beginRefreshing()` | TODO |
+| **class `CYLSearchPageLoadCoordinator`** | `CYLSearchPageLoadCoordinator` |
+| `CYLSearchPageLoadCoordinator.container` | `CYLSearchPageLoadCoordinator.container` |
+| `CYLSearchPageLoadCoordinator.scrollView` | `CYLSearchPageLoadCoordinator.scrollView` |
+| `CYLSearchPageLoadCoordinator.searchBarView` | `CYLSearchPageLoadCoordinator.searchBarView` |
+| `CYLSearchPageLoadCoordinator.state` | `CYLSearchPageLoadCoordinator.state` |
+| `CYLSearchPageLoadCoordinator.progressHUD` | `CYLSearchPageLoadCoordinator.progressHUD` |
+| `CYLSearchPageLoadCoordinator.errorPage` | `CYLSearchPageLoadCoordinator.errorPage` |
+| `CYLSearchPageLoadCoordinator.retryHandler` | `CYLSearchPageLoadCoordinator.retryHandler` |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | `CYLSearchPageLoadCoordinator.refreshHandler` |
+| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | `new CYLSearchPageLoadCoordinator(…)` |
+| `CYLSearchPageLoadCoordinator.pageStarted(_:)` | `CYLSearchPageLoadCoordinator.pageStarted` |
+| `CYLSearchPageLoadCoordinator.progressChanged(_:)` | `CYLSearchPageLoadCoordinator.progressChanged` |
+| `CYLSearchPageLoadCoordinator.pageFinished(_:)` | `CYLSearchPageLoadCoordinator.pageFinished` |
+| `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` | `CYLSearchPageLoadCoordinator.pageFailed` |
+| `CYLSearchPageLoadCoordinator.pageLeft()` | `CYLSearchPageLoadCoordinator.pageLeft` |
+| `CYLSearchPageLoadCoordinator.addressChanged(_:)` | `CYLSearchPageLoadCoordinator.addressChanged` |
+| `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` | `CYLSearchPageLoadCoordinator.historyChanged` |
+| `CYLSearchPageLoadCoordinator.retry()` | `CYLSearchPageLoadCoordinator.retry` |
+| `CYLSearchPageLoadCoordinator.beginRefreshing()` | `CYLSearchPageLoadCoordinator.beginRefreshing` |
 | **class `CYLSearchResources`** | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | `CYLSearchResources.historyDidChangeNotification` |

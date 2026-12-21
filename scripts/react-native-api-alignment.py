@@ -145,6 +145,9 @@ def typescript_index():
     index['CYLSearchPageLoadState'] = 'export'
     for member in re.findall(r'^ {2}(?!private)(?:get )?(\w+)\s*[(:=]', block_after(web, r'export class CYLSearchPageLoadState \{', 'CYLSearchPageLoadState'), re.M):
         index[f'CYLSearchPageLoadState.{member}'] = 'field'
+    index['CYLSearchPageLoadCoordinator'] = 'export'
+    for member in re.findall(r'^ {2}(?!private|constructor)(?:readonly |get )?(\w+)\s*[(:=]', block_after(web, r'export class CYLSearchPageLoadCoordinator \{', 'CYLSearchPageLoadCoordinator'), re.M):
+        index[f'CYLSearchPageLoadCoordinator.{member}'] = 'field'
     progress = wrapper.read(os.path.join(SRC, 'CYLSearchLoadProgress.tsx'))
     for name in re.findall(r'^export (?:const|function) (\w+)', progress, re.M):
         index[name] = 'export'
@@ -570,6 +573,13 @@ to(err, 'isShowing', f'{err}.state', 'it shows while `CYLSearchPageLoadState.sho
 to(err, 'init(state:container:)', err, 'the container is its children')
 MANUAL[(err, 'stop()')] = ('N/A: the component follows the state while it is mounted and stops when it unmounts; '
                            'a native error page object has no component counterpart to stop')
+# UNVERIFIED (static): the page load coordinator; the views it creates on iOS are components over the same state.
+coord = 'CYLSearchPageLoadCoordinator'
+to(coord, 'init(container:scrollView:searchBarView:)', coord, 'only the address field is a parameter; the container is the children of the components and the scroll view is the app\'s `RefreshControl`')
+to(coord, 'container', 'CYLSearchLoadProgressHUD CYLSearchLoadErrorPage', 'the children of both components; no native view handle crosses')
+to(coord, 'scrollView', f'{coord}.refreshHandler', 'no view handle crosses: give your `ScrollView` a `RefreshControl` with `state.isRefreshing` and `beginRefreshing()`')
+to(coord, 'progressHUD', 'CYLSearchLoadProgressHUD', 'a component with the props `topBarHeight` and `color`')
+to(coord, 'errorPage', 'CYLSearchLoadErrorPage', 'a component; pass `onRetry` the coordinator\'s `retry()`')
 life = 'CYLSearchPageLifecycle'
 to(life, 'onPageDealloc(_:teardown:)', f'{life}.onPageDealloc', 'UNVERIFIED: `FinalizationRegistry`, asynchronous')
 to(life, 'cancelTeardown(_:identifier:)', f'{life}.cancelTeardown')

@@ -297,6 +297,140 @@ export class CYLSearchPageLoadState {
 }
 
 /**
+ * UNVERIFIED (static, not run): the address field a `CYLSearchPageLoadCoordinator` drives (`searchBarView`): the fields of
+ * a `CYLSearchBarView` that follow a page. The app keeps them in its state and passes them as the bar's props `text`,
+ * `isLoading`, `canGoBack` and `canGoForward`; `isActive` says the person is editing (`CYLSearchBarState.isActive`).
+ */
+export type CYLSearchPageLoadBar = {
+  text: string;
+  isLoading: boolean;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  isActive: boolean;
+};
+
+/**
+ * UNVERIFIED (static, not run): drives what a page shows while it loads, together: the address field, the progress, the
+ * error page and pull to refresh (`CYLSearchPageLoadCoordinator`). The owner of the page reports its events (`pageStarted`,
+ * `progressChanged`, `pageFinished`, `pageFailed`, `pageLeft`, `addressChanged`, `historyChanged`); the views follow
+ * `state`: `CYLSearchLoadProgressHUD` and `CYLSearchLoadErrorPage` take it as their prop, and a `RefreshControl` takes
+ * `state.isRefreshing` and `beginRefreshing()`. The coordinator knows no web view class.
+ */
+export class CYLSearchPageLoadCoordinator {
+  /** The state the views show: the phase, the address, the progress, the failure. */
+  readonly state = new CYLSearchPageLoadState();
+
+  /** Called by `retry()`: load the failed address again here (a web view's `reload`). */
+  retryHandler: (() => void) | null = null;
+
+  /**
+   * Non-null enables pull to refresh: `beginRefreshing()` calls it, reload the page here; the indicator ends with
+   * `pageFinished`, `pageFailed` or `pageLeft`. No progress bar shows during a pull.
+   */
+  refreshHandler: (() => void) | null = null;
+
+  private bar: CYLSearchPageLoadBar | null = null;
+  private shownURL: string | null = null;
+
+  constructor(searchBarView: CYLSearchPageLoadBar | null = null) {
+    this.bar = searchBarView;
+    this.render();
+  }
+
+  /**
+   * The address field, or null: its text follows the page's address (not while the person edits it), its `isLoading` the
+   * load, and `historyChanged` sets its `canGoBack` and `canGoForward`.
+   */
+  get searchBarView(): CYLSearchPageLoadBar | null {
+    return this.bar;
+  }
+
+  set searchBarView(value: CYLSearchPageLoadBar | null) {
+    this.bar = value;
+    this.shownURL = null;
+    this.render();
+  }
+
+  /** A page starts to load, a reload too: the error page goes away, the field shows `url` and its stop button. */
+  pageStarted(url: string | null): void {
+    this.state.pageStarted(url);
+    this.render();
+  }
+
+  /** The load progress, 0 to 1. Progress below 1 before `pageStarted` starts the loading state too. Ignored while the error page shows. */
+  progressChanged(progress: number): void {
+    this.state.progressChanged(progress);
+    this.render();
+  }
+
+  /** The load ended: the progress and the refresh indicator end, the field shows its search button again. */
+  pageFinished(url: string | null): void {
+    this.state.pageFinished(url);
+    this.render();
+  }
+
+  /** The page could not be loaded (main frame): the error page shows `description`. */
+  pageFailed(url: string | null, description: string | null): void {
+    this.state.pageFailed(url, description);
+    this.render();
+  }
+
+  /** The page is gone and nothing loads: the progress, the error page and the refresh indicator go away; the field keeps its text. */
+  pageLeft(): void {
+    this.state.pageLeft();
+    this.render();
+  }
+
+  /** The address changed without a new load being reported (a redirect, Back, a fragment): the field shows it, unless the person is editing. */
+  addressChanged(url: string | null): void {
+    this.state.addressChanged(url);
+    this.render();
+  }
+
+  /** Whether the page can go back and forward: sets the field's `canGoBack` and `canGoForward`. */
+  historyChanged(canGoBack: boolean, canGoForward: boolean): void {
+    if (this.bar == null) {
+      return;
+    }
+    this.bar.canGoBack = canGoBack;
+    this.bar.canGoForward = canGoForward;
+  }
+
+  /** What the error page's Retry button does: the error page goes away, the loading state starts, `retryHandler` is called. */
+  retry(): void {
+    this.state.retryStarted();
+    this.render();
+    this.retryHandler?.();
+  }
+
+  /** A pull to refresh, or a refresh from code: shows the indicator (`state.isRefreshing`) and calls `refreshHandler`. Nothing without it. */
+  beginRefreshing(): void {
+    if (this.refreshHandler == null) {
+      return;
+    }
+    this.state.refreshStarted();
+    this.render();
+    this.refreshHandler();
+  }
+
+  // Shows the state in the field; the progress and the error page follow the state themselves.
+  private render(): void {
+    const bar = this.bar;
+    if (bar == null) {
+      return;
+    }
+    bar.isLoading = this.state.isLoading;
+    // Only an address the field has not shown yet: between a submit and the start of its page the state still holds the old
+    // address, and the text the owner put into the field stays.
+    const url = this.state.url;
+    if (url != null && url !== this.shownURL && !bar.isActive) {
+      this.shownURL = url;
+      bar.text = url;
+    }
+  }
+}
+
+/**
  * UNVERIFIED (static): runs a teardown when a page object (a web view ref, a page model) is collected (iOS
  * `CYLSearchPageLifecycle`). It uses `FinalizationRegistry` (Hermes support is for the owner to check): the teardown runs
  * asynchronously after the collection, not on the thread the page is freed on as on iOS, and not at all when the app exits

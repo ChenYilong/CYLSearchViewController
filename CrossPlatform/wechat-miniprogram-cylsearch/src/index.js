@@ -32,3 +32,4 @@ Object.assign(module.exports, require('./core/CYLSearchIconEngines'));
 Object.assign(module.exports, require('./core/CYLSearchLoadProgressHUD'));
 Object.assign(module.exports, require('./core/CYLSearchLoadErrorPage'));
 Object.assign(module.exports, require('./core/CYLSearchPageLifecycle'));
+Object.assign(module.exports, require('./core/CYLSearchPageLoadCoordinator'));

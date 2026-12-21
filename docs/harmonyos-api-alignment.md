@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 617; implemented or N/A 598, TODO 19; score 96/100.
+Rows: 617; implemented or N/A 617, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -445,25 +445,25 @@ Rows: 617; implemented or N/A 598, TODO 19; score 96/100.
 | `CYLSearchPageLoadState.addressChanged(_:)` | The address changed without a new load (a fragment, a history step); nil keeps the old one. | `CYLSearchPageLoadState.addressChanged` |
 | `CYLSearchPageLoadState.refreshStarted()` | A pull to refresh started: the progress hides until the load ends. | `CYLSearchPageLoadState.refreshStarted` |
 | `CYLSearchPageLoadState.retryStarted()` | The retry of a failed load started: the error page leaves at once. | `CYLSearchPageLoadState.retryStarted` |
-| **class `CYLSearchPageLoadCoordinator`** | Drives what a page shows while it loads, together: the address field (`CYLSearchBarView`: its text, its stop button, its back and forward buttons), the progress (`CYLSearchLoadProgressHUD`, a bar along the top edge), the error page (`CYL… | TODO |
-| `CYLSearchPageLoadCoordinator.container` | The view around the page: the progress bar and the error page are added to it. | TODO |
-| `CYLSearchPageLoadCoordinator.scrollView` | The view that scrolls the page (the web view's scroll view), for pull to refresh; nil for a page without it. | TODO |
-| `CYLSearchPageLoadCoordinator.searchBarView` | The address field, or nil: its text follows the page's address (not while the person edits it), its `isLoading` the load, and `historyChanged(canGoBack:canGoForward:)` sets its `canGoBack` and `canGoForward`. | TODO |
-| `CYLSearchPageLoadCoordinator.state` | The state the views show: the phase, the address, the progress, the failure. | TODO |
-| `CYLSearchPageLoadCoordinator.progressHUD` | The progress bar over `container` (the `.topBar` style of CYLTableViewPlaceHolder's HUD): change its look through its `hud`. | TODO |
-| `CYLSearchPageLoadCoordinator.errorPage` | The error page, shown over `container` while the load failed (`CYLSearchLoadErrorPage.isShowing`). | TODO |
-| `CYLSearchPageLoadCoordinator.retryHandler` | Called by the error page's Retry button and by `retry()`: load the failed address again here (a web view's `reload`). | TODO |
-| `CYLSearchPageLoadCoordinator.refreshHandler` | Non-nil adds pull to refresh to `scrollView`, nil removes it. Called on each pull: reload the page here; the indicator ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft()`. No progress bar shows during a pull, which… | TODO |
-| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | A coordinator for the page in `container`, with the scroll view of the page and the address field when it has them. | TODO |
-| `CYLSearchPageLoadCoordinator.pageStarted(_:)` | A page starts to load, a reload too (a web view's `didStartProvisionalNavigation`): the error page goes away, the field shows `url` and its stop button, the progress bar starts. A start that follows a failure of the same address reported… | TODO |
-| `CYLSearchPageLoadCoordinator.progressChanged(_:)` | The load progress, 0 to 1 (a web view's `estimatedProgress`). Progress below 1 that arrives before `pageStarted(_:)` starts the loading state too. Ignored while the error page shows. | TODO |
-| `CYLSearchPageLoadCoordinator.pageFinished(_:)` | The load ended (a web view's `didFinish`): the progress bar and the refresh indicator end, the field shows its search button again. After `pageFailed(_:description:)` the error page stays. | TODO |
-| `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` | The page could not be loaded (a web view's `didFail` or `didFailProvisionalNavigation` for the main frame): the error page covers `container` with `description`; its Retry button calls `retry()`'s steps. | TODO |
-| `CYLSearchPageLoadCoordinator.pageLeft()` | The page is gone and nothing loads (the web view is released or hidden): the progress bar, the error page and the refresh indicator go away and the field leaves its loading state. The field keeps its text. | TODO |
-| `CYLSearchPageLoadCoordinator.addressChanged(_:)` | The address of the page changed without a new load being reported (a redirect, Back, a change of the fragment): the field shows it, unless the person is editing. | TODO |
-| `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` | Whether the page can go back and forward in its history (a web view's `canGoBack` and `canGoForward`): enables the field's back and forward buttons (`showsBackForwardButtons`). | TODO |
-| `CYLSearchPageLoadCoordinator.retry()` | What the error page's Retry button does: the error page goes away, the loading state starts, `retryHandler` is called. | TODO |
-| `CYLSearchPageLoadCoordinator.beginRefreshing()` | Shows the refresh indicator of `scrollView` and calls `refreshHandler`, like a pull. Nothing without `refreshHandler`. | TODO |
+| **class `CYLSearchPageLoadCoordinator`** | Drives what a page shows while it loads, together: the address field (`CYLSearchBarView`: its text, its stop button, its back and forward buttons), the progress (`CYLSearchLoadProgressHUD`, a bar along the top edge), the error page (`CYL… | `CYLSearchPageLoadCoordinator` |
+| `CYLSearchPageLoadCoordinator.container` | The view around the page: the progress bar and the error page are added to it. | `CYLSearchPageLoadCoordinator.container` |
+| `CYLSearchPageLoadCoordinator.scrollView` | The view that scrolls the page (the web view's scroll view), for pull to refresh; nil for a page without it. | `CYLSearchPageLoadCoordinator.scrollView` |
+| `CYLSearchPageLoadCoordinator.searchBarView` | The address field, or nil: its text follows the page's address (not while the person edits it), its `isLoading` the load, and `historyChanged(canGoBack:canGoForward:)` sets its `canGoBack` and `canGoForward`. | `CYLSearchPageLoadCoordinator.searchBarView` |
+| `CYLSearchPageLoadCoordinator.state` | The state the views show: the phase, the address, the progress, the failure. | `CYLSearchPageLoadCoordinator.state` |
+| `CYLSearchPageLoadCoordinator.progressHUD` | The progress bar over `container` (the `.topBar` style of CYLTableViewPlaceHolder's HUD): change its look through its `hud`. | `CYLSearchPageLoadCoordinator.progressHUD` |
+| `CYLSearchPageLoadCoordinator.errorPage` | The error page, shown over `container` while the load failed (`CYLSearchLoadErrorPage.isShowing`). | `CYLSearchPageLoadCoordinator.errorPage` |
+| `CYLSearchPageLoadCoordinator.retryHandler` | Called by the error page's Retry button and by `retry()`: load the failed address again here (a web view's `reload`). | `CYLSearchPageLoadCoordinator.retryHandler` |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | Non-nil adds pull to refresh to `scrollView`, nil removes it. Called on each pull: reload the page here; the indicator ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft()`. No progress bar shows during a pull, which… | `CYLSearchPageLoadCoordinator.refreshHandler` |
+| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | A coordinator for the page in `container`, with the scroll view of the page and the address field when it has them. | `new CYLSearchPageLoadCoordinator(…)` |
+| `CYLSearchPageLoadCoordinator.pageStarted(_:)` | A page starts to load, a reload too (a web view's `didStartProvisionalNavigation`): the error page goes away, the field shows `url` and its stop button, the progress bar starts. A start that follows a failure of the same address reported… | `CYLSearchPageLoadCoordinator.pageStarted` |
+| `CYLSearchPageLoadCoordinator.progressChanged(_:)` | The load progress, 0 to 1 (a web view's `estimatedProgress`). Progress below 1 that arrives before `pageStarted(_:)` starts the loading state too. Ignored while the error page shows. | `CYLSearchPageLoadCoordinator.progressChanged` |
+| `CYLSearchPageLoadCoordinator.pageFinished(_:)` | The load ended (a web view's `didFinish`): the progress bar and the refresh indicator end, the field shows its search button again. After `pageFailed(_:description:)` the error page stays. | `CYLSearchPageLoadCoordinator.pageFinished` |
+| `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` | The page could not be loaded (a web view's `didFail` or `didFailProvisionalNavigation` for the main frame): the error page covers `container` with `description`; its Retry button calls `retry()`'s steps. | `CYLSearchPageLoadCoordinator.pageFailed` |
+| `CYLSearchPageLoadCoordinator.pageLeft()` | The page is gone and nothing loads (the web view is released or hidden): the progress bar, the error page and the refresh indicator go away and the field leaves its loading state. The field keeps its text. | `CYLSearchPageLoadCoordinator.pageLeft` |
+| `CYLSearchPageLoadCoordinator.addressChanged(_:)` | The address of the page changed without a new load being reported (a redirect, Back, a change of the fragment): the field shows it, unless the person is editing. | `CYLSearchPageLoadCoordinator.addressChanged` |
+| `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` | Whether the page can go back and forward in its history (a web view's `canGoBack` and `canGoForward`): enables the field's back and forward buttons (`showsBackForwardButtons`). | `CYLSearchPageLoadCoordinator.historyChanged` |
+| `CYLSearchPageLoadCoordinator.retry()` | What the error page's Retry button does: the error page goes away, the loading state starts, `retryHandler` is called. | `CYLSearchPageLoadCoordinator.retry` |
+| `CYLSearchPageLoadCoordinator.beginRefreshing()` | Shows the refresh indicator of `scrollView` and calls `refreshHandler`, like a pull. Nothing without `refreshHandler`. | `CYLSearchPageLoadCoordinator.beginRefreshing` |
 | **class `CYLSearchResources`** | Images and localized strings of `CYLSearchViewController.bundle`, the resource bundle of this pod. | `CYLSearchResources` |
 | `CYLSearchResources.resourceBundle` | The resource bundle, found next to this class's framework or in the main bundle; nil when it is missing. | `CYLSearchResources.resourceBundle` |
 | `CYLSearchResources.historyDidChangeNotification` | Posted after a built-in history store changed (a query was added or removed, or the history cleared), whoever changed it: the object is the store, and `userInfo` holds `"policy"` (the raw value of `CYLSearchSuggestionCachePolicy`) and `"… | `CYLSearchResources.historyDidChangeNotification` |

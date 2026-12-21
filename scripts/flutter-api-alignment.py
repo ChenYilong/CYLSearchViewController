@@ -430,6 +430,7 @@ to(err, 'init(state:container:)', f'{err}.new', 'the container is its `child`')
 MANUAL[(err, 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '
                            '(`State.dispose`); a native error page object has no widget counterpart to stop')
 to('CYLSearchPageLifecycle', 'onPageDealloc(_:teardown:)', 'CYLSearchPageLifecycle.onPageDealloc', 'UNVERIFIED: `Finalizer`, asynchronous')
+to('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)', 'CYLSearchPageLoadCoordinator.new', 'UNVERIFIED: `container` is a widget, `scrollView` a `ScrollController`, `searchBarView` a `CYLSearchBarWidgetController`')
 to('CYLSearchPageLifecycle', 'cancelTeardown(_:identifier:)', 'CYLSearchPageLifecycle.cancelTeardown')
 to('CYLSearchURLCompletion', 'address(forText:searchEngineURLTemplate:)', 'CYLSearchURLCompletion.address')
 ANDROID_ONLY |= {f'{bar}.searchIconLoadProgress', f'{bar}.preferredSearchIconEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine',

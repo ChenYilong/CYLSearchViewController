@@ -86,6 +86,7 @@ NOT_APPLICABLE = {
     ('CYLSearchController', 'gestureRecognizer(_:shouldBeRequiredToFailBy:)'): 'none: Android has no gesture recognizers to order; the system back gesture goes to `OnBackPressedCallback`',
     ('CYLSearchController', 'gestureRecognizerShouldBegin(_:)'): 'none: Android has no gesture recognizers; the back gesture starts in `OnBackPressedCallback.handleOnBackStarted`',
     ('CYLSearchController', 'init(contentsViewController:resultsTableViewStyle:)'): 'none: `UITableView.Style` (plain, grouped, inset grouped) does not exist on Android, the results are one `RecyclerView` (`resultsTableView`)',
+    ('CYLSearchPageLoadCoordinator', 'errorPage'): 'internal: the error page is `failureView` (the `PageLoadFailed` placeholder, null while nothing failed); Android has no separate error page object',
     ('CYLSearchNavigationBar', 'navigationBar(_:shouldPop:)'): 'internal listener (UIKit protocol conformance): the toolbar\'s navigation click calls `backHandler`',
     ('CYLSearchNavigationBar', 'position(for:)'): 'internal listener (UIKit protocol conformance): a `Toolbar` sits in the layout, it has no bar position',
 }
@@ -109,6 +110,7 @@ INITIALIZERS = {
     ('CYLSearchController', 'init(contentsViewController:resultsViewController:)'): (r'class CYLSearchView @JvmOverloads constructor\(\s*context: Context', 'CYLSearchView `constructor(context)`, `contentView`, host in `showSearch(view)`'),
     ('CYLSearchMirroredSuggestionCache', 'init(onChange:String?:)'): (r'class CYLSearchMirroredSuggestionCache\(private val onChange: \(call: String, query: String\?\) -> Unit\)', 'constructor(onChange)'),
     ('CYLSearchViewSettings', 'init(view:loadImage:@escaping:)'): (r'class CYLSearchViewSettings\(\s*private val view: CYLSearchView,\s*private val loadImage:', 'constructor(view, loadImage)'),
+    ('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)'): (r'class CYLSearchPageLoadCoordinator @JvmOverloads constructor\(', 'constructor(container, scrollView, searchBarView)'),
     ('CYLSearchLoadProgressHUD', 'init(state:container:)'): (r'class CYLSearchLoadProgressHUD\(state: CYLSearchPageLoadState, container: ViewGroup\)', 'constructor(state, container)'),
     ('CYLSearchLoadErrorPage', 'init(state:container:)'): (r'class CYLSearchLoadErrorPage\(state: CYLSearchPageLoadState, container: ViewGroup\)', 'constructor(state, container)'),
     ('CYLSearchController', 'init(contentsViewController:)'): (r'class CYLSearchView @JvmOverloads constructor\(\s*context: Context', 'CYLSearchView `constructor(context)`, host in `showSearch(view)`'),
