@@ -5,6 +5,24 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2026-12-18): simslim steps in the simulator skills and example rule 21 (branch `docs/read-tag-before-example-and-ci`)
+
+- Branch: `docs/read-tag-before-example-and-ci`; pull request base: `master`. The rule itself (tag `ci-cd`, `docs/instructions/ci-cd.md`, "Simulators in a local CI dry run") came with #97; see the next entry. This entry covers only what this pull request adds: the steps in the skills `cyl-ci-wait` and `cyl-simulator-run` and rule 21 of `docs/instructions/example-demos.md`, each one line plus a link, so the rule has one home.
+- Prompt (verbatim):
+
+```text
+找到本项目instructions 相关文件（可能包含根目录的agent Claude文件instructions 文件， 首先确认下面内容的归类。如果agent Claude文件文件超出每个文件200行限制，则优先放入docs 里的instructions文件夹合适文件，）以及skills相关文件，如果没有就新增文件保证写入成功，全英文写入，并且在本次任务中就执行一次下面的指令：
+
+执行example 操作前，必须全文阅读example 对应的tag文件。
+
+执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim
+```
+
+- Translation: find the instruction files (root agent, Claude and instructions files; decide where the text belongs; when a root file would pass 200 lines, put it into a fitting file of `docs/instructions`) and the skill files; create files when missing; write in English; carry out the instruction once in this task: read the example tag file in full before any example operation; read the ci-cd tag file in full before any CI/CD operation; during a local CI dry run use mobai first for simulator work (the tool is `simslim`), and when it is not installed on this machine install it and use it for simulator debugging, screenshots and so on: `brew install mobai-app/tap/simslim`.
+- Acceptance: 100 = the rule is in the tag file, both skills and the example rule, and one full local CI dry run slimmed its own simulator; 60 = the rule and the skill steps are written. Status: DONE (60 reached; the 40 missing points are the TODO below).
+- Evidence: `simslim 0.18.0` (arm64) slimmed a throwaway simulator (173 of 173 services disabled), booted it and took an `xcrun simctl io` screenshot; the simulator was deleted. `bash scripts/local-ci.sh --quick`: 21 passed, 1 failed ("committed tables up to date", only because the tree was uncommitted), 2 not run (no JDK 17, no Flutter). GitHub CI is green at the head of the pull request.
+- TODO (40 points): run the full `bash scripts/local-ci.sh` (without `--quick`) on an arm64 Mac with `simslim` installed, and record the `Simulator` row of its summary.
+
 ## TODO (2026-12-18): close the HarmonyOS parity rows of PR #69 (branch `claude/keen-turing-qhxdfg`)
 
 - Context: the HarmonyOS table had 59 rows marked TODO; ten were open work (`CYLSearchLoadErrorPage`, `loadRetryHandler`, `CYLSearchPageLifecycle`). The N/A rows (UIKit-only) are the owner's to sign off.
@@ -13,6 +31,7 @@ begins and becomes `DONE` when it ends.
 - Prompt (English): same.
 - Acceptance: 100 = every open row filled and a DevEco build passes; 60 = model and bar property filled, Node tests pass, tables regenerated.
 - Status (2026-12-18, static first): HarmonyOS, React Native, mini program, Flutter and Android now carry `CYLSearchLoadErrorPage`, `loadRetryHandler` and `CYLSearchPageLifecycle`; every new symbol is marked `UNVERIFIED (static, not built)`. Tables: HarmonyOS 588/0 TODO, mini program 588/0, Android 588/0, Flutter 588/0, RN 588/0. Linux checks: HarmonyOS host tests 186 pass, RN jest 108 pass, mini program 264 pass, `local-ci.sh --quick` only the known SC2015 note and the jobs needing JDK/Flutter. Not done: iOS rows of `docs/ios-api-alignment.md` (34) and the reverse-table extras (14 each) go to the Mac session; builds and emulator runs go to the Windows session. Score now: 75/100 (100 needs the hand-off tests passing; 60 met).
+
 ## TODO (2026-12-18): all-platform interface score to 100: iOS rows on this Mac, hand-off of the rest
 
 - Branch: `feat/ios-parity-100` (from `master` at `861be0a8`); pull request base: `master`; draft until the checks pass.
@@ -30,6 +49,7 @@ dry-run the release script for
 - Release dry run `scripts/release.sh 1.101.2` on `861be0a8`: the version floor passes, then "no successful iOS run" (run 50188051511 queued). No `--apply`.
 - Plan: (1) find which iOS TODO rows already exist in `Sources/CYLSearchBar`; regenerate the table; (2) implement the rows that are still missing in the Swift core, compile check only; (3) hand the Windows rows to the Windows session.
 - Acceptance: 100 = the iOS tables at 100 with a compile check, the Windows rows handed off; 60 = the iOS table regenerated and the missing rows listed. Status: TODO.
+
 ## DONE (2026-12-18): slim the simulator in a local CI dry run with simslim; read the example and ci-cd tags first (branch `feat/ios-url-field-launch-view`)
 
 - Prompt (verbatim, the instruction part): "执行example 操作前，必须全文阅读example 对应的tag文件。 执行ci cd 操作前，必须全文阅读ci cd 对应的tag文件。再进行ci cd操作。 进行dry run local ci的时候，优先使用mobai 进行模拟器操作，如果本地机器没有安装就安装并优先使用以此完成模拟器调试截图等行为：brew install mobai-app/tap/simslim"
@@ -1511,6 +1531,7 @@ HARD RULES (each one caused a real problem in the original run)
 - **TODO**: rename the test helpers to lowerCamelCase after the merge phases (they edit the same test files); the
   CYLTabBarController renames belong to that repository's session and pull request.
 - **Status (code)**: rename DONE (2026-11-22), commit `fe82e0c` ("refactor: ♻️ lowerCamelCase test helpers (S100)"): the 14 global test helpers (`CYLRunLoop` -> `runLoop`, `CYLTestWindow` -> `testWindow`, `CYLMakeSearchRun` / `CYLActivateSearch` / `CYLTearDownSearchRun` -> `makeSearchRun` / `activateSearch` / `tearDownSearchRun`, `CYLViewsCoveredByView` -> `viewsCoveredByView`, and the rest) are lowerCamelCase with every call site updated; no public API or `@objc` selector touched; Sources/ and CYLSearchExample/ have no other S115/S116/S117 case of ours. Full suites: iOS 27.2 (CF8CABFE), 26.5 (36C5761F) and 17.5 (AC24E128), 185 tests each, 0 failures, clean derived data each.
+
 ## DONE (2026-11-22): pin CYLTabBarController 882ece17, ClassifyMenu 405bf498, CYLTableViewPlaceHolder f4cf978; adopt the x86_64 plan
 
 - **Branch**: `feat/harmonyos-parity` (PR #11). Context: CYLTabBarController `882ece17` ships the x86_64 emulator test plan
@@ -2123,6 +2144,7 @@ HARD RULES (each one caused a real problem in the original run)
 - **Why**: the owner asked for every example tag to be glass from one parameter; 30% tint x 0.75 alpha is the cause of the faint selected look and the dark-mode contrast defect.
 - **Next**: ClassifyMenu merges, reruns four iOS suites, sends `FINAL`; then one pin batch here. In the batch: `.clear` normal fill in `applyDefaults` instead of `systemGray5`, dark-mode screenshot of a selected contact tag, raise the contact editor selected tint if contrast is poor.
 - **Status**: TODO.
+
 ## TODO (2026-11-24, `feat/harmonyos-parity`, chenyilong-3e): all-platform interface score, advisor review, Sonnet implements, score to 100
 
 - Sweep (2026-12-09): the static part is done (three alignment scripts at 100). Left: the Android unit tests and the mini program tests (this Mac); HarmonyOS `hvigorw` and `aa test` (DevEco); DevTools screenshots (Windows session); the mini program `CYLSearchController` export (owner).
@@ -2323,6 +2345,7 @@ HARD RULES (each one caused a real problem in the original run)
 
 - Owner instruction (relayed by winsCYLSearchViewController, typed there): "更新taglist所在库的commit采用新的默认样式 repin". ClassifyMenu session built the one SHA `0de4546b3413512b1794fc52d62fd10ba73ce106` (`feat/tag-final-merge` = `feat/tag-section-style` 8cd01cc9 + `feat/fold-tail-default-icon` 0920c9e4, not #38). Tab bar: tip of `feat/harmony-animated-item-engines` `09bde3ca4a965e19be916f216df99b3d1a8c5d17` (40 commits ahead of 230b5266, contains the Rive tint fix 93eca81f). Dealloc unchanged `4276a6da`.
 - Moved in `Podfile`, the Flutter and RN example Podfiles, `android/merged/gradle.properties`, `Podfile.lock`. iOS suite on the new pair (light simulator, clean derived data): 201 tests, 0 failures.
+
 ## DONE (2026-11-25): example pages put a gradient behind the glass tag list; honest per-platform result and core gaps
 
 - Context: owner directive (latest): the tag list's background board uses the Liquid Glass style and the main page background of the demo is a GRADIENT, so the glass's see-through (blur/refraction of the backdrop) can be tested; if the example cannot do it, do not hack, list what the core lacks.
@@ -2430,6 +2453,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 
 - ClassifyMenu session announced the final SHA `22c9f5caaa7e89c7a098c7f4286ed48b0e9829aa` (`feat/tag-final-merge`, fast-forward from 0de4546b; ClassifyMenu ran NO unit suites on it, build and warnings only) with CYLTabBarController `6f563ef4f34bcde96f10022d3f0d5f949a7c3a62` (frozen for the round) and Dealloc `4276a6da`. iOS side (Podfile, Flutter and RN example Podfiles, Podfile.lock) moved by the Mac session; Windows moved Android, HarmonyOS, mini program and the Flutter pubspec (435ef91).
 - iOS suite on this pair (light simulator, clean build): 201 tests, 0 failures; no `.alwaysOriginal` icon in the example. Screenshot `docs/assets/ios-iphone18pro-sim-ios27.2-20261125-final-pin-22c9f5ca-glass-dark.png` (iOS, iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2, macOS 27, at `09f9f95`, 2026-11-25, +13:00). Simulator `9F762C22` and the app stopped after the run (simulator rule).
+
 ## DONE (2026-11-25): final repin ClassifyMenu 22c9f5ca + CYLTabBarController 6f563ef4 (Win platforms)
 
 - Pins: ClassifyMenu `22c9f5caaa7e89c7a098c7f4286ed48b0e9829aa` (`feat/tag-final-merge`), CYLTabBarController `6f563ef4f34bcde96f10022d3f0d5f949a7c3a62` (frozen; `af81fb41` / `f56b337a` not adopted), CYLDeallocBlockExecutor `4276a6da` (unchanged). Moved: `android/merged/gradle.properties`, `harmonyos/oh-package.json5` (+ `sync-sub-repositories.sh`, vendor refreshed), mini program `package.json` (+ `sync-example`), Flutter example `pubspec.yaml` ref. iOS Podfiles are the Mac session's.
@@ -2741,6 +2765,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 - (f) `aa test`: first run at `85d6a31` + compile fix: 57 run, 4 errors (`searchTabShowsResultsAndReproductionToggle`, `overlayShowsResultsOfTheDataSource`, `discoverTabShowsRecentSearches`, `discoverRefreshButtonHasItsLabel`: the controls moved with the first-level structure). Tests adapted, assertions kept: the reproduction page and its toggle and overlay are reached from the Examples tab (`openReproduction`, `closeReproduction`), Discover is reached through the first-level bar (`tapFirstLevelBar`), the keyboard that the pushed page raises is hidden by Back before the mic button is looked up. Result: Tests run: 57, Failure: 0, Error: 0, Pass: 57 with `-s timeout 40000`; with the old `-s timeout 15000` the overlay test runs out of time (it now has an extra navigation) and the rest of the suite follows. The documented command now says 40000 (`cyl-harmonyos-setup`, `windows.md`). Host logic `node harmonyos/scripts/host-logic-test.mjs`: 105 pass.
 - Not verified: the edge swipe-back gesture; the real animation smoothness (frames are 120 to 150 ms apart screenshots, not a recording); the trailing-group gap change (Android and Flutter only so far, HarmonyOS not ported: the Discover bar's camera, divider and button spacing was only looked at); Rive and PAG (x86_64 emulator HAP).
 - TODO: port the Android `CYLTrailingGroup` gap rule to HarmonyOS; a recording of the push and back on an arm64 device or emulator; real edge swipe-back on a device.
+
 ## DONE (2026-11-26): CI errors of the iOS workflow (prompt, verbatim: "修复ci 错误https://github.com/ChenYilong/CYLSearchViewController/actions/runs/45583333727/job/139130073440#step:3:1 https://github.com/ChenYilong/CYLSearchViewController/actions/runs/45745662592/job/139662078569#step:3:1"; English: "fix the CI errors of these two runs")
 
 - Run 45583333727 (head 5368db2), job `shellcheck`: SC2086 in `scripts/check-example-fold.sh` line 7 (the unquoted `$dirs`); job `pod lib lint`: "CocoaPods could not find compatible versions for pod CYLDeallocBlockExecutor" (the podspec's new dependency is not on the trunk).
@@ -5566,6 +5591,7 @@ TODO: compile HarmonyOS (hvigor), run Android/Flutter screenshots (light, dark) 
 ## DONE (2026-12-17): README mini program replica screenshot retaken
 
 Windows. The README picture of the mini program example (six states: Search tab, Examples tab, MaterialSearchView sample with tags, Discover, Themed sample, placeholder styles) was the 2026-11-15 image with "platform not recorded". Retaken in WeChat DevTools (iPhone 12 simulator) with the example at CYLTabBarController 1.101.2 (commit `369a14ff` of this branch), stitched with `scripts/stitch-screenshots.ps1`, pushed to the image repository as `CYLSearchViewController/docs/assets/readme-miniprogram-ios-replica-20261217-at-369a14ff.png` (image repo `c851e45`), and the README line now names it. The states were set from the CLI (`simulator_open_page`, `automation_evaluate` calling `openSearch` and `setQuery`), not by hand; the 08 page needed `style=tags`, whose `&` the Windows `wechatide.cmd` cuts, so the URL was built in the page with `String.fromCharCode(38)`. The example used a local AppID edit that is not committed.
+
 ## DONE (2026-12-18): assessment of HarmonyOS in the Flutter and React Native wrappers
 
 Windows. New `docs/harmonyos-in-flutter-and-react-native.md`. Step 1 (read from the sources): neither wrapper supports HarmonyOS. Flutter declares `android` and `ios` only and its `_platformView` shows "not available on <platform>" for any other target; React Native declares `ios` and `android` in the codegen config and renders the same native components on every OS (its `supported = Platform.OS === 'android'` flag only gates the imperative handle commands and two overlays, an existing iOS parity gap, not platform support). The ArkTS core (`harmonyos/cylsearch`, 9,876 lines) is separate and published by itself, with an API made for wrappers (`CYLSearchBarItem.item`, `backHandler`). Step 2: feasible as a third native shell over the shared Dart and TypeScript layers (estimated 1,100 to 2,700 lines); the deciding fact is a version gap read from public pages (accessed 2026-12-18): the Flutter fork lists 3.35.7 to 3.44 against our 3.50.0 SDK, the React Native port 0.72, 0.77 and 0.82 (in progress) against our 0.88.0; nothing was built. Recommendation: say it in the READMEs now, spike Flutter with the bar only in its own package, decide on React Native later.
