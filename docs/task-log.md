@@ -13,6 +13,8 @@ begins and becomes `DONE` when it ends.
 - Prompt (English): the original is English.
 - Acceptance: 100 = every item of the checklist is done or signed off by the owner; 60 = the checklist exists and every item that needs only this Mac is done.
 - Done here: the `ios-alignment:begin` marker is back and `docs/ios-api-alignment.md` is regenerated with the ClassifyMenu checkout; the Flutter table generators no longer report a member named after a type (`CYLSearchPageLifecycle.Function`); the `UNVERIFIED` markers are gone from the Android and Flutter error page and lifecycle code, which is compiled and unit tested (not run on a device); the full local CI dry run owed by pull request 96 ran (entry below).
+- Also done: `isShowing` maps to `CYLSearchPageLoadState.showsFailure` in the Flutter and React Native tables; a mini program test collects a page and sees its teardown run.
+- Status (2026-12-22): 60 reached, 100 not. `bash scripts/local-ci.sh` at `123dae44`: 31 passed, 0 failed, 0 not run. Wrapper example builds at `123dae44` (arm64 Mac, Xcode 27.2): Flutter Android passes. Three fail, none from a file changed here: React Native Android (`libs.json` unresolved in the tab bar's `Example-Android/tabpages/build.gradle.kts` line 34, the same line at the old pin `ca4caa27`); Flutter iOS (Swift Package Manager: identity `flutter_cylsearch` does not match the package `cyl_search_view_controller`); React Native iOS (the example `Podfile` pins CYLTableViewPlaceHolder `97b6093b`, 1.1.0, which has no `progressStyle`).
 
 ## DONE (2026-12-18): simslim steps in the simulator skills and example rule 21 (branch `docs/read-tag-before-example-and-ci`)
 
