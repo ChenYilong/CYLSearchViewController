@@ -37,8 +37,10 @@ The example page is Examples, "Bottom search bar" (`CYLSearchBottomBarDemoViewCo
 
 - Interactive dismissal: give the list `keyboardDismissMode = .interactive` and set `dismissesKeyboardOnOutsideTouch = false`,
   else the start of a drag hides the keyboard at once.
-- CYLTabBarController needs no change. With the example's raised plus button the screenshot shows a small gap below the
-  bar (about 6 pt, judged by eye on iPhone 17, iOS 26; not measured by a test). A taller plus button would overlap it.
+- **Known defect, raised plus button**: the example's plus button (64 x 84 pt, raised) takes taps over the bottom of the
+  field. On iOS 17.5, iPhone 15, taps at y = 743, 748 and 752 (field 709 to 753, x = 196) switch to the plus page instead of
+  focusing the field. On iPad the two frames overlap by 15 pt (not tapped). The bar cannot override the tab bar's hit
+  testing. Candidate fix, owner to decide: a shorter plus button touch area in the example's configuration.
 
 ## Rules this style departs from (owner to confirm)
 
@@ -71,7 +73,7 @@ None of them has this style yet. Each needs, in its core:
   recorded frame shows a list row between the bar and the lagging keyboard.
 - Accessibility tree on iOS 17.5 and iPad: at rest the round button ("Reverse order" in the example) then the field; while
   searching the field then "Cancel", and the hidden round button is not exposed.
-- Raised plus button on iOS 17.5 (flat tab bar): about 3 pt below the bar, judged by eye.
+- Raised plus button: see the known defect above; its visible circle is below the bar, its tap area is not.
 
 ## TODO: iOS not verified
 

@@ -5695,4 +5695,8 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 
 - **Screenshots**: embedded from the image repository (tag `assets`), not committed here; `scripts/check-screenshot-labels.sh` fails an added image.
 - **Acceptance**: 100 = all rows; 90 = ready for review.
-- **Status** (2026-12-23): started, 85/100.
+- **Status** (2026-12-23): 89/100, draft. Earned: iOS 17.5 (1), iPad (2), rotation (1), tab switching (1), interactive
+  dismissal (1), accessibility tree (1), so 92 on the rubric; minus 3 for a defect the rubric did not foresee: the example's
+  raised plus button takes taps over the bottom of the field (docs/bottom-search-bar.md).
+  Missing: the defect (3); physical device and iOS 15, 16, 18 (1); VoiceOver on a device (1); all GitHub checks on the head
+  (2); SonarCloud analysis of the head (1); the owner's acceptance of the rule departures (3).
