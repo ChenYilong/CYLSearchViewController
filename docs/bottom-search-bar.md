@@ -36,10 +36,19 @@ The example page is Examples, "Bottom search bar" (`CYLSearchBottomBarDemoViewCo
 
 - Interactive dismissal: give the list `keyboardDismissMode = .interactive` and set `dismissesKeyboardOnOutsideTouch = false`,
   else the start of a drag hides the keyboard at once.
-- This style floats over the list, which the rule "a search bar never covers any view" forbids for the other styles. The
-  owner asked for it (2026-12-22).
-- CYLTabBarController needs no change. With the example's raised plus button, the button's top stays about 6 pt below the
-  bar (iPhone 17, iOS 26); a taller plus button would overlap it.
+- CYLTabBarController needs no change. With the example's raised plus button the screenshot shows a small gap below the
+  bar (about 6 pt, judged by eye on iPhone 17, iOS 26; not measured by a test). A taller plus button would overlap it.
+
+## Rules this style departs from (owner to confirm)
+
+The owner asked for a floating bar that looks like the reference. That request implies these departures; the owner has not
+named the rules themselves.
+
+- "A search bar never covers any view": the bar floats over its list, which it insets.
+- "Every `CYLSearchBarView` keeps the default search button" (core.md, "One search field"; example-demos.md, rule 9): the
+  reference has none, so this style turns it off. The keyboard's Search key submits.
+- "One look, the navigation field preset": this is a second look.
+- example-demos.md, rule 13 (gradient behind the tab bar): the demo page is plain, so the fade into the page color shows.
 
 ## TODO: other platforms
 

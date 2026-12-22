@@ -117,14 +117,18 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(bar.navigationButton.frame.minX, 12, accuracy: 0.5)
         XCTAssertTrue(bar.cancelButton.isHidden)
 
+        let restingInset = page.tableView.contentInset.bottom
         postKeyboard(height: 336)
         spin()
+        // The bar moved without a layout pass of its own: the list's inset follows it.
+        XCTAssertEqual(page.tableView.contentInset.bottom, restingInset - 8, accuracy: 0.5)
         // The notification decides the gap; the guide itself follows the real keyboard only.
         let constraint = page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom }
         XCTAssertEqual(constraint?.constant, -8)
         postKeyboard(height: 0)
         spin()
         XCTAssertEqual(constraint?.constant, -16)
+        XCTAssertEqual(page.tableView.contentInset.bottom, restingInset, accuracy: 0.5)
     }
 
     func testNoLeadingButtonUnlessTheHostSetsOne() {

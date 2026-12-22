@@ -10,7 +10,7 @@ Example request: "Use the cyl-api-map skill to find the exact API to show a sear
 ## CYLSearchBar (this repository's core)
 
 `Sources/CYLSearchBar`, module `CYLSearchViewController` (`@import CYLSearchViewController;` /
-`import CYLSearchViewController`): 19 Swift files. Design: `docs/search-core-merge.md`.
+`import CYLSearchViewController`): 20 Swift files. Design: `docs/search-core-merge.md`.
 Checked against commit e2b43c20 (2026-12-16).
 
 | Need | Public API |
