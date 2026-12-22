@@ -189,6 +189,18 @@ describe('CYLSearchURLCompletion and CYLSearchPageLoadState', () => {
     assert.equal(state.showsProgress, true);
   });
 
+  it('theFailureDescriptionIsSetBeforeAnObserverSeesTheFailedPhase', () => {
+    const state = new CYLSearchPageLoadState();
+    let seen: string | null = null;
+    state.addChangeObserver((s) => {
+      if (s.phase === CYLSearchPageLoadPhase.Failed) {
+        seen = s.failureDescription;
+      }
+    });
+    state.pageFailed(page, 'net::ERR_CONNECTION_REFUSED');
+    assert.equal(seen, 'net::ERR_CONNECTION_REFUSED');
+  });
+
   it('aFailureAfterTheStartShowsTheErrorPageAndTheEndKeepsIt', () => {
     const state = new CYLSearchPageLoadState();
     state.pageStarted(page);
