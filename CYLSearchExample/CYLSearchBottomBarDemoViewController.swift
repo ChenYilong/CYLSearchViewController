@@ -53,11 +53,11 @@ final class CYLSearchBottomBarDemoViewController: UIViewController, UITableViewD
         tableView.reloadData()
     }
 
-    func searchBarView(_ searchBarView: CYLSearchBarView, textDidChange text: String) {
+    func searchBarView(_: CYLSearchBarView, textDidChange _: String) {
         reload()
     }
 
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int {
         shown.count
     }
 

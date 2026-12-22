@@ -179,8 +179,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
 }
 
 private final class CYLSearchBottomBarRows: NSObject, UITableViewDataSource {
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { 30 }
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
+    func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int { 30 }
+    func tableView(_: UITableView, cellForRowAt _: IndexPath) -> UITableViewCell {
         UITableViewCell(style: .default, reuseIdentifier: nil)
     }
 }
