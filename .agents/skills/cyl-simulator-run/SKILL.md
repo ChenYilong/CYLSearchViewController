@@ -27,7 +27,7 @@ again when you need them. Never leave the app running or the simulator booted af
 
 ## simslim first in a local CI dry run (2026-12-18)
 
-1. `which simslim`; when missing: `brew install mobai-app/tap/simslim` (needs an arm64 Homebrew: `/opt/homebrew/bin/brew`).
+1. `which simslim`; when missing: `brew install mobai-app/tap/simslim` (needs an arm64 Homebrew).
 2. Use `simslim list`, `on`, `boot`, `status`, `doctor`, `shutdown`, `delete` on your own UDID only (never `on`, `off` or `watch` on a simulator you did not create). It has no screenshot command:
    boot through `simslim`, then `xcrun simctl io <udid> screenshot <file>`.
 3. `xcrun simctl` stays for `create`, `install`, `launch`, `status_bar` and inside the CI scripts. Full rule: `docs/instructions/ci-cd.md`.
