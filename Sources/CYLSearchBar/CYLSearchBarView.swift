@@ -2851,11 +2851,6 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         return CGSize(width: max(0, size.width), height: min(height, max(0, size.height)))
     }
 
-    // A BottomSearchBar redraws its fade and the list's inset when Auto Layout moves it, as with the keyboard.
-    override public var center: CGPoint {
-        didSet { if center != oldValue { bottomBar?.layout(self) } }
-    }
-
     override public func layoutSubviews() {
         super.layoutSubviews()
         bottomBar?.layout(self)

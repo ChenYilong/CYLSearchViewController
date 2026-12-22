@@ -69,6 +69,12 @@ extension CYLSearchBarView {
         // Above the rows a list adds later.
         layer.zPosition = 1
         bottomBar.scrollView = scrollView
+        // Auto Layout moves the bar without laying it out, as with the keyboard: redraw the fade and the list's inset then too.
+        bottomBar.positionObservation = layer.observe(\.position) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                if let self { self.bottomBar?.layout(self) }
+            }
+        }
         let bottom = bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -CYLSearchBottomBar.restingGap)
         bottomBar.bottomConstraint = bottom
         bottomBar.keyboard = CYLSearchKeyboardOverlap(host: { [weak view] in view }, changed: { [weak self] in
@@ -123,6 +129,7 @@ final class CYLSearchBottomBar {
     var fadeColor: UIColor? = .systemBackground
     var bottomConstraint: NSLayoutConstraint?
     var keyboard: CYLSearchKeyboardOverlap?
+    var positionObservation: NSKeyValueObservation?
     weak var scrollView: UIScrollView? {
         didSet {
             guard scrollView !== oldValue else { return }
@@ -171,6 +178,7 @@ final class CYLSearchBottomBar {
     func detach() {
         scrollView = nil
         keyboard = nil
+        positionObservation = nil
         bottomConstraint = nil
     }
 }
