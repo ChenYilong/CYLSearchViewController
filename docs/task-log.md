@@ -5700,3 +5700,4 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   raised plus button takes taps over the bottom of the field (docs/bottom-search-bar.md).
   Missing: the defect (3); physical device and iOS 15, 16, 18 (1); VoiceOver on a device (1); all GitHub checks on the head
   (2); SonarCloud analysis of the head (1); the owner's acceptance of the rule departures (3).
+  CI on `159777a`: `Unit tests` was cancelled 4 times with no GitHub runner; the other checks passed, local CI 31/31.
