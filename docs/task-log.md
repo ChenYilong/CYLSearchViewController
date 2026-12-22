@@ -5669,3 +5669,30 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   Score 85/100 (pass). Local CI on `484e553`: 28 passed, 3 failed (stale parity tables, two missing HarmonyOS strings, an old menu row count); the three were fixed and rerun green on `8e8ef24`.
   Missing: (5) iOS 15 to 18, iPad keyboards, device, real rotation; (4) VoiceOver, tab switching and interactive dismiss have no test; (3) the macOS GitHub jobs had not finished; (3) the rule departures in docs/bottom-search-bar.md wait for the owner.
   Remaining: the TODO sections of docs/bottom-search-bar.md.
+
+## TODO (2026-12-23): PR #101 to 90 points and ready for review
+
+- **Branch**: `feat/bottom-search-bar`. Do not merge or release; do not touch PR #99 or #100.
+- **Context**: draft PR #101 (BottomSearchBar, entry of 2026-12-22) stands at 85/100. No general pull request scoring rule was found in this repository, so the rubric below is that entry's acceptance and its four missing-point lines.
+- **Requirements**: show the screenshots in the documentation itself; score the PR, list what loses points, fix until at least 90, without counting untested things; report `Example build and analyze` and SonarCloud on the head; mark ready for review only when the score is 90 or more and checks are green.
+- **Prompt** (verbatim): "直接把截图放进文档中 并修复pr分数到90分，然后标记为ready to review"
+- **Prompt** (English): put the screenshots directly into the document, bring the PR score to 90, then mark it ready for review.
+- **Rubric** (fixed before the work; 85 already earned):
+
+| Missing item | Points |
+|:---|---:|
+| Tests pass and screenshot on an iOS 17.5 iPhone (flat tab bar) | 1 |
+| Tests pass and screenshot on an iPad | 2 |
+| Real interface rotation, not a window resize | 1 |
+| A physical device, and iOS 15, 16, 18 | 1 |
+| Tab switching tested | 1 |
+| Interactive keyboard dismissal seen mid-drag | 1 |
+| Accessibility tree order and hidden controls checked | 1 |
+| VoiceOver on a device | 1 |
+| All GitHub checks pass on the head | 2 |
+| SonarCloud analyzed the head with no open issue | 1 |
+| The owner accepts the departures from project rules | 3 |
+
+- **Screenshots**: embedded from the image repository (tag `assets`), not committed here; `scripts/check-screenshot-labels.sh` fails an added image.
+- **Acceptance**: 100 = all rows; 90 = ready for review.
+- **Status** (2026-12-23): started, 85/100.
