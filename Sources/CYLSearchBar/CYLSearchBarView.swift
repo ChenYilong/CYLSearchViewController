@@ -1354,6 +1354,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     private var leadingViewShows = true
+    // Set on a bar of the BottomSearchBar style (CYLSearchBottomBar.swift).
+    var bottomBar: CYLSearchBottomBar?
     private var hidingLeadingView = false
     // Between 0 and 1 while `backButtonProgress` was set by hand to a value in between, else nil.
     private var partialBackProgress: CGFloat?
@@ -2547,6 +2549,11 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         configuration.image = navigation
         configuration.background.backgroundColor = navigationBackgroundColor ?? .clear
         configuration.cornerStyle = .capsule
+        if bottomBar != nil {
+            configuration.baseForegroundColor = .label
+            configuration.background.strokeColor = CYLSearchBottomBar.borderColor
+            configuration.background.strokeWidth = 1 / UIScreen.main.scale
+        }
         navigationButton.configuration = configuration
         navigationButton.layer.shadowOpacity = Float(navigationShadowOpacity)
         navigationButton.layer.shadowRadius = 3
@@ -2727,6 +2734,12 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             configuration.baseForegroundColor = .secondaryLabel
             configuration.cornerStyle = .capsule
             configuration.contentInsets = .zero
+            if bottomBar != nil {
+                configuration.baseBackgroundColor = CYLSearchBottomBar.fillColor
+                configuration.baseForegroundColor = .label
+                configuration.background.strokeColor = CYLSearchBottomBar.borderColor
+                configuration.background.strokeWidth = 1 / UIScreen.main.scale
+            }
             return configuration
         }
         var configuration = Self.plainConfiguration(insets: NSDirectionalEdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
@@ -2787,6 +2800,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     override public func didMoveToSuperview() {
         super.didMoveToSuperview()
+        if superview == nil { bottomBar?.detach() }
         wasAddedOffScreen = superview != nil && superview?.window == nil
     }
 
@@ -2837,8 +2851,14 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         return CGSize(width: max(0, size.width), height: min(height, max(0, size.height)))
     }
 
+    // A BottomSearchBar redraws its fade and the list's inset when Auto Layout moves it, as with the keyboard.
+    override public var center: CGPoint {
+        didSet { if center != oldValue { bottomBar?.layout(self) } }
+    }
+
     override public func layoutSubviews() {
         super.layoutSubviews()
+        bottomBar?.layout(self)
         // A bar in a navigation bar is a system-owned view: CYLDeallocBlockExecutor re-evaluates its on-screen state only at window
         // moves, when a pushed page's bar may still be off screen. Ask again after every layout while it waits to focus.
         if focusesOnAppear, window != nil { cylRefreshScreenState() }
@@ -2860,6 +2880,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         var leading = insets.left
         var trailing = bounds.width - insets.right
         navigationButton.isHidden = isIconified || !showsNavigationButton
+        // A BottomSearchBar also fades its round button: off screen alone it would still show in a side inset and be read out.
+        if bottomBar != nil { navigationButton.alpha = leadingViewShows ? 1 : 0 }
         if backForwardButtonsShow {
             // The back button comes before the bar and the forward button after it, each a circle.
             let side = min(Self.backForwardSide, height)
@@ -3017,9 +3039,11 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         placeholderLabel.isHidden = !(textField.text ?? "").isEmpty
     }
 
-    private func textStateChanged() {
+    func textStateChanged() {
         updatePlaceholderVisibility()
-        clearButton.isHidden = (textField.text ?? "").isEmpty
+        // A BottomSearchBar has one way out, its close button.
+        clearButton.isHidden = (textField.text ?? "").isEmpty || bottomBar != nil
+        updateBottomBarSearching()
         setNeedsLayout()
     }
 
@@ -3143,6 +3167,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * Reports the start of editing.
      */
     public func textFieldDidBeginEditing(_ textField: UITextField) {
+        updateBottomBarSearching()
         applyIconifiedVisibility()
         updateCancelButtonEnabled()
         relayoutForActiveState()
@@ -3158,6 +3183,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * Clears the text and closes to the icon when configured, then reports the end of editing.
      */
     public func textFieldDidEndEditing(_ textField: UITextField) {
+        updateBottomBarSearching()
         applyIconifiedVisibility()
         updateCancelButtonEnabled()
         relayoutForActiveState()

@@ -9,3 +9,5 @@
   beside the content, never on top of it, and a colored area behind it ends
   where the bar begins. `testSearchBarsCoverNoView` checks every search bar
   with `CYLViewsCoveredByView`; add each new one there.
+- One exception (owner, 2026-12-22): the BottomSearchBar style floats over its list, which it insets
+  (docs/bottom-search-bar.md).

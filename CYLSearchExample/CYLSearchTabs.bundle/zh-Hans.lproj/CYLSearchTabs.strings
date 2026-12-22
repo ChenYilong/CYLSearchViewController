@@ -24,3 +24,5 @@
 "demo.style.liquid" = "液态玻璃";
 "demo.style.flat" = "扁平";
 "demo.style.hint" = "在液态玻璃与扁平之间切换标签栏和标签列表";
+"demo.bottomSearchBar" = "底部搜索栏";
+"demo.bottomSearchBar.reverse" = "倒序排列";
