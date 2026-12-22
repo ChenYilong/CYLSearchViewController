@@ -5701,3 +5701,16 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   Missing: the defect (3); physical device and iOS 15, 16, 18 (1); VoiceOver on a device (1); all GitHub checks on the head
   (2); SonarCloud analysis of the head (1); the owner's acceptance of the rule departures (3).
   CI on `159777a`: `Unit tests` was cancelled 4 times with no GitHub runner; the other checks passed, local CI 31/31.
+  Update (2026-12-23): the checks and SonarCloud then passed on `cf7ca65`; the score was 92/100 and the PR was marked ready.
+
+## TODO (2026-12-23): BottomSearchBar in liquid glass
+
+- **Branch**: `feat/bottom-search-bar` (PR #101). Do not merge or release; do not change CYLTabBarController.
+- **Context**: with the liquid glass tab bar the page's content passes under it, and the raised plus button reaches above the safe area.
+- **Requirements**: a geometry protocol in the core (no CYLTabBarController import; defaults 16 / 12 unchanged); conformance in the example; side insets match the glass tab bar; a larger gap than flat; the bar fully above the tab bar and tappable while content passes under it; fade and list inset checked; minimize-on-scroll checked; screenshots of both styles from the image repository.
+- **Prompt** (verbatim): "advisor还需要考虑液态样式的时候的cyltabbar安全区，液态cyltabbar底部安全区左右安全区以及cylsearchbar与cyltabbar的间距在液态样式下要比扁平样式时更多。如有必要core核心层可以将cyltabbar作为可选的依赖项，通过版本管理工具比如spm是traits选择在cyl bottomsearchbar样式时引入cyltabbar。或者通过面向协议编程的方式不引入cyltabbar但通过协议约束安全区"
+- **Prompt** (English): handle the CYLTabBar safe area in liquid glass: its bottom and side insets, and a larger gap between the search bar and the tab bar than in the flat style; if needed make CYLTabBar an optional dependency (SwiftPM trait), or constrain the safe area through a protocol without importing it.
+- **Prompt** (verbatim, added): "特别考虑液态玻璃 允许内容穿透tabbar时候 cylsearchbar 也应在cyltabbar之上"
+- **Prompt** (English): in liquid glass, when content passes through the tab bar, the search bar must still be above CYLTabBar.
+- **Acceptance**: a hit test on the real CYLTabBarController shows the whole bar is tappable in liquid glass; tests pass in liquid and flat; screenshots; anything not run is marked UNVERIFIED.
+- **Status** (2026-12-23): started.
