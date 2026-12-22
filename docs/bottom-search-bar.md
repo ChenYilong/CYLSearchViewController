@@ -5,6 +5,11 @@ navigation bar) is unchanged. The design follows Orca's
 [`BottomSearchBar.tsx`](https://github.com/stablyai/orca/blob/main/mobile/src/components/nav-bar/BottomSearchBar.tsx) (MIT),
 written anew in UIKit; no code is copied.
 
+## Screenshots
+
+- ![BottomSearchBar, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-20261222.png) iOS Simulator, iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 484e553, 2026-12-22.
+- ![Design reference, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-reference-20261222.png) The owner's reference screenshots of Orca mobile (device and OS not recorded); compared with commit 484e553, 2026-12-22.
+
 ## Use
 
 ```swift

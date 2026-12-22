@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 617; DONE 583, N/A 34, TODO 0; score 100/100.
+Rows: 620; DONE 583, N/A 34, TODO 3; score 99/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -363,6 +363,9 @@ Rows: 617; DONE 583, N/A 34, TODO 0; score 100/100.
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | — | `CYLSearchBarItem.setBadgeTextAttributes` | DONE |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | — | `CYLSearchBarItem.badgeTextAttributes` | DONE |
 | `CYLSearchBarItem.actualBadgeSuperView()` | — | `CYLSearchBarItem.actualBadgeSuperView` | DONE |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | — | `CYLSearchBarView.bottomSearchBar` | TODO |
+| `CYLSearchBarView.bottomFadeColor` | `systemBackground` by default | `CYLSearchBarView.bottomFadeColor` | TODO |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | — | `CYLSearchBarView.installAtBottom` | TODO |
 | **protocol `CYLSearchControllerDelegate`** | QMUI `QMthe system search controllerDelegate` | CYLSearchViewDelegate | DONE |
 | `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:` | — | `CYLSearchViewDelegate.searchViewUpdateResults` | DONE |
 | `CYLSearchControllerDelegate.-searchController:didLoadSearchResultsTableView:` | — | `CYLSearchViewDelegate.searchViewDidLoadResultsTableView` | DONE |

@@ -5665,4 +5665,5 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - **Prompt** (English): keep the default navigation-bar style of CYLSearchBarView and add the style BottomSearchBar, embedded with CYLTabBar: it shows above the tab bar, and on top of the keyboard when the field is tapped, with a fixed gap, following Orca's BottomSearchBar.
 - **Placement rule**: this style floats over the list by design, against "a search bar never covers any view". The owner's request decides; the list is inset so its last row stays reachable.
 - **Acceptance**: 100 = every requirement verified by tests and simulator screenshots, local CI green, documents, draft PR. 60 = the style builds, tests pass, screenshots keyboard down and up.
-- **Status**: started.
+- **Status** (2026-12-22): implemented, 8 tests in `CYLSearchBottomBarTests` pass, screenshots in docs/bottom-search-bar.md, draft PR open.
+  Remaining: the TODO sections of docs/bottom-search-bar.md (other platforms; iOS 15 to 18, iPad, device, real rotation, VoiceOver).

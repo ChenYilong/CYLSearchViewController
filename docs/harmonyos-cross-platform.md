@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (642 of 642 rows; API 617/617, demos 25/25; TODO left 0).
+Score: 99/100 (642 of 645 rows; API 617/620, demos 25/25; TODO left 3).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -544,6 +544,9 @@ Score: 100/100 (642 of 642 rows; API 617/617, demos 25/25; TODO left 0).
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | `CYLSearchBarItem.setBadgeTextAttributes` |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | `CYLSearchBarItem.badgeTextAttributes` |
 | `CYLSearchBarItem.actualBadgeSuperView()` | `CYLSearchBarItem.itemView` (the item's `CYLTagButton`, which draws the badge) |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | TODO |
+| `CYLSearchBarView.bottomFadeColor` | TODO |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | TODO |
 | **protocol `CYLSearchControllerDelegate`** | `CYLSearchControllerDelegate` |
 | `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:` | `CYLSearchControllerDelegate.searchControllerUpdateResultsForSearchString` |
 | `CYLSearchControllerDelegate.-searchController:didLoadSearchResultsTableView:` | `CYLSearchControllerDelegate.searchControllerDidLoadSearchResultsTableView` |
