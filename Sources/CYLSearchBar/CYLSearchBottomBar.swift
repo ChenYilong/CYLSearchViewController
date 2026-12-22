@@ -8,6 +8,29 @@
 
 import UIKit
 
+/**
+ * The room a BottomSearchBar leaves around itself, for a host whose tab bar covers more than the safe area or floats inset
+ * from the screen's edges. The bar asks its view controller, else that controller's tab bar controller, at every layout.
+ */
+@MainActor
+@objc public protocol CYLSearchBottomBarGeometry {
+    /**
+     * The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol.
+     * Over the keyboard the bar keeps 8.
+     */
+    func bottomBarRestingGap(in view: UIView) -> CGFloat
+    /**
+     * The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol.
+     * It replaces the bar's left and right `contentInsets`.
+     */
+    func bottomBarSideInset(in view: UIView) -> CGFloat
+    /**
+     * The height from the bottom of `view` that is covered, such as by a floating tab bar or a raised button on it.
+     * The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide.
+     */
+    func bottomBarCoveredHeight(in view: UIView) -> CGFloat
+}
+
 extension CYLSearchBarView {
 
     /**
@@ -52,8 +75,8 @@ extension CYLSearchBarView {
 
     /**
      * Puts a BottomSearchBar at the bottom of the view controller's view: 16 pt above its bottom safe area (the tab bar, or the
-     * home indicator while the tab bar is hidden) and 8 pt above the keyboard, following it through show, hide and interactive
-     * dismissal. `scrollView`, the page's list, gets a bottom content inset so that the bar never hides its last row.
+     * home indicator while it is hidden) and 8 pt above the keyboard, following show, hide and interactive dismissal.
+     * `scrollView` gets a bottom content inset so the last row stays reachable. See `CYLSearchBottomBarGeometry`.
      */
     @objc(installAtBottomOfViewController:scrollView:)
     public func installAtBottom(of viewController: UIViewController, scrollView: UIScrollView?) {
@@ -69,6 +92,7 @@ extension CYLSearchBarView {
         // Above the rows a list adds later.
         layer.zPosition = 1
         bottomBar.scrollView = scrollView
+        bottomBar.viewController = viewController
         // Auto Layout moves the bar without laying it out, as with the keyboard: redraw the fade and the list's inset then too.
         bottomBar.positionObservation = layer.observe(\.position) { [weak self] _, _ in
             MainActor.assumeIsolated {
@@ -89,8 +113,8 @@ extension CYLSearchBarView {
 
     private func bottomBarKeyboardChanged() {
         guard let bottomBar, let host = superview, let keyboard = bottomBar.keyboard else { return }
-        let isUp = keyboard.overlap > host.safeAreaInsets.bottom
-        bottomBar.bottomConstraint?.constant = -(isUp ? CYLSearchBottomBar.keyboardGap : CYLSearchBottomBar.restingGap)
+        bottomBar.isKeyboardUp = keyboard.overlap > host.safeAreaInsets.bottom
+        bottomBar.applyGeometry(self, in: host)
         // Posted inside the keyboard's animation: laying out here moves the bar with it.
         if window != nil { host.layoutIfNeeded() }
     }
@@ -116,6 +140,7 @@ extension CYLSearchBarView {
 }
 
 // The state of a BottomSearchBar.
+@MainActor
 final class CYLSearchBottomBar {
 
     static let controlSize: CGFloat = 44
@@ -129,6 +154,10 @@ final class CYLSearchBottomBar {
     var fadeColor: UIColor? = .systemBackground
     var bottomConstraint: NSLayoutConstraint?
     var keyboard: CYLSearchKeyboardOverlap?
+    var isKeyboardUp = false
+    weak var viewController: UIViewController?
+    // Whether a geometry set the side insets, to give the style's own back once it is gone.
+    private var hasGeometrySides = false
     var positionObservation: NSKeyValueObservation?
     weak var scrollView: UIScrollView? {
         didSet {
@@ -144,6 +173,7 @@ final class CYLSearchBottomBar {
     // Draws the fade and insets the list, after the bar moved or changed size.
     func layout(_ bar: CYLSearchBarView) {
         guard let host = bar.superview else { return }
+        applyGeometry(bar, in: host)
         let frame = bar.frame
         guard frame.height > 0 else { return }
         if fade.superlayer !== bar.layer { bar.layer.insertSublayer(fade, at: 0) }
@@ -158,6 +188,26 @@ final class CYLSearchBottomBar {
         fade.isHidden = color == nil
         CATransaction.commit()
         insetScrollView(barTop: frame.minY, in: host)
+    }
+
+    // Where the bar rests and how far it stands off the sides, asked anew each time: a tab bar hides, shrinks or changes style.
+    func applyGeometry(_ bar: CYLSearchBarView, in host: UIView) {
+        let geometry = (viewController as? CYLSearchBottomBarGeometry)
+            ?? (viewController?.tabBarController as? CYLSearchBottomBarGeometry)
+        var constant = -Self.keyboardGap
+        if !isKeyboardUp {
+            let covered = geometry?.bottomBarCoveredHeight(in: host) ?? 0
+            let gap = geometry?.bottomBarRestingGap(in: host) ?? Self.restingGap
+            constant = -(max(0, covered - host.safeAreaInsets.bottom) + gap)
+        }
+        if let bottomConstraint, abs(bottomConstraint.constant - constant) > 0.1 { bottomConstraint.constant = constant }
+        guard geometry != nil || hasGeometrySides else { return }
+        hasGeometrySides = geometry != nil
+        let side = geometry?.bottomBarSideInset(in: host) ?? Self.sideMargin
+        if bar.contentInsets.left != side || bar.contentInsets.right != side {
+            bar.contentInsets.left = side
+            bar.contentInsets.right = side
+        }
     }
 
     private func insetScrollView(barTop: CGFloat, in host: UIView) {
@@ -180,5 +230,6 @@ final class CYLSearchBottomBar {
         keyboard = nil
         positionObservation = nil
         bottomConstraint = nil
+        viewController = nil
     }
 }

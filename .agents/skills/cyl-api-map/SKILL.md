@@ -15,7 +15,7 @@ Checked against commit e2b43c20 (2026-12-16).
 
 | Need | Public API |
 |:---|:---|
-| A search bar at the bottom, above the tab bar | `CYLSearchBarView.bottomSearchBar(placeholder:)`, `installAtBottom(of:scrollView:)`, `bottomFadeColor`; optional round button: `navigationImage`, `navigationHandler` (docs/bottom-search-bar.md) |
+| A search bar at the bottom, above the tab bar | `CYLSearchBarView.bottomSearchBar(placeholder:)`, `installAtBottom(of:scrollView:)`, `bottomFadeColor`; room for a floating tab bar: conform to `CYLSearchBottomBarGeometry`; optional round button: `navigationImage`, `navigationHandler` (docs/bottom-search-bar.md) |
 | A search bar (one field) | `CYLSearchBarView` (`mode = .single`, the default), `CYLSearchBarViewDelegate` (all methods optional); style: `appearanceStyle` (`CYLSearchBarAppearance`, `applyDefaultAppearance()`), `searchBarStyle` (`.plain`, `.bordered`), `applyPreset(_:)` with `CYLSearchBarPreset`, `applyNavigationFieldStyle()` (a new bar already has this look) |
 | Search controller around a table (header bar or navigation item) | `CYLSearchController(contentsViewController:)`, `installSearchBar(asHeaderOf:)`, `install(in:)` (navigation item), `showSearch(animated:)`, `closeSearch(animated:)`, `searchResultsDelegate` (weak: keep your own reference), `CYLSearchControllerDelegate` (one required method), `snapsHeaderSearchBar`; table-view-controller form: subclass `CYLSearchTableViewController` (`showsSearchBar`, `setUpSearchBar()`) |
 | Address completion, settings from a dictionary | `CYLSearchURLCompletion` (default engine Google; no scheme allow-list); `CYLSearchViewSettings` (property names as keys; used by the Flutter and React Native hosts) |

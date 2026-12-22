@@ -187,6 +187,69 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(page.tableView.contentInset.bottom, 0, accuracy: 0.5)
     }
 
+    func testAHostGeometryDecidesTheRoomWhileContentPassesUnder() {
+        let page = CYLSearchGeometryPage()
+        _ = show(page)
+        let table = UITableView(frame: page.view.bounds)
+        let source = CYLSearchBottomBarRows()
+        table.dataSource = source
+        // A host that ignores the safe area for its content: the whole inset is the bar's.
+        table.contentInsetAdjustmentBehavior = .never
+        page.view.addSubview(table)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: "Search")
+        bar.navigationImage = UIImage(systemName: "slider.horizontal.3")
+        bar.installAtBottom(of: page, scrollView: table)
+        spin()
+        XCTAssertEqual(page.view.bounds.maxY - bar.frame.maxY, 200 + 24, accuracy: 0.5)
+        XCTAssertEqual(bar.navigationButton.frame.minX, 30, accuracy: 0.5)
+        XCTAssertEqual(bar.bounds.width - bar.fieldView.frame.maxX, 30, accuracy: 0.5)
+        XCTAssertEqual(table.frame.maxY, page.view.bounds.maxY, "content still reaches the bottom edge")
+        XCTAssertEqual(table.contentInset.bottom, page.view.bounds.maxY - bar.frame.minY, accuracy: 0.5)
+
+        // Over the keyboard the covered height no longer counts.
+        postKeyboard(height: 336)
+        spin()
+        XCTAssertEqual(page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom }?.constant, -8)
+    }
+
+    // The example's real CYLTabBarController: the whole bar takes its own taps, the raised plus button none of them.
+    func testWholeBarIsTappableAboveTheGlassTabBar() throws {
+        guard #available(iOS 26.0, *), CYLDemoAppearance.usesLiquidGlass else {
+            throw XCTSkip("liquid glass only; the flat bar keeps 16 pt (docs/bottom-search-bar.md)")
+        }
+        let appWindow = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+            .flatMap(\.windows).first { $0.rootViewController is UITabBarController })
+        let tabs = try XCTUnwrap(appWindow.rootViewController as? UITabBarController)
+        let selected = tabs.selectedIndex
+        appWindow.makeKeyAndVisible()
+        tabs.selectedIndex = 1
+        let navigation = try XCTUnwrap(tabs.selectedViewController as? UINavigationController)
+        let page = CYLSearchBottomBarDemoViewController()
+        navigation.pushViewController(page, animated: false)
+        defer {
+            navigation.popViewController(animated: false)
+            tabs.selectedIndex = selected
+        }
+        spin(1.5)
+        let bar = page.searchBar
+        let frame = bar.convert(bar.bounds, to: appWindow)
+        XCTAssertLessThanOrEqual(frame.maxY, tabs.tabBar.convert(tabs.tabBar.bounds, to: appWindow).minY - 21 + 0.5)
+        XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 21, accuracy: 0.5)
+        for x in stride(from: frame.minX + 22, through: frame.maxX - 22, by: 8) {
+            for y in [frame.minY + 1, frame.midY, frame.maxY - 1] {
+                let hit = appWindow.hitTest(CGPoint(x: x, y: y), with: nil)
+                XCTAssertTrue(hit?.isDescendant(of: bar) == true, "\(x), \(y) hits \(String(describing: hit))")
+            }
+        }
+        // The last row still scrolls clear of the bar.
+        let last = IndexPath(row: 29, section: 0)
+        page.tableView.scrollToRow(at: last, at: .bottom, animated: false)
+        page.tableView.layoutIfNeeded()
+        XCTAssertLessThanOrEqual(page.tableView.convert(page.tableView.rectForRow(at: last), to: appWindow).maxY, frame.minY + 0.5)
+        // The list still runs under the glass.
+        XCTAssertEqual(page.tableView.convert(page.tableView.bounds, to: appWindow).maxY, appWindow.bounds.maxY, accuracy: 0.5)
+    }
+
     func testDefaultBarIsUnchanged() {
         let bar = CYLSearchBarView()
         XCTAssertNil(bar.bottomFadeColor)
@@ -203,4 +266,10 @@ private final class CYLSearchBottomBarRows: NSObject, UITableViewDataSource {
     func tableView(_: UITableView, cellForRowAt _: IndexPath) -> UITableViewCell {
         UITableViewCell(style: .default, reuseIdentifier: nil)
     }
+}
+
+private final class CYLSearchGeometryPage: UIViewController, CYLSearchBottomBarGeometry {
+    func bottomBarRestingGap(in _: UIView) -> CGFloat { 24 }
+    func bottomBarSideInset(in _: UIView) -> CGFloat { 30 }
+    func bottomBarCoveredHeight(in _: UIView) -> CGFloat { 200 }
 }
