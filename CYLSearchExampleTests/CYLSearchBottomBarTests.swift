@@ -60,7 +60,10 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(bar.frame.height, 44, accuracy: 0.5)
         XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
         let barTop = bar.convert(bar.bounds, to: window).minY
-        XCTAssertLessThan(bar.convert(bar.bounds, to: window).maxY, tabs.tabBar.convert(tabs.tabBar.bounds, to: window).minY)
+        // iPadOS shows the tabs at the top: there is no tab bar under the page to compare with.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertLessThan(bar.convert(bar.bounds, to: window).maxY, tabs.tabBar.convert(tabs.tabBar.bounds, to: window).minY)
+        }
 
         // The last row scrolls clear of the bar.
         let table = page.tableView
@@ -79,6 +82,23 @@ final class CYLSearchBottomBarTests: XCTestCase {
         spin()
         XCTAssertGreaterThanOrEqual(page.searchBar.frame.maxY, before)
         XCTAssertEqual(gapAboveSafeArea(page.searchBar, in: page.view), 16, accuracy: 0.5)
+    }
+
+    func testSwitchingTabsKeepsTheBarAndTheInset() {
+        let page = CYLSearchBottomBarDemoViewController()
+        let tabs = show(page)
+        tabs.viewControllers = (tabs.viewControllers ?? []) + [UIViewController()]
+        let frame = page.searchBar.frame
+        let inset = page.tableView.contentInset.bottom
+        tabs.selectedIndex = 1
+        spin()
+        XCTAssertTrue(tabs.selectedViewController !== page.navigationController)
+        tabs.selectedIndex = 0
+        spin()
+        XCTAssertNotNil(page.searchBar.window)
+        XCTAssertEqual(page.searchBar.frame, frame)
+        XCTAssertEqual(page.tableView.contentInset.bottom, inset, accuracy: 0.5, "the inset is added once")
+        XCTAssertEqual(page.view.subviews.filter { $0 is CYLSearchBarView }.count, 1)
     }
 
     func testBarFollowsTheWindowSizeAsOnRotation() {

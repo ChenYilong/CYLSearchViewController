@@ -9,6 +9,7 @@ written anew in UIKit; no code is copied.
 
 - ![BottomSearchBar, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-20261222.png) iOS Simulator, iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 484e553, 2026-12-22.
 - ![Design reference, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-reference-20261222.png) The owner's reference screenshots of Orca mobile (device and OS not recorded); compared with commit 484e553, 2026-12-22.
+- ![BottomSearchBar on iOS 17.5 and iPad](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-devices-20261223.png) iOS Simulator: iPhone 15 (iOS 17.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit a845e8c (library and example), 2026-12-23 NZDT.
 
 ## Use
 
@@ -61,8 +62,18 @@ None of them has this style yet. Each needs, in its core:
 | Flutter, React Native | the style passed through the bridge; keyboard insets of the host framework |
 | WeChat mini program | a `cyl-search-bar` mode, `wx.onKeyboardHeightChange`, safe area padding |
 
+## Verified (2026-12-23, simulators)
+
+- `CYLSearchBottomBarTests`, 9 of 9 on iOS 17.5 (iPhone 15), iOS 26.5 (iPhone 17) and iPadOS 26.5 (iPad Pro 11-inch).
+- Real interface rotation to landscape and back on the same three, with a temporary test and a temporary landscape entry in
+  `Info.plist` (the example itself is portrait only): the bar keeps the safe area width and the 16 pt gap.
+- Interactive dismissal on iOS 17.5 with a slow real-pointer drag: the bar follows the keyboard mid-drag and ends at rest. One
+  recorded frame shows a list row between the bar and the lagging keyboard.
+- Accessibility tree on iOS 17.5 and iPad: at rest the round button ("Reverse order" in the example) then the field; while
+  searching the field then "Cancel", and the hidden round button is not exposed.
+- Raised plus button on iOS 17.5 (flat tab bar): about 3 pt below the bar, judged by eye.
+
 ## TODO: iOS not verified
 
-- iOS 15 to 18 (flat tab bar), iPad (docked, floating and split keyboards), a device, and a real rotation: the test only
-  resizes the window.
-- VoiceOver order of the bar and the list.
+- iOS 15, 16 and 18, iPad floating and split keyboards, a physical device.
+- VoiceOver on a device.
