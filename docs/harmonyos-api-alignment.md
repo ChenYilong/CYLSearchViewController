@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 620; implemented or N/A 617, TODO 3; score 99/100.
+Rows: 624; implemented or N/A 617, TODO 7; score 98/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -340,9 +340,13 @@ Rows: 620; implemented or N/A 617, TODO 3; score 99/100.
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | The badge text attributes for a state. CYLBadge takes the font and the foreground color; other keys have no effect. | `CYLSearchBarItem.setBadgeTextAttributes` |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | The badge text attributes set for a state, or nil. | `CYLSearchBarItem.badgeTextAttributes` |
 | `CYLSearchBarItem.actualBadgeSuperView()` | The view the badge is drawn in (the item view). | `CYLSearchBarItem.itemView` (the item's `CYLTagButton`, which draws the badge) |
+| **protocol `CYLSearchBottomBarGeometry`** | The room a BottomSearchBar leaves around itself, for a host whose tab bar covers more than the safe area or floats inset from the screen's edges. The bar asks its view controller, else that controller's tab bar controller, at every layout. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol. Over the keyboard the bar keeps 8. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol. It replaces the bar's left and right `contentInsets`. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | The height from the bottom of `view` that is covered, such as by a floating tab bar or a raised button on it. The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide. | TODO |
 | `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage` and `navigationHandler` for a round button before the fi… | TODO |
 | `CYLSearchBarView.bottomFadeColor` | The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none. Other bars ignore it. | TODO |
-| `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view: 16 pt above its bottom safe area (the tab bar, or the home indicator while the tab bar is hidden) and 8 pt above the keyboard, following it through show, hide and intera… | TODO |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view: 16 pt above its bottom safe area (the tab bar, or the home indicator while it is hidden) and 8 pt above the keyboard, following show, hide and interactive dismissal. `sc… | TODO |
 | **protocol `CYLSearchControllerDelegate`** | What a `CYLSearchController` asks of its owner (QMUI `QMthe system search controllerDelegate`): the search results (called on every text change) and the data source and delegate of the results table view, plus optional life cycle callbacks. | `CYLSearchControllerDelegate` |
 | `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:` | Called when the text of the search bar changes, also with "" (the first activation, all text deleted, the clear button), as UIKit does. Reload `searchController.tableView` here. | `CYLSearchControllerDelegate.searchControllerUpdateResultsForSearchString` |
 | `CYLSearchControllerDelegate.-searchController:didLoadSearchResultsTableView:` | Called once when the results table view is created, to register cells or change its style. | `CYLSearchControllerDelegate.searchControllerDidLoadSearchResultsTableView` |

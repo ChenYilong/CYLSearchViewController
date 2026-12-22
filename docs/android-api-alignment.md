@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 620; DONE 583, N/A 34, TODO 3; score 99/100.
+Rows: 624; DONE 583, N/A 34, TODO 7; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -363,6 +363,10 @@ Rows: 620; DONE 583, N/A 34, TODO 3; score 99/100.
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | — | `CYLSearchBarItem.setBadgeTextAttributes` | DONE |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | — | `CYLSearchBarItem.badgeTextAttributes` | DONE |
 | `CYLSearchBarItem.actualBadgeSuperView()` | — | `CYLSearchBarItem.actualBadgeSuperView` | DONE |
+| **protocol `CYLSearchBottomBarGeometry`** | — | CYLSearchBottomBarGeometry | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | — | `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | — | `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | — | `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
 | `CYLSearchBarView.bottomSearchBar(placeholder:)` | — | `CYLSearchBarView.bottomSearchBar` | TODO |
 | `CYLSearchBarView.bottomFadeColor` | `systemBackground` by default | `CYLSearchBarView.bottomFadeColor` | TODO |
 | `CYLSearchBarView.installAtBottom(of:scrollView:)` | — | `CYLSearchBarView.installAtBottom` | TODO |

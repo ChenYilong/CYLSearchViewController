@@ -38,7 +38,7 @@ rows with a TypeScript counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [react-native-reverse-api-alignment.md](react-native-reverse-api-alignment.md), 75 | 100 |
 
 <!-- react-native-api-alignment:begin -->
-Rows: 620; counterpart 518, N/A 98, TODO 4; score 99/100 (counterpart or N/A / rows).
+Rows: 624; counterpart 518, N/A 98, TODO 8; score 98/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | React Native (TypeScript API) |
 | :--- | :--- | :--- |
@@ -346,9 +346,13 @@ Rows: 620; counterpart 518, N/A 98, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | The badge text attributes for a state. CYLBadge takes the font and the foreground color; other keys have no effect. | `CYLSearchBarItem.badgeTextAttributes` (a map by state) [Android only: the iOS bridge does not implement `badgeTextAttributes`] |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | The badge text attributes set for a state, or nil. | `CYLSearchBarItem.badgeTextAttributes` (a map by state) [Android only: the iOS bridge does not implement `badgeTextAttributes`] |
 | `CYLSearchBarItem.actualBadgeSuperView()` | The view the badge is drawn in (the item view). | N/A: an iOS view object; no native view handle crosses to TypeScript (its settings are their own rows) |
+| `CYLSearchBottomBarGeometry` | The room a BottomSearchBar leaves around itself, for a host whose tab bar covers more than the safe area or floats inset from the screen's edges. The bar asks its view controller, else that controller's tab bar controller, at every layout. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol. Over the keyboard the bar keeps 8. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol. It replaces the bar's left and right `contentInsets`. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | The height from the bottom of `view` that is covered, such as by a floating tab bar or a raised button on it. The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide. | TODO |
 | `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage` and `navigationHandler` for a round button before the fi… | TODO |
 | `CYLSearchBarView.bottomFadeColor` | The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none. Other bars ignore it. | TODO |
-| `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view: 16 pt above its bottom safe area (the tab bar, or the home indicator while the tab bar is hidden) and 8 pt above the keyboard, following it through show, hide and intera… | TODO |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view: 16 pt above its bottom safe area (the tab bar, or the home indicator while it is hidden) and 8 pt above the keyboard, following show, hide and interactive dismissal. `sc… | TODO |
 | `CYLSearchControllerDelegate` | What a `CYLSearchController` asks of its owner (QMUI `QMthe system search controllerDelegate`): the search results (called on every text change) and the data source and delegate of the results table view, plus optional life cycle callbacks. | `CYLSearchListView.onUpdateResults`, `CYLSearchListView.results` |
 | `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:` | Called when the text of the search bar changes, also with "" (the first activation, all text deleted, the clear button), as UIKit does. Reload `searchController.tableView` here. | `CYLSearchListView.onUpdateResults`, `CYLSearchListView.results` |
 | `CYLSearchControllerDelegate.-searchController:didLoadSearchResultsTableView:` | Called once when the results table view is created, to register cells or change its style. | N/A: hands over a native table view to configure; no native view handle crosses to TypeScript |

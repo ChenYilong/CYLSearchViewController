@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 99/100 (642 of 645 rows; API 617/620, demos 25/25; TODO left 3).
+Score: 98/100 (642 of 649 rows; API 617/624, demos 25/25; TODO left 7).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -544,6 +544,10 @@ Score: 99/100 (642 of 645 rows; API 617/620, demos 25/25; TODO left 3).
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | `CYLSearchBarItem.setBadgeTextAttributes` |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | `CYLSearchBarItem.badgeTextAttributes` |
 | `CYLSearchBarItem.actualBadgeSuperView()` | `CYLSearchBarItem.itemView` (the item's `CYLTagButton`, which draws the badge) |
+| **protocol `CYLSearchBottomBarGeometry`** | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
 | `CYLSearchBarView.bottomSearchBar(placeholder:)` | TODO |
 | `CYLSearchBarView.bottomFadeColor` | TODO |
 | `CYLSearchBarView.installAtBottom(of:scrollView:)` | TODO |
