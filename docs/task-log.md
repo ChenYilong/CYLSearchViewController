@@ -5655,3 +5655,14 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - Prompt (verbatim): "Investigate and fix the \"shared CI gap\" in ChenYilong/CYLSearchViewController (iOS + Android share CI)." The exact gap was not named.
 - Finding: AGENTS.md (tag `scripts`) says `bash scripts/check-scripts-registry.sh` must pass, but no workflow and no step of `scripts/local-ci.sh` ran it, so a script without a registry row passed CI on every platform. (`check-commit-message.sh` is a commit-time hook check and `check-maven-gate.sh` asks the network; both stay manual.)
 - Fix: step in the `shellcheck` job of `ios.yml`, matching step in `scripts/local-ci.sh`, rows in `docs/instructions/ci-cd.md` and `scripts/` registry. Checked: registry ok (58 entries), shellcheck and actionlint clean, local-ci parity step passes. Not checked on GitHub yet.
+
+## TODO (2026-12-22): BottomSearchBar style of CYLSearchBarView (iOS)
+
+- **Branch**: `feat/bottom-search-bar` from `master`. Do not touch PR #99 or #100.
+- **Context**: design reference Orca `mobile/src/components/nav-bar/BottomSearchBar.tsx` (MIT), reimplemented natively, no code copied; owner screenshots, keyboard down and up.
+- **Requirements**: keep the default navigation-bar style unchanged; new BottomSearchBar style above the CYLTabBarController tab bar; on the keyboard when editing; fixed gaps (16 pt at rest, 8 pt over the keyboard); left button configurable, hidden when unset; safe area, keyboard show, hide and interactive dismiss, tab switch, hidden tab bar, rotation, list inset; iOS only, list the other platforms' work; no change in CYLTabBarController; draft PR with screenshots; no merge, no release.
+- **Prompt** (verbatim): "cylsearchbarview 在保留默认嵌入导航栏的样式基础上， 新增样式BottomSearchBar， 嵌入cyltabbar ， 样式描述如下， 用户调用此样式初始化后， cylsearchbarview显示在CYLTabBar 上方， 当点击弹出输入框时候， cylsearchbarview还是和原来一样显示在输入框顶端。 除此之外中间保持固定的间距， ，以下面的效果为准。那么就去 orca的BottomSearchBar实现为准，效果见附件 代码见https://github.com/stablyai/orca/blob/main/mobile/src/components/nav-bar/BottomSearchBar.tsx"
+- **Prompt** (English): keep the default navigation-bar style of CYLSearchBarView and add the style BottomSearchBar, embedded with CYLTabBar: it shows above the tab bar, and on top of the keyboard when the field is tapped, with a fixed gap, following Orca's BottomSearchBar.
+- **Placement rule**: this style floats over the list by design, against "a search bar never covers any view". The owner's request decides; the list is inset so its last row stays reachable.
+- **Acceptance**: 100 = every requirement verified by tests and simulator screenshots, local CI green, documents, draft PR. 60 = the style builds, tests pass, screenshots keyboard down and up.
+- **Status**: started.
