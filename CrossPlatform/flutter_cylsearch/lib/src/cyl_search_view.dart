@@ -2226,6 +2226,10 @@ class CYLSearchBarView extends StatefulWidget {
   State<CYLSearchBarView> createState() => _CYLSearchBarViewState();
 }
 
+/// The BottomSearchBar's height: 44, or more so that the field's 17 text is not cut at a large system font size.
+@visibleForTesting
+double cylBottomSearchBarHeight(TextScaler scaler) => math.max(44, (scaler.scale(17) * 1.2).ceilToDouble() + 12);
+
 /// The space below a BottomSearchBar while the keyboard is up, so that it never drops as the keyboard starts to show:
 /// `keyboard` is the window's inset, `restBelow` the room between the page and the window's bottom with the keyboard down,
 /// `restInset` the bar's space below it then. A `resized` page (a Scaffold that ends at the keyboard) moves up by itself.
@@ -2248,7 +2252,6 @@ class _CYLSearchBottomBarHost extends StatefulWidget {
 
   // The side margin the native view draws itself.
   static const double _nativeSideInset = 12;
-  static const double _height = 44;
   static const double _keyboardGap = 8;
   static const double _fadeHeight = 36;
 
@@ -2324,7 +2327,7 @@ class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> with W
                 restInset: _restInset ?? widget.coveredHeight + widget.restingGap,
                 resized: resized)
             : inset;
-        const height = _CYLSearchBottomBarHost._height;
+        final height = cylBottomSearchBarHeight(MediaQuery.textScalerOf(context));
         const fadeHeight = _CYLSearchBottomBarHost._fadeHeight;
         final covered = gap + height;
         // The fade ends where a floating tab bar begins (iOS): nothing is painted under it.

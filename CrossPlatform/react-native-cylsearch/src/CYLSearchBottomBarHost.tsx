@@ -19,7 +19,8 @@ import {
   type ViewStyle,
 } from 'react-native';
 
-const BAR_HEIGHT = 44;
+import { cylBottomSearchBarHeight } from './barHeight';
+const BAR_HEIGHT = cylBottomSearchBarHeight();
 const RESTING_GAP = 16;
 // The side margin the native view draws itself.
 const NATIVE_SIDE_INSET = 12;
