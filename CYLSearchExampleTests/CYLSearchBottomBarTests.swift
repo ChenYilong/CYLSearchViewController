@@ -538,6 +538,21 @@ final class CYLSearchBottomBarTests: XCTestCase {
         assertBar(bar, restsOver: keyboard)
     }
 
+    // A pushed page's keyboard goes away with the page: the bar below rests again once the pop has ended.
+    func testPoppingAPageWithTheKeyboardUpLeavesTheBarAtRest() throws {
+        let page = CYLSearchBottomBarDemoViewController()
+        let tabs = show(page)
+        let navigation = try XCTUnwrap(tabs.viewControllers?.first as? UINavigationController)
+        let pushed = UIViewController()
+        navigation.pushViewController(pushed, animated: true)
+        spin(1.5)
+        try showKeyboard(on: pushed.view)
+        navigation.popViewController(animated: true)
+        spin(2)
+        XCTAssertEqual(bottomConstant(page.searchBar, in: page.view), -16)
+        XCTAssertEqual(gapAboveSafeArea(page.searchBar, in: page.view), 16, accuracy: 0.5)
+    }
+
     // A real keyboard over a `UITableViewController`, which makes its own room too: the bar's inset adds nothing on top.
     func testTableViewControllerWithTheKeyboardUpEndsTheLastRowAboveTheFade() throws {
         let page = UITableViewController(style: .plain)

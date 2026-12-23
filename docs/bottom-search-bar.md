@@ -132,6 +132,9 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
+- 2026-12-24, iOS 27.2: after popping a page whose keyboard was up, the bar below kept the 8 pt keyboard gap, because
+  the guide still showed that keyboard. The bar now takes what UIKit's keyboard notifications last said, and reads the
+  guide only before the first one (`testPoppingAPageWithTheKeyboardUpLeavesTheBarAtRest`, passed on 17.5 and 27.2).
 - 2026-12-24, keyboard tests, now skipped by UIKit's own keyboard notification: on iOS 17.5 (iPhone 15) a keyboard was up
   and the view's `keyboardLayoutGuide`, first read then, still said it was down, so a bar installed at that moment rested
   16 pt above the home indicator, under the keyboard. The bar now calls `reloadInputViews()` on the focused text field when

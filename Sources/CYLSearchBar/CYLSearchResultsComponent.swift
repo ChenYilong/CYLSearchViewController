@@ -126,6 +126,8 @@ final class CYLSearchKeyboardOverlap: NSObject {
         return max(0, host.bounds.maxY - local.minY)
     }
     private var keyboardFrame: CGRect?
+    // Whether UIKit has said anything about the keyboard since this began to listen.
+    private(set) var hasReported = false
     private let host: () -> UIView?
     private let changed: () -> Void
 
@@ -145,11 +147,13 @@ final class CYLSearchKeyboardOverlap: NSObject {
 
     @objc private func keyboardChanged(_ notification: Notification) {
         keyboardFrame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+        hasReported = true
         changed()
     }
 
     @objc private func keyboardHidden(_ notification: Notification) {
         keyboardFrame = nil
+        hasReported = true
         changed()
     }
 }

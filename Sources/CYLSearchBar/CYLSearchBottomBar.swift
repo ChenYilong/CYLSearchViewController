@@ -107,17 +107,24 @@ extension CYLSearchBarView {
         readBottomBarKeyboard()
     }
 
-    // Installed, or brought to a window, while the keyboard is already up: no notification will say so.
+    // Installed, or brought to a window: what UIKit last reported holds. A keyboard already up then is read from the guide,
+    // which during a pop still shows the popped page's keyboard.
     func readBottomBarKeyboard() {
-        guard let bottomBar, bottomBar.isDocked, let view = superview, view === bottomBar.host, view.window != nil else { return }
+        guard let bottomBar, bottomBar.isDocked, let view = superview, view === bottomBar.host, view.window != nil,
+              let keyboard = bottomBar.keyboard else { return }
         view.layoutIfNeeded()
-        // A guide first read while the keyboard is up can still say it is down (iOS 17.5): reloading the input views of the
-        // field that has the focus makes UIKit report the keyboard again.
-        if !Self.isKeyboard(over: view), let field = view.window.flatMap(Self.firstResponder(in:)), field is UITextInput {
-            field.reloadInputViews()
-            view.layoutIfNeeded()
+        if keyboard.hasReported {
+            bottomBar.isKeyboardUp = keyboard.overlap > view.safeAreaInsets.bottom
+        } else {
+            // A guide first read while the keyboard is up can still say it is down (iOS 17.5): reloading the input views of
+            // the field that has the focus makes UIKit report the keyboard.
+            if !Self.isKeyboard(over: view), let field = view.window.flatMap(Self.firstResponder(in:)), field is UITextInput {
+                field.reloadInputViews()
+                view.layoutIfNeeded()
+            }
+            // Reloading may have reported it already.
+            bottomBar.isKeyboardUp = keyboard.hasReported ? keyboard.overlap > view.safeAreaInsets.bottom : Self.isKeyboard(over: view)
         }
-        bottomBar.isKeyboardUp = Self.isKeyboard(over: view)
         bottomBar.applyGeometry(self, in: view)
     }
 
