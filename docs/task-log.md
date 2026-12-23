@@ -5844,3 +5844,9 @@ Flutter, checked in the pinned `flutter_cyltabbar` (b10d4702): `CYLTabBar` sizes
 plus button's rise, and keeps that height private (`cyl_tab_bar.dart`, `_height`, set by `onTabBarLayout`). No public API
 gives the bar's height without the rise, so the 21 pt gap over the capsule needs a CYLTabBarController change. That
 repository is not edited here (owner: stop and report). React Native and the other platforms: not checked for this.
+
+### Second run (2026-12-24 07:12 to 07:20 NZDT, at 6609c7c2)
+
+- Android `CYLSearchBottomBarTest` passed and the app was rebuilt; recaptured at rest, keyboard up, dark and landscape (the close
+  button is now a circle). React Native built and seen at rest and keyboard up: about 38 dp over the glass capsule instead of
+  21, as in Flutter (about 40 dp). This replaces the Flutter and React Native UNVERIFIED line of the first run.
