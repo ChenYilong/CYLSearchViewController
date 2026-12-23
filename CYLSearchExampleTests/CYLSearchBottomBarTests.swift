@@ -225,6 +225,12 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(bar.bounds.width - bar.fieldView.frame.maxX, 30, accuracy: 0.5)
         XCTAssertEqual(table.frame.maxY, page.view.bounds.maxY, "content still reaches the bottom edge")
         XCTAssertEqual(table.contentInset.bottom, page.view.bounds.maxY - bar.frame.minY + 36, accuracy: 0.5)
+        XCTAssertEqual(fadeBottom(of: bar, in: page.view), page.view.bounds.maxY - 200, accuracy: 0.5)
+        let cover = UIView(frame: CGRect(x: 0, y: page.view.bounds.maxY - 200, width: page.view.bounds.width, height: 200))
+        page.view.insertSubview(cover, belowSubview: bar)
+        let inCover = page.view.convert(CGPoint(x: page.view.bounds.midX, y: cover.frame.minY + 4), to: window)
+        XCTAssertTrue(window.hitTest(inCover, with: nil) === cover)
+        cover.removeFromSuperview()
 
         // Over the keyboard the covered height no longer counts.
         postKeyboard(height: 336)
@@ -257,6 +263,9 @@ final class CYLSearchBottomBarTests: XCTestCase {
             // The flat design and systems without liquid glass: the flat tab bar is in the safe area.
             XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
             XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12, accuracy: 0.5)
+            // The tab bar still takes its taps.
+            let tab = CGPoint(x: appWindow.bounds.width / 8, y: appWindow.bounds.maxY - appWindow.safeAreaInsets.bottom - 20)
+            XCTAssertFalse(appWindow.hitTest(tab, with: nil)?.isDescendant(of: page.view) == true)
             return
         }
         XCTAssertLessThanOrEqual(frame.maxY, tabs.tabBar.convert(tabs.tabBar.bounds, to: appWindow).minY - 21 + 0.5)
@@ -278,6 +287,9 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertLessThanOrEqual(page.tableView.convert(page.tableView.rectForRow(at: last), to: appWindow).maxY, frame.minY - 36 + 0.5)
         // The list still runs under the glass.
         XCTAssertEqual(page.tableView.convert(page.tableView.bounds, to: appWindow).maxY, appWindow.bounds.maxY, accuracy: 0.5)
+        // The fade stops above the glass, so the rows show in it.
+        let glassTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: appWindow).minY
+        XCTAssertLessThanOrEqual(fadeBottom(of: bar, in: appWindow), glassTop + 0.5)
 
         // A page that hides the tab bar: the bar goes down to the flat room, above the home indicator.
         let full = CYLSearchBottomBarDemoViewController()
@@ -329,6 +341,9 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
         bar.navigationImage = UIImage(systemName: "slider.horizontal.3")
         XCTAssertNotEqual(bar.navigationButton.accessibilityLabel, CYLSearchResources.localizedString(forKey: "search.back"))
+        let arrow = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        arrow.navigationIcon = .arrow
+        XCTAssertEqual(arrow.navigationButton.accessibilityLabel, CYLSearchResources.localizedString(forKey: "search.back"))
         bar.navigationAccessibilityLabel = "Filter"
         XCTAssertEqual(bar.navigationButton.accessibilityLabel, "Filter")
     }
@@ -342,6 +357,104 @@ final class CYLSearchBottomBarTests: XCTestCase {
         window.addSubview(tabs.tabBar)
         tabs.tabBar.frame = CGRect(x: 0, y: 60, width: window.bounds.width, height: 50)
         XCTAssertEqual(tabs.bottomBarCoveredHeight(in: window), 0)
+    }
+
+    private func fadeBottom(of bar: CYLSearchBarView, in view: UIView) -> CGFloat {
+        let fade = bar.layer.sublayers?.compactMap { $0 as? CAGradientLayer }.first
+        return bar.convert(fade?.frame ?? .zero, to: view).maxY
+    }
+
+    // A host that leaves the cover to the safe area: the fade still ends at what grows it.
+    func testTheFadeEndsAtACoverTheSafeAreaHolds() {
+        let page = CYLSearchBottomBarDemoViewController()
+        _ = show(page)
+        page.additionalSafeAreaInsets.bottom = 40
+        spin()
+        let bar = page.searchBar
+        XCTAssertEqual(fadeBottom(of: bar, in: page.view), page.view.bounds.maxY - page.view.safeAreaInsets.bottom, accuracy: 0.5)
+    }
+
+    func testTheFadesSidesTakeTapsAndNoFadeTakesNone() {
+        let page = CYLSearchBottomBarDemoViewController()
+        window.rootViewController = page
+        window.makeKeyAndVisible()
+        page.additionalSafeAreaInsets = UIEdgeInsets(top: 0, left: 40, bottom: 0, right: 40)
+        spin()
+        let bar = page.searchBar
+        let beside = page.view.convert(CGPoint(x: 10, y: bar.frame.midY), to: window)
+        XCTAssertTrue(window.hitTest(beside, with: nil) === bar, "a row beside the bar takes no tap")
+        let inset = page.tableView.contentInset.bottom
+        bar.bottomFadeColor = nil
+        spin()
+        XCTAssertEqual(page.tableView.contentInset.bottom, inset - 36, accuracy: 0.5)
+        let under = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.maxY + 8), to: window)
+        XCTAssertFalse(window.hitTest(under, with: nil)?.isDescendant(of: bar) == true)
+    }
+
+    func testInstallingWhileTheKeyboardIsUpRestsOverIt() {
+        let page = UIViewController()
+        _ = show(page)
+        let other = UITextField(frame: CGRect(x: 20, y: 100, width: 200, height: 40))
+        page.view.addSubview(other)
+        other.becomeFirstResponder()
+        spin(1.5)
+        let guide = page.view.keyboardLayoutGuide.layoutFrame.minY
+        let up = guide < page.view.bounds.maxY - page.view.safeAreaInsets.bottom - 0.5
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        XCTAssertEqual(page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom }?.constant,
+                       up ? -8 : -16)
+    }
+
+    func testABarTakesTheRoomOfATabBarControllerSubclass() {
+        let tabs = CYLSearchRoomTabs()
+        window.makeKeyAndVisible()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.navigationImage = UIImage(systemName: "slider.horizontal.3")
+        let inside = CYLSearchRoomPage()
+        inside.tabs = tabs
+        window.rootViewController = inside
+        spin()
+        bar.installAtBottom(of: inside, scrollView: nil)
+        spin()
+        XCTAssertEqual(gapAboveSafeArea(bar, in: inside.view), 30, accuracy: 0.5)
+        XCTAssertEqual(bar.navigationButton.frame.minX, 30, accuracy: 0.5)
+        XCTAssertEqual(bar.bounds.width - bar.fieldView.frame.maxX, 30, accuracy: 0.5)
+    }
+
+    func testAHostsHiddenLeadingViewStaysHidden() {
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.navigationImage = UIImage(systemName: "slider.horizontal.3")
+        bar.showsLeadingView = false
+        bar.text = "a"
+        bar.text = ""
+        XCTAssertFalse(bar.showsLeadingView)
+        bar.showsLeadingView = true
+        bar.text = "a"
+        XCTAssertFalse(bar.showsLeadingView)
+        bar.text = ""
+        XCTAssertTrue(bar.showsLeadingView)
+    }
+
+    func testMovingTheBarAwayUndocksIt() {
+        let page = CYLSearchGeometryPage()
+        _ = show(page)
+        let table = UITableView(frame: page.view.bounds)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: table)
+        page.view.insertSubview(table, belowSubview: bar)
+        spin()
+        XCTAssertEqual(bar.contentInsets.left, 30)
+        // To another view without being removed first.
+        let other = UIView(frame: page.view.bounds)
+        page.view.addSubview(other)
+        other.addSubview(bar)
+        bar.setNeedsLayout()
+        spin()
+        XCTAssertEqual(table.contentInset.bottom, 0, accuracy: 0.5)
+        XCTAssertEqual(bar.layer.zPosition, 0)
+        XCTAssertEqual(bar.contentInsets.left, 12)
+        XCTAssertFalse(bar.layer.sublayers?.contains { $0 is CAGradientLayer } == true)
     }
 
     func testDefaultBarIsUnchanged() {
@@ -372,4 +485,10 @@ private final class CYLSearchRoomTabs: CYLTabBarController {
     override func bottomBarRestingGap(in _: UIView) -> CGFloat { 30 }
     override func bottomBarSideInset(in _: UIView) -> CGFloat { 30 }
     override func bottomBarCoveredHeight(in _: UIView) -> CGFloat { 0 }
+}
+
+// A page that says it sits in `tabs`, so the bar asks that controller for its room.
+private final class CYLSearchRoomPage: UIViewController {
+    var tabs: UITabBarController?
+    override var tabBarController: UITabBarController? { tabs }
 }

@@ -5721,6 +5721,7 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   margin 21, gap 21, the raised button may overlap; flat 16 / 12 unchanged. 11 tests pass on iOS 26.5 and iPadOS 26.5, 10 and
   1 skipped on iOS 17.5; SwiftPM and CocoaPods consumers build with the component on and off. UNVERIFIED in glass: hidden tab
   bar, rotation, interactive dismissal, a second iPhone width, a device.
+  Later the same day (PR #101, `0bd2eba`): a pushed page hiding the tab bar, rotation and a second width were checked.
 
 ## TODO (2026-12-23): PR #101 to 90 or more on the current head, then merge
 
@@ -5746,3 +5747,26 @@ above the fade, fade reaches the bottom when nothing covers it, taps in the opaq
 no "Back" label, podspec parity by subspec, API fence, documents. `CYLSearchBottomBarTests` 16/16 on iOS 17.5, 26.5, 27.2.
 The new tests were not run against the old code first (machine load). Open: restitched screenshots (image repository), the
 demo gradient and the rule exceptions (owner), device and iOS 15, 16, 18.
+
+Prompts of this entry, verbatim:
+
+- 2026-12-23 16:58 NZDT (owner's order as the worker received it): "Owner's direct order, 23 Dec 2026 16:58 NZDT. Deadline
+  19:58 NZDT today (run `date` first). You own this PR until merged." followed by the merge rules now in Requirements.
+- 2026-12-23 17:45 NZDT (owner, sent from the group chat): "continue fix all pr to 100 scores"
+- 2026-12-23 evening (the coordinator's task): "Independent review (not the author) scored PR 101 head 93b0e488 at 86/100.
+  Fix the code-fixable deductions, then ask for a fresh independent re-score; do not self-score; do not merge until 90+ on
+  the new head, green required checks, zero threads. No force push."
+
+Result of the third review: fixed the host's hidden leading view, the undock on removal or reparenting, the SPI
+documentation blocks and the superseded screenshot. Not done: a minimum CYLTabBarController version in the podspec (the
+owner's rule in docs/Release.md is that the podspec names no version; needs the owner's yes) and a CocoaPods check in CI
+(the owner's rule keeps CocoaPods commands out of CI).
+
+Fourth review of `93b0e488` (relayed from the group room), fixed in the same push: the fade ends at the top of what covers
+the bottom (a named cover or one the safe area holds), its sides take taps, `.arrow` keeps its "Back" label, the parity
+script also rejects a root-level tab bar dependency, the documentation coverage script reads the component.
+`docs/instructions/search-bar-placement.md` still says the exception waits for confirmation: the owner has not answered.
+
+- Update 2026-12-23 22:2x: `CYLSearchBottomBarTests` 22 of 22 on iPhone 17 (iOS 26.5), glass and flat. The first run failed
+  one new test in both styles (bar installed while the keyboard is up kept the 16 pt gap); fixed by applying the geometry
+  again after the keyboard check. Not run: `scripts/local-ci.sh`, iOS 17.5 and 27.2, a physical device.

@@ -38,6 +38,10 @@ need $CORE "bar.source_files = 'Sources/CYLBottomSearchBar/**/*.swift'" "the Bot
 need Package.swift 'path: "Sources/CYLBottomSearchBar"' "the BottomSearchBar target"
 # Which subspec holds the tab bar: the names alone (below) do not say, and the core must not bring one.
 block() { name="$1"; sed -n "/s\.subspec '$name'/,/^  end/p" $CORE; }
+[ -n "$(block Core)" ] || { echo "parity: $CORE has no Core subspec block" >&2; fail=1; }
+if grep -E '^ *s\.dependency' $CORE | grep -q CYLTabBarController; then
+  echo "parity: $CORE root depends on the tab bar" >&2; fail=1
+fi
 if block Core | grep -v '^ *#' | grep -q CYLTabBarController; then
   echo "parity: $CORE Core subspec depends on the tab bar" >&2; fail=1
 fi

@@ -73,9 +73,7 @@ Add the product `CYLBottomSearchBar`, which brings CYLTabBarController.
 `CYLSearchBarView.bottomSearchBar(placeholder:)` makes a bar that floats above the tab bar and rides on the keyboard; the
 default style is unchanged. Use and layout: [docs/bottom-search-bar.md](docs/bottom-search-bar.md).
 
-![BottomSearchBar, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-20261222.png) iOS Simulator, iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 484e553, 2026-12-22.
-
-With a liquid glass tab bar (iOS 26):
+With a liquid glass tab bar (iOS 26) and in the flat style:
 
 ![BottomSearchBar in liquid glass and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-glass-20261223-b.png) iOS Simulator: iPhone 17 (iOS 26.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit 0dd7821, 2026-12-23 NZDT.
 

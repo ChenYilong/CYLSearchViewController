@@ -48,7 +48,7 @@ if [ -n "$SWIFT" ]; then
         last = trimmed
         next
       }
-      if (trimmed ~ /^(public|open|@[A-Za-z]+(\([^)]*\))?[ \t]+(public|open))[ \t]/ && trimmed !~ /(^|[ \t])override[ \t]/) {
+      if (trimmed ~ /^(public|open|@[A-Za-z_]+(\([^)]*\))?[ \t]+(public|open))[ \t]/ && trimmed !~ /(^|[ \t])override[ \t]/) {
         if (last != "*/") {
           report("public declaration without a /** ... */ documentation block: " trimmed)
         }

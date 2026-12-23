@@ -1375,6 +1375,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * requested state.
      */
     @objc public func setShowsLeadingView(_ shows: Bool, animated: Bool) {
+        // A host's own choice; the BottomSearchBar marks its own again after setting this.
+        bottomBar?.hidLeadingView = false
         setShowsLeadingView(shows, animated: animated, completion: nil)
     }
 
@@ -1732,13 +1734,13 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     /**
      * What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier; a
-     * BottomSearchBar has no default, so set it with `navigationImage`.
+     * BottomSearchBar with only a `navigationImage` has no default, so set it then.
      */
     @objc public var navigationAccessibilityLabel: String! {
         get {
             if let label = customNavigationAccessibilityLabel { return label }
             // A BottomSearchBar's button is never a back button: UIKit names it from its image.
-            if bottomBar != nil && navigationIcon != .search { return nil }
+            if bottomBar != nil && navigationIcon == .none { return nil }
             return CYLSearchResources.localizedString(forKey: navigationIcon == .search ? "search.field" : "search.back")
         }
         set { customNavigationAccessibilityLabel = newValue; updateButtonImages() }
@@ -2803,7 +2805,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     override public func didMoveToSuperview() {
         super.didMoveToSuperview()
-        if superview == nil { bottomBar?.detach() }
+        // Removed, or moved to another view without being removed first.
+        if let bottomBar, bottomBar.isDocked, superview == nil || superview !== bottomBar.host { bottomBar.detach(self) }
         wasAddedOffScreen = superview != nil && superview?.window == nil
     }
 
@@ -2858,9 +2861,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     override public func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         if super.point(inside: point, with: event) { return true }
-        // A BottomSearchBar's opaque strip under its controls: a tap there must not reach a row nobody can see.
-        guard let bottom = bottomBar?.opaqueBottom else { return false }
-        return point.x >= bounds.minX && point.x < bounds.maxX && point.y >= bounds.maxY && point.y < bottom
+        // A BottomSearchBar's opaque fade, under and beside its controls: a tap there must not reach a row nobody can see.
+        return bottomBar?.opaqueRect?.contains(point) == true
     }
 
     override public func layoutSubviews() {
