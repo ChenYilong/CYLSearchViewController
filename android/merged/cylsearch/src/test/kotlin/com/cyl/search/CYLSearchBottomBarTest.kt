@@ -290,8 +290,11 @@ class CYLSearchBottomBarTest {
         ViewCompat.dispatchApplyWindowInsets(page, insets)
         settle(page, bar)
         assertTrue(bar.contentInsets.left > bar.contentInsets.right)
-        page.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        // Before the direction is set: an app without RTL support resolves every direction to left-to-right.
         activity.applicationInfo.flags = activity.applicationInfo.flags or android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
+        page.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        layOut(page)
+        assertEquals(View.LAYOUT_DIRECTION_RTL, page.layoutDirection)
         ViewCompat.dispatchApplyWindowInsets(page, insets)
         settle(page, bar)
         assertTrue(bar.contentInsets.right > bar.contentInsets.left)
