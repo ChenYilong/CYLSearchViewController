@@ -5733,4 +5733,9 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   toward 100; test locally on the Mac (compile checks, not full suites); do not wait for CI before reporting.
 - **Acceptance**: 100 = every deduction closed, including a device, VoiceOver and the owner's acceptance of the rule
   departures; 60 = subclass override fixed and checked.
-- **Status** (2026-12-23): in progress.
+- **Status** (2026-12-23): the three geometry methods are `open` (checked by a subclass in the tests), a tab bar at the top
+  no longer counts as covering the bottom, and `CYLSearchBottomBarTests` passed 12/12 on iPhone 17 and 17 Pro Max (iOS 26.5,
+  glass, with a temporary rotation check) and iPhone 15 (iOS 17.5, flat). The score of the final head is recorded on the pull
+  request, not here. Open: a physical device with iOS 15, 16, 18; VoiceOver on a device; the owner's acceptance of the rule
+  departures; the iPad run of the new test.
+

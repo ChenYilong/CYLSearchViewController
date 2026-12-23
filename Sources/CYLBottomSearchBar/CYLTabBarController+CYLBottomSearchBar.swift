@@ -15,7 +15,7 @@ import UIKit
 
 /**
  * Liquid glass floats 21 pt inside the screen, so the bar takes the same side margin and a 21 pt gap above it; the raised
- * plus button may overlap the bar. The flat bar keeps 16 / 12.
+ * plus button may overlap the bar. The flat bar keeps 16 / 12. A subclass overrides the methods to change the room.
  */
 extension CYLTabBarController: CYLSearchBottomBarGeometry {
 
@@ -26,7 +26,8 @@ extension CYLTabBarController: CYLSearchBottomBarGeometry {
     // without liquid glass.
     private func glassTabBar(under view: UIView) -> UITabBar? {
         guard CYLUtils.isLiquidGlassActive(), !tabBar.isHidden, tabBar.window != nil,
-              tabBar.convert(tabBar.bounds, to: view).minY < view.bounds.maxY else {
+              // At the bottom of `view`: a tab bar shown at the top covers nothing there.
+              case let top = tabBar.convert(tabBar.bounds, to: view).minY, top > view.bounds.midY, top < view.bounds.maxY else {
             return nil
         }
         return tabBar
@@ -35,21 +36,21 @@ extension CYLTabBarController: CYLSearchBottomBarGeometry {
     /**
      * The gap above the tab bar: 21 pt in liquid glass, else 16.
      */
-    public func bottomBarRestingGap(in view: UIView) -> CGFloat {
+    @objc open func bottomBarRestingGap(in view: UIView) -> CGFloat {
         glassTabBar(under: view) == nil ? 16 : Self.glassMargin
     }
 
     /**
      * The side margin: 21 pt in liquid glass, else 12.
      */
-    public func bottomBarSideInset(in view: UIView) -> CGFloat {
+    @objc open func bottomBarSideInset(in view: UIView) -> CGFloat {
         glassTabBar(under: view) == nil ? 12 : Self.glassMargin
     }
 
     /**
      * The height of the floating glass tab bar, else 0.
      */
-    public func bottomBarCoveredHeight(in view: UIView) -> CGFloat {
+    @objc open func bottomBarCoveredHeight(in view: UIView) -> CGFloat {
         guard let tabBar = glassTabBar(under: view) else { return 0 }
         return view.bounds.maxY - tabBar.convert(tabBar.bounds, to: view).minY
     }

@@ -59,6 +59,7 @@ core alone brings no tab bar and does not have `bottomSearchBar(placeholder:)`.
 
 A `CYLTabBarController` answers by default; the bar finds it from the page given to `installAtBottom`. A page or a tab bar
 controller of your own that conforms overrides it (the page first). Without either, the bar keeps 16 / 12 and the safe area.
+A `CYLTabBarController` subclass already conforms: override the methods there instead of declaring the conformance again.
 
 ```swift
 extension MyTabBarController: CYLSearchBottomBarGeometry {
@@ -102,7 +103,10 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
-- `CYLSearchBottomBarTests` with the component, 11 of 11 on iOS 26.5 (iPhone 17) and iPadOS 26.5; on iOS 17.5, 10 and the glass test skipped.
+- `CYLSearchBottomBarTests`, 12 of 12 on iOS 26.5, on iPhone 17 (402 pt wide) and iPhone 17 Pro Max (440 pt).
+- A pushed page with `hidesBottomBarWhenPushed`: the bar takes the flat room, 16 pt above the home indicator, 12 pt sides.
+- Real interface rotation to landscape and back on both, with a temporary test and landscape entry in `Info.plist`: the bar
+  keeps the safe area width and stays 21 pt above the tab bar.
 - The glass test uses the example's real `CYLTabBarController`: a hit test across the bar (the raised button answers where it overlaps), the margins, the last row
   and the list running under the glass.
 - Light and dark and keyboard up (`0dd7821`).
@@ -115,12 +119,13 @@ None of them has this style yet. Each needs, in its core:
   only, static frameworks: a plain pod and `/BottomBar` both build; no `CYLTabBarController` in the plain `Podfile.lock`, no
   `lottie-ios` with `/BottomBar`.
 
-UNVERIFIED in liquid glass: a tab bar hidden or a page pushed with `hidesBottomBarWhenPushed`, rotation, interactive
-keyboard dismissal, a second iPhone width, a physical device.
+UNVERIFIED in liquid glass: `tabBar.isHidden` set on a page already shown, interactive keyboard dismissal, a physical
+device.
 
 ## Verified (2026-12-23, simulators)
 
-- `CYLSearchBottomBarTests`, 9 of 9 on iOS 17.5 (iPhone 15), iOS 26.5 (iPhone 17) and iPadOS 26.5 (iPad Pro 11-inch).
+- `CYLSearchBottomBarTests` on iPadOS 26.5 (iPad Pro 11-inch): 11 of 11 before the subclass test was added; not rerun since.
+- On iOS 17.5 (iPhone 15), flat: see below; the test of the real `CYLTabBarController` checks the 16 pt gap and 12 pt side there.
 - Real interface rotation to landscape and back on the same three, with a temporary test and a temporary landscape entry in
   `Info.plist` (the example itself is portrait only): the bar keeps the safe area width and the 16 pt gap.
 - Interactive dismissal on iOS 17.5 with a slow real-pointer drag: the bar follows the keyboard mid-drag and ends at rest. One

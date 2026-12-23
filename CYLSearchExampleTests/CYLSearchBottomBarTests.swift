@@ -217,9 +217,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
     // The example's real CYLTabBarController: the bar sits 21 pt above the tab bar and takes its taps, except under the raised
     // plus button, which may overlap it and handles its own.
     func testBarIsTappableAboveTheGlassTabBar() throws {
-        guard #available(iOS 26.0, *), CYLDemoAppearance.usesLiquidGlass else {
-            throw XCTSkip("liquid glass only; the flat bar keeps 16 pt (docs/bottom-search-bar.md)")
-        }
+        var glass = false
+        if #available(iOS 26.0, *) { glass = CYLDemoAppearance.usesLiquidGlass }
         let appWindow = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
             .flatMap(\.windows).first { $0.rootViewController is UITabBarController })
         let tabs = try XCTUnwrap(appWindow.rootViewController as? UITabBarController)
@@ -236,6 +235,12 @@ final class CYLSearchBottomBarTests: XCTestCase {
         spin(1.5)
         let bar = page.searchBar
         let frame = bar.convert(bar.bounds, to: appWindow)
+        guard glass else {
+            // The flat design and systems without liquid glass: the flat tab bar is in the safe area.
+            XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
+            XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12, accuracy: 0.5)
+            return
+        }
         XCTAssertLessThanOrEqual(frame.maxY, tabs.tabBar.convert(tabs.tabBar.bounds, to: appWindow).minY - 21 + 0.5)
         XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 21, accuracy: 0.5)
         let plus = try XCTUnwrap(tabs.tabBar.subviews.first { $0 is CYLPlusButton })
@@ -255,6 +260,23 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertLessThanOrEqual(page.tableView.convert(page.tableView.rectForRow(at: last), to: appWindow).maxY, frame.minY + 0.5)
         // The list still runs under the glass.
         XCTAssertEqual(page.tableView.convert(page.tableView.bounds, to: appWindow).maxY, appWindow.bounds.maxY, accuracy: 0.5)
+
+        // A page that hides the tab bar: the bar goes down to the flat room, above the home indicator.
+        let full = CYLSearchBottomBarDemoViewController()
+        full.hidesBottomBarWhenPushed = true
+        navigation.pushViewController(full, animated: false)
+        defer { navigation.popViewController(animated: false) }
+        spin(1.5)
+        XCTAssertEqual(gapAboveSafeArea(full.searchBar, in: full.view), 16, accuracy: 0.5)
+        XCTAssertEqual(full.searchBar.fieldView.convert(full.searchBar.fieldView.bounds, to: appWindow).maxX,
+                       appWindow.bounds.maxX - 12, accuracy: 0.5)
+    }
+
+    // A CYLTabBarController subclass in the app changes the room; this compiles only while the methods are open.
+    @MainActor
+    func testASubclassOfTheTabBarControllerOverridesTheRoom() {
+        let geometry: CYLSearchBottomBarGeometry = CYLSearchRoomTabs()
+        XCTAssertEqual(geometry.bottomBarRestingGap(in: UIView()), 30)
     }
 
     func testDefaultBarIsUnchanged() {
@@ -279,4 +301,8 @@ private final class CYLSearchGeometryPage: UIViewController, CYLSearchBottomBarG
     func bottomBarRestingGap(in _: UIView) -> CGFloat { 24 }
     func bottomBarSideInset(in _: UIView) -> CGFloat { 30 }
     func bottomBarCoveredHeight(in _: UIView) -> CGFloat { 200 }
+}
+
+private final class CYLSearchRoomTabs: CYLTabBarController {
+    override func bottomBarRestingGap(in _: UIView) -> CGFloat { 30 }
 }
