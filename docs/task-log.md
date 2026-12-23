@@ -5794,7 +5794,7 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   no longer counts as covering the bottom, and `CYLSearchBottomBarTests` passed 12/12 on iPhone 17 and 17 Pro Max (iOS 26.5,
   glass, with a temporary rotation check) and iPhone 15 (iOS 17.5, flat). The score of the final head is recorded on the pull
   request, not here. Open: a physical device with iOS 15, 16, 18; VoiceOver on a device; the owner's acceptance of the rule
-  departures; iPad not rerun since the fade fixes.
+  departures; iPad not rerun since the fade fixes (rerun 2026-12-24: 24 of 24 on iPadOS 26.5).
 
 
 Update (2026-12-23 17:45 NZDT, owner, sent from the group chat): "continue fix all pr to 100 scores". A second independent

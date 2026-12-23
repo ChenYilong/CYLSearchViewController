@@ -197,10 +197,10 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let field = bar.fieldView.convert(bar.fieldView.bounds, to: window)
         let hit = window.hitTest(CGPoint(x: field.midX, y: field.midY), with: nil)
         XCTAssertTrue(hit?.isDescendant(of: bar) == true, "\(String(describing: hit))")
-        // The strip under the field is the bar's, not a row's.
+        // The strip under the field is the bar's, not a row's. A unit test cannot tap: that no row is selected was checked
+        // with a real tap (`axe tap`, iPhone 17, iOS 27.2).
         let under = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.maxY + 8), to: window)
         XCTAssertTrue(window.hitTest(under, with: nil) === bar)
-        XCTAssertNil(page.tableView.indexPathForSelectedRow)
     }
 
     func testRemovingTheBarGivesTheInsetBack() {

@@ -9,4 +9,6 @@
 - Prompt (verbatim): "Move the open items of #100 to a new tracking pull request and merge the code first." (English
   already; the owner's question 2, agreed in Chinese as quoted above.)
 - Acceptance: 100: every item done with evidence; 60: the Windows items done.
-- Status: open.
+- Status: open. 2026-12-24, on the Mac: the items "Left from #101" and the React Native iOS compile are done except iOS
+  15, 16 and 18 (no runtime that runs here) and a look at the React Native same-tag fix in the running app. Windows,
+  WeChat DevTools, device and owner rows are open.
