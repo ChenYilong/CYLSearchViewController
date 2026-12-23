@@ -80,6 +80,14 @@ using namespace facebook::react;
 }
 
 /*!
+ * The `setText` command: sets the text and, with `submit`, submits it.
+ */
+- (void)setText:(NSString *)text submit:(BOOL)submit
+{
+  [_bar setText:text submit:submit];
+}
+
+/*!
  * The `goBack` command (the hardware back key of Android): iOS has none, so it sends `onBackButtonTap` as the
  * navigation bar's back button does.
  */

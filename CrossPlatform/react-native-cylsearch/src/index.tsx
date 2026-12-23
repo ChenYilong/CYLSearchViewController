@@ -967,7 +967,7 @@ export type CYLSearchBarHandle = {
    */
   goBack: () => void;
   /**
-   * Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`). Android only so far: it does nothing on iOS.
+   * Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`).
    */
   setText: (text: string, submit?: boolean) => void;
   /**
