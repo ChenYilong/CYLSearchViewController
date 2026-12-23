@@ -5721,3 +5721,16 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   margin 21, gap 21, the raised button may overlap; flat 16 / 12 unchanged. 11 tests pass on iOS 26.5 and iPadOS 26.5, 10 and
   1 skipped on iOS 17.5; SwiftPM and CocoaPods consumers build with the component on and off. UNVERIFIED in glass: hidden tab
   bar, rotation, interactive dismissal, a second iPhone width, a device.
+
+## TODO (2026-12-23): PR #101 to 90 or more on the current head, then merge
+
+- **Branch**: `feat/bottom-search-bar` (PR #101, base `master`). Deadline 2026-12-23 19:58 NZDT.
+- **Context**: the last score on the pull request (95) was given for an older head. A review of `ea1dcff` gave 92/100 and found
+  that a `CYLTabBarController` subclass cannot override the bottom bar's geometry.
+- **Requirements**: fix every open comment and deduction that code can fix; score only from a reviewer that did not write the
+  code; merge only when the base is `master`, the score is 90 or more on the head, no thread is open and checks are green.
+- **Prompt** (owner's order as dispatched, English): own this pull request until merged; reach 90 or more, then keep going
+  toward 100; test locally on the Mac (compile checks, not full suites); do not wait for CI before reporting.
+- **Acceptance**: 100 = every deduction closed, including a device, VoiceOver and the owner's acceptance of the rule
+  departures; 60 = subclass override fixed and checked.
+- **Status** (2026-12-23): in progress.
