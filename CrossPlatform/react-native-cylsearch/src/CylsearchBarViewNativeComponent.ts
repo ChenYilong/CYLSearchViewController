@@ -183,6 +183,11 @@ export interface NativeProps extends ViewProps {
    */
   navigationFieldStyle?: CodegenTypes.WithDefault<boolean, false>;
   /**
+   * The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a
+   * magnifier and a round close button while searching. Place it with `CYLSearchBarView.installAtBottom`. Android only.
+   */
+  bottomSearchBarStyle?: CodegenTypes.WithDefault<boolean, false>;
+  /**
    * The core's default search button after the field and the items (iOS and Android `showsSearchButton`): true by default; an
    * editing bar (`editingBar`) and `mode="multiple"` never show it. A tap submits the text (`onSubmit`), also when the text is empty.
    */

@@ -23,6 +23,10 @@ const Map<String, String> _keysByEnglish = <String, String>{
   'Contact tags without tags': 'demo.contactTagsEmpty',
   'No matching results': 'demo.noMatch',
   'No content': 'demo.noContent',
+  'Bottom search bar': 'demo.bottomSearchBar',
+  'Filter results': 'demo.bottomSearchBar.placeholder',
+  'Reverse order': 'demo.bottomSearchBar.reverse',
+  'Sample result {n}': 'demo.bottomSearchBar.row',
 };
 
 const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
@@ -43,6 +47,10 @@ const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
     'demo.contactTagsEmpty': 'Contact tags without tags',
     'demo.noMatch': 'No matching results',
     'demo.noContent': 'No content',
+    'demo.bottomSearchBar': 'Bottom search bar',
+    'demo.bottomSearchBar.placeholder': 'Filter results',
+    'demo.bottomSearchBar.reverse': 'Reverse order',
+    'demo.bottomSearchBar.row': 'Sample result {n}',
   },
   'ja': <String, String>{
     'tab.list': 'リストスタイル',
@@ -61,6 +69,10 @@ const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
     'demo.contactTagsEmpty': 'タグのない連絡先',
     'demo.noMatch': '一致する結果なし',
     'demo.noContent': 'コンテンツなし',
+    'demo.bottomSearchBar': '下部の検索バー',
+    'demo.bottomSearchBar.placeholder': '結果を絞り込み',
+    'demo.bottomSearchBar.reverse': '順序を逆にする',
+    'demo.bottomSearchBar.row': 'サンプル結果 {n}',
   },
   'zh-Hans': <String, String>{
     'tab.list': '列表样式',
@@ -79,6 +91,10 @@ const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
     'demo.contactTagsEmpty': '没有标签的联系人',
     'demo.noMatch': '没有匹配的结果',
     'demo.noContent': '没有内容',
+    'demo.bottomSearchBar': '底部搜索栏',
+    'demo.bottomSearchBar.placeholder': '筛选结果',
+    'demo.bottomSearchBar.reverse': '倒序排列',
+    'demo.bottomSearchBar.row': '示例结果 {n}',
   },
   'zh-Hant': <String, String>{
     'tab.list': '列表樣式',
@@ -97,6 +113,10 @@ const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
     'demo.contactTagsEmpty': '沒有標籤的聯絡人',
     'demo.noMatch': '沒有符合的結果',
     'demo.noContent': '沒有內容',
+    'demo.bottomSearchBar': '底部搜尋列',
+    'demo.bottomSearchBar.placeholder': '篩選結果',
+    'demo.bottomSearchBar.reverse': '倒序排列',
+    'demo.bottomSearchBar.row': '範例結果 {n}',
   },
 };
 

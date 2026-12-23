@@ -1,0 +1,208 @@
+package com.cyl.search
+
+import android.app.Activity
+import android.graphics.drawable.ColorDrawable
+import android.view.View
+import android.view.View.MeasureSpec
+import android.widget.FrameLayout
+import android.widget.ScrollView
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLooper
+
+/**
+ * The BottomSearchBar style (docs/bottom-search-bar.md, iOS `CYLSearchBottomBarTests`).
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class CYLSearchBottomBarTest {
+
+    private val activity: Activity = Robolectric.buildActivity(Activity::class.java).setup().get().also {
+        it.setTheme(androidx.appcompat.R.style.Theme_AppCompat_Light)
+    }
+
+    private fun bar() = CYLSearchBarView.bottomSearchBar(activity, "Search").also {
+        it.navigationImage = ColorDrawable(0)
+    }
+
+    private fun page(): Pair<FrameLayout, ScrollView> {
+        val page = FrameLayout(activity)
+        val list = ScrollView(activity)
+        list.setPadding(0, 0, 0, 5)
+        page.addView(list, FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        activity.setContentView(page)
+        return page to list
+    }
+
+    private fun layOut(view: View) {
+        view.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(2000, MeasureSpec.EXACTLY))
+        view.layout(0, 0, 1080, 2000)
+    }
+
+    private fun margin(keyboardVisible: Boolean, keyboard: Int, systemBars: Int, below: Int, hostPadding: Int = 0) =
+        CYLSearchBottomBar.bottomMargin(keyboardVisible, keyboard, systemBars, below, hostPadding, 16, 8)
+
+    @Test
+    fun theStyleTurnsOffTheSearchButtonAndTheNavigationEmbed() {
+        val bar = bar()
+        assertTrue(bar.isBottomSearchBar)
+        assertFalse(bar.showsSearchButton)
+        assertFalse(bar.embedsInNavigationBar)
+        assertEquals(44f, bar.fieldHeight, 0f)
+        assertEquals(CYLSearchBarCancelButtonStyle.Icon, bar.cancelButtonStyle)
+    }
+
+    @Test
+    fun theDefaultBarIsUnchanged() {
+        val bar = CYLSearchBarView(activity)
+        assertFalse(bar.isBottomSearchBar)
+        assertTrue(bar.showsSearchButton)
+        assertTrue(bar.embedsInNavigationBar)
+        assertNull(bar.bottomFadeColor)
+    }
+
+    @Test
+    fun aQuerySwapsTheLeadingButtonForTheCloseButton() {
+        val bar = bar()
+        assertTrue(bar.showsLeadingView)
+        assertFalse(bar.showsCancelButton)
+        bar.text = "ab"
+        assertFalse(bar.showsLeadingView)
+        assertTrue(bar.showsCancelButton)
+        bar.cancelButton.performClick()
+        assertEquals("", bar.text)
+        assertTrue(bar.showsLeadingView)
+        assertFalse(bar.showsCancelButton)
+    }
+
+    @Test
+    fun focusAloneIsSearching() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list)
+        bar.textField.requestFocus()
+        ShadowLooper.idleMainLooper()
+        assertFalse(bar.showsLeadingView)
+        assertTrue(bar.showsCancelButton)
+        bar.hideKeyboard()
+        assertTrue(bar.showsLeadingView)
+        assertFalse(bar.showsCancelButton)
+    }
+
+    @Test
+    fun theRestingGapCountsOnlyWhatStillCoversTheHost() {
+        // A host above the tab bar: nothing covers it.
+        assertEquals(16, margin(false, 0, 48, below = 200))
+        // A host behind the system bar.
+        assertEquals(64, margin(false, 0, 48, below = 0))
+        // The host already pads for it.
+        assertEquals(16, margin(false, 0, 48, below = 0, hostPadding = 48))
+    }
+
+    @Test
+    fun theKeyboardGapIsMeasuredFromTheKeyboardTop() {
+        assertEquals(808, margin(true, 800, 48, below = 0))
+        // A host that ends above a tab bar: the bar rises only by what the keyboard covers.
+        assertEquals(608, margin(true, 800, 48, below = 200))
+        // A window resized for the keyboard: the host already ends at it.
+        assertEquals(8, margin(true, 800, 48, below = 800))
+    }
+
+    @Test
+    fun whileTheKeyboardMovesTheBarFollowsItAndNeverDropsBelowRest() {
+        fun moving(visible: Boolean, keyboard: Int) =
+            CYLSearchBottomBar.bottomMargin(visible, keyboard, 48, 0, 0, 16, 8, animating = true)
+        // Showing and hiding: the insets already report the end state, the height is in between.
+        for (visible in listOf(true, false)) {
+            assertEquals(408, moving(visible, 400))
+            assertEquals(64, moving(visible, 20))
+        }
+    }
+
+    private fun settle(page: FrameLayout, bar: CYLSearchBarView) {
+        repeat(2) {
+            layOut(page)
+            bar.viewTreeObserver.dispatchOnPreDraw()
+        }
+    }
+
+    private fun bottomMarginOf(bar: View) = (bar.layoutParams as FrameLayout.LayoutParams).bottomMargin
+
+    private fun px(value: Float) = (value * activity.resources.displayMetrics.density).let { (it + 0.5f).toInt() }
+
+    @Test
+    fun theBarRestsAboveATabBarThatOnlyTheDispatchedInsetsTellOf() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list)
+        settle(page, bar)
+        // CYLTabBarController hands its pages the tab bar's height as the systemBars bottom inset.
+        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 0, 0, 120)).build()
+        ViewCompat.dispatchApplyWindowInsets(page, insets)
+        settle(page, bar)
+        assertEquals(120 + px(16f), bottomMarginOf(bar))
+        // The fade, added before the bar, stops at the tab bar.
+        assertEquals(120, bottomMarginOf(page.getChildAt(1)))
+    }
+
+    @Test
+    fun aGeometryChangesTheSideInsetAndTheCoveredHeight() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list, object : CYLSearchBottomBarGeometry {
+            override fun bottomBarSideInset(view: View) = 16f
+            override fun bottomBarCoveredHeight(view: View) = 200f
+        })
+        settle(page, bar)
+        assertEquals(px(200f) + px(16f), bottomMarginOf(bar))
+        assertEquals(16, bar.contentInsets.left)
+        assertEquals(16, bar.contentInsets.right)
+    }
+
+    @Test
+    fun installInsetsTheListAndRemovalRestoresIt() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list)
+        layOut(page)
+        bar.viewTreeObserver.dispatchOnPreDraw()
+        layOut(page)
+        bar.viewTreeObserver.dispatchOnPreDraw()
+        assertTrue(list.paddingBottom > 5)
+        assertFalse(list.clipToPadding)
+        assertEquals(3, page.childCount)
+        page.removeView(bar)
+        ShadowLooper.idleMainLooper()
+        assertEquals(5, list.paddingBottom)
+        assertTrue(list.clipToPadding)
+        assertEquals(1, page.childCount)
+    }
+
+    @Test
+    fun nilFadeColorIsKeptThroughAConfigurationChange() {
+        val bar = bar()
+        bar.bottomFadeColor = null
+        bar.dispatchConfigurationChanged(activity.resources.configuration)
+        assertNull(bar.bottomFadeColor)
+    }
+
+    @Test
+    fun anAppsOwnColorsAreKeptThroughAConfigurationChange() {
+        val bar = bar()
+        bar.fieldBackgroundColor = android.graphics.Color.RED
+        bar.navigationBackgroundColor = android.graphics.Color.BLUE
+        bar.dispatchConfigurationChanged(activity.resources.configuration)
+        assertEquals(android.graphics.Color.RED, bar.fieldBackgroundColor)
+        assertEquals(android.graphics.Color.BLUE, bar.navigationBackgroundColor)
+    }
+}

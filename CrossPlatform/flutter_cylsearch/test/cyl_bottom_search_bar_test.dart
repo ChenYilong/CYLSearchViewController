@@ -1,0 +1,120 @@
+import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
+import 'package:cyl_search_view_controller/src/cyl_search_view.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+// The BottomSearchBar style (docs/bottom-search-bar.md): the parameters it sends and where installAtBottom puts it.
+void main() {
+  const viewKey = Key('nativeBar');
+
+  setUp(() => cylPlatformViewOverride = (type, params, onCreated) => const SizedBox.expand(key: viewKey));
+  tearDown(() => cylPlatformViewOverride = null);
+
+  Widget host(Widget body, {EdgeInsets padding = EdgeInsets.zero}) => MaterialApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(padding: padding),
+            child: Scaffold(body: body),
+          ),
+        ),
+      );
+
+  test('the style turns off the search button and the navigation embed', () {
+    final parameters = cylSearchBarViewParameters(CYLSearchBarView.bottomSearchBar(placeholder: 'Search'));
+    expect(parameters['bottomSearchBarStyle'], true);
+    expect(parameters['showsSearchButton'], false);
+    expect(parameters['embedsInNavigationBar'], false);
+    expect(parameters['placeholder'], 'Search');
+  });
+
+  test('the default bar sends no bottom style', () {
+    final parameters = cylSearchBarViewParameters(const CYLSearchBarView());
+    expect(parameters.containsKey('bottomSearchBarStyle'), false);
+    expect(parameters['showsSearchButton'], true);
+  });
+
+  testWidgets('rests 16 above the safe area and pads the list by what it covers', (tester) async {
+    double? listPadding;
+    await tester.pumpWidget(host(
+      CYLSearchBarView.bottomSearchBar().installAtBottom(
+        scrollView: Builder(builder: (context) {
+          listPadding = MediaQuery.paddingOf(context).bottom;
+          return const SizedBox.expand();
+        }),
+      ),
+      padding: const EdgeInsets.only(bottom: 20),
+    ));
+    final screen = tester.getSize(find.byType(Scaffold));
+    final bar = tester.getRect(find.byKey(viewKey));
+    expect(screen.height - bar.bottom, 36);
+    expect(bar.height, 44);
+    expect(listPadding, 80);
+  });
+
+  testWidgets('rides 8 above the keyboard', (tester) async {
+    tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(host(CYLSearchBarView.bottomSearchBar().installAtBottom(scrollView: const SizedBox.expand())));
+    final window = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(window - tester.getRect(find.byKey(viewKey)).bottom, 308);
+  });
+
+  testWidgets('counts only the part of the page the keyboard covers', (tester) async {
+    tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: Column(children: <Widget>[
+          Expanded(child: CYLSearchBarView.bottomSearchBar().installAtBottom(scrollView: const SizedBox.expand())),
+          const SizedBox(height: 100),
+        ]),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final window = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(window - tester.getRect(find.byKey(viewKey)).bottom, 308);
+  });
+
+  test('does not drop while the keyboard starts to show over a tab bar', () {
+    double gap(double keyboard) =>
+        cylBottomSearchBarKeyboardGap(keyboard: keyboard, restBelow: 80, restInset: 21, resized: true);
+    expect(gap(10), 21);
+    expect(gap(90), 11);
+    expect(gap(300), 8);
+  });
+
+  testWidgets('holds its place as the keyboard rises over a Scaffold with a tab bar, and comes back', (tester) async {
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        bottomNavigationBar: const SizedBox(height: 80),
+        body: CYLSearchBarView.bottomSearchBar().installAtBottom(scrollView: const SizedBox.expand(), restingGap: 21),
+      ),
+    ));
+    final window = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    for (final (keyboard, distance) in <(double, double)>[(0, 101), (10, 101), (90, 101), (300, 308), (10, 101), (0, 101)]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * tester.view.devicePixelRatio);
+      await tester.pumpAndSettle();
+      expect(window - tester.getRect(find.byKey(viewKey)).bottom, moreOrLessEquals(distance), reason: 'keyboard $keyboard');
+    }
+  });
+
+  testWidgets('stays inside the left and right safe areas', (tester) async {
+    await tester.pumpWidget(host(CYLSearchBarView.bottomSearchBar().installAtBottom(scrollView: const SizedBox.expand()),
+        padding: const EdgeInsets.only(left: 30, right: 48)));
+    final screen = tester.getSize(find.byType(Scaffold));
+    final bar = tester.getRect(find.byKey(viewKey));
+    expect(bar.left, 30);
+    expect(screen.width - bar.right, 48);
+  });
+
+  testWidgets('keeps the gaps a floating tab bar asks for', (tester) async {
+    await tester.pumpWidget(host(CYLSearchBarView.bottomSearchBar()
+        .installAtBottom(scrollView: const SizedBox.expand(), restingGap: 21, sideInset: 21, coveredHeight: 80)));
+    final screen = tester.getSize(find.byType(Scaffold));
+    final bar = tester.getRect(find.byKey(viewKey));
+    expect(screen.height - bar.bottom, 101);
+    expect(bar.left, 9);
+  });
+}

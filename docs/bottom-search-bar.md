@@ -1,4 +1,4 @@
-# BottomSearchBar style of `CYLSearchBarView` (iOS)
+# BottomSearchBar style of `CYLSearchBarView`
 
 A search bar that floats at the bottom of a page, above the tab bar, and rides on the keyboard. The default style (in the
 navigation bar) is unchanged. The design follows Orca's
@@ -37,6 +37,18 @@ written anew in UIKit; no code is copied.
 | Look | white with a dark border | light gray with a thin border |
 | Side margins and gap to the tab bar | not applicable (in the navigation bar) | liquid glass: 21 pt and 21 pt; flat: 12 pt and 16 pt |
 | Page background of the example | gradient | plain |
+
+### Other platforms, seen running (PR #102)
+
+| Platform | State |
+|:---|:---|
+| Android | Seen: at rest, keyboard up, light and dark (Liquid Glass) |
+| HarmonyOS | Not captured yet |
+| Flutter (Android) | Not captured yet |
+| React Native (Android) | Not captured yet |
+| Mini program | Not captured yet |
+
+- ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261223.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit f2f56fba, 2026-12-23 NZDT.
 
 ## Use
 
@@ -118,16 +130,53 @@ the style as it is, with a plain page background. The answer covers these depart
 - "One look, the navigation field preset": this is a second look.
 - example-demos.md, rule 13 (gradient behind the tab bar): the demo page is plain, so the fade into the page color shows.
 
-## TODO: other platforms
+## Other platforms
 
-None of them has this style yet. Each needs, in its core:
+Added 2026-12-23. The default bar is unchanged everywhere. The status of each platform's build and tests is in
+[task-log.md](task-log.md); none has been started on an emulator, a device or WeChat DevTools.
 
-| Platform | Needs |
-|:---|:---|
-| Android | the factory and install call on `CYLSearchBarView`; placement above the tab bar; `WindowInsetsAnimation` to ride the keyboard; list bottom padding; round buttons; fade |
-| HarmonyOS | the same, with `keyboardAvoidMode` or the keyboard height event and ArkUI V2 |
-| Flutter, React Native | the style passed through the bridge; keyboard insets of the host framework |
-| WeChat mini program | a `cyl-search-bar` mode, `wx.onKeyboardHeightChange`, safe area padding |
+| Platform | Use | Placement |
+|:---|:---|:---|
+| Android | `CYLSearchBarView.bottomSearchBar(context, placeholder)`, `installAtBottom(frameLayout, list)` | insets and `WindowInsetsAnimation`; the list gets bottom padding |
+| HarmonyOS | `CYLSearchBarView.bottomSearchBar(placeholder)` in `CYLSearchBottomBarContainer` | keyboard height event with avoidance `NONE` while shown; give the list `contentEndOffset(bar.bottomContentInset)` |
+| Flutter (Android) | `CYLSearchBarView.bottomSearchBar(...).installAtBottom(scrollView: list)` | `MediaQuery` insets; the list's bottom padding is in `MediaQuery` |
+| React Native (Android) | `CYLSearchBarView.installAtBottom(CYLSearchBarView.bottomSearchBar(props), list, options)` | `Keyboard` events; the list gets `contentContainerStyle` padding |
+| WeChat mini program | `<cyl-search-bar bottomSearchBarStyle bottomInset="{{...}}">` | `wx.onKeyboardHeightChange`; `bind:bottominsetchange` gives the list its inset |
+
+### Room for a floating tab bar
+
+The counterparts of iOS `CYLSearchBottomBarGeometry`. No core imports a tab bar; each example passes its own values when
+its tab bar is in Liquid Glass.
+
+| Platform | Resting gap, side inset, covered height | The example's glass values |
+|:---|:---|:---|
+| Android | `installAtBottom(container, list, geometry)` with a `CYLSearchBottomBarGeometry` | 21, 16; the height comes with the page's insets |
+| HarmonyOS | `restingGap`, `sideInset`, `coveredHeight` of `CYLSearchBottomBarContainer` | 21, 21, the height from the tab bar's `onBottomOverlayInsetChange` |
+| Flutter | `restingGap`, `sideInset`, `coveredHeight` of `installAtBottom` | 21, 16 (the Android core's capsule); the page ends above the tab bar |
+| React Native | `restingGap`, `sideInset`, `bottomInset` options | 21, 16 (the Android core's capsule); the page ends above the tab bar |
+| Mini program | `bottomRestingGap`, `bottomSideInset`, `bottomInset` properties | 21, 21, the capsule's height and its distance from the bottom |
+
+On Flutter, React Native and the mini program the bar draws 12 of the side distance itself, so a smaller `sideInset` has no
+effect. The Flutter and React Native demos are not offered on iOS.
+
+Android's glass values follow iOS's rule with that capsule's own numbers: its side margin is 16 dp, so the bar lines up
+with it at 16 dp; the gap above it is 21 dp, larger than flat's 16 (owner, 2026-12-23). As on iOS, the fade ends where a
+floating tab bar begins and else reaches the bottom of the page. React Native moves the bar on `keyboardDidShow` and `keyboardDidHide`, so it does not follow the keyboard while
+the keyboard moves.
+
+A departure from iOS and from the owner's decision of 2026-12-23: on iOS the style lives in an optional component that
+requires CYLTabBarController, which supplies the room by default. On these platforms the style is in the core, the core does
+not depend on the tab bar, and the app passes the room. Moving it into an optional module on each platform is open.
+
+TODO:
+
+- The iOS side of the Flutter and React Native bridges does not pass the style (iOS files were out of this task's scope).
+- The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
+  art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
+- The mini program demo's texts are its own (the iOS demo's texts are not in the imported bundles).
+- The Flutter and React Native wrappers are not guarded on iOS: there the bar lays out as a floating bar while the
+  native view keeps its default look.
+- Real keyboard animation, the place above the tab bar and the raised plus button, rotation, dark mode, screen reader order and screenshots on every platform.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 

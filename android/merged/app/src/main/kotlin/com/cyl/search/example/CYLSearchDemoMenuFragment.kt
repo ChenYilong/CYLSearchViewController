@@ -114,6 +114,8 @@ class CYLSearchDemoMenuFragment : CYLExamplePage() {
             Triple(context.cylDemoText("demo.searchBarStyles"), null) { push(CYLSearchBarStylesFragment()) },
             Triple(context.cylDemoText("demo.shortList"), null) { push(CYLSearchShortListFragment()) },
             Triple(context.getString(R.string.example_address_page), context.getString(R.string.example_address_page_subtitle)) { push(CYLSearchAddressPageFragment()) },
+            // The BottomSearchBar style (docs/bottom-search-bar.md).
+            Triple(context.getString(R.string.example_bottom_bar), null) { push(CYLSearchBottomBarDemoFragment()) },
         )), LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         return page
     }
@@ -145,13 +147,14 @@ class CYLSearchDemoMenuFragment : CYLExamplePage() {
         if (savedInstanceState == null && activity?.intent?.getBooleanExtra(com.cyl.search.example.contacttags.CYLContactTagsOptions.OPEN, false) == true) {
             view.post { push(com.cyl.search.example.contacttags.CYLContactRemarkPage()) }
         }
-        // `--es CYLDemoPage controller|styles|short|address` opens a page of the QMUI search port, or the address page, at launch, for screenshots.
+        // `--es CYLDemoPage controller|styles|short|address|bottom` opens a page of the QMUI search port, or the address page, at launch, for screenshots.
         if (savedInstanceState == null) {
             val page = when (activity?.intent?.getStringExtra("CYLDemoPage")) {
                 "controller" -> CYLSearchControllerDemoFragment()
                 "styles" -> CYLSearchBarStylesFragment()
                 "short" -> CYLSearchShortListFragment()
                 "address" -> CYLSearchAddressPageFragment()
+                "bottom" -> CYLSearchBottomBarDemoFragment()
                 else -> null
             }
             page?.let { view.post { push(it) } }

@@ -402,3 +402,29 @@ test('cyl-search: the launch view with two sections holds the address until the 
   search.onStopButtonClicked();
   assert.equal(search.events.at(-1)[0], 'stopbuttonclicked');
 });
+
+test('cyl-search-bar bottomSearchBarStyle: searching swaps the buttons, cancel restores, bottomInset moves the bar', () => {
+  const bar = load('cyl-search-bar')({ bottomSearchBarStyle: true, navigationIcon: 'search', bottomInset: 0 });
+  assert.equal(bar.data.leadingShown, true);
+  assert.equal(bar.data.cancelShown, false);
+  assert.equal(bar.data.bottomOffset, 16);
+  bar.onFocus();
+  assert.equal(bar.data.leadingShown, false);
+  assert.equal(bar.data.cancelShown, true);
+  bar.onInput({ detail: { value: 'row' } });
+  bar.onBlur();
+  assert.equal(bar.data.cancelShown, true, 'a query keeps the close button');
+  bar.onCancel();
+  assert.equal(bar.data.text, '');
+  assert.equal(bar.data.leadingShown, true);
+  assert.equal(bar.data.cancelShown, false);
+  bar.set('bottomInset', 84);
+  assert.equal(bar.data.bottomOffset, 100);
+  assert.equal(bar.data.fadeBottom, 84);
+  assert.deepEqual(bar.events.filter(([type]) => type === 'bottominsetchange').pop(), ['bottominsetchange', { inset: 144 }]);
+  // A floating tab bar's room: its own resting gap, and the side distance less the 12px the bar draws.
+  bar.set('bottomRestingGap', 21);
+  bar.set('bottomSideInset', 21);
+  assert.equal(bar.data.bottomOffset, 105);
+  assert.equal(bar.data.bottomSide, 9);
+});

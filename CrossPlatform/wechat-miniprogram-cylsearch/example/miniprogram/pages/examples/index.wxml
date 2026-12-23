@@ -15,3 +15,4 @@
        wrapping titles, a 3-row fold whose control is the last tag (icon only), a tap opens the row, a long press shows the subtitle. -->
   <cyl-tag-list class="demo-tags" configuration="{{tagConfiguration}}" bind:tagtap="onTag" />
 </view>
+<cyl-demo-bottom-search-bar wx:if="{{showsBottomBar}}" bind:close="onCloseBottomBar" />

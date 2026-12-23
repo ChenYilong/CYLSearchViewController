@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 98/100 (643 of 650 rows; API 618/625, demos 25/25; TODO left 7).
+Score: 99/100 (645 of 649 rows; API 620/624, demos 25/25; TODO left 4).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -862,9 +862,9 @@ Score: 98/100 (643 of 650 rows; API 618/625, demos 25/25; TODO left 7).
 | `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
 | `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
 | `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
-| `CYLSearchBarView.bottomSearchBar(placeholder:)` | TODO |
-| `CYLSearchBarView.bottomFadeColor` | TODO |
-| `CYLSearchBarView.installAtBottom(of:scrollView:)` | TODO |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | `CYLSearchBarView.bottomSearchBar` |
+| `CYLSearchBarView.bottomFadeColor` | `CYLSearchBarView.bottomFadeColor` |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | `CYLSearchBottomBarContainer` (the page component; give the list `contentEndOffset(bottomContentInset)`) |
 <!-- harmonyos-api:end -->
 
 ## Table 2: iOS example demos

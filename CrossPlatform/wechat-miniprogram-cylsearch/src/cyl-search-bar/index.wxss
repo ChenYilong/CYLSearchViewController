@@ -114,3 +114,21 @@
   .cyl-bf-flat { background: #2c2c2e; }
   .cyl-bf-glass { background: rgba(255, 255, 255, 0.25); border-color: rgba(255, 255, 255, 0.3); }
 }
+
+/* The bottom search bar (bottomSearchBarStyle): 44 px controls with the fill and hairline of Orca's BottomSearchBar. */
+.cyl-bar-bottom { position: fixed; left: 0; right: 0; z-index: 100; padding: 0 12px; }
+.cyl-bar-bottom.cyl-bar-bordered .cyl-field { background: #f5f5f5; border: 1px solid rgba(10, 10, 10, 0.11); }
+.cyl-bar-bottom .cyl-navigation-slot { max-width: 52px; }
+.cyl-bar-bottom .cyl-navigation-slot-hidden { max-width: 0; }
+.cyl-bar-bottom .cyl-navigation { width: 44px; height: 44px; margin-right: 8px; border-radius: 22px; box-sizing: border-box; background: #f5f5f5; border: 1px solid rgba(10, 10, 10, 0.11); }
+.cyl-navigation-image { width: 22px; height: 22px; }
+.cyl-bar-bottom .cyl-cancel { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: 8px; padding: 0; border-radius: 22px; box-sizing: border-box; background: #f5f5f5; border: 1px solid rgba(10, 10, 10, 0.11); color: #000; }
+.cyl-bar-bottom .cyl-cancel-hidden { max-width: 0; margin: 0; border-width: 0; }
+.cyl-bar-bottom .cyl-cancel-icon { background: transparent; color: inherit; font-size: 16px; }
+.cyl-bottom-fade { position: fixed; left: 0; right: 0; bottom: 0; z-index: 99; pointer-events: none; }
+@media (prefers-color-scheme: dark) {
+  .cyl-bar-bottom.cyl-bar-bordered .cyl-field, .cyl-bar-bottom .cyl-navigation, .cyl-bar-bottom .cyl-cancel { background: #262626; border-color: rgba(250, 250, 250, 0.09); }
+  .cyl-bar-bottom .cyl-cancel { color: #fff; }
+}
+/* The input fits inside the 44 px field and its hairline border (the inline height is the field's). */
+.cyl-bar-bottom .cyl-input { height: 42px !important; }

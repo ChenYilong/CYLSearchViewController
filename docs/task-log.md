@@ -5782,3 +5782,46 @@ script also rejects a root-level tab bar dependency, the documentation coverage 
   states from `a651cfc` plus temporary test code), image repository commit `e17e5b6`; two tables in
   `docs/bottom-search-bar.md`; README updated.
 
+## TODO (2026-12-23): BottomSearchBar style on Android, Flutter, React Native, mini program and HarmonyOS
+
+- **Branch**: `ChenYilong/feat-bottom-search-bar`, on top of `feat/bottom-search-bar` (PR #101, iOS). Do not touch iOS files; do not merge or publish; do not wait for CI.
+- **Context**: PR #101 is the reference (API `bottomSearchBar(placeholder:)`, `installAtBottom(of:scrollView:)`, optional `navigationImage`, the two screenshot sets of docs/bottom-search-bar.md); visual reference Orca `BottomSearchBar.tsx`.
+- **Requirements**: default navigation-bar style unchanged; new style above the CYLTabBar with a 16 pt gap, 8 pt above the keyboard, the left button hidden and a round close button on the right while searching; core first, then each example; static code first, tests once at the end; anything not run is marked UNVERIFIED.
+- **Prompt** (verbatim, from the coordinating session, English): "Implement the BottomSearchBar style of CYLSearchBarView on every NON-iOS platform of CYLSearchViewController: Android (core + example), Flutter, React Native, WeChat mini program, HarmonyOS. iOS is done by another session in draft PR #101 (ChenYilong/CYLSearchViewController); fetch that branch first and treat its API (CYLSearchBarView.bottomSearchBar(placeholder:), installAtBottom(of:scrollView:), optional navigationImage left round button) and its two reference screenshots (keyboard hidden / shown) as the reference. Behavior: default navigation-bar embedded style unchanged; new style puts the search bar above the CYLTabBar with a fixed gap (about 16pt; when keyboard is shown the bar sits above the keyboard with about 8pt gap, left filter button hidden, round X close button on the right)."
+- **Acceptance**: 100 = every platform implemented in core and example, tested, seen on a device or emulator with the keyboard down and up, documents and parity tables current, one draft PR. 60 = every platform implemented with tests that pass where a host can run them.
+- **Status** (2026-12-23): 72 of 100 from a reviewer for `b3c83619` (66 for `8044a809`, 57 for `2695add0`), above the 60 line. All five platforms are implemented (core and example) and pushed to draft PR #102. On this Windows host:
+
+| Platform | What ran | Result |
+|:---|:---|:---|
+| Android | `ci-platforms.sh android` with JDK 17 | passed, the new bottom bar tests among them (JDK 25 fails Robolectric) |
+| HarmonyOS | `ci-platforms.sh harmonyos`; `hvigorw ... assembleHap` (`entry@emulator`) from an ASCII mirror | passed; HAP built |
+| Flutter | `ci-platforms.sh flutter`; `flutter build apk --debug` of the example (compiles the Kotlin bridge) | passed; APK built |
+| React Native | `ci-platforms.sh react-native`; `compileDebugKotlin` of the library | lint, types, 84 tests and the Kotlin compile passed; `index.test.tsx` does not load on this host (same on the base; it passes in CI for the base) and passes 35 of 35 with React Native mocked; the job stops there, so `prepare` was run by itself |
+| WeChat mini program | `ci-platforms.sh miniprogram` | 275 of 275 |
+
+  UNVERIFIED on every platform (nothing was started on a device, emulator or DevTools): keyboard motion, the place above the tab bar and the raised plus button, rotation, dark mode, screen reader order, screenshots. Missing points are the TODO list of [bottom-search-bar.md](bottom-search-bar.md), "Other platforms".
+
+- **Owner's order** (2026-12-23 16:58 NZDT, deadline 19:58): take PR #102 to 90 or more from a fresh review of its head
+  and mark it ready; compile checks only; merge only with base `master`. A review of `2695add0` scored 57. Fixed after it:
+  the Android bar sat behind a floating tab bar and jumped during the keyboard animation; the geometry of a Liquid Glass
+  tab bar on every platform; the Flutter keyboard overlap; the shared keyboard mode on HarmonyOS; no demo on iOS in
+  Flutter and React Native. The failed iOS checks on `6b6bf650` had no macOS runner ("job was not acquired"), not a test
+  failure.
+
+## TODO (2026-12-23): BottomSearchBar demo screenshots and the optional tab bar component (PR #102)
+
+- **Context**: PR #102 at `90b96d65`, 67 of 100 from a reviewer; nothing had been run on a device.
+- **Requirements**: run the demos (Android emulator, HarmonyOS emulator, WeChat DevTools) and publish screenshots with platform
+  and version (image repository, a status table in docs, a README link, a PR #102 comment); fix the conflict with #101 and
+  review items 14-16, 19-22, 29; fresh score from a reviewer that wrote no code; no merge; Ready only at 90 or more.
+- **Owner decision** (2026-12-23): CYLTabBar is an optional component of the core on every platform; using the bottom search
+  bar requires it, and it supplies the default spacing and safe area (more spacing in liquid glass than flat; the plus button
+  may overlap the bar and does not enlarge the gap). Projects that do not use the bottom bar do not pull it in; the consumer
+  override stays. If a platform has no usable CYLTabBar, or the CYLTabBarController repository must change: stop and report.
+- **Prompt** (verbatim, relayed by the coordinator, English): "The owner explicitly asks you to RUN the demos and wants to see
+  screenshots before deciding." "CYLTabBar is an OPTIONAL component of the core on every platform; using the bottom search
+  bar REQUIRES it, and it supplies the default spacing and safe-area configuration (liquid style has larger spacing than
+  flat; the plus button may overlap the search bar and must not enlarge the gap)."
+- **Acceptance**: 100 = screenshots on all five platforms, the optional component on all five, the review items closed, 90 or
+  more. 60 = screenshots of the platforms that can run, each blocked one with its exact step.
+- **Status** (2026-12-23): started.

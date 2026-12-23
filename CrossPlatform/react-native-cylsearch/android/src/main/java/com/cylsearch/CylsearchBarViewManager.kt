@@ -131,6 +131,9 @@ class CylsearchBarViewManager : SimpleViewManager<CylsearchBarView>(), Cylsearch
   @ReactProp(name = "isLoading", defaultBoolean = false)
   override fun setIsLoading(view: CylsearchBarView, value: Boolean) { view.isLoading = value }
 
+  @ReactProp(name = "bottomSearchBarStyle", defaultBoolean = false)
+  override fun setBottomSearchBarStyle(view: CylsearchBarView, value: Boolean) { view.bottomSearchBarStyle = value }
+
   @ReactProp(name = "navigationFieldStyle", defaultBoolean = false)
   override fun setNavigationFieldStyle(view: CylsearchBarView, value: Boolean) { view.navigationFieldStyle = value }
 

@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ElementRef,
+  type ReactElement,
   type ReactNode,
   type Ref,
 } from 'react';
@@ -12,6 +13,11 @@ import CylsearchBarViewNative, {
   Commands as BarCommands,
   type NativeProps as NativeSearchBarProps,
 } from './CylsearchBarViewNativeComponent';
+import {
+  CYLSearchBottomBarHost,
+  type CYLSearchBottomBarList,
+  type CYLSearchBottomBarOptions,
+} from './CYLSearchBottomBarHost';
 import CylsearchListViewNative, {
   Commands as ListCommands,
   type NativeProps as NativeListProps,
@@ -827,6 +833,8 @@ export function CYLSearchBarView({
   ...allProps
 }: SearchBarProps) {
   const { optionsJSON, rest: props } = cylSearchBarOptions(allProps);
+  // A BottomSearchBar is never moved into a navigation bar, has no search button and closes with an icon button.
+  const bottom = props.bottomSearchBarStyle === true;
   const scheme = useColorScheme();
   const native = useRef<ElementRef<typeof CylsearchBarViewNative>>(null);
   const supported = Platform.OS === 'android';
@@ -846,6 +854,7 @@ export function CYLSearchBarView({
       colorScheme={scheme === 'dark' ? 'dark' : 'light'}
       {...props}
       embedsInNavigationBar={
+        !bottom &&
         props.embedsInNavigationBar !== false &&
         props.editingBar !== true &&
         props.mode !== 'multiple'
@@ -854,7 +863,8 @@ export function CYLSearchBarView({
       canGoBack={canGoBack}
       canGoForward={canGoForward}
       backForwardButtonStyle={backForwardButtonStyle}
-      cancelButtonStyle={cancelButtonStyle}
+      cancelButtonStyle={bottom ? 'icon' : cancelButtonStyle}
+      {...(bottom ? { showsSearchButton: false } : null)}
       searchEngineURLTemplate={searchEngineURLTemplate}
       urlFieldInput={urlFieldInput}
       selectsAllOnFocus={selectsAllOnFocus ?? urlFieldInput}
@@ -912,6 +922,28 @@ export function CYLSearchBarView({
     />
   );
 }
+
+/**
+ * A search bar of the BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`): set `navigationImage` for a round
+ * button before the field; while searching it gives way to a round close button. Android only so far.
+ */
+CYLSearchBarView.bottomSearchBar = (props: SearchBarProps = {}) => (
+  <CYLSearchBarView
+    {...props}
+    bottomSearchBarStyle
+    style={[{ height: 44 }, props.style]}
+  />
+);
+
+/**
+ * Puts a BottomSearchBar at the bottom of a page (iOS `installAtBottom(of:scrollView:)`): 16 above its bottom and 8
+ * above the keyboard. `scrollView`, the page's list, gets bottom padding so the bar never hides its last row.
+ */
+CYLSearchBarView.installAtBottom = (
+  bar: ReactElement,
+  scrollView: ReactElement<CYLSearchBottomBarList>,
+  options: CYLSearchBottomBarOptions = {}
+) => <CYLSearchBottomBarHost bar={bar} scrollView={scrollView} {...options} />;
 
 /**
  * CollectionViewClassifyMenu's tag list (the view of the tag style): it takes the height its tags need, folded to two

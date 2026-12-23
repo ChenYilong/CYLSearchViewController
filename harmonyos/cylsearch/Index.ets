@@ -22,6 +22,7 @@ export {
   CYLSearchBarStyle,
   CYLSearchBarView,
   CYLSearchBarViewDelegate,
+  CYLSearchBottomBarContainer,
   CYLSearchEdgeInsets,
   CYLSearchNavigationPage,
   CYLSearchNavigationTitleBar,

@@ -689,6 +689,19 @@ function cylSearchBackForwardTapDelivered(canGo: boolean): boolean {
   return canGo;
 }
 
+/**
+ * The space below the bottom search bar, in the unit of the arguments' page (vp): `restingGap` above what covers the
+ * bottom of the page (`coveredHeight`, a floating tab bar) while the keyboard is down; while it is up, 8 above the
+ * keyboard, counting only the part of the page the keyboard covers.
+ */
+function cylSearchBottomBarGap(pageBottom: number, windowHeight: number, keyboardHeight: number,
+  restingGap: number = 16, coveredHeight: number = 0): number {
+  if (keyboardHeight <= 0) {
+    return coveredHeight + restingGap;
+  }
+  return Math.max(0, pageBottom - (windowHeight - keyboardHeight)) + 8;
+}
+
 // MARK: - Pure logic (end)
 
 /**
@@ -2841,6 +2854,66 @@ export class CYLSearchBarView {
   }
 
   /**
+   * A search bar at the bottom of a page (iOS `bottomSearchBar(placeholder:)`): see `applyBottomSearchBarStyle`. Show it
+   * with `CYLSearchBottomBarContainer`.
+   */
+  static bottomSearchBar(placeholder: ResourceStr | undefined): CYLSearchBarView {
+    const bar = new CYLSearchBarView();
+    bar.placeholder = placeholder;
+    bar.applyBottomSearchBarStyle();
+    return bar;
+  }
+
+  /**
+   * Whether the bar has the bottom search bar style (`applyBottomSearchBarStyle`).
+   */
+  isBottomSearchBar: boolean = false;
+  /**
+   * The color the content fades into below the bottom search bar; undefined draws no fade (iOS `bottomFadeColor`).
+   */
+  @Trace bottomFadeColor: ResourceColor | undefined = $r('sys.color.background_primary');
+  /**
+   * How much of the bottom of the page the bottom search bar covers, in vp: give it to the list as
+   * `contentEndOffset`, so the last row scrolls above the bar. `CYLSearchBottomBarContainer` sets it.
+   */
+  @Trace bottomContentInset: number = 0;
+
+  /**
+   * The bottom search bar style: a 44 vp capsule field with a hairline border and no search button. While searching
+   * (the field has the focus or a text) the button before the field is hidden and a round close button follows it.
+   */
+  applyBottomSearchBarStyle(): void {
+    this.isBottomSearchBar = true;
+    this.showsSearchButton = false;
+    this.searchIcon = $r('sys.symbol.magnifyingglass');
+    this.fieldHeight = 44;
+    this.fieldCornerRadius = -1;
+    this.contentInsets = { top: 0, left: 12, bottom: 0, right: 12 };
+    this.fieldBackgroundColor = $r('app.color.cyl_search_bottom_bar_fill');
+    this.fieldBorderColor = $r('app.color.cyl_search_bottom_bar_border');
+    this.fieldBorderWidth = 1;
+    this.navigationBackgroundColor = $r('app.color.cyl_search_bottom_bar_fill');
+    this.cancelButtonStyle = CYLSearchBarCancelButtonStyle.Icon;
+    this.clearsTextOnCancel = true;
+    this.updateBottomSearching();
+  }
+
+  // A query set from code searches too, not only a typed one.
+  @Monitor('text', 'isEditing')
+  onBottomSearchStateChanged(): void {
+    this.updateBottomSearching();
+  }
+
+  private updateBottomSearching(): void {
+    if (!this.isBottomSearchBar) {
+      return;
+    }
+    const searching = this.isEditing || this.text.length > 0;
+    this.setShowsLeadingView(!searching, true);
+    this.setShowsCancelButton(searching, true);
+  }
+
+  /**
    * Pins the bar to the top of the keyboard (iOS `pinToKeyboard(in:)`): the page resizes for the keyboard
    * (`KeyboardAvoidMode.RESIZE`), so a bar placed at the bottom of the page rides on the keyboard while it is up and
    * stays at the bottom while it is down.
@@ -3379,6 +3452,7 @@ export class CYLSearchBarView {
       return;
     }
     this.text = next;
+    this.updateBottomSearching();
     if (this.mode === CYLSearchBarMode.multiple) {
       this.delegate?.searchBarViewTextDidChangeAtIndex?.(this, next, this.completedSearches.length);
     } else {
@@ -3415,6 +3489,7 @@ export class CYLSearchBarView {
       return;
     }
     this.isEditing = editing;
+    this.updateBottomSearching();
     if (editing) {
       this.selectAllIfWanted();
       this.startObservingOutsideTouches();
@@ -3869,7 +3944,10 @@ export struct CYLSearchBarComponent {
         .type(this.searchBarView.isSecureTextEntry ? InputType.Password : this.searchBarView.keyboardType)
         .enterKeyType(this.searchBarView.returnKeyType)
         .maxLength(this.searchBarView.maximumTextLength > 0 ? this.searchBarView.maximumTextLength : 100000)
-        .cancelButton({ style: CancelButtonStyle.INPUT, icon: { color: this.secondary() } })
+        .cancelButton({
+          style: this.searchBarView.isBottomSearchBar ? CancelButtonStyle.INVISIBLE : CancelButtonStyle.INPUT,
+          icon: { color: this.secondary() }
+        })
         .onChange((value: string) => {
           this.searchBarView.textChanged(value);
         })
@@ -4118,7 +4196,8 @@ export struct CYLSearchBarComponent {
         } else {
           this.leadingView()
         }
-        if (this.searchBarView.navigationSymbol !== undefined && this.searchBarView.leadingView === undefined) {
+        if (this.searchBarView.navigationSymbol !== undefined && this.searchBarView.leadingView === undefined &&
+          (!this.searchBarView.isBottomSearchBar || this.searchBarView.showsLeadingView)) {
           Row() {
             SymbolGlyph(this.searchBarView.navigationSymbol)
               .fontSize(22)
@@ -4129,6 +4208,10 @@ export struct CYLSearchBarComponent {
           .justifyContent(FlexAlign.Center)
           .backgroundColor(this.searchBarView.navigationBackgroundColor ?? Color.Transparent)
           .borderRadius(22)
+          .border({
+            width: this.searchBarView.isBottomSearchBar ? 1 : 0,
+            color: this.searchBarView.fieldBorderColor ?? Color.Transparent
+          })
           .shadow({
             radius: this.searchBarView.navigationShadowOpacity > 0 ? 6 : 0,
             color: `rgba(0,0,0,${this.searchBarView.navigationShadowOpacity * 0.3})`
@@ -4141,7 +4224,23 @@ export struct CYLSearchBarComponent {
         }
         this.field()
         if (this.searchBarView.cancelButtonVisible) {
-          if (this.searchBarView.cancelButtonStyle === CYLSearchBarCancelButtonStyle.Icon) {
+          if (this.searchBarView.isBottomSearchBar) {
+            Text('✕')
+              .fontSize(18)
+              .fontColor($r('sys.color.font_primary'))
+              .textAlign(TextAlign.Center)
+              .width(44)
+              .height(44)
+              .borderRadius(22)
+              .backgroundColor(this.searchBarView.fieldBackgroundColor ?? Color.Transparent)
+              .border({ width: 1, color: this.searchBarView.fieldBorderColor ?? Color.Transparent })
+              .transition(TransitionEffect.OPACITY)
+              .accessibilityText(this.resolvedText(this.searchBarView.cancelButtonTitle))
+              .id('CYLBottomSearchBarClose')
+              .onClick(() => {
+                this.searchBarView.cancelTapped();
+              })
+          } else if (this.searchBarView.cancelButtonStyle === CYLSearchBarCancelButtonStyle.Icon) {
             SymbolGlyph($r('sys.symbol.xmark_circle_fill'))
               .fontSize(20)
               .fontColor([this.tint()])
@@ -4382,5 +4481,197 @@ export struct CYLSearchNavigationPage {
       .hideBackButton(true)
       .mode(NavigationMode.Stack)
     }
+  }
+}
+
+let cylBottomBarAvoidCount: number = 0;
+let cylBottomBarAvoidMode: KeyboardAvoidMode | undefined = undefined;
+
+/**
+ * A page with a bottom search bar (iOS `installAtBottom(of:scrollView:)`): your `content` fills it, and the bar floats
+ * 16 vp above its bottom, or 8 vp above the keyboard. Give the list `contentEndOffset(searchBarView.bottomContentInset)`.
+ * For a floating tab bar pass `restingGap`, `sideInset` and `coveredHeight` (iOS `CYLSearchBottomBarGeometry`).
+ */
+@ComponentV2
+export struct CYLSearchBottomBarContainer {
+  /**
+   * The bar, made with `CYLSearchBarView.bottomSearchBar`.
+   */
+  @Require @Param searchBarView: CYLSearchBarView;
+  /**
+   * The page behind the bar.
+   */
+  @BuilderParam content: () => void = this.emptyContent;
+  /**
+   * The gap above whatever covers the bottom of the page (iOS `bottomBarRestingGap(in:)`).
+   */
+  @Param restingGap: number = 16;
+  /**
+   * The distance from the page's sides (iOS `bottomBarSideInset(in:)`).
+   */
+  @Param sideInset: number = 12;
+  /**
+   * How much of the bottom of the page a floating tab bar covers (iOS `bottomBarCoveredHeight(in:)`).
+   */
+  @Param coveredHeight: number = 0;
+  @Local private gap: number = 16;
+  // How far the fade stays above the page's bottom: the floating tab bar, while the keyboard is down.
+  @Local private lift: number = 0;
+  private pageId: string = `CYLSearchBottomBarContainer${Date.now()}${Math.floor(Math.random() * 100000)}`;
+  private shownWindow: window.Window | undefined = undefined;
+  private keyboardListener: ((height: number) => void) | undefined = undefined;
+  private keyboardHeight: number = 0;
+  // Whether this container counts in `cylBottomBarAvoidCount`.
+  private holdsAvoidMode: boolean = false;
+  // Counts the starts and stops: a window found after a later stop is not observed.
+  private generation: number = 0;
+
+  @Builder
+  emptyContent() {
+  }
+
+  aboutToAppear(): void {
+    this.applyGeometry();
+  }
+
+  // Also when a value changes later: a tab bar that hides or returns changes `coveredHeight`.
+  @Monitor('restingGap', 'sideInset', 'coveredHeight')
+  private applyGeometry(): void {
+    this.searchBarView.contentInsets = { top: 0, left: this.sideInset, bottom: 0, right: this.sideInset };
+    if (this.keyboardHeight > 0) {
+      this.place();
+      return;
+    }
+    this.gap = this.coveredHeight + this.restingGap;
+    this.updateInset();
+  }
+
+  aboutToDisappear(): void {
+    this.stop();
+  }
+
+  // While on screen the bar places itself, so the system must not move or resize the page for the keyboard.
+  private start(): void {
+    const uiContext = this.getUIContext();
+    const host = uiContext.getHostContext();
+    if (this.holdsAvoidMode || host === undefined) {
+      return;
+    }
+    // Shared by every container on screen: the first saves the page's mode, the last restores it.
+    if (cylBottomBarAvoidCount === 0) {
+      cylBottomBarAvoidMode = uiContext.getKeyboardAvoidMode();
+    }
+    cylBottomBarAvoidCount += 1;
+    this.holdsAvoidMode = true;
+    uiContext.setKeyboardAvoidMode(KeyboardAvoidMode.NONE);
+    this.generation += 1;
+    const generation = this.generation;
+    window.getLastWindow(host).then((win: window.Window) => {
+      if (generation !== this.generation) {
+        return;
+      }
+      const listener = (height: number): void => {
+        this.keyboardHeight = height;
+        this.place();
+      };
+      win.on('keyboardHeightChange', listener);
+      this.shownWindow = win;
+      this.keyboardListener = listener;
+    }).catch(() => {
+      // No window: the bar stays at the bottom of the page.
+    });
+  }
+
+  private stop(): void {
+    this.generation += 1;
+    if (this.shownWindow !== undefined && this.keyboardListener !== undefined) {
+      try {
+        this.shownWindow.off('keyboardHeightChange', this.keyboardListener);
+      } catch (error) {
+        // Already gone with its window.
+      }
+    }
+    this.shownWindow = undefined;
+    this.keyboardListener = undefined;
+    this.keyboardHeight = 0;
+    if (this.holdsAvoidMode) {
+      this.holdsAvoidMode = false;
+      cylBottomBarAvoidCount -= 1;
+      if (cylBottomBarAvoidCount === 0 && cylBottomBarAvoidMode !== undefined) {
+        this.getUIContext().setKeyboardAvoidMode(cylBottomBarAvoidMode);
+      }
+    }
+    this.gap = this.coveredHeight + this.restingGap;
+    this.updateInset();
+  }
+
+  private place(): void {
+    const uiContext = this.getUIContext();
+    let pageBottom = 0;
+    let windowHeight = 0;
+    try {
+      const page = uiContext.getComponentUtils().getRectangleById(this.pageId);
+      pageBottom = uiContext.px2vp(page.windowOffset.y + page.size.height);
+      windowHeight = uiContext.px2vp(this.shownWindow?.getWindowProperties().windowRect.height ?? 0);
+    } catch (error) {
+      return;
+    }
+    this.gap = cylSearchBottomBarGap(pageBottom, windowHeight, uiContext.px2vp(this.keyboardHeight),
+      this.restingGap, this.coveredHeight);
+    this.updateInset();
+  }
+
+  private updateInset(): void {
+    this.lift = this.keyboardHeight > 0 ? 0 : this.coveredHeight;
+    this.searchBarView.bottomContentInset = this.gap + this.searchBarView.fieldHeight;
+  }
+
+  build() {
+    Stack({ alignContent: Alignment.Bottom }) {
+      Column() {
+        this.content()
+      }
+      .width('100%')
+      .height('100%')
+      Column() {
+        if (this.searchBarView.bottomFadeColor !== undefined) {
+          // The color through an alpha ramp: a gradient from `Color.Transparent` (clear black) turns gray halfway.
+          Stack() {
+            Column()
+              .width('100%')
+              .height('100%')
+              .linearGradient({ colors: [[Color.Transparent, 0], [Color.Black, 1]] })
+            Column()
+              .width('100%')
+              .height('100%')
+              .backgroundColor(this.searchBarView.bottomFadeColor)
+              .blendMode(BlendMode.SRC_IN)
+          }
+          .width('100%')
+          .height(36)
+          .blendMode(BlendMode.SRC_OVER, BlendApplyType.OFFSCREEN)
+          .hitTestBehavior(HitTestMode.None)
+        }
+        Column() {
+          CYLSearchBarComponent({ searchBarView: this.searchBarView })
+        }
+        .width('100%')
+        .padding({ bottom: this.gap - this.lift })
+        .backgroundColor(this.searchBarView.bottomFadeColor ?? Color.Transparent)
+      }
+      .width('100%')
+      .padding({ bottom: this.lift })
+      .hitTestBehavior(HitTestMode.Transparent)
+    }
+    .width('100%')
+    .height('100%')
+    .id(this.pageId)
+    .onVisibleAreaChange([0.0, 0.01], (isExpanding: boolean, ratio: number) => {
+      if (ratio > 0) {
+        this.start();
+      } else {
+        this.stop();
+      }
+    })
   }
 }

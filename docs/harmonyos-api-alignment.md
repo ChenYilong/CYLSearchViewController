@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 625; implemented or N/A 618, TODO 7; score 98/100.
+Rows: 625; implemented or N/A 625, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -654,11 +654,11 @@ Rows: 625; implemented or N/A 618, TODO 7; score 98/100.
 | `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | Makes the settings of `view`; `loadImage` loads the image at a location (a name, a path or a URL of the host) and calls its completion with it, nil when it cannot. | `new CYLSearchViewSettings(…)` |
 | `CYLSearchViewSettings.apply(_:)` | Applies the dictionary. Keys are the property names of `CYLSearchView`: `dividerColor`, `backgroundColor`, `resultsHeaderTextColor`, `suggestionImageTintColor`, `suggestionBackgroundColor`, `suggestionTextColor` (colors as an ARGB number… | `CYLSearchViewSettings.apply` |
 | `CYLSearchViewSettings.state()` | What the view shows now, as plain values: `isActive`, `searchOpen`, `isRefreshing`, `isEmptyViewShowing`, `searchBarMaxY` (points), `filteredSuggestions`, `listsContent` (false while nothing is listed under the bar, so a host may show a… | `CYLSearchViewSettings.state` |
-| **protocol `CYLSearchBottomBarGeometry`** | The room a BottomSearchBar leaves around itself. The bar asks its view controller, else that controller's tab bar controller, at every layout; `CYLTabBarController` answers by default. | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol. Over the keyboard the bar keeps 8. | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarSideInset` | The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol. It replaces the bar's left and right `contentInsets`. | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | The height from the bottom of `view` that is covered, such as by a floating tab bar. The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide. | TODO |
-| `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage`, `navigationAccessibilityLabel` and `navigationHandler`… | TODO |
-| `CYLSearchBarView.bottomFadeColor` | The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none. Other bars ignore it. | TODO |
-| `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view, above the tab bar (16 pt, 21 pt in liquid glass) or the home indicator, and 8 pt above the keyboard, following show, hide and interactive dismissal. `scrollView` gets a… | TODO |
+| **protocol `CYLSearchBottomBarGeometry`** | The room a BottomSearchBar leaves around itself. The bar asks its view controller, else that controller's tab bar controller, at every layout; `CYLTabBarController` answers by default. | parameters of `CYLSearchBottomBarContainer` |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol. Over the keyboard the bar keeps 8. | `CYLSearchBottomBarContainer.restingGap` |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol. It replaces the bar's left and right `contentInsets`. | `CYLSearchBottomBarContainer.sideInset` |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | The height from the bottom of `view` that is covered, such as by a floating tab bar. The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide. | `CYLSearchBottomBarContainer.coveredHeight` |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage`, `navigationAccessibilityLabel` and `navigationHandler`… | `CYLSearchBarView.bottomSearchBar` |
+| `CYLSearchBarView.bottomFadeColor` | The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none. Other bars ignore it. | `CYLSearchBarView.bottomFadeColor` |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view, above the tab bar (16 pt, 21 pt in liquid glass) or the home indicator, and 8 pt above the keyboard, following show, hide and interactive dismissal. `scrollView` gets a… | `CYLSearchBottomBarContainer` (the page component; give the list `contentEndOffset(bottomContentInset)`) |
 <!-- harmonyos-api-alignment:end -->

@@ -485,7 +485,7 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     private val bar: CYLSearchBarView = if (arguments["editingBar"] == true) {
         CYLSearchBarView.editingBar(context, arguments["placeholder"] as? String, arguments["actionTitle"] as? String ?: "Done")
     } else {
-        CYLSearchBarView(context)
+        CYLSearchBarView(context).also { if (arguments["bottomSearchBarStyle"] == true) it.applyBottomSearchBarStyle() }
     }
 
     /**
@@ -715,15 +715,17 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             barOptions.forgetApplied()
         }
         applyStyle(arguments)
-        bar.showsCancelButton = arguments["showsCancelButton"] as? Boolean ?: false
-        if (preset == null) {
+        // A BottomSearchBar owns its look, its close button and its missing search button: the defaults below would undo them.
+        val ownsLook = bar.isBottomSearchBar
+        if (!ownsLook) bar.showsCancelButton = arguments["showsCancelButton"] as? Boolean ?: false
+        if (preset == null && !ownsLook) {
             bar.fieldShadowOpacity = (arguments["fieldShadowOpacity"] as? Number)?.toFloat() ?: 0.06f
             bar.searchBarStyle = if (arguments["searchBarStyle"] == "plain") CYLSearchBarStyle.Plain else CYLSearchBarStyle.Bordered
         }
-        if (preset == null) {
+        if (preset == null && !ownsLook) {
             bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean == true) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
         }
-        if (preset == null && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
+        if (preset == null && !ownsLook && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
         // The URL field preset once, when Dart turns it on: the options (`selectsAllOnFocus`, `isURLField`, the keyboard)
         // are applied after this function and win over it.
         val urlFieldInput = arguments["urlFieldInput"] == true
@@ -735,12 +737,12 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         bar.canGoForward = arguments["canGoForward"] as? Boolean ?: true
         bar.backForwardButtonStyle =
             if (arguments["backForwardButtonStyle"] == "liquidGlass") CYLSearchBarBackForwardButtonStyle.LiquidGlass else CYLSearchBarBackForwardButtonStyle.Flat
-        bar.cancelButtonStyle =
+        if (!ownsLook) bar.cancelButtonStyle =
             if (arguments["cancelButtonStyle"] == "icon") CYLSearchBarCancelButtonStyle.Icon else CYLSearchBarCancelButtonStyle.Text
         bar.searchEngineURLTemplate = arguments["searchEngineURLTemplate"] as? String ?: CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`),
         // else the core submits (`didSubmit`).
-        bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true
+        if (!ownsLook) bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true
         bar.searchButtonStyle = if (arguments["searchButtonStyle"] == "text") CYLSearchBarSearchButtonStyle.Text else CYLSearchBarSearchButtonStyle.Icon
         if (bar.searchButtonTitle != arguments["searchButtonTitle"]) bar.searchButtonTitle = arguments["searchButtonTitle"] as? String
         val buttonImage = arguments["searchButtonImage"] as? String ?: ""

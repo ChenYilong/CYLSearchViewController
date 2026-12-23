@@ -33,4 +33,6 @@
     <!-- The SVGA demo above the Examples list (iOS CYLSearchTabs.strings "svga.demo", "svga.demo.hint"). -->
     <string name="svga_demo">SVGA アニメーション：タップで再生</string>
     <string name="svga_demo_hint">SVGA アニメーションをもう一度再生します</string>
+    <string name="example_bottom_bar">下部の検索バー</string>
+    <string name="example_bottom_bar_reverse">順序を逆にする</string>
 </resources>

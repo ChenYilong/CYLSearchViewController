@@ -17,7 +17,8 @@ import {
   CYLPlaceholderDetailParam,
   CYLSearchSecondLevelParam,
   CYL_TAB_ICON_SOURCE_KEY,
-  CYL_PLUS_IMAGE_SIZE
+  CYL_PLUS_IMAGE_SIZE,
+  cylDemoBottomOverlay
 } from '../common/DemoCommon';
 import { SearchExamplePage, SearchExampleView } from '../demos/SearchExample';
 import { ExamplesMenuView, PlaceholderDetailPage, PlaceholderGalleryPage } from '../demos/ExamplesMenu';
@@ -27,6 +28,7 @@ import { LapismPage, MultiSearchDemoPage, RevealPage, YechaoaPage } from '../dem
 import { DiscoverEntryView, DiscoverPage } from '../demos/Discover';
 import { SearchSecondLevelPage } from '../demos/FirstLevel';
 import { SearchBarStylesPage, SearchControllerPage } from '../demos/SearchController';
+import { BottomSearchBarPage } from '../demos/BottomSearchBar';
 import {
   CYLContactListPage,
   CYLContactListParam,
@@ -224,6 +226,8 @@ struct Index {
       SearchControllerPage({ stack: this.stack(this.currentIdentifier()) })
     } else if (name === CYLDemoRoute.searchBarStyles) {
       SearchBarStylesPage({ stack: this.stack(this.currentIdentifier()) })
+    } else if (name === CYLDemoRoute.bottomSearchBar) {
+      BottomSearchBarPage({ stack: this.stack(this.currentIdentifier()) })
     } else if (name === CYLDemoRoute.contactTags) {
       CYLContactRemarkPage({ stack: this.stack(this.currentIdentifier()) })
     } else if (name === CYLDemoRoute.contactTagEditor) {
@@ -277,6 +281,9 @@ struct Index {
           unselectedColor: '#8E8E93',
           tabBarBackgroundColor: $r('sys.color.background_primary'),
           titlePositionAdjustment: this.result?.titlePositionAdjustment ?? { horizontal: 0, vertical: 0 },
+          onBottomOverlayInsetChange: (inset: number) => {
+            cylDemoBottomOverlay.inset = inset;
+          },
           pageBuilder: (index: number, identifier: string) => {
             this.page(index, identifier)
           }

@@ -336,6 +336,8 @@ class CYLSearchBarView @JvmOverloads constructor(
     private val clearButton = iconButton()
     private val fieldBackground = GradientDrawable()
     private var settingText = false
+    // Set on a bar of the BottomSearchBar style (CYLSearchBottomBar.kt).
+    private var bottomBar: CYLSearchBottomBar? = null
     private var lengthFilter: InputFilter? = null
 
     /**
@@ -1716,6 +1718,7 @@ class CYLSearchBarView @JvmOverloads constructor(
     /** A live light/dark switch re-resolves every default color: the placeholder, the items, the dividers and a bordered field. */
     override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
         super.onConfigurationChanged(newConfig)
+        applyBottomBarColors(onlyDefaults = true)
         applyStyle()
         val radius = fieldCornerRadius
         val navigationFill = navigationFieldFill != null && fieldBackgroundColor == navigationFieldFill
@@ -1740,6 +1743,7 @@ class CYLSearchBarView @JvmOverloads constructor(
             observeAppearLifecycle(base as? LifecycleOwner)
             focusIfAppearing()
         }
+        bottomBar?.observe()
         // One turn later: the page has finished adding its views, and the bar is not re-parented in the middle of an attach.
         if (embedsInNavigationBar && !embedsInToolbar) post { embedByDefault() }
     }
@@ -1792,6 +1796,7 @@ class CYLSearchBarView @JvmOverloads constructor(
         stopObservingOutsideTouches()
         stopObservingAppearLifecycle()
         multiSearchBackCallback.remove()
+        bottomBar?.detached()
         super.onDetachedFromWindow()
     }
 
@@ -2465,6 +2470,14 @@ class CYLSearchBarView @JvmOverloads constructor(
     // A grey circle with the built-in cross, in the colors of the current day or night mode.
     private fun cancelIconBackground(): LayerDrawable {
         val night = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        if (bottomBar != null) {
+            val close = requireNotNull(ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_close)).mutate()
+            close.setTint(themeColor(android.R.attr.textColorPrimary))
+            return LayerDrawable(arrayOf(CYLSearchBottomBar.circle(context, night), close)).apply {
+                val inset = dp(12f)
+                setLayerInset(1, inset, inset, inset, inset)
+            }
+        }
         val circle = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(if (night) Color.rgb(0x3A, 0x3A, 0x3C) else Color.rgb(0xE9, 0xE9, 0xEB))
@@ -2607,7 +2620,11 @@ class CYLSearchBarView @JvmOverloads constructor(
         }
         navigationButton.setImageDrawable(navigation)
         val circle = navigationBackgroundColor?.let { color ->
-            GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) }
+            GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(color)
+                if (bottomBar != null) setStroke(dp(0.5f).coerceAtLeast(1), CYLSearchBottomBar.borderColor(isNightMode()))
+            }
         }
         if (circle != null) {
             navigationButton.background = circle
@@ -2819,6 +2836,9 @@ class CYLSearchBarView @JvmOverloads constructor(
         listOf<ImageView>(searchIconView, iconButton, voiceButton, clearButton, submitButton, navigationButton).forEach {
             ImageViewCompat.setImageTintList(it, tint)
         }
+        if (bottomBar != null) {
+            ImageViewCompat.setImageTintList(navigationButton, ColorStateList.valueOf(themeColor(android.R.attr.textColorPrimary)))
+        }
         multiSearchContent.applyStyle()
         applyLayout()
     }
@@ -2897,8 +2917,9 @@ class CYLSearchBarView @JvmOverloads constructor(
         clearButton.layoutParams = LinearLayout.LayoutParams(buttonSide, buttonSide)
         val touch = max(dp(44f), fieldPixels)
         leadingContainer.layoutParams = LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-            marginStart = -dp(8f)
-            marginEnd = dp(2f)
+            // A BottomSearchBar's round button is filled: flush with the side margin, one spacing from the field.
+            marginStart = if (bottomBar != null) 0 else -dp(8f)
+            marginEnd = dp(if (bottomBar != null) SPACING else 2f)
         }
         navigationButton.layoutParams = LayoutParams(touch, touch)
         (cancelButton.layoutParams as? LinearLayout.LayoutParams)?.let {
@@ -2935,8 +2956,87 @@ class CYLSearchBarView @JvmOverloads constructor(
         val empty = text.isNullOrEmpty()
         placeholderLabel.visibility = if (empty) VISIBLE else INVISIBLE
         updatePlaceholderCentering()
-        clearButton.visibility = if (empty || !textField.hasFocus()) GONE else VISIBLE
+        // A BottomSearchBar has one way out, its close button.
+        clearButton.visibility = if (empty || !textField.hasFocus() || bottomBar != null) GONE else VISIBLE
+        updateBottomBarSearching()
         updateAccessories()
+    }
+
+    // BottomSearchBar
+
+    // The round button gives way to Close while the bar is searching: it has the focus or a query.
+    private fun updateBottomBarSearching() {
+        if (bottomBar == null) return
+        val searching = textField.hasFocus() || !text.isNullOrEmpty()
+        if (searching == showsLeadingView) setShowsLeadingView(!searching, isAttachedToWindow)
+        if (searching != showsCancelButton) setShowsCancelButton(searching, isAttachedToWindow)
+    }
+
+    // Whether the style's colors were last set for dark mode.
+    private var bottomBarNight = false
+
+    // `onlyDefaults`: a light/dark switch keeps the colors the app set.
+    private fun applyBottomBarColors(onlyDefaults: Boolean = false) {
+        val bottom = bottomBar ?: return
+        val was = bottomBarNight
+        val night = isNightMode()
+        bottomBarNight = night
+        val oldFill = CYLSearchBottomBar.fillColor(was)
+        if (!onlyDefaults || fieldBackgroundColor == oldFill) fieldBackgroundColor = CYLSearchBottomBar.fillColor(night)
+        if (!onlyDefaults || fieldBorderColor == CYLSearchBottomBar.borderColor(was)) fieldBorderColor = CYLSearchBottomBar.borderColor(night)
+        if (!onlyDefaults || navigationBackgroundColor == oldFill) navigationBackgroundColor = CYLSearchBottomBar.fillColor(night)
+        if (!bottom.hasOwnFadeColor) bottom.fadeColor = themeColor(android.R.attr.colorBackground)
+    }
+
+    /**
+     * Whether the bar has the BottomSearchBar style (`bottomSearchBar`, `applyBottomSearchBarStyle`).
+     */
+    val isBottomSearchBar: Boolean
+        get() = bottomBar != null
+
+    /**
+     * Gives the bar the BottomSearchBar style without placing it, for a host that places the bar itself (the Flutter and React
+     * Native bridges). Native pages use `bottomSearchBar` and `installAtBottom`.
+     */
+    fun applyBottomSearchBarStyle() {
+        if (bottomBar != null) return
+        bottomBar = CYLSearchBottomBar(this)
+        resetFieldLook()
+        embedsInNavigationBar = false
+        showsSearchButton = false
+        searchIcon = defaultSearchIcon(context)
+        fieldHeight = CYLSearchBottomBar.CONTROL_SIZE
+        fieldBorderWidth = 1f / resources.displayMetrics.density
+        val side = CYLSearchBottomBar.SIDE_MARGIN.toInt()
+        contentInsets = Rect(side, 0, side, 0)
+        cancelButtonStyle = CYLSearchBarCancelButtonStyle.Icon
+        clearsTextOnCancel = true
+        applyBottomBarColors()
+        updateButtonImages()
+        textStateChanged()
+    }
+
+    /**
+     * The color of the fade behind a BottomSearchBar, the page's background (the theme's `colorBackground` by default); null
+     * draws none. Other bars ignore it (iOS `bottomFadeColor`).
+     */
+    var bottomFadeColor: Int?
+        get() = bottomBar?.fadeColor
+        set(value) {
+            val bottom = bottomBar ?: return
+            bottom.hasOwnFadeColor = true
+            bottom.fadeColor = value
+        }
+
+    /**
+     * Puts a BottomSearchBar at the bottom of `container`, the page: 16 dp above what covers its bottom (the tab bar or the
+     * system bar) and 8 dp above the keyboard. `scrollView`, the page's list, gets bottom padding so that the bar never hides
+     * its last row (iOS `installAtBottom(of:scrollView:)`). `geometry` changes the gaps (`CYLSearchBottomBarGeometry`).
+     */
+    @JvmOverloads
+    fun installAtBottom(container: FrameLayout, scrollView: ViewGroup? = null, geometry: CYLSearchBottomBarGeometry? = null) {
+        val bottom = requireNotNull(bottomBar) { "installAtBottom needs a bar made with bottomSearchBar(context, placeholder)" }
+        bottom.install(container, scrollView, geometry)
     }
 
     private fun textChanged() {
@@ -3699,6 +3799,20 @@ class CYLSearchBarView @JvmOverloads constructor(
                 setLayerHeight(1, 1)
             }
         }
+
+        /**
+         * A search bar of the BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`): a 44 dp capsule with a magnifier
+         * that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage` and
+         * `navigationHandler` for a round button before the field (none by default); while searching it gives way to a round
+         * close button after the field. Place it with `installAtBottom`.
+         */
+        @JvmStatic
+        fun bottomSearchBar(context: Context, placeholder: String?): CYLSearchBarView =
+            CYLSearchBarView(context).apply {
+                this.placeholder = placeholder
+                applyBottomSearchBarStyle()
+                tag = "CYLBottomSearchBar"
+            }
 
         /**
          * An editing bar (iOS `editingBar(placeholder:actionTitle:)`): the search bar's field and look for editing a name

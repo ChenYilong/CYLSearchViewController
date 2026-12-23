@@ -1667,3 +1667,20 @@ describe('CYLSearchPageLifecycle', () => {
     assert.equal(calls, 0);
   });
 });
+
+describe('cylSearchBottomBarGap', () => {
+  it('rests 16 above the bottom of the page', () => {
+    assert.equal(logic.cylSearchBottomBarGap(760, 844, 0), 16);
+  });
+  it('sits 8 above the keyboard, counting only the covered part of the page', () => {
+    // The page ends 84 above the window's bottom (a tab bar); a 300 keyboard covers 216 of it.
+    assert.equal(logic.cylSearchBottomBarGap(760, 844, 300), 224);
+  });
+  it('sits 8 above the bottom of a page the keyboard does not reach', () => {
+    assert.equal(logic.cylSearchBottomBarGap(500, 844, 300), 8);
+  });
+  it('rests above a floating tab bar by the gap it is given, and ignores it over the keyboard', () => {
+    assert.equal(logic.cylSearchBottomBarGap(844, 844, 0, 21, 82), 103);
+    assert.equal(logic.cylSearchBottomBarGap(844, 844, 300, 21, 82), 308);
+  });
+});

@@ -15,7 +15,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
 
-Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / rows).
+Rows: 481; counterpart 446, N/A 31, TODO 4; score 99/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -124,6 +124,8 @@ Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.autocorrectionType` | Autocorrection (iOS `autocorrectionType`). | `CYLSearchBarView.autocorrectionType` |
 | `CYLSearchBarView.backForwardButtonStyle` | The look of both buttons (`backForwardButtonStyle`): "flat" (default, a solid circle) or "liquidGlass" (a translucent, lightly bordered circle). Can be switched at any time. | `CYLSearchBarBackForwardButtonStyle`, `CYLSearchBarBackForwardButtonStyle.flat`, `CYLSearchBarBackForwardButtonStyle.liquidGlass`, `CYLSearchBarView.backForwardButtonStyle` |
 | `CYLSearchBarView.beginNewSearch` | "multiple" mode: starts a new search (`beginNewSearch()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.beginNewSearch()` |
+| `CYLSearchBarView.bottomSearchBar` | — | `CYLSearchBarView.bottomSearchBar(placeholder:)` |
+| `CYLSearchBarView.bottomSearchBarStyle` | The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a magnifier and a round close button while searching. Place it with `CYLSearchBarView.installAtBottom`. Android only. | TODO |
 | `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`): a disabled button is dimmed and ignores taps. Default true. | `CYLSearchBarView.canGoBack` |
 | `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). Default true. | `CYLSearchBarView.canGoForward` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
@@ -155,6 +157,7 @@ Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.hideKeyboard` | Ends editing and hides the keyboard (`hideKeyboard()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.hideKeyboard()`, `CYLSearchBarView.resignFirstResponder()` |
 | `CYLSearchBarView.iconPosition` | Where the button of an iconified bar sits (iOS `iconPosition`). | `CYLSearchBarView.iconPosition` |
 | `CYLSearchBarView.iconifiedByDefault` | Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`). | `CYLSearchBarView.iconifiedByDefault` |
+| `CYLSearchBarView.installAtBottom` | — | `CYLSearchBarView.bottomFadeColor`, `CYLSearchBarView.installAtBottom(of:scrollView:)` |
 | `CYLSearchBarView.isEditable` | Whether a tap may start editing; false uses the bar as a button, reported by `onTapWhileNotEditable` (a fixed answer to `searchBarViewShouldBeginEditing(_:)`). Default true. | `CYLSearchBarViewDelegate.-searchBarViewShouldBeginEditing:` |
 | `CYLSearchBarView.isIconified` | Shows only a search button instead of the field (iOS `isIconified`). The native view follows a new value; the user opens and closes the field in between, reported by `onIconifiedChange`. | `CYLSearchBarView.isIconified` |
 | `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading (`isLoading`): while true the default search button is a stop button and a tap sends `onStopButtonClicked` instead of `onSubmit` or `onSearchButtonTap`. A bar without the default search… | `CYLSearchBarView.isLoading` |

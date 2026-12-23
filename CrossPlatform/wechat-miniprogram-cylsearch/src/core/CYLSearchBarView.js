@@ -165,6 +165,14 @@ function cylSearchURLFieldInput() {
 }
 
 /**
+ * How far the bottom search bar sits above the page's bottom (px): 8 above the keyboard while it is up, else
+ * `restingGap` above `bottomInset` (the tab bar with the safe area, or the safe area alone).
+ */
+function cylSearchBottomBarOffset(keyboardHeight, bottomInset, restingGap = 16) {
+  return keyboardHeight > 0 ? keyboardHeight + 8 : bottomInset + restingGap;
+}
+
+/**
  * The selection the field gets when it takes the focus, as its start and end: the whole text with `selectsAllOnFocus`,
  * undefined (the caret stays where the system put it) without it or for an empty text.
  */
@@ -1998,6 +2006,7 @@ const CYLSearchBarColors = {
 };
 
 module.exports = {
+  cylSearchBottomBarOffset,
   CYLSearchBarCancelButtonStyle,
   CYLSearchBarColors,
   CYLSearchBarMode,

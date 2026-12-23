@@ -1,0 +1,16 @@
+<view class="demo">
+  <view class="header" style="padding-top: {{statusBarHeight}}px">
+    <view class="row" style="height: {{navigationBarHeight}}px">
+      <view class="back" role="button" aria-label="{{backLabel}}" bindtap="onBack" id="CYLBottomSearchBarBack">&#x2039;</view>
+      <view class="title" role="heading">{{texts.title}}</view>
+    </view>
+  </view>
+  <scroll-view class="list" scroll-y>
+    <view wx:for="{{rows}}" wx:key="*this" class="cell">{{item}}</view>
+    <view style="height: {{inset}}px" />
+  </scroll-view>
+  <cyl-search-bar generic:cyl-lottie-view="cyl-lottie" generic:cyl-pag-view="cyl-animation-placeholder"
+    generic:cyl-rive-view="cyl-animation-placeholder" generic:cyl-svga-view="cyl-svga" bottomSearchBarStyle bottomInset="{{bottomInset}}" bottomRestingGap="{{restingGap}}" bottomSideInset="{{sideInset}}" placeholder="{{texts.placeholder}}"
+    navigationIcon="search" navigationImage="/assets/tab/examples.svg" navigationAccessibilityLabel="{{texts.reverse}}"
+    bind:navigationtap="onReverse" bind:textchange="onTextChange" bind:cancel="onCancel" bind:bottominsetchange="onInset" />
+</view>

@@ -26,6 +26,7 @@ import {
   type CYLTabBarPlusButton,
 } from 'cyl-tab-bar-controller-react-native';
 import discoverData from './search-discover.json';
+import { BottomSearchBarDemo } from './BottomSearchBarDemo';
 import { ContactTagsDemo } from './ContactTagsDemo';
 import { CYLDemoBackdrop } from './CYLDemoBackdrop';
 import {
@@ -100,6 +101,7 @@ type Demo = {
    * The QMUI replicas: "Search controller" (QDSearchViewController) and "Search bar styles" (QDSearchBarViewController).
    */
   qmui?: 'controller' | 'styles';
+  bottomBar?: boolean;
   /**
    * Starts the contact tags demo without tags (the placeholders; iOS `-CYLContactTagsEmpty YES`).
    */
@@ -117,6 +119,7 @@ const DEMO_LABEL_KEYS: Record<string, string> = {
   'Results with pull to refresh': 'demo.resultsRefresh',
   'Search controller': 'demo.searchController',
   'Search bar styles': 'demo.searchBarStyles',
+  'Bottom search bar': 'demo.bottomSearchBar',
   'Contact tags (CollectionViewClassifyMenu)': 'demo.contactTags',
   'Contact tags without tags': 'demo.contactTagsEmpty',
   'No matching results': 'demo.noMatch',
@@ -134,6 +137,7 @@ const TABS: Tab[] = [
       { label: 'Results with pull to refresh', results: true },
       { label: 'Search controller', qmui: 'controller' },
       { label: 'Search bar styles', qmui: 'styles' },
+      { label: 'Bottom search bar', bottomBar: true },
     ],
   },
   {
@@ -343,6 +347,9 @@ function Screens() {
   // The tab whose second-level search page is pushed (null: every tab shows its first-level page with the whole search bar).
   // The hardware back key of the second-level page is handled by DiscoverDemo (the bar's goBack()).
   const [searchTab, setSearchTab] = useState<string | null>(null);
+  // The bottom search bar demo takes the page above the tab bar, as on iOS.
+  const [showsBottomBar, setShowsBottomBar] = useState(false);
+  const closeBottomBar = useCallback(() => setShowsBottomBar(false), []);
   const [iconSource, setIconSource] = useState<'rive' | 'svga'>(() =>
     Platform.OS === 'ios' && Number(Settings.get('CYLDemoTabIconSource')) === 2
       ? 'svga'
@@ -407,13 +414,23 @@ function Screens() {
     );
   }
   const current = TABS.find((item) => item.key === tab);
+  // The BottomSearchBar style is not on iOS yet, so iOS does not offer its demo.
+  const demos = (current?.demos ?? []).filter(
+    (demo) => !(demo.bottomBar && Platform.OS === 'ios')
+  );
   return (
     <SafeAreaView
       style={[styles.fill, palette.page]}
       edges={['top', 'left', 'right']}
     >
       <View style={styles.fill}>
-        {tab === 'bar' ? (
+        {showsBottomBar ? (
+          <BottomSearchBarDemo
+            text={text}
+            glass={!flat}
+            onBack={closeBottomBar}
+          />
+        ) : tab === 'bar' ? (
           <SearchBarDemo />
         ) : searchTab !== null ? (
           <DiscoverDemo tabKey={searchTab} onBack={() => setSearchTab(null)} />
@@ -452,12 +469,12 @@ function Screens() {
                 ) : null}
                 <CYLTagListView
                   backgroundStyle={cylDemoTagListStyle(flat)}
-                  tags={current.demos.map(
+                  tags={demos.map(
                     (demo) =>
                       text[DEMO_LABEL_KEYS[demo.label] ?? ''] ?? demo.label
                   )}
-                  tagIds={current.demos.map((demo) => demo.label)}
-                  tagSubtitles={current.demos.map(
+                  tagIds={demos.map((demo) => demo.label)}
+                  tagSubtitles={demos.map(
                     () =>
                       text[`tab.${current.key}.description`] ??
                       current.description
@@ -467,9 +484,11 @@ function Screens() {
                   foldControlPosition="inline"
                   foldControlContent="icon"
                   foldedRowCount={3}
-                  onTagSelect={(event) =>
-                    setOpen(current.demos[event.nativeEvent.index] ?? null)
-                  }
+                  onTagSelect={(event) => {
+                    const demo = demos[event.nativeEvent.index];
+                    if (demo?.bottomBar) setShowsBottomBar(true);
+                    else setOpen(demo ?? null);
+                  }}
                 />
                 <CYLTagListView
                   backgroundStyle={cylDemoTagListStyle(flat)}
@@ -502,9 +521,10 @@ function Screens() {
         plusButton={{ ...plusButton(text), titleColor: palette.text }}
         tapAnimation="scale"
         selectedIndex={tab === 'bar' ? -1 : TAB_KEYS.indexOf(tab)}
-        onTabSelect={(index) =>
-          setTab(index < 0 ? 'bar' : (TAB_KEYS[index] ?? 'list'))
-        }
+        onTabSelect={(index) => {
+          setShowsBottomBar(false);
+          setTab(index < 0 ? 'bar' : (TAB_KEYS[index] ?? 'list'));
+        }}
       />
     </SafeAreaView>
   );

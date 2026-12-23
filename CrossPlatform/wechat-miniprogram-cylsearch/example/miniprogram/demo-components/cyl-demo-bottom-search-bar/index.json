@@ -1,0 +1,6 @@
+{
+  "component": true,
+  "usingComponents": {
+    "cyl-search-bar": "/components/cyl-search-bar/index"
+  }
+}

@@ -59,6 +59,8 @@ export class CYLDemoRoute {
   static readonly searchController: string = 'searchController';
   /** The Search bar styles screen (iOS Examples row 8), a replica of QMUI's QDSearchBarViewController. */
   static readonly searchBarStyles: string = 'searchBarStyles';
+  /** The Bottom search bar demo (iOS Examples). */
+  static readonly bottomSearchBar: string = 'bottomSearchBar';
   /** The contact tags example (iOS Examples row 6, `-CYLDemoRow 5`): Edit Remarks, Edit Tags and a tag's contacts. */
   static readonly contactTags: string = 'contactTags';
   static readonly contactTagEditor: string = 'contactTagEditor';
@@ -94,6 +96,17 @@ export interface CYLMaterialSampleParam {
   tags: boolean;
   focusesSearchFieldOnShow: boolean;
 }
+
+/**
+ * How much of a page the tab bar covers, in vp: `onBottomOverlayInsetChange` of the tab bar writes it, a page with a
+ * bottom search bar reads it.
+ */
+@ObservedV2
+export class CYLDemoBottomOverlay {
+  @Trace inset: number = 0;
+}
+
+export const cylDemoBottomOverlay: CYLDemoBottomOverlay = new CYLDemoBottomOverlay();
 
 /**
  * A short message at the bottom of a page, like Android's `Snackbar.make(...).show()` (iOS `CYLSnackbar`): the
