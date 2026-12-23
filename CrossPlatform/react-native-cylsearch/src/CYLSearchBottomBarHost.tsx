@@ -11,6 +11,7 @@ import {
 import {
   Keyboard,
   LayoutAnimation,
+  Platform,
   StyleSheet,
   useColorScheme,
   View,
@@ -100,19 +101,31 @@ export function CYLSearchBottomBarHost({
   }, []);
   useEffect(() => {
     // Android reports the keyboard only once it is up: the bar, the fade and the list's end ease to their new place.
-    const ease = () =>
+    // iOS reports it before it moves, with its duration: they move with it.
+    const ios = Platform.OS === 'ios';
+    const ease = (duration?: number) =>
       LayoutAnimation.configureNext(
-        LayoutAnimation.create(250, 'easeOut', 'opacity')
+        LayoutAnimation.create(
+          ios && duration ? duration : 250,
+          ios ? 'keyboard' : 'easeOut',
+          'opacity'
+        )
       );
-    const shown = Keyboard.addListener('keyboardDidShow', (event) => {
-      measure();
-      ease();
-      setKeyboardTop(event.endCoordinates.screenY);
-    });
-    const hidden = Keyboard.addListener('keyboardDidHide', () => {
-      ease();
-      setKeyboardTop(null);
-    });
+    const shown = Keyboard.addListener(
+      ios ? 'keyboardWillShow' : 'keyboardDidShow',
+      (event) => {
+        measure();
+        ease(event.duration);
+        setKeyboardTop(event.endCoordinates.screenY);
+      }
+    );
+    const hidden = Keyboard.addListener(
+      ios ? 'keyboardWillHide' : 'keyboardDidHide',
+      (event) => {
+        ease(event?.duration);
+        setKeyboardTop(null);
+      }
+    );
     return () => {
       shown.remove();
       hidden.remove();

@@ -151,8 +151,8 @@ Added 2026-12-23. The default bar is unchanged everywhere. The status of each pl
 |:---|:---|:---|
 | Android | `CYLSearchBarView.bottomSearchBar(context, placeholder)`, `installAtBottom(frameLayout, list)` | insets and `WindowInsetsAnimation`; the list gets bottom padding |
 | HarmonyOS | `CYLSearchBarView.bottomSearchBar(placeholder)` in `CYLSearchBottomBarContainer` | keyboard height event with avoidance `NONE` while shown; give the list `contentEndOffset(bar.bottomContentInset)` |
-| Flutter (Android) | `CYLSearchBarView.bottomSearchBar(...).installAtBottom(scrollView: list)` | `MediaQuery` insets; the list's bottom padding is in `MediaQuery` |
-| React Native (Android) | `CYLSearchBarView.installAtBottom(CYLSearchBarView.bottomSearchBar(props), list, options)` | `Keyboard` events; the list gets `contentContainerStyle` padding |
+| Flutter (Android; iOS needs a release with the component) | `CYLSearchBarView.bottomSearchBar(...).installAtBottom(scrollView: list)` | `MediaQuery` insets; the list's bottom padding is in `MediaQuery` |
+| React Native (Android; iOS with the `BottomBar` subspec) | `CYLSearchBarView.installAtBottom(CYLSearchBarView.bottomSearchBar(props), list, options)` | `Keyboard` events; the list gets `contentContainerStyle` padding |
 | WeChat mini program | `<cyl-search-bar bottomSearchBarStyle bottomInset="{{...}}">` | `wx.onKeyboardHeightChange`; `bind:bottominsetchange` gives the list its inset |
 
 ### Room for a floating tab bar: the optional add-ons
@@ -171,7 +171,7 @@ published.
 
 | | Flat | Liquid glass |
 |:---|:---|:---|
-| Side margin | 12 (the mini program and HarmonyOS), 12 dp (Android) | 16 dp on Android, Flutter and React Native; 21 on HarmonyOS and the mini program |
+| Side margin | 12 (the mini program and HarmonyOS), 12 dp (Android) | 16 dp on Android; 21 on iOS, HarmonyOS and the mini program |
 | Gap above the tab bar | 16 | 21 |
 
 Android's glass values follow iOS's rule with that capsule's own numbers: its side margin is 16 dp, so the bar lines up
@@ -180,12 +180,16 @@ factory and `installAtBottom` carry the opt-in mark `CYLBottomSearchBarComponent
 calls stay public, so the add-on is how to get the room right and nothing enforces it.
 
 On Flutter, React Native and the mini program the bar draws 12 of the side distance itself, so a smaller `sideInset` has
-no effect. The Flutter and React Native demos are not offered on iOS. The React Native overlap with the keyboard needs
+no effect. On iOS the Flutter and React Native add-ons take UIKit's
+tab bar (49 plus the safe area) as the covered height, and the Flutter demo is not offered until a release has the
+component. The React Native overlap with the keyboard needs
 React Native 0.86 or later in an edge-to-edge app.
 
 TODO:
 
-- The iOS side of the Flutter and React Native bridges does not pass the style (iOS files were out of this task's scope).
+- Flutter on iOS: publish a release with `CYLBottomSearchBar`, then let the optional package
+  `flutter_cylsearch_bottombar` link it with an iOS plugin of its own (not `flutter_cylsearch`, which would link the tab
+  bar into every app); the plugin already finds the component at run time.
 - The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
   art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
 - Publishing the add-ons, and their names, are the owner's decision.

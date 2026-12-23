@@ -53,6 +53,11 @@ final class CYLSearchBottomBarTests: XCTestCase {
         view.bounds.maxY - view.safeAreaInsets.bottom - bar.frame.maxY
     }
 
+    // The Flutter and React Native iOS bridges find the factory at run time when the component is a CocoaPods subspec.
+    func testFactoryIsFoundAtRunTime() {
+        XCTAssertTrue((CYLSearchBarView.self as AnyObject).responds(to: NSSelectorFromString("bottomSearchBarWithPlaceholder:")))
+    }
+
     func testBarSitsAboveTheTabBarWithAFixedGapAndInsetsTheList() {
         let page = CYLSearchBottomBarDemoViewController()
         let tabs = show(page)

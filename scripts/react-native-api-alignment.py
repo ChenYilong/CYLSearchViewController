@@ -270,13 +270,13 @@ for name in ('hideKeyboard()', 'resignFirstResponder()'):
 to(bar, 'isEditingBar', f'{bar}.editingBar')
 # The geometry protocol of the BottomSearchBar style.
 GEOMETRY = 'CYLSearchBottomBarGeometry'
-to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'options of the page; Android only')
+to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'options of the page; Android; iOS with the `BottomBar` subspec')
 for member, option in (('bottomBarRestingGap', 'restingGap'), ('bottomBarSideInset', 'sideInset'),
                        ('bottomBarCoveredHeight', 'bottomInset')):
-    to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{option}` option; Android only')
-to(bar, 'bottomSearchBar(placeholder:)', f'{bar}.bottomSearchBar', 'Android only')
-to(bar, 'bottomFadeColor', f'{bar}.installAtBottom', 'the `bottomFadeColor` argument; Android only')
-to(bar, 'installAtBottom(of:scrollView:)', f'{bar}.installAtBottom', 'returns the page widget; Android only')
+    to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{option}` option; Android; iOS with the `BottomBar` subspec')
+to(bar, 'bottomSearchBar(placeholder:)', f'{bar}.bottomSearchBar', 'Android; iOS with the `BottomBar` subspec')
+to(bar, 'bottomFadeColor', f'{bar}.installAtBottom', 'the `bottomFadeColor` argument; Android; iOS with the `BottomBar` subspec')
+to(bar, 'installAtBottom(of:scrollView:)', f'{bar}.installAtBottom', 'returns the page widget; Android; iOS with the `BottomBar` subspec')
 to(bar, 'editingBar(placeholder:actionTitle:)', f'{bar}.editingBar {bar}.actionTitle')
 to(bar, 'editingSubmitHandler', f'{bar}.onEditingSubmit')
 for swift in ('addItem(_:)', 'insertItem(_:at:)', 'removeItem(_:)', 'removeAllItems()', 'setItems(dictionaries:)'):

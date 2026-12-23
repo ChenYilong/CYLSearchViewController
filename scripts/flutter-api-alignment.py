@@ -152,13 +152,13 @@ to(bar, 'showBackButton(animated:)', f'{bar}.showsBackButton {bar}.animatesBackB
 to(bar, 'isEditingBar', f'{bar}.editingBar')
 # The geometry protocol of the BottomSearchBar style.
 GEOMETRY = 'CYLSearchBottomBarGeometry'
-to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'arguments of the page; Android only')
+to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'arguments of the page; Android; iOS needs a release with the component')
 for member, argument in (('bottomBarRestingGap', 'restingGap'), ('bottomBarSideInset', 'sideInset'),
                          ('bottomBarCoveredHeight', 'coveredHeight')):
-    to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{argument}` argument; Android only')
-to(bar, 'bottomSearchBar(placeholder:)', f'{bar}.bottomSearchBar', 'Android only')
-to(bar, 'bottomFadeColor', f'{bar}.installAtBottom', 'the `bottomFadeColor` argument; Android only')
-to(bar, 'installAtBottom(of:scrollView:)', f'{bar}.installAtBottom', 'returns the page widget; Android only')
+    to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{argument}` argument; Android; iOS needs a release with the component')
+to(bar, 'bottomSearchBar(placeholder:)', f'{bar}.bottomSearchBar', 'Android; iOS needs a release with the component')
+to(bar, 'bottomFadeColor', f'{bar}.installAtBottom', 'the `bottomFadeColor` argument; Android; iOS needs a release with the component')
+to(bar, 'installAtBottom(of:scrollView:)', f'{bar}.installAtBottom', 'returns the page widget; Android; iOS needs a release with the component')
 to(bar, 'editingBar(placeholder:actionTitle:)', f'{bar}.editingBar {bar}.actionTitle')
 to(bar, 'editingSubmitHandler', f'{bar}.onEditingSubmitted')
 for name in ('items', ):

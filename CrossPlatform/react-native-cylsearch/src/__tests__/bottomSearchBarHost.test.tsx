@@ -37,6 +37,7 @@ jest.mock('react', () => ({
 
 jest.mock('react-native', () => ({
   View: 'View',
+  Platform: { OS: 'android' },
   LayoutAnimation: { create: () => ({}), configureNext: () => {} },
   useColorScheme: () => 'light',
   StyleSheet: {

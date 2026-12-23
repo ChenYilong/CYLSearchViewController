@@ -427,7 +427,8 @@ export type SearchBarProps = Omit<
    * `searchBarViewShouldBeginEditing(_:)`). Default true.
    */
   isEditable?: boolean;
-  // The settings below keep what the native core has while they are left out. Only the Android bridge reads them so far.
+  // The settings below keep what the native core has while they are left out. Only the Android bridge reads them so far, but for `navigationImage` and
+  // `navigationAccessibilityLabel`, which iOS reads too.
   /**
    * The color of the text cursor (iOS `cursorColor`; Android needs API 29). "#RRGGBB" or "#AARRGGBB".
    */
@@ -475,7 +476,8 @@ export type SearchBarProps = Omit<
   navigationIcon?: CYLSearchBarNavigationIcon;
   /**
    * An image (a URL, a file URI or a resource name) for the navigation button; it wins over `navigationIcon` (iOS
-   * `navigationImage`).
+   * `navigationImage`). iOS takes an http(s) or file URL, a file path, an image name or an SF Symbol name, and shows it
+   * as a template; it has no `navigationIcon` yet, and an editing bar has no button.
    */
   navigationImage?: string;
   /**
@@ -925,7 +927,8 @@ export function CYLSearchBarView({
 
 /**
  * A search bar of the BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`): set `navigationImage` for a round
- * button before the field; while searching it gives way to a round close button. Android only so far.
+ * button before the field; while searching it gives way to a round close button. On iOS the app's Podfile adds
+ * `pod 'CYLSearchViewController/BottomBar'`; without it the default search bar shows.
  */
 CYLSearchBarView.bottomSearchBar = (props: SearchBarProps = {}) => (
   <CYLSearchBarView

@@ -55,7 +55,7 @@ export function BottomSearchBarDemo({
         CYLSearchBarView.bottomSearchBar({
           placeholder: text['demo.bottomSearchBar.placeholder'],
           navigationImage:
-            Platform.OS === 'android' ? 'cyl_search_ic_refresh' : undefined,
+            Platform.OS === 'android' ? 'cyl_search_ic_refresh' : 'slider.horizontal.3',
           navigationAccessibilityLabel: text['demo.bottomSearchBar.reverse'],
           onNavigationButtonTap: () => setReversed((value) => !value),
           onTextChange: (event) => setQuery(event.nativeEvent.text),

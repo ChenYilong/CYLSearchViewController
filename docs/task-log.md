@@ -5935,3 +5935,21 @@ publishing are not decided. Found by name search in the pinned sources, not by b
   instead of editing the repo."
 - **Acceptance**: 100 = the rows closed with tests or runs, except 15 and 28. 60 = rows 1 to 10 closed or reported blocked.
 - **Status** (2026-12-24): started.
+
+## TODO (2026-12-24): iOS bridges of the BottomSearchBar style, review fixes (#105)
+
+- Context: the independent review scored the bridges at `e4cd162` 93.5 of 100 (table:
+  https://github.com/ChenYilong/CYLSearchViewController/pull/105#issuecomment-8012127220).
+- Requirements: rows 1, 3, 4, 6, 9, 10 and 11 of the table; the iOS room values; the React Native example on iOS; the
+  keyboard events on iOS; the Flutter example's splash screen; the tests of row 8; the "Android only" notes and tables;
+  run both wrappers on iPhone 17, iOS 27.2, and replace the pictures. #105 stays a draft, no merge, no release.
+- Prompt (verbatim, start of the dispatch): "Your bridges at e4cd162 are accepted: the independent review scored them
+  93.5 of 100, no blocker. This batch takes them to 100. Same branch, #105 stays a draft into
+  ChenYilong/feat-bottom-search-bar, do not merge." (English already.)
+- Acceptance: 100 when every row is fixed, tested and seen on the simulator; 60 when the code and unit tests are done.
+- Status: code, Jest (139 of 139), `tsc` of `src`, `flutter test` (138 and 16) and the tables done; the simulator runs
+  wait for a free Mac.
+- Flutter and the optional component (plan): `CYLBottomSearchBar` belongs to the optional package
+  `flutter_cylsearch_bottombar`, with an iOS plugin of its own that links the product once a release has it; the plugin
+  `flutter_cylsearch` finds the factory at run time and does not depend on the product.
+

@@ -11,7 +11,7 @@ import 'package:flutter/services.dart';
 /// The key the choice is kept under, as on iOS.
 const String cylDemoFlatStyleKey = 'CYLDemoFlatStyle';
 
-/// The example's own channel to the host's preferences (Android `MainActivity`); without a host the choice lives as long
+/// The example's own channel to the host's preferences (Android `MainActivity`, iOS `AppDelegate`); without a host the choice lives as long
 /// as the app.
 const MethodChannel cylDemoAppearanceChannel = MethodChannel('cyl_demo/appearance');
 
@@ -27,7 +27,11 @@ String get cylDemoTabBarStyle => cylDemoFlatStyle.value ? 'flatDesign' : 'liquid
 /// Reads the kept choice.
 Future<void> cylLoadDemoLook() async {
   try {
-    cylDemoFlatStyle.value = await cylDemoAppearanceChannel.invokeMethod<bool>('get', cylDemoFlatStyleKey) ?? false;
+    // With a time limit: `main` waits for this before the first frame, and a host that never answers must not stop it.
+    cylDemoFlatStyle.value = await cylDemoAppearanceChannel
+            .invokeMethod<bool>('get', cylDemoFlatStyleKey)
+            .timeout(const Duration(seconds: 2), onTimeout: () => false) ??
+        false;
   } on MissingPluginException {
     // No host channel (a test, or a platform without it): Liquid Glass.
   }

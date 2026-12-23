@@ -45,7 +45,11 @@ import { CYLSearchBarView, CYLSearchView } from 'cyl-search-view-controller-reac
 The empty-results placeholder and the pull-to-refresh header come from CYLTableViewPlaceHolder through the core; the
 package depends on no other search library.
 
-## BottomSearchBar style (Android)
+## BottomSearchBar style
+
+On iOS the style is an optional part of the native library: add `pod 'CYLSearchViewController/BottomBar'` to the app's
+Podfile and run `pod install` (CYLTabBarController 1.100 or later; this package's podspec brings `Core` only). Without it
+the default search bar shows.
 
 ```tsx
 CYLSearchBarView.installAtBottom(

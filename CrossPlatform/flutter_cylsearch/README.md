@@ -66,7 +66,10 @@ CYLTagListView(tags: const ['Swift', 'Kotlin'], onTagSelected: (index, title) {}
 
 The native views use the app's theme brightness (`Theme.of(context)`), whatever the system setting is.
 
-## BottomSearchBar style (Android)
+## BottomSearchBar style
+
+On iOS the style needs a release of the native library that contains the `CYLBottomSearchBar` component; none does yet,
+so iOS shows the default search bar.
 
 ```dart
 Scaffold(

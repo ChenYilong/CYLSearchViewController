@@ -420,10 +420,7 @@ function Screens() {
     );
   }
   const current = TABS.find((item) => item.key === tab);
-  // The BottomSearchBar style is not on iOS yet, so iOS does not offer its demo.
-  const demos = (current?.demos ?? []).filter(
-    (demo) => !(demo.bottomBar && Platform.OS === 'ios')
-  );
+  const demos = current?.demos ?? [];
   // The BottomSearchBar demo takes the page's place while it shows.
   const bottomBarPage = showsBottomBar ? (
     <BottomSearchBarDemo

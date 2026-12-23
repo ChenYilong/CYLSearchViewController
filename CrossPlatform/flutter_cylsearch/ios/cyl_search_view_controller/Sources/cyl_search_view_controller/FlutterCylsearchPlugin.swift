@@ -407,7 +407,7 @@ final class CYLFlutterNavigationBarContainer: UIView {
 // Platform views live on the main thread, as the core views they wrap (main-actor isolated).
 @MainActor
 final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformView, CYLSearchBarViewDelegate {
-    private let bar: CYLSearchBarView
+    let bar: CYLSearchBarView
     /// The core's navigation bar holding the bar, when Dart asks for `embedsInNavigationBar`: the page's search bar is
     /// always in a navigation bar.
     private var navigationBar: CYLSearchNavigationBar?
@@ -476,8 +476,8 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
                 channel?.invokeMethod("didTapBackButton", arguments: nil)
             }
         }
-        if ownsLook {
-            // The round button before the field, when Dart names an image for it.
+        if !bar.isEditingBar {
+            // The navigation button before the field, when Dart names an image for it.
             bar.navigationHandler = { [weak channel] _ in
                 channel?.invokeMethod("didTapNavigationButton", arguments: nil)
             }
@@ -577,7 +577,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         syncingSearches = false
     }
 
-    private func apply(_ arguments: [String: Any]) {
+    func apply(_ arguments: [String: Any]) {
         bar.overrideUserInterfaceStyle = (arguments["brightness"] as? String) == "dark" ? .dark : .light
         let mode: CYLSearchBarMode = (arguments["mode"] as? String) == "multiple" ? .multiple : .single
         if mode != bar.mode { bar.mode = mode }
@@ -609,7 +609,10 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             bar.onFirstLevelTap = nil
         }
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`).
-        if !ownsLook { bar.showsSearchButton = arguments["showsSearchButton"] as? Bool ?? true }
+        // The bottom style has no search button, so Dart sends false; without the component the default bar keeps its own.
+        if !ownsLook {
+            bar.showsSearchButton = arguments["bottomSearchBarStyle"] as? Bool == true || arguments["showsSearchButton"] as? Bool ?? true
+        }
         let buttonStyle: CYLSearchBarSearchButtonStyle = (arguments["searchButtonStyle"] as? String) == "text" ? .text : .icon
         if bar.searchButtonStyle != buttonStyle { bar.searchButtonStyle = buttonStyle }
         let buttonTitle = arguments["searchButtonTitle"] as? String
@@ -627,16 +630,11 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         } else {
             bar.searchButtonHandler = nil
         }
-        if ownsLook {
-            let options = arguments["options"] as? [String: Any] ?? [:]
-            let image = options["navigationImage"] as? String ?? ""
-            bar.navigationImage = image.isEmpty ? nil : cylFlutterAssetImage(image, displayScale: bar.traitCollection.displayScale)?
-                .withRenderingMode(.alwaysTemplate)
-            bar.navigationAccessibilityLabel = options["navigationAccessibilityLabel"] as? String
-        } else if arguments["navigationFieldStyle"] as? Bool == true {
+        if !bar.isEditingBar { applyNavigationButton(arguments["options"] as? [String: Any] ?? [:]) }
+        if !ownsLook, arguments["navigationFieldStyle"] as? Bool == true {
             // The core's one navigation field look (bordered capsule, soft shadow, no magnifier, opaque fill).
             bar.applyNavigationFieldStyle()
-        } else {
+        } else if !ownsLook {
             bar.fieldShadowOpacity = CGFloat(arguments["fieldShadowOpacity"] as? Double ?? 0.06)
             bar.searchBarStyle = (arguments["searchBarStyle"] as? String) == "plain" ? .plain : .bordered
         }
@@ -668,6 +666,26 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     }
 
     private var appliedItems: [[String: Any]] = []
+
+    /// `navigationImage` and `navigationAccessibilityLabel`; a bar that was sent neither is left as it is.
+    private func applyNavigationButton(_ options: [String: Any]) {
+        let label = options["navigationAccessibilityLabel"] as? String
+        if label != appliedNavigationLabel {
+            appliedNavigationLabel = label
+            bar.navigationAccessibilityLabel = label
+        }
+        let asset = options["navigationImage"] as? String ?? ""
+        guard asset != appliedNavigationImage else { return }
+        appliedNavigationImage = asset
+        let image = asset.isEmpty ? nil : cylFlutterAssetImage(asset, displayScale: bar.traitCollection.displayScale)
+        #if DEBUG
+        if image == nil, !asset.isEmpty { NSLog("[CYLSearch] navigationImage gave no image: %@", asset) }
+        #endif
+        bar.navigationImage = image?.withRenderingMode(.alwaysTemplate)
+    }
+
+    private var appliedNavigationImage = ""
+    private var appliedNavigationLabel: String?
 
     private func color(_ value: Any?) -> UIColor? {
         guard let argb = (value as? NSNumber)?.uint32Value else { return nil }
@@ -701,6 +719,11 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
                 style.placeholderColor = placeholderColor
                 style.textColor = textColor
                 style.font = font
+                if ownsLook {
+                    // An appearance replaces the whole field look: what it leaves out stays the bottom style's.
+                    style.textFieldBackgroundColor = style.textFieldBackgroundColor ?? bar.fieldBackgroundColor
+                    style.textFieldBorderColor = style.textFieldBorderColor ?? bar.fieldBorderColor
+                }
                 bar.appearanceStyle = style
             }
         } else {
