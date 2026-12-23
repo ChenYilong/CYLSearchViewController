@@ -691,14 +691,18 @@ Component({
       });
     },
     onValueChange(value) {
-      if (!this.model || value === this.model.text) return;
+      const text = String(value ?? '');
+      // Compared with what is drawn too: a page load coordinator that shares this model has set its text already.
+      if (!this.model || (text === this.model.text && text === this.data.text)) return;
+      // The text the field reported, written back by the page, is not a new title.
+      const known = text === this.model.text;
       // A new value from the page: no textchange event (the page already knows it).
-      this.model.text = value || '';
+      this.model.text = text;
       this.setData({ text: this.model.text });
       this.updateBottomSearching(true);
       // An editing bar given a new title (the page's answer to a rename request) takes the keyboard, every time, as
       // CYLSearchBarView's editing bar does on iOS, Android, React Native and Flutter.
-      if (this.properties.editingBar && this.model.text) this.requestInputFocus();
+      if (!known && this.properties.editingBar && this.model.text) this.requestInputFocus();
     },
     onFocusPropertyChange(focus) {
       if (focus) this.requestInputFocus();

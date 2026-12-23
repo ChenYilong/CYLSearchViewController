@@ -428,3 +428,31 @@ test('cyl-search-bar bottomSearchBarStyle: searching swaps the buttons, cancel r
   assert.equal(bar.data.bottomOffset, 105);
   assert.equal(bar.data.bottomSide, 9);
 });
+
+test('cyl-search-bar draws the address a coordinator sets on its own model, and typed text reaches it', () => {
+  const { CYLSearchPageLoadCoordinator } = require('../src/index');
+  const bar = load('cyl-search-bar')();
+  const page = { setData: (values) => { if ('searchBarText' in values) bar.set('value', values.searchBarText); } };
+  const coordinator = new CYLSearchPageLoadCoordinator(page, undefined, bar.model);
+  coordinator.pageStarted('https://a.b/');
+  assert.equal(bar.data.text, 'https://a.b/');
+  bar.onInput({ detail: { value: 'typed' } });
+  assert.equal(coordinator.searchBarView.text, 'typed');
+  coordinator.addressChanged('https://c.d/');
+  assert.equal(bar.data.text, 'https://c.d/');
+});
+
+test('an editing bar whose page writes the typed text back keeps its focus as it is', () => {
+  const bar = load('cyl-search-bar')({ editingBar: true });
+  const focusChanges = [];
+  const setData = bar.setData;
+  bar.setData = (values) => {
+    if ('inputFocus' in values) focusChanges.push(values.inputFocus);
+    setData(values);
+  };
+  bar.triggerEvent = (type, detail) => { if (type === 'textchange') bar.set('value', detail.text); };
+  bar.onInput({ detail: { value: 'a' } });
+  bar.onInput({ detail: { value: 'ab' } });
+  assert.deepEqual(focusChanges, []);
+  assert.equal(bar.data.text, 'ab');
+});

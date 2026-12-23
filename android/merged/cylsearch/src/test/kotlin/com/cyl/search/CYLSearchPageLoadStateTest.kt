@@ -91,6 +91,17 @@ class CYLSearchPageLoadStateTest {
     }
 
     @Test
+    fun theFailureDescriptionAndAddressAreSetBeforeAnObserverSeesTheFailedPhase() {
+        val state = CYLSearchPageLoadState()
+        var seen: Pair<String?, String?>? = null
+        state.addChangeObserver {
+            if (it.phase == CYLSearchPageLoadPhase.Failed) seen = it.failureDescription to it.url
+        }
+        state.pageFailed("https://a.b/", "offline")
+        assertEquals("offline" to "https://a.b/", seen)
+    }
+
+    @Test
     fun aFailureAfterTheStartShowsTheErrorPageAndTheEndKeepsIt() {
         val state = CYLSearchPageLoadState()
         state.pageStarted(page)
@@ -244,5 +255,16 @@ class CYLSearchPageLoadStateTest {
         assertEquals(CYLSearchPageLoadPhase.Finished, state.phase)
         state.addressChanged(null)
         assertEquals("https://example.com/#section", state.url)
+    }
+
+    @Test
+    fun aSecondFailureTellsTheObservers() {
+        val state = CYLSearchPageLoadState()
+        state.pageFailed(page, "first")
+        val seen = mutableListOf<String?>()
+        state.addChangeObserver { seen.add(it.failureDescription) }
+        state.pageFailed(page, "second")
+        state.pageFailed(page, "second")
+        assertEquals(listOf("second"), seen)
     }
 }

@@ -643,7 +643,7 @@ class CYLSearchBarView @JvmOverloads constructor(
     private var loadErrorPage: CYLSearchLoadErrorPage? = null
 
     /**
-     * UNVERIFIED (static, not compiled): called when the Retry button of the error page of a failed load was tapped (after
+     * Called when the Retry button of the error page of a failed load was tapped (after
      * `CYLSearchPageLoadState.retryStarted()`): the app reloads the page here. The error page shows only for a bar bound with
      * `bindLoadState(state, hudContainer)`.
      */

@@ -213,6 +213,8 @@ class _CYLSearchDiscoverPageState extends State<CYLSearchDiscoverPage> {
       _recent = <String>[query, ..._recent.where((item) => item != query)];
       _barText = query;
     });
+    // `text` is applied only when it changes: a tag tapped again after typing needs setText.
+    _barController.setText(query);
     _show(data.text('discover.searching', query));
   }
 

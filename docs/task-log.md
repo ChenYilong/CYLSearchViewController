@@ -5,6 +5,25 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-22): pending work after pull requests 95, 93 and 96 (branch `chore/pending-tasks-after-pr93`)
+
+- Context: pull requests 95 (`5417f1a7`), 93 (`f0578ab5`) and 96 (`5159ae91`) were squash-merged into `master`; 90 was merged before (`fff97f63`). This branch is the only one that tracks what they left open; the checklist is the description of its draft pull request.
+- Requirements: read every description, comment and review thread; carry over each missing point; then do what can be done and verified on this Mac.
+- Prompt (verbatim): "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
+- Prompt (English): the original is English.
+- Acceptance: 100 = every item of the checklist is done or signed off by the owner; 60 = the checklist exists and every item that needs only this Mac is done.
+- Done here: the `ios-alignment:begin` marker is back and `docs/ios-api-alignment.md` is regenerated with the ClassifyMenu checkout; the Flutter table generators no longer report a member named after a type (`CYLSearchPageLifecycle.Function`); the `UNVERIFIED` markers are gone from the Android and Flutter error page and lifecycle code, which is compiled and unit tested (not run on a device); the full local CI dry run owed by pull request 96 ran (entry below).
+- Also done: `isShowing` maps to `CYLSearchPageLoadState.showsFailure` in the Flutter and React Native tables; a mini program test collects a page and sees its teardown run.
+- Status (2026-12-22): 60 reached, 100 not. `bash scripts/local-ci.sh` at `123dae44`: 31 passed, 0 failed, 0 not run. Wrapper example builds at `123dae44` (arm64 Mac, Xcode 27.2): Flutter Android passes. Three fail, none from a file changed here: React Native Android (`libs.json` unresolved in the tab bar's `Example-Android/tabpages/build.gradle.kts` line 34, the same line at the old pin `ca4caa27`); Flutter iOS (Swift Package Manager: identity `flutter_cylsearch` does not match the package `cyl_search_view_controller`); React Native iOS (the example `Podfile` pins CYLTableViewPlaceHolder `97b6093b`, 1.1.0, which has no `progressStyle`).
+- Second prompt (verbatim, owner: "continue", relayed by the coordinator): "First re-read PR #100 description and state with gh. Then work what can be done and verified on this Mac, on the #100 branch: (1) the three failing example builds: React Native Android, React Native iOS, Flutter iOS; (2) the two Small items; (3) for draft #99, compare its CYLSearchPageLoadCoordinator with the one #93 put on master and recommend what to keep. Do not merge or close #99 or push to it. Leave Windows, WeChat DevTools, device and owner-decision items unchecked. If a fix belongs in another repository (tab bar, placeholder library), record it on #100 instead of changing that repo."
+- Continued (2026-12-22, built in a clean `/private/tmp` worktree: the vault volume writes `._*` files that break Android and ESLint): React Native iOS now builds (`xcodebuild` Debug, iphonesimulator, BUILD SUCCEEDED): the example `Podfile` takes CYLTableViewPlaceHolder by tag `2.0.4`, the version the core's `Package.swift` names for the `-Swift` mirror, and `Podfile.lock` is refreshed (it still held 1.100.6). React Native Android builds (`./gradlew :app:assembleDebug`, BUILD SUCCESSFUL in 24 minutes): the `libs.json` failure did not come back in a clean worktree, so it was stale build state, not the pin. Flutter iOS still fails on Flutter 3.47 (corrected 2026-12-23, below): Flutter 3.47 (`swift_package_manager.dart`) names a path plugin's symlink after its folder but its SwiftPM package after the plugin name, so the folder must be called like the package; `CrossPlatform/flutter_cylsearch` (plugin `cyl_search_view_controller`) and the tab bar's `CrossPlatform/flutter_cyltabbar` (plugin `cyl_tab_bar_controller`, repository CYLTabBarController) both differ. The `UNVERIFIED` notes of the Flutter and React Native forward rows are gone (each claim was read in the source or a test; Hermes support of `FinalizationRegistry` stays for the owner), and the simulator skill no longer names a Homebrew path.
+- Third prompt (verbatim, the coordinator's message): "Continue: port the three fixes from PR 99 … on the PR #100 branch: failure text set before the Failed phase, Flutter address handed once, Flutter editing check. Keep the master coordinator API; do not merge, close or push to #99. Add or update tests, run local CI, wait for GitHub checks. Also for Flutter iOS: rename our plugin folder CrossPlatform/flutter_cylsearch to the plugin name only if that is self-contained and verifiable here; do not change the CYLTabBarController repo, and record what stays blocked on it."
+- Continued (2026-12-22, ports from PR 99, master's coordinator API kept): (1) the failure description is set before the phase changes to Failed on Flutter, React Native and HarmonyOS (the mini program already did), so an observer called by the phase change reads it; tests on Flutter, React Native and the HarmonyOS host logic. (2) Flutter hands an address to the field once: master's coordinator calls `setText` only when the address differs from the one shown, so there was nothing to port (a test pins it). (3) Flutter editing check: `editingBegan()`, `editingEnded()` and `isEditing` on the coordinator (pass them to `CYLSearchBarView.onBeginEditing` and `onEndEditing`); a new address waits while the person edits and shows when editing ends, like Android's `bar.isActive`. The doc comments of the Flutter coordinator say "Compiled and unit tested, not run on a device" instead of `UNVERIFIED`.
+- Fourth prompt (the coordinator's message, summarized): refresh the tracked Flutter example `Package.resolved` that pins `CYLSearchViewController-Swift` 0.1.0 to a released tag that has the members the plugin uses; verify without the folder rename or a CYLTabBarController change; tag and release nothing.
+- Continued (2026-12-22, Flutter example pins): tag 0.1.5 of `CYLSearchViewController-Swift` has `embedsInNavigationBar`, `showsBackForwardButtons`, `canGoBack`, `canGoForward`, `backForwardButtonStyle` and `liquidGlass`; the file now pins it, with ClassifyMenu 1.0.5, DeallocBlockExecutor 1.5.3, tab bar 1.101.2, placeholder 2.0.4 and Rive 6.32.1 (generated by SwiftPM in a temporary worktree). Check there, with both plugin folders renamed and the tab bar plugin taken from a local copy: `flutter build ios --simulator --debug` shows 0 Swift compiler errors; it then stops at the step `flutter_cyltabbar ref not found in pubspec.yaml`, which is this repository's own build phase `Fetch Rive tab icons` (it needs the `ref:` line a local copy does not have). Not verified in this repository's own layout then.
+- Fifth prompt (owner, verbatim, 2026-12-23): "continue fix all pr to 100 scores" (the coordinator passed on the review of `215f0e61`, comment 7980799584, and the pieces of pull request 99, comment 7980799667).
+- Continued (2026-12-23): Flutter 3.50.4 (a separate copy) builds the iOS example in this repository's own layout with the committed pubspec: `BUILD SUCCEEDED`, `CYLSearchViewController-Swift` 0.1.5. No folder rename is needed; Flutter 3.47 and older still fail. Fixed: the Flutter iOS bridge (`setText`, editing events), the two Flutter coordinator defects, the React Native iOS text prop, the error page texts in four languages, and the ports from pull request 99. Left: a second failure while the error page shows keeps the first text on iOS, HarmonyOS, the mini program and React Native; the owner decisions.
+
 ## DONE (2026-12-18): simslim steps in the simulator skills and example rule 21 (branch `docs/read-tag-before-example-and-ci`)
 
 - Branch: `docs/read-tag-before-example-and-ci`; pull request base: `master`. The rule itself (tag `ci-cd`, `docs/instructions/ci-cd.md`, "Simulators in a local CI dry run") came with #97; see the next entry. This entry covers only what this pull request adds: the steps in the skills `cyl-ci-wait` and `cyl-simulator-run` and rule 21 of `docs/instructions/example-demos.md`, each one line plus a link, so the rule has one home.
@@ -22,6 +41,7 @@ begins and becomes `DONE` when it ends.
 - Acceptance: 100 = the rule is in the tag file, both skills and the example rule, and one full local CI dry run slimmed its own simulator; 60 = the rule and the skill steps are written. Status: DONE (60 reached; the 40 missing points are the TODO below).
 - Evidence: `simslim 0.18.0` (arm64) slimmed a throwaway simulator (173 of 173 services disabled), booted it and took an `xcrun simctl io` screenshot; the simulator was deleted. `bash scripts/local-ci.sh --quick`: 21 passed, 1 failed ("committed tables up to date", only because the tree was uncommitted), 2 not run (no JDK 17, no Flutter). GitHub CI is green at the head of the pull request.
 - TODO (40 points): run the full `bash scripts/local-ci.sh` (without `--quick`) on an arm64 Mac with `simslim` installed, and record the `Simulator` row of its summary.
+- DONE (2026-12-21, the 40 points): the full `bash scripts/local-ci.sh` ran on an arm64 Mac (Xcode 27.2) at `4206fb4f`: 31 passed, 0 failed, 0 not run; `Simulator` row: "slimmed with simslim" (pull request 93, comment 7904472551).
 
 ## TODO (2026-12-18): close the HarmonyOS parity rows of PR #69 (branch `claude/keen-turing-qhxdfg`)
 
@@ -5655,6 +5675,42 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - Prompt (verbatim): "Investigate and fix the \"shared CI gap\" in ChenYilong/CYLSearchViewController (iOS + Android share CI)." The exact gap was not named.
 - Finding: AGENTS.md (tag `scripts`) says `bash scripts/check-scripts-registry.sh` must pass, but no workflow and no step of `scripts/local-ci.sh` ran it, so a script without a registry row passed CI on every platform. (`check-commit-message.sh` is a commit-time hook check and `check-maven-gate.sh` asks the network; both stay manual.)
 - Fix: step in the `shellcheck` job of `ios.yml`, matching step in `scripts/local-ci.sh`, rows in `docs/instructions/ci-cd.md` and `scripts/` registry. Checked: registry ok (58 entries), shellcheck and actionlint clean, local-ci parity step passes. Not checked on GitHub yet.
+
+## TODO (2026-12-23): take PR 100 to ready for merge
+
+- Context: owner's order of 2026-12-23 16:58 NZDT, relayed by the coordinator: PR 100 (`chore/pending-tasks-after-pr93`, code head `d9bfa51`) is this session's only task.
+- Requirements: mark the pull request Ready for Review; fix every open review comment and listed score deduction; merge only with base `master`, an independent score of 90 or more on the current head, no unresolved thread and green required checks; compile checks only; no tag, release or publish.
+- Prompt (verbatim): "PR 96 is not in my assignment; gudgeon (ctx_67f94855e8fa) keeps it. Do not touch PR 96. Your task is #100 only (branch chore/pending-tasks-after-pr93, head d9bfa51). Proceed on #100 per the order."
+- Prompt (English): the original is English.
+- Acceptance: 100: every item of the PR body done. 60: the code on the branch compiles and no open review comment is left.
+- Status: in progress. The score is posted on the pull request, not here, so that it names the head it reviewed.
+- Progress: Ready for Review set; Flutter coordinator widget tests added; failure text and address now set before the
+  `Failed` phase on five platforms; CYLTableViewPlaceHolder in the React Native iOS example pinned by commit (lock edited
+  by hand, `pod install` not rerun).
+
+## TODO (2026-12-23): PR 100, second review round
+
+- Context: independent review of head `3b1c38a7` (no blocker; 94.25 for the code).
+- Requirements: fix the page load findings (mini program shared model, React Native recycle, Flutter `text`, `stop()`,
+  second failure, Flutter coordinator, React Native constructor), the small items and the documents, in one push.
+- Prompt (verbatim): "Second round for PR 100. [...] Please fix the list below in one push. Do not merge, do not rename
+  folders, no force push." (English already; from the coordinating session.)
+- Acceptance: 100: every item fixed with a test where one can run; 60: the two-line and SonarCloud items and tests.
+- Status: fixes pushed (`9beb6f2`); `CylsearchBarView.mm` not compiled, Windows and device checks open; see the pull request.
+
+## TODO (2026-12-23): PR 100, third review round
+
+- Context: reviewers scored head `0ede089` at 97.3 for code, tests and docs; no blocker.
+- Requirements: Flutter Discover `setText`, mini program focus on a written-back text, two SonarCloud issues, the
+  HarmonyOS error view redraw, an iOS test of the rebuilt error page, `refreshHandler` after `stop()`, documents, the
+  pull request description, then one React Native iOS compile and one Flutter Android build.
+- Prompt (verbatim): "PR 100 round 3. [...] This list closes the code part. Same branch, same workspace, one push at
+  the end. Do not merge, do not close #99, do not decide the owner's open questions." (English already; from the
+  coordinating session.)
+- Acceptance: 100: every item done, with what did not run named; 60: items 1 to 6 with their light tests.
+- Status: round 3 pushed (`fa282b1`); the owner then decided (22:54 NZDT, "1、2、3、5 同意"): close #99, move the open
+  items to a tracking pull request, `runPending` not public, `launchTagView` N/A on Flutter and React Native,
+  asynchronous teardown accepted; what ran and what is open is in the pull request description.
 
 ## TODO (2026-12-22): BottomSearchBar style of CYLSearchBarView (iOS)
 

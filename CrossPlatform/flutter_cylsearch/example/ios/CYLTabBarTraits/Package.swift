@@ -2,7 +2,8 @@
 //
 // Flutter cannot pass traits to a plugin's dependency, and Swift Package Manager enables the union of the traits every
 // dependent asks for: this package only asks the tab bar mirror for the Rive and SVGA players (CYLTabBarController,
-// docs/Flutter-Component.md, step 3). The Runner target depends on it. UNVERIFIED (static, 2026-12-06).
+// docs/Flutter-Component.md, step 3). The Runner target depends on it. Built with Flutter 3.50.4 for the
+// simulator SDK (2026-12-23), not launched.
 import PackageDescription
 
 let package = Package(

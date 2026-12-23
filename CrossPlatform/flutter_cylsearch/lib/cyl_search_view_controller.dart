@@ -9,6 +9,6 @@ export 'src/cyl_search_view.dart';
 export 'src/cyl_search_list_view.dart';
 export 'src/cyl_search_load_error_page.dart';
 export 'src/cyl_search_load_progress_hud.dart';
-export 'src/cyl_search_page_lifecycle.dart';
+export 'src/cyl_search_page_lifecycle.dart' show CYLSearchPageLifecycle;
 export 'src/cyl_search_page_load_coordinator.dart';
 export 'src/cyl_search_web_support.dart';

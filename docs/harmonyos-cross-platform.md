@@ -598,7 +598,7 @@ Score: 99/100 (645 of 649 rows; API 620/624, demos 25/25; TODO left 4).
 | `CYLSearchIconEngines.available` | `CYLSearchIconEngines.available` |
 | **class `CYLSearchLoadErrorPage`** | `CYLSearchLoadErrorPage` |
 | `CYLSearchLoadErrorPage.retryHandler` | `CYLSearchLoadErrorPage.retryHandler` |
-| `CYLSearchLoadErrorPage.scenario` | `CYLSearchLoadErrorPageView.scenario` (UNVERIFIED, static: a `@Param` of the view that draws the error page; the model has no placeholder import) |
+| `CYLSearchLoadErrorPage.scenario` | `CYLSearchLoadErrorPageView.scenario` (not run on a device: a `@Param` of the view that draws the error page; the model has no placeholder import) |
 | `CYLSearchLoadErrorPage.isShowing` | `CYLSearchLoadErrorPage.isShowing` |
 | `CYLSearchLoadErrorPage.init(state:container:)` | `new CYLSearchLoadErrorPage(state)` (no container: the page places `CYLSearchLoadErrorPageView`) |
 | `CYLSearchLoadErrorPage.stop()` | `CYLSearchLoadErrorPage.stop` |

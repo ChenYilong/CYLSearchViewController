@@ -62,7 +62,7 @@ def dart_index():
                 else:
                     constructor = re.match(r'^(?:const |factory )?' + owner + r'(?:\.(\w+))?\(', text)
                     member = (re.match(r'^(?:static )?(?:final )?[^=;]*?\bFunction\(.*\)\?? (\w+);', text)
-                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(\w+)\s*(?:;|\(|=>|=|\{|<)', text))
+                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(\w+)\s*(?:;|\(|=>|=|\{|<)', wrapper.without_function_types(text)))
                     if constructor:
                         index[f'{owner}.{constructor.group(1) or "new"}'] = 'constructor'
                     elif member and not member.group(1).startswith('_') and not text.startswith(('return ', '@')):
@@ -215,7 +215,7 @@ to(look, 'copy(with:)', f'{look}.copyWith')
 # Members whose iOS half is missing and that the text search of the bridges cannot tell.
 ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.usesDefaultAppearance', 'CYLSearchBarView.shouldSubmitText',
                 'CYLSearchBarView.searchButtonItem'} | {
-    f'{calls}.{name}' for name in ('setText', 'submit', 'performFirstLevelTap', 'hideBackButton', 'hideKeyboard',
+    f'{calls}.{name}' for name in ('submit', 'performFirstLevelTap', 'hideBackButton', 'hideKeyboard',
                                    'setIconified')} | {
     f'{look}.{name}' for name in ('font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}
 
@@ -429,17 +429,18 @@ MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the widget follows the s
 # The iOS URL field rows of PR 97: the wrappers' stop-button event and URL field preset.
 to('CYLSearchBarViewDelegate', '-searchBarViewStopButtonClicked:', f'{bar}.onStopButtonClicked', 'the host calls its web view\'s `stopLoading`')
 to(bar, 'applyURLFieldInput()', f'{bar}.urlFieldInput', 'a parameter; the page has the same one')
-# UNVERIFIED (static, not analyzed): the error page widget and the page lifecycle.
+# Compiled and unit tested, not run on a device: the error page widget and the page lifecycle.
 err = 'CYLSearchLoadErrorPage'
-to(bar, 'loadRetryHandler', f'{err}.retryHandler', 'UNVERIFIED: the error page is a widget placed over the web view, not a bar member')
+to(bar, 'loadRetryHandler', f'{err}.retryHandler', 'the error page is a widget placed over the web view, not a bar member')
 to(err, 'retryHandler', f'{err}.retryHandler')
-to(err, 'scenario', f'{err}.message {err}.retryTitle', 'UNVERIFIED: the texts of the failed load (the package has no localization files; the app passes its own)')
-to(err, 'isShowing', f'{err}.state', 'it shows while `CYLSearchPageLoadState.showsFailure`')
-to(err, 'init(state:container:)', f'{err}.new', 'the container is its `child`')
+to(err, 'scenario', f'{err}.message {err}.retryTitle', 'the texts of the failed load; without them the package shows its own in the device language')
+to(err, 'isShowing', 'CYLSearchPageLoadState.showsFailure', 'the widget follows the state you give it')
+to(err, 'init(state:container:)', f'{err}.new {err}.state', 'the container is its `child`')
+MANUAL[('CYLSearchView', 'launchTagView')] = 'N/A: no native view handle crosses the bridge'
 MANUAL[(err, 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '
                            '(`State.dispose`); a native error page object has no widget counterpart to stop')
-to('CYLSearchPageLifecycle', 'onPageDealloc(_:teardown:)', 'CYLSearchPageLifecycle.onPageDealloc', 'UNVERIFIED: `Finalizer`, asynchronous')
-to('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)', 'CYLSearchPageLoadCoordinator.new', 'UNVERIFIED: `container` is a widget, `scrollView` a `ScrollController`, `searchBarView` a `CYLSearchBarWidgetController`')
+to('CYLSearchPageLifecycle', 'onPageDealloc(_:teardown:)', 'CYLSearchPageLifecycle.onPageDealloc', '`Finalizer`, asynchronous')
+to('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)', 'CYLSearchPageLoadCoordinator.new', '`container` is a widget, `scrollView` a `ScrollController`, `searchBarView` a `CYLSearchBarWidgetController`')
 to('CYLSearchPageLifecycle', 'cancelTeardown(_:identifier:)', 'CYLSearchPageLifecycle.cancelTeardown')
 to('CYLSearchURLCompletion', 'address(forText:searchEngineURLTemplate:)', 'CYLSearchURLCompletion.address')
 ANDROID_ONLY |= {f'{bar}.searchIconLoadProgress', f'{bar}.preferredSearchIconEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine',

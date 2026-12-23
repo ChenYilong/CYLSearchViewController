@@ -49,7 +49,7 @@ public final class CYLSearchPageLoadState: NSObject {
     private var observers: [(token: NSObject, handler: (CYLSearchPageLoadState) -> Void)] = []
 
     /**
-     * Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search
+     * Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address. Any number of observers (the search
      * icon of `CYLSearchBarView.bindLoadState(_:)`, a progress bar of the page container); keep the token and pass it to
      * `removeChangeObserver(_:)`.
      */
@@ -161,9 +161,12 @@ public final class CYLSearchPageLoadState: NSObject {
         startReported = false
         isRefreshing = false
         // The text and the address first: the observers run when the phase changes, and the error page reads them then.
+        // A second failure changes no phase, so the observers are told here.
+        let replaced = phase == .failed && (failureDescription != description || (url != nil && url != self.url))
         failureDescription = description
         if let url { self.url = url }
         phase = .failed
+        if replaced { notifyObservers() }
     }
 
     /**

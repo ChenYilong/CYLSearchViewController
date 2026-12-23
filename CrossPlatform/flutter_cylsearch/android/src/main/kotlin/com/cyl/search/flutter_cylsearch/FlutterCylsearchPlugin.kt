@@ -699,7 +699,9 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             appliedText = text
             return
         }
-        text?.takeIf { it != bar.text }?.let { bar.text = it }
+        // Only a new value: a rebuild must not undo setText or what the person typed.
+        text?.takeIf { it != appliedText && it != bar.text }?.let { bar.text = it }
+        appliedText = text
         // A preset resets the whole field look, so it comes first and only when it changes: the appearance and the options
         // below are put on it again.
         val preset = CYLSearchBarPreset.entries.firstOrNull { it.name.equals(arguments["preset"] as? String, ignoreCase = true) }
@@ -822,7 +824,7 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     }
 
     /**
-     * The editing bar's `text` as Dart sent it last.
+     * Dart's `text` as applied last.
      */
     private var appliedText: String? = null
 

@@ -14,8 +14,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
+| 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 
-Rows: 481; counterpart 446, N/A 31, TODO 4; score 99/100 (counterpart or N/A / rows).
+Rows: 481; counterpart 449, N/A 31, TODO 1; score 99/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -125,7 +126,7 @@ Rows: 481; counterpart 446, N/A 31, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.backForwardButtonStyle` | The look of both buttons (`backForwardButtonStyle`): "flat" (default, a solid circle) or "liquidGlass" (a translucent, lightly bordered circle). Can be switched at any time. | `CYLSearchBarBackForwardButtonStyle`, `CYLSearchBarBackForwardButtonStyle.flat`, `CYLSearchBarBackForwardButtonStyle.liquidGlass`, `CYLSearchBarView.backForwardButtonStyle` |
 | `CYLSearchBarView.beginNewSearch` | "multiple" mode: starts a new search (`beginNewSearch()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.beginNewSearch()` |
 | `CYLSearchBarView.bottomSearchBar` | — | `CYLSearchBarView.bottomSearchBar(placeholder:)` |
-| `CYLSearchBarView.bottomSearchBarStyle` | The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a magnifier and a round close button while searching. Place it with `CYLSearchBarView.installAtBottom`. Android only. | TODO |
+| `CYLSearchBarView.bottomSearchBarStyle` | The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a magnifier and a round close button while searching. Place it with `CYLSearchBarView.installAtBottom`. Android only. | `CYLSearchBarView.bottomSearchBar(placeholder:)` |
 | `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`): a disabled button is dimmed and ignores taps. Default true. | `CYLSearchBarView.canGoBack` |
 | `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). Default true. | `CYLSearchBarView.canGoForward` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
@@ -157,7 +158,7 @@ Rows: 481; counterpart 446, N/A 31, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.hideKeyboard` | Ends editing and hides the keyboard (`hideKeyboard()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.hideKeyboard()`, `CYLSearchBarView.resignFirstResponder()` |
 | `CYLSearchBarView.iconPosition` | Where the button of an iconified bar sits (iOS `iconPosition`). | `CYLSearchBarView.iconPosition` |
 | `CYLSearchBarView.iconifiedByDefault` | Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`). | `CYLSearchBarView.iconifiedByDefault` |
-| `CYLSearchBarView.installAtBottom` | — | `CYLSearchBarView.bottomFadeColor`, `CYLSearchBarView.installAtBottom(of:scrollView:)` |
+| `CYLSearchBarView.installAtBottom` | — | `CYLSearchBottomBarGeometry`, `CYLSearchBottomBarGeometry.bottomBarRestingGap`, `CYLSearchBottomBarGeometry.bottomBarSideInset`, `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` and 2 more |
 | `CYLSearchBarView.isEditable` | Whether a tap may start editing; false uses the bar as a button, reported by `onTapWhileNotEditable` (a fixed answer to `searchBarViewShouldBeginEditing(_:)`). Default true. | `CYLSearchBarViewDelegate.-searchBarViewShouldBeginEditing:` |
 | `CYLSearchBarView.isIconified` | Shows only a search button instead of the field (iOS `isIconified`). The native view follows a new value; the user opens and closes the field in between, reported by `onIconifiedChange`. | `CYLSearchBarView.isIconified` |
 | `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading (`isLoading`): while true the default search button is a stop button and a tap sends `onStopButtonClicked` instead of `onSubmit` or `onSearchButtonTap`. A bar without the default search… | `CYLSearchBarView.isLoading` |
@@ -295,16 +296,16 @@ Rows: 481; counterpart 446, N/A 31, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchListView.suggestions` | The launch area (the core's suggestion area, shown under the bar while the text is empty): these tags while there is no history, then the history, with its title and clear button (`suggestions`, `showsSuggestionsForEmptyQuery`). | `CYLSearchController.suggestions` |
 | `CYLSearchListView.supportsSwipeToDismissSearch` | A swipe from the edge ends the search (`supportsSwipeToDismissSearch`; Android: the predictive back swipe). | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
 | `CYLSearchLoadErrorPage` | — | `CYLSearchLoadErrorPage`, `CYLSearchLoadErrorPage.init(state:container:)`, `CYLSearchPageLoadCoordinator.container`, `CYLSearchPageLoadCoordinator.errorPage` |
-| `CYLSearchLoadErrorPage.message` | — | TODO |
+| `CYLSearchLoadErrorPage.children` | — | TODO |
+| `CYLSearchLoadErrorPage.message` | — | `CYLSearchLoadErrorPage.scenario` (the text of the scenario) |
 | `CYLSearchLoadErrorPage.onRetry` | — | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
 | `CYLSearchLoadErrorPage.placeholderStyle` | — | `CYLSearchLoadErrorPage.scenario` |
-| `CYLSearchLoadErrorPage.retryTitle` | — | TODO |
-| `CYLSearchLoadErrorPage.state` | — | `CYLSearchLoadErrorPage.isShowing` |
+| `CYLSearchLoadErrorPage.retryTitle` | — | `CYLSearchLoadErrorPage.scenario` (the text of the scenario) |
+| `CYLSearchLoadErrorPage.state` | — | `CYLSearchLoadErrorPage.init(state:container:)` |
 | `CYLSearchLoadProgressHUD` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD`, `CYLSearchLoadProgressHUD.hud`, `CYLSearchLoadProgressHUD.init(state:container:)` and 2 more |
 | `CYLSearchPageLifecycle` | — | `CYLSearchPageLifecycle` |
 | `CYLSearchPageLifecycle.cancelTeardown` | — | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
 | `CYLSearchPageLifecycle.onPageDealloc` | — | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
-| `CYLSearchPageLifecycle.runPending` | — | TODO |
 | `CYLSearchPageLoadCoordinator` | — | `CYLSearchPageLoadCoordinator`, `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` |
 | `CYLSearchPageLoadCoordinator.addressChanged` | — | `CYLSearchPageLoadCoordinator.addressChanged(_:)` |
 | `CYLSearchPageLoadCoordinator.beginRefreshing` | — | `CYLSearchPageLoadCoordinator.beginRefreshing()` |
@@ -340,7 +341,7 @@ Rows: 481; counterpart 446, N/A 31, TODO 4; score 99/100 (counterpart or N/A / r
 | `CYLSearchPageLoadState.refreshStarted` | — | `CYLSearchPageLoadState.refreshStarted()` |
 | `CYLSearchPageLoadState.removeChangeObserver` | — | `CYLSearchPageLoadState.removeChangeObserver(_:)` |
 | `CYLSearchPageLoadState.retryStarted` | — | `CYLSearchPageLoadState.retryStarted()` |
-| `CYLSearchPageLoadState.showsFailure` | — | `CYLSearchPageLoadState.showsFailure` |
+| `CYLSearchPageLoadState.showsFailure` | — | `CYLSearchLoadErrorPage.isShowing`, `CYLSearchPageLoadState.showsFailure` |
 | `CYLSearchPageLoadState.showsProgress` | — | `CYLSearchPageLoadState.showsProgress` |
 | `CYLSearchPageLoadState.url` | — | `CYLSearchPageLoadState.url` |
 | `CYLSearchResources` | The images, strings and built-in history stores of the native search library (`CYLSearchResources`). Android only so far: elsewhere a string answers its key, an image null and a store stays empty. | `CYLSearchResources` |

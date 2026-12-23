@@ -1,8 +1,8 @@
-// UNVERIFIED (static): the error page model and the page lifecycle's deterministic part, case by case like the HarmonyOS tests.
+// the error page model and the page lifecycle's deterministic part, case by case like the HarmonyOS tests.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { CYLSearchPageLoadState, CYLSearchLoadErrorPage, CYLSearchPageLifecycle } = require('../src/index');
+const { CYLSearchPageLoadState, CYLSearchPageLoadPhase, CYLSearchLoadErrorPage, CYLSearchPageLifecycle } = require('../src/index');
 
 test('the error page shows only while the load has failed', () => {
   const state = new CYLSearchPageLoadState();
@@ -92,4 +92,38 @@ test('without FinalizationRegistry the teardown is kept nowhere and cancel repor
   } finally {
     global.FinalizationRegistry = original;
   }
+});
+
+test('collecting the page runs its teardown once', async () => {
+  require('node:v8').setFlagsFromString('--expose-gc');
+  const collect = require('node:vm').runInNewContext('gc');
+  let calls = 0;
+  // The page is only reachable inside this function, so a collection can take it.
+  (() => { CYLSearchPageLifecycle.onPageDealloc({}, () => { calls += 1; }); })();
+  for (let attempt = 0; attempt < 50 && calls === 0; attempt += 1) {
+    collect();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  assert.equal(calls, 1);
+});
+
+test('the failure text and address are set before an observer sees the failed phase', () => {
+  const state = new CYLSearchPageLoadState();
+  let seen = null;
+  state.addChangeObserver((s) => {
+    if (s.phase === CYLSearchPageLoadPhase.Failed) seen = [s.failureDescription, s.url];
+  });
+  state.pageFailed('https://a.b/', 'offline');
+  assert.deepEqual(seen, ['offline', 'https://a.b/']);
+});
+
+test('a second failure redraws the error page with its text', () => {
+  const { CYLSearchPageLoadState, CYLSearchLoadErrorPage } = require('../src/index');
+  const state = new CYLSearchPageLoadState();
+  const seen = [];
+  new CYLSearchLoadErrorPage(state, (page) => seen.push(page.failureDescription));
+  state.pageFailed('https://a.b/', 'first');
+  state.pageFailed('https://a.b/', 'second');
+  state.pageFailed('https://a.b/', 'second');
+  assert.deepEqual(seen, ['first', 'second']);
 });
