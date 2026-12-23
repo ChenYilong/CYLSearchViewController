@@ -361,7 +361,10 @@ final class CYLSearchBottomBarTests: XCTestCase {
         // Over the room the hidden tab bar leaves, a toolbar moves no safe area: nothing lays the bar out by itself.
         bar.setNeedsLayout()
         spin()
-        XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "a toolbar holds the room")
+        // iPadOS 26.5 never puts this empty toolbar in the window: nothing covers the bottom there.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "a toolbar holds the room")
+        }
         page.navigationController?.setToolbarHidden(true, animated: false)
         spin()
 
