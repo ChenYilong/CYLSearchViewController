@@ -556,6 +556,74 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(gapAboveSafeArea(page.searchBar, in: page.view), 16, accuracy: 0.5)
     }
 
+    // A host that is itself the scroll view: the bar stays where it is on screen at every offset.
+    func testTheBarOfATableViewControllerStaysOnScreenWhileItScrolls() throws {
+        let page = UITableViewController(style: .plain)
+        let source = CYLSearchBottomBarRows()
+        page.tableView.dataSource = source
+        try scrollUnderTheBar(of: page, list: page.tableView)
+    }
+
+    func testTheBarOfACollectionViewControllerStaysOnScreenWhileItScrolls() throws {
+        let page = UICollectionViewController(collectionViewLayout: UICollectionViewFlowLayout())
+        let source = CYLSearchBottomBarCells()
+        page.collectionView.register(UICollectionViewCell.self, forCellWithReuseIdentifier: "cell")
+        page.collectionView.dataSource = source
+        try scrollUnderTheBar(of: page, list: page.collectionView)
+    }
+
+    // The keyboard of a text field in a row, not the bar's: the bar rides on it too.
+    func testATextFieldInARowTakesTheBarOverTheKeyboard() throws {
+        let page = UITableViewController(style: .plain)
+        let source = CYLSearchBottomBarRows()
+        page.tableView.dataSource = source
+        _ = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: page.tableView)
+        spin()
+        let field = UITextField(frame: CGRect(x: 100, y: 0, width: 200, height: 40))
+        try XCTUnwrap(page.tableView.cellForRow(at: IndexPath(row: 1, section: 0))).contentView.addSubview(field)
+        let keyboard = try raiseKeyboard(for: field)
+        assertBar(bar, restsOver: keyboard)
+        page.tableView.setContentOffset(CGPoint(x: 0, y: 400), animated: false)
+        spin()
+        assertBar(bar, restsOver: keyboard)
+    }
+
+    private func scrollUnderTheBar(of page: UIViewController, list: UIScrollView) throws {
+        _ = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: "Search")
+        bar.installAtBottom(of: page, scrollView: list)
+        spin()
+        let rest = bar.convert(bar.bounds, to: window)
+        XCTAssertEqual(rest.height, 44, accuracy: 0.5)
+        let end = { list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height }
+        func scroll(to y: CGFloat, animated: Bool) {
+            list.setContentOffset(CGPoint(x: 0, y: y), animated: animated)
+            spin()
+        }
+        let keyboard = try raiseKeyboard(for: bar.textField)
+        for animated in [false, true] {
+            for y in [300, 0, end(), 600] {
+                scroll(to: y, animated: animated)
+                XCTContext.runActivity(named: "keyboard up, offset \(y), animated \(animated)") { _ in
+                    assertBar(bar, restsOver: keyboard)
+                    let frame = bar.convert(bar.bounds, to: window)
+                    XCTAssertEqual(frame.minX, window.bounds.minX, accuracy: 0.5)
+                    XCTAssertEqual(frame.maxX, window.bounds.maxX, accuracy: 0.5)
+                }
+            }
+        }
+        bar.textField.resignFirstResponder()
+        spin(1.5)
+        for y in [0, 500, end()] {
+            scroll(to: y, animated: false)
+            let frame = bar.convert(bar.bounds, to: window)
+            XCTAssertEqual(frame.height, 44, accuracy: 0.5, "keyboard down, offset \(y)")
+            XCTAssertEqual(frame.maxY, rest.maxY, accuracy: 0.5, "keyboard down, offset \(y)")
+        }
+    }
+
     // A real keyboard over a `UITableViewController`, which makes its own room too: the bar's inset adds nothing on top.
     func testTableViewControllerWithTheKeyboardUpEndsTheLastRowAboveTheFade() throws {
         let page = UITableViewController(style: .plain)
@@ -565,8 +633,7 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: "Search")
         bar.installAtBottom(of: page, scrollView: page.tableView)
         spin()
-        try raiseKeyboard(for: bar.textField)
-        XCTAssertEqual(bottomConstant(bar, in: page.view), -8)
+        let keyboard = try raiseKeyboard(for: bar.textField)
         let table = page.tableView!
         table.scrollToRow(at: IndexPath(row: 29, section: 0), at: .bottom, animated: false)
         table.layoutIfNeeded()
@@ -575,6 +642,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
                                animated: false)
         spin()
         let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 29, section: 0)), to: window)
+        // A collapsed bar would still end 36 pt under the last row.
+        assertBar(bar, restsOver: keyboard)
         XCTAssertEqual(lastRow.maxY, bar.convert(bar.bounds, to: window).minY - 36, accuracy: 0.5)
     }
 
@@ -678,4 +747,13 @@ private final class CYLSearchRoomTabs: CYLTabBarController {
 private final class CYLSearchRoomPage: UIViewController {
     var tabs: UITabBarController?
     override var tabBarController: UITabBarController? { tabs }
+}
+
+private final class CYLSearchBottomBarCells: NSObject, UICollectionViewDataSource {
+
+    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { 200 }
+
+    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        collectionView.dequeueReusableCell(withReuseIdentifier: "cell", for: indexPath)
+    }
 }

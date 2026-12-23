@@ -172,9 +172,10 @@ bar, a toolbar or additional insets still count as a cover. A toolbar shown over
 calls `setNeedsLayout()` on the bar. An app with a bar of its own in that room returns its height from
 `bottomBarCoveredHeight`.
 
-Known problem (iOS 17.5 and 27.2 simulators, open): with a `UITableViewController` as the host, the keyboard up and the
-list scrolled, the bar's height becomes 0 and it cannot be seen. Without the keyboard it scrolls correctly. A fixed height
-constraint alone leaves the bar 0 pt above the keyboard, not 8.
+A list that is itself the host (`UITableViewController`, `UICollectionViewController`): the bar stays on screen, 44 pt
+high, at every offset, keyboard up or down (iOS 17.5 and 27.2 simulators). An earlier note here said its height became 0.
+That was made by a temporary test probe which read `keyboardLayoutGuide` of the bar's own field view: that read adds
+UIKit constraints inside the bar. Do not read `keyboardLayoutGuide` of the bar or of its subviews.
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 
