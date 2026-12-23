@@ -5831,3 +5831,11 @@ script also rejects a root-level tab bar dependency, the documentation coverage 
 - Seen running: Android 17 emulator, HarmonyOS 6.0.1 emulator, WeChat DevTools simulator (docs/bottom-search-bar.md, "Other platforms, seen running"). Found and fixed: gray fade (HarmonyOS), back arrow shown as text (mini program demo).
 - UNVERIFIED: Flutter and React Native Android (build lock held by another session), mini program keyboard-up position, the new Android unit test of the color fix and the Android inset change (not compiled), flat style on every platform.
 - Open: CYLTabBar as the optional component of the bottom bar; review items 14, 19-22; `&#x2039;` / `&#x203A;` entities in the mini program core navigation buttons (not part of the bottom bar, not checked).
+
+### CYLTabBar as the bottom bar's optional component: what is known (2026-12-24)
+
+Not started. Registry answers on 2026-12-24 (HTTP status of the package page, contents not read): Maven Central
+`io.github.chenyilong:cyl-tab-bar-controller` 200, pub.dev `cyl_tab_bar_controller` 200, npm
+`cyl-tab-bar-controller-react-native` and `cyl-tab-bar-controller-miniprogram` 200; ohpm `cyl-tab-bar-controller` 404 at
+the address tried (UNVERIFIED as absence). Whether each public API exposes style, height and margins to a consumer is
+still to be checked before a module is added.
