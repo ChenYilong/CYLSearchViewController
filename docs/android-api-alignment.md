@@ -307,7 +307,7 @@ Rows: 625; DONE 591, N/A 34, TODO 0; score 100/100.
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | — | `CYLSearchBarView.embedsInToolbar` | DONE |
 | `CYLSearchBarView.intrinsicContentSize` | — | framework override (Android: measured height, `minimumHeight`) | N/A |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | framework override (Android: `onMeasure`) | N/A |
-| `CYLSearchBarView.point(inside:with:)` | — | framework override (iOS BottomSearchBar, which Android does not have yet) | N/A |
+| `CYLSearchBarView.point(inside:with:)` | — | framework override (iOS BottomSearchBar; Android: the fade view takes the taps of its opaque part) | N/A |
 | `CYLSearchBarView.layoutSubviews()` | — | framework override (Android lays out with its layout classes) | N/A |
 | `CYLSearchBarView.textFieldShouldBeginEditing(_:)` | — | internal listener (UIKit protocol conformance) | N/A |
 | `CYLSearchBarView.textFieldShouldReturn(_:)` | — | internal listener (UIKit protocol conformance) | N/A |

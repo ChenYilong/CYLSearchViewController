@@ -5880,7 +5880,8 @@ script also rejects a root-level tab bar dependency, the documentation coverage 
   flat; the plus button may overlap the search bar and must not enlarge the gap)."
 - **Acceptance**: 100 = screenshots on all five platforms, the optional component on all five, the review items closed, 90 or
   more. 60 = screenshots of the platforms that can run, each blocked one with its exact step.
-- **Status** (2026-12-23): started.
+- **Status** (2026-12-24): run on Android, HarmonyOS, Flutter, React Native and the DevTools simulator; the optional
+  component, the review items and the score are carried on in "PR #102 to 100 from the 40-row re-score" below.
 
 ### Run results (2026-12-24, PR #102)
 
@@ -5898,8 +5899,9 @@ still to be checked before a module is added.
 
 Flutter, checked in the pinned `flutter_cyltabbar` (b10d4702): `CYLTabBar` sizes itself to the bar, the safe area and the
 plus button's rise, and keeps that height private (`cyl_tab_bar.dart`, `_height`, set by `onTabBarLayout`). No public API
-gives the bar's height without the rise, so the 21 pt gap over the capsule needs a CYLTabBarController change. That
-repository is not edited here (owner: stop and report). React Native and the other platforms: not checked for this.
+gives the bar's height without the rise. Corrected 2026-12-24: the 21 pt gap needs no CYLTabBarController change; the page
+runs behind the tab bar and passes the covered height (the 40-row review, row 9). React Native and the other platforms:
+not checked for this.
 
 ### Second run (2026-12-24 07:12 to 07:20 NZDT, at 6609c7c2)
 
@@ -5913,7 +5915,8 @@ No optional module was added on any platform: it moves public API into new publi
 publishing are not decided. Found by name search in the pinned sources, not by building against them:
 
 - Android: `CYLTabBarController.tabBarStyleType` and `tabBarHeight`; the bar also dispatches its height as insets. Buildable.
-- HarmonyOS: `CYLTabBarStyleType` and `CYLTabBarDefaultHeight`; likely buildable, the floating bar's height still to check.
+- HarmonyOS: `CYLTabBarStyleType` and `CYLTabBarDefaultHeight`; the floating bar's height is published as
+  `CYLBottomOverlayInsetStorageKey` (`onBottomOverlayInsetChange`).
 - React Native: no exported height or inset name in `cyl-tab-bar-controller-react-native`; likely needs that package.
 - Flutter: blocked, the height without the plus button's rise is private (above).
 - Mini program: not checked.

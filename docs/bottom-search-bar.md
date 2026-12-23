@@ -45,19 +45,19 @@ written anew in UIKit; no code is copied.
 |:---|:---|
 | Android | Seen: at rest, keyboard up, light and dark, and landscape at rest (Liquid Glass) |
 | HarmonyOS | Seen: at rest and keyboard up, light (Liquid Glass) |
-| Flutter (Android) | Seen: at rest and keyboard up, light. At rest the gap over the glass capsule is about 40 dp, not 21: the page ends above the whole tab bar view, raised plus button included |
-| React Native (Android) | Seen: at rest and keyboard up, light. At rest the gap over the glass capsule is about 38 dp, not 21: the demo page ends above the tab bar view |
+| Flutter (Android) | Seen: at rest and keyboard up, light, at 724849e8, where the gap over the glass capsule was about 40 dp. The demo now runs behind the tab bar and passes the covered height: 21 is UNVERIFIED on a running build |
+| React Native (Android) | Seen: at rest and keyboard up, light, at 6609c7c2, where the gap was about 38 dp. The same change as Flutter: UNVERIFIED on a running build |
 | Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
 
-With the keyboard, the bar moves over 0.25 s on HarmonyOS and in the mini program; in React Native it still moves in one
-step. The opaque strip takes its own taps on Android, Flutter, React Native and the mini program. These animations and, on
-the mini program and React Native, the tap handling are UNVERIFIED on a running build.
+With the keyboard, the bar moves over 0.25 s on HarmonyOS, React Native and in the mini program. The opaque strip takes
+its own taps on every platform. These animations and, on HarmonyOS, the mini program and React Native, the tap handling
+are UNVERIFIED on a running build.
 
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on Android, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-landscape-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 2400x1080, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
 - ![BottomSearchBar in the WeChat mini program](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-miniprogram-pr102-20261223.png) WeChat DevTools simulator, iPhone 12/13 (Pro) 390x844, base library 3.6.6, WeChat 8.0.5, host Windows 11 Pro 10.0.22631; commit 13860029, 2026-12-23 NZDT.
-- ![BottomSearchBar in Flutter](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-pr102-20261224.png) Flutter on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 724849e8, 2026-12-24 NZDT.
+- ![BottomSearchBar in Flutter](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-pr102-20261224.png) Flutter 3.50.0 on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 724849e8, 2026-12-24 NZDT.
 - ![BottomSearchBar in React Native](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-react-native-pr102-20261224.png) React Native 0.88.0 on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 
 ## Use
@@ -143,7 +143,7 @@ the style as it is, with a plain page background. The answer covers these depart
 ## Other platforms
 
 Added 2026-12-23. The default bar is unchanged everywhere. The status of each platform's build and tests is in
-[task-log.md](task-log.md); none has been started on an emulator, a device or WeChat DevTools.
+[task-log.md](task-log.md); what was seen running is in "Other platforms, seen running" above.
 
 | Platform | Use | Placement |
 |:---|:---|:---|
@@ -153,40 +153,42 @@ Added 2026-12-23. The default bar is unchanged everywhere. The status of each pl
 | React Native (Android) | `CYLSearchBarView.installAtBottom(CYLSearchBarView.bottomSearchBar(props), list, options)` | `Keyboard` events; the list gets `contentContainerStyle` padding |
 | WeChat mini program | `<cyl-search-bar bottomSearchBarStyle bottomInset="{{...}}">` | `wx.onKeyboardHeightChange`; `bind:bottominsetchange` gives the list its inset |
 
-### Room for a floating tab bar
+### Room for a floating tab bar: the optional add-ons
 
-The counterparts of iOS `CYLSearchBottomBarGeometry`. No core imports a tab bar; each example passes its own values when
-its tab bar is in Liquid Glass.
+As on iOS, the room above CYLTabBarController comes from an optional add-on, and the core does not depend on a tab bar.
+An app that uses the style above a tab bar takes the add-on; its values can be overridden. None of the add-ons is
+published.
 
-| Platform | Resting gap, side inset, covered height | The example's glass values |
+| Platform | Add-on | How the tab bar is read |
 |:---|:---|:---|
-| Android | `installAtBottom(container, list, geometry)` with a `CYLSearchBottomBarGeometry` | 21, 16; the height comes with the page's insets |
-| HarmonyOS | `restingGap`, `sideInset`, `coveredHeight` of `CYLSearchBottomBarContainer` | 21, 21, the height from the tab bar's `onBottomOverlayInsetChange` |
-| Flutter | `restingGap`, `sideInset`, `coveredHeight` of `installAtBottom` | 21, 16 (the Android core's capsule); the page ends above the tab bar |
-| React Native | `restingGap`, `sideInset`, `bottomInset` options | 21, 16 (the Android core's capsule); the page ends above the tab bar |
-| Mini program | `bottomRestingGap`, `bottomSideInset`, `bottomInset` properties | 21, 21, the capsule's height and its distance from the bottom |
+| Android | module `cylsearch-bottombar`: `CYLTabBarBottomSearchBar.create` and `install(bar, controller, container, list)` | the controller's style; the covered height comes with the page's insets |
+| HarmonyOS | HAR `cyl-search-bottom-bar`: `cylTabBarBottomSearchBar` in `CYLTabBarSearchBottomBarContainer` | the app passes `styleType`; the covered height from `CYLBottomOverlayInsetStorageKey` |
+| Flutter | package `cyl_search_bottom_bar`: `tabBar.bottomSearchBarRoom(...)` | the tab bar's `styleType`, its height (64 by default) and the bottom inset |
+| React Native | `cyl-search-view-controller-react-native/bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (64 by default) |
+| Mini program | `core/cyl-bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (48 by default) |
 
-On Flutter, React Native and the mini program the bar draws 12 of the side distance itself, so a smaller `sideInset` has no
-effect. The Flutter and React Native demos are not offered on iOS.
+| | Flat | Liquid glass |
+|:---|:---|:---|
+| Side margin | 12 (the mini program and HarmonyOS), 12 dp (Android) | 16 dp on Android, Flutter and React Native; 21 on HarmonyOS and the mini program |
+| Gap above the tab bar | 16 | 21 |
 
 Android's glass values follow iOS's rule with that capsule's own numbers: its side margin is 16 dp, so the bar lines up
-with it at 16 dp; the gap above it is 21 dp, larger than flat's 16 (owner, 2026-12-23). As on iOS, the fade ends where a
-floating tab bar begins and else reaches the bottom of the page. React Native moves the bar on `keyboardDidShow` and `keyboardDidHide`, so it does not follow the keyboard while
-the keyboard moves.
+with it; the gap above it is 21 dp (owner, 2026-12-23). The Android add-on is the public way to the style: the core's
+factory and `installAtBottom` carry the opt-in mark `CYLBottomSearchBarComponentApi`. On the other platforms the core's
+calls stay public, so the add-on is how to get the room right and nothing enforces it.
 
-A departure from iOS and from the owner's decision of 2026-12-23: on iOS the style lives in an optional component that
-requires CYLTabBarController, which supplies the room by default. On these platforms the style is in the core, the core does
-not depend on the tab bar, and the app passes the room. Moving it into an optional module on each platform is open.
+On Flutter, React Native and the mini program the bar draws 12 of the side distance itself, so a smaller `sideInset` has
+no effect. The Flutter and React Native demos are not offered on iOS. The React Native overlap with the keyboard needs
+React Native 0.86 or later in an edge-to-edge app.
 
 TODO:
 
 - The iOS side of the Flutter and React Native bridges does not pass the style (iOS files were out of this task's scope).
 - The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
   art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
-- The mini program demo's texts are its own (the iOS demo's texts are not in the imported bundles).
-- The Flutter and React Native wrappers are not guarded on iOS: there the bar lays out as a floating bar while the
-  native view keeps its default look.
-- Real keyboard animation, the place above the tab bar and the raised plus button, rotation, dark mode, screen reader order and screenshots on every platform.
+- Publishing the add-ons, and their names, are the owner's decision.
+- Per platform, not seen on a running build: Android flat, the moving keyboard and API 34; HarmonyOS flat and dark;
+  Flutter and React Native dark, flat, landscape and the end of the list; the mini program on a phone.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 

@@ -67,9 +67,9 @@ search bar variants (plain, and with a camera accessory, two badges and Cancel);
 
 The earlier set of 2026-11-12 (suggestions, multiple mode, Issue #1317) stays in the image repository as `readme-ios-key-details.png`.
 
-### BottomSearchBar style (iOS)
+### BottomSearchBar style
 
-Add the product `CYLBottomSearchBar`, which brings CYLTabBarController.
+Android, HarmonyOS, Flutter, React Native and the mini program: see [docs/bottom-search-bar.md](docs/bottom-search-bar.md#other-platforms). On iOS, add the product `CYLBottomSearchBar`, which brings CYLTabBarController.
 `CYLSearchBarView.bottomSearchBar(placeholder:)` makes a bar that floats above the tab bar and rides on the keyboard; the
 default style is unchanged. Use and layout: [docs/bottom-search-bar.md](docs/bottom-search-bar.md).
 

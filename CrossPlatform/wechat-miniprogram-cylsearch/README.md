@@ -180,6 +180,26 @@ All of it is opt-in; the defaults change nothing.
   `isEmptyViewShowing()`, `history()`, `clearHistory()`, and the bar's methods above. Design and parity:
   `docs/qmui-search-controller.md` of the repository.
 
+### BottomSearchBar style
+
+```xml
+<scroll-view scroll-y style="height: 100vh">
+  <view style="padding-bottom: {{listInset}}px">...</view>
+</scroll-view>
+<cyl-search-bar bottomSearchBarStyle bottomInset="{{room.bottomInset}}" bottomRestingGap="{{room.bottomRestingGap}}"
+  bottomSideInset="{{room.bottomSideInset}}" bind:bottominsetchange="onInset" />
+```
+
+| Property or event | Meaning |
+|:---|:---|
+| `bottomSearchBarStyle` | the floating bar at the bottom of the page |
+| `bottomInset` | what covers the bottom of the page: a tab bar or the home indicator, px |
+| `bottomRestingGap`, `bottomSideInset` | the gap above it (16) and the distance from the sides (12) |
+| `bottomFadeColor` | the color fading in behind the bar; `none` draws none |
+| `bottominsetchange` | `detail.inset`: the padding the list needs below its last row |
+
+Above a tab bar, `cylBottomSearchBarRoom(styleType, safeBottom)` of `core/cyl-bottom-tab-bar` returns the three values.
+
 ## Example
 
 Open this folder (`CrossPlatform/wechat-miniprogram-cylsearch`) in WeChat DevTools. `project.config.json` points
