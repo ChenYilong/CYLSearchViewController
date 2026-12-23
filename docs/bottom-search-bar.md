@@ -45,7 +45,7 @@ written anew in UIKit; no code is copied.
 | Android | Seen: at rest, keyboard up, light and dark (Liquid Glass) |
 | HarmonyOS | Seen: at rest and keyboard up, light (Liquid Glass) |
 | Flutter (Android) | Seen: at rest and keyboard up, light. At rest the gap over the glass capsule is about 40 dp, not 21: the page ends above the whole tab bar view, raised plus button included |
-| React Native (Android) | UNVERIFIED: not captured. The dependencies were ready, but another session held the shared Windows host's build lock from 23:29 NZDT on 2026-12-23 until this run's 00:15 stop |
+| React Native (Android) | UNVERIFIED: not built. Its queued builds on the shared Windows host never got the build lock (last wait 110 minutes, ended 2026-12-24 06:48 NZDT) |
 | Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
 
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261223.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit f2f56fba (before the rebase onto #101), 2026-12-23 NZDT.
