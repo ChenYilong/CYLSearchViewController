@@ -135,6 +135,7 @@ None of them has this style yet. Each needs, in its core:
 - 2026-12-24, `df2e71e`, `CYLSearchBottomBarTests` (24 tests): iPhone 17 iOS 27.2, 24 passed (at `79992fa`, comments only
   since); iPad Pro 11-inch iPadOS 26.5, 24 passed; iPhone 15 iOS 17.5 (flat), 22 passed, the 2 keyboard install tests
   skipped (no software keyboard). A real tap on the strip under the field of a `UITableViewController` selected no row.
+- `8d29646`, fresh export, iPhone 17 iOS 27.2: 24 passed in liquid glass and 24 passed with the example's flat style.
 - Latest code (fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
   and once in the flat style. iOS 17.5 and 27.2 were not rerun on it; the counts below belong to earlier commits.
 - `CYLSearchBottomBarTests`, 16 of 16 on iOS 17.5 (iPhone 15, flat), 26.5 and 27.2 (iPhone 17, glass), with the fade,
