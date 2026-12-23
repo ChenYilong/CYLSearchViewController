@@ -83,6 +83,27 @@ void main() {
     }
   });
 
+  testWidgets('rests 21 above the capsule of a stand-in tab bar with a clear strip', (tester) async {
+    // 90 high: a 76 high capsule under 14 that draw nothing (the raised plus button's rise).
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        extendBody: true,
+        bottomNavigationBar: const SizedBox(height: 90),
+        body: Builder(
+          builder: (context) => MediaQuery.removePadding(
+            context: context,
+            removeBottom: true,
+            child: CYLSearchBarView.bottomSearchBar()
+                .installAtBottom(scrollView: const SizedBox.expand(), restingGap: 21, sideInset: 16, coveredHeight: 76),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final window = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    expect(window - tester.getRect(find.byKey(viewKey)).bottom, 76 + 21);
+  });
+
   testWidgets('rides 8 above the keyboard', (tester) async {
     tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
     addTearDown(tester.view.resetViewInsets);

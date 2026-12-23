@@ -626,3 +626,14 @@ describe('CYLSearchBarHandle', () => {
     expect(sent.restartItemAnimation).toHaveBeenCalledWith(native, 2);
   });
 });
+
+describe('BottomSearchBar', () => {
+  it('installAtBottom puts the bar, the list and the options on one page', () => {
+    const bar = CYLSearch.CYLSearchBarView.bottomSearchBar({});
+    const list = { type: 'List', key: null, props: {} } as never;
+    const page = CYLSearch.CYLSearchBarView.installAtBottom(bar, list, {
+      restingGap: 21,
+    }) as unknown as { props: Record<string, unknown> };
+    expect(page.props).toEqual({ bar, scrollView: list, restingGap: 21 });
+  });
+});
