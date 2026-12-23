@@ -10,7 +10,7 @@ written anew in UIKit; no code is copied.
 - ![BottomSearchBar, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-20261222.png) iOS Simulator, iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 484e553, 2026-12-22.
 - ![Design reference, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-reference-20261222.png) The owner's reference screenshots of Orca mobile (device and OS not recorded); compared with commit 484e553, 2026-12-22.
 - ![BottomSearchBar on iOS 17.5 and iPad](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-devices-20261223.png) iOS Simulator: iPhone 15 (iOS 17.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit a845e8c (library and example), 2026-12-23 NZDT.
-- ![BottomSearchBar in liquid glass and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-glass-20261223.png) iOS Simulator: iPhone 17 (iOS 26.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit 072efd1, 2026-12-23 NZDT.
+- ![BottomSearchBar in liquid glass and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-glass-20261223-b.png) iOS Simulator: iPhone 17 (iOS 26.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit 0dd7821, 2026-12-23 NZDT.
 
 ## Use
 
@@ -105,8 +105,9 @@ None of them has this style yet. Each needs, in its core:
 - `CYLSearchBottomBarTests` with the component, 11 of 11 on iOS 26.5 (iPhone 17) and iPadOS 26.5; on iOS 17.5, 10 and the glass test skipped.
 - The glass test uses the example's real `CYLTabBarController`: a hit test across the bar (the raised button answers where it overlaps), the margins, the last row
   and the list running under the glass.
-- Light and dark, keyboard up, and minimize on scroll (`cyl_tabBarMinimizeBehavior = .onScrollDown`, switched on only for
-  the check): the tab bar shrinks, the plus button and the safe area stay, so the bar stays where it was.
+- Light and dark and keyboard up (`0dd7821`); minimize on scroll was checked on the earlier 31 pt placement only
+  and not rerun: with `cyl_tabBarMinimizeBehavior = .onScrollDown` (switched on only for the check) the tab bar shrank, the
+  plus button and the safe area stayed, so the bar stayed where it was.
 - The position is the only guarantee of order: the tab bar's container is above the page, so the bar stays above the tab bar itself.
 
 - Component off and on: `scripts/ci-build-core.sh` (SwiftPM, in CI) builds a core-only consumer without CYLTabBarController,
