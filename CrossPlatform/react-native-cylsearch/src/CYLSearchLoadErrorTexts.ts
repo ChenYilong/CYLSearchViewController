@@ -19,7 +19,10 @@ export function cylSearchLoadErrorTexts(tag: string) {
   return language === 'ja' ? texts.ja : texts.en;
 }
 
-/** The device's language tag; "en" where the runtime has no `Intl`. */
+/**
+ * The device's language tag; "en" where the runtime has no `Intl`. On iOS the languages the app declares decide which
+ * language is used.
+ */
 export function cylSearchDeviceLanguage(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().locale;

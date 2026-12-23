@@ -89,7 +89,8 @@ export function CYLSearchLoadProgressHUD({
  * `failureDescription` as a hint and a Retry button. The button calls `state.retryStarted()` (the page leaves at once) and
  * then `onRetry`, where the app reloads (iOS `retryHandler`, `loadRetryHandler`). `placeholderStyle` is the native placeholder
  * image (iOS `scenario`). Without `message` and `retryTitle` the page shows its own texts in the device's language: English,
- * Japanese, Simplified or Traditional Chinese. It follows `state` until it unmounts.
+ * Japanese, Simplified or Traditional Chinese; on iOS the languages the app declares decide which one is used. It follows
+ * `state` until it unmounts.
  */
 export function CYLSearchLoadErrorPage({
   state,
