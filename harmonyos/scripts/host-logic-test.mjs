@@ -1791,3 +1791,34 @@ describe('CYLSearchPageLoadState second failure and coordinator stop', () => {
     assert.equal(bar.isLoading, false);
   });
 });
+
+describe('bottom search bar rules', () => {
+  it('rests above what reaches higher: the tab bar or the bottom avoid area', () => {
+    assert.equal(logic.cylSearchBottomBarCovered(0, 844, 844, 28), 28);
+    assert.equal(logic.cylSearchBottomBarCovered(82, 844, 844, 28), 82);
+    // A page that ends above the avoid area, and a window that is not known yet.
+    assert.equal(logic.cylSearchBottomBarCovered(0, 816, 844, 28), 0);
+    assert.equal(logic.cylSearchBottomBarCovered(82, 844, 0, 28), 82);
+  });
+  it('follows a covered height that changes later', () => {
+    const gap = (covered) => logic.cylSearchBottomBarGap(844, 844, 0, 21, covered);
+    assert.deepEqual([gap(82), gap(0), gap(82)], [103, 21, 103]);
+  });
+  it('leaves the list room for the fade only when one is drawn', () => {
+    assert.equal(logic.cylSearchBottomBarInset(16, 44, true), 96);
+    assert.equal(logic.cylSearchBottomBarInset(16, 44, false), 60);
+  });
+  it('shows the leading button again only when the search hid it', () => {
+    const run = (shows, steps) => steps.reduce((state, searching) =>
+      logic.cylSearchBottomBarLeading(searching, state.shows, state.hid), { shows, hid: false });
+    assert.equal(run(true, [true, true, false]).shows, true);
+    assert.equal(run(false, [true, true, false]).shows, false);
+  });
+  it('restores the avoid mode when the last container leaves', () => {
+    const modes = new logic.CYLSearchBottomBarAvoidModes();
+    modes.hold('offset');
+    modes.hold('none');
+    assert.equal(modes.release(), undefined);
+    assert.equal(modes.release(), 'offset');
+  });
+});

@@ -1,7 +1,9 @@
 import { common } from '@kit.AbilityKit';
-import { CYLSearchBarView, CYLSearchBottomBarContainer } from 'cyl-search-view-controller';
+import { CYLTabBarSearchBottomBarContainer, cylTabBarBottomSearchBar } from 'cyl-search-bottom-bar';
+import { CYLSearchBarView } from 'cyl-search-view-controller';
+import { CYLTabBarStyleType } from 'cyl-tab-bar-controller';
 import { cylDemoUsesLiquidGlass } from '../common/DemoAppearance';
-import { cylAppText, cylDemoBottomOverlay, CYLDemoBottomOverlay, CYLDemoNavBar, cylDemoText } from '../common/DemoCommon';
+import { cylAppText, CYLDemoNavBar, cylDemoText } from '../common/DemoCommon';
 
 /**
  * The Bottom search bar demo (iOS `CYLBottomSearchBarDemoViewController`): 30 rows filtered by the bar at the bottom of
@@ -12,11 +14,11 @@ export struct BottomSearchBarPage {
   @Require @Param stack: NavPathStack;
   private context: common.Context = this.getUIContext().getHostContext() as common.Context;
   private searchBar: CYLSearchBarView =
-    CYLSearchBarView.bottomSearchBar(cylDemoText(this.context, 'search.placeholder'));
+    cylTabBarBottomSearchBar(cylDemoText(this.context, 'search.placeholder'));
   @Local reversed: boolean = false;
-  // CYLTabBarController's Liquid Glass capsule floats over the page, 21 vp from its edges.
-  private glass: boolean = cylDemoUsesLiquidGlass();
-  private tabBarOverlay: CYLDemoBottomOverlay = cylDemoBottomOverlay;
+  // The style the tab pages give CYLTabBarController.
+  private styleType: CYLTabBarStyleType =
+    cylDemoUsesLiquidGlass() ? CYLTabBarStyleType.LiquidGlass : CYLTabBarStyleType.FlatDesign;
 
   aboutToAppear(): void {
     this.searchBar.navigationImage = $r('sys.symbol.arrow_clockwise');
@@ -66,11 +68,9 @@ export struct BottomSearchBarPage {
           onBack: () => this.stack.pop()
         })
         Column() {
-          CYLSearchBottomBarContainer({
+          CYLTabBarSearchBottomBarContainer({
             searchBarView: this.searchBar,
-            restingGap: this.glass ? 21 : 16,
-            sideInset: this.glass ? 21 : 12,
-            coveredHeight: this.tabBarOverlay.inset,
+            styleType: this.styleType,
             content: () => {
               this.list();
             }

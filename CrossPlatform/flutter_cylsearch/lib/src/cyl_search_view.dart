@@ -2263,10 +2263,28 @@ class _CYLSearchBottomBarHost extends StatefulWidget {
   State<_CYLSearchBottomBarHost> createState() => _CYLSearchBottomBarHostState();
 }
 
-class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> {
+class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> with WidgetsBindingObserver {
   // With the keyboard down: the room between the page's bottom and the window's, and the bar's space below it.
   double _restBelow = 0;
   double? _restInset;
+  // The page's height with the keyboard down: a lower one means the page was resized for the keyboard.
+  double? _restHeight;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // A Scaffold with extendBody keeps the page's constraints and MediaQuery while a low keyboard moves.
+  @override
+  void didChangeMetrics() => setState(() {});
 
   // A page that ends at the keyboard has moved: only the other measures are of its place at rest.
   void _measureBelow(bool keyboardUp, bool resized) {
@@ -2291,10 +2309,14 @@ class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> {
         // The window's own inset: a Scaffold that resizes for the keyboard removes it from its body's MediaQuery.
         final keyboardUp = View.of(context).viewInsets.bottom > 0;
         final view = View.of(context);
-        final resized = media.viewInsets.bottom == 0;
+        final rest = _restHeight;
+        final resized = rest == null ? media.viewInsets.bottom == 0 : constraints.maxHeight < rest - 0.5;
         WidgetsBinding.instance.addPostFrameCallback((_) => _measureBelow(keyboardUp, resized));
         final inset = math.max(media.padding.bottom, widget.coveredHeight) + widget.restingGap;
-        if (!keyboardUp) _restInset = inset;
+        if (!keyboardUp) {
+          _restInset = inset;
+          _restHeight = constraints.maxHeight;
+        }
         final gap = keyboardUp
             ? cylBottomSearchBarKeyboardGap(
                 keyboard: view.viewInsets.bottom / view.devicePixelRatio,

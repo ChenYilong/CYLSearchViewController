@@ -132,8 +132,12 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         observed?.let { if (it.isAlive) it.removeOnPreDrawListener(preDraw) }
         observed = null
         val host = container ?: return
+        // A kept page may miss the keyboard animation's end: the next layout reads the window again.
+        animatedKeyboard = null
+        settledKeyboard = 0
         // At this point the bar still has its parent; one turn later it is known whether it was removed or the page was.
-        host.post { if (bar.parent !== host) release() }
+        // An install elsewhere in the same turn has its own container, which this post leaves alone.
+        host.post { if (container === host && bar.parent !== host) release() }
     }
 
     fun release() {
@@ -164,7 +168,7 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         val location = IntArray(2)
         host.getLocationInWindow(location)
         val below = (host.rootView.height - (location[1] + host.height)).coerceAtLeast(0)
-        val keyboard = animatedKeyboard ?: insets?.getInsets(WindowInsetsCompat.Type.ime())?.bottom ?: 0
+        val keyboard = animatedKeyboard ?: bottomOf(insets, WindowInsetsCompat.Type.ime())
         val side = geometry.bottomBarSideInset(host).toInt()
         val given = bar.contentInsets
         // Only what of the side insets the page does not already keep clear of (px; `contentInsets` are dp).
@@ -172,18 +176,26 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         fun extra(px: Int) = (px.coerceAtLeast(0) / density + 0.5f).toInt()
         val left = side + extra(dispatchedLeft - location[0] - host.paddingLeft)
         val right = side + extra(dispatchedRight - (host.rootView.width - location[0] - host.width).coerceAtLeast(0) - host.paddingRight)
-        if (given.left != left || given.right != right) bar.contentInsets = Rect(left, given.top, right, given.bottom)
-        val systemBars = dispatchedBottom ?: insets?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
-        val cover = maxOf(systemBars, dp(geometry.bottomBarCoveredHeight(host)))
-        // A floating tab bar covers more than the window's own system bars do.
-        val overCover = cover > (insets?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0)
+        // `contentInsets.left` and `right` are the start and the end of the row.
+        val rtl = host.layoutDirection == View.LAYOUT_DIRECTION_RTL
+        val start = if (rtl) right else left
+        val end = if (rtl) left else right
+        if (given.left != start || given.right != end) bar.contentInsets = Rect(start, given.top, end, given.bottom)
+        val windowBars = bottomOf(insets, WindowInsetsCompat.Type.systemBars())
+        // What a floating tab bar covers, measured from the page's bottom: the inset the page got when it is not just the
+        // window's system bars, and the geometry's height (below API 35 the inset may never arrive).
+        val pageCover = maxOf(dispatchedBottom?.takeIf { it != windowBars } ?: 0, dp(geometry.bottomBarCoveredHeight(host)))
+        val restingGap = dp(geometry.bottomBarRestingGap(host))
         val margin = bottomMargin(
-            keyboardVisible = insets?.isVisible(WindowInsetsCompat.Type.ime()) == true,
-            keyboard = keyboard,
-            systemBars = cover,
-            below = below,
-            hostPadding = host.paddingBottom,
-            restingGap = dp(geometry.bottomBarRestingGap(host)),
+            Cover(
+                keyboardVisible = insets?.isVisible(WindowInsetsCompat.Type.ime()) == true,
+                keyboard = keyboard,
+                systemBars = windowBars,
+                below = below,
+                hostPadding = host.paddingBottom,
+                page = pageCover,
+            ),
+            restingGap = restingGap,
             keyboardGap = dp(KEYBOARD_GAP),
             animating = animatedKeyboard != null,
         )
@@ -194,7 +206,8 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         // Over a floating tab bar the fade ends where that begins, so nothing is painted under it; else it reaches the
         // bottom of the page, behind the keyboard too (iOS).
         fade?.let { view ->
-            val under = if (overCover && keyboard == 0) (cover - below - host.paddingBottom).coerceAtLeast(0) else 0
+            val overTabBar = (pageCover - host.paddingBottom).coerceAtLeast(0)
+            val under = if (overTabBar > 0 && margin == overTabBar + restingGap) overTabBar else 0
             val height = if (bar.height == 0) 0 else (dp(FADE_HEIGHT) + bar.height + margin - under).coerceAtLeast(0)
             val fadeParams = view.layoutParams as FrameLayout.LayoutParams
             if (fadeParams.height != height || fadeParams.bottomMargin != under) {
@@ -205,6 +218,8 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         }
         padList()
     }
+
+    private fun bottomOf(insets: WindowInsetsCompat?, type: Int): Int = if (insets == null) 0 else insets.getInsets(type).bottom
 
     private fun padList() {
         val list = scrollView ?: return
@@ -224,6 +239,19 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
     }
 
     private fun dp(value: Float): Int = (value * bar.resources.displayMetrics.density + 0.5f).toInt()
+
+    /**
+     * What covers the bottom, px: the keyboard and the system bars from the window's bottom, `page` (a floating tab bar)
+     * from the host's; the host ends `below` px above the window's bottom.
+     */
+    data class Cover(
+        val keyboardVisible: Boolean,
+        val keyboard: Int,
+        val systemBars: Int,
+        val below: Int,
+        val hostPadding: Int = 0,
+        val page: Int = 0,
+    )
 
     companion object {
         const val CONTROL_SIZE = 44f
@@ -247,20 +275,17 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
          * The bar's distance to the bottom of its host's content, px. The host ends `below` px above the window's bottom (a tab
          * bar under it, or a window resized for the keyboard); only what still covers the host counts.
          */
-        fun bottomMargin(
-            keyboardVisible: Boolean,
-            keyboard: Int,
-            systemBars: Int,
-            below: Int,
-            hostPadding: Int,
-            restingGap: Int,
-            keyboardGap: Int,
-            animating: Boolean = false,
-        ): Int {
-            fun margin(cover: Int, gap: Int) = (cover - below - hostPadding).coerceAtLeast(0) + gap
+        fun bottomMargin(cover: Cover, restingGap: Int, keyboardGap: Int, animating: Boolean = false): Int {
+            fun above(px: Int, gap: Int) = (px - cover.hostPadding).coerceAtLeast(0) + gap
+            val rest = above(maxOf(cover.systemBars - cover.below, cover.page), restingGap)
+            val overKeyboard = above(cover.keyboard - cover.below, keyboardGap)
             // While the keyboard moves, the window's insets already say where it ends: follow its height, never below rest.
-            if (animating) return maxOf(margin(systemBars, restingGap), margin(keyboard, keyboardGap))
-            return if (keyboardVisible) margin(keyboard, keyboardGap) else margin(systemBars, restingGap)
+            if (animating) return maxOf(rest, overKeyboard)
+            // A floating keyboard or a hardware keyboard's strip covers no more than the system bars: the bar stays.
+            if (!cover.keyboardVisible || cover.keyboard <= cover.systemBars) return rest
+            // A keyboard or input strip over the page never takes the bar below its resting place (a low one would, under the
+            // tab bar). A window resized for the keyboard already ends at it: the bar sits on that end.
+            return if (cover.keyboard > cover.below) maxOf(rest, overKeyboard) else overKeyboard
         }
     }
 }

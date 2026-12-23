@@ -32,7 +32,7 @@ android() {
   log="$(mktemp)"
   for attempt in 1 2 3; do
     status=0
-    sh ./gradlew --no-daemon --console=plain --continue :app:assembleDebug :app:testDebugUnitTest :cylsearch:testDebugUnitTest 2>&1 | tee "$log" || status=$?
+    sh ./gradlew --no-daemon --console=plain --continue :app:assembleDebug :app:testDebugUnitTest :cylsearch:testDebugUnitTest :cylsearch-bottombar:testDebugUnitTest 2>&1 | tee "$log" || status=$?
     [[ "$status" -ne 0 ]] || break
     grep -q 'MavenArtifactFetcher' "$log" || break
     echo "Robolectric artifact download failed (run $attempt of 3); retrying" >&2

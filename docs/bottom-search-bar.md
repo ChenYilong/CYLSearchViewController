@@ -43,21 +43,23 @@ written anew in UIKit; no code is copied.
 
 | Platform | State |
 |:---|:---|
-| Android | Seen: at rest, keyboard up, light and dark, and landscape at rest (Liquid Glass) |
-| HarmonyOS | Seen: at rest and keyboard up, light (Liquid Glass) |
-| Flutter (Android) | Seen: at rest and keyboard up, light. At rest the gap over the glass capsule is about 40 dp, not 21: the page ends above the whole tab bar view, raised plus button included |
-| React Native (Android) | Seen: at rest and keyboard up, light. At rest the gap over the glass capsule is about 38 dp, not 21: the demo page ends above the tab bar view |
+| Android | Seen on API 37 (Liquid Glass): at rest, keyboard up, light and dark, landscape at rest. Seen on API 34 with three-button navigation: at rest in Liquid Glass and flat, the end of the list, dark and landscape (flat). On API 34 and older the window resizes for the keyboard and the tab bar rises above it, over the search field: that is being fixed in CYLTabBarController (branch `fix/android-tabbar-above-keyboard`), and the pin here is still to move |
+| HarmonyOS | Seen with the add-on: at rest in Liquid Glass and flat, keyboard up, the end of the list, and dark with a Default tab bar (at rest and keyboard up). The strip's own taps are UNVERIFIED: the demo rows have no tap action |
+| Flutter (Android) | Seen: at rest and keyboard up, light, at 724849e8, where the gap over the glass capsule was about 40 dp. The demo now runs behind the tab bar and passes the covered height: 21 is UNVERIFIED on a running build |
+| React Native (Android) | Seen: at rest and keyboard up, light, at 6609c7c2, where the gap was about 38 dp. The same change as Flutter: UNVERIFIED on a running build |
 | Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
 
-With the keyboard, the bar moves over 0.25 s on HarmonyOS and in the mini program; in React Native it still moves in one
-step. The opaque strip takes its own taps on Android, Flutter, React Native and the mini program. These animations and, on
-the mini program and React Native, the tap handling are UNVERIFIED on a running build.
+With the keyboard, the bar moves over 0.25 s on HarmonyOS, React Native and in the mini program. The opaque strip takes
+its own taps on every platform. These animations and, on HarmonyOS, the mini program and React Native, the strip's tap handling
+are UNVERIFIED on a running build.
 
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
+- ![BottomSearchBar on Android 14, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-pr102-20261224.png) Android 14 (API 34) emulator, 1080x2400, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commits 50a85af0 (before) and ac60bd27 (after), 2026-12-24 NZDT.
 - ![BottomSearchBar on Android, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-landscape-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 2400x1080, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
-- ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
+- ![BottomSearchBar on HarmonyOS with the add-on](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-tabbar-pr102-20261224.png) HarmonyOS emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 5b7b3118 (the two dark images: a temporary build, not committed), 2026-12-24 NZDT.
+- Superseded capture (before the add-on): ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
 - ![BottomSearchBar in the WeChat mini program](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-miniprogram-pr102-20261223.png) WeChat DevTools simulator, iPhone 12/13 (Pro) 390x844, base library 3.6.6, WeChat 8.0.5, host Windows 11 Pro 10.0.22631; commit 13860029, 2026-12-23 NZDT.
-- ![BottomSearchBar in Flutter](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-pr102-20261224.png) Flutter on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 724849e8, 2026-12-24 NZDT.
+- ![BottomSearchBar in Flutter](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-pr102-20261224.png) Flutter 3.50.0 on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 724849e8, 2026-12-24 NZDT.
 - ![BottomSearchBar in React Native](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-react-native-pr102-20261224.png) React Native 0.88.0 on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 
 ## Use
@@ -81,7 +83,7 @@ The example page is Examples, "Bottom search bar" (`CYLSearchBottomBarDemoViewCo
 | Gap at rest | 16 pt above the bottom safe area (the tab bar, or the home indicator); see `CYLSearchBottomBarGeometry` |
 | Gap over the keyboard | 8 pt |
 | Searching (focus or a query) | the round button gives way to a round close button after the field; the field's own clear button is off |
-| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none), opaque down to the bottom of the page, or to the bar's rest line over a floating tab bar; taps in the opaque strip are the bar's |
+| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none), opaque down to the top of what covers the bottom (a tab bar or toolbar in the safe area, or the height the host names), else to the page's bottom; taps in the opaque area, under and beside the bar, are the bar's |
 | List | `scrollView` gets a bottom content inset, so the last row scrolls clear of the bar and its fade |
 | VoiceOver | set `navigationAccessibilityLabel` with `navigationImage`; without it UIKit names the button from the image |
 
@@ -125,7 +127,7 @@ extension MyTabBarController: CYLSearchBottomBarGeometry {
 | Gap | 16 pt above the safe area | 21 pt above the tab bar |
 | Result on iPhone 17, iOS 26.5 | bar bottom 16 pt above the tab bar | tab bar top y = 791: bar bottom y = 770; the raised button's frame (top y = 760) overlaps 10 pt |
 
-The 21 pt is a value measured on iOS 26.5: neither UIKit nor CYLTabBarController has an API for the glass platter's inset.
+The 21 pt is a value measured on iOS 26.5 and 27.2 (iPhone 17): neither UIKit nor CYLTabBarController has an API for the glass platter's inset.
 The covered height comes from `tabBar.frame`, and glass is detected with `CYLUtils.isLiquidGlassActive()`. Content runs
 under the glass; `scrollView` is inset so the last row scrolls clear of the bar.
 
@@ -143,7 +145,7 @@ the style as it is, with a plain page background. The answer covers these depart
 ## Other platforms
 
 Added 2026-12-23. The default bar is unchanged everywhere. The status of each platform's build and tests is in
-[task-log.md](task-log.md); none has been started on an emulator, a device or WeChat DevTools.
+[task-log.md](task-log.md); what was seen running is in "Other platforms, seen running" above.
 
 | Platform | Use | Placement |
 |:---|:---|:---|
@@ -153,45 +155,82 @@ Added 2026-12-23. The default bar is unchanged everywhere. The status of each pl
 | React Native (Android) | `CYLSearchBarView.installAtBottom(CYLSearchBarView.bottomSearchBar(props), list, options)` | `Keyboard` events; the list gets `contentContainerStyle` padding |
 | WeChat mini program | `<cyl-search-bar bottomSearchBarStyle bottomInset="{{...}}">` | `wx.onKeyboardHeightChange`; `bind:bottominsetchange` gives the list its inset |
 
-### Room for a floating tab bar
+### Room for a floating tab bar: the optional add-ons
 
-The counterparts of iOS `CYLSearchBottomBarGeometry`. No core imports a tab bar; each example passes its own values when
-its tab bar is in Liquid Glass.
+As on iOS, the room above CYLTabBarController comes from an optional add-on, and the core does not depend on a tab bar.
+An app that uses the style above a tab bar takes the add-on; its values can be overridden. None of the add-ons is
+published.
 
-| Platform | Resting gap, side inset, covered height | The example's glass values |
+| Platform | Add-on | How the tab bar is read |
 |:---|:---|:---|
-| Android | `installAtBottom(container, list, geometry)` with a `CYLSearchBottomBarGeometry` | 21, 16; the height comes with the page's insets |
-| HarmonyOS | `restingGap`, `sideInset`, `coveredHeight` of `CYLSearchBottomBarContainer` | 21, 21, the height from the tab bar's `onBottomOverlayInsetChange` |
-| Flutter | `restingGap`, `sideInset`, `coveredHeight` of `installAtBottom` | 21, 16 (the Android core's capsule); the page ends above the tab bar |
-| React Native | `restingGap`, `sideInset`, `bottomInset` options | 21, 16 (the Android core's capsule); the page ends above the tab bar |
-| Mini program | `bottomRestingGap`, `bottomSideInset`, `bottomInset` properties | 21, 21, the capsule's height and its distance from the bottom |
+| Android | module `cylsearch-bottombar`: `CYLTabBarBottomSearchBar.create` and `install(bar, controller, container, list)` | the controller's style; the covered height comes with the page's insets |
+| HarmonyOS | HAR `cyl-search-bottom-bar`: `cylTabBarBottomSearchBar` in `CYLTabBarSearchBottomBarContainer` | the app passes `styleType`; the covered height from `CYLBottomOverlayInsetStorageKey` |
+| Flutter | package `cyl_search_bottom_bar`: `tabBar.bottomSearchBarRoom(...)` | the tab bar's `styleType`, its height (64 by default) and the bottom inset |
+| React Native | `cyl-search-view-controller-react-native/bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (64 by default) |
+| Mini program | `core/cyl-bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (48 by default) |
 
-On Flutter, React Native and the mini program the bar draws 12 of the side distance itself, so a smaller `sideInset` has no
-effect. The Flutter and React Native demos are not offered on iOS.
+| | Flat | Liquid glass |
+|:---|:---|:---|
+| Side margin | 12 (the mini program and HarmonyOS), 12 dp (Android) | 16 dp on Android, Flutter and React Native; 21 on HarmonyOS and the mini program |
+| Gap above the tab bar | 16 | 21 |
 
 Android's glass values follow iOS's rule with that capsule's own numbers: its side margin is 16 dp, so the bar lines up
-with it at 16 dp; the gap above it is 21 dp, larger than flat's 16 (owner, 2026-12-23). As on iOS, the fade ends where a
-floating tab bar begins and else reaches the bottom of the page. React Native moves the bar on `keyboardDidShow` and `keyboardDidHide`, so it does not follow the keyboard while
-the keyboard moves.
+with it; the gap above it is 21 dp (owner, 2026-12-23). The Android add-on is the public way to the style: the core's
+factory and `installAtBottom` carry the opt-in mark `CYLBottomSearchBarComponentApi`. On the other platforms the core's
+calls stay public, so the add-on is how to get the room right and nothing enforces it.
 
-A departure from iOS and from the owner's decision of 2026-12-23: on iOS the style lives in an optional component that
-requires CYLTabBarController, which supplies the room by default. On these platforms the style is in the core, the core does
-not depend on the tab bar, and the app passes the room. Moving it into an optional module on each platform is open.
+On Flutter, React Native and the mini program the bar draws 12 of the side distance itself, so a smaller `sideInset` has
+no effect. The Flutter and React Native demos are not offered on iOS. The React Native overlap with the keyboard needs
+React Native 0.86 or later in an edge-to-edge app.
 
 TODO:
 
 - The iOS side of the Flutter and React Native bridges does not pass the style (iOS files were out of this task's scope).
 - The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
   art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
-- The mini program demo's texts are its own (the iOS demo's texts are not in the imported bundles).
-- The Flutter and React Native wrappers are not guarded on iOS: there the bar lays out as a floating bar while the
-  native view keeps its default look.
-- Real keyboard animation, the place above the tab bar and the raised plus button, rotation, dark mode, screen reader order and screenshots on every platform.
+- Publishing the add-ons, and their names, are the owner's decision.
+- Per platform, not seen on a running build: Android the moving keyboard, and the keyboard on API 34 after the tab bar pin moves; HarmonyOS dark with a floating tab bar;
+  Flutter and React Native dark, flat, landscape and the end of the list; the mini program on a phone.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
-- Latest code (fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
-  and once in the flat style. iOS 17.5 and 27.2 were not rerun on it; the counts below belong to earlier commits.
+- 2026-12-24, `d002bfa`, a clean export, one build-for-testing, tests only changed since `71ab7fe` on iOS: the whole unit
+  suite on iPhone 17 iOS 27.2, 299 tests, 1 skipped, 0 failures; `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 37 tests,
+  0 failures. With the window guard taken out locally, `testAnOuterTabBarNeverShrinksTheFadeAboveTheBar` fails on 17.5 in
+  its "tab bar gone" step (769, not 720).
+- 2026-12-24, `71ab7fe`, a clean export, one build-for-testing, one run after the other: the whole unit suite on iPhone 17
+  iOS 27.2 and on iPhone 15 iOS 17.5, 299 tests, 1 skipped, 0 failures each; `CYLSearchBottomBarTests` on iPad Pro 11-inch
+  iPadOS 26.5, 37 tests, 2 skipped (tabs at the top; rotation, see the known limit below), 0 failures;
+  `scripts/ci-build-core.sh` exit 0. The app launch on the iPad simulator hung twice before that run.
+- 2026-12-24, iPhone 15 iOS 17.5, the build of `fdcb35e`: the whole unit suite, 295 tests, 1 skipped, 0 failures. The
+  focus of a pushed page's bar is checked by the unit test `testFirstLevelPageInstallsAPushingBar` only, not by hand in the running example.
+- 2026-12-24, `fdcb35e`, one build-for-testing: iPhone 17 iOS 27.2, the whole unit suite, 295 tests, 1 skipped, 0
+  failures; iPhone 15 iOS 17.5, `CYLSearchBottomBarTests` 33 and `testFirstLevelPageInstallsAPushingBar` and `testPlusButtonIsRaisedAboveTheTabBar` of
+  `CYLSearchExampleSearchBarTests`, 0 failures;
+  iPad Pro 11-inch iPadOS 26.5, 33 tests, 1 skipped (tabs at the top), 0 failures. The app launch on the iPad simulator hung
+  in some attempts (`SimDevice launchApplicationWithID` never returned) and passed on a new device.
+- 2026-12-24, `33504ae`: only a docked keyboard counts for the bar, so an iPad's floating keyboard does not lift it (tested
+  with its notification frame, not a real floating keyboard); a bar that arrives after the keyboard came up rests over it on
+  iOS 17.5; under a hidden inner tab bar the fade reaches a visible outer one.
+- 2026-12-24, `d8cd056`: `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 27 tests, 0 failures; on iPhone 17 iOS 27.2 in the
+  full run of 289, 0 failures; iPad not rerun then.
+- 2026-12-24, `a45282f`, iOS 27.2: after popping a page whose keyboard was up, the bar below kept the 8 pt keyboard gap, because
+  the guide still showed that keyboard. The bar now takes what UIKit's keyboard notifications last said, and decides from
+  the guide only before the first one; since `33504ae` it also checks the guide after a report that the keyboard is up, to
+  repair a stale one (`testPoppingAPageWithTheKeyboardUpLeavesTheBarAtRest`, passed on 17.5 and 27.2).
+- 2026-12-24, `99df7de`, keyboard tests, now skipped by UIKit's own keyboard notification: on iOS 17.5 (iPhone 15) a keyboard was up
+  and the view's `keyboardLayoutGuide`, first read then, still said it was down, so a bar installed at that moment rested
+  16 pt above the home indicator, under the keyboard. The bar now calls `reloadInputViews()` on the focused text field when
+  the guide reports no keyboard, and reaches its place on the next turn of the run loop. The 3 keyboard tests pass on iOS
+  17.5; the 2 install tests fail without that call. The call also happens when a field has the focus and no keyboard covers
+  the page (a hardware keyboard; a floating iPad keyboard UIKit has not reported yet), and never while the field composes
+  marked text.
+- 2026-12-24, `df2e71e`, `CYLSearchBottomBarTests` (24 tests): iPhone 17 iOS 27.2, 24 passed (at `79992fa`, comments only
+  since); iPad Pro 11-inch iPadOS 26.5, 24 passed; iPhone 15 iOS 17.5 (flat), 22 passed, the 2 keyboard install tests
+  skipped. The skip reason recorded then (no software keyboard) was wrong: see the entry above. A real tap on the strip under the field of a `UITableViewController` selected no row.
+- `8d29646`, fresh export, iPhone 17 iOS 27.2: 24 passed in liquid glass and 24 passed with the example's flat style.
+- At `a234b34` (#101, fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
+  and once in the flat style.
 - `CYLSearchBottomBarTests`, 16 of 16 on iOS 17.5 (iPhone 15, flat), 26.5 and 27.2 (iPhone 17, glass), with the fade,
   inset, tap strip, keyboard and VoiceOver label fixes. The push with `hidesBottomBarWhenPushed` is animated; a
   `UITableViewController` host takes its own taps.
@@ -211,8 +250,37 @@ TODO:
   only, static frameworks: a plain pod and `/BottomBar` both build; no `CYLTabBarController` in the plain `Podfile.lock`, no
   `lottie-ios` with `/BottomBar`.
 
-UNVERIFIED in liquid glass: `tabBar.isHidden` set on a page already shown, interactive keyboard dismissal, a physical
-device.
+`tabBar.isHidden` set alone on a page already shown (iOS 17.5 and 27.2): the safe area stays; the bar follows the change
+by itself and takes the flat room (16 pt gap, 12 pt sides), and the fade reaches the bottom of the page. A visible outer tab
+bar, a toolbar or additional insets still count as a cover. A toolbar shown over that room moves no safe area, so the host
+calls `setNeedsLayout()` on the bar, and after hiding or showing an outer tab bar. An app with a bar of its own in that room returns its height from
+`bottomBarCoveredHeight`.
+
+A list that is itself the host (`UITableViewController`, `UICollectionViewController`): the bar stays on screen, 44 pt
+high, at every offset, keyboard up or down (iOS 17.5 and 27.2 simulators). An earlier note here said its height became 0.
+That was made by a temporary test probe which read `keyboardLayoutGuide` of the bar's own field view: that read adds
+UIKit constraints inside the bar. Do not read `keyboardLayoutGuide` of the bar or of its subviews.
+
+Known limit (2026-12-24, iPad Pro 11-inch M4, iPadOS 26.5): after a rotation asked for in code
+(`requestGeometryUpdate`) with the keyboard up, `view.keyboardLayoutGuide` stays turned by 90 degrees (in landscape
+`(0, -376, 428, 1210)` in a 1210 x 834 window), so the bar is off its place: it follows the guide. A plain view pinned to
+the guide, with no code of this library, lands in the same place. Whether a host meets this outside the test's rotation
+is open: not tried by a real rotation (2026-12-24: `devicectl device orientation` timed out waiting for CoreDeviceService,
+Device Hub listed no device, `axe rotate` does not drive this simulator). On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
+(`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`, skipped on the iPad).
+
+UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
+
+Interactive swipe back with the keyboard up (2026-12-24, `aa46f0e`, iPhone 17 iOS 27.2, `axe swipe` from the left edge,
+screenshots during and after the gesture):
+
+- A pushed page whose navigation bar has `focusesOnAppear` (Discover): a finished swipe pops and no keyboard comes up on
+  the page below; a cancelled one leaves the bar in its place, and the keyboard, dismissed by the drag, stays down.
+- The bottom bar page: a finished swipe pops and no keyboard is left; a cancelled one brings the page back with the
+  keyboard up and the bar over it.
+
+Open: the same on iOS 17.5. There `axe` delivers a swipe from the edge as a plain touch (a row is highlighted), so no
+swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`).
 
 ## Verified (2026-12-23, simulators)
 
@@ -227,6 +295,6 @@ device.
 
 ## TODO: iOS not verified
 
-- iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), iPad and a second width since the fade
-  fixes, a real keyboard on a `UITableViewController` host, a screenshot of the end of the list, iPad floating and split keyboards, a physical device.
+- iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), a second width since the fade
+  fixes, iPad floating and split keyboards, a physical device.
 - VoiceOver on a device.

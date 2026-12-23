@@ -10,16 +10,17 @@ import {
   View,
 } from 'react-native';
 import { CYLSearchBarView } from 'cyl-search-view-controller-react-native';
+import type { CYLSearchBottomBarRoom } from 'cyl-search-view-controller-react-native/bottom-tab-bar';
 
 /** A list searched by a BottomSearchBar, with a round button that reverses the order (docs/bottom-search-bar.md). */
 export function BottomSearchBarDemo({
   text,
-  glass,
+  room,
   onBack,
 }: Readonly<{
   text: Record<string, string>;
-  /** Whether the tab bar is the Liquid Glass capsule. */
-  glass: boolean;
+  /** The room above the tab bar, which the page runs behind. */
+  room: CYLSearchBottomBarRoom;
   onBack: () => void;
 }>) {
   useEffect(() => {
@@ -68,12 +69,7 @@ export function BottomSearchBarDemo({
             </Text>
           )}
         />,
-        // The Liquid Glass capsule of CYLTabBarController's Android core floats 16 from the edges; the page ends above it.
-        {
-          bottomFadeColor: page,
-          sideInset: glass ? 16 : undefined,
-          restingGap: glass ? 21 : undefined,
-        }
+        { bottomFadeColor: page, ...room }
       )}
     </View>
   );

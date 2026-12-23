@@ -165,11 +165,11 @@ function cylSearchURLFieldInput() {
 }
 
 /**
- * How far the bottom search bar sits above the page's bottom (px): 8 above the keyboard while it is up, else
- * `restingGap` above `bottomInset` (the tab bar with the safe area, or the safe area alone).
+ * How far the bottom search bar sits above the page's bottom (px): `restingGap` above `bottomInset` (the tab bar with the
+ * safe area, or the safe area alone), and 8 above a keyboard that reaches higher.
  */
 function cylSearchBottomBarOffset(keyboardHeight, bottomInset, restingGap = 16) {
-  return keyboardHeight > 0 ? keyboardHeight + 8 : bottomInset + restingGap;
+  return Math.max(bottomInset + restingGap, keyboardHeight > 0 ? keyboardHeight + 8 : 0);
 }
 
 /**

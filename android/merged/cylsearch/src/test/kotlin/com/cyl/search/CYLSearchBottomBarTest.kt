@@ -1,9 +1,17 @@
+@file:OptIn(CYLBottomSearchBarComponentApi::class)
+
 package com.cyl.search
 
 import android.app.Activity
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.view.MotionEvent
 import android.view.View
 import android.view.View.MeasureSpec
+import android.view.ViewGroup
+import android.view.WindowInsets
+import android.view.WindowInsetsAnimation
 import android.widget.FrameLayout
 import android.widget.ScrollView
 import androidx.core.graphics.Insets
@@ -50,7 +58,7 @@ class CYLSearchBottomBarTest {
     }
 
     private fun margin(keyboardVisible: Boolean, keyboard: Int, systemBars: Int, below: Int, hostPadding: Int = 0) =
-        CYLSearchBottomBar.bottomMargin(keyboardVisible, keyboard, systemBars, below, hostPadding, 16, 8)
+        CYLSearchBottomBar.bottomMargin(CYLSearchBottomBar.Cover(keyboardVisible, keyboard, systemBars, below, hostPadding), 16, 8)
 
     @Test
     fun theStyleTurnsOffTheSearchButtonAndTheNavigationEmbed() {
@@ -121,12 +129,26 @@ class CYLSearchBottomBarTest {
     @Test
     fun whileTheKeyboardMovesTheBarFollowsItAndNeverDropsBelowRest() {
         fun moving(visible: Boolean, keyboard: Int) =
-            CYLSearchBottomBar.bottomMargin(visible, keyboard, 48, 0, 0, 16, 8, animating = true)
+            CYLSearchBottomBar.bottomMargin(CYLSearchBottomBar.Cover(visible, keyboard, 48, 0), 16, 8, animating = true)
         // Showing and hiding: the insets already report the end state, the height is in between.
         for (visible in listOf(true, false)) {
             assertEquals(408, moving(visible, 400))
             assertEquals(64, moving(visible, 20))
         }
+    }
+
+    @Test
+    fun aTabBarCoversThePageFromThePagesBottom() {
+        fun at(visible: Boolean, keyboard: Int, below: Int) = CYLSearchBottomBar.bottomMargin(
+            CYLSearchBottomBar.Cover(visible, keyboard, 48, below, page = 76), 16, 8)
+        // A page that ends above the navigation bar (not edge to edge), with a tab bar over its bottom.
+        assertEquals(92, at(false, 0, below = 48))
+        // A floating keyboard or a hardware keyboard's strip: the bar stays above the tab bar.
+        assertEquals(92, at(true, 0, below = 0))
+        assertEquals(92, at(true, 40, below = 0))
+        // A strip higher than the navigation bar and lower than the tab bar.
+        assertEquals(92, at(true, 60, below = 0))
+        assertEquals(808, at(true, 800, below = 0))
     }
 
     private fun settle(page: FrameLayout, bar: CYLSearchBarView) {
@@ -218,6 +240,106 @@ class CYLSearchBottomBarTest {
         bar.layout(0, 0, bar.measuredWidth, bar.measuredHeight)
         assertTrue(bar.cancelButton.measuredWidth > 0)
         assertEquals(bar.cancelButton.measuredHeight, bar.cancelButton.measuredWidth)
+    }
+
+    private fun keyboardMovesTo(bar: View, height: Int) {
+        val animation = WindowInsetsAnimation(WindowInsets.Type.ime(), null, 250L)
+        bar.dispatchWindowInsetsAnimationPrepare(animation)
+        val insets = WindowInsets.Builder().setInsets(WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, height)).build()
+        bar.dispatchWindowInsetsAnimationProgress(insets, mutableListOf(animation))
+    }
+
+    @Test
+    fun theBarFollowsTheKeyboardsAnimation() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list)
+        settle(page, bar)
+        keyboardMovesTo(bar, 800)
+        assertEquals(800 + px(8f), bottomMarginOf(bar))
+        bar.dispatchWindowInsetsAnimationEnd(WindowInsetsAnimation(WindowInsets.Type.ime(), null, 250L))
+        settle(page, bar)
+        assertEquals(px(16f), bottomMarginOf(bar))
+    }
+
+    @Test
+    fun aPageThatLeftDuringTheKeyboardsAnimationComesBackAtRest() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list)
+        settle(page, bar)
+        keyboardMovesTo(bar, 800)
+        // The page leaves the window and returns; the animation's end never arrives.
+        val content = page.parent as ViewGroup
+        content.removeView(page)
+        ShadowLooper.idleMainLooper()
+        content.addView(page)
+        settle(page, bar)
+        assertEquals(px(16f), bottomMarginOf(bar))
+    }
+
+    @Test
+    fun aMoveToAnotherPageKeepsTheNewInstall() {
+        val (first, firstList) = page()
+        val bar = bar()
+        bar.installAtBottom(first, firstList)
+        val second = FrameLayout(activity)
+        val secondList = ScrollView(activity)
+        second.addView(secondList)
+        (first.parent as ViewGroup).addView(second)
+        first.removeView(bar)
+        bar.installAtBottom(second, secondList)
+        ShadowLooper.idleMainLooper()
+        settle(second, bar)
+        assertEquals(3, second.childCount)
+        assertTrue(secondList.paddingBottom > 0)
+    }
+
+    @Test
+    fun aSideCutoutStaysOnItsSideInARightToLeftLayout() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list)
+        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.displayCutout(), Insets.of(100, 0, 0, 0)).build()
+        ViewCompat.dispatchApplyWindowInsets(page, insets)
+        settle(page, bar)
+        assertTrue(bar.contentInsets.left > bar.contentInsets.right)
+        // Before the direction is set: an app without RTL support resolves every direction to left-to-right.
+        activity.applicationInfo.flags = activity.applicationInfo.flags or android.content.pm.ApplicationInfo.FLAG_SUPPORTS_RTL
+        page.layoutDirection = View.LAYOUT_DIRECTION_RTL
+        layOut(page)
+        assertEquals(View.LAYOUT_DIRECTION_RTL, page.layoutDirection)
+        ViewCompat.dispatchApplyWindowInsets(page, insets)
+        settle(page, bar)
+        assertTrue(bar.contentInsets.right > bar.contentInsets.left)
+    }
+
+    @Test
+    fun onlyTheOpaquePartOfTheFadeTakesTouches() {
+        val fade = CYLBottomFadeView(activity, 36)
+        fun tap(y: Float) = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 10f, y, 0).let { fade.onTouchEvent(it) }
+        assertFalse(tap(50f))
+        fade.color = android.graphics.Color.WHITE
+        assertFalse(tap(10f))
+        assertTrue(tap(50f))
+    }
+
+    @Test
+    fun aButtonTheAppHidStaysHiddenAfterASearch() {
+        val bar = bar()
+        bar.setShowsLeadingView(false, false)
+        bar.text = "ab"
+        bar.text = ""
+        assertFalse(bar.showsLeadingView)
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    fun aLightThemeKeepsALightCloseButtonInDarkMode() {
+        val bar = bar()
+        bar.text = "a"
+        val circle = (bar.cancelButton.background as LayerDrawable).getDrawable(0) as GradientDrawable
+        assertEquals(CYLSearchBottomBar.fillColor(false), circle.color?.defaultColor)
     }
 
     @Test

@@ -10,6 +10,11 @@
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
+    "./bottom-tab-bar": {
+      "cyl-search-view-controller-react-native-source": "./src/bottomTabBar.ts",
+      "types": "./lib/typescript/src/bottomTabBar.d.ts",
+      "default": "./lib/module/bottomTabBar.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -69,6 +74,7 @@
     "@react-native/jest-preset": "0.88.0",
     "@release-it/conventional-changelog": "^12.0.2",
     "@types/react": "^19.2.0",
+    "@types/react-test-renderer": "^19",
     "commitlint": "^21.2.4",
     "del-cli": "^8.0.1",
     "eslint": "^9.39.5",
@@ -80,13 +86,20 @@
     "react": "19.3.0",
     "react-native": "0.88.0",
     "react-native-builder-bob": "^0.43.2",
+    "react-test-renderer": "19.3.0",
     "release-it": "^21.1.1",
     "turbo": "^2.11.10",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
+    "cyl-tab-bar-controller-react-native": "*",
     "react": "*",
     "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "cyl-tab-bar-controller-react-native": {
+      "optional": true
+    }
   },
   "workspaces": [
     "example"

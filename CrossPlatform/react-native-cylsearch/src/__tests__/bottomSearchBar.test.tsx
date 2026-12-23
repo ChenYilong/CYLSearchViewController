@@ -37,7 +37,11 @@ describe('the BottomSearchBar style', () => {
     expect(cylBottomSearchBarGap(800, null, 34)).toBe(50);
     expect(cylBottomSearchBarGap(800, 500, 34)).toBe(308);
     // A window resized for the keyboard: the page already ends at it.
-    expect(cylBottomSearchBarGap(500, 500, 34)).toBe(8);
+    expect(cylBottomSearchBarGap(500, 500, 34, 16, 800)).toBe(8);
+  });
+
+  it('stays at rest over a keyboard lower than the tab bar', () => {
+    expect(cylBottomSearchBarGap(800, 776, 80, 21)).toBe(101);
   });
 
   it('takes the resting gap of a floating tab bar, at rest only', () => {

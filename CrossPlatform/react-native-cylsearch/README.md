@@ -45,6 +45,20 @@ import { CYLSearchBarView, CYLSearchView } from 'cyl-search-view-controller-reac
 The empty-results placeholder and the pull-to-refresh header come from CYLTableViewPlaceHolder through the core; the
 package depends on no other search library.
 
+## BottomSearchBar style (Android)
+
+```tsx
+CYLSearchBarView.installAtBottom(
+  CYLSearchBarView.bottomSearchBar({ placeholder: 'Search' }),
+  <FlatList data={rows} renderItem={renderRow} />,
+  cylBottomSearchBarRoom(tabBarStyle, safeAreaBottom) // above a CYLTabBar
+)
+```
+
+`cylBottomSearchBarRoom` comes from `cyl-search-view-controller-react-native/bottom-tab-bar`; without a tab bar leave the
+options out. `bottomFadeColor` is one of them. An edge-to-edge app needs React Native 0.86 or later: below it the bar
+overlaps the keyboard by the status bar's height. See `docs/bottom-search-bar.md` of the repository.
+
 ## Building the example on Windows
 
 - Clone to a short path (for example `C:

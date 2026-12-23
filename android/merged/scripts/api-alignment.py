@@ -143,7 +143,7 @@ OVERRIDES = {
     'resignFirstResponder()': (r'override fun clearFocus\(\)', '`clearFocus()`', 'DONE'),
     'backgroundColor': (r'override fun setBackgroundColor\(', '`setBackgroundColor(color)` (the page)', 'DONE'),
     'accessibilityPerformEscape()': (r'OnBackPressedCallback', 'the back key closes the search (`OnBackPressedCallback`)', 'DONE'),
-    'point(inside:with:)': (None, 'framework override (iOS BottomSearchBar, which Android does not have yet)', 'N/A'),
+    'point(inside:with:)': (None, 'framework override (iOS BottomSearchBar; Android: the fade view takes the taps of its opaque part)', 'N/A'),
     'layoutSubviews()': (None, 'framework override (Android lays out with its layout classes)', 'N/A'),
     'intrinsicContentSize': (None, 'framework override (Android: measured height, `minimumHeight`)', 'N/A'),
     'sizeThatFits(_:)': (None, 'framework override (Android: `onMeasure`)', 'N/A'),

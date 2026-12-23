@@ -10,6 +10,7 @@ import {
 } from 'react';
 import {
   Keyboard,
+  LayoutAnimation,
   StyleSheet,
   useColorScheme,
   View,
@@ -45,16 +46,24 @@ export type CYLSearchBottomBarList = {
   contentContainerStyle?: StyleProp<ViewStyle>;
 };
 
-/** How far the bar rests above the bottom of its page, from the page's bottom and the keyboard's top (window points). */
+/**
+ * How far the bar stands above the bottom of its page, from the page's bottom and the keyboard's top (window points);
+ * `restPageBottom` is the page's bottom without the keyboard. A keyboard lower than the resting place leaves the bar there.
+ */
 export function cylBottomSearchBarGap(
   pageBottom: number,
   keyboardTop: number | null,
   bottomInset: number,
-  restingGap: number = RESTING_GAP
+  restingGap: number = RESTING_GAP,
+  restPageBottom: number = pageBottom
 ): number {
-  return keyboardTop === null
-    ? bottomInset + restingGap
-    : Math.max(0, pageBottom - keyboardTop) + KEYBOARD_GAP;
+  const rest = bottomInset + restingGap;
+  if (keyboardTop === null) return rest;
+  // A page resized for the keyboard has already moved up by that much.
+  return Math.max(
+    rest - Math.max(0, restPageBottom - pageBottom),
+    Math.max(0, pageBottom - keyboardTop) + KEYBOARD_GAP
+  );
 }
 
 export function CYLSearchBottomBarHost({
@@ -74,19 +83,36 @@ export function CYLSearchBottomBarHost({
   const [keyboardTop, setKeyboardTop] = useState<number | null>(null);
   const [pageBottom, setPageBottom] = useState(0);
   // Measured again when the window resizes for the keyboard: the overlap is then 0.
+  // The lowest bottom seen at this width is the page's bottom without the keyboard.
+  const restPage = useRef({ width: 0, bottom: 0 });
   const measure = useCallback(() => {
-    page.current?.measureInWindow((_x, y, _width, height) =>
-      setPageBottom(y + height)
-    );
+    page.current?.measureInWindow((_x, y, width, height) => {
+      const bottom = y + height;
+      restPage.current = {
+        width,
+        bottom:
+          width === restPage.current.width
+            ? Math.max(restPage.current.bottom, bottom)
+            : bottom,
+      };
+      setPageBottom(bottom);
+    });
   }, []);
   useEffect(() => {
+    // Android reports the keyboard only once it is up: the bar, the fade and the list's end ease to their new place.
+    const ease = () =>
+      LayoutAnimation.configureNext(
+        LayoutAnimation.create(250, 'easeOut', 'opacity')
+      );
     const shown = Keyboard.addListener('keyboardDidShow', (event) => {
       measure();
+      ease();
       setKeyboardTop(event.endCoordinates.screenY);
     });
-    const hidden = Keyboard.addListener('keyboardDidHide', () =>
-      setKeyboardTop(null)
-    );
+    const hidden = Keyboard.addListener('keyboardDidHide', () => {
+      ease();
+      setKeyboardTop(null);
+    });
     return () => {
       shown.remove();
       hidden.remove();
@@ -97,17 +123,21 @@ export function CYLSearchBottomBarHost({
     pageBottom,
     keyboardTop,
     bottomInset,
-    restingGap
+    restingGap,
+    restPage.current.bottom
   );
   const side = Math.max(0, sideInset - NATIVE_SIDE_INSET);
   const covered = gap + BAR_HEIGHT;
   // The fade ends where the tab bar begins (iOS): nothing is painted under it.
-  const lift = keyboardTop === null ? bottomInset : 0;
+  const rested =
+    gap === cylBottomSearchBarGap(pageBottom, null, bottomInset, restingGap);
+  const lift = rested ? bottomInset : 0;
   const pageColor = scheme === 'dark' ? '#000000' : '#FFFFFF';
   const color = bottomFadeColor === undefined ? pageColor : bottomFadeColor;
   const given = StyleSheet.flatten(scrollView.props.contentContainerStyle);
-  const own =
-    typeof given?.paddingBottom === 'number' ? given.paddingBottom : 0;
+  const padding =
+    given?.paddingBottom ?? given?.paddingVertical ?? given?.padding;
+  const own = typeof padding === 'number' ? padding : 0;
   return (
     <View
       ref={page}

@@ -2473,7 +2473,8 @@ class CYLSearchBarView @JvmOverloads constructor(
         if (bottomBar != null) {
             val close = requireNotNull(ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_close)).mutate()
             close.setTint(themeColor(android.R.attr.textColorPrimary))
-            return LayerDrawable(arrayOf(CYLSearchBottomBar.circle(context, night), close)).apply {
+            // The theme decides, as for the field: an app with a fixed light theme keeps a light button in dark mode.
+            return LayerDrawable(arrayOf(CYLSearchBottomBar.circle(context, isNightMode()), close)).apply {
                 // Icon and insets add up to the control size: a larger sum is the background's minimum width, an oval.
                 val inset = ((dp(CYLSearchBottomBar.CONTROL_SIZE) - close.intrinsicWidth) / 2).coerceAtLeast(0)
                 setLayerInset(1, inset, inset, inset, inset)
@@ -2974,9 +2975,18 @@ class CYLSearchBarView @JvmOverloads constructor(
     private fun updateBottomBarSearching() {
         if (bottomBar == null) return
         val searching = textField.hasFocus() || !text.isNullOrEmpty()
-        if (searching == showsLeadingView) setShowsLeadingView(!searching, isAttachedToWindow)
+        // Only a button the search hid comes back: one the app hid stays hidden (iOS `hidLeadingView`).
+        if (searching && showsLeadingView) {
+            hidLeadingView = true
+            setShowsLeadingView(false, isAttachedToWindow)
+        } else if (!searching && hidLeadingView) {
+            hidLeadingView = false
+            setShowsLeadingView(true, isAttachedToWindow)
+        }
         if (searching != showsCancelButton) setShowsCancelButton(searching, isAttachedToWindow)
     }
+
+    private var hidLeadingView = false
 
     // Whether the style's colors were last set for dark mode.
     private var bottomBarNight = false
@@ -3039,6 +3049,7 @@ class CYLSearchBarView @JvmOverloads constructor(
      * system bar) and 8 dp above the keyboard. `scrollView`, the page's list, gets bottom padding so that the bar never hides
      * its last row (iOS `installAtBottom(of:scrollView:)`). `geometry` changes the gaps (`CYLSearchBottomBarGeometry`).
      */
+    @CYLBottomSearchBarComponentApi
     @JvmOverloads
     fun installAtBottom(container: FrameLayout, scrollView: ViewGroup? = null, geometry: CYLSearchBottomBarGeometry? = null) {
         val bottom = requireNotNull(bottomBar) { "installAtBottom needs a bar made with bottomSearchBar(context, placeholder)" }
@@ -3812,6 +3823,7 @@ class CYLSearchBarView @JvmOverloads constructor(
          * `navigationHandler` for a round button before the field (none by default); while searching it gives way to a round
          * close button after the field. Place it with `installAtBottom`.
          */
+        @CYLBottomSearchBarComponentApi
         @JvmStatic
         fun bottomSearchBar(context: Context, placeholder: String?): CYLSearchBarView =
             CYLSearchBarView(context).apply {

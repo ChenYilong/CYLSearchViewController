@@ -50,7 +50,7 @@ object CYLSearchPageLifecycle {
     /**
      * The watcher's callback: runs the teardown of `identifier` if it is still pending, at most once.
      */
-    fun runPending(identifier: Long): Boolean {
+    internal fun runPending(identifier: Long): Boolean {
         val entry = pending.remove(identifier) ?: return false
         entry.second()
         return true

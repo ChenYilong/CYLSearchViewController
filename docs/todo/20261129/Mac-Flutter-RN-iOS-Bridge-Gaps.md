@@ -102,9 +102,9 @@ button look must survive a rebuild of the button); iOS `CYLSearchBarAppearance.d
 
 Until then:
 
-- The React Native JavaScript does not send the new commands on iOS (`Platform.OS`), `getState()` answers null and
-  `asksBeforeSubmit` is false. `CylsearchBarView.mm` does not implement the new methods of the generated command
-  protocol; this iOS build has not been compiled.
+- The React Native JavaScript does not send the new commands on iOS (`Platform.OS`), except `setText` (done
+  2026-12-24), `getState()` answers null and `asksBeforeSubmit` is false. `CylsearchBarView.mm` does not implement the
+  other new methods of the generated command protocol.
 - The Flutter controller answers null or false when the iOS view has no such method.
 - When the iOS half is done, remove the names from `ANDROID_ONLY` in the two generators.
 
@@ -112,7 +112,7 @@ Until then:
 
 Android has these; the iOS halves are open. The Swift core has the underlying members unless the row says otherwise.
 React Native's codegen protocols gained commands that `CylsearchView.mm` and `CylsearchListView.mm` do not
-implement, and this iOS build has not been compiled.
+implement. The iOS build compiled on 2026-12-24 at `df2e71e`.
 
 | What | Flutter (method channel) | React Native |
 |:---|:---|:---|

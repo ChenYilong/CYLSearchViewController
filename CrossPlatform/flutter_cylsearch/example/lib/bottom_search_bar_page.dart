@@ -1,10 +1,11 @@
+import 'package:cyl_search_bottom_bar/cyl_search_bottom_bar.dart';
 import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
 import 'package:flutter/material.dart';
 
 import 'demo_appearance.dart';
 import 'example_texts.dart';
 
-/// Whether the tab bar's body shows the bottom search bar demo: it stays above the tab bar, as on iOS.
+/// Whether the tab bar's body shows the bottom search bar demo: the page runs behind the tab bar, as on iOS.
 final ValueNotifier<bool> cylShowsBottomSearchBarDemo = ValueNotifier<bool>(false);
 
 /// A list searched by a BottomSearchBar, with a round button that reverses the order (docs/bottom-search-bar.md).
@@ -27,19 +28,23 @@ class _CYLBottomSearchBarDemoPageState extends State<CYLBottomSearchBarDemoPage>
     final found = items.where((item) => item.toLowerCase().contains(_query.toLowerCase())).toList();
     final shown = _reversed ? found.reversed.toList() : found;
     final background = Theme.of(context).colorScheme.surface;
+    final view = View.of(context);
+    // The screen's own inset: the page runs behind the tab bar, whose height the room below holds.
+    final room = cylBottomSearchBarRoom(cylDemoTabBarStyle, bottomInset: view.viewPadding.bottom / view.devicePixelRatio);
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) cylShowsBottomSearchBarDemo.value = false;
       },
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         // An opaque page, so the fade into the page color shows.
         backgroundColor: background,
         appBar: AppBar(
           leading: BackButton(onPressed: () => cylShowsBottomSearchBarDemo.value = false),
           title: Text(cylExampleText('Bottom search bar')),
         ),
-        body: CYLSearchBarView.bottomSearchBar(
+        body: MediaQuery.removePadding(context: context, removeBottom: true, child: CYLSearchBarView.bottomSearchBar(
           placeholder: cylExampleText('Filter results'),
           navigationImage: 'assets/tab_list.png',
           navigationAccessibilityLabel: cylExampleText('Reverse order'),
@@ -47,14 +52,14 @@ class _CYLBottomSearchBarDemoPageState extends State<CYLBottomSearchBarDemoPage>
           onTextChanged: (text) => setState(() => _query = text),
         ).installAtBottom(
           bottomFadeColor: background,
-          // The Liquid Glass capsule of CYLTabBarController's Android core floats 16 from the edges; this page ends above it.
-          sideInset: cylDemoFlatStyle.value ? 12 : 16,
-          restingGap: cylDemoFlatStyle.value ? 16 : 21,
+          sideInset: room.sideInset,
+          restingGap: room.restingGap,
+          coveredHeight: room.coveredHeight,
           scrollView: ListView.builder(
             itemCount: shown.length,
             itemBuilder: (context, index) => ListTile(title: Text(shown[index])),
           ),
-        ),
+        )),
       ),
     );
   }

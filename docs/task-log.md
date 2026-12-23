@@ -5759,7 +5759,7 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   CI on `159777a`: `Unit tests` was cancelled 4 times with no GitHub runner; the other checks passed, local CI 31/31.
   Update (2026-12-23): the checks and SonarCloud then passed on `cf7ca65`; the score was 92/100 and the PR was marked ready.
 
-## TODO (2026-12-23): BottomSearchBar in liquid glass
+## DONE (2026-12-23): BottomSearchBar in liquid glass
 
 - **Branch**: `feat/bottom-search-bar` (PR #101). Do not merge or release; do not change CYLTabBarController.
 - **Context**: with the liquid glass tab bar the page's content passes under it, and the raised plus button reaches above the safe area.
@@ -5794,7 +5794,7 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   no longer counts as covering the bottom, and `CYLSearchBottomBarTests` passed 12/12 on iPhone 17 and 17 Pro Max (iOS 26.5,
   glass, with a temporary rotation check) and iPhone 15 (iOS 17.5, flat). The score of the final head is recorded on the pull
   request, not here. Open: a physical device with iOS 15, 16, 18; VoiceOver on a device; the owner's acceptance of the rule
-  departures; the iPad run of the new test.
+  departures; iPad not rerun since the fade fixes (rerun 2026-12-24: 24 of 24 on iPadOS 26.5).
 
 
 Update (2026-12-23 17:45 NZDT, owner, sent from the group chat): "continue fix all pr to 100 scores". A second independent
@@ -5880,7 +5880,8 @@ script also rejects a root-level tab bar dependency, the documentation coverage 
   flat; the plus button may overlap the search bar and must not enlarge the gap)."
 - **Acceptance**: 100 = screenshots on all five platforms, the optional component on all five, the review items closed, 90 or
   more. 60 = screenshots of the platforms that can run, each blocked one with its exact step.
-- **Status** (2026-12-23): started.
+- **Status** (2026-12-24): run on Android, HarmonyOS, Flutter, React Native and the DevTools simulator; the optional
+  component, the review items and the score are carried on in "PR #102 to 100 from the 40-row re-score" below.
 
 ### Run results (2026-12-24, PR #102)
 
@@ -5898,8 +5899,9 @@ still to be checked before a module is added.
 
 Flutter, checked in the pinned `flutter_cyltabbar` (b10d4702): `CYLTabBar` sizes itself to the bar, the safe area and the
 plus button's rise, and keeps that height private (`cyl_tab_bar.dart`, `_height`, set by `onTabBarLayout`). No public API
-gives the bar's height without the rise, so the 21 pt gap over the capsule needs a CYLTabBarController change. That
-repository is not edited here (owner: stop and report). React Native and the other platforms: not checked for this.
+gives the bar's height without the rise. Corrected 2026-12-24: the 21 pt gap needs no CYLTabBarController change; the page
+runs behind the tab bar and passes the covered height (the 40-row review, row 9). React Native and the other platforms:
+not checked for this.
 
 ### Second run (2026-12-24 07:12 to 07:20 NZDT, at 6609c7c2)
 
@@ -5913,7 +5915,23 @@ No optional module was added on any platform: it moves public API into new publi
 publishing are not decided. Found by name search in the pinned sources, not by building against them:
 
 - Android: `CYLTabBarController.tabBarStyleType` and `tabBarHeight`; the bar also dispatches its height as insets. Buildable.
-- HarmonyOS: `CYLTabBarStyleType` and `CYLTabBarDefaultHeight`; likely buildable, the floating bar's height still to check.
+- HarmonyOS: `CYLTabBarStyleType` and `CYLTabBarDefaultHeight`; the floating bar's height is published as
+  `CYLBottomOverlayInsetStorageKey` (`onBottomOverlayInsetChange`).
 - React Native: no exported height or inset name in `cyl-tab-bar-controller-react-native`; likely needs that package.
 - Flutter: blocked, the height without the plus button's rise is private (above).
 - Mini program: not checked.
+
+## TODO (2026-12-24): PR #102 to 100 from the 40-row re-score
+
+- **Context**: PR #102 at `cf5d1fc1` scored 65.55 of 100 by an independent review (PR comment 8006392959, 40 rows).
+- **Requirements**: owner's standing order: 100 points, non-iOS on Windows. In order: rows 1 and 6 on an API 34 emulator with
+  three-button navigation before any Android change; the optional CYLTabBar component on Android, Flutter, React Native,
+  HarmonyOS and the mini program (rows 2, 3, 4, 5, 8); row 23, then rows 9 and 10; row 11 (hvigor build and emulator);
+  the rest. Rows 15 (a phone) and 28 (the owner's art) stay open. The iOS folders of the Flutter and React Native wrappers
+  belong to a macOS worker. No Ready, no merge; a fresh score from a reviewer that wrote no code after rows 1 to 10.
+- **Prompt** (verbatim, relayed by the coordinator, English): "Owner's standing order: 100 points, non-iOS on Windows. Do
+  these in order" ... "The owner already decided it is optional in the core and required for the bottom bar. If a platform
+  needs a published package name you cannot create, or a CYLTabBarController repo change, report that platform to me
+  instead of editing the repo."
+- **Acceptance**: 100 = the rows closed with tests or runs, except 15 and 28. 60 = rows 1 to 10 closed or reported blocked.
+- **Status** (2026-12-24): started.

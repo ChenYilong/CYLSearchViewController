@@ -48,6 +48,9 @@ const SECTIONS = [
 // A. Android stand-ins for UIKit types map to the UIKit type the iOS API takes; B. Swift names of the tag library.
 const MANUAL = {
   // A. CYLSearchViewController
+  'CYLBottomSearchBarComponentApi': 'the optional component `CYLBottomSearchBar` (a SwiftPM product, a CocoaPods subspec)',
+  'CYLSearchBarView.isBottomSearchBar': '`CYLSearchBarView.bottomSearchBar(placeholder:)` makes the bar in this style; iOS has no flag to read',
+  'CYLSearchBarView.applyBottomSearchBarStyle': 'part of `CYLSearchBarView.bottomSearchBar(placeholder:)`',
   'CYLMultiSearchView.fontSize': '`CYLMultiSearchView.font` (`UIFont.pointSize`)',
   'CYLSearchBarView.fontSize': '`CYLSearchBarView.font` (`UIFont.pointSize`)',
   CYLSearchBarItemState: '`UIControl.State` (`CYLSearchBarItem.setTitleTextAttributes(_:for:)`; Android stand-in)',

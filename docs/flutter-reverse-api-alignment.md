@@ -15,8 +15,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
 | 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
+| 2026-12-24 | The wrapped view of the error page is N/A (owner's decision) | 100 |
 
-Rows: 538; counterpart 528, N/A 9, TODO 1; score 99/100 (counterpart or N/A / rows).
+Rows: 538; counterpart 528, N/A 10, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -333,7 +334,7 @@ Rows: 538; counterpart 528, N/A 9, TODO 1; score 99/100 (counterpart or N/A / ro
 | `CYLSearchListViewState.searchBarHiddenHeight` | The part of the bar that is out of sight above the list, in logical pixels: 0 fully shown, the bar's height fully hidden (iOS and Android `searchBarHiddenHeight`). | `CYLSearchTableViewController.searchBarHiddenHeight` |
 | `CYLSearchListViewState.settleSearchBar` | Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more than half of it is out (iOS `settleSearchBar()`, QMUI #1160). The list does it by itself when a drag ends. | `CYLSearchTableViewController.settleSearchBar()` |
 | `CYLSearchLoadErrorPage` | The error page of a page that failed to load (iOS and Android `CYLSearchLoadErrorPage`). While [CYLSearchPageLoadState.showsFailure] it covers [child] (the widget that wraps the web page) with [message], the state's `failureDescription`… | `CYLSearchLoadErrorPage` |
-| `CYLSearchLoadErrorPage.child` | The widget that wraps the web page. | TODO |
+| `CYLSearchLoadErrorPage.child` | The widget that wraps the web page. | N/A: the wrapped view; iOS takes a `container` view and needs no parameter of that name |
 | `CYLSearchLoadErrorPage.message` | The text of a failed load; null for the package's text. | `CYLSearchLoadErrorPage.scenario` |
 | `CYLSearchLoadErrorPage.new` | An error page over [child] that follows [state]. | `CYLSearchLoadErrorPage.init(state:container:)` |
 | `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |

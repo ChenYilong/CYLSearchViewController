@@ -37,7 +37,7 @@ test('src has four components (search bar, search, refresh button, navigation ba
   assert.deepStrictEqual(components.sort(), ['cyl-search', 'cyl-search-bar', 'cyl-search-load-error-page', 'cyl-search-navigation-bar', 'cyl-search-refresh-button']);
   assert.deepStrictEqual(fs.readdirSync(path.join(src, 'core')).sort(), ['CYLSearchBar.js', 'CYLSearchBarView.js', 'CYLSearchController.js', 'CYLSearchIconEngines.js',
     'CYLSearchLoadErrorPage.js', 'CYLSearchLoadProgressHUD.js', 'CYLSearchNavigationBar.js', 'CYLSearchPageLifecycle.js', 'CYLSearchPageLoadCoordinator.js', 'CYLSearchPageLoadState.js', 'CYLSearchResources.js', 'CYLSearchTableViewController.js', 'CYLSearchTagListStyle.js', 'CYLSearchURLCompletion.js',
-    'CYLSearchView.js']);
+    'CYLSearchView.js', 'cyl-bottom-tab-bar.js']);
   for (const name of components) {
     for (const extension of ['js', 'json', 'wxml', 'wxss']) assert.ok(fs.existsSync(path.join(src, name, `index.${extension}`)), `${name}.${extension}`);
     const json = JSON.parse(fs.readFileSync(path.join(src, name, 'index.json'), 'utf8'));
@@ -59,7 +59,8 @@ test('src has four components (search bar, search, refresh button, navigation ba
 
 test('the search package depends on no other search library: CYLTableViewPlaceHolder and CollectionViewClassifyMenu, pinned by commit', () => {
   const dependencies = Object.assign({}, pkg.dependencies, pkg.peerDependencies);
-  assert.deepStrictEqual(Object.keys(dependencies), SUB_DEPENDENCIES);
+  // The tab bar is an optional peer, for core/cyl-bottom-tab-bar.js.
+  assert.deepStrictEqual(Object.keys(dependencies).sort(), [...SUB_DEPENDENCIES, 'cyl-tab-bar-controller-miniprogram'].sort());
   assert.match(pkg.cylTableViewPlaceHolderCommit, /^[0-9a-f]{40}$/);
   assert.match(pkg.collectionViewClassifyMenuCommit, /^[0-9a-f]{40}$/);
   for (const file of walk(src).filter((name) => /\.(js|json)$/.test(name))) {

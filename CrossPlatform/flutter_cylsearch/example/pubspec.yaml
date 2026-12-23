@@ -23,6 +23,10 @@ dependencies:
       ref: b10d47028f4a5e19f3ba60a362534cfe3fa86a4b
       path: CrossPlatform/flutter_cyltabbar
 
+  # The optional room of the BottomSearchBar above the tab bar.
+  cyl_search_bottom_bar:
+    path: ../../flutter_cylsearch_bottombar
+
   cyl_search_view_controller:
     # When depending on this package from a real application you should use:
     #   cyl_search_view_controller: ^x.y.z

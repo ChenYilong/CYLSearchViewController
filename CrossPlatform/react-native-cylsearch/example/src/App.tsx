@@ -13,13 +13,18 @@ import {
   useColorScheme,
   View,
 } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import {
   CYLSearchBarView,
   CYLSearchView,
   CYLTagListView,
   type CYLSearchBarHandle,
 } from 'cyl-search-view-controller-react-native';
+import { cylBottomSearchBarRoom } from 'cyl-search-view-controller-react-native/bottom-tab-bar';
 import {
   CYLTabBar,
   type CYLTabBarItem,
@@ -327,6 +332,7 @@ function Screens() {
   const palette = usePalette();
   const text = discoverStrings();
   const flat = useCYLDemoFlatStyle();
+  const safeBottom = useSafeAreaInsets().bottom;
   // `-initialTab discover` (an iOS launch argument, read through Settings) opens a tab directly, for screenshots.
   const [tab, setTab] = useState<string>(() =>
     Platform.OS === 'ios' && typeof Settings.get('initialTab') === 'string'
@@ -418,105 +424,116 @@ function Screens() {
   const demos = (current?.demos ?? []).filter(
     (demo) => !(demo.bottomBar && Platform.OS === 'ios')
   );
+  // The BottomSearchBar demo takes the page's place while it shows.
+  const bottomBarPage = showsBottomBar ? (
+    <BottomSearchBarDemo
+      text={text}
+      room={cylBottomSearchBarRoom(cylDemoTabBarStyle(flat), safeBottom)}
+      onBack={closeBottomBar}
+    />
+  ) : null;
   return (
     <SafeAreaView
       style={[styles.fill, palette.page]}
       edges={['top', 'left', 'right']}
     >
       <View style={styles.fill}>
-        {showsBottomBar ? (
-          <BottomSearchBarDemo
-            text={text}
-            glass={!flat}
-            onBack={closeBottomBar}
-          />
-        ) : tab === 'bar' ? (
-          <SearchBarDemo />
-        ) : searchTab !== null ? (
-          <DiscoverDemo tabKey={searchTab} onBack={() => setSearchTab(null)} />
-        ) : (
-          <>
-            {/* First-level page: the tab's own WHOLE search bar in the navigation bar; a tap pushes the second-level page. */}
-            <FirstLevelBar tabKey={tab} onOpen={() => setSearchTab(tab)} />
-            {tab === 'discover' ? (
-              <DiscoverEntry />
-            ) : current ? (
-              <ScrollView contentContainerStyle={styles.pageList}>
-                <Text
-                  style={[styles.title, styles.block, { color: palette.text }]}
-                >
-                  {text[`tab.${current.key}`] ?? current.title}
-                </Text>
-                {/* The demos as ClassifyMenu's tag list (docs/instructions/example-demos.md): glass board and tags over the gradient
-                page, wrapping titles, a 3-row fold whose control is the last tag (icon only), a long press shows the description. */}
-                {/* The one style switch (iOS CYLDemoStyleButton): the tab bar and every tag list; the choice is kept. */}
-                {current.key === TAB_KEYS[0] ? (
-                  <Pressable
-                    accessibilityRole="button"
-                    testID="CYLDemoStyleButton"
-                    style={styles.styleButton}
-                    onPress={() => cylSetDemoFlatStyle(!flat)}
+        {bottomBarPage ??
+          (tab === 'bar' ? (
+            <SearchBarDemo />
+          ) : searchTab !== null ? (
+            <DiscoverDemo
+              tabKey={searchTab}
+              onBack={() => setSearchTab(null)}
+            />
+          ) : (
+            <>
+              {/* First-level page: the tab's own WHOLE search bar in the navigation bar; a tap pushes the second-level page. */}
+              <FirstLevelBar tabKey={tab} onOpen={() => setSearchTab(tab)} />
+              {tab === 'discover' ? (
+                <DiscoverEntry />
+              ) : current ? (
+                <ScrollView contentContainerStyle={styles.pageList}>
+                  <Text
+                    style={[
+                      styles.title,
+                      styles.block,
+                      { color: palette.text },
+                    ]}
                   >
-                    <Text style={[styles.body, { color: palette.text }]}>
-                      {(text['discover.styleLabel'] ?? '%@').replace(
-                        '%@',
-                        text[
-                          flat ? 'discover.styleFlat' : 'discover.styleGlass'
-                        ] ?? ''
-                      )}
-                    </Text>
-                  </Pressable>
-                ) : null}
-                <CYLTagListView
-                  backgroundStyle={cylDemoTagListStyle(flat)}
-                  tags={demos.map(
-                    (demo) =>
-                      text[DEMO_LABEL_KEYS[demo.label] ?? ''] ?? demo.label
-                  )}
-                  tagIds={demos.map((demo) => demo.label)}
-                  tagSubtitles={demos.map(
-                    () =>
-                      text[`tab.${current.key}.description`] ??
-                      current.description
-                  )}
-                  sectionTitle={text[`tab.${current.key}`] ?? current.title}
-                  titleMaxLines={0}
-                  foldControlPosition="inline"
-                  foldControlContent="icon"
-                  foldedRowCount={3}
-                  onTagSelect={(event) => {
-                    const demo = demos[event.nativeEvent.index];
-                    if (demo?.bottomBar) setShowsBottomBar(true);
-                    else setOpen(demo ?? null);
-                  }}
-                />
-                <CYLTagListView
-                  backgroundStyle={cylDemoTagListStyle(flat)}
-                  tags={[
-                    iconSource === 'rive'
-                      ? (text['demo.tabIconsRive'] ?? '')
-                      : (text['demo.tabIconsSvga'] ?? ''),
-                  ]}
-                  sectionTitle={text['demo.tabIcons'] ?? 'Tab icons'}
-                  titleMaxLines={0}
-                  foldControlPosition="inline"
-                  foldControlContent="icon"
-                  foldedRowCount={3}
-                  onTagSelect={() =>
-                    setIconSource(iconSource === 'rive' ? 'svga' : 'rive')
-                  }
-                />
-              </ScrollView>
-            ) : null}
-          </>
-        )}
+                    {text[`tab.${current.key}`] ?? current.title}
+                  </Text>
+                  {/* The demos as ClassifyMenu's tag list (docs/instructions/example-demos.md): glass board and tags over the gradient
+                page, wrapping titles, a 3-row fold whose control is the last tag (icon only), a long press shows the description. */}
+                  {/* The one style switch (iOS CYLDemoStyleButton): the tab bar and every tag list; the choice is kept. */}
+                  {current.key === TAB_KEYS[0] ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      testID="CYLDemoStyleButton"
+                      style={styles.styleButton}
+                      onPress={() => cylSetDemoFlatStyle(!flat)}
+                    >
+                      <Text style={[styles.body, { color: palette.text }]}>
+                        {(text['discover.styleLabel'] ?? '%@').replace(
+                          '%@',
+                          text[
+                            flat ? 'discover.styleFlat' : 'discover.styleGlass'
+                          ] ?? ''
+                        )}
+                      </Text>
+                    </Pressable>
+                  ) : null}
+                  <CYLTagListView
+                    backgroundStyle={cylDemoTagListStyle(flat)}
+                    tags={demos.map(
+                      (demo) =>
+                        text[DEMO_LABEL_KEYS[demo.label] ?? ''] ?? demo.label
+                    )}
+                    tagIds={demos.map((demo) => demo.label)}
+                    tagSubtitles={demos.map(
+                      () =>
+                        text[`tab.${current.key}.description`] ??
+                        current.description
+                    )}
+                    sectionTitle={text[`tab.${current.key}`] ?? current.title}
+                    titleMaxLines={0}
+                    foldControlPosition="inline"
+                    foldControlContent="icon"
+                    foldedRowCount={3}
+                    onTagSelect={(event) => {
+                      const demo = demos[event.nativeEvent.index];
+                      if (demo?.bottomBar) setShowsBottomBar(true);
+                      else setOpen(demo ?? null);
+                    }}
+                  />
+                  <CYLTagListView
+                    backgroundStyle={cylDemoTagListStyle(flat)}
+                    tags={[
+                      iconSource === 'rive'
+                        ? (text['demo.tabIconsRive'] ?? '')
+                        : (text['demo.tabIconsSvga'] ?? ''),
+                    ]}
+                    sectionTitle={text['demo.tabIcons'] ?? 'Tab icons'}
+                    titleMaxLines={0}
+                    foldControlPosition="inline"
+                    foldControlContent="icon"
+                    foldedRowCount={3}
+                    onTagSelect={() =>
+                      setIconSource(iconSource === 'rive' ? 'svga' : 'rive')
+                    }
+                  />
+                </ScrollView>
+              ) : null}
+            </>
+          ))}
       </View>
       {/* CYLTabBarController's tab bar (cyl-tab-bar-controller-react-native): four tabs and a raised plus button for the search bar. */}
       <CYLTabBar
         // The native bar reads its style when it is created.
         key={`${iconSource}-${cylDemoTabBarStyle(flat)}`}
         styleType={cylDemoTabBarStyle(flat)}
-        style={styles.tabBar}
+        // Over the bottom search bar demo the page runs behind the bar and places its search bar above it.
+        style={[styles.tabBar, showsBottomBar ? styles.tabBarOverPage : null]}
         items={iconSource === 'svga' ? svgaTabItems(text) : tabItems(text)}
         plusButton={{ ...plusButton(text), titleColor: palette.text }}
         tapAnimation="scale"
@@ -829,6 +846,8 @@ function DiscoverDemo({
     if (!query) return;
     setRecent((items) => [query, ...items.filter((item) => item !== query)]);
     setBarText(query);
+    // The same tag again leaves the `text` prop as it was: the command puts it back over what was typed.
+    barRef.current?.setText(query);
     setMessage(`Searching: ${query}`);
   };
   return (
@@ -989,4 +1008,5 @@ const styles = StyleSheet.create({
   message: { fontSize: 14, color: '#666' },
   // In the layout flow under the page: the bar takes its own height, the bottom safe area included.
   tabBar: { alignSelf: 'stretch' },
+  tabBarOverPage: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 });

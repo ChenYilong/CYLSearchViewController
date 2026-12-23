@@ -1,15 +1,13 @@
 // The "Bottom search bar" demo (iOS CYLBottomSearchBarDemoViewController): 30 rows filtered by the bar at the bottom,
 // whose button before the field reverses their order. Drawn inside the Examples tab, so the bar sits above the tab bar.
 const { cylNavigationMetrics } = require('../../components/core/CYLSearchResources');
+const { cylBottomSearchBarRoom } = require('../../components/core/cyl-bottom-tab-bar');
 const { cylDemoText } = require('../../utils/cyl_demo_text');
 const { cylBottomDemoTexts, cylBottomDemoRows } = require('../../utils/cyl_demo_bottom_bar');
 const { cylDemoUsesLiquidGlass } = require('../../utils/cyl_demo_appearance');
 
-// The custom tab bar's height without the safe area (as pages/search/index.wxss).
-const TAB_BAR_HEIGHT = 50;
-
 Component({
-  data: { texts: {}, rows: [], inset: 0, bottomInset: TAB_BAR_HEIGHT, restingGap: 16, sideInset: 12, statusBarHeight: 20, navigationBarHeight: 44, backLabel: '' },
+  data: { texts: {}, rows: [], inset: 0, bottomInset: 48, restingGap: 16, sideInset: 12, statusBarHeight: 20, navigationBarHeight: 44, backLabel: '' },
   lifetimes: {
     attached() {
       this.query = '';
@@ -17,12 +15,10 @@ Component({
       const metrics = cylNavigationMetrics();
       const info = typeof wx !== 'undefined' && wx.getWindowInfo ? wx.getWindowInfo() : {};
       const safeBottom = info.safeArea ? Math.max(0, info.screenHeight - info.safeArea.bottom) : 0;
-      // CYLTabBarController's Liquid Glass capsule: 21px from the sides, 62px high, inside the safe area.
-      const glass = cylDemoUsesLiquidGlass();
+      const room = cylBottomSearchBarRoom(cylDemoUsesLiquidGlass() ? 'liquidGlass' : 'flatDesign', safeBottom);
       this.setData({
         texts: cylBottomDemoTexts(),
-        bottomInset: glass ? Math.max(8, safeBottom - 13) + 62 : TAB_BAR_HEIGHT + safeBottom,
-        restingGap: glass ? 21 : 16, sideInset: glass ? 21 : 12,
+        bottomInset: room.bottomInset, restingGap: room.bottomRestingGap, sideInset: room.bottomSideInset,
         statusBarHeight: metrics.statusBarHeight, navigationBarHeight: metrics.navigationBarHeight,
         backLabel: cylDemoText('search.back'),
       });

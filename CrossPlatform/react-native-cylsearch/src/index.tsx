@@ -937,7 +937,8 @@ CYLSearchBarView.bottomSearchBar = (props: SearchBarProps = {}) => (
 
 /**
  * Puts a BottomSearchBar at the bottom of a page (iOS `installAtBottom(of:scrollView:)`): 16 above its bottom and 8
- * above the keyboard. `scrollView`, the page's list, gets bottom padding so the bar never hides its last row.
+ * above the keyboard. `scrollView`, the page's list, gets bottom padding so the bar never hides its last row. Above a
+ * CYLTabBar take the options from `bottom-tab-bar`. Needs React Native 0.86 or newer on an edge-to-edge Android app.
  */
 CYLSearchBarView.installAtBottom = (
   bar: ReactElement,
@@ -999,7 +1000,7 @@ export type CYLSearchBarHandle = {
    */
   goBack: () => void;
   /**
-   * Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`). Android only so far: it does nothing on iOS.
+   * Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`). An editing bar (`editingBar`) reports no submit.
    */
   setText: (text: string, submit?: boolean) => void;
   /**
@@ -1066,7 +1067,7 @@ export function cylSearchBarHandle<T>(
     supported = true,
   }: {
     requests?: ReturnType<typeof cylSearchBarStateRequests<CYLSearchBarState>>;
-    /** False where the native bar lacks the Android-only commands (iOS). */
+    /** False where the native bar lacks the Android-only commands (iOS); `setText` is sent on both. */
     supported?: boolean;
   } = {}
 ): CYLSearchBarHandle {
@@ -1075,8 +1076,10 @@ export function cylSearchBarHandle<T>(
     if (view && supported) command(view);
   };
   return {
-    setText: (text: string, submit = false) =>
-      send((view) => commands.setText(view, text, submit)),
+    setText: (text: string, submit = false) => {
+      const view = native();
+      if (view) commands.setText(view, text, submit);
+    },
     submit: () => send((view) => commands.submit(view)),
     performFirstLevelTap: () =>
       send((view) => commands.performFirstLevelTap(view)),

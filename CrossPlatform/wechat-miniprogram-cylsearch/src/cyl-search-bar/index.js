@@ -482,7 +482,7 @@ Component({
       const dark = defaultItemTint() === '#FFFFFF';
       const color = p.bottomFadeColor || (dark ? '#000000' : '#FFFFFF');
       // The fade stops above a tab bar the page named (`bottomInset`), so it never covers it.
-      const fadeBottom = p.bottomInset > 0 && !this.data.keyboardHeight ? p.bottomInset : 0;
+      const fadeBottom = p.bottomInset > 0 && offset === p.bottomInset + p.bottomRestingGap ? p.bottomInset : 0;
       // The bar draws 12px of the side distance itself (`.cyl-bar-bottom`).
       this.setData({ bottomSide: Math.max(0, p.bottomSideInset - 12), bottomOffset: offset, fadeColor: color === 'none' ? '' : color, fadeBottom, fadeHeight: offset + 44 + 36 - fadeBottom });
       // The last row ends above the fade (36px), not under it (iOS).
@@ -492,7 +492,14 @@ Component({
     updateBottomSearching(animated) {
       if (!this.properties.bottomSearchBarStyle || !this.model) return;
       const searching = !!this.data.focused || this.model.text.length > 0;
-      this.model.setShowsLeadingView(!searching, animated);
+      // Only a button the search itself hid comes back: the app's own `showsLeadingView` stays (iOS hidLeadingView).
+      if (searching && this.model.showsLeadingView) {
+        this.hidLeadingView = true;
+        this.model.setShowsLeadingView(false, animated);
+      } else if (!searching && this.hidLeadingView) {
+        this.hidLeadingView = false;
+        this.model.setShowsLeadingView(true, animated);
+      }
       this.model.setShowsCancelButton(searching, animated);
     },
     updateStyles() {
