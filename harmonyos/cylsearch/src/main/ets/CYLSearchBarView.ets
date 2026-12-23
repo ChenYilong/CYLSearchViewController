@@ -4623,7 +4623,9 @@ export struct CYLSearchBottomBarContainer {
 
   private updateInset(): void {
     this.lift = this.keyboardHeight > 0 ? 0 : this.coveredHeight;
-    this.searchBarView.bottomContentInset = this.gap + this.searchBarView.fieldHeight;
+    // The last row ends above the fade (36 vp), not under it (iOS).
+    const fade = this.searchBarView.bottomFadeColor === undefined ? 0 : 36;
+    this.searchBarView.bottomContentInset = this.gap + this.searchBarView.fieldHeight + fade;
   }
 
   build() {

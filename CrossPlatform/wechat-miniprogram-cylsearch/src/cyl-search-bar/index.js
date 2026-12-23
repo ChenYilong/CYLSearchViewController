@@ -485,7 +485,8 @@ Component({
       const fadeBottom = p.bottomInset > 0 && !this.data.keyboardHeight ? p.bottomInset : 0;
       // The bar draws 12px of the side distance itself (`.cyl-bar-bottom`).
       this.setData({ bottomSide: Math.max(0, p.bottomSideInset - 12), bottomOffset: offset, fadeColor: color === 'none' ? '' : color, fadeBottom, fadeHeight: offset + 44 + 36 - fadeBottom });
-      this.triggerEvent('bottominsetchange', { inset: offset + 44 });
+      // The last row ends above the fade (36px), not under it (iOS).
+      this.triggerEvent('bottominsetchange', { inset: offset + 44 + (color === 'none' ? 0 : 36) });
     },
     // Searching (the focus, or a text): the button before the field leaves and the close button comes.
     updateBottomSearching(animated) {

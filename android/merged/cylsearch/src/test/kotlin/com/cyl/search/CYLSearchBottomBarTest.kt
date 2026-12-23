@@ -197,6 +197,16 @@ class CYLSearchBottomBarTest {
     }
 
     @Test
+    fun theStylesColorsFollowALightToDarkSwitch() {
+        val bar = bar()
+        assertEquals(CYLSearchBottomBar.fillColor(false), bar.fieldBackgroundColor)
+        org.robolectric.RuntimeEnvironment.setQualifiers("+night")
+        bar.dispatchConfigurationChanged(activity.resources.configuration)
+        assertEquals(CYLSearchBottomBar.fillColor(true), bar.fieldBackgroundColor)
+        assertEquals(CYLSearchBottomBar.fillColor(true), bar.navigationBackgroundColor)
+    }
+
+    @Test
     fun anAppsOwnColorsAreKeptThroughAConfigurationChange() {
         val bar = bar()
         bar.fieldBackgroundColor = android.graphics.Color.RED

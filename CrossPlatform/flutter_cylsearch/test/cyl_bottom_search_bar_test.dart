@@ -48,7 +48,7 @@ void main() {
     final bar = tester.getRect(find.byKey(viewKey));
     expect(screen.height - bar.bottom, 36);
     expect(bar.height, 44);
-    expect(listPadding, 80);
+    expect(listPadding, 116); // the bar, its gap and the 36 of the fade
   });
 
   testWidgets('rides 8 above the keyboard', (tester) async {

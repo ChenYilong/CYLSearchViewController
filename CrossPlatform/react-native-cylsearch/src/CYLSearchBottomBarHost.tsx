@@ -118,7 +118,8 @@ export function CYLSearchBottomBarHost({
       {cloneElement(scrollView, {
         contentContainerStyle: [
           scrollView.props.contentContainerStyle,
-          { paddingBottom: own + covered },
+          // The last row ends above the fade, not under it (iOS).
+          { paddingBottom: own + covered + (color === null ? 0 : FADE_HEIGHT) },
         ],
       })}
       {color === null ? null : (

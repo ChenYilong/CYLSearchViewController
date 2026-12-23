@@ -421,7 +421,7 @@ test('cyl-search-bar bottomSearchBarStyle: searching swaps the buttons, cancel r
   bar.set('bottomInset', 84);
   assert.equal(bar.data.bottomOffset, 100);
   assert.equal(bar.data.fadeBottom, 84);
-  assert.deepEqual(bar.events.filter(([type]) => type === 'bottominsetchange').pop(), ['bottominsetchange', { inset: 144 }]);
+  assert.deepEqual(bar.events.filter(([type]) => type === 'bottominsetchange').pop(), ['bottominsetchange', { inset: 180 }]);
   // A floating tab bar's room: its own resting gap, and the side distance less the 12px the bar draws.
   bar.set('bottomRestingGap', 21);
   bar.set('bottomSideInset', 21);

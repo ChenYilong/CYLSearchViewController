@@ -2292,10 +2292,12 @@ class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> {
         final color = widget.fadeColor == CYLSearchBarView.pageFadeColor
             ? Theme.of(context).scaffoldBackgroundColor
             : widget.fadeColor;
+        // The last row ends above the fade, not under it (iOS).
+        final listInset = color == null ? covered : covered + fadeHeight;
         return Stack(children: <Widget>[
           Positioned.fill(
             child: MediaQuery(
-              data: media.copyWith(padding: media.padding.copyWith(bottom: covered)),
+              data: media.copyWith(padding: media.padding.copyWith(bottom: listInset)),
               child: widget.scrollView,
             ),
           ),

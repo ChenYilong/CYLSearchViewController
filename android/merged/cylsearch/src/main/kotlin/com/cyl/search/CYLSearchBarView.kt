@@ -2843,6 +2843,8 @@ class CYLSearchBarView @JvmOverloads constructor(
         applyLayout()
     }
 
+    private var cancelStyleMinimumWidth: Int? = null
+
     /** The field's height as `applyLayout` set it, px; `onMeasure` shortens the field when the host gives the bar less. */
     private var wantedFieldPixels = 0
 
@@ -2928,11 +2930,14 @@ class CYLSearchBarView @JvmOverloads constructor(
             cancelButton.layoutParams = it
         }
         if (cancelButtonStyle == CYLSearchBarCancelButtonStyle.Icon) {
-            // A circle: as wide as the field is high.
+            // A circle: as wide as the field is high. `minimumWidth` too: a Button's style sets 48 dp, which drew an oval.
+            if (cancelStyleMinimumWidth == null) cancelStyleMinimumWidth = cancelButton.minimumWidth
+            cancelButton.minimumWidth = fieldPixels
             cancelButton.minWidth = fieldPixels
             cancelButton.maxWidth = fieldPixels
             cancelButton.setPadding(0, 0, 0, 0)
         } else {
+            cancelStyleMinimumWidth?.let { cancelButton.minimumWidth = it }
             cancelButton.minWidth = dp(44f)
             cancelButton.maxWidth = Int.MAX_VALUE
             cancelButton.setPadding(dp(4f), 0, dp(4f), 0)
