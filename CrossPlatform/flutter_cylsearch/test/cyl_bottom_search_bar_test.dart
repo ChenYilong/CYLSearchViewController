@@ -63,6 +63,26 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('stays above the tab bar while a keyboard moves under a Scaffold that extends its body', (tester) async {
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        extendBody: true,
+        bottomNavigationBar: const SizedBox(height: 80),
+        body: CYLSearchBarView.bottomSearchBar().installAtBottom(scrollView: const SizedBox.expand()),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    final window = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    for (final keyboard in <double>[0, 50, 90, 300, 50, 0]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * tester.view.devicePixelRatio);
+      await tester.pumpAndSettle();
+      final below = window - tester.getRect(find.byKey(viewKey)).bottom;
+      // 16 above the 80 high bar, or 8 above a keyboard higher than that.
+      expect(below, keyboard + 8 > 96 ? keyboard + 8 : 96, reason: 'keyboard $keyboard');
+    }
+  });
+
   testWidgets('rides 8 above the keyboard', (tester) async {
     tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
     addTearDown(tester.view.resetViewInsets);

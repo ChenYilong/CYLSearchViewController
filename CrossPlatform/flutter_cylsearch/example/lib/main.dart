@@ -237,6 +237,9 @@ class _CYLSearchTabsState extends State<CYLSearchTabs> {
       );
 
   Widget _buildTabs(BuildContext context) => Scaffold(
+        // The bottom search bar demo runs behind the tab bar and places its bar itself, over it and over the keyboard.
+        extendBody: cylShowsBottomSearchBarDemo.value,
+        resizeToAvoidBottomInset: !cylShowsBottomSearchBarDemo.value,
         body: cylShowsBottomSearchBarDemo.value
             ? const CYLBottomSearchBarDemoPage()
             : _plusPageSelected
