@@ -75,7 +75,9 @@ default style is unchanged. Use and layout: [docs/bottom-search-bar.md](docs/bot
 
 With a liquid glass tab bar (iOS 26) and in the flat style:
 
-![BottomSearchBar in liquid glass and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-glass-20261223-b.png) iOS Simulator: iPhone 17 (iOS 26.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit 0dd7821, 2026-12-23 NZDT.
+![BottomSearchBar states](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-states-20261223.png) iOS Simulator: iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit a651cfc plus temporary screenshot test code (not committed), 2026-12-23 NZDT.
+
+Each state, and the difference from the default style: [the tables in docs/bottom-search-bar.md](docs/bottom-search-bar.md#states).
 
 ### iOS milestone (2026-11-22): Swift migration 100/100, raised plus button
 

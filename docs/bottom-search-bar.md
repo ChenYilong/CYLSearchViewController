@@ -9,8 +9,34 @@ written anew in UIKit; no code is copied.
 
 - Superseded capture of the placement before 21 pt in glass (commit 484e553, 2026-12-22): [bottom-search-bar-ios-20261222.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-20261222.png).
 - ![Design reference, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-reference-20261222.png) The owner's reference screenshots of Orca mobile (device and OS not recorded); compared with commit 484e553, 2026-12-22.
-- ![BottomSearchBar on iOS 17.5 and iPad](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-devices-20261223.png) iOS Simulator: iPhone 15 (iOS 17.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit a845e8c (library and example), 2026-12-23 NZDT.
-- ![BottomSearchBar in liquid glass and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-glass-20261223-b.png) iOS Simulator: iPhone 17 (iOS 26.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit 0dd7821, 2026-12-23 NZDT.
+- Superseded captures (older margins and gaps): [iOS 17.5 and iPad, a845e8c](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-devices-20261223.png), [liquid glass and flat, 0dd7821](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-glass-20261223-b.png).
+
+![BottomSearchBar states](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-states-20261223.png) iOS Simulator: iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit a651cfc plus temporary screenshot test code (not committed), 2026-12-23 NZDT.
+
+### States
+
+| Part of the picture | State | What to look at |
+|:---|:---|:---|
+| 1 | Rest | the bar floats above the tab bar; the last visible row fades under it |
+| 2 | Scrolled | rows run under the bar and the glass tab bar; the bar does not move |
+| 3 | End of list | the last row scrolls clear of the bar and its fade |
+| 4 | Keyboard, "1" typed | the bar rides on the keyboard; a close button takes the round button's place; the list is filtered |
+| 5 | Dark | field fill, border and fade follow dark mode |
+| 6 | Landscape | the bar keeps the safe area width; the plus button overlaps it (expected) |
+| 7 | Flat, rest | 12 pt sides, 16 pt above the tab bar |
+| 8 | Flat, keyboard | the same as 4, in the flat style |
+
+### Default style and bottom style
+
+![Default style](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-sim-ios27.2-20261126-one-navigation-search-field-stitched.png) Default style, for comparison: iOS Simulator: iPhone 18 Pro, iOS 27.2, Xcode 27.2, host macOS 27; commit 9103ae5, 2026-11-26 NZDT.
+
+| | Default style | BottomSearchBar style |
+|:---|:---|:---|
+| Position | top, in the navigation bar | floats over the list, above CYLTabBar |
+| Search button | yes | none; the keyboard's Search key submits |
+| Look | white with a dark border | light gray with a thin border |
+| Side margins and gap to the tab bar | not applicable (in the navigation bar) | liquid glass: 21 pt and 21 pt; flat: 12 pt and 16 pt |
+| Page background of the example | gradient | plain |
 
 ## Use
 
@@ -81,10 +107,10 @@ The 21 pt is a value measured on iOS 26.5: neither UIKit nor CYLTabBarController
 The covered height comes from `tabBar.frame`, and glass is detected with `CYLUtils.isLiquidGlassActive()`. Content runs
 under the glass; `scrollView` is inset so the last row scrolls clear of the bar.
 
-## Rules this style departs from (owner to confirm)
+## Rules this style departs from (accepted by the owner)
 
-The owner asked for a floating bar that looks like the reference. That request implies these departures; the owner has not
-named the rules themselves.
+The owner asked for a floating bar that looks like the reference, and on 2026-12-23 (22:50 NZDT) answered "A": accept
+the style as it is, with a plain page background. The answer covers these departures and no merge.
 
 - "A search bar never covers any view": the bar floats over its list, which it insets.
 - "Every `CYLSearchBarView` keeps the default search button" (core.md, "One search field"; example-demos.md, rule 9): the

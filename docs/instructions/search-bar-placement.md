@@ -9,5 +9,7 @@
   beside the content, never on top of it, and a colored area behind it ends
   where the bar begins. `testSearchBarsCoverNoView` checks every search bar
   with `CYLViewsCoveredByView`; add each new one there.
-- One exception, inferred from the owner's request of 2026-12-22 and waiting for confirmation: the BottomSearchBar
-  style floats over its list, which it insets (docs/bottom-search-bar.md).
+- One exception, confirmed by the owner on 2026-12-23 (22:50 NZDT, answer "A"): the BottomSearchBar style of iOS
+  (docs/bottom-search-bar.md). The accepted points: the bar floats over its list, which it insets, and holds no fixed
+  place; it has no search button (the keyboard's Search key submits); it has a light gray fill with a thin border,
+  unlike the default style; its example page is plain white, with no gradient.

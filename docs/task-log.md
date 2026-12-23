@@ -5770,3 +5770,15 @@ script also rejects a root-level tab bar dependency, the documentation coverage 
 - Update 2026-12-23 22:2x: `CYLSearchBottomBarTests` 22 of 22 on iPhone 17 (iOS 26.5), glass and flat. The first run failed
   one new test in both styles (bar installed while the keyboard is up kept the 16 pt gap); fixed by applying the geometry
   again after the keyboard check. Not run: `scripts/local-ci.sh`, iOS 17.5 and 27.2, a physical device.
+
+- Owner decision 2026-12-23 22:50 NZDT: "A" (accept the new bottom style as it is, plain page background; B was a gradient
+  background as in the default style). A includes: (1) the bar floats over the list and holds no fixed place; (2) no search
+  button, the keyboard's Search key does it; (3) light gray fill with a thin border, different from the default style;
+  (4) the example page is plain white, no gradient. It approves no merge. `a651cfc` pushed before the pictures (sessions
+  were being ended on this Mac).
+
+- Owner order 2026-12-23 22:14 NZDT, verbatim: "Place screenshots and description table in the relevant docs; if appropriate,
+  place them in the corresponding Git repository for image resources." Done: `bottom-search-bar-states-20261223.png` (8
+  states from `a651cfc` plus temporary test code), image repository commit `e17e5b6`; two tables in
+  `docs/bottom-search-bar.md`; README updated.
+
