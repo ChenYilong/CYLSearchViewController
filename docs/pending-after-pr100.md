@@ -31,4 +31,4 @@
 - Prompt (verbatim): "Next on #103 (branch chore/pending-tasks-after-pr100, head d8cd056): three open items that a user
   can meet or that hide a result. Keep #103 a draft; do not merge." (English already; full text in the dispatch.)
 - Acceptance: 100: all three with tests on iOS 27.2, 17.5 and iPad; 60: item 1 fixed and tested.
-- Status: open.
+- Status: DONE (2026-12-24), tested at `fdcb35e`; counts in docs/bottom-search-bar.md and on #103.

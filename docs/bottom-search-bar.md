@@ -132,6 +132,10 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
+- 2026-12-24, `fdcb35e`, one build-for-testing: iPhone 17 iOS 27.2, the whole unit suite, 295 tests, 1 skipped, 0
+  failures; iPhone 15 iOS 17.5, `CYLSearchBottomBarTests` 33 and the two `CYLSearchExampleSearchBarTests` above, 0 failures;
+  iPad Pro 11-inch iPadOS 26.5, 33 tests, 1 skipped (tabs at the top), 0 failures. The app launch on the iPad simulator hung
+  in some attempts (`SimDevice launchApplicationWithID` never returned) and passed on a new device.
 - 2026-12-24, `d8cd056`: `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 27 tests, 0 failures; on iPhone 17 iOS 27.2 in the
   full run of 289, 0 failures; iPad not rerun then.
 - 2026-12-24, `33504ae`: only a docked keyboard counts for the bar, so an iPad's floating keyboard does not lift it (tested
