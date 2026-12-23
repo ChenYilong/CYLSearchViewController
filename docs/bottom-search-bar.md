@@ -104,7 +104,7 @@ extension MyTabBarController: CYLSearchBottomBarGeometry {
 | Gap | 16 pt above the safe area | 21 pt above the tab bar |
 | Result on iPhone 17, iOS 26.5 | bar bottom 16 pt above the tab bar | tab bar top y = 791: bar bottom y = 770; the raised button's frame (top y = 760) overlaps 10 pt |
 
-The 21 pt is a value measured on iOS 26.5: neither UIKit nor CYLTabBarController has an API for the glass platter's inset.
+The 21 pt is a value measured on iOS 26.5 and 27.2 (iPhone 17): neither UIKit nor CYLTabBarController has an API for the glass platter's inset.
 The covered height comes from `tabBar.frame`, and glass is detected with `CYLUtils.isLiquidGlassActive()`. Content runs
 under the glass; `scrollView` is inset so the last row scrolls clear of the bar.
 
