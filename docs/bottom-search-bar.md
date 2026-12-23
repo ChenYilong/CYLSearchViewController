@@ -1,0 +1,173 @@
+# BottomSearchBar style of `CYLSearchBarView` (iOS)
+
+A search bar that floats at the bottom of a page, above the tab bar, and rides on the keyboard. The default style (in the
+navigation bar) is unchanged. The design follows Orca's
+[`BottomSearchBar.tsx`](https://github.com/stablyai/orca/blob/main/mobile/src/components/nav-bar/BottomSearchBar.tsx) (MIT),
+written anew in UIKit; no code is copied.
+
+## Screenshots
+
+- Superseded capture of the placement before 21 pt in glass (commit 484e553, 2026-12-22): [bottom-search-bar-ios-20261222.png](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-20261222.png).
+- ![Design reference, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-reference-20261222.png) The owner's reference screenshots of Orca mobile (device and OS not recorded); compared with commit 484e553, 2026-12-22.
+- Superseded captures (older margins and gaps): [iOS 17.5 and iPad, a845e8c](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-devices-20261223.png), [liquid glass and flat, 0dd7821](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-glass-20261223-b.png).
+
+![BottomSearchBar states](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-states-20261223.png) iOS Simulator: iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit a651cfc plus temporary screenshot test code (not committed), 2026-12-23 NZDT.
+
+### States
+
+| Part of the picture | State | What to look at |
+|:---|:---|:---|
+| 1 | Rest | the bar floats above the tab bar; the last visible row fades under it |
+| 2 | Scrolled | rows run under the bar and the glass tab bar; the bar does not move |
+| 3 | End of list | the last row scrolls clear of the bar and its fade |
+| 4 | Keyboard, "1" typed | the bar rides on the keyboard; a close button takes the round button's place; the list is filtered |
+| 5 | Dark | field fill, border and fade follow dark mode |
+| 6 | Landscape | the bar keeps the safe area width; the plus button overlaps it (expected) |
+| 7 | Flat, rest | 12 pt sides, 16 pt above the tab bar |
+| 8 | Flat, keyboard | the same as 4, in the flat style |
+
+### Default style and bottom style
+
+![Default style](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-iphone18pro-sim-ios27.2-20261126-one-navigation-search-field-stitched.png) Default style, for comparison: iOS Simulator: iPhone 18 Pro, iOS 27.2, Xcode 27.2, host macOS 27; commit 9103ae5, 2026-11-26 NZDT.
+
+| | Default style | BottomSearchBar style |
+|:---|:---|:---|
+| Position | top, in the navigation bar | floats over the list, above CYLTabBar |
+| Search button | yes | none; the keyboard's Search key submits |
+| Look | white with a dark border | light gray with a thin border |
+| Side margins and gap to the tab bar | not applicable (in the navigation bar) | liquid glass: 21 pt and 21 pt; flat: 12 pt and 16 pt |
+| Page background of the example | gradient | plain |
+
+## Use
+
+```swift
+let bar = CYLSearchBarView.bottomSearchBar(placeholder: "Search")
+bar.navigationImage = UIImage(systemName: "slider.horizontal.3")   // optional round button; none by default
+bar.navigationAccessibilityLabel = "Filter"
+bar.navigationHandler = { _ in /* show the filters */ }
+bar.delegate = self
+bar.installAtBottom(of: self, scrollView: tableView)               // in viewDidLoad
+```
+
+The example page is Examples, "Bottom search bar" (`CYLSearchBottomBarDemoViewController`).
+
+## Layout and behavior
+
+| Item | Value |
+|:---|:---|
+| Field and round buttons | 44 pt high, 12 pt side margins (a host geometry may change them), 8 pt between them |
+| Gap at rest | 16 pt above the bottom safe area (the tab bar, or the home indicator); see `CYLSearchBottomBarGeometry` |
+| Gap over the keyboard | 8 pt |
+| Searching (focus or a query) | the round button gives way to a round close button after the field; the field's own clear button is off |
+| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none), opaque down to the bottom of the page, or to the bar's rest line over a floating tab bar; taps in the opaque strip are the bar's |
+| List | `scrollView` gets a bottom content inset, so the last row scrolls clear of the bar and its fade |
+| VoiceOver | set `navigationAccessibilityLabel` with `navigationImage`; without it UIKit names the button from the image |
+
+- Interactive dismissal: give the list `keyboardDismissMode = .interactive` and set `dismissesKeyboardOnOutsideTouch = false`,
+  else the start of a drag hides the keyboard at once.
+- **Raised plus button (expected, owner 2026-12-23)**: the button may overlap the bottom of the search bar and handles its
+  own taps there, in both styles. The bar sits fully above the tab bar itself.
+
+## Install: the optional `CYLBottomSearchBar` component
+
+The style needs CYLTabBarController for its default height and gaps (owner, 2026-12-23), so it is a separate component. The
+core alone brings no tab bar and does not have `bottomSearchBar(placeholder:)`.
+
+- SwiftPM (and Xcode "Add Package Dependencies"): add the product `CYLBottomSearchBar`, then
+  `import CYLBottomSearchBar` and `import CYLSearchViewController`.
+- CocoaPods: `pod 'CYLSearchViewController/BottomBar'`; `import CYLSearchViewController`. The podspec names no version,
+  so the Podfile names by `:git` and `:tag` every pod that the trunk lacks or holds too old. CYLTabBarController must be
+  named that way, at 1.100 or later: the trunk's 1.99.72 has no `CYLUtils` class and the component does not compile with it.
+- A separate product, not a SwiftPM trait: any consumer can select a product. Whether Xcode's UI can enable a trait of a
+  package was not verified, and CocoaPods has no traits.
+- The tab bar is the product `CYLTabBarController` of CYLTabBarController-Swift, with `traits: []` (no Lottie). It does not
+  depend on this package.
+
+## Room for the tab bar: `CYLSearchBottomBarGeometry`
+
+A `CYLTabBarController` answers by default; the bar finds it from the page given to `installAtBottom`. A page or a tab bar
+controller of your own that conforms overrides it (the page first). Without either, the bar keeps 16 / 12 and the safe area.
+A `CYLTabBarController` subclass already conforms: override the methods there instead of declaring the conformance again.
+
+```swift
+extension MyTabBarController: CYLSearchBottomBarGeometry {
+    func bottomBarRestingGap(in view: UIView) -> CGFloat { 21 }     // above whatever covers the bottom
+    func bottomBarSideInset(in view: UIView) -> CGFloat { 21 }      // from the safe area's sides
+    func bottomBarCoveredHeight(in view: UIView) -> CGFloat { 0 }   // from the view's bottom, when the safe area is not enough
+}
+```
+
+| | Flat (and without liquid glass) | Liquid glass |
+|:---|:---|:---|
+| Side margin | 12 pt | 21 pt |
+| Gap | 16 pt above the safe area | 21 pt above the tab bar |
+| Result on iPhone 17, iOS 26.5 | bar bottom 16 pt above the tab bar | tab bar top y = 791: bar bottom y = 770; the raised button's frame (top y = 760) overlaps 10 pt |
+
+The 21 pt is a value measured on iOS 26.5: neither UIKit nor CYLTabBarController has an API for the glass platter's inset.
+The covered height comes from `tabBar.frame`, and glass is detected with `CYLUtils.isLiquidGlassActive()`. Content runs
+under the glass; `scrollView` is inset so the last row scrolls clear of the bar.
+
+## Rules this style departs from (accepted by the owner)
+
+The owner asked for a floating bar that looks like the reference, and on 2026-12-23 (22:50 NZDT) answered "A": accept
+the style as it is, with a plain page background. The answer covers these departures and no merge.
+
+- "A search bar never covers any view": the bar floats over its list, which it insets.
+- "Every `CYLSearchBarView` keeps the default search button" (core.md, "One search field"; example-demos.md, rule 9): the
+  reference has none, so this style turns it off. The keyboard's Search key submits.
+- "One look, the navigation field preset": this is a second look.
+- example-demos.md, rule 13 (gradient behind the tab bar): the demo page is plain, so the fade into the page color shows.
+
+## TODO: other platforms
+
+None of them has this style yet. Each needs, in its core:
+
+| Platform | Needs |
+|:---|:---|
+| Android | the factory and install call on `CYLSearchBarView`; placement above the tab bar; `WindowInsetsAnimation` to ride the keyboard; list bottom padding; round buttons; fade |
+| HarmonyOS | the same, with `keyboardAvoidMode` or the keyboard height event and ArkUI V2 |
+| Flutter, React Native | the style passed through the bridge; keyboard insets of the host framework |
+| WeChat mini program | a `cyl-search-bar` mode, `wx.onKeyboardHeightChange`, safe area padding |
+
+## Verified in liquid glass (2026-12-23, simulators)
+
+- Latest code (fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
+  and once in the flat style. iOS 17.5 and 27.2 were not rerun on it; the counts below belong to earlier commits.
+- `CYLSearchBottomBarTests`, 16 of 16 on iOS 17.5 (iPhone 15, flat), 26.5 and 27.2 (iPhone 17, glass), with the fade,
+  inset, tap strip, keyboard and VoiceOver label fixes. The push with `hidesBottomBarWhenPushed` is animated; a
+  `UITableViewController` host takes its own taps.
+- At `0bd2eba`, 12 of 12 on iOS 26.5, on iPhone 17 (402 pt wide) and iPhone 17 Pro Max (440 pt).
+- A pushed page with `hidesBottomBarWhenPushed`: the bar takes the flat room, 16 pt above the home indicator, 12 pt sides.
+- Real interface rotation to landscape and back on both, with a temporary test and landscape entry in `Info.plist`: the bar
+  keeps the safe area width and stays 21 pt above the tab bar.
+- The glass test uses the example's real `CYLTabBarController`: a hit test across the bar (the raised button answers where it overlaps), the margins, the last row
+  and the list running under the glass.
+- Light and dark and keyboard up (`0dd7821`).
+- Minimize on scroll (`43102a4`, `.onScrollDown` switched on only for the check): the tab bar shrinks, the plus button and
+  the safe area stay, so the bar stays where it was.
+- The position is the only guarantee of order: the tab bar's container is above the page, so the bar stays above the tab bar itself.
+
+- Component off and on: `scripts/ci-build-core.sh` (SwiftPM, in CI) builds a core-only consumer without CYLTabBarController,
+  checks `bottomSearchBar` does not compile there, then builds the component consumer without Lottie. CocoaPods 1.17.0, local
+  only, static frameworks: a plain pod and `/BottomBar` both build; no `CYLTabBarController` in the plain `Podfile.lock`, no
+  `lottie-ios` with `/BottomBar`.
+
+UNVERIFIED in liquid glass: `tabBar.isHidden` set on a page already shown, interactive keyboard dismissal, a physical
+device.
+
+## Verified (2026-12-23, simulators)
+
+- `CYLSearchBottomBarTests` on iPadOS 26.5 (iPad Pro 11-inch): 12 of 12 at `0bd2eba`.
+- Real interface rotation to landscape and back on iOS 17.5 (iPhone 15), iOS 26.5 (iPhone 17) and iPadOS 26.5, with a temporary test and a temporary landscape entry in
+  `Info.plist` (the example itself is portrait only): the bar keeps the safe area width and the 16 pt gap.
+- Interactive dismissal on iOS 17.5 with a slow real-pointer drag: the bar follows the keyboard mid-drag and ends at rest. One
+  recorded frame shows a list row between the bar and the lagging keyboard.
+- Accessibility tree on iOS 17.5 and iPad: at rest the round button ("Reverse order" in the example) then the field; while
+  searching the field then "Cancel", and the hidden round button is not exposed.
+- Raised plus button: see above.
+
+## TODO: iOS not verified
+
+- iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), iPad and a second width since the fade
+  fixes, a real keyboard on a `UITableViewController` host, a screenshot of the end of the list, iPad floating and split keyboards, a physical device.
+- VoiceOver on a device.

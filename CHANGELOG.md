@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- CocoaPods: the core did not compile without an animation engine subspec (`CYLTabBarItemAnimatorRegistry` not found); it now depends on `CYLAnimatedItem/Engine`, the engine with no animation library.
+- iOS: the BottomSearchBar style, in the optional component `CYLBottomSearchBar` (SwiftPM product; CocoaPods `CYLSearchViewController/BottomBar`), which brings CYLTabBarController. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`, with `navigationAccessibilityLabel` for VoiceOver) and `CYLSearchBottomBarGeometry`, which `CYLTabBarController` answers by default (liquid glass: 21 pt gap and side margin) and a host can override. The default style is unchanged. See docs/bottom-search-bar.md.
+
 ## 1.101.2, compared with `0.1.5`
 
 - iOS: the address-page API of the Android core. `CYLSearchBarView.isURLField`, `applyURLFieldInput()` (URL keyboard, no capitalization or correction, Go key), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) with the optional delegate method `searchBarViewStopButtonClicked(_:)`; `CYLSearchPageLoadCoordinator` (drives the address field, stop button, progress HUD and error page from a `CYLSearchPageLoadState`); on `CYLSearchView`: `launchTagView`, `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle` and `showsLaunchViewUntilTextChanges`. New strings `search.stop` and `search.popular` (en, ja, zh-Hans, zh-Hant). Built for the iOS Simulator; not run.

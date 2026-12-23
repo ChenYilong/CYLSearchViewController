@@ -26,6 +26,7 @@ Example request: "Use the cyl-search-integration skill to add a search page and 
 | Library (SwiftPM mirror) | Product to link | Use it for |
 |:---|:---|:---|
 | `CYLSearchViewController-Swift` | `CYLSearchViewController` | `CYLSearchView` (search page), `CYLSearchBarView`, `CYLSearchBarItem`, suggestions, results, pull-to-refresh |
+| `CYLSearchViewController-Swift` | `CYLBottomSearchBar` (optional) | the BottomSearchBar style at the bottom of a page; brings CYLTabBarController; `import` it and `CYLSearchViewController` |
 | `CYLTabBarController-Swift` | `CYLTabBarController` | tab bar from a JSON file, raised plus button, animated tab icons |
 | `CollectionViewClassifyMenu-Swift` | `CollectionViewClassifyMenu` | `CYLTagListView`: grouped tag lists with a fold control |
 | `CYLTableViewPlaceHolder-Swift` | `CYLTableViewPlaceHolder` | `CYLPlaceholderView`, `CYLPlaceholderStackView`, empty-state scenarios |

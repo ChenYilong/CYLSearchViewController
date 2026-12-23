@@ -1,6 +1,6 @@
 # CYLSearchViewController-Swift
 
-Source mirror of [CYLSearchViewController](https://github.com/ChenYilong/CYLSearchViewController) for Swift Package Manager. It holds `Package.swift`, `Sources/CYLSearchBar`, `Resources/CYLSearchViewController.bundle` and `LICENSE`, plus the agent skills (`.agents/skills`, `docs/skills`) and the Claude plugin manifests (`.claude-plugin`), so a project that depends on it clones a few megabytes instead of the whole repository (Android, HarmonyOS, Flutter, React Native and the screenshot history stay in the source repository).
+Source mirror of [CYLSearchViewController](https://github.com/ChenYilong/CYLSearchViewController) for Swift Package Manager. It holds `Package.swift`, `Sources/CYLSearchBar`, `Sources/CYLBottomSearchBar`, `Resources/CYLSearchViewController.bundle` and `LICENSE`, plus the agent skills (`.agents/skills`, `docs/skills`) and the Claude plugin manifests (`.claude-plugin`), so a project that depends on it clones a few megabytes instead of the whole repository (Android, HarmonyOS, Flutter, React Native and the screenshot history stay in the source repository).
 
 Mirror of the branch `@BRANCH@` at `@SHA@`. Every commit here is a copy of a commit that exists in the source repository: send issues and pull requests there, never here. Synced by `scripts/sync-spm-mirror.sh` of the source repository; never edit this repository by hand, the next sync deletes it.
 
@@ -8,7 +8,7 @@ Mirror of the branch `@BRANCH@` at `@SHA@`. Every commit here is a copy of a com
 .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.0")
 ```
 
-Product: `CYLSearchViewController`. CocoaPods users take the podspec of the source repository instead. The package identity is the last component of the URL, `CYLSearchViewController-Swift`; the dependencies of `Package.swift` are thin mirrors required by version (`from:`), never by revision (`scripts/release.sh` forbids a revision pin; docs/Release.md of the source repository).
+Products: `CYLSearchViewController`, and `CYLBottomSearchBar` for the BottomSearchBar style (the core plus CYLTabBarController; `import` both modules). CocoaPods users take the podspec of the source repository instead. The package identity is the last component of the URL, `CYLSearchViewController-Swift`; the dependencies of `Package.swift` are thin mirrors required by version (`from:`), never by revision (`scripts/release.sh` forbids a revision pin; docs/Release.md of the source repository).
 
 ## Integrate with the agent skills
 

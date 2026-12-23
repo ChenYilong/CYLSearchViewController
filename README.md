@@ -67,6 +67,18 @@ search bar variants (plain, and with a camera accessory, two badges and Cancel);
 
 The earlier set of 2026-11-12 (suggestions, multiple mode, Issue #1317) stays in the image repository as `readme-ios-key-details.png`.
 
+### BottomSearchBar style (iOS)
+
+Add the product `CYLBottomSearchBar`, which brings CYLTabBarController.
+`CYLSearchBarView.bottomSearchBar(placeholder:)` makes a bar that floats above the tab bar and rides on the keyboard; the
+default style is unchanged. Use and layout: [docs/bottom-search-bar.md](docs/bottom-search-bar.md).
+
+With a liquid glass tab bar (iOS 26) and in the flat style:
+
+![BottomSearchBar states](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-states-20261223.png) iOS Simulator: iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit a651cfc plus temporary screenshot test code (not committed), 2026-12-23 NZDT.
+
+Each state, and the difference from the default style: [the tables in docs/bottom-search-bar.md](docs/bottom-search-bar.md#states).
+
 ### iOS milestone (2026-11-22): Swift migration 100/100, raised plus button
 
 The example app and its tests are Swift; one Objective-C smoke test keeps the core's Objective-C surface checked

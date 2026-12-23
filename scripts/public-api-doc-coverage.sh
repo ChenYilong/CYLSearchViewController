@@ -2,7 +2,7 @@
 # Usage: scripts/public-api-doc-coverage.sh [built products dir]   (macOS with Xcode)
 #        e.g. scripts/public-api-doc-coverage.sh build/DerivedData/Build/Products/Debug-iphonesimulator
 #
-# Counts the public symbols of the core (Sources/CYLSearchBar) that carry a documentation comment, as the symbol graph
+# Counts the public symbols of the core (Sources/CYLSearchBar) and of the component (Sources/CYLBottomSearchBar) that carry a documentation comment, as the symbol graph
 # (the data Xcode Quick Help and DocC read) sees them.
 # - Swift (the core today): give the products directory of a simulator build of the example (it holds
 #   CYLSearchViewController.framework and the frameworks it imports). The script runs swift-symbolgraph-extract on the
@@ -26,15 +26,18 @@ if [ -n "$(find "$REPO/Sources/CYLSearchBar" -name '*.swift' ! -name '._*')" ]; 
   for dir in "$PRODUCTS"/*/; do
     set -- "$@" -F "$dir"
   done
-  xcrun swift-symbolgraph-extract -module-name CYLSearchViewController -target arm64-apple-ios15.0-simulator \
-    -sdk "$SDK" "$@" -minimum-access-level public -output-dir "$OUT"
-  python3 - "$OUT/CYLSearchViewController.symbols.json" <<'EOF'
+  for module in CYLSearchViewController CYLBottomSearchBar; do
+    xcrun swift-symbolgraph-extract -module-name "$module" -target arm64-apple-ios15.0-simulator \
+      -sdk "$SDK" "$@" -minimum-access-level public -output-dir "$OUT"
+  done
+  python3 - "$OUT"/*.symbols.json <<'EOF'
 import json, sys
-symbols = json.load(open(sys.argv[1]))["symbols"]
+# Extensions of other modules' types come in separate graphs (Module@Other.symbols.json): all are read.
+symbols = [s for path in sys.argv[1:] for s in json.load(open(path))["symbols"]]
 files = {}
 for s in symbols:
     uri = s.get("location", {}).get("uri", "")
-    if "Sources/CYLSearchBar/" not in uri:
+    if "Sources/CYLSearchBar/" not in uri and "Sources/CYLBottomSearchBar/" not in uri:
         continue
     entry = files.setdefault(uri.rsplit("/", 1)[-1], [0, 0, []])
     entry[1] += 1

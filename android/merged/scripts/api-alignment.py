@@ -13,6 +13,8 @@ import os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 SWIFT = os.path.join(ROOT, 'Sources', 'CYLSearchBar')
+# The optional BottomSearchBar component's public API.
+BOTTOM_BAR = os.path.join(ROOT, 'Sources', 'CYLBottomSearchBar')
 KOTLIN = os.path.join(ROOT, 'android', 'merged', 'cylsearch', 'src', 'main', 'kotlin', 'com', 'cyl', 'search')
 DOC = os.path.join(ROOT, 'docs', 'android-api-alignment.md')
 BEGIN, END = '<!-- api-alignment:begin -->', '<!-- api-alignment:end -->'
@@ -141,6 +143,7 @@ OVERRIDES = {
     'resignFirstResponder()': (r'override fun clearFocus\(\)', '`clearFocus()`', 'DONE'),
     'backgroundColor': (r'override fun setBackgroundColor\(', '`setBackgroundColor(color)` (the page)', 'DONE'),
     'accessibilityPerformEscape()': (r'OnBackPressedCallback', 'the back key closes the search (`OnBackPressedCallback`)', 'DONE'),
+    'point(inside:with:)': (None, 'framework override (iOS BottomSearchBar, which Android does not have yet)', 'N/A'),
     'layoutSubviews()': (None, 'framework override (Android lays out with its layout classes)', 'N/A'),
     'intrinsicContentSize': (None, 'framework override (Android: measured height, `minimumHeight`)', 'N/A'),
     'sizeThatFits(_:)': (None, 'framework override (Android: `onMeasure`)', 'N/A'),
@@ -187,10 +190,11 @@ def selector_name(selector):
 
 def parse_swift():
     rows = []
-    for file in sorted(os.listdir(SWIFT)):
-        if not file.endswith('.swift'):
+    for folder, file in [(d, f) for d in (SWIFT, BOTTOM_BAR) for f in sorted(os.listdir(d))]:
+        # The CYLTabBarController conformance repeats the CYLSearchBottomBarGeometry rows.
+        if not file.endswith('.swift') or file.startswith('._') or file.startswith('CYLTabBarController+'):
             continue
-        lines = read(os.path.join(SWIFT, file)).split('\n')
+        lines = read(os.path.join(folder, file)).split('\n')
         owner, kind, comment, objc = None, None, [], None
         for number, line in enumerate(lines):
             stripped = line.strip()
