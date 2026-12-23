@@ -134,7 +134,7 @@ VIEW_OBJECTS = {
     'CYLSearchView': 'searchBarView dividerView suggestionsTableView suggestionsTagView emptyResultsView resultsTableView suggestionCacheHeaderView suggestionCacheTitleLabel clearSuggestionCacheButton emptySuggestionsView',
     'CYLSearchController': 'searchBar searchResultsController tableView swipeGestureRecognizer',
 }
-UIKIT_MEMBERS = ('layoutSubviews', 'intrinsicContentSize', 'sizeThatFits', 'traitCollectionDidChange', 'tintColorDidChange',
+UIKIT_MEMBERS = ('layoutSubviews', 'point', 'intrinsicContentSize', 'sizeThatFits', 'traitCollectionDidChange', 'tintColorDidChange',
                  'safeAreaInsetsDidChange', 'encodeRestorableState', 'decodeRestorableState', 'accessibilityPerformEscape',
                  'gestureRecognizerShouldBegin', 'gestureRecognizer', 'didMoveToSuperview', 'didMoveToWindow')
 

@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 624; DONE 583, N/A 34, TODO 7; score 98/100.
+Rows: 625; DONE 583, N/A 35, TODO 7; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -307,6 +307,7 @@ Rows: 624; DONE 583, N/A 34, TODO 7; score 98/100.
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | — | `CYLSearchBarView.embedsInToolbar` | DONE |
 | `CYLSearchBarView.intrinsicContentSize` | — | framework override (Android: measured height, `minimumHeight`) | N/A |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | framework override (Android: `onMeasure`) | N/A |
+| `CYLSearchBarView.point(inside:with:)` | — | framework override (iOS BottomSearchBar, which Android does not have yet) | N/A |
 | `CYLSearchBarView.layoutSubviews()` | — | framework override (Android lays out with its layout classes) | N/A |
 | `CYLSearchBarView.textFieldShouldBeginEditing(_:)` | — | internal listener (UIKit protocol conformance) | N/A |
 | `CYLSearchBarView.textFieldShouldReturn(_:)` | — | internal listener (UIKit protocol conformance) | N/A |

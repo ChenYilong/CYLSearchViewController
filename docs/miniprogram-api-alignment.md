@@ -263,7 +263,7 @@ only the `holding` path sets it.
 Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider`, is only the type of `textFieldMarginsProvider` and `cancelButtonMarginsProvider`, which have their own rows, so a row for it would count the same API again (decided 2026-11-29).
 
 <!-- miniprogram-api-alignment:begin -->
-Rows: 624; implemented or N/A 617, TODO 7; score 98/100.
+Rows: 625; implemented or N/A 618, TODO 7; score 98/100.
 
 | iOS public API | Doc comment | Mini program |
 | :--- | :--- | :--- |
@@ -448,7 +448,7 @@ Rows: 624; implemented or N/A 617, TODO 7; score 98/100.
 | `CYLSearchBarView.clearsTextOnEndEditing` | Ending editing also clears the text (lapism `setTextClearOnClearFocus`). NO by default. | `CYLSearchBarView.clearsTextOnEndEditing` |
 | `CYLSearchBarView.navigationIcon` | A built-in navigation icon. `CYLSearchBarNavigationIconNone` by default. | `CYLSearchBarView.navigationIcon` |
 | `CYLSearchBarView.navigationImage` | A custom navigation icon; it wins over `navigationIcon`. | `CYLSearchBarView.navigationImage` |
-| `CYLSearchBarView.navigationAccessibilityLabel` | What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier. | `CYLSearchBarView.navigationAccessibilityLabel` |
+| `CYLSearchBarView.navigationAccessibilityLabel` | What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier; a BottomSearchBar has no default, so set it with `navigationImage`. | `CYLSearchBarView.navigationAccessibilityLabel` |
 | `CYLSearchBarView.navigationBackgroundColor` | A circle drawn behind the navigation icon. Nil (none) by default. | `CYLSearchBarView.navigationBackgroundColor` |
 | `CYLSearchBarView.navigationShadowOpacity` | The shadow of that circle, 0 to 1 (lapism `setNavigationElevation`). 0 by default. | `CYLSearchBarView.navigationShadowOpacity` |
 | `CYLSearchBarView.navigationHandler` | Called on taps on the navigation button, after the delegate. | `CYLSearchBarView.navigationHandler` |
@@ -515,6 +515,7 @@ Rows: 624; implemented or N/A 617, TODO 7; score 98/100.
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarView.isEmbeddedInNavigationBar` |
 | `CYLSearchBarView.intrinsicContentSize` | — | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | N/A: the mini program measures a component from its declaration (`intrinsicContentSize` gives the height) |
+| `CYLSearchBarView.point(inside:with:)` | — | N/A: the mini program sets a touch area in the declaration |
 | `CYLSearchBarView.layoutSubviews()` | — | N/A: the mini program lays a component out from its declaration |
 | `CYLSearchBarView.textFieldShouldBeginEditing(_:)` | Asks the delegate whether editing may start; a refusal reports a tap instead. | N/A: a UIKit protocol conformance (the components report the same events to the model) |
 | `CYLSearchBarView.textFieldShouldReturn(_:)` | The return key submits the text. | N/A: a UIKit protocol conformance (the components report the same events to the model) |
@@ -888,7 +889,7 @@ Rows: 624; implemented or N/A 617, TODO 7; score 98/100.
 | `CYLSearchBottomBarGeometry.bottomBarRestingGap` | The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol. Over the keyboard the bar keeps 8. | TODO |
 | `CYLSearchBottomBarGeometry.bottomBarSideInset` | The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol. It replaces the bar's left and right `contentInsets`. | TODO |
 | `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | The height from the bottom of `view` that is covered, such as by a floating tab bar. The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide. | TODO |
-| `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage` and `navigationHandler` for a round button before the fi… | TODO |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage`, `navigationAccessibilityLabel` and `navigationHandler`… | TODO |
 | `CYLSearchBarView.bottomFadeColor` | The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none. Other bars ignore it. | TODO |
 | `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view, above the tab bar (16 pt, 21 pt in liquid glass) or the home indicator, and 8 pt above the keyboard, following show, hide and interactive dismissal. `scrollView` gets a… | TODO |
 <!-- miniprogram-api-alignment:end -->

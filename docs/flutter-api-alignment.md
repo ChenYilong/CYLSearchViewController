@@ -40,7 +40,7 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [flutter-reverse-api-alignment.md](flutter-reverse-api-alignment.md), 75 | 100 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 624; counterpart 524, N/A 92, TODO 8; score 98/100 (counterpart or N/A / rows).
+Rows: 625; counterpart 524, N/A 93, TODO 8; score 98/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -225,7 +225,7 @@ Rows: 624; counterpart 524, N/A 92, TODO 8; score 98/100 (counterpart or N/A / r
 | `CYLSearchBarView.clearsTextOnEndEditing` | Ending editing also clears the text (lapism `setTextClearOnClearFocus`). NO by default. | `CYLSearchBarView.clearsTextOnEndEditing` [Android only: the iOS bridge does not read `clearsTextOnEndEditing`] |
 | `CYLSearchBarView.navigationIcon` | A built-in navigation icon. `CYLSearchBarNavigationIconNone` by default. | `CYLSearchBarView.navigationIcon` [Android only: the iOS bridge does not read `navigationIcon`] |
 | `CYLSearchBarView.navigationImage` | A custom navigation icon; it wins over `navigationIcon`. | `CYLSearchBarView.navigationImage` [Android only: the iOS bridge does not read `navigationImage`] |
-| `CYLSearchBarView.navigationAccessibilityLabel` | What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier. | `CYLSearchBarView.navigationAccessibilityLabel` [Android only: the iOS bridge does not read `navigationAccessibilityLabel`] |
+| `CYLSearchBarView.navigationAccessibilityLabel` | What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier; a BottomSearchBar has no default, so set it with `navigationImage`. | `CYLSearchBarView.navigationAccessibilityLabel` [Android only: the iOS bridge does not read `navigationAccessibilityLabel`] |
 | `CYLSearchBarView.navigationBackgroundColor` | A circle drawn behind the navigation icon. Nil (none) by default. | `CYLSearchBarView.navigationBackgroundColor` [Android only: the iOS bridge does not read `navigationBackgroundColor`] |
 | `CYLSearchBarView.navigationShadowOpacity` | The shadow of that circle, 0 to 1 (lapism `setNavigationElevation`). 0 by default. | `CYLSearchBarView.navigationShadowOpacity` [Android only: the iOS bridge does not read `navigationShadowOpacity`] |
 | `CYLSearchBarView.navigationHandler` | Called on taps on the navigation button, after the delegate. | `CYLSearchBarView.onBackPressed` (the back button of `embedsInNavigationBar` only) |
@@ -292,6 +292,7 @@ Rows: 624; counterpart 524, N/A 92, TODO 8; score 98/100 (counterpart or N/A / r
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarState.isEmbeddedInNavigationBar` (from `CYLSearchBarWidgetController.state()`) [Android only: the iOS bridge does not read `isEmbeddedInNavigationBar`] |
 | `CYLSearchBarView.intrinsicContentSize` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
+| `CYLSearchBarView.point(inside:with:)` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.layoutSubviews()` | — | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.textFieldShouldBeginEditing(_:)` | Asks the delegate whether editing may start; a refusal reports a tap instead. | N/A: a UIKit override or conformance; the embedded native view runs it itself |
 | `CYLSearchBarView.textFieldShouldReturn(_:)` | The return key submits the text. | N/A: a UIKit override or conformance; the embedded native view runs it itself |
@@ -665,7 +666,7 @@ Rows: 624; counterpart 524, N/A 92, TODO 8; score 98/100 (counterpart or N/A / r
 | `CYLSearchBottomBarGeometry.bottomBarRestingGap` | The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol. Over the keyboard the bar keeps 8. | TODO |
 | `CYLSearchBottomBarGeometry.bottomBarSideInset` | The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol. It replaces the bar's left and right `contentInsets`. | TODO |
 | `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | The height from the bottom of `view` that is covered, such as by a floating tab bar. The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide. | TODO |
-| `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage` and `navigationHandler` for a round button before the fi… | TODO |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage`, `navigationAccessibilityLabel` and `navigationHandler`… | TODO |
 | `CYLSearchBarView.bottomFadeColor` | The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none. Other bars ignore it. | TODO |
 | `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view, above the tab bar (16 pt, 21 pt in liquid glass) or the home indicator, and 8 pt above the keyboard, following show, hide and interactive dismissal. `scrollView` gets a… | TODO |
 <!-- flutter-api-alignment:end -->

@@ -5670,7 +5670,7 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   Missing: (5) iOS 15 to 18, iPad keyboards, device, real rotation; (4) VoiceOver, tab switching and interactive dismiss have no test; (3) the macOS GitHub jobs had not finished; (3) the rule departures in docs/bottom-search-bar.md wait for the owner.
   Remaining: the TODO sections of docs/bottom-search-bar.md.
 
-## TODO (2026-12-23): PR #101 to 90 points and ready for review
+## DONE (2026-12-23): PR #101 to 90 points and ready for review
 
 - **Branch**: `feat/bottom-search-bar`. Do not merge or release; do not touch PR #99 or #100.
 - **Context**: draft PR #101 (BottomSearchBar, entry of 2026-12-22) stands at 85/100. No general pull request scoring rule was found in this repository, so the rubric below is that entry's acceptance and its four missing-point lines.
@@ -5739,3 +5739,10 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   request, not here. Open: a physical device with iOS 15, 16, 18; VoiceOver on a device; the owner's acceptance of the rule
   departures; the iPad run of the new test.
 
+
+Update (2026-12-23 17:45 NZDT, owner, sent from the group chat): "continue fix all pr to 100 scores". A second independent
+review of `0bd2eba` scored it 81.5/100 (pull request comment 7980799653); merge held. Fixed with tests: list inset ends
+above the fade, fade reaches the bottom when nothing covers it, taps in the opaque strip, keyboard state after a reinstall,
+no "Back" label, podspec parity by subspec, API fence, documents. `CYLSearchBottomBarTests` 16/16 on iOS 17.5, 26.5, 27.2.
+The new tests were not run against the old code first (machine load). Open: restitched screenshots (image repository), the
+demo gradient and the rule exceptions (owner), device and iOS 15, 16, 18.

@@ -36,6 +36,12 @@ need Package.swift '.copy("Resources/CYLSearchViewController.bundle")' "the reso
 need $CORE "s.default_subspec = 'Core'" "the core as the default subspec"
 need $CORE "bar.source_files = 'Sources/CYLBottomSearchBar/**/*.swift'" "the BottomSearchBar sources"
 need Package.swift 'path: "Sources/CYLBottomSearchBar"' "the BottomSearchBar target"
+# Which subspec holds the tab bar: the names alone (below) do not say, and the core must not bring one.
+block() { name="$1"; sed -n "/s\.subspec '$name'/,/^  end/p" $CORE; }
+if block Core | grep -q CYLTabBarController; then
+  echo "parity: $CORE Core subspec depends on the tab bar" >&2; fail=1
+fi
+block BottomBar | grep -qF "bar.dependency 'CYLTabBarController/Core'" || { echo "parity: $CORE BottomBar lacks the tab bar" >&2; fail=1; }
 # Ignored: the subspec's dependency on the pod's own Core; CYLUtilsKit, which CocoaPods gets through CYLTabBarController/Core.
 same_deps $CORE Package.swift CYLSearchViewController CYLUtilsKit
 

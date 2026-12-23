@@ -1731,12 +1731,15 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     private var customNavigationAccessibilityLabel: String?
 
     /**
-     * What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier.
+     * What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier; a
+     * BottomSearchBar has no default, so set it with `navigationImage`.
      */
     @objc public var navigationAccessibilityLabel: String! {
         get {
-            customNavigationAccessibilityLabel
-                ?? CYLSearchResources.localizedString(forKey: navigationIcon == .search ? "search.field" : "search.back")
+            if let label = customNavigationAccessibilityLabel { return label }
+            // A BottomSearchBar's button is never a back button: UIKit names it from its image.
+            if bottomBar != nil && navigationIcon != .search { return nil }
+            return CYLSearchResources.localizedString(forKey: navigationIcon == .search ? "search.field" : "search.back")
         }
         set { customNavigationAccessibilityLabel = newValue; updateButtonImages() }
     }
@@ -2851,6 +2854,13 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             size = view.intrinsicContentSize
         }
         return CGSize(width: max(0, size.width), height: min(height, max(0, size.height)))
+    }
+
+    override public func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+        if super.point(inside: point, with: event) { return true }
+        // A BottomSearchBar's opaque strip under its controls: a tap there must not reach a row nobody can see.
+        guard let bottom = bottomBar?.opaqueBottom else { return false }
+        return point.x >= bounds.minX && point.x < bounds.maxX && point.y >= bounds.maxY && point.y < bottom
     }
 
     override public func layoutSubviews() {

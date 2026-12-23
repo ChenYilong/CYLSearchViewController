@@ -38,7 +38,7 @@ extension CYLSearchBarView {
 
     /**
      * A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above
-     * the tab bar, and rides on the keyboard. Set `navigationImage` and `navigationHandler` for a round button before the field
+     * the tab bar, and rides on the keyboard. Set `navigationImage`, `navigationAccessibilityLabel` and `navigationHandler` for a round button before the field
      * (none by default); while searching it gives way to a round close button after the field. Place it with
      * `installAtBottom(of:scrollView:)`.
      */

@@ -92,6 +92,11 @@ extension CYLSearchBarView {
             trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             bottom,
         ])
+        // Installed while the keyboard is already up: no notification will say so.
+        if view.window != nil {
+            view.layoutIfNeeded()
+            bottomBar.isKeyboardUp = view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
+        }
     }
 
     private func bottomBarKeyboardChanged() {
@@ -151,6 +156,10 @@ final class CYLSearchBottomBar {
         }
     }
     private var addedInset: CGFloat = 0
+    // Whether something covers the bottom of the page under the resting bar, as a floating tab bar does.
+    private var isOverCover = false
+    // In the bar's coordinates, down to where the fade's opaque part ends: taps there are the bar's. Nil without a fade.
+    private(set) var opaqueBottom: CGFloat?
     private let fade = CAGradientLayer()
 
     // Draws the fade and insets the list, after the bar moved or changed size.
@@ -162,21 +171,26 @@ final class CYLSearchBottomBar {
         if fade.superlayer !== bar.layer { bar.layer.insertSublayer(fade, at: 0) }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        // From above the bar down to the keyboard or the tab bar: clear at the top, the page's color from the bar's top edge on.
-        let height = Self.fadeHeight + frame.height - (bottomConstraint?.constant ?? 0)
+        // Clear at the top, the page's color from the bar's top edge on. Over a floating tab bar it ends at the bar's rest line,
+        // so the rows show in the glass; else it reaches the bottom of the page, behind the keyboard too.
+        let height = Self.fadeHeight + (isOverCover && !isKeyboardUp ? frame.height - (bottomConstraint?.constant ?? 0)
+                                                                     : host.bounds.maxY - frame.minY)
         fade.frame = CGRect(x: host.bounds.minX - frame.minX, y: -Self.fadeHeight, width: host.bounds.width, height: height)
         let color = fadeColor?.resolvedColor(with: bar.traitCollection)
         fade.colors = color.map { [$0.withAlphaComponent(0).cgColor, $0.cgColor] }
         fade.locations = [0, NSNumber(value: Double(Self.fadeHeight / height))]
         fade.isHidden = color == nil
         CATransaction.commit()
-        insetScrollView(barTop: frame.minY, in: host)
+        opaqueBottom = color == nil ? nil : height - Self.fadeHeight
+        // The last row ends above the fade, not under it.
+        insetScrollView(top: frame.minY - (color == nil ? 0 : Self.fadeHeight), in: host)
     }
 
     // Where the bar rests and how far it stands off the sides, asked anew each time: a tab bar hides, shrinks or changes style.
     func applyGeometry(_ bar: CYLSearchBarView, in host: UIView) {
         let room = room?(host)
         var constant = -Self.keyboardGap
+        isOverCover = (room?.coveredHeight ?? 0) > 0
         if !isKeyboardUp {
             let covered = room?.coveredHeight ?? 0
             let gap = room?.restingGap ?? Self.restingGap
@@ -192,10 +206,10 @@ final class CYLSearchBottomBar {
         }
     }
 
-    private func insetScrollView(barTop: CGFloat, in host: UIView) {
+    private func insetScrollView(top: CGFloat, in host: UIView) {
         guard let scrollView, scrollView.window != nil else { return }
-        let top = scrollView === host ? barTop : scrollView.convert(CGPoint(x: 0, y: barTop), from: host).y
-        let covered = scrollView.bounds.maxY - top
+        let edge = scrollView === host ? top : scrollView.convert(CGPoint(x: 0, y: top), from: host).y
+        let covered = scrollView.bounds.maxY - edge
         // What the system already insets (the tab bar, the home indicator).
         let system = scrollView.adjustedContentInset.bottom - scrollView.contentInset.bottom
         let inset = max(0, covered - system)
@@ -213,5 +227,7 @@ final class CYLSearchBottomBar {
         positionObservation = nil
         bottomConstraint = nil
         room = nil
+        isKeyboardUp = false
+        opaqueBottom = nil
     }
 }

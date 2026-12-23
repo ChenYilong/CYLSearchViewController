@@ -7,7 +7,7 @@ written anew in UIKit; no code is copied.
 
 ## Screenshots
 
-- ![BottomSearchBar, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-20261222.png) iOS Simulator, iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 484e553, 2026-12-22.
+- ![BottomSearchBar, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-20261222.png) iOS Simulator, iPhone 17, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 484e553, 2026-12-22, before the 21 pt glass placement.
 - ![Design reference, keyboard down and up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-reference-20261222.png) The owner's reference screenshots of Orca mobile (device and OS not recorded); compared with commit 484e553, 2026-12-22.
 - ![BottomSearchBar on iOS 17.5 and iPad](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-devices-20261223.png) iOS Simulator: iPhone 15 (iOS 17.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit a845e8c (library and example), 2026-12-23 NZDT.
 - ![BottomSearchBar in liquid glass and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-glass-20261223-b.png) iOS Simulator: iPhone 17 (iOS 26.5), iPad Pro 11-inch M4 (iPadOS 26.5), Xcode 27.2, host macOS 27.4; commit 0dd7821, 2026-12-23 NZDT.
@@ -33,8 +33,9 @@ The example page is Examples, "Bottom search bar" (`CYLSearchBottomBarDemoViewCo
 | Gap at rest | 16 pt above the bottom safe area (the tab bar, or the home indicator); see `CYLSearchBottomBarGeometry` |
 | Gap over the keyboard | 8 pt |
 | Searching (focus or a query) | the round button gives way to a round close button after the field; the field's own clear button is off |
-| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none) |
-| List | `scrollView` gets a bottom content inset, so the last row scrolls clear of the bar |
+| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none), opaque down to the bottom of the page, or to the bar's rest line over a floating tab bar; taps in the opaque strip are the bar's |
+| List | `scrollView` gets a bottom content inset, so the last row scrolls clear of the bar and its fade |
+| VoiceOver | set `navigationAccessibilityLabel` with `navigationImage`; without it UIKit names the button from the image |
 
 - Interactive dismissal: give the list `keyboardDismissMode = .interactive` and set `dismissesKeyboardOnOutsideTouch = false`,
   else the start of a drag hides the keyboard at once.
@@ -48,8 +49,9 @@ core alone brings no tab bar and does not have `bottomSearchBar(placeholder:)`.
 
 - SwiftPM (and Xcode "Add Package Dependencies"): add the product `CYLBottomSearchBar`, then
   `import CYLBottomSearchBar` and `import CYLSearchViewController`.
-- CocoaPods: `pod 'CYLSearchViewController/BottomBar'`; `import CYLSearchViewController`. The pods it depends on are not on
-  the trunk, so the Podfile names them by `:git` and `:tag`.
+- CocoaPods: `pod 'CYLSearchViewController/BottomBar'`; `import CYLSearchViewController`. The podspec names no version,
+  so the Podfile names by `:git` and `:tag` every pod that the trunk lacks or holds too old. CYLTabBarController must be
+  named that way, at 1.100 or later: the trunk's 1.99.72 has no `CYLUtils` class and the component does not compile with it.
 - A separate product, not a SwiftPM trait: any consumer can select a product. Whether Xcode's UI can enable a trait of a
   package was not verified, and CocoaPods has no traits.
 - The tab bar is the product `CYLTabBarController` of CYLTabBarController-Swift, with `traits: []` (no Lottie). It does not
@@ -103,7 +105,10 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
-- `CYLSearchBottomBarTests`, 12 of 12 on iOS 26.5, on iPhone 17 (402 pt wide) and iPhone 17 Pro Max (440 pt).
+- `CYLSearchBottomBarTests`, 16 of 16 on iOS 17.5 (iPhone 15, flat), 26.5 and 27.2 (iPhone 17, glass), with the fade,
+  inset, tap strip, keyboard and VoiceOver label fixes. The push with `hidesBottomBarWhenPushed` is animated; a
+  `UITableViewController` host takes its own taps.
+- At `0bd2eba`, 12 of 12 on iOS 26.5, on iPhone 17 (402 pt wide) and iPhone 17 Pro Max (440 pt).
 - A pushed page with `hidesBottomBarWhenPushed`: the bar takes the flat room, 16 pt above the home indicator, 12 pt sides.
 - Real interface rotation to landscape and back on both, with a temporary test and landscape entry in `Info.plist`: the bar
   keeps the safe area width and stays 21 pt above the tab bar.
@@ -124,9 +129,8 @@ device.
 
 ## Verified (2026-12-23, simulators)
 
-- `CYLSearchBottomBarTests` on iPadOS 26.5 (iPad Pro 11-inch): 11 of 11 before the subclass test was added; not rerun since.
-- On iOS 17.5 (iPhone 15), flat: see below; the test of the real `CYLTabBarController` checks the 16 pt gap and 12 pt side there.
-- Real interface rotation to landscape and back on the same three, with a temporary test and a temporary landscape entry in
+- `CYLSearchBottomBarTests` on iPadOS 26.5 (iPad Pro 11-inch): 12 of 12 at `0bd2eba`.
+- Real interface rotation to landscape and back on iOS 17.5 (iPhone 15), iOS 26.5 (iPhone 17) and iPadOS 26.5, with a temporary test and a temporary landscape entry in
   `Info.plist` (the example itself is portrait only): the bar keeps the safe area width and the 16 pt gap.
 - Interactive dismissal on iOS 17.5 with a slow real-pointer drag: the bar follows the keyboard mid-drag and ends at rest. One
   recorded frame shows a list row between the bar and the lagging keyboard.
@@ -136,5 +140,6 @@ device.
 
 ## TODO: iOS not verified
 
-- iOS 15, 16 and 18, iPad floating and split keyboards, a physical device.
+- iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), iPad and a second width since the fade
+  fixes, a real keyboard on a `UITableViewController` host, a screenshot of the end of the list, iPad floating and split keyboards, a physical device.
 - VoiceOver on a device.
