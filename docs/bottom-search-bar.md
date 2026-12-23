@@ -132,6 +132,8 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
+- 2026-12-24, iPhone 15 iOS 17.5, the build of `fdcb35e`: the whole unit suite, 295 tests, 1 skipped, 0 failures. The
+  focus of a pushed page's bar is checked by that unit test only, not by hand in the running example.
 - 2026-12-24, `fdcb35e`, one build-for-testing: iPhone 17 iOS 27.2, the whole unit suite, 295 tests, 1 skipped, 0
   failures; iPhone 15 iOS 17.5, `CYLSearchBottomBarTests` 33 and the two `CYLSearchExampleSearchBarTests` above, 0 failures;
   iPad Pro 11-inch iPadOS 26.5, 33 tests, 1 skipped (tabs at the top), 0 failures. The app launch on the iPad simulator hung
@@ -149,7 +151,8 @@ None of them has this style yet. Each needs, in its core:
   16 pt above the home indicator, under the keyboard. The bar now calls `reloadInputViews()` on the focused text field when
   the guide reports no keyboard, and reaches its place on the next turn of the run loop. The 3 keyboard tests pass on iOS
   17.5; the 2 install tests fail without that call. The call also happens when a field has the focus and no keyboard covers
-  the page (a hardware keyboard, a floating iPad keyboard), and never while the field composes marked text.
+  the page (a hardware keyboard; a floating iPad keyboard UIKit has not reported yet), and never while the field composes
+  marked text.
 - 2026-12-24, `df2e71e`, `CYLSearchBottomBarTests` (24 tests): iPhone 17 iOS 27.2, 24 passed (at `79992fa`, comments only
   since); iPad Pro 11-inch iPadOS 26.5, 24 passed; iPhone 15 iOS 17.5 (flat), 22 passed, the 2 keyboard install tests
   skipped. The skip reason recorded then (no software keyboard) was wrong: see the entry above. A real tap on the strip under the field of a `UITableViewController` selected no row.
@@ -187,7 +190,7 @@ That was made by a temporary test probe which read `keyboardLayoutGuide` of the 
 UIKit constraints inside the bar. Do not read `keyboardLayoutGuide` of the bar or of its subviews.
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device. Open: an interactive swipe back, finished or
-cancelled, from a page with the keyboard up (the system gesture cannot be driven from a unit test).
+cancelled, from a page with the keyboard up: not tried, neither by hand nor by a test.
 
 ## Verified (2026-12-23, simulators)
 
