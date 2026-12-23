@@ -57,8 +57,9 @@ echo "consumer link ok (${LINKED#"$OUT"/})"
 echo "== the core alone has no tab bar"
 [ -z "$(find "$OUT/dd" -name CYLTabBarController.swiftmodule | head -n 1)" ] || { echo "error: the core built CYLTabBarController" >&2; exit 1; }
 build() { # build <log>
+  log="$1"
   ( cd "$APP" && xcodebuild build -scheme CoreConsumer -destination 'generic/platform=iOS Simulator' -derivedDataPath "$OUT/dd" \
-      -clonedSourcePackagesDirPath "$OUT/packages" -scmProvider system CODE_SIGNING_ALLOWED=NO > "$OUT/$1" 2>&1 )
+      -clonedSourcePackagesDirPath "$OUT/packages" -scmProvider system CODE_SIGNING_ALLOWED=NO > "$OUT/$log" 2>&1 )
 }
 printf 'import CYLSearchViewController\n\n@MainActor public func cylUse() -> Any { CYLSearchBarView.bottomSearchBar(placeholder: nil) }\n' > "$APP/Sources/SwiftUse/Use.swift"
 if build without.log; then echo "error: the BottomSearchBar API is available without its component" >&2; exit 1; fi
