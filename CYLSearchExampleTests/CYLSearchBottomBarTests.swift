@@ -364,10 +364,11 @@ final class CYLSearchBottomBarTests: XCTestCase {
         // iPadOS 26.5 never puts this empty toolbar in the window: nothing covers the bottom there.
         if UIDevice.current.userInterfaceIdiom == .phone {
             XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "a toolbar holds the room")
+        } else {
+            XCTAssertEqual(fadeBottom(of: bar, in: window), pageBottom(), accuracy: 0.5)
         }
         page.navigationController?.setToolbarHidden(true, animated: false)
         spin()
-
     }
 
     // An inner tab bar hidden inside an outer visible one: the outer one still covers the bottom.
@@ -388,6 +389,128 @@ final class CYLSearchBottomBarTests: XCTestCase {
         // Not the safe area line: on iOS 17.5 that still holds the hidden inner bar's room, a strip above the outer bar.
         XCTAssertEqual(fadeBottom(of: bar, in: window), outer.tabBar.convert(outer.tabBar.bounds, to: window).minY, accuracy: 0.5,
                        "no strip between the fade and the outer tab bar")
+    }
+
+    // A cover the host names stays the host's: the fade ends at its top and its taps go to it.
+    func testACoverTheHostNamesEndsTheFadeUnderAHiddenInnerTabBar() {
+        let page = CYLSearchGeometryPage()
+        let bar = nestedBar(on: page)
+        let coverTop = window.bounds.maxY - 200
+        XCTAssertEqual(fadeBottom(of: bar, in: window), coverTop, accuracy: 0.5)
+        let inCover = CGPoint(x: window.bounds.midX, y: coverTop + 20)
+        XCTAssertFalse(window.hitTest(inCover, with: nil)?.isDescendant(of: bar) == true)
+    }
+
+    // With the tabs at the top (iPadOS) the outer tab bar is above the search bar: it bounds nothing.
+    func testAnOuterTabBarNeverShrinksTheFadeAboveTheBar() throws {
+        let page = UIViewController()
+        let bar = nestedBar(on: page)
+        let outer = try XCTUnwrap(window.rootViewController as? UITabBarController)
+        func assertTheFadeHoldsTheBar(_ message: String) {
+            bar.setNeedsLayout()
+            bar.layoutIfNeeded()
+            let maxY = bar.convert(bar.bounds, to: window).maxY
+            XCTAssertGreaterThanOrEqual(fadeBottom(of: bar, in: window), maxY - 0.5, message)
+        }
+        assertTheFadeHoldsTheBar("as laid out")
+        // As iPadOS may put the tabs at the top, and as a tab bar taken out of the window.
+        outer.tabBar.frame.origin.y = 0
+        assertTheFadeHoldsTheBar("tab bar above")
+        outer.tabBar.removeFromSuperview()
+        assertTheFadeHoldsTheBar("tab bar gone")
+    }
+
+    func testAToolbarUnderAHiddenInnerTabBarEndsTheFade() {
+        let page = UIViewController()
+        page.toolbarItems = [UIBarButtonItem(title: "a", style: .plain, target: nil, action: nil)]
+        let navigation = UINavigationController(rootViewController: page)
+        let inner = UITabBarController()
+        inner.viewControllers = [navigation]
+        let outer = UITabBarController()
+        outer.viewControllers = [inner]
+        window.rootViewController = outer
+        window.makeKeyAndVisible()
+        spin()
+        inner.tabBar.isHidden = true
+        navigation.setToolbarHidden(false, animated: false)
+        spin()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        // iOS 27.2 never puts `navigation.toolbar` in the window: the safe area line is where the toolbar begins.
+        let line = window.convert(CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom), from: page.view).y
+        XCTAssertFalse(navigation.isToolbarHidden)
+        XCTAssertLessThanOrEqual(fadeBottom(of: bar, in: window), line + 0.5)
+    }
+
+    // `page` inside a tab bar controller, hidden tab bar, inside another one.
+    private func nestedBar(on page: UIViewController) -> CYLSearchBarView {
+        let inner = UITabBarController()
+        inner.viewControllers = [page]
+        let outer = UITabBarController()
+        outer.viewControllers = [inner]
+        window.rootViewController = outer
+        window.makeKeyAndVisible()
+        spin()
+        inner.tabBar.isHidden = true
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        return bar
+    }
+
+    // The keyboard's notifications during a rotation can come before the screen's bounds change.
+    func testRotatingWithTheKeyboardUpKeepsTheBarOverIt() throws {
+        // iPadOS 26.5 leaves `keyboardLayoutGuide` turned by 90 degrees after a rotation asked for in code, also for a
+        // plain view with no code of this library: docs/bottom-search-bar.md.
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "UIKit's keyboard guide does not turn on the iPad")
+        allowLandscape()
+        let page = UIViewController()
+        _ = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        var shown = try raiseKeyboard(for: bar.textField)
+        let observer = NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidShowNotification, object: nil,
+                                                              queue: nil) { note in
+            shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
+        }
+        defer {
+            NotificationCenter.default.removeObserver(observer)
+            rotate(to: .portrait)
+        }
+        for orientation in [UIInterfaceOrientationMask.landscapeRight, .portrait] {
+            rotate(to: orientation)
+            let landscape = window.bounds.width > window.bounds.height
+            try XCTSkipUnless(landscape == (orientation == .landscapeRight), "this simulator does not rotate the app")
+            let keyboard = window.convert(shown, from: window.screen.coordinateSpace)
+            XCTAssertEqual(bottomConstant(bar, in: page.view), -8, "landscape \(landscape)")
+            XCTAssertEqual(bar.convert(bar.bounds, to: window).maxY, keyboard.minY - 8, accuracy: 0.5, "landscape \(landscape)")
+        }
+    }
+
+    private func rotate(to orientations: UIInterfaceOrientationMask) {
+        // Below iOS 16 nothing turns and the test skips.
+        guard #available(iOS 16.0, *) else { return }
+        window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
+        spin(2.5)
+    }
+
+    // The example is portrait only. Its delegate's answer, added here, overrides the Info.plist for this process.
+    private func allowLandscape() {
+        guard let delegate = UIApplication.shared.delegate else { return }
+        let selector = #selector(UIApplicationDelegate.application(_:supportedInterfaceOrientationsFor:))
+        let answer: @convention(block) (AnyObject, UIApplication, UIWindow?) -> UInt = { _, _, _ in
+            UIInterfaceOrientationMask.allButUpsideDown.rawValue
+        }
+        if class_addMethod(type(of: delegate), selector, imp_implementationWithBlock(answer), "Q@:@@") {
+            // UIKit reads what a delegate answers to when it is set.
+            // The property does not retain, and UIKit lets go of the app's delegate when it is replaced.
+            _ = Unmanaged.passRetained(delegate)
+            UIApplication.shared.delegate = nil
+            UIApplication.shared.delegate = delegate
+        }
     }
 
     // Installed off screen, then the keyboard comes up, then the page arrives: the notification was heard, the guide is new.
@@ -421,6 +544,11 @@ final class CYLSearchBottomBarTests: XCTestCase {
         child.view.frame = page.view.bounds
         page.view.addSubview(child.view)
         child.didMove(toParent: page)
+        spin()
+        XCTAssertEqual(bottomConstant(bar, in: child.view), -16)
+        // And one that comes up while the bar is on screen.
+        NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil,
+                                        userInfo: [UIResponder.keyboardFrameEndUserInfoKey: floating])
         spin()
         XCTAssertEqual(bottomConstant(bar, in: child.view), -16)
     }

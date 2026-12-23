@@ -2467,7 +2467,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     // The first view controller up the responder chain: the navigation controller for a title view.
     private var owningController: UIViewController? {
-        sequence(first: self as UIResponder, next: \.next).lazy.compactMap { $0 as? UIViewController }.first
+        sequence(first: self as UIResponder, next: \.next).first { $0 is UIViewController } as? UIViewController
     }
 
     private func focusNow() {

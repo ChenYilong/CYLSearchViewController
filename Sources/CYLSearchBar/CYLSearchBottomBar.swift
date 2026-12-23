@@ -207,6 +207,7 @@ final class CYLSearchBottomBar {
     private var addedInset: CGFloat = 0
     // Whether something covers the bottom of the page under the resting bar, as a floating tab bar does, and the gap to it.
     private var isOverCover = false
+    private var namesCover = false
     private var coverGap = CYLSearchBottomBar.restingGap
     // The fade's opaque part, in the bar's coordinates: taps there are the bar's. Nil without a fade.
     private(set) var opaqueRect: CGRect?
@@ -223,7 +224,8 @@ final class CYLSearchBottomBar {
         CATransaction.setDisableActions(true)
         // Clear at the top, the page's color from the bar's top edge on. Over a floating tab bar it ends at that bar's top,
         // so the rows show in the glass; else it reaches the bottom of the page, behind the keyboard too.
-        let covered = Self.outerTabBarTop(over: host) ?? frame.maxY + coverGap
+        let outer = namesCover ? nil : Self.outerTabBarTop(over: host, under: frame.maxY)
+        let covered = outer ?? frame.maxY + coverGap
         let height = Self.fadeHeight + (isOverCover && !isKeyboardUp ? covered : host.bounds.maxY) - frame.minY
         fade.frame = CGRect(x: host.bounds.minX - frame.minX, y: -Self.fadeHeight, width: host.bounds.width, height: height)
         let color = fadeColor?.resolvedColor(with: bar.traitCollection)
@@ -243,7 +245,8 @@ final class CYLSearchBottomBar {
         var constant = -Self.keyboardGap
         // A cover is what a host names, or what grows the page's safe area beyond the window's, as a tab bar does.
         let system = host.window.map { host.safeAreaInsets.bottom > $0.safeAreaInsets.bottom + 0.5 } ?? false
-        isOverCover = (room?.coveredHeight ?? 0) > 0 || (system && !Self.keepsRoomForAHiddenTabBarOnly(host))
+        namesCover = (room?.coveredHeight ?? 0) > 0
+        isOverCover = namesCover || (system && !Self.keepsRoomForAHiddenTabBarOnly(host))
         coverGap = room?.restingGap ?? Self.restingGap
         if !isKeyboardUp {
             let covered = room?.coveredHeight ?? 0
@@ -261,13 +264,16 @@ final class CYLSearchBottomBar {
     }
 
     // Under a hidden tab bar of its own, a visible outer one begins below the safe area line: the fade goes down to it.
-    private static func outerTabBarTop(over host: UIView) -> CGFloat? {
+    private static func outerTabBarTop(over host: UIView, under barBottom: CGFloat) -> CGFloat? {
         guard var page = host.next as? UIViewController, let inner = page.tabBarController, inner.tabBar.isHidden,
               page.additionalSafeAreaInsets.bottom <= 0 else { return nil }
         while let parent = page.parent {
             if parent.additionalSafeAreaInsets.bottom > 0 { return nil }
+            if (parent as? UINavigationController)?.isToolbarHidden == false { return nil }
             if let tabs = parent as? UITabBarController, tabs !== inner, !tabs.tabBar.isHidden {
-                return host.convert(tabs.tabBar.bounds, from: tabs.tabBar).minY
+                // Not a tab bar at the top, as on an iPad, or one that left the window.
+                let top = host.convert(tabs.tabBar.bounds, from: tabs.tabBar).minY
+                return tabs.tabBar.window === host.window && top >= barBottom - 0.5 ? top : nil
             }
             page = parent
         }
