@@ -38,7 +38,7 @@ rows with a TypeScript counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [react-native-reverse-api-alignment.md](react-native-reverse-api-alignment.md), 75 | 100 |
 
 <!-- react-native-api-alignment:begin -->
-Rows: 617; counterpart 518, N/A 98, TODO 1; score 99/100 (counterpart or N/A / rows).
+Rows: 617; counterpart 518, N/A 99, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | React Native (TypeScript API) |
 | :--- | :--- | :--- |
@@ -583,7 +583,7 @@ Rows: 617; counterpart 518, N/A 98, TODO 1; score 99/100 (counterpart or N/A / r
 | `CYLSearchView.dividerColor` | The color of `dividerView` (lapism `setDividerColor`). `separatorColor` by default; clear hides it. | `CYLSearchView.dividerColor` [Android only: the iOS bridge does not implement `dividerColor`] |
 | `CYLSearchView.contentView` | A view of yours shown under the divider, behind the suggestions (lapism `addView`): a results list, a history, anything. Nil by default. | `CYLSearchView.contentView` (drawn over the native view where nothing is listed under the bar) [iOS only: the Android bridge does not read `contentView`; Android only: the iOS bridge does not implement `contentView`] |
 | `CYLSearchView.launchView` | A view of yours under the search bar while the query is empty (QMUI `launchView`): recent searches, hot topics. It fills the space under the bar, replaces the cached-query list and the empty placeholders while it shows, and is hidden as… | `CYLSearchView.launchView` [Android only: the iOS bridge does not implement `launchView`] |
-| `CYLSearchView.launchTagView` | The tag list of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView`), created the first time it is read. Style it directly; it has no background of its own (th… | TODO |
+| `CYLSearchView.launchTagView` | The tag list of the built-in launch view with two sections (`showsHistoryAndSuggestionsLaunchView`; CollectionViewClassifyMenu's `CYLTagListView`), created the first time it is read. Style it directly; it has no background of its own (th… | N/A: no native view handle crosses the bridge |
 | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` | Whether the built-in launch view lists the history and the suggestions together, as the two sections of one tag list (`launchTagView`): the submitted queries of `suggestionCache`, newest first, under the title of `suggestionCacheTitleLab… | `CYLSearchView.showsHistoryAndSuggestionsLaunchView` [Android only: the iOS bridge does not read `showsHistoryAndSuggestionsLaunchView`] |
 | `CYLSearchView.suggestionsSectionTitle` | The title of the suggestions section of that launch view. Nil (the default) is the localized "Popular searches". | `CYLSearchView.suggestionsSectionTitle` [Android only: the iOS bridge does not read `suggestionsSectionTitle`] |
 | `CYLSearchView.showsLaunchViewUntilTextChanges` | Whether a launch view also shows while the field has text, until the person changes that text (typing, deleting, the clear button, a tapped suggestion): the search can open with a text in the field, selected when the bar's `selectsAllOnF… | `CYLSearchView.showsLaunchViewUntilTextChanges` [Android only: the iOS bridge does not read `showsLaunchViewUntilTextChanges`] |

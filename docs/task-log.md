@@ -5708,4 +5708,6 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   the end. Do not merge, do not close #99, do not decide the owner's open questions." (English already; from the
   coordinating session.)
 - Acceptance: 100: every item done, with what did not run named; 60: items 1 to 6 with their light tests.
-- Status: in progress; what ran and what is open is in the pull request description.
+- Status: round 3 pushed (`fa282b1`); the owner then decided (22:54 NZDT, "1、2、3、5 同意"): close #99, move the open
+  items to a tracking pull request, `runPending` not public, `launchTagView` N/A on Flutter and React Native,
+  asynchronous teardown accepted; what ran and what is open is in the pull request description.

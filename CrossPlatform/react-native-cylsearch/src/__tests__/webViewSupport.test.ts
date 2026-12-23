@@ -374,8 +374,8 @@ describe('CYLSearchPageLifecycle (the deterministic part; Hermes support of the 
     const id = CYLSearchPageLifecycle.onPageDealloc({}, () => {
       calls += 1;
     });
-    expect(CYLSearchPageLifecycle.runPending(id)).toBe(true);
-    expect(CYLSearchPageLifecycle.runPending(id)).toBe(false);
+    expect(CYLSearchPageLifecycle['runPending'](id)).toBe(true);
+    expect(CYLSearchPageLifecycle['runPending'](id)).toBe(false);
     expect(calls).toBe(1);
   });
   it('aCancelledTeardownNeverRuns', () => {
@@ -385,7 +385,7 @@ describe('CYLSearchPageLifecycle (the deterministic part; Hermes support of the 
     });
     expect(CYLSearchPageLifecycle.cancelTeardown(target, id)).toBe(true);
     expect(CYLSearchPageLifecycle.cancelTeardown(target, id)).toBe(false);
-    expect(CYLSearchPageLifecycle.runPending(id)).toBe(false);
+    expect(CYLSearchPageLifecycle['runPending'](id)).toBe(false);
   });
   it('cancellingOneTeardownOfAPageKeepsTheOtherRegistered', () => {
     const target = {};

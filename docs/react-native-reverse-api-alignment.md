@@ -14,9 +14,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
-| 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
+| 2026-12-23 | The page load coordinator's names, checked against this table | 100 |
 
-Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / rows).
+Rows: 477; counterpart 446, N/A 31, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -293,16 +293,15 @@ Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchListView.suggestions` | The launch area (the core's suggestion area, shown under the bar while the text is empty): these tags while there is no history, then the history, with its title and clear button (`suggestions`, `showsSuggestionsForEmptyQuery`). | `CYLSearchController.suggestions` |
 | `CYLSearchListView.supportsSwipeToDismissSearch` | A swipe from the edge ends the search (`supportsSwipeToDismissSearch`; Android: the predictive back swipe). | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
 | `CYLSearchLoadErrorPage` | — | `CYLSearchLoadErrorPage`, `CYLSearchLoadErrorPage.init(state:container:)`, `CYLSearchPageLoadCoordinator.container`, `CYLSearchPageLoadCoordinator.errorPage` |
-| `CYLSearchLoadErrorPage.message` | — | TODO |
+| `CYLSearchLoadErrorPage.message` | — | `CYLSearchLoadErrorPage.scenario` (the text of the scenario) |
 | `CYLSearchLoadErrorPage.onRetry` | — | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
 | `CYLSearchLoadErrorPage.placeholderStyle` | — | `CYLSearchLoadErrorPage.scenario` |
-| `CYLSearchLoadErrorPage.retryTitle` | — | TODO |
+| `CYLSearchLoadErrorPage.retryTitle` | — | `CYLSearchLoadErrorPage.scenario` (the text of the scenario) |
 | `CYLSearchLoadErrorPage.state` | — | `CYLSearchLoadErrorPage.init(state:container:)` |
 | `CYLSearchLoadProgressHUD` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD`, `CYLSearchLoadProgressHUD.hud`, `CYLSearchLoadProgressHUD.init(state:container:)` and 2 more |
 | `CYLSearchPageLifecycle` | — | `CYLSearchPageLifecycle` |
 | `CYLSearchPageLifecycle.cancelTeardown` | — | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
 | `CYLSearchPageLifecycle.onPageDealloc` | — | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
-| `CYLSearchPageLifecycle.runPending` | — | TODO |
 | `CYLSearchPageLoadCoordinator` | — | `CYLSearchPageLoadCoordinator`, `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` |
 | `CYLSearchPageLoadCoordinator.addressChanged` | — | `CYLSearchPageLoadCoordinator.addressChanged(_:)` |
 | `CYLSearchPageLoadCoordinator.beginRefreshing` | — | `CYLSearchPageLoadCoordinator.beginRefreshing()` |

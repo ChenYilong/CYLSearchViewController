@@ -571,6 +571,7 @@ to(err, 'retryHandler', f'{err}.onRetry')
 to(err, 'scenario', f'{err}.placeholderStyle', 'the native placeholder image; `message` and `retryTitle` are the texts')
 to(err, 'isShowing', 'CYLSearchPageLoadState.showsFailure', 'the component follows the state you give it')
 to(err, 'init(state:container:)', f'{err} {err}.state', 'the container is its children')
+MANUAL[('CYLSearchView', 'launchTagView')] = 'N/A: no native view handle crosses the bridge'
 MANUAL[(err, 'stop()')] = ('N/A: the component follows the state while it is mounted and stops when it unmounts; '
                            'a native error page object has no component counterpart to stop')
 # Compiled and unit tested, not run on a device: the page load coordinator; the views it creates on iOS are components over the same state.

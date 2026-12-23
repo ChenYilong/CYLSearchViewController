@@ -16,7 +16,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
 | 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 
-Rows: 535; counterpart 522, N/A 9, TODO 4; score 99/100 (counterpart or N/A / rows).
+Rows: 534; counterpart 524, N/A 9, TODO 1; score 99/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -346,12 +346,11 @@ Rows: 535; counterpart 522, N/A 9, TODO 4; score 99/100 (counterpart or N/A / ro
 | `CYLSearchPageLifecycle` | Runs a teardown when a page object (a controller, a state) is garbage collected (iOS `CYLSearchPageLifecycle`). It uses `Finalizer` (Dart 2.17+): the teardown runs asynchronously after the collection, not at once as on iOS, and not at al… | `CYLSearchPageLifecycle` |
 | `CYLSearchPageLifecycle.cancelTeardown` | Cancels the teardown that [onPageDealloc] returned [identifier] for; false when it already ran or was cancelled. | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
 | `CYLSearchPageLifecycle.onPageDealloc` | Calls [teardown] once after [page] is collected; returns the identifier for [cancelTeardown]. | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
-| `CYLSearchPageLifecycle.runPending` | The finalizer's callback: runs the teardown of [identifier] if it is still pending, at most once. | TODO |
 | `CYLSearchPageLoadCoordinator` | Drives the address field, the progress bar, the error page and pull to refresh of a page together (iOS and Android `CYLSearchPageLoadCoordinator`); put [errorPage] in the tree. | `CYLSearchPageLoadCoordinator` |
 | `CYLSearchPageLoadCoordinator.addressChanged` | The address changed without a new load being reported (a redirect, Back, a fragment): the field shows [url]. | `CYLSearchPageLoadCoordinator.addressChanged(_:)` |
 | `CYLSearchPageLoadCoordinator.beginRefreshing` | Shows the refresh indicator and calls [refreshHandler], like a pull; nothing without [refreshHandler] and [scrollView]. | `CYLSearchPageLoadCoordinator.beginRefreshing()` |
-| `CYLSearchPageLoadCoordinator.canGoBack` | Whether the page can go back, set by [historyChanged]; pass it to [CYLSearchBarView.canGoBack] and rebuild on this notifier. | TODO |
-| `CYLSearchPageLoadCoordinator.canGoForward` | Whether the page can go forward, set by [historyChanged]; pass it to [CYLSearchBarView.canGoForward]. | TODO |
+| `CYLSearchPageLoadCoordinator.canGoBack` | Whether the page can go back, set by [historyChanged]; pass it to [CYLSearchBarView.canGoBack] and rebuild on this notifier. | `CYLSearchBarView.canGoBack` (the coordinator sets it on the field) |
+| `CYLSearchPageLoadCoordinator.canGoForward` | Whether the page can go forward, set by [historyChanged]; pass it to [CYLSearchBarView.canGoForward]. | `CYLSearchBarView.canGoForward` (the coordinator sets it on the field) |
 | `CYLSearchPageLoadCoordinator.container` | The widget around the page (the web view); the progress bar and the error page are laid over it. | `CYLSearchPageLoadCoordinator.container` |
 | `CYLSearchPageLoadCoordinator.editingBegan` | Editing started: pass it to [CYLSearchBarView.onBeginEditing]. A new address does not replace what the person types. | N/A: Flutter cannot read the native focus synchronously, so the host reports it |
 | `CYLSearchPageLoadCoordinator.editingEnded` | Editing ended: pass it to [CYLSearchBarView.onEndEditing]. The field shows the address of the page if it changed meanwhile. | N/A: Flutter cannot read the native focus synchronously, so the host reports it |

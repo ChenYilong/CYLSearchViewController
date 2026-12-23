@@ -2,6 +2,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
+import 'package:cyl_search_view_controller/src/cyl_search_page_lifecycle.dart' show cylRunPendingTeardown;
 
 void main() {
   testWidgets('shows only while the load has failed and Retry calls the handler after retryStarted', (tester) async {
@@ -29,8 +30,8 @@ void main() {
     var calls = 0;
     final page = Object();
     final id = CYLSearchPageLifecycle.onPageDealloc(page, () => calls++);
-    expect(CYLSearchPageLifecycle.runPending(id), isTrue);
-    expect(CYLSearchPageLifecycle.runPending(id), isFalse);
+    expect(cylRunPendingTeardown(id), isTrue);
+    expect(cylRunPendingTeardown(id), isFalse);
     expect(CYLSearchPageLifecycle.cancelTeardown(page, id), isFalse);
     final other = Object();
     final id2 = CYLSearchPageLifecycle.onPageDealloc(other, () => calls += 10);
@@ -44,8 +45,8 @@ void main() {
     final first = CYLSearchPageLifecycle.onPageDealloc(page, () => calls += 1);
     final second = CYLSearchPageLifecycle.onPageDealloc(page, () => calls += 10);
     expect(CYLSearchPageLifecycle.cancelTeardown(page, first), isTrue);
-    // The second teardown is still pending and runs once (the finalizer would call runPending the same way).
-    expect(CYLSearchPageLifecycle.runPending(second), isTrue);
+    // The second teardown is still pending and runs once (the finalizer runs it the same way).
+    expect(cylRunPendingTeardown(second), isTrue);
     expect(CYLSearchPageLifecycle.cancelTeardown(page, second), isFalse);
     expect(calls, 10);
   });

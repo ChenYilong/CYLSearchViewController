@@ -427,6 +427,7 @@ to(err, 'retryHandler', f'{err}.retryHandler')
 to(err, 'scenario', f'{err}.message {err}.retryTitle', 'the texts of the failed load; without them the package shows its own in the device language')
 to(err, 'isShowing', 'CYLSearchPageLoadState.showsFailure', 'the widget follows the state you give it')
 to(err, 'init(state:container:)', f'{err}.new {err}.state', 'the container is its `child`')
+MANUAL[('CYLSearchView', 'launchTagView')] = 'N/A: no native view handle crosses the bridge'
 MANUAL[(err, 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '
                            '(`State.dispose`); a native error page object has no widget counterpart to stop')
 to('CYLSearchPageLifecycle', 'onPageDealloc(_:teardown:)', 'CYLSearchPageLifecycle.onPageDealloc', '`Finalizer`, asynchronous')

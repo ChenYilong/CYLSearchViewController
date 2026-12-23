@@ -458,7 +458,7 @@ export class CYLSearchPageLoadCoordinator {
  * Compiled and unit tested, not run on a device: runs a teardown when a page object (a web view ref, a page model) is collected (iOS
  * `CYLSearchPageLifecycle`). It uses `FinalizationRegistry` (Hermes support is for the owner to check): the teardown runs
  * asynchronously after the collection, not on the thread the page is freed on as on iOS, and not at all when the app exits
- * first. The teardown must not capture the page itself.
+ * first. The teardown must not capture the page itself. The asynchronous teardown is accepted (owner, 2026-12-23).
  */
 export class CYLSearchPageLifecycle {
   private static nextIdentifier = 1;
@@ -497,7 +497,7 @@ export class CYLSearchPageLifecycle {
   }
 
   /** The registry's callback: runs the teardown of `identifier` if it is still pending, at most once. */
-  static runPending(identifier: number): boolean {
+  private static runPending(identifier: number): boolean {
     const teardown = CYLSearchPageLifecycle.pending.get(identifier);
     if (teardown === undefined) {
       return false;
