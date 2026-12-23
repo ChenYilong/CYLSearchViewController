@@ -2,7 +2,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { CYLSearchPageLoadState, CYLSearchLoadErrorPage, CYLSearchPageLifecycle } = require('../src/index');
+const { CYLSearchPageLoadState, CYLSearchPageLoadPhase, CYLSearchLoadErrorPage, CYLSearchPageLifecycle } = require('../src/index');
 
 test('the error page shows only while the load has failed', () => {
   const state = new CYLSearchPageLoadState();
@@ -105,4 +105,14 @@ test('collecting the page runs its teardown once', async () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
   }
   assert.equal(calls, 1);
+});
+
+test('the failure text and address are set before an observer sees the failed phase', () => {
+  const state = new CYLSearchPageLoadState();
+  let seen = null;
+  state.addChangeObserver((s) => {
+    if (s.phase === CYLSearchPageLoadPhase.Failed) seen = [s.failureDescription, s.url];
+  });
+  state.pageFailed('https://a.b/', 'offline');
+  assert.deepEqual(seen, ['offline', 'https://a.b/']);
 });

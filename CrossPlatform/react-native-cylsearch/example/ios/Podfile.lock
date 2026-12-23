@@ -2071,8 +2071,8 @@ EXTERNAL SOURCES:
   CYLTabBarController:
     :path: "../vendor/CYLTabBarController"
   CYLTableViewPlaceHolder:
-    :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
     :commit: 60ca8c2e7814e7b9ddee76d525cb5e598f1f206e
+    :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
   CYLUtils:
     :path: "../vendor/CYLTabBarController"
   DoubleConversion:
@@ -2254,8 +2254,8 @@ CHECKOUT OPTIONS:
     :git: https://github.com/ChenYilong/CollectionViewClassifyMenu.git
     :tag: 1.0.0
   CYLTableViewPlaceHolder:
-    :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
     :commit: 60ca8c2e7814e7b9ddee76d525cb5e598f1f206e
+    :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
 
 SPEC CHECKSUMS:
   boost: 8502bfdc46e2804408af2e163049ece181009af4

@@ -5682,3 +5682,6 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - Prompt (English): the original is English.
 - Acceptance: 100: every item of the PR body done. 60: the code on the branch compiles and no open review comment is left.
 - Status: in progress. The score is posted on the pull request, not here, so that it names the head it reviewed.
+- Progress: Ready for Review set; Flutter coordinator widget tests added; failure text and address now set before the
+  `Failed` phase on five platforms; CYLTableViewPlaceHolder in the React Native iOS example pinned by commit (lock edited
+  by hand, `pod install` not rerun).
