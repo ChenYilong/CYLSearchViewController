@@ -18,8 +18,9 @@
   comment on #103; test counts are in its description.
 - Closed (2026-12-24): the collapsed bar over a `UITableViewController` was made by a test probe, not by the product
   (docs/bottom-search-bar.md, "A list that is itself the host").
-- Open (2026-12-24): `testFirstLevelPageInstallsAPushingBar` and `testPlusButtonIsRaisedAboveTheTabBar`
-  (`CYLSearchExampleSearchBarTests`) fail on iOS 17.5 (iPhone 15), on this branch and on `master` at `22a8b39`.
+- Closed (2026-12-24): the two iOS 17.5 failures of `CYLSearchExampleSearchBarTests`. Focus was a core bug (the pushed
+  page's title view was last laid out while transparent); the plus title test read the wrong color.
+
 
 ## TODO (2026-12-24): three open items of #103
 
