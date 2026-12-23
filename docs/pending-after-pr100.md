@@ -67,3 +67,50 @@
 - Acceptance: 100: all three with tests on iOS 27.2, 17.5 and iPad; 60: item 1 fixed and tested.
 - Status: DONE (2026-12-24), tested at `fdcb35e`; counts in docs/bottom-search-bar.md and on #103. Item 1: no product
   bug, the collapse was made by a test probe; tests added.
+
+## DONE (2026-12-24): third review of #103 (ten findings)
+
+- Context: third independent review at `6ff06d5`, 99.2 of 100; table in the comment "Third independent review, at
+  6ff06d5" on #103.
+- Requirements: rows 1 to 10, the swipe back item tried with `axe`, one final run; #103 stays a draft, no merge.
+- Prompt (verbatim, in English already):
+
+  > Your run at 6ff06d5 is accepted. The third independent review scored it 99.2 of 100, no blocker, all eleven earlier
+  > findings fixed. Ten small findings are left; the owner asked for 100. Same branch
+  > (chore/pending-tasks-after-pr100), #103 stays a draft, do not merge.
+  >
+  > Read the table first: the comment "Third independent review, at 6ff06d5" on
+  > https://github.com/ChenYilong/CYLSearchViewController/pull/103. Numbers below are its rows.
+  >
+  > A. Product code
+  > - 1 and 2 are one place, outerTabBarTop in CYLSearchBottomBar.swift. Failing tests first: (1) nested tab bar
+  >   controllers, inner tab bar hidden, a page that names a coveredHeight of 200: the fade must end at the top of that
+  >   cover and a tap in the cover must reach it; (2) the same on an iPad with the tabs at the top: the fade's height
+  >   stays above 0 and a tap above the bar reaches the page. Then use the outer tab bar only if the host names no cover,
+  >   no toolbar shows, the tab bar is in the host's window and its top is at or below the bar's bottom edge. If that
+  >   cannot be done in a few lines, take outerTabBarTop out again and write the iOS 17.5 strip down in
+  >   docs/bottom-search-bar.md as a known limit: a rare strip is better than more special cases.
+  > - 3 (plausible, run it before you change anything): rotate with the keyboard up, portrait to landscape and back, on
+  >   an iPhone and an iPad. The bar must end 8 pt above the keyboard each time. Keep the test. If it passes, change no
+  >   product code and record the run.
+  > - 5: owningController stops at the first view controller.
+  >
+  > B. Tests: 4 (post the floating frame again while the bar is on screen) and 6 (the else branch for the iPad).
+  >
+  > C. Documents and long lines: 7, 8, 9, 10.
+  >
+  > D. The open item "interactive swipe back with the keyboard up": try it with `axe` on the simulator, as you did with
+  > `axe tap`. One long swipe from the left edge (the pop finishes) and one short one (the pop is cancelled), on iOS 27.2
+  > and 17.5: a pushed page with focusesOnAppear in the navigation bar, and a page with the bottom bar. After a cancelled
+  > swipe the bar must be in its right place and the keyboard must not come up on the wrong page; the new completion
+  > block in layoutSubviews does not look at isCancelled. If axe cannot drive the gesture after a few tries, say so and
+  > leave the box open.
+  >
+  > E. One run at the end, on a clean export and your own simulators: iOS 27.2 whole unit suite, iOS 17.5 whole unit
+  > suite, iPad CYLSearchBottomBarTests, core build. Do not run them all at once on this machine. Put the counts, commit
+  > and date in the documents and the description of #103, then report: the head, the counts, which of 1, 2 and 3 were
+  > real, and the result of D.
+
+- Acceptance: 100: rows 1 to 10 closed, D on both iOS versions, the run green; 60: rows 1 and 2 fixed and tested.
+- Status: DONE (2026-12-24), run at `71ab7fe` (counts in docs/bottom-search-bar.md). Row 3: no product change. Open:
+  D on iOS 17.5.

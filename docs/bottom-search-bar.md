@@ -198,8 +198,8 @@ UIKit constraints inside the bar. Do not read `keyboardLayoutGuide` of the bar o
 Known limit (2026-12-24, iPad Pro 11-inch M4, iPadOS 26.5): after a rotation asked for in code
 (`requestGeometryUpdate`) with the keyboard up, `view.keyboardLayoutGuide` stays turned by 90 degrees (in landscape
 `(0, -376, 428, 1210)` in a 1210 x 834 window), so the bar is off its place: it follows the guide. A plain view pinned to
-the guide, with no code of this library, lands in the same place, also with landscape entries in `Info.plist`. Rotating
-the device itself was not tried. On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
+the guide, with no code of this library, lands in the same place. Whether a host meets this outside the test's rotation
+is open: rotating the device itself was not tried. On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
 (`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`, skipped on the iPad).
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
