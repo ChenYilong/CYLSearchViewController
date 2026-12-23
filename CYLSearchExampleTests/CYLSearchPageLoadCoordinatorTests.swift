@@ -94,4 +94,22 @@ final class CYLSearchPageLoadCoordinatorTests: XCTestCase {
         XCTAssertEqual(seen, ["second"])
     }
 
+    func testASecondFailureShowsItsTextOnOnePageAndRetryRemovesIt() {
+        let container = makeContainer()
+        let coordinator = CYLSearchPageLoadCoordinator(container: container)
+        coordinator.pageFailed("example.com/a", description: "first failure")
+        coordinator.pageFailed("example.com/a", description: "second failure")
+        let pages = container.subviews.filter { $0.accessibilityIdentifier == "CYLSearchLoadErrorPage" }
+        XCTAssertEqual(pages.count, 1)
+        func texts(in view: UIView) -> [String] {
+            let own = (view as? UILabel)?.text.map { [$0] } ?? []
+            return own + view.subviews.flatMap { texts(in: $0) }
+        }
+        container.layoutIfNeeded()
+        let shown = pages.first.map { texts(in: $0) } ?? []
+        XCTAssertTrue(shown.contains("second failure"), "\(shown)")
+        XCTAssertFalse(shown.contains("first failure"), "\(shown)")
+        coordinator.retry()
+        XCTAssertFalse(coordinator.errorPage.isShowing)
+    }
 }

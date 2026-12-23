@@ -1739,8 +1739,16 @@ describe('CYLSearchPageLoadCoordinator', () => {
     scroller.handler = other;
     coordinator.stop();
     assert.equal(scroller.handler, other);
+    // A handler set after stop() is ignored.
+    coordinator.refreshHandler = () => {};
+    assert.equal(scroller.handler, other);
+  });
+  it('stop removes the header it installed', () => {
+    const { scroller, coordinator } = make();
     coordinator.refreshHandler = () => {};
     coordinator.stop();
+    assert.equal(scroller.handler, undefined);
+    coordinator.refreshHandler = () => {};
     assert.equal(scroller.handler, undefined);
   });
 });

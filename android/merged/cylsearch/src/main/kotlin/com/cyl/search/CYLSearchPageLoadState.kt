@@ -44,7 +44,7 @@ class CYLSearchPageLoadState internal constructor() {
     private val observers = mutableListOf<Pair<Any, (CYLSearchPageLoadState) -> Unit>>()
 
     /**
-     * Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search
+     * Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address. Any number of observers (the search
      * icon of `CYLSearchBarView.bindLoadState`, a progress bar of the page container); keep the token and pass it to
      * `removeChangeObserver`.
      */

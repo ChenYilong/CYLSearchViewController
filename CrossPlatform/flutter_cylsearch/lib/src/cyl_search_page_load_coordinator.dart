@@ -16,6 +16,7 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
   CYLSearchPageLoadCoordinator({required this.container, this.scrollView, CYLSearchBarWidgetController? searchBarView})
       : _searchBarView = searchBarView {
     _searchBarView?.addListener(_barChanged);
+    _shownGeneration = _searchBarView?.viewGeneration ?? 0;
   }
 
   /// The widget around the page (the web view); the progress bar and the error page are laid over it.
@@ -37,6 +38,7 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
     if (_disposed || identical(value, _searchBarView)) return;
     _searchBarView?.removeListener(_barChanged);
     _searchBarView = value;
+    _shownGeneration = value?.viewGeneration ?? 0;
     value?.addListener(_barChanged);
     _shownURL = null;
     isEditing = false;
@@ -159,9 +161,10 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
   void _barChanged() {
     if (_searchBarView?.isAttached ?? false) {
       // Another native field in the same frame: it has not seen the address.
-      if (_shownURL != null && _searchBarView!.viewGeneration != _shownGeneration) {
+      if (_searchBarView!.viewGeneration != _shownGeneration) {
         isEditing = false;
         _shownURL = null;
+        _shownGeneration = _searchBarView!.viewGeneration;
       }
       _deliver();
     } else {

@@ -266,7 +266,7 @@ Rows: 535; counterpart 522, N/A 9, TODO 4; score 99/100 (counterpart or N/A / ro
 | `CYLSearchBarView.showsTrailingAccessoryViews` | Whether [trailingAccessoryViews] is shown (iOS `showsTrailingAccessoryViews`); true by default. | `CYLSearchBarView.showsTrailingAccessoryViews`, `CYLSearchBarView.showsTrailingAccessoryView` |
 | `CYLSearchBarView.showsVoiceButton` | Shows the voice button while the text is empty (iOS `showsVoiceButton`). | `CYLSearchBarView.showsVoiceButton` |
 | `CYLSearchBarView.submitImage` | An asset for the submit button (iOS `submitImage`). | `CYLSearchBarView.submitImage` |
-| `CYLSearchBarView.text` | The text (iOS `text`); null keeps what the user typed. | `CYLSearchBarView.text` |
+| `CYLSearchBarView.text` | The text (iOS `text`); null keeps what the user typed. A value is applied once, when it changes: to put the same value back after the person typed, call [CYLSearchBarWidgetController.setText]. | `CYLSearchBarView.text` |
 | `CYLSearchBarView.textColor` | The text's color (iOS `textColor`); null keeps the native default. | `CYLSearchBarAppearance.textColor`, `CYLSearchBarView.textColor` |
 | `CYLSearchBarView.textFieldMargins` | The space around the field at rest, on top of the native margins (iOS `textFieldMargins`). | `CYLSearchBarView.textFieldMarginsProvider`, `CYLSearchBarView.textFieldMargins` |
 | `CYLSearchBarView.trailingAccessoryViews` | Widgets of yours beside the field, after it, in order (iOS `trailingAccessoryViews`); Dart only like [leadingView]. | `CYLSearchBarView.trailingAccessoryViews`, `CYLSearchBarView.trailingAccessoryView` |
@@ -379,7 +379,7 @@ Rows: 535; counterpart 522, N/A 9, TODO 4; score 99/100 (counterpart or N/A / ro
 | `CYLSearchPageLoadPhase.idle` | — | `CYLSearchPageLoadPhase.idle` |
 | `CYLSearchPageLoadPhase.loading` | — | `CYLSearchPageLoadPhase.loading` |
 | `CYLSearchPageLoadState` | The state machine of a page load, without views: feed it the events of a page and show what it says. | `CYLSearchPageLoadState` |
-| `CYLSearchPageLoadState.addChangeObserver` | Calls [handler], on the thread of the event, after [phase] or [progress] changed (iOS `addChangeObserver(_:)`). Any number of observers (the search icon of `CYLSearchBarWidgetController.bindLoadState`, a [CYLSearchLoadProgressHUD]); keep… | `CYLSearchPageLoadState.addChangeObserver(_:)` |
+| `CYLSearchPageLoadState.addChangeObserver` | Calls [handler], on the thread of the event, after [phase] or [progress] changed, or a second failure replaced the text or address (iOS `addChangeObserver(_:)`). Any number of observers (the search icon of `CYLSearchBarWidgetController.b… | `CYLSearchPageLoadState.addChangeObserver(_:)` |
 | `CYLSearchPageLoadState.addressChanged` | — | `CYLSearchPageLoadState.addressChanged(_:)` |
 | `CYLSearchPageLoadState.failureDescription` | The description of the failure while [phase] is `failed`, else null. | `CYLSearchPageLoadState.failureDescription` |
 | `CYLSearchPageLoadState.isLoading` | Whether the field shows its stop button: a page is loading. | `CYLSearchPageLoadState.isLoading` |

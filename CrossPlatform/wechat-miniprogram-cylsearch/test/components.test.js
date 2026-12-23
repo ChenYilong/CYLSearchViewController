@@ -415,3 +415,18 @@ test('cyl-search-bar draws the address a coordinator sets on its own model, and 
   coordinator.addressChanged('https://c.d/');
   assert.equal(bar.data.text, 'https://c.d/');
 });
+
+test('an editing bar whose page writes the typed text back keeps its focus as it is', () => {
+  const bar = load('cyl-search-bar')({ editingBar: true });
+  const focusChanges = [];
+  const setData = bar.setData;
+  bar.setData = (values) => {
+    if ('inputFocus' in values) focusChanges.push(values.inputFocus);
+    setData(values);
+  };
+  bar.triggerEvent = (type, detail) => { if (type === 'textchange') bar.set('value', detail.text); };
+  bar.onInput({ detail: { value: 'a' } });
+  bar.onInput({ detail: { value: 'ab' } });
+  assert.deepEqual(focusChanges, []);
+  assert.equal(bar.data.text, 'ab');
+});

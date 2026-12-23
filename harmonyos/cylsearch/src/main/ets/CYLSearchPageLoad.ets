@@ -195,7 +195,7 @@ class CYLSearchPageLoadState {
   }
 
   /**
-   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed (iOS `addChangeObserver(_:)`). Any
+   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address (iOS `addChangeObserver(_:)`). Any
    * number of observers (the search icon of `CYLSearchBarView.bindLoadState`, a `CYLSearchLoadProgressHUD`); keep the
    * token and pass it to `removeChangeObserver`.
    */

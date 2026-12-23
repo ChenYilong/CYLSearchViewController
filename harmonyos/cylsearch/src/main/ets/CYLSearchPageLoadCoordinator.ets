@@ -126,6 +126,9 @@ export class CYLSearchPageLoadCoordinator {
   }
 
   set refreshHandler(value: (() => void) | undefined) {
+    if (this.stopped) {
+      return;
+    }
     this.refreshAction = value;
     const scroller: Scroller | undefined = this.scrollView;
     if (scroller === undefined) {
@@ -263,16 +266,15 @@ export class CYLSearchPageLoadCoordinator {
    * Unit tested on the host, not built with hvigor.
    */
   stop(): void {
-    // Also after an earlier stop(): a header installed since then goes too.
-    if (this.refreshInstalled.value) {
-      this.refreshHandler = undefined;
-    }
     if (this.stopped) {
       return;
     }
     // The page is left first: the error page hides, and the observers of the host that draw it are told.
     this.state.pageLeft();
     this.render();
+    if (this.refreshInstalled.value) {
+      this.refreshHandler = undefined;
+    }
     this.stopped = true;
     this.progressHUD.stop();
     this.errorPage.stop();

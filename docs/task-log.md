@@ -5697,3 +5697,15 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   folders, no force push." (English already; from the coordinating session.)
 - Acceptance: 100: every item fixed with a test where one can run; 60: the two-line and SonarCloud items and tests.
 - Status: fixes pushed (`9beb6f2`); `CylsearchBarView.mm` not compiled, Windows and device checks open; see the pull request.
+
+## TODO (2026-12-23): PR 100, third review round
+
+- Context: reviewers scored head `0ede089` at 97.3 for code, tests and docs; no blocker.
+- Requirements: Flutter Discover `setText`, mini program focus on a written-back text, two SonarCloud issues, the
+  HarmonyOS error view redraw, an iOS test of the rebuilt error page, `refreshHandler` after `stop()`, documents, the
+  pull request description, then one React Native iOS compile and one Flutter Android build.
+- Prompt (verbatim): "PR 100 round 3. [...] This list closes the code part. Same branch, same workspace, one push at
+  the end. Do not merge, do not close #99, do not decide the owner's open questions." (English already; from the
+  coordinating session.)
+- Acceptance: 100: every item done, with what did not run named; 60: items 1 to 6 with their light tests.
+- Status: in progress; what ran and what is open is in the pull request description.

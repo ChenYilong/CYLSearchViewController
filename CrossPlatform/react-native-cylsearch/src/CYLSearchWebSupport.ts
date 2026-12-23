@@ -143,7 +143,7 @@ export class CYLSearchPageLoadState {
   }
 
   /**
-   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed (`addChangeObserver(_:)`). Any number
+   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address (`addChangeObserver(_:)`). Any number
    * of observers (the search icon of `useCYLSearchLoadState`, a `CYLSearchLoadProgressHUD`); keep the token and pass it to
    * `removeChangeObserver`.
    */
@@ -308,7 +308,8 @@ export class CYLSearchPageLoadState {
 /**
  * Compiled and unit tested, not run on a device: the address field a `CYLSearchPageLoadCoordinator` drives (`searchBarView`): the fields of
  * a `CYLSearchBarView` that follow a page. The app keeps them in its state and passes them as the bar's props `text`,
- * `isLoading`, `canGoBack` and `canGoForward`; `isActive` says the person is editing (`CYLSearchBarState.isActive`).
+ * `isLoading`, `canGoBack` and `canGoForward`; `isActive` says the person is editing (set it from the bar's
+ * `onActiveChange`).
  */
 export type CYLSearchPageLoadBar = {
   text: string;
@@ -339,7 +340,7 @@ export class CYLSearchPageLoadCoordinator {
   refreshHandler: (() => void) | null = null;
 
   private bar: CYLSearchPageLoadBar | null = null;
-  private onChange: (() => void) | null = null;
+  private readonly onChange: (() => void) | null = null;
   private shownURL: string | null = null;
 
   /**

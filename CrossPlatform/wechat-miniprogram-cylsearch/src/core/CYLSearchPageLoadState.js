@@ -26,7 +26,7 @@ class CYLSearchPageLoadState {
   get progress() { return this.progressValue; }
 
   /**
-   * Calls `handler(state)` after `phase` or `progress` changed (iOS `addChangeObserver(_:)`); any number of observers.
+   * Calls `handler(state)` after `phase` or `progress` changed, or a second failure replaced the text or address (iOS `addChangeObserver(_:)`); any number of observers.
    * Returns the token for `removeChangeObserver`.
    */
   addChangeObserver(handler) {

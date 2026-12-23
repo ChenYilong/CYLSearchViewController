@@ -98,8 +98,17 @@ test('stop removes only a handler it installed', () => {
   target.refreshHandler = other;
   coordinator.stop();
   assert.equal(target.refreshHandler, other);
+  // A handler set after stop() is ignored.
+  coordinator.refreshHandler = () => {};
+  assert.equal(target.refreshHandler, other);
+});
+
+test('stop removes the handler it installed', () => {
+  const { target, coordinator } = make();
   coordinator.refreshHandler = () => {};
   coordinator.stop();
+  assert.equal(target.refreshHandler, undefined);
+  coordinator.refreshHandler = () => {};
   assert.equal(target.refreshHandler, undefined);
 });
 

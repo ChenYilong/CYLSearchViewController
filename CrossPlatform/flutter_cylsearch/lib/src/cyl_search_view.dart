@@ -1958,7 +1958,8 @@ class CYLSearchBarView extends StatefulWidget {
   /// The placeholder (iOS `placeholder`).
   final String? placeholder;
 
-  /// The text (iOS `text`); null keeps what the user typed.
+  /// The text (iOS `text`); null keeps what the user typed. A value is applied once, when it changes: to put the same
+  /// value back after the person typed, call [CYLSearchBarWidgetController.setText].
   final String? text;
 
   /// Shows Cancel after the field (iOS `showsCancelButton`).

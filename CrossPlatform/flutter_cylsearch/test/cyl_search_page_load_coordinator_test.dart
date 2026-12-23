@@ -213,6 +213,13 @@ void main() {
       ..attach(const MethodChannel('cyl_coordinator_swap'));
     await Future<void>.delayed(Duration.zero);
     expect(texts, ['https://a.b/', 'https://a.b/']);
+    coordinator.editingBegan();
+    bar
+      ..attach(null)
+      ..attach(const MethodChannel('cyl_coordinator_swap'));
+    await Future<void>.delayed(Duration.zero);
+    expect(coordinator.isEditing, isFalse);
+    expect(texts, ['https://a.b/', 'https://a.b/', 'https://a.b/']);
   });
 
 }

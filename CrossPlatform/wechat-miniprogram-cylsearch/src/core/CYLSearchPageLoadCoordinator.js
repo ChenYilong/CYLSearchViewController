@@ -68,6 +68,7 @@ class CYLSearchPageLoadCoordinator {
   }
 
   set refreshHandler(handler) {
+    if (this.stopped) return;
     this.refreshHandlerValue = handler;
     if (!this.scrollView) return;
     CYLSearchView.setRefreshHandler(handler ? () => this.pulled() : undefined, this.scrollView);
@@ -138,12 +139,11 @@ class CYLSearchPageLoadCoordinator {
    * in `deinit`): the progress and the error page stop, and the refresh handler this coordinator installed is removed.
    */
   stop() {
-    // Also after an earlier stop(): a handler set since then goes too.
-    if (this.refreshHandlerValue) this.refreshHandler = undefined;
     if (this.stopped) return;
     // The page is left first: the error page hides and the field leaves its loading state.
     this.state.pageLeft();
     this.render();
+    if (this.refreshHandlerValue) this.refreshHandler = undefined;
     this.stopped = true;
     this.progressHUD.stop();
     this.errorPage.stop();
