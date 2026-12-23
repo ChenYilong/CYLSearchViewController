@@ -146,6 +146,8 @@ class CYLSearchBottomBarTest {
         // A floating keyboard or a hardware keyboard's strip: the bar stays above the tab bar.
         assertEquals(92, at(true, 0, below = 0))
         assertEquals(92, at(true, 40, below = 0))
+        // A strip higher than the navigation bar and lower than the tab bar.
+        assertEquals(92, at(true, 60, below = 0))
         assertEquals(808, at(true, 800, below = 0))
     }
 

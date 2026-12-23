@@ -283,7 +283,9 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
             if (animating) return maxOf(rest, overKeyboard)
             // A floating keyboard or a hardware keyboard's strip covers no more than the system bars: the bar stays.
             if (!cover.keyboardVisible || cover.keyboard <= cover.systemBars) return rest
-            return overKeyboard
+            // A keyboard or input strip over the page never takes the bar below its resting place (a low one would, under the
+            // tab bar). A window resized for the keyboard already ends at it: the bar sits on that end.
+            return if (cover.keyboard > cover.below) maxOf(rest, overKeyboard) else overKeyboard
         }
     }
 }

@@ -43,7 +43,7 @@ written anew in UIKit; no code is copied.
 
 | Platform | State |
 |:---|:---|
-| Android | Seen on API 37 (Liquid Glass): at rest, keyboard up, light and dark, landscape at rest. Seen on API 34 with three-button navigation: at rest in Liquid Glass and flat, the end of the list, dark and landscape (flat). On API 34 and older the window resizes for the keyboard and the tab bar rises above it, over the search field: that is fixed in CYLTabBarController (branch `fix/android-tabbar-above-keyboard`), and the pin here is still to move |
+| Android | Seen on API 37 (Liquid Glass): at rest, keyboard up, light and dark, landscape at rest. Seen on API 34 with three-button navigation: at rest in Liquid Glass and flat, the end of the list, dark and landscape (flat). On API 34 and older the window resizes for the keyboard and the tab bar rises above it, over the search field: that is being fixed in CYLTabBarController (branch `fix/android-tabbar-above-keyboard`), and the pin here is still to move |
 | HarmonyOS | Seen: at rest and keyboard up, light (Liquid Glass) |
 | Flutter (Android) | Seen: at rest and keyboard up, light, at 724849e8, where the gap over the glass capsule was about 40 dp. The demo now runs behind the tab bar and passes the covered height: 21 is UNVERIFIED on a running build |
 | React Native (Android) | Seen: at rest and keyboard up, light, at 6609c7c2, where the gap was about 38 dp. The same change as Flutter: UNVERIFIED on a running build |
