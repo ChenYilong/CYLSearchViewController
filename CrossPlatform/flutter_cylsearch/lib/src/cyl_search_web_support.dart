@@ -183,6 +183,9 @@ class CYLSearchPageLoadState {
   }
 
   void pageFailed(String? url, String? description) {
+    // A second failure changes no phase, so the observers are told here.
+    final replaced = phase == CYLSearchPageLoadPhase.failed &&
+        (failureDescription != description || (url != null && url != this.url));
     _failedBeforeStart = _startReported && (url == null || url == this.url) ? null : url;
     _startReported = false;
     isRefreshing = false;
@@ -190,6 +193,7 @@ class CYLSearchPageLoadState {
     failureDescription = description;
     if (url != null) this.url = url;
     _setPhase(CYLSearchPageLoadPhase.failed);
+    if (replaced) _notify();
   }
 
   void pageLeft() {

@@ -8,7 +8,7 @@ const texts = {
 
 /** The texts for a language tag ("zh-TW", "ja-JP"): Traditional Chinese for Hant, TW, HK and MO, English for an unknown language. */
 export function cylSearchLoadErrorTexts(tag: string) {
-  const [language, ...rest] = tag.replace(/_/g, '-').split('-');
+  const [language, ...rest] = tag.replaceAll('_', '-').split('-');
   if (language === 'zh') {
     const traditional =
       rest.includes('Hant') ||

@@ -159,9 +159,12 @@ class CYLSearchPageLoadState internal constructor() {
         startReported = false
         isRefreshing = false
         // The text and the address first: an observer called by the phase change reads both (as on iOS).
+        // A second failure changes no phase, so the observers are told here.
+        val replaced = phase == CYLSearchPageLoadPhase.Failed && (failureDescription != description || (url != null && url != this.url))
         failureDescription = description
         if (url != null) this.url = url
         phase = CYLSearchPageLoadPhase.Failed
+        if (replaced) notifyObservers()
     }
 
     internal fun pageLeft() {

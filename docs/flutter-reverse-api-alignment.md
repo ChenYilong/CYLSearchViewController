@@ -16,7 +16,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
 | 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 
-Rows: 534; counterpart 522, N/A 8, TODO 4; score 99/100 (counterpart or N/A / rows).
+Rows: 535; counterpart 522, N/A 9, TODO 4; score 99/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -302,6 +302,7 @@ Rows: 534; counterpart 522, N/A 8, TODO 4; score 99/100 (counterpart or N/A / ro
 | `CYLSearchBarWidgetController.submit` | Submits the current text (iOS `submit()`). False when the text is empty, or while [CYLSearchBarView.shouldSubmitText] is still to answer. | `CYLSearchBarView.submit()` |
 | `CYLSearchBarWidgetController.submitFromKeyboard` | What the keyboard's search key does (iOS and Android `submitFromKeyboard()`): [submit], and on an [CYLSearchBarView.editingBar] the editing submit ([CYLSearchBarView.onEditingSubmitted]). | `CYLSearchBarView.submitFromKeyboard()` |
 | `CYLSearchBarWidgetController.submittedAddress` | The address the bar's text stands for (iOS and Android `submittedAddress`): a web address completed, any other text searched with [CYLSearchBarView.searchEngineURLTemplate]; empty when the field is empty. | `CYLSearchBarView.submittedAddress` |
+| `CYLSearchBarWidgetController.viewGeneration` | Counts the native views this controller was given, for the package's page load coordinator. | N/A: tells the package's coordinator that the native view was replaced |
 | `CYLSearchIconEngines` | The animation engines that can play the animated search icon, by the type names of CYLAnimatedItem (iOS `CYLSearchIconEngines`). An engine is in the app when the app adds its animation library (Android: the Gradle dependency of the engin… | `CYLSearchIconEngines` |
 | `CYLSearchIconEngines.all` | Every engine type, in the order the bar prefers one when the app names none and only one is in the build. | `CYLSearchIconEngines.all` |
 | `CYLSearchIconEngines.available` | The engines the app loaded (iOS and Android `available`); GIF is decoded by the platform, so it is always in the list. Empty where the native half is missing. | `CYLSearchIconEngines.available` |

@@ -255,6 +255,11 @@ export class CYLSearchPageLoadState {
   }
 
   pageFailed(url: string | null, description: string | null): void {
+    // A second failure changes no phase, so the observers are told here.
+    const replaced =
+      this.phase === CYLSearchPageLoadPhase.Failed &&
+      (this.failureDescription !== description ||
+        (url != null && url !== this.url));
     this.failedBeforeStart =
       this.startReported && (url == null || url === this.url) ? null : url;
     this.startReported = false;
@@ -265,6 +270,9 @@ export class CYLSearchPageLoadState {
       this.url = url;
     }
     this.setPhase(CYLSearchPageLoadPhase.Failed);
+    if (replaced) {
+      this.notifyObservers();
+    }
   }
 
   pageLeft(): void {
@@ -331,7 +339,7 @@ export class CYLSearchPageLoadCoordinator {
   refreshHandler: (() => void) | null = null;
 
   private bar: CYLSearchPageLoadBar | null = null;
-  private readonly onChange: (() => void) | null;
+  private onChange: (() => void) | null = null;
   private shownURL: string | null = null;
 
   /**
@@ -342,8 +350,9 @@ export class CYLSearchPageLoadCoordinator {
     onChange: (() => void) | null = null
   ) {
     this.bar = searchBarView;
-    this.onChange = onChange;
     this.render();
+    // Set after the first draw: nothing has changed yet, and the owner is still constructing.
+    this.onChange = onChange;
   }
 
   /**

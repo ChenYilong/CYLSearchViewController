@@ -26,6 +26,7 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
 
   CYLSearchBarWidgetController? _searchBarView;
   String? _shownURL;
+  int _shownGeneration = 0;
   Completer<void>? _pull;
   bool _disposed = false;
   final _refreshKey = GlobalKey<RefreshIndicatorState>();
@@ -33,7 +34,7 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
   /// The address field, or null: its text follows the page's address; [state] `isLoading` and [canGoBack] feed its widget.
   CYLSearchBarWidgetController? get searchBarView => _searchBarView;
   set searchBarView(CYLSearchBarWidgetController? value) {
-    if (_disposed) return;
+    if (_disposed || identical(value, _searchBarView)) return;
     _searchBarView?.removeListener(_barChanged);
     _searchBarView = value;
     value?.addListener(_barChanged);
@@ -157,6 +158,11 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
   // The bar's native view came or went. It can be told during a rebuild of the host, so this never notifies.
   void _barChanged() {
     if (_searchBarView?.isAttached ?? false) {
+      // Another native field in the same frame: it has not seen the address.
+      if (_shownURL != null && _searchBarView!.viewGeneration != _shownGeneration) {
+        isEditing = false;
+        _shownURL = null;
+      }
       _deliver();
     } else {
       // A field that is gone is not edited, and its successor has not seen the address.
@@ -171,6 +177,7 @@ class CYLSearchPageLoadCoordinator extends ChangeNotifier {
     final bar = _searchBarView;
     if (_disposed || bar == null || !bar.isAttached || isEditing || url == null || url == _shownURL) return;
     _shownURL = url;
+    _shownGeneration = bar.viewGeneration;
     bar.setText(url);
   }
 

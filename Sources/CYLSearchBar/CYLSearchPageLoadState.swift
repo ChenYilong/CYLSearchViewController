@@ -161,9 +161,12 @@ public final class CYLSearchPageLoadState: NSObject {
         startReported = false
         isRefreshing = false
         // The text and the address first: the observers run when the phase changes, and the error page reads them then.
+        // A second failure changes no phase, so the observers are told here.
+        let replaced = phase == .failed && (failureDescription != description || (url != nil && url != self.url))
         failureDescription = description
         if let url { self.url = url }
         phase = .failed
+        if replaced { notifyObservers() }
     }
 
     /**

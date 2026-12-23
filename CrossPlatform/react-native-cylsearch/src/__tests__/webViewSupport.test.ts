@@ -418,3 +418,15 @@ describe('CYLSearchPageLifecycle (the deterministic part; Hermes support of the 
     }
   });
 });
+
+describe('a second failure', () => {
+  it('tells the observers of the new text once', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageFailed('https://a.b/', 'first');
+    const seen: (string | null)[] = [];
+    state.addChangeObserver((s) => seen.push(s.failureDescription));
+    state.pageFailed('https://a.b/', 'second');
+    state.pageFailed('https://a.b/', 'second');
+    expect(seen).toEqual(['second']);
+  });
+});

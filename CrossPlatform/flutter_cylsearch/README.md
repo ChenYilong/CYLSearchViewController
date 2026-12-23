@@ -72,8 +72,8 @@ The native views use the app's theme brightness (`Theme.of(context)`), whatever 
   as a composite build that substitutes it (`example/android/settings.gradle.kts`). A composite build allows one
   Android Gradle plugin version, so `android/merged` and the app use AGP 8.11.1 and Kotlin 2.2.20 (Flutter 3.47's
   minimums).
-- iOS: CocoaPods (Swift Package Manager is off in the example: the plugin depends on the CYLSearchViewController pod).
-  The app links pods as static frameworks, as CollectionViewClassifyMenu and CYLTableViewPlaceHolder are.
+- iOS: the example uses Swift Package Manager and has no Podfile (next section). An iOS build of the plugin from this
+  repository needs Flutter 3.50 or later.
 
 Tests: `flutter test` (the parameters and events of both widgets). Details and screenshots:
 `docs/android-and-cross-platform.md`.
@@ -82,5 +82,5 @@ Tests: `flutter test` (the parameters and events of both widgets). Details and s
 
 The plugin's iOS side has a `Package.swift`. An app that enables Flutter's Swift Package Manager support
 (`flutter: config: enable-swift-package-manager: true` in its `pubspec.yaml`) needs no Podfile for this plugin. It takes the published
-`CYLSearchViewController-Swift` (from 0.1.0) with no animation engine. The example in this folder still uses CocoaPods, because its tab bar
-plugin does not build with Swift Package Manager yet.
+`CYLSearchViewController-Swift` (from 0.1.5) with no animation engine. The example in this folder uses Swift Package
+Manager and has no Podfile.

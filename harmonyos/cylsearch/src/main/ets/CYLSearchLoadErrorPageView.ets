@@ -28,7 +28,7 @@ struct CYLSearchLoadErrorPageHost {
  * Draws a `CYLSearchLoadErrorPage` (iOS: the placeholder over the container) while `page.isShowing`: `scenario` (iOS
  * `CYLSearchLoadErrorPage.scenario`, `PageLoadFailed` by default; set it before the failure) with a Retry button that calls
  * `page.retry()`. The page's `failureDescription` goes in as the detail of the failed-load components. Place it over the page
- * in a `Stack` and pass `showing` from the state's change observer (this view draws what it is given).
+ * in a `Stack` and pass `showing` and `detail` (`page.failureDescription`) from the state's change observer (this view draws what it is given).
  */
 @ComponentV2
 export struct CYLSearchLoadErrorPageView {
@@ -42,9 +42,10 @@ export struct CYLSearchLoadErrorPageView {
   /** Built when the error page starts to show, so the failure description of that failure reaches the placeholder. */
   @Local model: CYLPlaceholderStackViewModel = CYLPlaceholderStackViewModel.initWithScenario(CYLPlaceholderScenario.PageLoadFailed);
 
-  // UNVERIFIED: a new failure while the page is already showing keeps the first failureDescription unless the host sets `showing` to
-  // false and true again; whether the observer can fire that way is for the emulator run.
-  @Monitor('showing')
+  /** The page's `failureDescription`, set by the host with `showing`: a second failure builds the placeholder again. */
+  @Param detail: string | null = null;
+
+  @Monitor('showing', 'detail')
   onShowingChanged(): void {
     if (this.showing) {
       this.model = this.makeModel();

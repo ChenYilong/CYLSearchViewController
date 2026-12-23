@@ -84,4 +84,14 @@ final class CYLSearchPageLoadCoordinatorTests: XCTestCase {
         }
         XCTAssertNotNil(scrollView.cylHeader)
     }
+    func testASecondFailureTellsTheObserversOfTheNewText() {
+        let state = CYLSearchPageLoadState()
+        state.pageFailed("example.com/a", description: "first")
+        var seen: [String?] = []
+        state.addChangeObserver { seen.append($0.failureDescription) }
+        state.pageFailed("example.com/a", description: "second")
+        state.pageFailed("example.com/a", description: "second")
+        XCTAssertEqual(seen, ["second"])
+    }
+
 }

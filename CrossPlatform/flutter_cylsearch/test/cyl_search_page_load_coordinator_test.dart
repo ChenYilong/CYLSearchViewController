@@ -191,4 +191,28 @@ void main() {
     expect(find.text('Offline'), findsOneWidget);
     expect(find.text('Again'), findsOneWidget);
   });
+  test('a second failure tells the observers of the new text once', () {
+    final state = CYLSearchPageLoadState()..pageFailed('https://a.b/', 'first');
+    final seen = <String?>[];
+    state.addChangeObserver((s) => seen.add(s.failureDescription));
+    state.pageFailed('https://a.b/', 'second');
+    state.pageFailed('https://a.b/', 'second');
+    expect(seen, ['second']);
+  });
+
+  test('the same controller keeps what is typed; a native field swapped in one frame gets the address', () async {
+    final texts = mockBar('cyl_coordinator_swap');
+    final bar = CYLSearchBarWidgetController()..attach(const MethodChannel('cyl_coordinator_swap'));
+    final coordinator = CYLSearchPageLoadCoordinator(container: const SizedBox(), searchBarView: bar);
+    coordinator.pageStarted('https://a.b/');
+    coordinator.searchBarView = bar;
+    await Future<void>.delayed(Duration.zero);
+    expect(texts, ['https://a.b/']);
+    bar
+      ..attach(null)
+      ..attach(const MethodChannel('cyl_coordinator_swap'));
+    await Future<void>.delayed(Duration.zero);
+    expect(texts, ['https://a.b/', 'https://a.b/']);
+  });
+
 }

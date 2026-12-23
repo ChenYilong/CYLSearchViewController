@@ -99,6 +99,9 @@ class CYLSearchPageLoadState {
   }
 
   pageFailed(url, description) {
+    // A second failure changes no phase, so the observers are told here.
+    const replaced = this.phase === CYLSearchPageLoadPhase.Failed &&
+      (this.failureDescription !== description || (url != null && url !== this.url));
     this.failedBeforeStart = this.startReported && (url == null || url === this.url) ? null : url ?? null;
     this.startReported = false;
     this.isRefreshing = false;
@@ -106,6 +109,9 @@ class CYLSearchPageLoadState {
     this.failureDescription = description == null ? null : description;
     if (url != null) this.url = url;
     this.setPhase(CYLSearchPageLoadPhase.Failed);
+    if (replaced) {
+      this.notifyObservers();
+    }
   }
 
   pageLeft() {

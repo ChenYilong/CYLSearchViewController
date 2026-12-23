@@ -89,10 +89,10 @@ describe('CYLSearchPageLoadCoordinator', () => {
       newBar(),
       () => changes++
     );
-    const before = changes;
+    expect(changes).toBe(0);
     coordinator.addressChanged('https://a.com/');
     coordinator.historyChanged(false, false);
-    expect(changes).toBe(before + 2);
+    expect(changes).toBe(2);
     coordinator.refreshHandler = () => pulled++;
     coordinator.beginRefreshing();
     coordinator.beginRefreshing();

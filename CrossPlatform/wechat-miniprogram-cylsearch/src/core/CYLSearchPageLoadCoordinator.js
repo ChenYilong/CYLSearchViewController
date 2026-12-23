@@ -43,6 +43,7 @@ class CYLSearchPageLoadCoordinator {
     this.refreshHandlerValue = undefined;
     this.shownURL = undefined;
     this.sentBarValues = {};
+    this.stopped = false;
     this.searchBarViewValue = undefined;
     this.searchBarView = searchBarView;
   }
@@ -53,6 +54,7 @@ class CYLSearchPageLoadCoordinator {
   }
 
   set searchBarView(bar) {
+    if (this.stopped) return;
     if (this.searchBarViewValue) this.searchBarViewValue.unbindLoadState();
     this.searchBarViewValue = bar;
     if (bar) bar.bindLoadState(this.state);
@@ -109,6 +111,7 @@ class CYLSearchPageLoadCoordinator {
 
   /** UNVERIFIED (static, not run in the WeChat developer tool): whether the page can go back and forward: enables the field's back and forward buttons. */
   historyChanged(canGoBack, canGoForward) {
+    if (this.stopped) return;
     const bar = this.searchBarView;
     if (!bar) return;
     bar.canGoBack = canGoBack;
@@ -118,6 +121,7 @@ class CYLSearchPageLoadCoordinator {
 
   /** UNVERIFIED (static, not run in the WeChat developer tool): what the Retry button does: the error page goes away, the loading state starts, `retryHandler` is called. */
   retry() {
+    if (this.stopped) return;
     this.state.retryStarted();
     this.render();
     if (typeof this.retryHandler === 'function') this.retryHandler();
@@ -125,6 +129,7 @@ class CYLSearchPageLoadCoordinator {
 
   /** UNVERIFIED (static, not run in the WeChat developer tool): shows the refresh indicator of `scrollView` and calls `refreshHandler`, like a pull. */
   beginRefreshing() {
+    if (this.stopped) return;
     if (this.scrollView) CYLSearchView.beginRefreshing(this.scrollView);
   }
 
@@ -133,12 +138,20 @@ class CYLSearchPageLoadCoordinator {
    * in `deinit`): the progress and the error page stop, and the refresh handler this coordinator installed is removed.
    */
   stop() {
+    // Also after an earlier stop(): a handler set since then goes too.
+    if (this.refreshHandlerValue) this.refreshHandler = undefined;
+    if (this.stopped) return;
+    // The page is left first: the error page hides and the field leaves its loading state.
+    this.state.pageLeft();
+    this.render();
+    this.stopped = true;
     this.progressHUD.stop();
     this.errorPage.stop();
-    if (this.refreshHandlerValue) this.refreshHandler = undefined;
+    if (this.searchBarViewValue) this.searchBarViewValue.unbindLoadState();
   }
 
   pulled() {
+    if (this.stopped) return;
     this.state.refreshStarted();
     this.render();
     if (typeof this.refreshHandlerValue === 'function') this.refreshHandlerValue();
@@ -150,6 +163,7 @@ class CYLSearchPageLoadCoordinator {
 
   // The field's text and the refresh indicator; the progress, the error page and the field's `isLoading` follow the state themselves.
   render() {
+    if (this.stopped) return;
     const bar = this.searchBarView;
     const url = this.state.url;
     if (bar && url != null && url !== this.shownURL && !bar.isEditing) {

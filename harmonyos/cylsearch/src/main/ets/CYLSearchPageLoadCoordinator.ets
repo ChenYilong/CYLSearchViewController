@@ -67,6 +67,7 @@ export class CYLSearchPageLoadCoordinator {
   private searchBar: CYLSearchBarView | undefined = undefined;
   private refreshAction: (() => void) | undefined = undefined;
   private shownURL: string | null = null;
+  private stopped: boolean = false;
   private readonly refreshInstalled: CYLSearchRefreshInstalled = new CYLSearchRefreshInstalled();
 
   /**
@@ -216,6 +217,9 @@ export class CYLSearchPageLoadCoordinator {
    * Not run on a device.
    */
   historyChanged(canGoBack: boolean, canGoForward: boolean): void {
+    if (this.stopped) {
+      return;
+    }
     const bar: CYLSearchBarView | undefined = this.searchBar;
     if (bar === undefined) {
       return;
@@ -230,6 +234,9 @@ export class CYLSearchPageLoadCoordinator {
    * Not run on a device.
    */
   retry(): void {
+    if (this.stopped) {
+      return;
+    }
     this.state.retryStarted();
     this.retried();
   }
@@ -241,6 +248,9 @@ export class CYLSearchPageLoadCoordinator {
    * Not run on a device.
    */
   beginRefreshing(): void {
+    if (this.stopped) {
+      return;
+    }
     if (this.scrollView !== undefined) {
       CYLSearchView.beginRefreshingIn(this.scrollView);
     }
@@ -253,15 +263,26 @@ export class CYLSearchPageLoadCoordinator {
    * Unit tested on the host, not built with hvigor.
    */
   stop(): void {
-    this.progressHUD.stop();
-    this.errorPage.stop();
+    // Also after an earlier stop(): a header installed since then goes too.
     if (this.refreshInstalled.value) {
       this.refreshHandler = undefined;
     }
+    if (this.stopped) {
+      return;
+    }
+    // The page is left first: the error page hides, and the observers of the host that draw it are told.
+    this.state.pageLeft();
+    this.render();
+    this.stopped = true;
+    this.progressHUD.stop();
+    this.errorPage.stop();
   }
 
   // After the state left the failure (`retry()`, or the error page's Retry button, which calls `state.retryStarted()` itself).
   private retried(): void {
+    if (this.stopped) {
+      return;
+    }
     this.render();
     this.retryHandler?.();
   }
@@ -274,6 +295,9 @@ export class CYLSearchPageLoadCoordinator {
 
   // Shows the state in the field and the refresh indicator; the progress bar and the error page follow the state themselves.
   private render(): void {
+    if (this.stopped) {
+      return;
+    }
     const bar: CYLSearchBarView | undefined = this.searchBar;
     if (bar !== undefined) {
       bar.isLoading = this.state.isLoading;

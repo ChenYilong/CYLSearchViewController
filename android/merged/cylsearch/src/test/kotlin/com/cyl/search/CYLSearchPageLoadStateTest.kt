@@ -256,4 +256,15 @@ class CYLSearchPageLoadStateTest {
         state.addressChanged(null)
         assertEquals("https://example.com/#section", state.url)
     }
+
+    @Test
+    fun aSecondFailureTellsTheObservers() {
+        val state = CYLSearchPageLoadState()
+        state.pageFailed(page, "first")
+        val seen = mutableListOf<String?>()
+        state.addChangeObserver { seen.add(it.failureDescription) }
+        state.pageFailed(page, "second")
+        state.pageFailed(page, "second")
+        assertEquals(listOf("second"), seen)
+    }
 }

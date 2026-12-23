@@ -5687,3 +5687,13 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - Progress: Ready for Review set; Flutter coordinator widget tests added; failure text and address now set before the
   `Failed` phase on five platforms; CYLTableViewPlaceHolder in the React Native iOS example pinned by commit (lock edited
   by hand, `pod install` not rerun).
+
+## TODO (2026-12-23): PR 100, second review round
+
+- Context: independent review of head `3b1c38a7` (no blocker; 94.25 for the code).
+- Requirements: fix the page load findings (mini program shared model, React Native recycle, Flutter `text`, `stop()`,
+  second failure, Flutter coordinator, React Native constructor), the small items and the documents, in one push.
+- Prompt (verbatim): "Second round for PR 100. [...] Please fix the list below in one push. Do not merge, do not rename
+  folders, no force push." (English already; from the coordinating session.)
+- Acceptance: 100: every item fixed with a test where one can run; 60: the two-line and SonarCloud items and tests.
+- Status: in progress; what ran and what is open is in the pull request description.

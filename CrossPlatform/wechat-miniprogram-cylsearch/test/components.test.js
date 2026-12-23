@@ -402,3 +402,16 @@ test('cyl-search: the launch view with two sections holds the address until the 
   search.onStopButtonClicked();
   assert.equal(search.events.at(-1)[0], 'stopbuttonclicked');
 });
+
+test('cyl-search-bar draws the address a coordinator sets on its own model, and typed text reaches it', () => {
+  const { CYLSearchPageLoadCoordinator } = require('../src/index');
+  const bar = load('cyl-search-bar')();
+  const page = { setData: (values) => { if ('searchBarText' in values) bar.set('value', values.searchBarText); } };
+  const coordinator = new CYLSearchPageLoadCoordinator(page, undefined, bar.model);
+  coordinator.pageStarted('https://a.b/');
+  assert.equal(bar.data.text, 'https://a.b/');
+  bar.onInput({ detail: { value: 'typed' } });
+  assert.equal(coordinator.searchBarView.text, 'typed');
+  coordinator.addressChanged('https://c.d/');
+  assert.equal(bar.data.text, 'https://c.d/');
+});

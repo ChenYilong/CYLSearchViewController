@@ -102,3 +102,19 @@ test('stop removes only a handler it installed', () => {
   coordinator.stop();
   assert.equal(target.refreshHandler, undefined);
 });
+
+test('after stop() a failed page is hidden and later events reach nothing', () => {
+  const sent = [];
+  const bar = new CYLSearchBarView();
+  const coordinator = new CYLSearchPageLoadCoordinator({ setData: (values) => sent.push(values) }, undefined, bar);
+  coordinator.pageFailed('https://a.b/', 'offline');
+  coordinator.stop();
+  assert.equal(coordinator.errorPage.isShowing, false);
+  sent.length = 0;
+  coordinator.pageStarted('https://c.d/');
+  coordinator.historyChanged(false, false);
+  coordinator.retry();
+  assert.deepEqual(sent, []);
+  assert.equal(bar.isLoading, false);
+  assert.equal(bar.text, 'https://a.b/');
+});

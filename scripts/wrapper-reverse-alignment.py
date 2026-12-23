@@ -236,6 +236,7 @@ for name in ('errorMessage', 'errorRetryTitle'):
 give(FL, 'CYLSearchPageLoadCoordinator.isEditing', 'CYLSearchBarView.textField', 'its first responder state, kept here from the two callbacks')
 mark(FL, 'CYLSearchPageLoadCoordinator.editingBegan CYLSearchPageLoadCoordinator.editingEnded',
      'N/A: Flutter cannot read the native focus synchronously, so the host reports it')
+mark(FL, 'CYLSearchBarWidgetController.viewGeneration', 'N/A: tells the package\'s coordinator that the native view was replaced')
 mark(FL, 'CYLSearchBarState.new', 'N/A: builds the snapshot a Dart caller reads; iOS has no snapshot, it reads the view')
 mark(FL, 'CYLSearchBarWidgetController.state', 'N/A: asks the native view across the channel; iOS reads its properties')
 mark(FL, 'CYLSearchBarView.controller CYLSearchView.controller',

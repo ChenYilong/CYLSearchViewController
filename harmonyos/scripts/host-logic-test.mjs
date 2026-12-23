@@ -1744,3 +1744,25 @@ describe('CYLSearchPageLoadCoordinator', () => {
     assert.equal(scroller.handler, undefined);
   });
 });
+
+describe('CYLSearchPageLoadState second failure and coordinator stop', () => {
+  it('tells the observers of a second failure', () => {
+    const state = new logic.CYLSearchPageLoadState();
+    state.pageFailed('https://a.b/', 'first');
+    const seen = [];
+    state.addChangeObserver((s) => seen.push(s.failureDescription));
+    state.pageFailed('https://a.b/', 'second');
+    state.pageFailed('https://a.b/', 'second');
+    assert.deepEqual(seen, ['second']);
+  });
+  it('hides the error page on stop and ignores later events', () => {
+    const bar = { text: '', isLoading: false, isActive: false };
+    const coordinator = new logic.CYLSearchPageLoadCoordinator({}, {}, bar);
+    coordinator.pageFailed('https://a.b/', 'offline');
+    coordinator.stop();
+    assert.equal(coordinator.errorPage.isShowing, false);
+    coordinator.pageStarted('https://c.d/');
+    assert.equal(bar.text, 'https://a.b/');
+    assert.equal(bar.isLoading, false);
+  });
+});

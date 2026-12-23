@@ -295,8 +295,13 @@ class CYLSearchBarWidgetController extends _CYLPlatformViewController with Chang
 
   // Listeners hear of a native view that came or went (a page load coordinator hands the address over again then). In a
   // microtask: widgets attach and detach while they build or are disposed, where a listener must not rebuild.
+  /// Counts the native views this controller was given, for the package's page load coordinator.
+  int get viewGeneration => _viewGeneration;
+  int _viewGeneration = 0;
+
   @override
   void attach(MethodChannel? channel) {
+    if (channel != null) _viewGeneration++;
     super.attach(channel);
     scheduleMicrotask(() {
       if (!_disposed) notifyListeners();

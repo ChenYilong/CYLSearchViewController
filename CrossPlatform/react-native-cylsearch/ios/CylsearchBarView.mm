@@ -414,6 +414,8 @@ using namespace facebook::react;
   _shownTrailing = nil;
   [self applySearches:@[]];
   [_bar removeAllItems];
+  // A reused bar must not open with the text typed on the previous screen.
+  _bar.text = @"";
 }
 
 #pragma mark - CYLSearchBarViewDelegate

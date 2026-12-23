@@ -116,3 +116,14 @@ test('the failure text and address are set before an observer sees the failed ph
   state.pageFailed('https://a.b/', 'offline');
   assert.deepEqual(seen, ['offline', 'https://a.b/']);
 });
+
+test('a second failure redraws the error page with its text', () => {
+  const { CYLSearchPageLoadState, CYLSearchLoadErrorPage } = require('../src/index');
+  const state = new CYLSearchPageLoadState();
+  const seen = [];
+  new CYLSearchLoadErrorPage(state, (page) => seen.push(page.failureDescription));
+  state.pageFailed('https://a.b/', 'first');
+  state.pageFailed('https://a.b/', 'second');
+  state.pageFailed('https://a.b/', 'second');
+  assert.deepEqual(seen, ['first', 'second']);
+});
