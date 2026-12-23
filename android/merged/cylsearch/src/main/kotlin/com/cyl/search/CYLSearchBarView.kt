@@ -3039,6 +3039,7 @@ class CYLSearchBarView @JvmOverloads constructor(
      * system bar) and 8 dp above the keyboard. `scrollView`, the page's list, gets bottom padding so that the bar never hides
      * its last row (iOS `installAtBottom(of:scrollView:)`). `geometry` changes the gaps (`CYLSearchBottomBarGeometry`).
      */
+    @CYLBottomSearchBarComponentApi
     @JvmOverloads
     fun installAtBottom(container: FrameLayout, scrollView: ViewGroup? = null, geometry: CYLSearchBottomBarGeometry? = null) {
         val bottom = requireNotNull(bottomBar) { "installAtBottom needs a bar made with bottomSearchBar(context, placeholder)" }
@@ -3812,6 +3813,7 @@ class CYLSearchBarView @JvmOverloads constructor(
          * `navigationHandler` for a round button before the field (none by default); while searching it gives way to a round
          * close button after the field. Place it with `installAtBottom`.
          */
+        @CYLBottomSearchBarComponentApi
         @JvmStatic
         fun bottomSearchBar(context: Context, placeholder: String?): CYLSearchBarView =
             CYLSearchBarView(context).apply {

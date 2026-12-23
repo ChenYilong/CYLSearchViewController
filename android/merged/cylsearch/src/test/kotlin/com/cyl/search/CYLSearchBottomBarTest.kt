@@ -1,3 +1,5 @@
+@file:OptIn(CYLBottomSearchBarComponentApi::class)
+
 package com.cyl.search
 
 import android.app.Activity

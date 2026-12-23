@@ -12,8 +12,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.cyl.search.CYLSearchBarView
 import com.cyl.search.CYLSearchBarViewDelegate
-import com.cyl.search.CYLSearchBottomBarGeometry
 import com.cyl.search.CYLSearchResources
+import com.cyl.search.bottombar.CYLTabBarBottomSearchBar
+import com.cyl.tabbar.cyl_tabBarController
 
 /**
  * A list searched by a BottomSearchBar, with a round button that reverses the order (iOS
@@ -31,7 +32,7 @@ class CYLSearchBottomBarDemoFragment : CYLExamplePage() {
         items = (1..30).map { CYLSearchResources.localizedString(context, "sample.result").format(it) }
         val list = RecyclerView(context)
         list.layoutManager = LinearLayoutManager(context)
-        val bar = CYLSearchBarView.bottomSearchBar(context, CYLSearchResources.localizedString(context, "search.placeholder"))
+        val bar = CYLTabBarBottomSearchBar.create(context, CYLSearchResources.localizedString(context, "search.placeholder"))
         val adapter = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
             override fun getItemCount() = shown.size
 
@@ -74,13 +75,8 @@ class CYLSearchBottomBarDemoFragment : CYLExamplePage() {
             setBackgroundColor(value.data)
             addView(list, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
-        // CYLTabBarController's Liquid Glass capsule floats 16 dp from the sides; the bar lines up with it and stands 21 dp
-        // above it, as on iOS (flat: 16). The tab bar's height comes with the page's insets.
-        val glass = if (!CYLDemoAppearance.usesLiquidGlass) null else object : CYLSearchBottomBarGeometry {
-            override fun bottomBarSideInset(view: View) = 16f
-            override fun bottomBarRestingGap(view: View) = 21f
-        }
-        bar.installAtBottom(page, list, glass)
+        // The room for the tab bar comes from the cylsearch-bottombar module, by the tab bar's style.
+        CYLTabBarBottomSearchBar.install(bar, cyl_tabBarController, page, list)
         return page
     }
 }
