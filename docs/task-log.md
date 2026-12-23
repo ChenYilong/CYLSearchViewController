@@ -5696,4 +5696,4 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - Prompt (verbatim): "Second round for PR 100. [...] Please fix the list below in one push. Do not merge, do not rename
   folders, no force push." (English already; from the coordinating session.)
 - Acceptance: 100: every item fixed with a test where one can run; 60: the two-line and SonarCloud items and tests.
-- Status: in progress; what ran and what is open is in the pull request description.
+- Status: fixes pushed (`9beb6f2`); `CylsearchBarView.mm` not compiled, Windows and device checks open; see the pull request.
