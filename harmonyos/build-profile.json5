@@ -31,6 +31,10 @@
       "srcPath": "./cylsearch"
     },
     {
+      "name": "cylsearch_bottombar",
+      "srcPath": "./cylsearch_bottombar"
+    },
+    {
       "name": "cyltabbar",
       "srcPath": "./vendor/cyltabbar"
     },

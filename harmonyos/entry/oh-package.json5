@@ -1,12 +1,13 @@
 {
   "name": "entry",
   "version": "1.0.0",
-  "description": "The CYLSearchViewController example for HarmonyOS: a 1:1 copy of the iOS example, on cyl-search-view-controller, CYLTabBarController's cyl-tab-bar-controller, CYLTableViewPlaceHolder's cyl-table-view-place-holder and CollectionViewClassifyMenu's cyl-collection-view-classify-menu (on CYLTabBarController's cyl-animated-item, which it re-exports); every animation plays through CYLTabBarController's engine views (cyl-animated-item GIF and SVGA, cyl-animated-item-lottie, cyl-animated-item-pag, cyl-animated-item-rive), registered in entry/src/main/ets/animation.",
+  "description": "The CYLSearchViewController example for HarmonyOS: a 1:1 copy of the iOS example, on cyl-search-view-controller, CYLTabBarController's cyl-tab-bar-controller, cyl-search-bottom-bar (the bar above the tab bar), CYLTableViewPlaceHolder's cyl-table-view-place-holder and CollectionViewClassifyMenu's cyl-collection-view-classify-menu (on CYLTabBarController's cyl-animated-item, which it re-exports); every animation plays through CYLTabBarController's engine views (cyl-animated-item GIF and SVGA, cyl-animated-item-lottie, cyl-animated-item-pag, cyl-animated-item-rive), registered in entry/src/main/ets/animation.",
   "main": "",
   "author": "ChenYilong",
   "license": "MIT",
   "dependencies": {
     "cyl-search-view-controller": "file:../cylsearch",
+    "cyl-search-bottom-bar": "file:../cylsearch_bottombar",
     "cyl-tab-bar-controller": "file:../vendor/cyltabbar",
     "cyl-animated-item": "file:../vendor/cylanimateditem",
     "cyl-animated-item-lottie": "file:../vendor/cylanimateditem_lottie",
