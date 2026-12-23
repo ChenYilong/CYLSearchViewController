@@ -5917,3 +5917,18 @@ publishing are not decided. Found by name search in the pinned sources, not by b
 - React Native: no exported height or inset name in `cyl-tab-bar-controller-react-native`; likely needs that package.
 - Flutter: blocked, the height without the plus button's rise is private (above).
 - Mini program: not checked.
+
+## TODO (2026-12-24): PR #102 to 100 from the 40-row re-score
+
+- **Context**: PR #102 at `cf5d1fc1` scored 65.55 of 100 by an independent review (PR comment 8006392959, 40 rows).
+- **Requirements**: owner's standing order: 100 points, non-iOS on Windows. In order: rows 1 and 6 on an API 34 emulator with
+  three-button navigation before any Android change; the optional CYLTabBar component on Android, Flutter, React Native,
+  HarmonyOS and the mini program (rows 2, 3, 4, 5, 8); row 23, then rows 9 and 10; row 11 (hvigor build and emulator);
+  the rest. Rows 15 (a phone) and 28 (the owner's art) stay open. The iOS folders of the Flutter and React Native wrappers
+  belong to a macOS worker. No Ready, no merge; a fresh score from a reviewer that wrote no code after rows 1 to 10.
+- **Prompt** (verbatim, relayed by the coordinator, English): "Owner's standing order: 100 points, non-iOS on Windows. Do
+  these in order" ... "The owner already decided it is optional in the core and required for the bottom bar. If a platform
+  needs a published package name you cannot create, or a CYLTabBarController repo change, report that platform to me
+  instead of editing the repo."
+- **Acceptance**: 100 = the rows closed with tests or runs, except 15 and 28. 60 = rows 1 to 10 closed or reported blocked.
+- **Status** (2026-12-24): started.
