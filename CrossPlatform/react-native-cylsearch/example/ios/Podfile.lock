@@ -1951,8 +1951,8 @@ DEPENDENCIES:
   - CYLTabBarController (from `../vendor/CYLTabBarController`)
   - CYLTabBarController/Rive (from `../vendor/CYLTabBarController`)
   - CYLTabBarController/SVGA (from `../vendor/CYLTabBarController`)
-  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, tag `2.0.4`)
-  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, tag `2.0.4`)
+  - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `60ca8c2e7814e7b9ddee76d525cb5e598f1f206e`)
+  - CYLTableViewPlaceHolder/Lottie (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `60ca8c2e7814e7b9ddee76d525cb5e598f1f206e`)
   - CYLUtils (from `../vendor/CYLTabBarController`)
   - DoubleConversion (from `build/rndeps-facades/DoubleConversion`)
   - fast_float (from `build/rndeps-facades/fast_float`)
@@ -2072,7 +2072,7 @@ EXTERNAL SOURCES:
     :path: "../vendor/CYLTabBarController"
   CYLTableViewPlaceHolder:
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
-    :tag: 2.0.4
+    :commit: 60ca8c2e7814e7b9ddee76d525cb5e598f1f206e
   CYLUtils:
     :path: "../vendor/CYLTabBarController"
   DoubleConversion:
@@ -2255,7 +2255,7 @@ CHECKOUT OPTIONS:
     :tag: 1.0.0
   CYLTableViewPlaceHolder:
     :git: https://github.com/ChenYilong/CYLTableViewPlaceHolder.git
-    :tag: 2.0.4
+    :commit: 60ca8c2e7814e7b9ddee76d525cb5e598f1f206e
 
 SPEC CHECKSUMS:
   boost: 8502bfdc46e2804408af2e163049ece181009af4
@@ -2361,6 +2361,6 @@ SPEC CHECKSUMS:
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
   Yoga: d1c536142c5ff8ec8cd856ab2a7c227a1d875c8e
 
-PODFILE CHECKSUM: 66f11e37b1056c987852a76453a44b8e350a5cbc
+PODFILE CHECKSUM: ab7bfecd605a82dfddb4d2d9db5b6a6d8c151c89
 
 COCOAPODS: 1.15.2

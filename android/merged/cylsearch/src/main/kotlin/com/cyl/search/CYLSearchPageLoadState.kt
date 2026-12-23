@@ -158,9 +158,10 @@ class CYLSearchPageLoadState internal constructor() {
         failedBeforeStart = if (startReported && (url == null || url == this.url)) null else url
         startReported = false
         isRefreshing = false
-        phase = CYLSearchPageLoadPhase.Failed
+        // The text and the address first: an observer called by the phase change reads both (as on iOS).
         failureDescription = description
         if (url != null) this.url = url
+        phase = CYLSearchPageLoadPhase.Failed
     }
 
     internal fun pageLeft() {

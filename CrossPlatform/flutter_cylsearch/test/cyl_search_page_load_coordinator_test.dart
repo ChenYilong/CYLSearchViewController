@@ -40,14 +40,18 @@ void main() {
     expect(coordinator.canGoForward, isTrue);
   });
 
-  test('the failure description is set before an observer sees the failed phase', () {
+  test('the failure description and address are set before an observer sees the failed phase', () {
     final state = CYLSearchPageLoadState();
     String? seen;
+    String? seenURL;
     state.addChangeObserver((s) {
-      if (s.phase == CYLSearchPageLoadPhase.failed) seen = s.failureDescription;
+      if (s.phase != CYLSearchPageLoadPhase.failed) return;
+      seen = s.failureDescription;
+      seenURL = s.url;
     });
     state.pageFailed('https://a.b/', 'offline');
     expect(seen, 'offline');
+    expect(seenURL, 'https://a.b/');
   });
 
   test('a new address waits while the person edits, and the field shows it when editing ends', () async {

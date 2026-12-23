@@ -1182,14 +1182,18 @@ describe('web view support (CYLSearchURLCompletion, CYLSearchPageLoadState)', ()
     assert.equal(state.showsProgress, true);
   });
 
-  it('theFailureDescriptionIsSetBeforeAnObserverSeesTheFailedPhase', () => {
+  it('theFailureDescriptionAndAddressAreSetBeforeAnObserverSeesTheFailedPhase', () => {
     const state = new CYLSearchPageLoadState();
     let seen = null;
+    let seenURL = null;
     state.addChangeObserver((s) => {
-      if (s.phase === CYLSearchPageLoadPhase.Failed) seen = s.failureDescription;
+      if (s.phase !== CYLSearchPageLoadPhase.Failed) return;
+      seen = s.failureDescription;
+      seenURL = s.url;
     });
     state.pageFailed(page, "net::ERR_CONNECTION_REFUSED");
     assert.equal(seen, "net::ERR_CONNECTION_REFUSED");
+    assert.equal(seenURL, page);
   });
 
   it('aFailureAfterTheStartShowsTheErrorPageAndTheEndKeepsIt', () => {

@@ -27,9 +27,9 @@ target 'CylsearchExample' do
   # The badge of CYLTabBarController needs CYLDeallocBlockExecutor 1.4 (1.4.0, on the trunk: a plain pod, newest release) (as the root Podfile).
   pod 'CYLDeallocBlockExecutor'
   pod 'CollectionViewClassifyMenu', :git => 'https://github.com/ChenYilong/CollectionViewClassifyMenu.git', :tag => '1.0.0'
-  # The release tag the core's Package.swift names for the -Swift mirror (`from: "2.0.4"`): the commit it replaces (1.1.0) lacked
-  # the progress HUD API (`progressStyle`) the core's CYLSearchLoadProgressHUD uses.
-  pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'Lottie'], :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :tag => '2.0.4'
+  # The commit of release 2.0.4, the version the core's Package.swift names for the -Swift mirror (`from: "2.0.4"`): the commit
+  # it replaces (1.1.0) lacked the progress HUD API (`progressStyle`) the core's CYLSearchLoadProgressHUD uses.
+  pod 'CYLTableViewPlaceHolder', :subspecs => ['Core', 'Lottie'], :git => 'https://github.com/ChenYilong/CYLTableViewPlaceHolder.git', :commit => '60ca8c2e7814e7b9ddee76d525cb5e598f1f206e'
 
   # CYLTabBarController for cyl-tab-bar-controller-react-native (the example's tab bar), from the pinned checkout
   # (scripts/fetch-cyltabbar.sh; the commit is `cyl.tabbar.commit` in android/merged/gradle.properties).
