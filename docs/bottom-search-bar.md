@@ -105,9 +105,9 @@ None of them has this style yet. Each needs, in its core:
 - `CYLSearchBottomBarTests` with the component, 11 of 11 on iOS 26.5 (iPhone 17) and iPadOS 26.5; on iOS 17.5, 10 and the glass test skipped.
 - The glass test uses the example's real `CYLTabBarController`: a hit test across the bar (the raised button answers where it overlaps), the margins, the last row
   and the list running under the glass.
-- Light and dark and keyboard up (`0dd7821`); minimize on scroll was checked on the earlier 31 pt placement only
-  and not rerun: with `cyl_tabBarMinimizeBehavior = .onScrollDown` (switched on only for the check) the tab bar shrank, the
-  plus button and the safe area stayed, so the bar stayed where it was.
+- Light and dark and keyboard up (`0dd7821`).
+- Minimize on scroll (`43102a4`, `.onScrollDown` switched on only for the check): the tab bar shrinks, the plus button and
+  the safe area stay, so the bar stays where it was.
 - The position is the only guarantee of order: the tab bar's container is above the page, so the bar stays above the tab bar itself.
 
 - Component off and on: `scripts/ci-build-core.sh` (SwiftPM, in CI) builds a core-only consumer without CYLTabBarController,
