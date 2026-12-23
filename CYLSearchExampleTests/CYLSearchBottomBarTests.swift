@@ -382,7 +382,61 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
         bar.installAtBottom(of: page, scrollView: nil)
         spin()
-        XCTAssertEqual(fadeBottom(of: bar, in: window), window.bounds.maxY - page.view.safeAreaInsets.bottom, accuracy: 0.5)
+        // Not the safe area line: on iOS 17.5 that still holds the hidden inner bar's room, a strip above the outer bar.
+        XCTAssertEqual(fadeBottom(of: bar, in: window), outer.tabBar.convert(outer.tabBar.bounds, to: window).minY, accuracy: 0.5,
+                       "no strip between the fade and the outer tab bar")
+    }
+
+    // Installed off screen, then the keyboard comes up, then the page arrives: the notification was heard, the guide is new.
+    func testArrivingAfterTheKeyboardCameUpRestsOverIt() throws {
+        let page = UIViewController()
+        _ = show(page)
+        let child = UIViewController()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: child, scrollView: nil)
+        let keyboard = try showKeyboard(on: page.view)
+        page.addChild(child)
+        child.view.frame = page.view.bounds
+        page.view.addSubview(child.view)
+        child.didMove(toParent: page)
+        spin()
+        assertBar(bar, restsOver: keyboard)
+    }
+
+    // An iPad's floating keyboard covers nothing under the bar: a frame that stops short of the screen's bottom.
+    func testAFloatingKeyboardDoesNotLiftTheBar() {
+        let page = UIViewController()
+        _ = show(page)
+        let child = UIViewController()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: child, scrollView: nil)
+        let screen = window.screen.bounds
+        let floating = CGRect(x: 40, y: screen.midY - 100, width: 320, height: 260)
+        NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil,
+                                        userInfo: [UIResponder.keyboardFrameEndUserInfoKey: floating])
+        page.addChild(child)
+        child.view.frame = page.view.bounds
+        page.view.addSubview(child.view)
+        child.didMove(toParent: page)
+        spin()
+        XCTAssertEqual(bottomConstant(bar, in: child.view), -16)
+    }
+
+    // Reloading the input views would break the text a field is still composing.
+    func testArrivingDoesNotReloadAFieldThatIsComposing() {
+        let page = UIViewController()
+        _ = show(page)
+        let field = CYLSearchReloadCountingField(frame: CGRect(x: 20, y: 100, width: 200, height: 40))
+        field.inputView = UIView()
+        page.view.addSubview(field)
+        field.becomeFirstResponder()
+        field.setMarkedText("zh", selectedRange: NSRange(location: 2, length: 0))
+        XCTAssertNotNil(field.markedTextRange)
+        let reloads = field.reloads
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        XCTAssertEqual(field.reloads, reloads)
     }
 
     // A CYLTabBarController subclass in the app changes the room; this compiles only while the methods are open.
@@ -494,6 +548,9 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let keyboard = CYLSearchKeyboardRecorder()
         field.becomeFirstResponder()
         spin(1.5)
+        // A busy machine shows it late: wait before calling it absent.
+        let deadline = Date(timeIntervalSinceNow: 10)
+        while keyboard.shown == nil && Date() < deadline { spin(0.5) }
         try XCTSkipUnless((keyboard.shown?.minY ?? .infinity) < window.screen.bounds.maxY - 100,
                           "no software keyboard on this simulator")
         return try XCTUnwrap(keyboard.shown)
@@ -721,6 +778,14 @@ private final class CYLSearchKeyboardRecorder: NSObject {
 
     @objc private func didShow(_ notification: Notification) {
         shown = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+    }
+}
+
+private final class CYLSearchReloadCountingField: UITextField {
+    private(set) var reloads = 0
+    override func reloadInputViews() {
+        reloads += 1
+        super.reloadInputViews()
     }
 }
 

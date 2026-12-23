@@ -113,18 +113,17 @@ extension CYLSearchBarView {
         guard let bottomBar, bottomBar.isDocked, let view = superview, view === bottomBar.host, view.window != nil,
               let keyboard = bottomBar.keyboard else { return }
         view.layoutIfNeeded()
-        if keyboard.hasReported {
-            bottomBar.isKeyboardUp = keyboard.overlap > view.safeAreaInsets.bottom
-        } else {
-            // A guide first read while the keyboard is up can still say it is down (iOS 17.5): reloading the input views of
-            // the field that has the focus makes UIKit report the keyboard.
-            if !Self.isKeyboard(over: view), let field = view.window.flatMap(Self.firstResponder(in:)), field is UITextInput {
-                field.reloadInputViews()
-                view.layoutIfNeeded()
-            }
-            // Reloading may have reported it already.
-            bottomBar.isKeyboardUp = keyboard.hasReported ? keyboard.overlap > view.safeAreaInsets.bottom : Self.isKeyboard(over: view)
+        // A guide first read while the keyboard is up can still say it is down (iOS 17.5), whether or not UIKit already
+        // reported the keyboard: reloading the input views of the field that has the focus makes UIKit report it again.
+        // Never while that field composes, which the reload would break.
+        let knownDown = keyboard.hasReported && keyboard.dockedOverlap <= view.safeAreaInsets.bottom
+        if !knownDown, !Self.isKeyboard(over: view), let field = view.window.flatMap(Self.firstResponder(in:)),
+           let input = field as? UITextInput, input.markedTextRange == nil {
+            field.reloadInputViews()
+            view.layoutIfNeeded()
         }
+        bottomBar.isKeyboardUp = keyboard.hasReported ? keyboard.dockedOverlap > view.safeAreaInsets.bottom
+                                                      : Self.isKeyboard(over: view)
         bottomBar.applyGeometry(self, in: view)
     }
 
@@ -133,12 +132,16 @@ extension CYLSearchBarView {
     }
 
     private static func firstResponder(in view: UIView) -> UIView? {
-        view.isFirstResponder ? view : view.subviews.lazy.compactMap(firstResponder(in:)).first
+        if view.isFirstResponder { return view }
+        for subview in view.subviews {
+            if let found = firstResponder(in: subview) { return found }
+        }
+        return nil
     }
 
     private func bottomBarKeyboardChanged() {
         guard let bottomBar, let host = superview, let keyboard = bottomBar.keyboard else { return }
-        bottomBar.isKeyboardUp = keyboard.overlap > host.safeAreaInsets.bottom
+        bottomBar.isKeyboardUp = keyboard.dockedOverlap > host.safeAreaInsets.bottom
         bottomBar.applyGeometry(self, in: host)
         // Posted inside the keyboard's animation: laying out here moves the bar with it.
         if window != nil { host.layoutIfNeeded() }
@@ -220,7 +223,8 @@ final class CYLSearchBottomBar {
         CATransaction.setDisableActions(true)
         // Clear at the top, the page's color from the bar's top edge on. Over a floating tab bar it ends at that bar's top,
         // so the rows show in the glass; else it reaches the bottom of the page, behind the keyboard too.
-        let height = Self.fadeHeight + (isOverCover && !isKeyboardUp ? frame.height + coverGap : host.bounds.maxY - frame.minY)
+        let covered = Self.outerTabBarTop(over: host) ?? frame.maxY + coverGap
+        let height = Self.fadeHeight + (isOverCover && !isKeyboardUp ? covered : host.bounds.maxY) - frame.minY
         fade.frame = CGRect(x: host.bounds.minX - frame.minX, y: -Self.fadeHeight, width: host.bounds.width, height: height)
         let color = fadeColor?.resolvedColor(with: bar.traitCollection)
         fade.colors = color.map { [$0.withAlphaComponent(0).cgColor, $0.cgColor] }
@@ -254,6 +258,20 @@ final class CYLSearchBottomBar {
             bar.contentInsets.left = side
             bar.contentInsets.right = side
         }
+    }
+
+    // Under a hidden tab bar of its own, a visible outer one begins below the safe area line: the fade goes down to it.
+    private static func outerTabBarTop(over host: UIView) -> CGFloat? {
+        guard var page = host.next as? UIViewController, let inner = page.tabBarController, inner.tabBar.isHidden,
+              page.additionalSafeAreaInsets.bottom <= 0 else { return nil }
+        while let parent = page.parent {
+            if parent.additionalSafeAreaInsets.bottom > 0 { return nil }
+            if let tabs = parent as? UITabBarController, tabs !== inner, !tabs.tabBar.isHidden {
+                return host.convert(tabs.tabBar.bounds, from: tabs.tabBar).minY
+            }
+            page = parent
+        }
+        return nil
     }
 
     private func observeTabBar(over host: UIView, for bar: CYLSearchBarView) {
