@@ -3,9 +3,10 @@
 ## TODO (2026-12-23): the work left after PR 100
 
 - Context: the owner decided at 22:54 NZDT (verbatim: "1、2、3、5 同意") to merge the code of pull request 100 first and to
-  move its open items to a new tracking pull request:
-  [#103](https://github.com/ChenYilong/CYLSearchViewController/pull/103).
-- Requirements: the items are in the description of that pull request, tagged `[Windows]`, `[WeChat DevTools]` or
+  move its open items to a new tracking pull request
+  ([#103](https://github.com/ChenYilong/CYLSearchViewController/pull/103), merged on 2026-12-24). What was left open then
+  is now tracked in [#104](https://github.com/ChenYilong/CYLSearchViewController/pull/104).
+- Requirements: the items are in the description of #104, tagged `[Windows]`, `[WeChat DevTools]` or
   `[device]`. The owner decided three more rows on 2026-12-24: the `child` row of the Flutter reverse table and the
   `children` row of the React Native reverse table are N/A, and `runPending` of the Android core is `internal`.
 - Prompt (verbatim): "Move the open items of #100 to a new tracking pull request and merge the code first." (English
