@@ -14,7 +14,9 @@
 - Status: open. 2026-12-24, on the Mac: the items "Left from #101" and the React Native iOS compile are done except iOS
   15, 16 and 18 (no runtime that runs here). The React Native same-tag fix was tried in the running app (iPhone 17,
   iOS 27.2). Windows, WeChat DevTools, device and owner rows are open.
-- The ten findings of the independent review at `1e43067` are being fixed (owner: go for 100). Prompt: the review
-  comment on #103.
+- The ten findings of the independent review at `1e43067` are fixed on this branch (owner: go for 100). Prompt: the review
+  comment on #103; test counts are in its description.
 - Open (2026-12-24): with a `UITableViewController` as the host, the keyboard up and the list scrolled, the bottom bar's
   height becomes 0 (docs/bottom-search-bar.md, "Known problem"). Found while fixing finding 1; not one of the ten.
+- Open (2026-12-24): `testFirstLevelPageInstallsAPushingBar` and `testPlusButtonIsRaisedAboveTheTabBar`
+  (`CYLSearchExampleSearchBarTests`) fail on iOS 17.5 (iPhone 15), on this branch and on `master` at `22a8b39`.

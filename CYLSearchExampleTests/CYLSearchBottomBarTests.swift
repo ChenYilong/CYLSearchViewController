@@ -340,10 +340,13 @@ final class CYLSearchBottomBarTests: XCTestCase {
         tabs.tabBar.isHidden = true
         spin()
         XCTAssertEqual(fadeBottom(of: bar, in: window), pageBottom(), accuracy: 0.5)
-        // Before anything else lays the page out: iOS 17.5 then drops the tab bar's room from the safe area for good.
+        // Before the toolbar below: after showing and hiding it, iOS 17.5 no longer keeps the tab bar's room in the safe area.
         tabs.tabBar.isHidden = false
         spin()
-        XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "the tab bar is back")
+        // iPadOS shows the tabs at the top: nothing comes back to cover the bottom.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "the tab bar is back")
+        }
         tabs.tabBar.isHidden = true
         spin()
 
