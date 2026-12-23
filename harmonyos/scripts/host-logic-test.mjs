@@ -1801,7 +1801,7 @@ describe('bottom search bar rules', () => {
     assert.equal(logic.cylSearchBottomBarCovered(82, 844, 0, 28), 82);
   });
   it('grows the field only for large text', () => {
-    assert.deepEqual([17, 22.1, 34].map(logic.cylSearchBottomBarFieldHeight), [44, 44, 53]);
+    assert.deepEqual([17, 22.1, 34].map((size) => logic.cylSearchBottomBarFieldHeight(size)), [44, 44, 53]);
   });
   it('follows a covered height that changes later', () => {
     const gap = (covered) => logic.cylSearchBottomBarGap(844, 844, 0, 21, covered);
