@@ -104,12 +104,15 @@ extension CYLSearchBarView {
             trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             bottom,
         ])
-        // Installed while the keyboard is already up: no notification will say so.
-        if view.window != nil {
-            view.layoutIfNeeded()
-            bottomBar.isKeyboardUp = view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
-            bottomBar.applyGeometry(self, in: view)
-        }
+        readBottomBarKeyboard()
+    }
+
+    // Installed, or brought to a window, while the keyboard is already up: no notification will say so.
+    func readBottomBarKeyboard() {
+        guard let bottomBar, bottomBar.isDocked, let view = superview, view === bottomBar.host, view.window != nil else { return }
+        view.layoutIfNeeded()
+        bottomBar.isKeyboardUp = view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
+        bottomBar.applyGeometry(self, in: view)
     }
 
     private func bottomBarKeyboardChanged() {
@@ -211,7 +214,7 @@ final class CYLSearchBottomBar {
         var constant = -Self.keyboardGap
         // A cover is what a host names, or what grows the page's safe area beyond the window's, as a tab bar does.
         let system = host.window.map { host.safeAreaInsets.bottom > $0.safeAreaInsets.bottom + 0.5 } ?? false
-        isOverCover = (room?.coveredHeight ?? 0) > 0 || system
+        isOverCover = (room?.coveredHeight ?? 0) > 0 || (system && !Self.keepsRoomForAHiddenTabBarOnly(host))
         coverGap = room?.restingGap ?? Self.restingGap
         if !isKeyboardUp {
             let covered = room?.coveredHeight ?? 0
@@ -225,6 +228,18 @@ final class CYLSearchBottomBar {
         if bar.contentInsets.left != side || bar.contentInsets.right != side {
             bar.contentInsets.left = side
             bar.contentInsets.right = side
+        }
+    }
+
+    // `tabBar.isHidden` alone leaves the safe area as it was: what stays free for that tab bar covers nothing. A toolbar, or
+    // additional insets (as CYLTabBarController's flat design sets while it hides the system bar), still do.
+    private static func keepsRoomForAHiddenTabBarOnly(_ host: UIView) -> Bool {
+        guard var page = host.next as? UIViewController, page.tabBarController?.tabBar.isHidden == true,
+              page.navigationController?.isToolbarHidden != false else { return false }
+        while true {
+            if page.additionalSafeAreaInsets.bottom > 0 { return false }
+            guard let parent = page.parent else { return true }
+            page = parent
         }
     }
 

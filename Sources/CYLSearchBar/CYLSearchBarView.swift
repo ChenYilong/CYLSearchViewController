@@ -2812,8 +2812,13 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     override public func didMoveToWindow() {
         super.didMoveToWindow()
-        // A host's tab bar lays out its buttons after the page: ask for a BottomSearchBar's room once more.
-        if bottomBar != nil, window != nil { DispatchQueue.main.async { [weak self] in self?.setNeedsLayout() } }
+        // A host's tab bar lays out its buttons after the page: ask for a BottomSearchBar's room once more, and read the keyboard.
+        if bottomBar != nil, window != nil {
+            DispatchQueue.main.async { [weak self] in
+                self?.setNeedsLayout()
+                self?.readBottomBarKeyboard()
+            }
+        }
         guard window != nil, isPageSearchBar else { return }
         if wasAddedOffScreen {
             // The page is appearing and its layout is complete: moving now lets the bar arrive with the push animation.

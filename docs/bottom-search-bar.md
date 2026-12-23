@@ -153,8 +153,10 @@ None of them has this style yet. Each needs, in its core:
   only, static frameworks: a plain pod and `/BottomBar` both build; no `CYLTabBarController` in the plain `Podfile.lock`, no
   `lottie-ios` with `/BottomBar`.
 
-UNVERIFIED in liquid glass: `tabBar.isHidden` set on a page already shown, interactive keyboard dismissal, a physical
-device.
+`tabBar.isHidden` set alone on a page already shown (checked on iOS 27.2): the safe area stays, the bar keeps its place,
+and from the next layout the fade reaches the bottom of the page, unless a toolbar or additional insets hold that room.
+
+UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 
 ## Verified (2026-12-23, simulators)
 
