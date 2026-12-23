@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 98/100 (642 of 649 rows; API 617/624, demos 25/25; TODO left 7).
+Score: 98/100 (643 of 650 rows; API 618/625, demos 25/25; TODO left 7).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -488,6 +488,7 @@ Score: 98/100 (642 of 649 rows; API 617/624, demos 25/25; TODO left 7).
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | `CYLSearchBarView.isEmbeddedInNavigationBar` |
 | `CYLSearchBarView.intrinsicContentSize` | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | TODO: N/A on HarmonyOS: ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height) |
+| `CYLSearchBarView.point(inside:with:)` | TODO: N/A on HarmonyOS: ArkUI sets a touch area in the declaration |
 | `CYLSearchBarView.layoutSubviews()` | TODO: N/A on HarmonyOS: ArkUI lays a component out from its declaration |
 | `CYLSearchBarView.textFieldShouldBeginEditing(_:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchBarView.textFieldShouldReturn(_:)` | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
