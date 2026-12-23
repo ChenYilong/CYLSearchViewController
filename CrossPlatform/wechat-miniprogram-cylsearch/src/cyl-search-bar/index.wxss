@@ -116,7 +116,7 @@
 }
 
 /* The bottom search bar (bottomSearchBarStyle): 44 px controls with the fill and hairline of Orca's BottomSearchBar. */
-.cyl-bar-bottom { position: fixed; left: 0; right: 0; z-index: 100; padding: 0 12px; transition: bottom 0.25s ease-out; }
+.cyl-bar-bottom { position: fixed; left: 0; right: 0; z-index: 100; padding: 0 12px; }
 .cyl-bar-bottom.cyl-bar-bordered .cyl-field { background: #f5f5f5; border: 1px solid rgba(10, 10, 10, 0.11); }
 .cyl-bar-bottom .cyl-navigation-slot { max-width: 52px; }
 .cyl-bar-bottom .cyl-navigation-slot-hidden { max-width: 0; }
@@ -125,7 +125,10 @@
 .cyl-bar-bottom .cyl-cancel { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: 8px; padding: 0; border-radius: 22px; box-sizing: border-box; background: #f5f5f5; border: 1px solid rgba(10, 10, 10, 0.11); color: #000; }
 .cyl-bar-bottom .cyl-cancel-hidden { max-width: 0; margin: 0; border-width: 0; }
 .cyl-bar-bottom .cyl-cancel-icon { background: transparent; color: inherit; font-size: 16px; }
-.cyl-bottom-fade { position: fixed; left: 0; right: 0; bottom: 0; z-index: 99; pointer-events: none; transition: bottom 0.25s ease-out, height 0.25s ease-out; }
+.cyl-bottom-fade { position: fixed; left: 0; right: 0; bottom: 0; z-index: 99; pointer-events: none; }
+/* The bar and the fade ride with the keyboard; not before its first move, so the page does not open with a slide. */
+.cyl-bar-bottom.cyl-eased { transition: bottom 0.25s ease-out; }
+.cyl-bottom-fade.cyl-eased { transition: bottom 0.25s ease-out, height 0.25s ease-out; }
 /* The opaque strip takes its own taps, so none reaches a row hidden under it (iOS). */
 .cyl-bottom-strip { position: fixed; left: 0; right: 0; z-index: 99; }
 @media (prefers-color-scheme: dark) {

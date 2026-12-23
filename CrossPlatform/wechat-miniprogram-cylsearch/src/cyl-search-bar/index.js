@@ -307,7 +307,7 @@ Component({
       if (p.bottomSearchBarStyle) this.applyBottomSearchBarStyle();
       if ((p.pinsToKeyboard || p.bottomSearchBarStyle) && typeof wx !== 'undefined' && wx.onKeyboardHeightChange) {
         this.keyboardListener = (result) => {
-          this.setData({ keyboardHeight: result.height || 0 });
+          this.setData({ keyboardHeight: result.height || 0, keyboardMoved: true });
           // The bar sits on the page's bottom, so the keyboard covers that much of the page (iOS keyboardOverlapHandler).
           model.keyboardOverlapChanged(result.height || 0);
           this.placeBottomBar();
