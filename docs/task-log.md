@@ -5839,3 +5839,8 @@ Not started. Registry answers on 2026-12-24 (HTTP status of the package page, co
 `cyl-tab-bar-controller-react-native` and `cyl-tab-bar-controller-miniprogram` 200; ohpm `cyl-tab-bar-controller` 404 at
 the address tried (UNVERIFIED as absence). Whether each public API exposes style, height and margins to a consumer is
 still to be checked before a module is added.
+
+Flutter, checked in the pinned `flutter_cyltabbar` (b10d4702): `CYLTabBar` sizes itself to the bar, the safe area and the
+plus button's rise, and keeps that height private (`cyl_tab_bar.dart`, `_height`, set by `onTabBarLayout`). No public API
+gives the bar's height without the rise, so the 21 pt gap over the capsule needs a CYLTabBarController change. That
+repository is not edited here (owner: stop and report). React Native and the other platforms: not checked for this.
