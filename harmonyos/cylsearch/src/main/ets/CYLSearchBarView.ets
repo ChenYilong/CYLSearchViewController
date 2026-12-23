@@ -4740,7 +4740,8 @@ export struct CYLSearchBottomBarContainer {
         // The opaque strip takes its own taps: the rows under it cannot be seen. Not `Block`, which would cut the
         // field itself off; without a fade the strip is clear and leaves the rows alone.
         .hitTestBehavior(this.searchBarView.bottomFadeColor === undefined ? HitTestMode.Transparent : HitTestMode.Default)
-        .onClick(() => {})
+        // A touch sink, not a control: nothing for a screen reader to announce.
+        .gesture(TapGesture())
       }
       .width('100%')
       .padding({ bottom: this.lift })
