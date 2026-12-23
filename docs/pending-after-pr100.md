@@ -114,3 +114,65 @@
 - Acceptance: 100: rows 1 to 10 closed, D on both iOS versions, the run green; 60: rows 1 and 2 fixed and tested.
 - Status: DONE (2026-12-24), run at `71ab7fe` (counts in docs/bottom-search-bar.md). Row 3: no product change. Open:
   D on iOS 17.5.
+
+## DONE (2026-12-24): fourth review of #103, and two owner decisions
+
+- Context: fourth independent review at `7a10532`, 99.85 of 100, tests only; then two decisions of the owner.
+- Requirements: rows 1 to 3 of the review's table, one look at the iPad limit with a real rotation, a final run;
+  `runPending` internal on Android; `child` / `children` N/A. #103 stays a draft; this session does not merge.
+- Prompt (verbatim, in English already):
+
+  > Your run at 7a10532 is accepted: the fourth independent review scored it 99.85 of 100, no product bug, no blocker.
+  > This is the last small batch, tests only. Same branch (chore/pending-tasks-after-pr100), #103 stays a draft, do not
+  > merge.
+  >
+  > Table: comment "Fourth independent review, at 7a10532" on
+  > https://github.com/ChenYilong/CYLSearchViewController/pull/103.
+  >
+  > 1. Row 1: the two SonarCloud annotations at CYLSearchBottomBarTests.swift:960 (unused parameter names).
+  > 2. Row 2: the rotation test takes landscape back in its defer (a static mask that the added method reads), asserts
+  >    after the turn back that the window is taller than wide, and skips only in the landscape step.
+  > 3. Row 3: the "tab bar gone" step must fail without the window guard. Prove it once by taking the guard out locally,
+  >    then put it back.
+  > 4. The iPad limit you wrote down (keyboardLayoutGuide stays turned) was only seen with the test's own delegate change
+  >    and a rotation asked for in code. Look at it once without both: a temporary build of the example (not committed)
+  >    whose Info.plist allows landscape, on the iPad simulator, keyboard up in the bottom bar page, then a real device
+  >    rotation with the Simulator's own rotate command (Device > Rotate Left; `orca computer` may click it if no command
+  >    line tool does it). Take a screenshot in landscape and one back in portrait. Then correct the "Known limit"
+  >    paragraph in docs/bottom-search-bar.md to what you saw: either the limit also holds for a real rotation, or it
+  >    exists only for a rotation asked for in code. If you cannot make a real rotation after a few tries, say "not tried
+  >    by a real rotation" in that paragraph. If the bar is wrong after a real rotation while a plain view pinned to the
+  >    guide is right, that is a product bug: report it before you fix it.
+  > 5. One run on the final head from a clean export, on your own simulator: the whole unit suite on iPhone iOS 27.2 (row
+  >    2 is about later tests, so the whole suite), and CYLSearchBottomBarTests on iOS 17.5. Core build only if a file
+  >    under Sources changed.
+  >
+  > At most one xcodebuild at a time: a second worker builds the wrappers' iOS examples on this Mac now. Report: head,
+  > counts, what item 4 showed.
+
+- Second prompt (verbatim, the coordinator's message):
+
+  > Two decisions of the owner from today (24 Dec 2026) for the same branch. They close the two boxes under "Parity
+  > tables" on #103. Do them next to your current batch; they change no iOS file, so your iOS runs stay valid.
+  >
+  > 1. Android: make CYLSearchPageLifecycle.runPending non-public (`internal`) in
+  >    android/merged/cylsearch/src/main/kotlin/com/cyl/search/CYLSearchPageLifecycle.kt. The unit test is in the same
+  >    module and keeps working. Then regenerate docs/ios-api-alignment.md with android/merged/scripts/ios-alignment.mjs
+  >    (it needs the CollectionViewClassifyMenu checkout that the script names; the row disappears) and add the change to
+  >    its history and to CHANGELOG.md, next to the line about Flutter and React Native. It is a removal from the public
+  >    Android API: say so in that line.
+  > 2. Reverse tables: CYLSearchLoadErrorPage.child (Flutter) and CYLSearchLoadErrorPage.children (React Native) are N/A,
+  >    because iOS takes a `container` view and needs no parameter of that name. Change
+  >    scripts/wrapper-reverse-alignment.py, regenerate both tables, and correct the places that still count or name the
+  >    TODO row (docs/web-view-support.md:378, docs/pending-after-pr100.md:10, the score lines).
+  >
+  > Android is compiled and tested by the job "Android build and unit tests" on the pull request: wait for it on the final
+  > head, and for `tables`. Run the table scripts' own tests locally (scripts/test_wrapper_api_alignment.py and what
+  > .github/workflows/api-alignment.yml runs).
+  > Tick the two boxes on #103 with the evidence. The owner has also agreed to merge #103 after your final run; I do the
+  > merge, you do not. Put both results into the same worker_done report.
+
+- Acceptance: 100: all rows and both decisions with runs; 60: the three rows fixed.
+- Status: DONE (2026-12-24), run at `d002bfa`; Android job and `tables` passed at `7fc1499`. Open: a real rotation on
+  the iPad.
+

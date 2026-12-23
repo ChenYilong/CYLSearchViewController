@@ -132,6 +132,10 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
+- 2026-12-24, `d002bfa`, a clean export, one build-for-testing, tests only changed since `71ab7fe` on iOS: the whole unit
+  suite on iPhone 17 iOS 27.2, 299 tests, 1 skipped, 0 failures; `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 37 tests,
+  0 failures. With the window guard taken out locally, `testAnOuterTabBarNeverShrinksTheFadeAboveTheBar` fails on 17.5 in
+  its "tab bar gone" step (769, not 720).
 - 2026-12-24, `71ab7fe`, a clean export, one build-for-testing, one run after the other: the whole unit suite on iPhone 17
   iOS 27.2 and on iPhone 15 iOS 17.5, 299 tests, 1 skipped, 0 failures each; `CYLSearchBottomBarTests` on iPad Pro 11-inch
   iPadOS 26.5, 37 tests, 2 skipped (tabs at the top; rotation, see the known limit below), 0 failures;
