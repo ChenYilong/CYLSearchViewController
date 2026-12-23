@@ -69,7 +69,11 @@ export function BottomSearchBarDemo({
           )}
         />,
         // The Liquid Glass capsule of CYLTabBarController's Android core floats 16 from the edges; the page ends above it.
-        { bottomFadeColor: page, sideInset: glass ? 16 : undefined, restingGap: glass ? 21 : undefined }
+        {
+          bottomFadeColor: page,
+          sideInset: glass ? 16 : undefined,
+          restingGap: glass ? 21 : undefined,
+        }
       )}
     </View>
   );
