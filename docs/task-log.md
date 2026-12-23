@@ -5673,3 +5673,12 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - Prompt (verbatim): "Investigate and fix the \"shared CI gap\" in ChenYilong/CYLSearchViewController (iOS + Android share CI)." The exact gap was not named.
 - Finding: AGENTS.md (tag `scripts`) says `bash scripts/check-scripts-registry.sh` must pass, but no workflow and no step of `scripts/local-ci.sh` ran it, so a script without a registry row passed CI on every platform. (`check-commit-message.sh` is a commit-time hook check and `check-maven-gate.sh` asks the network; both stay manual.)
 - Fix: step in the `shellcheck` job of `ios.yml`, matching step in `scripts/local-ci.sh`, rows in `docs/instructions/ci-cd.md` and `scripts/` registry. Checked: registry ok (58 entries), shellcheck and actionlint clean, local-ci parity step passes. Not checked on GitHub yet.
+
+## TODO (2026-12-23): take PR 100 to ready for merge
+
+- Context: owner's order of 2026-12-23 16:58 NZDT, relayed by the coordinator: PR 100 (`chore/pending-tasks-after-pr93`, code head `d9bfa51`) is this session's only task.
+- Requirements: mark the pull request Ready for Review; fix every open review comment and listed score deduction; merge only with base `master`, an independent score of 90 or more on the current head, no unresolved thread and green required checks; compile checks only; no tag, release or publish.
+- Prompt (verbatim): "PR 96 is not in my assignment; gudgeon (ctx_67f94855e8fa) keeps it. Do not touch PR 96. Your task is #100 only (branch chore/pending-tasks-after-pr93, head d9bfa51). Proceed on #100 per the order."
+- Prompt (English): the original is English.
+- Acceptance: 100: every item of the PR body done. 60: the code on the branch compiles and no open review comment is left.
+- Status: in progress. The score is posted on the pull request, not here, so that it names the head it reviewed.
