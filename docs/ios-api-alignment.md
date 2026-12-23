@@ -422,7 +422,7 @@ Rows: 481; matched 480, TODO 1; score 99/100.
 | `CYLSearchPageLoadPhase.Failed` | The page could not be loaded. | `CYLSearchPageLoadPhase.failed` |
 | **class `CYLSearchPageLoadState`** | The state machine of a page load, without views: `CYLSearchPageLoadCoordinator` feeds it the events of a page and shows what it says. | **class `CYLSearchPageLoadState`** |
 | `CYLSearchPageLoadState.phase` | Where the load stands. | `CYLSearchPageLoadState.phase` |
-| `CYLSearchPageLoadState.addChangeObserver` | Calls `handler`, on the thread of the event, after `phase` or `progress` changed. | `CYLSearchPageLoadState.addChangeObserver(_:)` |
+| `CYLSearchPageLoadState.addChangeObserver` | Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address. | `CYLSearchPageLoadState.addChangeObserver(_:)` |
 | `CYLSearchPageLoadState.removeChangeObserver` | Stops the calls of the observer that `addChangeObserver` returned `token` for. | `CYLSearchPageLoadState.removeChangeObserver(_:)` |
 | `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; null before the first page and after the page was left. | `CYLSearchPageLoadState.url` |
 | `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | `CYLSearchPageLoadState.progress` |

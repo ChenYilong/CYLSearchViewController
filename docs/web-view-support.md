@@ -349,7 +349,8 @@ repository's example: `android/merged/app/.../CYLSearchAddressPageFragment.kt` (
 - TODO: the Liquid Glass default of the suggestion tags is not on iOS (row below). iOS has `showsHistoryAndSuggestionsLaunchView`,
   `launchTagView`, `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges`, `isURLField` and the strings "Stop" and "Popular
   searches" in all four languages. The Flutter and React Native bridges set no style on `suggestionsTagView`, so their Android hosts are
-  expected to show the new default look (not built, not run); they do not pass the new properties through.
+  expected to show the new default look (not built, not run). The Android hosts pass the new properties through (except
+  `launchTagView`), the iOS hosts do not yet.
 - TODO: a suggestion that is both in the history and in `suggestions` shows in both sections (the Popular section is the whole list).
 - The repository rule says to stop the emulator after a run; the task said the emulator is shared: only the app was force-stopped.
 

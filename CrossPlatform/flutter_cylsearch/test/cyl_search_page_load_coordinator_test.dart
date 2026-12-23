@@ -222,4 +222,19 @@ void main() {
     expect(texts, ['https://a.b/', 'https://a.b/', 'https://a.b/']);
   });
 
+  test('a field swapped before the first page event is not edited and gets the address', () async {
+    final texts = mockBar('cyl_coordinator_early_swap');
+    final bar = CYLSearchBarWidgetController()..attach(const MethodChannel('cyl_coordinator_early_swap'));
+    final coordinator = CYLSearchPageLoadCoordinator(container: const SizedBox(), searchBarView: bar);
+    coordinator.editingBegan();
+    bar
+      ..attach(null)
+      ..attach(const MethodChannel('cyl_coordinator_early_swap'));
+    await Future<void>.delayed(Duration.zero);
+    coordinator.pageStarted('https://a.b/');
+    await Future<void>.delayed(Duration.zero);
+    expect(coordinator.isEditing, isFalse);
+    expect(texts, ['https://a.b/']);
+  });
+
 }
