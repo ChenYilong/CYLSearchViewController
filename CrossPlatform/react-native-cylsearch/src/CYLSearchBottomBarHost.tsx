@@ -123,10 +123,11 @@ export function CYLSearchBottomBarHost({
         ],
       })}
       {color === null ? null : (
-        <View pointerEvents="none" style={[styles.fade, { bottom: lift }]}>
+        <View pointerEvents="box-none" style={[styles.fade, { bottom: lift }]}>
           {Array.from({ length: FADE_STEPS }, (_, step) => (
             <View
               key={step}
+              pointerEvents="none"
               style={{
                 height: FADE_HEIGHT / FADE_STEPS,
                 backgroundColor: color,
@@ -134,6 +135,7 @@ export function CYLSearchBottomBarHost({
               }}
             />
           ))}
+          {/* The opaque strip takes its own taps, so none reaches a row hidden under it (iOS). */}
           <View style={{ height: covered - lift, backgroundColor: color }} />
         </View>
       )}

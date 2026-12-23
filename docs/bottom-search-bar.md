@@ -48,6 +48,10 @@ written anew in UIKit; no code is copied.
 | React Native (Android) | Seen: at rest and keyboard up, light. At rest the gap over the glass capsule is about 38 dp, not 21: the demo page ends above the tab bar view |
 | Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
 
+With the keyboard, the bar moves over 0.25 s on HarmonyOS and in the mini program; in React Native it still moves in one
+step. The opaque strip takes its own taps on Android, Flutter, React Native and the mini program. These animations and, on
+the mini program and React Native, the tap handling are UNVERIFIED on a running build.
+
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on Android, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-landscape-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 2400x1080, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.

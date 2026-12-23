@@ -4659,10 +4659,13 @@ export struct CYLSearchBottomBarContainer {
         }
         .width('100%')
         .padding({ bottom: this.gap - this.lift })
+        // The bar rides with the keyboard, which reports its height in one step.
+        .animation({ duration: 250, curve: Curve.EaseOut })
         .backgroundColor(this.searchBarView.bottomFadeColor ?? Color.Transparent)
       }
       .width('100%')
       .padding({ bottom: this.lift })
+      .animation({ duration: 250, curve: Curve.EaseOut })
       .hitTestBehavior(HitTestMode.Transparent)
     }
     .width('100%')

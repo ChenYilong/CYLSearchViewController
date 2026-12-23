@@ -2,7 +2,6 @@
 // and the other libraries' examples.
 const { cylSelectTab } = require('../../utils/cyl_tab_page');
 const { cylDemoText } = require('../../utils/cyl_demo_text');
-const { cylBottomDemoTexts } = require('../../utils/cyl_demo_bottom_bar');
 const { cylDemoTagConfiguration } = require('../../utils/cyl_demo_tag_list');
 const { cylDemoUsesLiquidGlass, cylSetDemoFlatStyle } = require('../../utils/cyl_demo_appearance');
 
@@ -22,11 +21,6 @@ const ROWS = [
   { key: 'demo.bottomSearchBar', url: '' },
 ];
 
-// The row titles come from the iOS texts; the bottom search bar demo has its own.
-function cylRowTitle(key) {
-  return key === 'demo.bottomSearchBar' ? cylBottomDemoTexts().title : cylDemoText(key);
-}
-
 // The SVGA demo's icon side (iOS CYLSVGADemoTagButton.iconSide) and style: icon before the title, no border, grey 13 pt.
 const SVGA_ICON_SIDE = 64;
 const SVGA_STYLE = {
@@ -40,7 +34,7 @@ Page({
   onLoad() {
     this.setData({
       title: cylDemoText('demo.title'), placeholder: cylDemoText('search.placeholder'), svgaTitle: cylDemoText('svga.demo'),
-      rows: ROWS.map((row) => ({ title: cylRowTitle(row.key), url: row.url })),
+      rows: ROWS.map((row) => ({ title: cylDemoText(row.key), url: row.url })),
       tagConfiguration: this.tagConfiguration(),
       styleTitle: cylDemoText('demo.style', cylDemoText(cylDemoUsesLiquidGlass() ? 'demo.style.liquid' : 'demo.style.flat')),
     });
@@ -51,7 +45,7 @@ Page({
     wx.reLaunch({ url: '/pages/examples/index' });
   },
   tagConfiguration() {
-    return cylDemoTagConfiguration([{ title: cylDemoText('demo.title'), items: ROWS.map((row) => ({ title: cylRowTitle(row.key), subtitle: '' })) }]);
+    return cylDemoTagConfiguration([{ title: cylDemoText('demo.title'), items: ROWS.map((row) => ({ title: cylDemoText(row.key), subtitle: '' })) }]);
   },
   onReady() {
     // Plays once when shown, as the tab icons do when selected (iOS didMoveToWindow).

@@ -2320,6 +2320,14 @@ class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> {
                 ),
               ),
             ),
+          // The opaque strip takes its own taps, so none reaches a row hidden under it (iOS).
+          if (color != null)
+            Positioned(
+                left: 0,
+                right: 0,
+                bottom: lift,
+                height: covered - lift,
+                child: const AbsorbPointer(child: SizedBox.expand())),
           // Inside the left and right safe areas (a landscape cutout or navigation bar), as on iOS.
           Positioned(
               left: media.padding.left + side,

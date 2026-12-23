@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { CYLSearchBarView, CYLSearchBottomBarContainer } from 'cyl-search-view-controller';
 import { cylDemoUsesLiquidGlass } from '../common/DemoAppearance';
-import { cylAppText, cylDemoBottomOverlay, CYLDemoBottomOverlay, CYLDemoNavBar } from '../common/DemoCommon';
+import { cylAppText, cylDemoBottomOverlay, CYLDemoBottomOverlay, CYLDemoNavBar, cylDemoText } from '../common/DemoCommon';
 
 /**
  * The Bottom search bar demo (iOS `CYLBottomSearchBarDemoViewController`): 30 rows filtered by the bar at the bottom of
@@ -12,7 +12,7 @@ export struct BottomSearchBarPage {
   @Require @Param stack: NavPathStack;
   private context: common.Context = this.getUIContext().getHostContext() as common.Context;
   private searchBar: CYLSearchBarView =
-    CYLSearchBarView.bottomSearchBar(cylAppText(this.context, 'demo_bottomSearchBar_placeholder'));
+    CYLSearchBarView.bottomSearchBar(cylDemoText(this.context, 'search.placeholder'));
   @Local reversed: boolean = false;
   // CYLTabBarController's Liquid Glass capsule floats over the page, 21 vp from its edges.
   private glass: boolean = cylDemoUsesLiquidGlass();
@@ -30,7 +30,7 @@ export struct BottomSearchBarPage {
     const query = this.searchBar.text.toLowerCase();
     const rows: string[] = [];
     for (let index = 1; index <= 30; index++) {
-      const row = cylAppText(this.context, 'demo_bottomSearchBar_row', index);
+      const row = cylDemoText(this.context, 'sample.result', index);
       if (query.length === 0 || row.toLowerCase().includes(query)) {
         rows.push(row);
       }

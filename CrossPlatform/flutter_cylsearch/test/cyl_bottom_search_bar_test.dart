@@ -51,6 +51,18 @@ void main() {
     expect(listPadding, 116); // the bar, its gap and the 36 of the fade
   });
 
+  testWidgets('a tap on the opaque strip does not reach a row under it', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(host(CYLSearchBarView.bottomSearchBar().installAtBottom(
+      scrollView: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => taps++, child: const SizedBox.expand()),
+    )));
+    final screen = tester.getSize(find.byType(Scaffold));
+    await tester.tapAt(Offset(screen.width / 2, screen.height - 4));
+    expect(taps, 0);
+    await tester.tapAt(Offset(screen.width / 2, 20));
+    expect(taps, 1);
+  });
+
   testWidgets('rides 8 above the keyboard', (tester) async {
     tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
     addTearDown(tester.view.resetViewInsets);

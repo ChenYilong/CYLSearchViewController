@@ -348,8 +348,6 @@
     { "name": "discover_styleGlass", "value": "リキッドグラス" },
     { "name": "discover_styleFlat", "value": "フラット" },
     { "name": "demo_bottomSearchBar", "value": "下部の検索バー" },
-    { "name": "demo_bottomSearchBar_reverse", "value": "順序を逆にする" },
-    { "name": "demo_bottomSearchBar_placeholder", "value": "結果を絞り込む" },
-    { "name": "demo_bottomSearchBar_row", "value": "サンプル結果 %s" }
+    { "name": "demo_bottomSearchBar_reverse", "value": "順序を逆にする" }
   ]
 }
