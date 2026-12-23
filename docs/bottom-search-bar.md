@@ -198,8 +198,18 @@ the guide, with no code of this library, lands in the same place, also with land
 the device itself was not tried. On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
 (`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`, skipped on the iPad).
 
-UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device. Open: an interactive swipe back, finished or
-cancelled, from a page with the keyboard up: not tried, neither by hand nor by a test.
+UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
+
+Interactive swipe back with the keyboard up (2026-12-24, `aa46f0e`, iPhone 17 iOS 27.2, `axe swipe` from the left edge,
+screenshots during and after the gesture):
+
+- A pushed page whose navigation bar has `focusesOnAppear` (Discover): a finished swipe pops and no keyboard comes up on
+  the page below; a cancelled one leaves the bar in its place, and the keyboard, dismissed by the drag, stays down.
+- The bottom bar page: a finished swipe pops and no keyboard is left; a cancelled one brings the page back with the
+  keyboard up and the bar over it.
+
+Open: the same on iOS 17.5. There `axe` delivers a swipe from the edge as a plain touch (a row is highlighted), so no
+swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`).
 
 ## Verified (2026-12-23, simulators)
 
