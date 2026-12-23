@@ -43,7 +43,7 @@ written anew in UIKit; no code is copied.
 
 | Platform | State |
 |:---|:---|
-| Android | Seen: at rest, keyboard up, light and dark, and landscape at rest (Liquid Glass) |
+| Android | Seen on API 37 (Liquid Glass): at rest, keyboard up, light and dark, landscape at rest. Seen on API 34 with three-button navigation: at rest in Liquid Glass and flat, the end of the list, dark and landscape (flat). On API 34 and older the window resizes for the keyboard and the tab bar rises above it, over the search field: that is fixed in CYLTabBarController (branch `fix/android-tabbar-above-keyboard`), and the pin here is still to move |
 | HarmonyOS | Seen: at rest and keyboard up, light (Liquid Glass) |
 | Flutter (Android) | Seen: at rest and keyboard up, light, at 724849e8, where the gap over the glass capsule was about 40 dp. The demo now runs behind the tab bar and passes the covered height: 21 is UNVERIFIED on a running build |
 | React Native (Android) | Seen: at rest and keyboard up, light, at 6609c7c2, where the gap was about 38 dp. The same change as Flutter: UNVERIFIED on a running build |
@@ -54,6 +54,7 @@ its own taps on every platform. These animations and, on HarmonyOS, the mini pro
 are UNVERIFIED on a running build.
 
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
+- ![BottomSearchBar on Android 14, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-pr102-20261224.png) Android 14 (API 34) emulator, 1080x2400, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commits 50a85af0 (before) and ac60bd27 (after), 2026-12-24 NZDT.
 - ![BottomSearchBar on Android, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-landscape-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 2400x1080, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
 - ![BottomSearchBar in the WeChat mini program](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-miniprogram-pr102-20261223.png) WeChat DevTools simulator, iPhone 12/13 (Pro) 390x844, base library 3.6.6, WeChat 8.0.5, host Windows 11 Pro 10.0.22631; commit 13860029, 2026-12-23 NZDT.
@@ -187,7 +188,7 @@ TODO:
 - The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
   art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
 - Publishing the add-ons, and their names, are the owner's decision.
-- Per platform, not seen on a running build: Android flat, the moving keyboard and API 34; HarmonyOS flat and dark;
+- Per platform, not seen on a running build: Android the moving keyboard, and the keyboard on API 34 after the tab bar pin moves; HarmonyOS flat and dark;
   Flutter and React Native dark, flat, landscape and the end of the list; the mini program on a phone.
 
 ## Verified in liquid glass (2026-12-23, simulators)
