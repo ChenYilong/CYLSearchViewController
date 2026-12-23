@@ -60,7 +60,7 @@ extension CYLSearchBarView {
      * Puts a BottomSearchBar at the bottom of the view controller's view, above the tab bar (16 pt, 21 pt in liquid glass) or
      * the home indicator, and 8 pt above the keyboard, following show, hide and interactive dismissal.
      * `scrollView` gets a bottom content inset so the last row stays reachable. See `CYLSearchBottomBarGeometry`.
-     * The bar follows `tabBar.isHidden`; call `setNeedsLayout()` on it after showing a toolbar over a hidden tab bar.
+     * The bar follows `tabBar.isHidden`; call `setNeedsLayout()` on it after showing a toolbar over a hidden tab bar, or hiding or showing an outer tab bar.
      */
     @objc(installAtBottomOfViewController:scrollView:)
     public func installAtBottom(of viewController: UIViewController, scrollView: UIScrollView?) {

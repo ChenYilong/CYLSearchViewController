@@ -112,7 +112,7 @@ Until then:
 
 Android has these; the iOS halves are open. The Swift core has the underlying members unless the row says otherwise.
 React Native's codegen protocols gained commands that `CylsearchView.mm` and `CylsearchListView.mm` do not
-implement, and this iOS build has not been compiled.
+implement. The iOS build compiled on 2026-12-24 at `df2e71e`.
 
 | What | Flutter (method channel) | React Native |
 |:---|:---|:---|

@@ -132,18 +132,23 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
-- 2026-12-24, iOS 27.2: after popping a page whose keyboard was up, the bar below kept the 8 pt keyboard gap, because
+- 2026-12-24, `d8cd056`: `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 27 tests, 0 failures; on iPhone 17 iOS 27.2 in the
+  full run of 289, 0 failures; iPad not rerun then.
+- 2026-12-24, `33504ae`: only a docked keyboard counts for the bar, so an iPad's floating keyboard does not lift it (tested
+  with its notification frame, not a real floating keyboard); a bar that arrives after the keyboard came up rests over it on
+  iOS 17.5; under a hidden inner tab bar the fade reaches a visible outer one.
+- 2026-12-24, `a45282f`, iOS 27.2: after popping a page whose keyboard was up, the bar below kept the 8 pt keyboard gap, because
   the guide still showed that keyboard. The bar now takes what UIKit's keyboard notifications last said, and reads the
   guide only before the first one (`testPoppingAPageWithTheKeyboardUpLeavesTheBarAtRest`, passed on 17.5 and 27.2).
-- 2026-12-24, keyboard tests, now skipped by UIKit's own keyboard notification: on iOS 17.5 (iPhone 15) a keyboard was up
+- 2026-12-24, `99df7de`, keyboard tests, now skipped by UIKit's own keyboard notification: on iOS 17.5 (iPhone 15) a keyboard was up
   and the view's `keyboardLayoutGuide`, first read then, still said it was down, so a bar installed at that moment rested
   16 pt above the home indicator, under the keyboard. The bar now calls `reloadInputViews()` on the focused text field when
   the guide reports no keyboard, and reaches its place on the next turn of the run loop. The 3 keyboard tests pass on iOS
   17.5; the 2 install tests fail without that call. The call also happens when a field has the focus and no keyboard covers
-  the page (a hardware keyboard, a floating iPad keyboard).
+  the page (a hardware keyboard, a floating iPad keyboard), and never while the field composes marked text.
 - 2026-12-24, `df2e71e`, `CYLSearchBottomBarTests` (24 tests): iPhone 17 iOS 27.2, 24 passed (at `79992fa`, comments only
   since); iPad Pro 11-inch iPadOS 26.5, 24 passed; iPhone 15 iOS 17.5 (flat), 22 passed, the 2 keyboard install tests
-  skipped. The skip reason recorded then (no software keyboard) was wrong: see the next entry. A real tap on the strip under the field of a `UITableViewController` selected no row.
+  skipped. The skip reason recorded then (no software keyboard) was wrong: see the entry above. A real tap on the strip under the field of a `UITableViewController` selected no row.
 - `8d29646`, fresh export, iPhone 17 iOS 27.2: 24 passed in liquid glass and 24 passed with the example's flat style.
 - At `a234b34` (#101, fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
   and once in the flat style.
@@ -169,7 +174,7 @@ None of them has this style yet. Each needs, in its core:
 `tabBar.isHidden` set alone on a page already shown (iOS 17.5 and 27.2): the safe area stays; the bar follows the change
 by itself and takes the flat room (16 pt gap, 12 pt sides), and the fade reaches the bottom of the page. A visible outer tab
 bar, a toolbar or additional insets still count as a cover. A toolbar shown over that room moves no safe area, so the host
-calls `setNeedsLayout()` on the bar. An app with a bar of its own in that room returns its height from
+calls `setNeedsLayout()` on the bar, and after hiding or showing an outer tab bar. An app with a bar of its own in that room returns its height from
 `bottomBarCoveredHeight`.
 
 A list that is itself the host (`UITableViewController`, `UICollectionViewController`): the bar stays on screen, 44 pt
@@ -177,7 +182,8 @@ high, at every offset, keyboard up or down (iOS 17.5 and 27.2 simulators). An ea
 That was made by a temporary test probe which read `keyboardLayoutGuide` of the bar's own field view: that read adds
 UIKit constraints inside the bar. Do not read `keyboardLayoutGuide` of the bar or of its subviews.
 
-UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
+UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device. Open: an interactive swipe back, finished or
+cancelled, from a page with the keyboard up (the system gesture cannot be driven from a unit test).
 
 ## Verified (2026-12-23, simulators)
 
