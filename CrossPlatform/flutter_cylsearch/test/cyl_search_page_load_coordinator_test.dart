@@ -1,6 +1,6 @@
 // The coordinator's state transitions and its address field handling.
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cyl_search_view_controller/cyl_search_view_controller.dart';
 
@@ -72,5 +72,38 @@ void main() {
     coordinator.pageFinished('https://a.b/next');
     await Future<void>.delayed(Duration.zero);
     expect(texts.length, 2, reason: 'an address is handed to the field once');
+  });
+
+  testWidgets('errorPage covers the progress bar after a failure and its Retry button runs retryHandler', (tester) async {
+    final coordinator = CYLSearchPageLoadCoordinator(container: const SizedBox.expand());
+    var retries = 0;
+    coordinator.retryHandler = () => retries++;
+    await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: coordinator.errorPage));
+    expect(find.byType(CYLSearchLoadProgressHUD), findsOneWidget);
+    coordinator.pageFailed('https://a.b/', 'offline');
+    await tester.pump();
+    await tester.tap(find.text('Retry'));
+    await tester.pump();
+    expect(retries, 1);
+    expect(coordinator.state.phase, CYLSearchPageLoadPhase.loading);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('beginRefreshing calls refreshHandler when there is a scroll controller', (tester) async {
+    final scrollController = ScrollController();
+    addTearDown(scrollController.dispose);
+    final coordinator = CYLSearchPageLoadCoordinator(
+      container: ListView(controller: scrollController, children: const [SizedBox(height: 50)]),
+      scrollView: scrollController,
+    );
+    var refreshes = 0;
+    coordinator.refreshHandler = () => refreshes++;
+    await tester.pumpWidget(MaterialApp(home: coordinator.errorPage));
+    coordinator.beginRefreshing();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(refreshes, 1);
+    coordinator.pageFinished('https://a.b/');
+    await tester.pumpAndSettle();
   });
 }
