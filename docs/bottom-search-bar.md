@@ -132,6 +132,10 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
+- 2026-12-24, `71ab7fe`, a clean export, one build-for-testing, one run after the other: the whole unit suite on iPhone 17
+  iOS 27.2 and on iPhone 15 iOS 17.5, 299 tests, 1 skipped, 0 failures each; `CYLSearchBottomBarTests` on iPad Pro 11-inch
+  iPadOS 26.5, 37 tests, 2 skipped (tabs at the top; rotation, see the known limit below), 0 failures;
+  `scripts/ci-build-core.sh` exit 0. The app launch on the iPad simulator hung twice before that run.
 - 2026-12-24, iPhone 15 iOS 17.5, the build of `fdcb35e`: the whole unit suite, 295 tests, 1 skipped, 0 failures. The
   focus of a pushed page's bar is checked by the unit test `testFirstLevelPageInstallsAPushingBar` only, not by hand in the running example.
 - 2026-12-24, `fdcb35e`, one build-for-testing: iPhone 17 iOS 27.2, the whole unit suite, 295 tests, 1 skipped, 0
