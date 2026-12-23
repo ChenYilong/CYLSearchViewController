@@ -937,7 +937,8 @@ CYLSearchBarView.bottomSearchBar = (props: SearchBarProps = {}) => (
 
 /**
  * Puts a BottomSearchBar at the bottom of a page (iOS `installAtBottom(of:scrollView:)`): 16 above its bottom and 8
- * above the keyboard. `scrollView`, the page's list, gets bottom padding so the bar never hides its last row.
+ * above the keyboard. `scrollView`, the page's list, gets bottom padding so the bar never hides its last row. Above a
+ * CYLTabBar take the options from `bottom-tab-bar`. Needs React Native 0.86 or newer on an edge-to-edge Android app.
  */
 CYLSearchBarView.installAtBottom = (
   bar: ReactElement,

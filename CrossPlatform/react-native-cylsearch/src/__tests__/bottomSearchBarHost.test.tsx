@@ -37,6 +37,7 @@ jest.mock('react', () => ({
 
 jest.mock('react-native', () => ({
   View: 'View',
+  LayoutAnimation: { create: () => ({}), configureNext: () => {} },
   useColorScheme: () => 'light',
   StyleSheet: {
     flatten: (style: unknown) =>
@@ -113,6 +114,16 @@ describe('the BottomSearchBar host', () => {
     );
     expect(strip.props.pointerEvents).toBeUndefined();
     expect(strip.props.style.height).toBe(16 + 44);
+  });
+
+  it('keeps the bottom padding a list gives with a shorthand', () => {
+    const list = {
+      type: 'List',
+      key: null,
+      props: { contentContainerStyle: { padding: 16 } },
+      $$typeof: Symbol.for('react.transitional.element'),
+    } as never;
+    expect(render({ scrollView: list }).paddingBottom).toBe(16 + 16 + 44 + 36);
   });
 
   it('draws no fade for a null color', () => {

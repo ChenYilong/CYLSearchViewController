@@ -10,6 +10,11 @@
       "types": "./lib/typescript/src/index.d.ts",
       "default": "./lib/module/index.js"
     },
+    "./bottom-tab-bar": {
+      "cyl-search-view-controller-react-native-source": "./src/bottomTabBar.ts",
+      "types": "./lib/typescript/src/bottomTabBar.d.ts",
+      "default": "./lib/module/bottomTabBar.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -85,8 +90,14 @@
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
+    "cyl-tab-bar-controller-react-native": "*",
     "react": "*",
     "react-native": "*"
+  },
+  "peerDependenciesMeta": {
+    "cyl-tab-bar-controller-react-native": {
+      "optional": true
+    }
   },
   "workspaces": [
     "example"

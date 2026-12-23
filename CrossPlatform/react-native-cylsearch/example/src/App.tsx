@@ -13,13 +13,18 @@ import {
   useColorScheme,
   View,
 } from 'react-native';
-import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import {
+  SafeAreaProvider,
+  SafeAreaView,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
 import {
   CYLSearchBarView,
   CYLSearchView,
   CYLTagListView,
   type CYLSearchBarHandle,
 } from 'cyl-search-view-controller-react-native';
+import { cylBottomSearchBarRoom } from 'cyl-search-view-controller-react-native/bottom-tab-bar';
 import {
   CYLTabBar,
   type CYLTabBarItem,
@@ -327,6 +332,7 @@ function Screens() {
   const palette = usePalette();
   const text = discoverStrings();
   const flat = useCYLDemoFlatStyle();
+  const safeBottom = useSafeAreaInsets().bottom;
   // `-initialTab discover` (an iOS launch argument, read through Settings) opens a tab directly, for screenshots.
   const [tab, setTab] = useState<string>(() =>
     Platform.OS === 'ios' && typeof Settings.get('initialTab') === 'string'
@@ -427,7 +433,7 @@ function Screens() {
         {showsBottomBar ? (
           <BottomSearchBarDemo
             text={text}
-            glass={!flat}
+            room={cylBottomSearchBarRoom(cylDemoTabBarStyle(flat), safeBottom)}
             onBack={closeBottomBar}
           />
         ) : tab === 'bar' ? (
@@ -516,7 +522,8 @@ function Screens() {
         // The native bar reads its style when it is created.
         key={`${iconSource}-${cylDemoTabBarStyle(flat)}`}
         styleType={cylDemoTabBarStyle(flat)}
-        style={styles.tabBar}
+        // Over the bottom search bar demo the page runs behind the bar and places its search bar above it.
+        style={[styles.tabBar, showsBottomBar ? styles.tabBarOverPage : null]}
         items={iconSource === 'svga' ? svgaTabItems(text) : tabItems(text)}
         plusButton={{ ...plusButton(text), titleColor: palette.text }}
         tapAnimation="scale"
@@ -989,4 +996,5 @@ const styles = StyleSheet.create({
   message: { fontSize: 14, color: '#666' },
   // In the layout flow under the page: the bar takes its own height, the bottom safe area included.
   tabBar: { alignSelf: 'stretch' },
+  tabBarOverPage: { position: 'absolute', left: 0, right: 0, bottom: 0 },
 });
