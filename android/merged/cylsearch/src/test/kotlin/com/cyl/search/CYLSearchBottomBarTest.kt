@@ -137,6 +137,29 @@ class CYLSearchBottomBarTest {
         }
     }
 
+    @Test
+    fun aTabBarCoversThePageFromThePagesBottom() {
+        fun at(visible: Boolean, keyboard: Int, below: Int) = CYLSearchBottomBar.bottomMargin(
+            CYLSearchBottomBar.Cover(visible, keyboard, 48, below, page = 76), 16, 8)
+        // A page that ends above the navigation bar (not edge to edge), with a tab bar over its bottom.
+        assertEquals(92, at(false, 0, below = 48))
+        // A floating keyboard or a hardware keyboard's strip: the bar stays above the tab bar.
+        assertEquals(92, at(true, 0, below = 0))
+        assertEquals(92, at(true, 40, below = 0))
+        // A window resized for the keyboard keeps the tab bar at the page's bottom.
+        assertEquals(92, at(true, 800, below = 800))
+        assertEquals(808, at(true, 800, below = 0))
+    }
+
+    @Test
+    fun aShortPageGivesUpGapButNeverGoesUnderTheTabBar() {
+        assertEquals(210, CYLSearchBottomBar.fitted(210, 1000, 116, 168))
+        assertEquals(173, CYLSearchBottomBar.fitted(210, 289, 116, 168))
+        assertEquals(168, CYLSearchBottomBar.fitted(210, 250, 116, 168))
+        // Before the page is laid out there is nothing to fit.
+        assertEquals(210, CYLSearchBottomBar.fitted(210, 0, 116, 168))
+    }
+
     private fun settle(page: FrameLayout, bar: CYLSearchBarView) {
         repeat(2) {
             layOut(page)

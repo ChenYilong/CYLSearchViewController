@@ -18,17 +18,19 @@ class CYLTabBarBottomBarGeometryTest {
 
     private fun room(style: CYLEnums.CYLTabBarStyleType?): Triple<Float, Float, Float> {
         val view = View(ApplicationProvider.getApplicationContext())
-        val geometry = CYLTabBarBottomBarGeometry { style }
+        // A 76 dp high tab bar.
+        val geometry = CYLTabBarBottomBarGeometry({ style }, { (76 * view.resources.displayMetrics.density).toInt() })
         return Triple(geometry.bottomBarRestingGap(view), geometry.bottomBarSideInset(view), geometry.bottomBarCoveredHeight(view))
     }
 
     @Test
     fun liquidGlassLinesUpWithTheCapsuleAndStandsFurtherOff() =
-        assertEquals(Triple(21f, 16f, 0f), room(CYLEnums.CYLTabBarStyleType.LiquidGlass))
+        assertEquals(Triple(21f, 16f, 76f), room(CYLEnums.CYLTabBarStyleType.LiquidGlass))
 
     @Test
     fun theFlatBarAndNoControllerKeepTheCoreValues() {
-        assertEquals(Triple(16f, 12f, 0f), room(CYLEnums.CYLTabBarStyleType.FlatDesign))
+        assertEquals(Triple(16f, 12f, 76f), room(CYLEnums.CYLTabBarStyleType.FlatDesign))
+        assertEquals(Triple(16f, 12f, 0f), room(CYLEnums.CYLTabBarStyleType.Default))
         assertEquals(Triple(16f, 12f, 0f), room(null))
     }
 }
