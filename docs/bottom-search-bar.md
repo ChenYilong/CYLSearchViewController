@@ -60,7 +60,7 @@ The example page is Examples, "Bottom search bar" (`CYLSearchBottomBarDemoViewCo
 | Gap at rest | 16 pt above the bottom safe area (the tab bar, or the home indicator); see `CYLSearchBottomBarGeometry` |
 | Gap over the keyboard | 8 pt |
 | Searching (focus or a query) | the round button gives way to a round close button after the field; the field's own clear button is off |
-| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none), opaque down to the bottom of the page, or to the bar's rest line over a floating tab bar; taps in the opaque strip are the bar's |
+| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none), opaque down to the top of what covers the bottom (a tab bar or toolbar in the safe area, or the height the host names), else to the page's bottom; taps in the opaque area, under and beside the bar, are the bar's |
 | List | `scrollView` gets a bottom content inset, so the last row scrolls clear of the bar and its fade |
 | VoiceOver | set `navigationAccessibilityLabel` with `navigationImage`; without it UIKit names the button from the image |
 

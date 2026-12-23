@@ -5759,7 +5759,7 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   CI on `159777a`: `Unit tests` was cancelled 4 times with no GitHub runner; the other checks passed, local CI 31/31.
   Update (2026-12-23): the checks and SonarCloud then passed on `cf7ca65`; the score was 92/100 and the PR was marked ready.
 
-## TODO (2026-12-23): BottomSearchBar in liquid glass
+## DONE (2026-12-23): BottomSearchBar in liquid glass
 
 - **Branch**: `feat/bottom-search-bar` (PR #101). Do not merge or release; do not change CYLTabBarController.
 - **Context**: with the liquid glass tab bar the page's content passes under it, and the raised plus button reaches above the safe area.
@@ -5794,7 +5794,7 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   no longer counts as covering the bottom, and `CYLSearchBottomBarTests` passed 12/12 on iPhone 17 and 17 Pro Max (iOS 26.5,
   glass, with a temporary rotation check) and iPhone 15 (iOS 17.5, flat). The score of the final head is recorded on the pull
   request, not here. Open: a physical device with iOS 15, 16, 18; VoiceOver on a device; the owner's acceptance of the rule
-  departures; the iPad run of the new test.
+  departures; iPad not rerun since the fade fixes.
 
 
 Update (2026-12-23 17:45 NZDT, owner, sent from the group chat): "continue fix all pr to 100 scores". A second independent
