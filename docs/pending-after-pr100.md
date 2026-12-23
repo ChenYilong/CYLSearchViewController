@@ -20,3 +20,14 @@
   height becomes 0 (docs/bottom-search-bar.md, "Known problem"). Found while fixing finding 1; not one of the ten.
 - Open (2026-12-24): `testFirstLevelPageInstallsAPushingBar` and `testPlusButtonIsRaisedAboveTheTabBar`
   (`CYLSearchExampleSearchBarTests`) fail on iOS 17.5 (iPhone 15), on this branch and on `master` at `22a8b39`.
+
+## TODO (2026-12-24): three open items of #103
+
+- Context: after `d8cd056`; #103 stays a draft, no merge.
+- Requirements: (1) fix the bottom bar collapsing over a `UITableViewController` (and check a
+  `UICollectionViewController`), failing test first; (2) the two iOS 17.5 failures of `CYLSearchExampleSearchBarTests`;
+  (3) an iPad run of `CYLSearchBottomBarTests` from one build-for-testing product.
+- Prompt (verbatim): "Next on #103 (branch chore/pending-tasks-after-pr100, head d8cd056): three open items that a user
+  can meet or that hide a result. Keep #103 a draft; do not merge." (English already; full text in the dispatch.)
+- Acceptance: 100: all three with tests on iOS 27.2, 17.5 and iPad; 60: item 1 fixed and tested.
+- Status: open.
