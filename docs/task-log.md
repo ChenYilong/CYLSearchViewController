@@ -5949,6 +5949,9 @@ publishing are not decided. Found by name search in the pinned sources, not by b
 - Acceptance: 100 when every row is fixed, tested and seen on the simulator; 60 when the code and unit tests are done.
 - Status: code, Jest (139 of 139), `tsc` of `src`, `flutter test` (138 and 16) and the tables done; the simulator runs
   wait for a free Mac.
+- 2026-12-24 12:57 NZDT: no build window in 45 minutes (0 to 0.4% idle, other `xcodebuild` runs), so nothing was built or
+  run on iOS. To do: both wrappers on iPhone 17 iOS 27.2 as the dispatch lists, `RunnerTests` with a local path override,
+  the core test, `pod install` for `Podfile.lock`, the new pictures.
 - Flutter and the optional component (plan): `CYLBottomSearchBar` belongs to the optional package
   `flutter_cylsearch_bottombar`, with an iOS plugin of its own that links the product once a release has it; the plugin
   `flutter_cylsearch` finds the factory at run time and does not depend on the product.
