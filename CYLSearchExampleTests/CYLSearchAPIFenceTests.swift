@@ -599,13 +599,14 @@ final class CYLSearchAPIFenceTests: XCTestCase {
 
 // The optional CYLBottomSearchBar component.
 private final class FenceBottomBarGeometry: NSObject, CYLSearchBottomBarGeometry {
-    func bottomBarRestingGap(in view: UIView) -> CGFloat { 0 }
-    func bottomBarSideInset(in view: UIView) -> CGFloat { 0 }
-    func bottomBarCoveredHeight(in view: UIView) -> CGFloat { 0 }
+    func bottomBarRestingGap(in _: UIView) -> CGFloat { 0 }
+    func bottomBarSideInset(in _: UIView) -> CGFloat { 0 }
+    func bottomBarCoveredHeight(in _: UIView) -> CGFloat { 0 }
 }
 
 @MainActor private func fenceBottomBar(page: UIViewController) {
     let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
-    bar.bottomFadeColor = bar.bottomFadeColor
+    let fadeColor = bar.bottomFadeColor
+    bar.bottomFadeColor = fadeColor
     bar.installAtBottom(of: page, scrollView: nil)
 }
