@@ -45,6 +45,9 @@ fi
 if block Core | grep -v '^ *#' | grep -q CYLTabBarController; then
   echo "parity: $CORE Core subspec depends on the tab bar" >&2; fail=1
 fi
+# The subspec names same_deps drops: the engine of the animated item (the core does not compile without it) and the pod's own Core.
+block Core | grep -qE "^ *core\.dependency 'CYLAnimatedItem/Engine'" || { echo "parity: $CORE Core lacks CYLAnimatedItem/Engine" >&2; fail=1; }
+block BottomBar | grep -qE "^ *bar\.dependency 'CYLSearchViewController/Core'" || { echo "parity: $CORE BottomBar lacks the pod's Core" >&2; fail=1; }
 block BottomBar | grep -qF "bar.dependency 'CYLTabBarController/Core'" || { echo "parity: $CORE BottomBar lacks the tab bar" >&2; fail=1; }
 # Ignored: the subspec's dependency on the pod's own Core; CYLUtilsKit, which CocoaPods gets through CYLTabBarController/Core.
 same_deps $CORE Package.swift CYLSearchViewController CYLUtilsKit
