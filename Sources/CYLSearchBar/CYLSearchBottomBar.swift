@@ -104,17 +104,44 @@ extension CYLSearchBarView {
             trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             bottom,
         ])
-        // Installed while the keyboard is already up: no notification will say so.
-        if view.window != nil {
+        readBottomBarKeyboard()
+    }
+
+    // Installed, or brought to a window: what UIKit last reported holds. A keyboard already up then is read from the
+    // guide, which during a pop still shows the popped page's keyboard.
+    func readBottomBarKeyboard() {
+        guard let bottomBar, bottomBar.isDocked, let view = superview, view === bottomBar.host, view.window != nil,
+              let keyboard = bottomBar.keyboard else { return }
+        view.layoutIfNeeded()
+        // A guide first read while the keyboard is up can still say it is down (iOS 17.5), whether or not UIKit already
+        // reported the keyboard: reloading the input views of the field that has the focus makes UIKit report it again.
+        // Never while that field composes, which the reload would break.
+        let knownDown = keyboard.hasReported && keyboard.dockedOverlap <= view.safeAreaInsets.bottom
+        if !knownDown, !Self.isKeyboard(over: view), let field = view.window.flatMap(Self.firstResponder(in:)),
+           let input = field as? UITextInput, input.markedTextRange == nil {
+            field.reloadInputViews()
             view.layoutIfNeeded()
-            bottomBar.isKeyboardUp = view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
-            bottomBar.applyGeometry(self, in: view)
         }
+        bottomBar.isKeyboardUp = keyboard.hasReported ? keyboard.dockedOverlap > view.safeAreaInsets.bottom
+                                                      : Self.isKeyboard(over: view)
+        bottomBar.applyGeometry(self, in: view)
+    }
+
+    private static func isKeyboard(over view: UIView) -> Bool {
+        view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
+    }
+
+    private static func firstResponder(in view: UIView) -> UIView? {
+        if view.isFirstResponder { return view }
+        for subview in view.subviews {
+            if let found = firstResponder(in: subview) { return found }
+        }
+        return nil
     }
 
     private func bottomBarKeyboardChanged() {
         guard let bottomBar, let host = superview, let keyboard = bottomBar.keyboard else { return }
-        bottomBar.isKeyboardUp = keyboard.overlap > host.safeAreaInsets.bottom
+        bottomBar.isKeyboardUp = keyboard.dockedOverlap > host.safeAreaInsets.bottom
         bottomBar.applyGeometry(self, in: host)
         // Posted inside the keyboard's animation: laying out here moves the bar with it.
         if window != nil { host.layoutIfNeeded() }
@@ -162,6 +189,9 @@ final class CYLSearchBottomBar {
     // Whether a room set the side insets, to give the style's own back once it is gone.
     private var hasRoomSides = false
     var positionObservation: NSKeyValueObservation?
+    // UIKit lays nothing out when `tabBar.isHidden` changes.
+    private var tabBarObservation: NSKeyValueObservation?
+    private weak var observedTabBar: UITabBar?
     // The view the bar was placed in; in any other the bar is not docked.
     weak var host: UIView?
     var isDocked = false
@@ -177,6 +207,7 @@ final class CYLSearchBottomBar {
     private var addedInset: CGFloat = 0
     // Whether something covers the bottom of the page under the resting bar, as a floating tab bar does, and the gap to it.
     private var isOverCover = false
+    private var namesCover = false
     private var coverGap = CYLSearchBottomBar.restingGap
     // The fade's opaque part, in the bar's coordinates: taps there are the bar's. Nil without a fade.
     private(set) var opaqueRect: CGRect?
@@ -193,7 +224,9 @@ final class CYLSearchBottomBar {
         CATransaction.setDisableActions(true)
         // Clear at the top, the page's color from the bar's top edge on. Over a floating tab bar it ends at that bar's top,
         // so the rows show in the glass; else it reaches the bottom of the page, behind the keyboard too.
-        let height = Self.fadeHeight + (isOverCover && !isKeyboardUp ? frame.height + coverGap : host.bounds.maxY - frame.minY)
+        let outer = namesCover ? nil : Self.outerTabBarTop(over: host, under: frame.maxY)
+        let covered = outer ?? frame.maxY + coverGap
+        let height = Self.fadeHeight + (isOverCover && !isKeyboardUp ? covered : host.bounds.maxY) - frame.minY
         fade.frame = CGRect(x: host.bounds.minX - frame.minX, y: -Self.fadeHeight, width: host.bounds.width, height: height)
         let color = fadeColor?.resolvedColor(with: bar.traitCollection)
         fade.colors = color.map { [$0.withAlphaComponent(0).cgColor, $0.cgColor] }
@@ -207,11 +240,13 @@ final class CYLSearchBottomBar {
 
     // Where the bar rests and how far it stands off the sides, asked anew each time: a tab bar hides, shrinks or changes style.
     func applyGeometry(_ bar: CYLSearchBarView, in host: UIView) {
+        observeTabBar(over: host, for: bar)
         let room = room?(host)
         var constant = -Self.keyboardGap
         // A cover is what a host names, or what grows the page's safe area beyond the window's, as a tab bar does.
         let system = host.window.map { host.safeAreaInsets.bottom > $0.safeAreaInsets.bottom + 0.5 } ?? false
-        isOverCover = (room?.coveredHeight ?? 0) > 0 || system
+        namesCover = (room?.coveredHeight ?? 0) > 0
+        isOverCover = namesCover || (system && !Self.keepsRoomForAHiddenTabBarOnly(host))
         coverGap = room?.restingGap ?? Self.restingGap
         if !isKeyboardUp {
             let covered = room?.coveredHeight ?? 0
@@ -225,6 +260,47 @@ final class CYLSearchBottomBar {
         if bar.contentInsets.left != side || bar.contentInsets.right != side {
             bar.contentInsets.left = side
             bar.contentInsets.right = side
+        }
+    }
+
+    // Under a hidden tab bar of its own, a visible outer one begins below the safe area line: the fade goes down to it.
+    private static func outerTabBarTop(over host: UIView, under barBottom: CGFloat) -> CGFloat? {
+        guard var page = host.next as? UIViewController, let inner = page.tabBarController, inner.tabBar.isHidden,
+              page.additionalSafeAreaInsets.bottom <= 0 else { return nil }
+        while let parent = page.parent {
+            if parent.additionalSafeAreaInsets.bottom > 0 { return nil }
+            if (parent as? UINavigationController)?.isToolbarHidden == false { return nil }
+            if let tabs = parent as? UITabBarController, tabs !== inner, !tabs.tabBar.isHidden {
+                // Not a tab bar at the top, as on an iPad, or one that left the window.
+                let top = host.convert(tabs.tabBar.bounds, from: tabs.tabBar).minY
+                return tabs.tabBar.window === host.window && top >= barBottom - 0.5 ? top : nil
+            }
+            page = parent
+        }
+        return nil
+    }
+
+    private func observeTabBar(over host: UIView, for bar: CYLSearchBarView) {
+        let tabBar = (host.next as? UIViewController)?.tabBarController?.tabBar
+        guard tabBar !== observedTabBar else { return }
+        observedTabBar = tabBar
+        tabBarObservation = tabBar?.layer.observe(\.isHidden) { [weak bar] _, _ in
+            MainActor.assumeIsolated { bar?.setNeedsLayout() }
+        }
+    }
+
+    // `tabBar.isHidden` alone leaves the safe area as it was: what stays free for that tab bar covers nothing. A
+    // toolbar, an outer tab bar, or additional insets (as CYLTabBarController's flat design sets while it hides the
+    // system bar), still do.
+    private static func keepsRoomForAHiddenTabBarOnly(_ host: UIView) -> Bool {
+        guard var page = host.next as? UIViewController,
+              page.tabBarController?.tabBar.isHidden == true else { return false }
+        while true {
+            if page.additionalSafeAreaInsets.bottom > 0 { return false }
+            if let tabs = page as? UITabBarController, !tabs.tabBar.isHidden { return false }
+            if let navigation = page as? UINavigationController, !navigation.isToolbarHidden { return false }
+            guard let parent = page.parent else { return true }
+            page = parent
         }
     }
 
@@ -256,6 +332,8 @@ final class CYLSearchBottomBar {
         scrollView = nil
         keyboard = nil
         positionObservation = nil
+        tabBarObservation = nil
+        observedTabBar = nil
         bottomConstraint = nil
         room = nil
         isKeyboardUp = false

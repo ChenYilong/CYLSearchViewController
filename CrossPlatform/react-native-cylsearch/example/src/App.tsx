@@ -846,6 +846,8 @@ function DiscoverDemo({
     if (!query) return;
     setRecent((items) => [query, ...items.filter((item) => item !== query)]);
     setBarText(query);
+    // The same tag again leaves the `text` prop as it was: the command puts it back over what was typed.
+    barRef.current?.setText(query);
     setMessage(`Searching: ${query}`);
   };
   return (

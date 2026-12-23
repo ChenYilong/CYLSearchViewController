@@ -437,7 +437,7 @@ describe('the Android-only commands of a search bar', () => {
     expect(sent.selectSearch).toHaveBeenCalledWith(native, 2);
   });
 
-  it('sends none of them where the native bar lacks them, and answers no state', async () => {
+  it('sends only setText where the native bar lacks the others, and answers no state', async () => {
     const sent = {
       setActive: jest.fn(),
       restartItemAnimation: jest.fn(),
@@ -459,6 +459,8 @@ describe('the Android-only commands of a search bar', () => {
     handle.hideKeyboard();
     handle.submit();
     await expect(handle.getState()).resolves.toBeNull();
+    handle.setText('a');
+    expect(sent.setText).toHaveBeenCalledWith(expect.anything(), 'a', false);
     expect(sent.hideKeyboard).not.toHaveBeenCalled();
     expect(sent.submit).not.toHaveBeenCalled();
     expect(sent.requestState).not.toHaveBeenCalled();

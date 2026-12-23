@@ -29,7 +29,8 @@ Details of the `macos` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md]
   `UIRectEdgeTop`); a `CYLSearchBarView` is laid out against the safe area,
   beside the content, never on top of it, and a colored area behind it ends
   where the bar begins. `testSearchBarsCoverNoView` checks every search bar
-  with `viewsCoveredByView`; add each new one there.
+  with `viewsCoveredByView`; add each new one there. Except the BottomSearchBar style,
+  which floats over its list and is not in that test (docs/bottom-search-bar.md).
 
 ## Issue #1317
 

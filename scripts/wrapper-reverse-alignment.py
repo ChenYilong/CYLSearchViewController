@@ -236,6 +236,8 @@ give(FL, 'CYLSearchBarState.selectedSearchIndex', 'CYLSearchBarView.selectedSear
 give(FL, 'CYLSearchNavigationBar', 'CYLSearchNavigationBar')
 mark(FL, 'CYLSearchLoadProgressHUD.child CYLSearchLoadProgressHUD.state',
      'N/A: the widget own children and state; iOS `init(state:container:)` takes the state and the container the same way')
+mark(FL, 'CYLSearchLoadErrorPage.child', 'N/A: the wrapped view; iOS takes a `container` view and needs no parameter of that name')
+mark(RN, 'CYLSearchLoadErrorPage.children', 'N/A: the wrapped view; iOS takes a `container` view and needs no parameter of that name')
 for name in ('errorMessage', 'errorRetryTitle'):
     give(FL, f'CYLSearchPageLoadCoordinator.{name}', 'CYLSearchLoadErrorPage.scenario', 'the text of the failed load')
 give(FL, 'CYLSearchPageLoadCoordinator.isEditing', 'CYLSearchBarView.textField', 'its first responder state, kept here from the two callbacks')
@@ -438,7 +440,8 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | {HISTORY[platform]} |
-| 2026-12-23 | The page load coordinator's names, checked against this table | {score} |
+| 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
+| 2026-12-24 | The wrapped view of the error page is N/A (owner's decision) | {score} |
 
 {summary}
 

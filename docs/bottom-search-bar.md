@@ -83,7 +83,7 @@ The example page is Examples, "Bottom search bar" (`CYLSearchBottomBarDemoViewCo
 | Gap at rest | 16 pt above the bottom safe area (the tab bar, or the home indicator); see `CYLSearchBottomBarGeometry` |
 | Gap over the keyboard | 8 pt |
 | Searching (focus or a query) | the round button gives way to a round close button after the field; the field's own clear button is off |
-| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none), opaque down to the bottom of the page, or to the bar's rest line over a floating tab bar; taps in the opaque strip are the bar's |
+| Fade | 36 pt above the bar into `bottomFadeColor` (`systemBackground` by default; set the page's color, or nil for none), opaque down to the top of what covers the bottom (a tab bar or toolbar in the safe area, or the height the host names), else to the page's bottom; taps in the opaque area, under and beside the bar, are the bar's |
 | List | `scrollView` gets a bottom content inset, so the last row scrolls clear of the bar and its fade |
 | VoiceOver | set `navigationAccessibilityLabel` with `navigationImage`; without it UIKit names the button from the image |
 
@@ -127,7 +127,7 @@ extension MyTabBarController: CYLSearchBottomBarGeometry {
 | Gap | 16 pt above the safe area | 21 pt above the tab bar |
 | Result on iPhone 17, iOS 26.5 | bar bottom 16 pt above the tab bar | tab bar top y = 791: bar bottom y = 770; the raised button's frame (top y = 760) overlaps 10 pt |
 
-The 21 pt is a value measured on iOS 26.5: neither UIKit nor CYLTabBarController has an API for the glass platter's inset.
+The 21 pt is a value measured on iOS 26.5 and 27.2 (iPhone 17): neither UIKit nor CYLTabBarController has an API for the glass platter's inset.
 The covered height comes from `tabBar.frame`, and glass is detected with `CYLUtils.isLiquidGlassActive()`. Content runs
 under the glass; `scrollView` is inset so the last row scrolls clear of the bar.
 
@@ -194,8 +194,43 @@ TODO:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
-- Latest code (fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
-  and once in the flat style. iOS 17.5 and 27.2 were not rerun on it; the counts below belong to earlier commits.
+- 2026-12-24, `d002bfa`, a clean export, one build-for-testing, tests only changed since `71ab7fe` on iOS: the whole unit
+  suite on iPhone 17 iOS 27.2, 299 tests, 1 skipped, 0 failures; `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 37 tests,
+  0 failures. With the window guard taken out locally, `testAnOuterTabBarNeverShrinksTheFadeAboveTheBar` fails on 17.5 in
+  its "tab bar gone" step (769, not 720).
+- 2026-12-24, `71ab7fe`, a clean export, one build-for-testing, one run after the other: the whole unit suite on iPhone 17
+  iOS 27.2 and on iPhone 15 iOS 17.5, 299 tests, 1 skipped, 0 failures each; `CYLSearchBottomBarTests` on iPad Pro 11-inch
+  iPadOS 26.5, 37 tests, 2 skipped (tabs at the top; rotation, see the known limit below), 0 failures;
+  `scripts/ci-build-core.sh` exit 0. The app launch on the iPad simulator hung twice before that run.
+- 2026-12-24, iPhone 15 iOS 17.5, the build of `fdcb35e`: the whole unit suite, 295 tests, 1 skipped, 0 failures. The
+  focus of a pushed page's bar is checked by the unit test `testFirstLevelPageInstallsAPushingBar` only, not by hand in the running example.
+- 2026-12-24, `fdcb35e`, one build-for-testing: iPhone 17 iOS 27.2, the whole unit suite, 295 tests, 1 skipped, 0
+  failures; iPhone 15 iOS 17.5, `CYLSearchBottomBarTests` 33 and `testFirstLevelPageInstallsAPushingBar` and `testPlusButtonIsRaisedAboveTheTabBar` of
+  `CYLSearchExampleSearchBarTests`, 0 failures;
+  iPad Pro 11-inch iPadOS 26.5, 33 tests, 1 skipped (tabs at the top), 0 failures. The app launch on the iPad simulator hung
+  in some attempts (`SimDevice launchApplicationWithID` never returned) and passed on a new device.
+- 2026-12-24, `33504ae`: only a docked keyboard counts for the bar, so an iPad's floating keyboard does not lift it (tested
+  with its notification frame, not a real floating keyboard); a bar that arrives after the keyboard came up rests over it on
+  iOS 17.5; under a hidden inner tab bar the fade reaches a visible outer one.
+- 2026-12-24, `d8cd056`: `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 27 tests, 0 failures; on iPhone 17 iOS 27.2 in the
+  full run of 289, 0 failures; iPad not rerun then.
+- 2026-12-24, `a45282f`, iOS 27.2: after popping a page whose keyboard was up, the bar below kept the 8 pt keyboard gap, because
+  the guide still showed that keyboard. The bar now takes what UIKit's keyboard notifications last said, and decides from
+  the guide only before the first one; since `33504ae` it also checks the guide after a report that the keyboard is up, to
+  repair a stale one (`testPoppingAPageWithTheKeyboardUpLeavesTheBarAtRest`, passed on 17.5 and 27.2).
+- 2026-12-24, `99df7de`, keyboard tests, now skipped by UIKit's own keyboard notification: on iOS 17.5 (iPhone 15) a keyboard was up
+  and the view's `keyboardLayoutGuide`, first read then, still said it was down, so a bar installed at that moment rested
+  16 pt above the home indicator, under the keyboard. The bar now calls `reloadInputViews()` on the focused text field when
+  the guide reports no keyboard, and reaches its place on the next turn of the run loop. The 3 keyboard tests pass on iOS
+  17.5; the 2 install tests fail without that call. The call also happens when a field has the focus and no keyboard covers
+  the page (a hardware keyboard; a floating iPad keyboard UIKit has not reported yet), and never while the field composes
+  marked text.
+- 2026-12-24, `df2e71e`, `CYLSearchBottomBarTests` (24 tests): iPhone 17 iOS 27.2, 24 passed (at `79992fa`, comments only
+  since); iPad Pro 11-inch iPadOS 26.5, 24 passed; iPhone 15 iOS 17.5 (flat), 22 passed, the 2 keyboard install tests
+  skipped. The skip reason recorded then (no software keyboard) was wrong: see the entry above. A real tap on the strip under the field of a `UITableViewController` selected no row.
+- `8d29646`, fresh export, iPhone 17 iOS 27.2: 24 passed in liquid glass and 24 passed with the example's flat style.
+- At `a234b34` (#101, fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
+  and once in the flat style.
 - `CYLSearchBottomBarTests`, 16 of 16 on iOS 17.5 (iPhone 15, flat), 26.5 and 27.2 (iPhone 17, glass), with the fade,
   inset, tap strip, keyboard and VoiceOver label fixes. The push with `hidesBottomBarWhenPushed` is animated; a
   `UITableViewController` host takes its own taps.
@@ -215,8 +250,37 @@ TODO:
   only, static frameworks: a plain pod and `/BottomBar` both build; no `CYLTabBarController` in the plain `Podfile.lock`, no
   `lottie-ios` with `/BottomBar`.
 
-UNVERIFIED in liquid glass: `tabBar.isHidden` set on a page already shown, interactive keyboard dismissal, a physical
-device.
+`tabBar.isHidden` set alone on a page already shown (iOS 17.5 and 27.2): the safe area stays; the bar follows the change
+by itself and takes the flat room (16 pt gap, 12 pt sides), and the fade reaches the bottom of the page. A visible outer tab
+bar, a toolbar or additional insets still count as a cover. A toolbar shown over that room moves no safe area, so the host
+calls `setNeedsLayout()` on the bar, and after hiding or showing an outer tab bar. An app with a bar of its own in that room returns its height from
+`bottomBarCoveredHeight`.
+
+A list that is itself the host (`UITableViewController`, `UICollectionViewController`): the bar stays on screen, 44 pt
+high, at every offset, keyboard up or down (iOS 17.5 and 27.2 simulators). An earlier note here said its height became 0.
+That was made by a temporary test probe which read `keyboardLayoutGuide` of the bar's own field view: that read adds
+UIKit constraints inside the bar. Do not read `keyboardLayoutGuide` of the bar or of its subviews.
+
+Known limit (2026-12-24, iPad Pro 11-inch M4, iPadOS 26.5): after a rotation asked for in code
+(`requestGeometryUpdate`) with the keyboard up, `view.keyboardLayoutGuide` stays turned by 90 degrees (in landscape
+`(0, -376, 428, 1210)` in a 1210 x 834 window), so the bar is off its place: it follows the guide. A plain view pinned to
+the guide, with no code of this library, lands in the same place. Whether a host meets this outside the test's rotation
+is open: not tried by a real rotation (2026-12-24: `devicectl device orientation` timed out waiting for CoreDeviceService,
+Device Hub listed no device, `axe rotate` does not drive this simulator). On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
+(`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`, skipped on the iPad).
+
+UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
+
+Interactive swipe back with the keyboard up (2026-12-24, `aa46f0e`, iPhone 17 iOS 27.2, `axe swipe` from the left edge,
+screenshots during and after the gesture):
+
+- A pushed page whose navigation bar has `focusesOnAppear` (Discover): a finished swipe pops and no keyboard comes up on
+  the page below; a cancelled one leaves the bar in its place, and the keyboard, dismissed by the drag, stays down.
+- The bottom bar page: a finished swipe pops and no keyboard is left; a cancelled one brings the page back with the
+  keyboard up and the bar over it.
+
+Open: the same on iOS 17.5. There `axe` delivers a swipe from the edge as a plain touch (a row is highlighted), so no
+swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`).
 
 ## Verified (2026-12-23, simulators)
 
@@ -231,6 +295,6 @@ device.
 
 ## TODO: iOS not verified
 
-- iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), iPad and a second width since the fade
-  fixes, a real keyboard on a `UITableViewController` host, a screenshot of the end of the list, iPad floating and split keyboards, a physical device.
+- iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), a second width since the fade
+  fixes, iPad floating and split keyboards, a physical device.
 - VoiceOver on a device.

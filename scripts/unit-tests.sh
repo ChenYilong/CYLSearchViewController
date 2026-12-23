@@ -69,7 +69,7 @@ xcodebuild test \
   CODE_SIGNING_ALLOWED=NO > build/unit-tests.log 2>&1
 STATUS=$?
 set -e
-grep -E "^Test Case .*(passed|failed)|error: -\[|Executed [0-9]+ tests" build/unit-tests.log || true
+grep -E "^Test Case .*(passed|failed|skipped)|error: -\[|Executed [0-9]+ tests" build/unit-tests.log || true
 if [ "$STATUS" -ne 0 ]; then
   echo "xcodebuild test failed ($STATUS). Last lines:"
   tail -n 40 build/unit-tests.log
