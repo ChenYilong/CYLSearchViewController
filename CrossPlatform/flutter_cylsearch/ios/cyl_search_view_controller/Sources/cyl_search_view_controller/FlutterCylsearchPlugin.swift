@@ -628,10 +628,11 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             bar.searchButtonHandler = nil
         }
         if ownsLook {
-            let image = arguments["navigationImage"] as? String ?? ""
+            let options = arguments["options"] as? [String: Any] ?? [:]
+            let image = options["navigationImage"] as? String ?? ""
             bar.navigationImage = image.isEmpty ? nil : cylFlutterAssetImage(image, displayScale: bar.traitCollection.displayScale)?
                 .withRenderingMode(.alwaysTemplate)
-            bar.navigationAccessibilityLabel = arguments["navigationAccessibilityLabel"] as? String
+            bar.navigationAccessibilityLabel = options["navigationAccessibilityLabel"] as? String
         } else if arguments["navigationFieldStyle"] as? Bool == true {
             // The core's one navigation field look (bordered capsule, soft shadow, no magnifier, opaque fill).
             bar.applyNavigationFieldStyle()
