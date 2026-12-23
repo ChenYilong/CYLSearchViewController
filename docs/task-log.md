@@ -5670,4 +5670,6 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
   with a test that was run; no other change to master's code; base `master`; CI green. Pass 60: the fix and the tests that
   can run on the Windows host pass.
 - Note: pull request 100 moves the failure text on the same lines; whichever merges second resolves that conflict.
-- Status: see the pull request (score and test results by commit).
+- Status (2026-12-23): fix pushed (`57a54444`), base `master`. On the Windows host: Android core unit tests (JDK 17), Flutter,
+  HarmonyOS host logic, mini program and React Native checks passed, except `index.test.tsx` of React Native, which does not parse
+  with the source of master either. Not done: ArkTS compile, device runs. Score and CI results are on the pull request.
