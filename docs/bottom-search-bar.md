@@ -199,7 +199,8 @@ Known limit (2026-12-24, iPad Pro 11-inch M4, iPadOS 26.5): after a rotation ask
 (`requestGeometryUpdate`) with the keyboard up, `view.keyboardLayoutGuide` stays turned by 90 degrees (in landscape
 `(0, -376, 428, 1210)` in a 1210 x 834 window), so the bar is off its place: it follows the guide. A plain view pinned to
 the guide, with no code of this library, lands in the same place. Whether a host meets this outside the test's rotation
-is open: rotating the device itself was not tried. On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
+is open: not tried by a real rotation (2026-12-24: `devicectl device orientation` timed out waiting for CoreDeviceService,
+Device Hub listed no device, `axe rotate` does not drive this simulator). On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
 (`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`, skipped on the iPad).
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
