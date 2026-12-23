@@ -104,6 +104,10 @@ def give(platform, name, refs, note=''):
     REVERSE[(platform, name)] = (refs.split(' | '), note)
 
 
+# The score of each table when its hand entries were written (2026-11-30).
+HISTORY = {'flutter': 99, 'react-native': 99}
+
+
 def mark(platform, names, text):
     for name in names.split():
         REVERSE[(platform, name)] = text
@@ -227,6 +231,11 @@ give(FL, 'CYLSearchBarState.selectedSearchIndex', 'CYLSearchBarView.selectedSear
 give(FL, 'CYLSearchNavigationBar', 'CYLSearchNavigationBar')
 mark(FL, 'CYLSearchLoadProgressHUD.child CYLSearchLoadProgressHUD.state',
      'N/A: the widget own children and state; iOS `init(state:container:)` takes the state and the container the same way')
+for name in ('errorMessage', 'errorRetryTitle'):
+    give(FL, f'CYLSearchPageLoadCoordinator.{name}', 'CYLSearchLoadErrorPage.scenario', 'the text of the failed load')
+give(FL, 'CYLSearchPageLoadCoordinator.isEditing', 'CYLSearchBarView.textField', 'its first responder state, kept here from the two callbacks')
+mark(FL, 'CYLSearchPageLoadCoordinator.editingBegan CYLSearchPageLoadCoordinator.editingEnded',
+     'N/A: Flutter cannot read the native focus synchronously, so the host reports it')
 mark(FL, 'CYLSearchBarState.new', 'N/A: builds the snapshot a Dart caller reads; iOS has no snapshot, it reads the view')
 mark(FL, 'CYLSearchBarWidgetController.state', 'N/A: asks the native view across the channel; iOS reads its properties')
 mark(FL, 'CYLSearchBarView.controller CYLSearchView.controller',
@@ -313,7 +322,7 @@ def dart_comments(module):
                 if depth == 1 and owner:
                     constructor = re.match(r'^(?:const |factory )?' + owner + r'(?:\.(\w+))?\(', text)
                     member = (re.search(r'\bFunction\(.*\)\?? (\w+);', text)
-                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(?!Function\b|\w+<[^=;]*\bFunction\()(\w+)\s*(?:;|\(|=>|=|\{|<)', text)
+                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(\w+)\s*(?:;|\(|=>|=|\{|<)', wrapper.without_function_types(text))
                               or re.match(r'^(\w+),?$', text))
                     key = (f'{owner}.{constructor.group(1) or "new"}' if constructor
                            else f'{owner}.{member.group(1)}' if member else None)
@@ -418,7 +427,8 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | {score} |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | {HISTORY[platform]} |
+| 2026-12-23 | The page load coordinator's names, checked against this table | {score} |
 
 {summary}
 

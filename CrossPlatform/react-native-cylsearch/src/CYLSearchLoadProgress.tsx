@@ -12,6 +12,10 @@ import CylsearchPlaceholderViewNative from './CylsearchPlaceholderViewNativeComp
 
 import type { CYLSearchPageLoadState } from './CYLSearchWebSupport';
 import { CYLSearchPageLoadPhase } from './CYLSearchWebSupport';
+import {
+  cylSearchDeviceLanguage,
+  cylSearchLoadErrorTexts,
+} from './CYLSearchLoadErrorTexts';
 
 /**
  * Follows `state` for the search icon of a bar (`bindLoadState(_:)`): the progress of the page while it loads, 0 in every
@@ -80,19 +84,19 @@ export function CYLSearchLoadProgressHUD({
 }
 
 /**
- * UNVERIFIED (static, not run on a device): the error page of a page that failed to load (`CYLSearchLoadErrorPage`). While
+ * Compiled and unit tested, not run on a device: the error page of a page that failed to load (`CYLSearchLoadErrorPage`). While
  * `state.showsFailure` it covers its children (the view that wraps the web page) with a message, the state's
  * `failureDescription` as a hint and a Retry button. The button calls `state.retryStarted()` (the page leaves at once) and
  * then `onRetry`, where the app reloads (iOS `retryHandler`, `loadRetryHandler`). `placeholderStyle` is the native placeholder
- * image (iOS `scenario`); `message` and `retryTitle` are the texts: the JS side has no localization files, so the app passes
- * its localized strings (the English defaults are not localized). It follows `state` until it unmounts.
+ * image (iOS `scenario`). Without `message` and `retryTitle` the page shows its own texts in the device's language: English,
+ * Japanese, Simplified or Traditional Chinese. It follows `state` until it unmounts.
  */
 export function CYLSearchLoadErrorPage({
   state,
   children,
   onRetry,
-  message = 'The page could not be loaded.',
-  retryTitle = 'Retry',
+  message: ownMessage,
+  retryTitle: ownRetryTitle,
   placeholderStyle = 'empty',
 }: Readonly<{
   state: CYLSearchPageLoadState;
@@ -103,6 +107,9 @@ export function CYLSearchLoadErrorPage({
   placeholderStyle?: string;
 }>) {
   const scheme = useColorScheme();
+  const texts = cylSearchLoadErrorTexts(cylSearchDeviceLanguage());
+  const message = ownMessage ?? texts.message;
+  const retryTitle = ownRetryTitle ?? texts.retry;
   const [, bumpVersion] = useReducer((version: number) => version + 1, 0);
   useEffect(() => {
     const token = state.addChangeObserver(() => bumpVersion());

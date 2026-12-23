@@ -1,4 +1,4 @@
-// The pure logic of CYLSearchPageLoadCoordinator (UNVERIFIED, static port of the iOS and Android coordinator).
+// The pure logic of CYLSearchPageLoadCoordinator (the port of the iOS and Android coordinator).
 import { describe, expect, it } from '@jest/globals';
 import {
   CYLSearchPageLoadCoordinator,
@@ -80,5 +80,22 @@ describe('CYLSearchPageLoadCoordinator', () => {
     expect(bar.isLoading).toBe(false);
     expect(bar.text).toBe('https://a.com/');
     expect(coordinator.state.phase).toBe(CYLSearchPageLoadPhase.Idle);
+  });
+
+  it('reports every event and runs one refresh at a time', () => {
+    let changes = 0;
+    let pulled = 0;
+    const coordinator = new CYLSearchPageLoadCoordinator(
+      newBar(),
+      () => changes++
+    );
+    const before = changes;
+    coordinator.addressChanged('https://a.com/');
+    coordinator.historyChanged(false, false);
+    expect(changes).toBe(before + 2);
+    coordinator.refreshHandler = () => pulled++;
+    coordinator.beginRefreshing();
+    coordinator.beginRefreshing();
+    expect(pulled).toBe(1);
   });
 });

@@ -291,6 +291,18 @@ class CYLSearchViewWidgetController extends _CYLPlatformViewController with Chan
 /// Drives a [CYLSearchBarView] in [CYLSearchBarMode.multiple] from code (iOS and Android `CYLSearchBarView`). Pass it as
 /// [CYLSearchBarView.controller]; one controller serves one search bar at a time.
 class CYLSearchBarWidgetController extends _CYLPlatformViewController with ChangeNotifier {
+  bool _disposed = false;
+
+  // Listeners hear of a native view that came or went (a page load coordinator hands the address over again then). In a
+  // microtask: widgets attach and detach while they build or are disposed, where a listener must not rebuild.
+  @override
+  void attach(MethodChannel? channel) {
+    super.attach(channel);
+    scheduleMicrotask(() {
+      if (!_disposed) notifyListeners();
+    });
+  }
+
   bool? _showsLeadingView;
   bool? _showsTrailingAccessoryViews;
   bool _animatesAccessoryViews = false;
@@ -326,7 +338,7 @@ class CYLSearchBarWidgetController extends _CYLPlatformViewController with Chang
   }
 
   /// Sets the text; with [submit], a text that is not empty is submitted as if the search key were tapped (iOS
-  /// `setText(_:submit:)`).
+  /// `setText(_:submit:)`). Android and iOS.
   Future<void> setText(String text, {bool submit = false}) =>
       _invokeIfSupported<void>('setText', <String, Object?>{'text': text, 'submit': submit});
 
@@ -362,6 +374,7 @@ class CYLSearchBarWidgetController extends _CYLPlatformViewController with Chang
 
   @override
   void dispose() {
+    _disposed = true;
     bindLoadState(null);
     super.dispose();
   }

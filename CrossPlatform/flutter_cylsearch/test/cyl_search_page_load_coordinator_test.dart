@@ -110,4 +110,85 @@ void main() {
     coordinator.pageFinished('https://a.b/');
     await tester.pumpAndSettle();
   });
+
+  List<String> mockBar(String name) {
+    final channel = MethodChannel(name);
+    final texts = <String>[];
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      if (call.method == 'setText') texts.add((call.arguments as Map)['text'] as String);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    return texts;
+  }
+
+  test('an address reported before the native field exists reaches it, and each new native field', () async {
+    final texts = mockBar('cyl_coordinator_late');
+    final bar = CYLSearchBarWidgetController();
+    final coordinator = CYLSearchPageLoadCoordinator(container: const SizedBox(), searchBarView: bar);
+    coordinator.pageStarted('https://a.b/');
+    await Future<void>.delayed(Duration.zero);
+    expect(texts, isEmpty);
+    bar.attach(const MethodChannel('cyl_coordinator_late'));
+    await Future<void>.delayed(Duration.zero);
+    expect(texts, ['https://a.b/']);
+    bar.attach(null);
+    await Future<void>.delayed(Duration.zero);
+    bar.attach(const MethodChannel('cyl_coordinator_late'));
+    await Future<void>.delayed(Duration.zero);
+    expect(texts, ['https://a.b/', 'https://a.b/']);
+  });
+
+  test('editing ends with the field that was edited: another field or a gone one shows the address', () async {
+    final first = mockBar('cyl_coordinator_first');
+    final second = mockBar('cyl_coordinator_second');
+    final bar = CYLSearchBarWidgetController()..attach(const MethodChannel('cyl_coordinator_first'));
+    final coordinator = CYLSearchPageLoadCoordinator(container: const SizedBox(), searchBarView: bar);
+    coordinator.editingBegan();
+    coordinator.pageStarted('https://a.b/');
+    coordinator.searchBarView = CYLSearchBarWidgetController()..attach(const MethodChannel('cyl_coordinator_second'));
+    await Future<void>.delayed(Duration.zero);
+    expect(coordinator.isEditing, isFalse);
+    expect(first, isEmpty);
+    expect(second, ['https://a.b/']);
+    coordinator.editingBegan();
+    coordinator.searchBarView!.attach(null);
+    await Future<void>.delayed(Duration.zero);
+    expect(coordinator.isEditing, isFalse);
+  });
+
+  test('page events after dispose do nothing', () {
+    final coordinator = CYLSearchPageLoadCoordinator(container: const SizedBox());
+    coordinator.dispose();
+    coordinator.pageStarted('https://a.b/');
+    coordinator.pageFinished('https://a.b/');
+    coordinator.historyChanged(canGoBack: false, canGoForward: false);
+    coordinator.editingEnded();
+    coordinator.dispose();
+  });
+
+  testWidgets('the error page follows the device language, and the app\'s own text wins', (tester) async {
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    final coordinator = CYLSearchPageLoadCoordinator(container: const SizedBox.expand());
+    coordinator.pageFailed('https://a.b/', null);
+    for (final entry in <Locale, List<String>>{
+      const Locale('en', 'US'): ['The page could not be loaded.', 'Retry'],
+      const Locale('ja', 'JP'): ['ページを読み込めませんでした。', '再試行'],
+      const Locale('zh', 'CN'): ['页面无法加载。', '重试'],
+      const Locale('zh', 'TW'): ['無法載入頁面。', '重試'],
+      const Locale('fr', 'FR'): ['The page could not be loaded.', 'Retry'],
+    }.entries) {
+      tester.platformDispatcher.localeTestValue = entry.key;
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: coordinator.errorPage));
+      expect(find.text(entry.value[0]), findsOneWidget, reason: '${entry.key}');
+      expect(find.text(entry.value[1]), findsOneWidget, reason: '${entry.key}');
+    }
+    coordinator.errorMessage = 'Offline';
+    coordinator.errorRetryTitle = 'Again';
+    await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: coordinator.errorPage));
+    expect(find.text('Offline'), findsOneWidget);
+    expect(find.text('Again'), findsOneWidget);
+  });
 }

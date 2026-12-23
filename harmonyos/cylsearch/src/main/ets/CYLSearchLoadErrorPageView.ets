@@ -1,6 +1,6 @@
-// UNVERIFIED (static, not built): the drawing of `CYLSearchLoadErrorPage`. It uses only placeholder calls that this library already
+// Built with hvigor at commit 7ce2010, not run on a device: the drawing of `CYLSearchLoadErrorPage`. It uses only placeholder calls that this library already
 // makes (`initWithScenario`, `initWithComponents`, `setHandler`, `CYLPlaceholderActions.Retry`) and `CYLPlaceholderScenario.PageLoadFailed`
-// / `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)` named in Index.ets; build it with hvigor before relying on it.
+// / `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)` named in Index.ets.
 import {
   CYLPlaceholderActions,
   CYLPlaceholderComponent,

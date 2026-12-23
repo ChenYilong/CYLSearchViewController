@@ -14,7 +14,8 @@ const { CYLSearchView } = require('./CYLSearchView');
 class CYLSearchPageLoadCoordinator {
   /**
    * UNVERIFIED (static, not run in the WeChat developer tool): a coordinator for the page `container` (its `setData` gets
-   * `loadProgressVisible`, `loadProgressFraction`, `loadErrorShowing`, `loadErrorHint`), with the refresh target and the address field.
+   * `loadProgressVisible`, `loadProgressFraction`, `loadErrorShowing`, `loadErrorHint`, and for the field `searchBarText`,
+   * `searchBarIsLoading`, `searchBarCanGoBack`, `searchBarCanGoForward`), with the refresh target and the address field.
    */
   constructor(container, scrollView, searchBarView) {
     /** UNVERIFIED (static, not run in the WeChat developer tool): the page whose `setData` gets the progress bar and error page values. */
@@ -41,6 +42,7 @@ class CYLSearchPageLoadCoordinator {
     this.retryHandler = undefined;
     this.refreshHandlerValue = undefined;
     this.shownURL = undefined;
+    this.sentBarValues = {};
     this.searchBarViewValue = undefined;
     this.searchBarView = searchBarView;
   }
@@ -111,6 +113,7 @@ class CYLSearchPageLoadCoordinator {
     if (!bar) return;
     bar.canGoBack = canGoBack;
     bar.canGoForward = canGoForward;
+    this.sendBarValues();
   }
 
   /** UNVERIFIED (static, not run in the WeChat developer tool): what the Retry button does: the error page goes away, the loading state starts, `retryHandler` is called. */
@@ -123,6 +126,16 @@ class CYLSearchPageLoadCoordinator {
   /** UNVERIFIED (static, not run in the WeChat developer tool): shows the refresh indicator of `scrollView` and calls `refreshHandler`, like a pull. */
   beginRefreshing() {
     if (this.scrollView) CYLSearchView.beginRefreshing(this.scrollView);
+  }
+
+  /**
+   * Compiled and unit tested, not run in the WeChat developer tool: ends the coordinator before its page does (iOS does it
+   * in `deinit`): the progress and the error page stop, and the refresh handler this coordinator installed is removed.
+   */
+  stop() {
+    this.progressHUD.stop();
+    this.errorPage.stop();
+    if (this.refreshHandlerValue) this.refreshHandler = undefined;
   }
 
   pulled() {
@@ -146,6 +159,26 @@ class CYLSearchPageLoadCoordinator {
     if (this.scrollView && !this.state.isRefreshing && CYLSearchView.isRefreshing(this.scrollView)) {
       CYLSearchView.endRefreshing(this.scrollView);
     }
+    this.sendBarValues();
+  }
+
+  // The field is a plain model: the page draws these. Only a changed value is sent, so that an event of the load does not
+  // put an old text back over what the person typed.
+  sendBarValues() {
+    const bar = this.searchBarView;
+    if (!bar) return;
+    const values = {
+      searchBarText: bar.text,
+      searchBarIsLoading: bar.isLoading,
+      searchBarCanGoBack: bar.canGoBack,
+      searchBarCanGoForward: bar.canGoForward,
+    };
+    const changed = {};
+    Object.keys(values).forEach((key) => {
+      if (values[key] !== this.sentBarValues[key]) changed[key] = values[key];
+    });
+    this.sentBarValues = values;
+    if (Object.keys(changed).length) this.setContainerData(changed);
   }
 }
 

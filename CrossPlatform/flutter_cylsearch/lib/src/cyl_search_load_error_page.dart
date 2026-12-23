@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import 'cyl_search_load_error_texts.dart';
 import 'cyl_search_web_support.dart';
 
 /// The error page of a page that failed to load (iOS and Android `CYLSearchLoadErrorPage`). While
@@ -7,8 +8,8 @@ import 'cyl_search_web_support.dart';
 /// `failureDescription` as a hint and a Retry button. The button calls [CYLSearchPageLoadState.retryStarted] (the page leaves
 /// the failure at once) and then [retryHandler], where the app reloads. It follows [state] until it leaves the tree.
 ///
-/// The package has no localization files of its own, so the app passes the localized [message] and [retryTitle] (the English
-/// defaults are not localized).
+/// Without [message] and [retryTitle] the page shows its own texts in the device's language: English, Japanese, Simplified
+/// or Traditional Chinese.
 class CYLSearchLoadErrorPage extends StatefulWidget {
   /// An error page over [child] that follows [state].
   const CYLSearchLoadErrorPage({
@@ -16,8 +17,8 @@ class CYLSearchLoadErrorPage extends StatefulWidget {
     required this.state,
     required this.child,
     this.retryHandler,
-    this.message = 'The page could not be loaded.',
-    this.retryTitle = 'Retry',
+    this.message,
+    this.retryTitle,
   });
 
   /// The state the error page follows.
@@ -29,11 +30,11 @@ class CYLSearchLoadErrorPage extends StatefulWidget {
   /// Called after the Retry action started the retry; the app reloads the page here.
   final VoidCallback? retryHandler;
 
-  /// The text of a failed load.
-  final String message;
+  /// The text of a failed load; null for the package's text.
+  final String? message;
 
-  /// The title of the Retry button; it is also its semantics label.
-  final String retryTitle;
+  /// The title of the Retry button, also its semantics label; null for the package's text.
+  final String? retryTitle;
 
   @override
   State<CYLSearchLoadErrorPage> createState() => _CYLSearchLoadErrorPageState();
@@ -82,6 +83,9 @@ class _CYLSearchLoadErrorPageState extends State<CYLSearchLoadErrorPage> {
   Widget build(BuildContext context) {
     final state = widget.state;
     final hint = state.failureDescription;
+    final locale = View.of(context).platformDispatcher.locale;
+    final texts = cylSearchLoadErrorTextsFor(locale.languageCode, locale.scriptCode, locale.countryCode);
+    final retryTitle = widget.retryTitle ?? texts.retry;
     // The page covers the web view: light on dark in a dark theme, never a fixed white page under light text.
     final dark = MediaQuery.platformBrightnessOf(context) == Brightness.dark;
     return Stack(
@@ -97,16 +101,16 @@ class _CYLSearchLoadErrorPageState extends State<CYLSearchLoadErrorPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(widget.message, textAlign: TextAlign.center),
+                      Text(widget.message ?? texts.message, textAlign: TextAlign.center),
                       if (hint != null && hint.isNotEmpty) Text(hint, textAlign: TextAlign.center),
                       Semantics(
                         button: true,
-                        label: widget.retryTitle,
+                        label: retryTitle,
                         child: GestureDetector(
                           onTap: _retry,
                           child: Padding(
                             padding: const EdgeInsets.all(12),
-                            child: Text(widget.retryTitle),
+                            child: Text(retryTitle),
                           ),
                         ),
                       ),

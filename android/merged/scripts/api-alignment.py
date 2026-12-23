@@ -54,6 +54,7 @@ ALIASES = {
 # Members of those types that have another name or live on another class: (iOS type, Swift member) -> (Kotlin class,
 # Kotlin member, its file).
 MEMBERS = {
+    ('CYLSearchPageLoadCoordinator', 'errorPage'): ('CYLSearchPageLoadCoordinator', 'failureView', 'CYLSearchPageLoadCoordinator'),
     ('CYLSearchController', 'searchResultsDelegate'): ('CYLSearchView', 'delegate', 'CYLSearchView'),
     ('CYLSearchController', 'searchResultsController'): ('CYLSearchView', 'resultsTableView', 'CYLSearchView'),
     ('CYLSearchController', 'tableView'): ('CYLSearchView', 'resultsTableView', 'CYLSearchView'),
@@ -86,7 +87,6 @@ NOT_APPLICABLE = {
     ('CYLSearchController', 'gestureRecognizer(_:shouldBeRequiredToFailBy:)'): 'none: Android has no gesture recognizers to order; the system back gesture goes to `OnBackPressedCallback`',
     ('CYLSearchController', 'gestureRecognizerShouldBegin(_:)'): 'none: Android has no gesture recognizers; the back gesture starts in `OnBackPressedCallback.handleOnBackStarted`',
     ('CYLSearchController', 'init(contentsViewController:resultsTableViewStyle:)'): 'none: `UITableView.Style` (plain, grouped, inset grouped) does not exist on Android, the results are one `RecyclerView` (`resultsTableView`)',
-    ('CYLSearchPageLoadCoordinator', 'errorPage'): 'internal: the error page is `failureView` (the `PageLoadFailed` placeholder, null while nothing failed); Android has no separate error page object',
     ('CYLSearchNavigationBar', 'navigationBar(_:shouldPop:)'): 'internal listener (UIKit protocol conformance): the toolbar\'s navigation click calls `backHandler`',
     ('CYLSearchNavigationBar', 'position(for:)'): 'internal listener (UIKit protocol conformance): a `Toolbar` sits in the layout, it has no bar position',
 }

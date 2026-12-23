@@ -7,6 +7,8 @@ import {
 } from './CYLSearchPageLoad';
 import { CYLSearchView } from './CYLSearchView';
 
+// MARK: - Pure logic (begin)
+
 /** Whether this coordinator installed the refresh handler; the teardown reads it without holding the coordinator. */
 class CYLSearchRefreshInstalled {
   value: boolean = false;
@@ -22,44 +24,44 @@ class CYLSearchRefreshInstalled {
  * `CYLSearchLoadErrorPageView`. When `container` is collected the HUD, the error page and the refresh handler stop
  * (`CYLSearchPageLifecycle`).
  *
- * UNVERIFIED (static, not built with hvigor): ported from the Android sources; the emulator run is open.
+ * Ported from the Android sources. Built with hvigor at commit 7ce2010 (without `stop()`), not run on a device.
  */
 export class CYLSearchPageLoadCoordinator {
   /**
    * The object around the page (its page component model): the progress bar and the error page are drawn over it, and its
    * collection ends the coordinator's observers.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   readonly container: object;
   /**
    * The scroller of the page, for pull to refresh; undefined for a page without it.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   readonly scrollView: Scroller | undefined;
   /**
    * The state the views show: the phase, the address, the progress, the failure.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   readonly state: CYLSearchPageLoadState = new CYLSearchPageLoadState();
   /**
    * The progress bar of the page: draw it with `CYLSearchLoadProgressHUDView`.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   readonly progressHUD: CYLSearchLoadProgressHUD;
   /**
    * The error page, shown while the load failed (`CYLSearchLoadErrorPage.isShowing`): draw it with `CYLSearchLoadErrorPageView`.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   readonly errorPage: CYLSearchLoadErrorPage;
   /**
    * Called by the error page's Retry button and by `retry()`: load the failed address again here (a web view's `reload`).
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   retryHandler: (() => void) | undefined = undefined;
   private searchBar: CYLSearchBarView | undefined = undefined;
@@ -70,7 +72,7 @@ export class CYLSearchPageLoadCoordinator {
   /**
    * A coordinator for the page in `container`, with the scroller of the page and the address field when it has them.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   constructor(container: object, scrollView?: Scroller, searchBarView?: CYLSearchBarView) {
     this.container = container;
@@ -100,7 +102,7 @@ export class CYLSearchPageLoadCoordinator {
    * The address field, or undefined: its text follows the page's address (not while the person edits it), its `isLoading` the
    * load, and `historyChanged` sets its `canGoBack` and `canGoForward`.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   get searchBarView(): CYLSearchBarView | undefined {
     return this.searchBar;
@@ -116,7 +118,7 @@ export class CYLSearchPageLoadCoordinator {
    * Non-undefined adds pull to refresh to `scrollView`, undefined removes it. Called on each pull: reload the page here; the
    * indicator ends with `pageFinished`, `pageFailed` or `pageLeft`. No progress bar shows during a pull.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   get refreshHandler(): (() => void) | undefined {
     return this.refreshAction;
@@ -145,7 +147,7 @@ export class CYLSearchPageLoadCoordinator {
    * stop button, the progress bar starts. A start that follows a failure of the same address reported before it keeps the
    * error page.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   pageStarted(url: string | null): void {
     this.state.pageStarted(url);
@@ -156,7 +158,7 @@ export class CYLSearchPageLoadCoordinator {
    * The load progress, 0 to 1 (a web view's `onProgressChange` divided by 100). Progress below 1 that arrives before
    * `pageStarted` starts the loading state too. Ignored while the error page shows.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   progressChanged(progress: number): void {
     this.state.progressChanged(progress);
@@ -167,7 +169,7 @@ export class CYLSearchPageLoadCoordinator {
    * The load ended (a web view's `onPageEnd`): the progress bar and the refresh indicator end, the field shows its search
    * button again. After `pageFailed` the error page stays.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   pageFinished(url: string | null): void {
     this.state.pageFinished(url);
@@ -178,7 +180,7 @@ export class CYLSearchPageLoadCoordinator {
    * The page could not be loaded (a web view's `onErrorReceive` or `onHttpErrorReceive` for the main frame): the error page
    * covers the page with `description`; its Retry button calls `retry()`'s steps.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   pageFailed(url: string | null, description: string | null): void {
     this.state.pageFailed(url, description);
@@ -189,7 +191,7 @@ export class CYLSearchPageLoadCoordinator {
    * The page is gone and nothing loads (the web view is released or hidden): the progress bar, the error page and the refresh
    * indicator go away and the field leaves its loading state. The field keeps its text.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   pageLeft(): void {
     this.state.pageLeft();
@@ -200,7 +202,7 @@ export class CYLSearchPageLoadCoordinator {
    * The address of the page changed without a new load being reported (a redirect, Back, a change of the fragment): the field
    * shows it, unless the person is editing.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   addressChanged(url: string | null): void {
     this.state.addressChanged(url);
@@ -211,7 +213,7 @@ export class CYLSearchPageLoadCoordinator {
    * Whether the page can go back and forward in its history (a web view's `accessBackward()` and `accessForward()`): enables the
    * field's back and forward buttons (`showsBackForwardButtons`).
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   historyChanged(canGoBack: boolean, canGoForward: boolean): void {
     const bar: CYLSearchBarView | undefined = this.searchBar;
@@ -225,7 +227,7 @@ export class CYLSearchPageLoadCoordinator {
   /**
    * What the error page's Retry button does: the error page goes away, the loading state starts, `retryHandler` is called.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   retry(): void {
     this.state.retryStarted();
@@ -236,11 +238,25 @@ export class CYLSearchPageLoadCoordinator {
    * Shows the refresh indicator of `scrollView` and calls `refreshHandler`, like a pull. Nothing without `scrollView` and
    * `refreshHandler`.
    *
-   * UNVERIFIED (static, not built with hvigor).
+   * Not run on a device.
    */
   beginRefreshing(): void {
     if (this.scrollView !== undefined) {
       CYLSearchView.beginRefreshingIn(this.scrollView);
+    }
+  }
+
+  /**
+   * Ends the coordinator before `container` is collected (iOS does it in `deinit`): the progress bar and the error page
+   * stop, and the refresh handler this coordinator installed is removed.
+   *
+   * Unit tested on the host, not built with hvigor.
+   */
+  stop(): void {
+    this.progressHUD.stop();
+    this.errorPage.stop();
+    if (this.refreshInstalled.value) {
+      this.refreshHandler = undefined;
     }
   }
 
@@ -275,3 +291,5 @@ export class CYLSearchPageLoadCoordinator {
     }
   }
 }
+
+// MARK: - Pure logic (end)

@@ -13,9 +13,10 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | Date | Change | Score |
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
-| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 98 |
+| 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
+| 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 
-Rows: 532; counterpart 519, N/A 6, TODO 7; score 98/100 (counterpart or N/A / rows).
+Rows: 534; counterpart 522, N/A 8, TODO 4; score 99/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -295,7 +296,7 @@ Rows: 532; counterpart 519, N/A 6, TODO 7; score 98/100 (counterpart or N/A / ro
 | `CYLSearchBarWidgetController.setShowsCancelButton` | Shows or hides Cancel, with an animation when [animated] is true (iOS `setShowsCancelButton(_:animated:)`, Android `setShowsCancelButton`). The last call decides: two quick calls end in the state of the second. | `CYLSearchBarView.setShowsCancelButton(_:animated:)` |
 | `CYLSearchBarWidgetController.setShowsLeadingView` | Shows or hides [CYLSearchBarView.leadingView], with an animation when [animated] is true (iOS `setShowsLeadingView(_:animated:)`). The last call decides. | `CYLSearchBarView.setShowsLeadingView(_:animated:)`, `CYLSearchBarView.setShowsLeadingAccessoryView(_:animated:)` |
 | `CYLSearchBarWidgetController.setShowsTrailingAccessoryViews` | Shows or hides [CYLSearchBarView.trailingAccessoryViews], with an animation when [animated] is true (iOS `setShowsTrailingAccessoryViews(_:animated:)`). The last call decides. | `CYLSearchBarView.setShowsTrailingAccessoryViews(_:animated:)`, `CYLSearchBarView.setShowsTrailingAccessoryView(_:animated:)` |
-| `CYLSearchBarWidgetController.setText` | Sets the text; with [submit], a text that is not empty is submitted as if the search key were tapped (iOS `setText(_:submit:)`). | `CYLSearchBarView.setText(_:submit:)` |
+| `CYLSearchBarWidgetController.setText` | Sets the text; with [submit], a text that is not empty is submitted as if the search key were tapped (iOS `setText(_:submit:)`). Android and iOS. | `CYLSearchBarView.setText(_:submit:)` |
 | `CYLSearchBarWidgetController.showKeyboard` | Focuses the field and raises the keyboard (iOS and Android `showKeyboard()`). | `CYLSearchBarView.showKeyboard()`, `CYLSearchBarView.becomeFirstResponder()` |
 | `CYLSearchBarWidgetController.state` | What the native bar shows now; null before the native view exists. | N/A: asks the native view across the channel; iOS reads its properties |
 | `CYLSearchBarWidgetController.submit` | Submits the current text (iOS `submit()`). False when the text is empty, or while [CYLSearchBarView.shouldSubmitText] is still to answer. | `CYLSearchBarView.submit()` |
@@ -328,10 +329,10 @@ Rows: 532; counterpart 519, N/A 6, TODO 7; score 98/100 (counterpart or N/A / ro
 | `CYLSearchListViewState.settleSearchBar` | Settles the bar: when it is half scrolled out, scrolls the list until it is fully shown, or fully hidden once more than half of it is out (iOS `settleSearchBar()`, QMUI #1160). The list does it by itself when a drag ends. | `CYLSearchTableViewController.settleSearchBar()` |
 | `CYLSearchLoadErrorPage` | The error page of a page that failed to load (iOS and Android `CYLSearchLoadErrorPage`). While [CYLSearchPageLoadState.showsFailure] it covers [child] (the widget that wraps the web page) with [message], the state's `failureDescription`… | `CYLSearchLoadErrorPage` |
 | `CYLSearchLoadErrorPage.child` | The widget that wraps the web page. | TODO |
-| `CYLSearchLoadErrorPage.message` | The text of a failed load. | `CYLSearchLoadErrorPage.scenario` |
+| `CYLSearchLoadErrorPage.message` | The text of a failed load; null for the package's text. | `CYLSearchLoadErrorPage.scenario` |
 | `CYLSearchLoadErrorPage.new` | An error page over [child] that follows [state]. | `CYLSearchLoadErrorPage.init(state:container:)` |
 | `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
-| `CYLSearchLoadErrorPage.retryTitle` | The title of the Retry button; it is also its semantics label. | `CYLSearchLoadErrorPage.scenario` |
+| `CYLSearchLoadErrorPage.retryTitle` | The title of the Retry button, also its semantics label; null for the package's text. | `CYLSearchLoadErrorPage.scenario` |
 | `CYLSearchLoadErrorPage.state` | The state the error page follows. | `CYLSearchLoadErrorPage.init(state:container:)` |
 | `CYLSearchLoadProgressHUD` | Shows the load of a page as a thin bar along the top edge of [child] (the widget that wraps the web page): it fills with the state's progress while a page loads and ends when the page finishes, fails or is left (iOS and Android `CYLSearc… | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD` |
 | `CYLSearchLoadProgressHUD.child` | The widget that wraps the web page. | N/A: the widget own children and state; iOS `init(state:container:)` takes the state and the container the same way |
@@ -345,30 +346,32 @@ Rows: 532; counterpart 519, N/A 6, TODO 7; score 98/100 (counterpart or N/A / ro
 | `CYLSearchPageLifecycle.cancelTeardown` | Cancels the teardown that [onPageDealloc] returned [identifier] for; false when it already ran or was cancelled. | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
 | `CYLSearchPageLifecycle.onPageDealloc` | Calls [teardown] once after [page] is collected; returns the identifier for [cancelTeardown]. | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
 | `CYLSearchPageLifecycle.runPending` | The finalizer's callback: runs the teardown of [identifier] if it is still pending, at most once. | TODO |
-| `CYLSearchPageLoadCoordinator` | Compiled and unit tested, not run on a device. Drives the address field, the progress bar, the error page and pull to refresh of a page together (iOS and Android `CYLSearchPageLoadCoordinator`); put [errorPage] in the tree. | `CYLSearchPageLoadCoordinator` |
-| `CYLSearchPageLoadCoordinator.addressChanged` | Compiled and unit tested, not run on a device. The address changed without a new load being reported (a redirect, Back, a fragment): the field shows [url]. | `CYLSearchPageLoadCoordinator.addressChanged(_:)` |
-| `CYLSearchPageLoadCoordinator.beginRefreshing` | Compiled and unit tested, not run on a device. Shows the refresh indicator and calls [refreshHandler], like a pull; nothing without [refreshHandler] and [scrollView]. | `CYLSearchPageLoadCoordinator.beginRefreshing()` |
-| `CYLSearchPageLoadCoordinator.canGoBack` | Compiled and unit tested, not run on a device. Whether the page can go back, set by [historyChanged]; pass it to [CYLSearchBarView.canGoBack] and rebuild on this notifier. | TODO |
-| `CYLSearchPageLoadCoordinator.canGoForward` | Compiled and unit tested, not run on a device. Whether the page can go forward, set by [historyChanged]; pass it to [CYLSearchBarView.canGoForward]. | TODO |
-| `CYLSearchPageLoadCoordinator.container` | Compiled and unit tested, not run on a device. The widget around the page (the web view); the progress bar and the error page are laid over it. | `CYLSearchPageLoadCoordinator.container` |
-| `CYLSearchPageLoadCoordinator.editingBegan` | Compiled and unit tested, not run on a device. Editing started: pass it to [CYLSearchBarView.onBeginEditing]. A new address does not replace what the person types. | TODO |
-| `CYLSearchPageLoadCoordinator.editingEnded` | Compiled and unit tested, not run on a device. Editing ended: pass it to [CYLSearchBarView.onEndEditing]. The field shows the address of the page if it changed meanwhile. | TODO |
-| `CYLSearchPageLoadCoordinator.errorPage` | Compiled and unit tested, not run on a device. The error page over [progressHUD], shown while the load failed; its Retry button runs the steps of [retry]. | `CYLSearchPageLoadCoordinator.errorPage` |
-| `CYLSearchPageLoadCoordinator.historyChanged` | Compiled and unit tested, not run on a device. Whether the page can go back and forward in its history: sets [canGoBack] and [canGoForward] and notifies. | `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` |
-| `CYLSearchPageLoadCoordinator.isEditing` | Compiled and unit tested, not run on a device. Whether the person edits the address field now ([editingBegan] to [editingEnded]); the field's text stays as typed. | TODO |
-| `CYLSearchPageLoadCoordinator.new` | Compiled and unit tested, not run on a device. A coordinator for the page in [container], with the scroll controller of the page and the address field when it has them. | `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` |
-| `CYLSearchPageLoadCoordinator.pageFailed` | Compiled and unit tested, not run on a device. The page could not be loaded: the error page covers [container] with [description]; its Retry button runs [retry]'s steps. | `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` |
-| `CYLSearchPageLoadCoordinator.pageFinished` | Compiled and unit tested, not run on a device. The load ended: the progress bar and the refresh indicator end; after [pageFailed] the error page stays. | `CYLSearchPageLoadCoordinator.pageFinished(_:)` |
-| `CYLSearchPageLoadCoordinator.pageLeft` | Compiled and unit tested, not run on a device. The page is gone and nothing loads: the progress bar, the error page and the refresh indicator go away; the field keeps its text. | `CYLSearchPageLoadCoordinator.pageLeft()` |
-| `CYLSearchPageLoadCoordinator.pageStarted` | Compiled and unit tested, not run on a device. A page starts to load, a reload too: the error page goes away, the field shows [url], the progress bar starts. | `CYLSearchPageLoadCoordinator.pageStarted(_:)` |
-| `CYLSearchPageLoadCoordinator.progressChanged` | Compiled and unit tested, not run on a device. The load progress, 0 to 1; progress below 1 before [pageStarted] starts the loading state too; ignored while the error page shows. | `CYLSearchPageLoadCoordinator.progressChanged(_:)` |
-| `CYLSearchPageLoadCoordinator.progressHUD` | Compiled and unit tested, not run on a device. The progress bar over [container] (a [CYLSearchLoadProgressHUD] that follows [state]). | `CYLSearchPageLoadCoordinator.progressHUD` |
-| `CYLSearchPageLoadCoordinator.refreshHandler` | Compiled and unit tested, not run on a device. Non-null (with a [scrollView]) adds pull to refresh at the next build, null removes it; called on each pull, it reloads the page. | `CYLSearchPageLoadCoordinator.refreshHandler` |
-| `CYLSearchPageLoadCoordinator.retry` | Compiled and unit tested, not run on a device. What the error page's Retry button does: the error page goes away, the loading state starts, [retryHandler] is called. | `CYLSearchPageLoadCoordinator.retry()` |
-| `CYLSearchPageLoadCoordinator.retryHandler` | Compiled and unit tested, not run on a device. Called by the error page's Retry button and by [retry]: load the failed address again here (a web view's `reload`). | `CYLSearchPageLoadCoordinator.retryHandler` |
-| `CYLSearchPageLoadCoordinator.scrollView` | Compiled and unit tested, not run on a device. The controller of the scrollable inside [container], for pull to refresh; null for a page without it. | `CYLSearchPageLoadCoordinator.scrollView` |
-| `CYLSearchPageLoadCoordinator.searchBarView` | Compiled and unit tested, not run on a device. The address field, or null: its text follows the page's address; [state] `isLoading` and [canGoBack] feed its widget. | `CYLSearchPageLoadCoordinator.searchBarView` |
-| `CYLSearchPageLoadCoordinator.state` | Compiled and unit tested, not run on a device. The state the views show: the phase, the address, the progress, the failure. | `CYLSearchPageLoadCoordinator.state` |
+| `CYLSearchPageLoadCoordinator` | Drives the address field, the progress bar, the error page and pull to refresh of a page together (iOS and Android `CYLSearchPageLoadCoordinator`); put [errorPage] in the tree. | `CYLSearchPageLoadCoordinator` |
+| `CYLSearchPageLoadCoordinator.addressChanged` | The address changed without a new load being reported (a redirect, Back, a fragment): the field shows [url]. | `CYLSearchPageLoadCoordinator.addressChanged(_:)` |
+| `CYLSearchPageLoadCoordinator.beginRefreshing` | Shows the refresh indicator and calls [refreshHandler], like a pull; nothing without [refreshHandler] and [scrollView]. | `CYLSearchPageLoadCoordinator.beginRefreshing()` |
+| `CYLSearchPageLoadCoordinator.canGoBack` | Whether the page can go back, set by [historyChanged]; pass it to [CYLSearchBarView.canGoBack] and rebuild on this notifier. | TODO |
+| `CYLSearchPageLoadCoordinator.canGoForward` | Whether the page can go forward, set by [historyChanged]; pass it to [CYLSearchBarView.canGoForward]. | TODO |
+| `CYLSearchPageLoadCoordinator.container` | The widget around the page (the web view); the progress bar and the error page are laid over it. | `CYLSearchPageLoadCoordinator.container` |
+| `CYLSearchPageLoadCoordinator.editingBegan` | Editing started: pass it to [CYLSearchBarView.onBeginEditing]. A new address does not replace what the person types. | N/A: Flutter cannot read the native focus synchronously, so the host reports it |
+| `CYLSearchPageLoadCoordinator.editingEnded` | Editing ended: pass it to [CYLSearchBarView.onEndEditing]. The field shows the address of the page if it changed meanwhile. | N/A: Flutter cannot read the native focus synchronously, so the host reports it |
+| `CYLSearchPageLoadCoordinator.errorMessage` | The app's own text of a failed load on [errorPage]; null for the package's localized text. | `CYLSearchLoadErrorPage.scenario` (the text of the failed load) |
+| `CYLSearchPageLoadCoordinator.errorPage` | The error page over [progressHUD], shown while the load failed; its Retry button runs the steps of [retry]. | `CYLSearchPageLoadCoordinator.errorPage` |
+| `CYLSearchPageLoadCoordinator.errorRetryTitle` | The app's own title of the Retry button on [errorPage]; null for the package's localized text. | `CYLSearchLoadErrorPage.scenario` (the text of the failed load) |
+| `CYLSearchPageLoadCoordinator.historyChanged` | Whether the page can go back and forward in its history: sets [canGoBack] and [canGoForward] and notifies. | `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` |
+| `CYLSearchPageLoadCoordinator.isEditing` | Whether the person edits the address field now ([editingBegan] to [editingEnded]); the field's text stays as typed. | `CYLSearchBarView.textField` (its first responder state, kept here from the two callbacks) |
+| `CYLSearchPageLoadCoordinator.new` | A coordinator for the page in [container], with the scroll controller of the page and the address field when it has them. | `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` |
+| `CYLSearchPageLoadCoordinator.pageFailed` | The page could not be loaded: the error page covers [container] with [description]; its Retry button runs [retry]'s steps. | `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` |
+| `CYLSearchPageLoadCoordinator.pageFinished` | The load ended: the progress bar and the refresh indicator end; after [pageFailed] the error page stays. | `CYLSearchPageLoadCoordinator.pageFinished(_:)` |
+| `CYLSearchPageLoadCoordinator.pageLeft` | The page is gone and nothing loads: the progress bar, the error page and the refresh indicator go away; the field keeps its text. | `CYLSearchPageLoadCoordinator.pageLeft()` |
+| `CYLSearchPageLoadCoordinator.pageStarted` | A page starts to load, a reload too: the error page goes away, the field shows [url], the progress bar starts. | `CYLSearchPageLoadCoordinator.pageStarted(_:)` |
+| `CYLSearchPageLoadCoordinator.progressChanged` | The load progress, 0 to 1; progress below 1 before [pageStarted] starts the loading state too; ignored while the error page shows. | `CYLSearchPageLoadCoordinator.progressChanged(_:)` |
+| `CYLSearchPageLoadCoordinator.progressHUD` | The progress bar over [container] (a [CYLSearchLoadProgressHUD] that follows [state]). | `CYLSearchPageLoadCoordinator.progressHUD` |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | Non-null (with a [scrollView]) adds pull to refresh at the next build, null removes it; called on each pull, it reloads the page. | `CYLSearchPageLoadCoordinator.refreshHandler` |
+| `CYLSearchPageLoadCoordinator.retry` | What the error page's Retry button does: the error page goes away, the loading state starts, [retryHandler] is called. | `CYLSearchPageLoadCoordinator.retry()` |
+| `CYLSearchPageLoadCoordinator.retryHandler` | Called by the error page's Retry button and by [retry]: load the failed address again here (a web view's `reload`). | `CYLSearchPageLoadCoordinator.retryHandler` |
+| `CYLSearchPageLoadCoordinator.scrollView` | The controller of the scrollable inside [container], for pull to refresh; null for a page without it. | `CYLSearchPageLoadCoordinator.scrollView` |
+| `CYLSearchPageLoadCoordinator.searchBarView` | The address field, or null: its text follows the page's address; [state] `isLoading` and [canGoBack] feed its widget. | `CYLSearchPageLoadCoordinator.searchBarView` |
+| `CYLSearchPageLoadCoordinator.state` | The state the views show: the phase, the address, the progress, the failure. | `CYLSearchPageLoadCoordinator.state` |
 | `CYLSearchPageLoadPhase` | Where the load of a page stands ([CYLSearchPageLoadState.phase]). | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.failed` | — | `CYLSearchPageLoadPhase.failed` |
 | `CYLSearchPageLoadPhase.finished` | — | `CYLSearchPageLoadPhase.finished` |

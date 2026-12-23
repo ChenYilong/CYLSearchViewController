@@ -368,7 +368,7 @@ describe('CYLSearchURLCompletion and CYLSearchPageLoadState', () => {
   });
 });
 
-describe('CYLSearchPageLifecycle (UNVERIFIED registry, deterministic part)', () => {
+describe('CYLSearchPageLifecycle (the deterministic part; Hermes support of the registry is open)', () => {
   it('runsATeardownAtMostOnce', () => {
     let calls = 0;
     const id = CYLSearchPageLifecycle.onPageDealloc({}, () => {

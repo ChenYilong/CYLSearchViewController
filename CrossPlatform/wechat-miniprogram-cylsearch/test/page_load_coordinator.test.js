@@ -1,4 +1,4 @@
-// UNVERIFIED (static): the pure logic of CYLSearchPageLoadCoordinator, case by case like the iOS and Android coordinators.
+// The pure logic of CYLSearchPageLoadCoordinator, case by case like the iOS and Android coordinators.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -57,5 +57,48 @@ test('history reaches the field; refresh ends with the load', () => {
   coordinator.pageFinished(null);
   assert.equal(target.isRefreshing, false);
   coordinator.refreshHandler = undefined;
+  assert.equal(target.refreshHandler, undefined);
+});
+
+test('the page hears of the field, and only of what changed', () => {
+  const sent = [];
+  const bar = new CYLSearchBarView();
+  const coordinator = new CYLSearchPageLoadCoordinator({ setData: (values) => sent.push(values) }, undefined, bar);
+  sent.length = 0;
+  coordinator.addressChanged('https://a.b/');
+  assert.deepEqual(sent, [{ searchBarText: 'https://a.b/' }]);
+  coordinator.historyChanged(false, false);
+  assert.deepEqual(sent[1], { searchBarCanGoBack: false, searchBarCanGoForward: false });
+});
+
+test('a submitted address stays until its page starts, and pageLeft keeps the text', () => {
+  const { bar, coordinator } = make();
+  coordinator.pageStarted('https://a.b/');
+  coordinator.pageFinished('https://a.b/');
+  bar.text = 'https://next/';
+  coordinator.progressChanged(0.1);
+  assert.equal(bar.text, 'https://next/');
+  coordinator.pageLeft();
+  assert.equal(bar.text, 'https://next/');
+});
+
+test('it works without a field and without a scroll view', () => {
+  const coordinator = new CYLSearchPageLoadCoordinator({ setData() {} });
+  coordinator.refreshHandler = () => {};
+  coordinator.pageStarted('https://a.b/');
+  coordinator.historyChanged(false, false);
+  coordinator.beginRefreshing();
+  coordinator.pageFinished('https://a.b/');
+  assert.equal(coordinator.state.phase, 'Finished');
+});
+
+test('stop removes only a handler it installed', () => {
+  const { target, coordinator } = make();
+  const other = () => {};
+  target.refreshHandler = other;
+  coordinator.stop();
+  assert.equal(target.refreshHandler, other);
+  coordinator.refreshHandler = () => {};
+  coordinator.stop();
   assert.equal(target.refreshHandler, undefined);
 });

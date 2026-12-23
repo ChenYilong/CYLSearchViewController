@@ -1,4 +1,4 @@
-// UNVERIFIED (static): the error page model and the page lifecycle's deterministic part, case by case like the HarmonyOS tests.
+// the error page model and the page lifecycle's deterministic part, case by case like the HarmonyOS tests.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

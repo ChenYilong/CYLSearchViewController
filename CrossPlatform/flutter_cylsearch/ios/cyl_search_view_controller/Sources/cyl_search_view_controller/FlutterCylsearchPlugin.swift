@@ -471,6 +471,9 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             case "setShowsCancelButton":
                 self.bar.setShowsCancelButton(arguments["shows"] as? Bool ?? false, animated: arguments["animated"] as? Bool ?? true)
                 result(nil)
+            case "setText":
+                self.bar.setText(arguments["text"] as? String ?? "", submit: arguments["submit"] as? Bool ?? false)
+                result(nil)
             case "showKeyboard":
                 self.bar.showKeyboard()
                 result(nil)
@@ -707,6 +710,14 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     func searchBarView(_ searchBarView: CYLSearchBarView, textDidChange text: String) {
         channel.invokeMethod("textDidChange", arguments: ["text": text])
+    }
+
+    func searchBarViewDidBeginEditing(_ searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didBeginEditing", arguments: nil)
+    }
+
+    func searchBarViewDidEndEditing(_ searchBarView: CYLSearchBarView) {
+        channel.invokeMethod("didEndEditing", arguments: nil)
     }
 
     func searchBarViewSearchButtonClicked(_ searchBarView: CYLSearchBarView) {

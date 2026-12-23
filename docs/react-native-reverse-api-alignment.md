@@ -14,6 +14,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | :--- | :--- | ---: |
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
+| 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 
 Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / rows).
 

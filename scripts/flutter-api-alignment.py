@@ -62,7 +62,7 @@ def dart_index():
                 else:
                     constructor = re.match(r'^(?:const |factory )?' + owner + r'(?:\.(\w+))?\(', text)
                     member = (re.match(r'^(?:static )?(?:final )?[^=;]*?\bFunction\(.*\)\?? (\w+);', text)
-                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(?!Function\b|\w+<[^=;]*\bFunction\()(\w+)\s*(?:;|\(|=>|=|\{|<)', text))
+                              or re.match(r'^(?:static )?(?:final |const )?[\w<>?, .]+?[\w>?] (?:get )?(\w+)\s*(?:;|\(|=>|=|\{|<)', wrapper.without_function_types(text)))
                     if constructor:
                         index[f'{owner}.{constructor.group(1) or "new"}'] = 'constructor'
                     elif member and not member.group(1).startswith('_') and not text.startswith(('return ', '@')):
@@ -206,7 +206,7 @@ to(look, 'copy(with:)', f'{look}.copyWith')
 # Members whose iOS half is missing and that the text search of the bridges cannot tell.
 ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.usesDefaultAppearance', 'CYLSearchBarView.shouldSubmitText',
                 'CYLSearchBarView.searchButtonItem'} | {
-    f'{calls}.{name}' for name in ('setText', 'submit', 'performFirstLevelTap', 'hideBackButton', 'hideKeyboard',
+    f'{calls}.{name}' for name in ('submit', 'performFirstLevelTap', 'hideBackButton', 'hideKeyboard',
                                    'setIconified')} | {
     f'{look}.{name}' for name in ('font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}
 
@@ -424,7 +424,7 @@ to(bar, 'applyURLFieldInput()', f'{bar}.urlFieldInput', 'a parameter; the page h
 err = 'CYLSearchLoadErrorPage'
 to(bar, 'loadRetryHandler', f'{err}.retryHandler', 'the error page is a widget placed over the web view, not a bar member')
 to(err, 'retryHandler', f'{err}.retryHandler')
-to(err, 'scenario', f'{err}.message {err}.retryTitle', 'the texts of the failed load (the package has no localization files; the app passes its own)')
+to(err, 'scenario', f'{err}.message {err}.retryTitle', 'the texts of the failed load; without them the package shows its own in the device language')
 to(err, 'isShowing', 'CYLSearchPageLoadState.showsFailure', 'the widget follows the state you give it')
 to(err, 'init(state:container:)', f'{err}.new {err}.state', 'the container is its `child`')
 MANUAL[(err, 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '

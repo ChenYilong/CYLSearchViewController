@@ -16,7 +16,8 @@ import assert from 'node:assert/strict';
 const here = dirname(fileURLToPath(import.meta.url));
 const core = join(here, '..', 'cylsearch', 'src', 'main', 'ets');
 const parts = ['CYLSearchBarView.ets', 'CYLSearchView.ets', 'CYLSearchResources.ets', 'CYLSearchController.ets',
-  'CYLSearchNavigationBar.ets', 'CYLSearchTagListStyle.ets', 'CYLSearchPageLoad.ets'].map((name) => {
+  'CYLSearchNavigationBar.ets', 'CYLSearchTagListStyle.ets', 'CYLSearchPageLoad.ets',
+  'CYLSearchPageLoadCoordinator.ets'].map((name) => {
   const text = readFileSync(join(core, name), 'utf8');
   const begin = text.indexOf('// MARK: - Pure logic (begin)');
   const end = text.indexOf('// MARK: - Pure logic (end)');
@@ -31,7 +32,15 @@ const folder = mkdtempSync(join(tmpdir(), 'cyl-logic-'));
 const target = join(folder, 'CYLSearchLogic.ts');
 // ArkTS resource lookups ($r) have no host counterpart: a stub returns the resource name, so a pure logic part may
 // hold a colour constant such as $r('app.color.cyl_search_secondary_label').
-const arkTsStubs = "const $r = (name: string) => ({ resource: name });\n";
+// The page load coordinator reaches the refresh of a scroller through CYLSearchView: a stub that keeps it on the scroller.
+const arkTsStubs = "const $r = (name: string) => ({ resource: name });\n" +
+  "class CYLSearchLoadProgressHUD { stop() {} }\n" +
+  "const CYLSearchView = {\n" +
+  "  setRefreshHandler(handler: any, scroller: any) { scroller.handler = handler; },\n" +
+  "  beginRefreshingIn(scroller: any) { scroller.refreshing = true; scroller.handler?.(); },\n" +
+  "  isRefreshingIn(scroller: any) { return scroller.refreshing === true; },\n" +
+  "  endRefreshingIn(scroller: any) { scroller.refreshing = false; },\n" +
+  "};\n";
 writeFileSync(target, arkTsStubs + parts.join('\n'));
 const logic = await import(pathToFileURL(target).href);
 after(() => rmSync(folder, { recursive: true, force: true }));
@@ -1679,5 +1688,59 @@ describe('CYLSearchPageLifecycle', () => {
     assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, id), true);
     assert.equal(CYLSearchPageLifecycle.runPending(id), false);
     assert.equal(calls, 0);
+  });
+});
+
+describe('CYLSearchPageLoadCoordinator', () => {
+  const make = () => {
+    const bar = { text: '', isLoading: false, canGoBack: true, canGoForward: true, isActive: false };
+    const scroller = {};
+    return { bar, scroller, coordinator: new logic.CYLSearchPageLoadCoordinator({}, scroller, bar) };
+  };
+  it('drives the field, keeps a typed or submitted text and the text of a left page', () => {
+    const { bar, coordinator } = make();
+    bar.isActive = true;
+    coordinator.pageStarted('https://a.b/');
+    assert.equal(bar.text, '');
+    bar.isActive = false;
+    coordinator.pageFinished('https://a.b/');
+    assert.equal(bar.text, 'https://a.b/');
+    bar.text = 'https://next/';
+    coordinator.progressChanged(0.1);
+    assert.equal(bar.text, 'https://next/');
+    coordinator.pageLeft();
+    assert.equal(bar.text, 'https://next/');
+    coordinator.historyChanged(false, true);
+    assert.deepEqual([bar.canGoBack, bar.canGoForward], [false, true]);
+  });
+  it('fails with the text, retries from both paths and calls the handler', () => {
+    const { coordinator } = make();
+    let retried = 0;
+    coordinator.retryHandler = () => retried++;
+    coordinator.pageFailed('https://a.b/', 'offline');
+    assert.equal(coordinator.state.failureDescription, 'offline');
+    coordinator.retry();
+    coordinator.errorPage.retryHandler();
+    assert.equal(retried, 2);
+  });
+  it('refreshes on a pull and ends with the load', () => {
+    const { scroller, coordinator } = make();
+    let pulled = 0;
+    coordinator.refreshHandler = () => pulled++;
+    coordinator.beginRefreshing();
+    assert.equal(pulled, 1);
+    assert.equal(coordinator.state.isRefreshing, true);
+    coordinator.pageFinished(null);
+    assert.equal(scroller.refreshing, false);
+  });
+  it('stop removes only a header it installed', () => {
+    const { scroller, coordinator } = make();
+    const other = () => {};
+    scroller.handler = other;
+    coordinator.stop();
+    assert.equal(scroller.handler, other);
+    coordinator.refreshHandler = () => {};
+    coordinator.stop();
+    assert.equal(scroller.handler, undefined);
   });
 });
