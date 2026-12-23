@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- iOS: the BottomSearchBar style. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`) and `CYLSearchBottomBarGeometry`, through which a host with a floating tab bar (liquid glass) sets the gap, side margin and covered height. The default style is unchanged. See docs/bottom-search-bar.md.
+- CocoaPods: the core did not compile (`CYLTabBarItemAnimatorRegistry` not found); it now depends on `CYLAnimatedItem/Engine`, the engine with no animation library.
+- iOS: the BottomSearchBar style, in the optional component `CYLBottomSearchBar` (SwiftPM product; CocoaPods `CYLSearchViewController/BottomBar`), which brings CYLTabBarController. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`) and `CYLSearchBottomBarGeometry`, which `CYLTabBarController` answers by default (liquid glass: 21 pt gap and side margin) and a host can override. The default style is unchanged. See docs/bottom-search-bar.md.
 
 ## 1.101.2, compared with `0.1.5`
 

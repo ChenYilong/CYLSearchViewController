@@ -3,44 +3,36 @@
 //  CYLSearchViewController
 //
 //  The BottomSearchBar style of `CYLSearchBarView` (docs/bottom-search-bar.md): the bar floats above the tab bar and rides on
-//  the keyboard. The design follows Orca's BottomSearchBar (MIT), written anew in UIKit.
+//  the keyboard. Its public API is in Sources/CYLBottomSearchBar. The design follows Orca's BottomSearchBar (MIT), written anew in UIKit.
 //
 
 import UIKit
 
 /**
- * The room a BottomSearchBar leaves around itself, for a host whose tab bar covers more than the safe area or floats inset
- * from the screen's edges. The bar asks its view controller, else that controller's tab bar controller, at every layout.
+ * The room a docked bar leaves around itself, asked at every layout. The optional `CYLBottomSearchBar` component supplies it
+ * from the host's `CYLSearchBottomBarGeometry`.
  */
-@MainActor
-@objc public protocol CYLSearchBottomBarGeometry {
+@_spi(CYLBottomBar) public struct CYLSearchBottomBarRoom {
+
+    let restingGap: CGFloat
+    let sideInset: CGFloat
+    let coveredHeight: CGFloat
+
     /**
-     * The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol.
-     * Over the keyboard the bar keeps 8.
+     * The three values, in points.
      */
-    func bottomBarRestingGap(in view: UIView) -> CGFloat
-    /**
-     * The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol.
-     * It replaces the bar's left and right `contentInsets`.
-     */
-    func bottomBarSideInset(in view: UIView) -> CGFloat
-    /**
-     * The height from the bottom of `view` that is covered, such as by a floating tab bar or a raised button on it.
-     * The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide.
-     */
-    func bottomBarCoveredHeight(in view: UIView) -> CGFloat
+    public init(restingGap: CGFloat, sideInset: CGFloat, coveredHeight: CGFloat) {
+        self.restingGap = restingGap
+        self.sideInset = sideInset
+        self.coveredHeight = coveredHeight
+    }
 }
 
 extension CYLSearchBarView {
 
-    /**
-     * A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above
-     * the tab bar, and rides on the keyboard. Set `navigationImage` and `navigationHandler` for a round button before the field
-     * (none by default); while searching it gives way to a round close button after the field. Place it with
-     * `installAtBottom(of:scrollView:)`.
-     */
-    @objc(bottomSearchBarWithPlaceholder:)
-    public static func bottomSearchBar(placeholder: String?) -> CYLSearchBarView {
+    // The BottomSearchBar style's internals. The public API is the optional `CYLBottomSearchBar` component's (its SwiftPM
+    // product, the pod's `BottomBar` subspec).
+    @_spi(CYLBottomBar) public static func makeBottomBarStyle(placeholder: String?) -> CYLSearchBarView {
         let bar = CYLSearchBarView(frame: .zero)
         bar.bottomBar = CYLSearchBottomBar()
         bar.isPlacedByCore = true
@@ -64,22 +56,13 @@ extension CYLSearchBarView {
         return bar
     }
 
-    /**
-     * The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none.
-     * Other bars ignore it.
-     */
-    @objc public var bottomFadeColor: UIColor? {
+    @_spi(CYLBottomBar) public var bottomBarFadeColor: UIColor? {
         get { bottomBar?.fadeColor }
         set { bottomBar?.fadeColor = newValue; bottomBar?.layout(self) }
     }
 
-    /**
-     * Puts a BottomSearchBar at the bottom of the view controller's view: 16 pt above its bottom safe area (the tab bar, or the
-     * home indicator while it is hidden) and 8 pt above the keyboard, following show, hide and interactive dismissal.
-     * `scrollView` gets a bottom content inset so the last row stays reachable. See `CYLSearchBottomBarGeometry`.
-     */
-    @objc(installAtBottomOfViewController:scrollView:)
-    public func installAtBottom(of viewController: UIViewController, scrollView: UIScrollView?) {
+    @_spi(CYLBottomBar) public func dockAtBottom(of viewController: UIViewController, scrollView: UIScrollView?,
+                                                 room: @escaping (UIView) -> CYLSearchBottomBarRoom?) {
         guard let bottomBar else {
             assertionFailure("installAtBottom(of:scrollView:) needs a bar made with bottomSearchBar(placeholder:)")
             return
@@ -92,7 +75,7 @@ extension CYLSearchBarView {
         // Above the rows a list adds later.
         layer.zPosition = 1
         bottomBar.scrollView = scrollView
-        bottomBar.viewController = viewController
+        bottomBar.room = room
         // Auto Layout moves the bar without laying it out, as with the keyboard: redraw the fade and the list's inset then too.
         bottomBar.positionObservation = layer.observe(\.position) { [weak self] _, _ in
             MainActor.assumeIsolated {
@@ -155,9 +138,9 @@ final class CYLSearchBottomBar {
     var bottomConstraint: NSLayoutConstraint?
     var keyboard: CYLSearchKeyboardOverlap?
     var isKeyboardUp = false
-    weak var viewController: UIViewController?
-    // Whether a geometry set the side insets, to give the style's own back once it is gone.
-    private var hasGeometrySides = false
+    var room: ((UIView) -> CYLSearchBottomBarRoom?)?
+    // Whether a room set the side insets, to give the style's own back once it is gone.
+    private var hasRoomSides = false
     var positionObservation: NSKeyValueObservation?
     weak var scrollView: UIScrollView? {
         didSet {
@@ -192,18 +175,17 @@ final class CYLSearchBottomBar {
 
     // Where the bar rests and how far it stands off the sides, asked anew each time: a tab bar hides, shrinks or changes style.
     func applyGeometry(_ bar: CYLSearchBarView, in host: UIView) {
-        let geometry = (viewController as? CYLSearchBottomBarGeometry)
-            ?? (viewController?.tabBarController as? CYLSearchBottomBarGeometry)
+        let room = room?(host)
         var constant = -Self.keyboardGap
         if !isKeyboardUp {
-            let covered = geometry?.bottomBarCoveredHeight(in: host) ?? 0
-            let gap = geometry?.bottomBarRestingGap(in: host) ?? Self.restingGap
+            let covered = room?.coveredHeight ?? 0
+            let gap = room?.restingGap ?? Self.restingGap
             constant = -(max(0, covered - host.safeAreaInsets.bottom) + gap)
         }
         if let bottomConstraint, abs(bottomConstraint.constant - constant) > 0.1 { bottomConstraint.constant = constant }
-        guard geometry != nil || hasGeometrySides else { return }
-        hasGeometrySides = geometry != nil
-        let side = geometry?.bottomBarSideInset(in: host) ?? Self.sideMargin
+        guard room != nil || hasRoomSides else { return }
+        hasRoomSides = room != nil
+        let side = room?.sideInset ?? Self.sideMargin
         if bar.contentInsets.left != side || bar.contentInsets.right != side {
             bar.contentInsets.left = side
             bar.contentInsets.right = side
@@ -230,6 +212,6 @@ final class CYLSearchBottomBar {
         keyboard = nil
         positionObservation = nil
         bottomConstraint = nil
-        viewController = nil
+        room = nil
     }
 }

@@ -1,6 +1,8 @@
 import XCTest
 import UIKit
+import CYLBottomSearchBar
 import CYLSearchViewController
+import CYLTabBarController
 @testable import CYLSearchExample
 
 /**
@@ -212,8 +214,9 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom }?.constant, -8)
     }
 
-    // The example's real CYLTabBarController: the whole bar takes its own taps, the raised plus button none of them.
-    func testWholeBarIsTappableAboveTheGlassTabBar() throws {
+    // The example's real CYLTabBarController: the bar sits 21 pt above the tab bar and takes its taps, except under the raised
+    // plus button, which may overlap it and handles its own.
+    func testBarIsTappableAboveTheGlassTabBar() throws {
         guard #available(iOS 26.0, *), CYLDemoAppearance.usesLiquidGlass else {
             throw XCTSkip("liquid glass only; the flat bar keeps 16 pt (docs/bottom-search-bar.md)")
         }
@@ -235,10 +238,14 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let frame = bar.convert(bar.bounds, to: appWindow)
         XCTAssertLessThanOrEqual(frame.maxY, tabs.tabBar.convert(tabs.tabBar.bounds, to: appWindow).minY - 21 + 0.5)
         XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 21, accuracy: 0.5)
+        let plus = try XCTUnwrap(tabs.tabBar.subviews.first { $0 is CYLPlusButton })
+        let raised = plus.convert(plus.bounds, to: appWindow)
         for x in stride(from: frame.minX + 22, through: frame.maxX - 22, by: 8) {
             for y in [frame.minY + 1, frame.midY, frame.maxY - 1] {
-                let hit = appWindow.hitTest(CGPoint(x: x, y: y), with: nil)
-                XCTAssertTrue(hit?.isDescendant(of: bar) == true, "\(x), \(y) hits \(String(describing: hit))")
+                let point = CGPoint(x: x, y: y)
+                let hit = appWindow.hitTest(point, with: nil)
+                XCTAssertTrue(hit?.isDescendant(of: bar) == true || (raised.contains(point) && hit?.isDescendant(of: plus) == true),
+                              "\(x), \(y) hits \(String(describing: hit))")
             }
         }
         // The last row still scrolls clear of the bar.

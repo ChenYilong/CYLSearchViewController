@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 98/100 (642 of 649 rows; API 617/624, demos 25/25; TODO left 7).
+Score: 98/100 (642 of 652 rows; API 617/627, demos 25/25; TODO left 10).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -544,13 +544,6 @@ Score: 98/100 (642 of 649 rows; API 617/624, demos 25/25; TODO left 7).
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | `CYLSearchBarItem.setBadgeTextAttributes` |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | `CYLSearchBarItem.badgeTextAttributes` |
 | `CYLSearchBarItem.actualBadgeSuperView()` | `CYLSearchBarItem.itemView` (the item's `CYLTagButton`, which draws the badge) |
-| **protocol `CYLSearchBottomBarGeometry`** | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
-| `CYLSearchBarView.bottomSearchBar(placeholder:)` | TODO |
-| `CYLSearchBarView.bottomFadeColor` | TODO |
-| `CYLSearchBarView.installAtBottom(of:scrollView:)` | TODO |
 | **protocol `CYLSearchControllerDelegate`** | `CYLSearchControllerDelegate` |
 | `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:` | `CYLSearchControllerDelegate.searchControllerUpdateResultsForSearchString` |
 | `CYLSearchControllerDelegate.-searchController:didLoadSearchResultsTableView:` | `CYLSearchControllerDelegate.searchControllerDidLoadSearchResultsTableView` |
@@ -864,6 +857,16 @@ Score: 98/100 (642 of 649 rows; API 617/624, demos 25/25; TODO left 7).
 | `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | `new CYLSearchViewSettings(…)` |
 | `CYLSearchViewSettings.apply(_:)` | `CYLSearchViewSettings.apply` |
 | `CYLSearchViewSettings.state()` | `CYLSearchViewSettings.state` |
+| **protocol `CYLSearchBottomBarGeometry`** | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | TODO |
+| `CYLSearchBarView.bottomFadeColor` | TODO |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | TODO |
+| `CYLTabBarController.bottomBarRestingGap(in:)` | TODO |
+| `CYLTabBarController.bottomBarSideInset(in:)` | TODO |
+| `CYLTabBarController.bottomBarCoveredHeight(in:)` | TODO |
 <!-- harmonyos-api:end -->
 
 ## Table 2: iOS example demos

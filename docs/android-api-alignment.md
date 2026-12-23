@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 624; DONE 583, N/A 34, TODO 7; score 98/100.
+Rows: 627; DONE 583, N/A 34, TODO 10; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -363,13 +363,6 @@ Rows: 624; DONE 583, N/A 34, TODO 7; score 98/100.
 | `CYLSearchBarItem.setBadgeTextAttributes(_:for:)` | — | `CYLSearchBarItem.setBadgeTextAttributes` | DONE |
 | `CYLSearchBarItem.badgeTextAttributes(for:)` | — | `CYLSearchBarItem.badgeTextAttributes` | DONE |
 | `CYLSearchBarItem.actualBadgeSuperView()` | — | `CYLSearchBarItem.actualBadgeSuperView` | DONE |
-| **protocol `CYLSearchBottomBarGeometry`** | — | CYLSearchBottomBarGeometry | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | — | `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarSideInset` | — | `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | — | `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
-| `CYLSearchBarView.bottomSearchBar(placeholder:)` | — | `CYLSearchBarView.bottomSearchBar` | TODO |
-| `CYLSearchBarView.bottomFadeColor` | `systemBackground` by default | `CYLSearchBarView.bottomFadeColor` | TODO |
-| `CYLSearchBarView.installAtBottom(of:scrollView:)` | — | `CYLSearchBarView.installAtBottom` | TODO |
 | **protocol `CYLSearchControllerDelegate`** | QMUI `QMthe system search controllerDelegate` | CYLSearchViewDelegate | DONE |
 | `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:` | — | `CYLSearchViewDelegate.searchViewUpdateResults` | DONE |
 | `CYLSearchControllerDelegate.-searchController:didLoadSearchResultsTableView:` | — | `CYLSearchViewDelegate.searchViewDidLoadResultsTableView` | DONE |
@@ -683,4 +676,14 @@ Rows: 624; DONE 583, N/A 34, TODO 7; score 98/100.
 | `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | — | constructor(view, loadImage) | DONE |
 | `CYLSearchViewSettings.apply(_:)` | true: the suggestions of `suggestionMatches` match | `CYLSearchViewSettings.apply` | DONE |
 | `CYLSearchViewSettings.state()` | — | `CYLSearchViewSettings.state` | DONE |
+| **protocol `CYLSearchBottomBarGeometry`** | — | CYLSearchBottomBarGeometry | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | — | `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | — | `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | — | `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | — | `CYLSearchBarView.bottomSearchBar` | TODO |
+| `CYLSearchBarView.bottomFadeColor` | `systemBackground` by default | `CYLSearchBarView.bottomFadeColor` | TODO |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | — | `CYLSearchBarView.installAtBottom` | TODO |
+| `CYLTabBarController.bottomBarRestingGap(in:)` | — | `CYLTabBarController.bottomBarRestingGap` | TODO |
+| `CYLTabBarController.bottomBarSideInset(in:)` | — | `CYLTabBarController.bottomBarSideInset` | TODO |
+| `CYLTabBarController.bottomBarCoveredHeight(in:)` | — | `CYLTabBarController.bottomBarCoveredHeight` | TODO |
 <!-- api-alignment:end -->

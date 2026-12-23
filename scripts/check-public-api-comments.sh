@@ -14,9 +14,10 @@
 set -eu
 cd "$(dirname "$0")/.."
 
-CORE=Sources/CYLSearchBar
+CORE="Sources/CYLSearchBar Sources/CYLBottomSearchBar"
 STATUS=0
-HEADERS=$(find "$CORE" -name '*.h' ! -name '._*')
+# shellcheck disable=SC2086
+HEADERS=$(find $CORE -name '*.h' ! -name '._*')
 if [ -n "$HEADERS" ]; then
   # shellcheck disable=SC2086
   if grep -nE '///|/\*[*!]<|/\*!.*\*/|;[[:space:]]*//|,[[:space:]]*//' $HEADERS; then
@@ -24,7 +25,8 @@ if [ -n "$HEADERS" ]; then
     STATUS=1
   fi
 fi
-SWIFT=$(find "$CORE" -name '*.swift' ! -name '._*')
+# shellcheck disable=SC2086
+SWIFT=$(find $CORE -name '*.swift' ! -name '._*')
 if [ -n "$SWIFT" ]; then
   # shellcheck disable=SC2086
   if grep -nE '^[[:space:]]*///|/\*\*.*\*/|/\*!|///<' $SWIFT; then

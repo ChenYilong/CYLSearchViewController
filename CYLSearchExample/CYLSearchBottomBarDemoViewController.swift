@@ -5,44 +5,9 @@
 //  The BottomSearchBar style (docs/bottom-search-bar.md): a list above the tab bar, its search bar floating at the bottom.
 //
 
+import CYLBottomSearchBar
 import CYLSearchViewController
-import CYLTabBarController
 import UIKit
-
-/**
- * The example's tab bar tells a BottomSearchBar its room. Liquid glass floats 21 pt inside the screen, so the bar takes the
- * same side margin and a 21 pt gap, and clears the raised plus button, which would take its taps. The flat bar keeps 16 / 12.
- */
-extension CYLTabBarController: @retroactive CYLSearchBottomBarGeometry {
-
-    private static let glassMargin: CGFloat = 21
-
-    // The floating glass tab bar, while it is on screen under `view`; nil for the flat design and below iOS 26.
-    private func glassTabBar(under view: UIView) -> UITabBar? {
-        guard #available(iOS 26.0, *), !self.view.subviews.contains(where: { $0 is CYLFlatDesignTabBar }),
-              !tabBar.isHidden, tabBar.window != nil, tabBar.convert(tabBar.bounds, to: view).minY < view.bounds.maxY else {
-            return nil
-        }
-        return tabBar
-    }
-
-    public func bottomBarRestingGap(in view: UIView) -> CGFloat {
-        glassTabBar(under: view) == nil ? 16 : Self.glassMargin
-    }
-
-    public func bottomBarSideInset(in view: UIView) -> CGFloat {
-        glassTabBar(under: view) == nil ? 12 : Self.glassMargin
-    }
-
-    public func bottomBarCoveredHeight(in view: UIView) -> CGFloat {
-        guard let tabBar = glassTabBar(under: view) else { return 0 }
-        let bar = view.bounds.maxY - tabBar.convert(tabBar.bounds, to: view).minY
-        let raised = tabBar.subviews.filter { $0 is CYLPlusButton && !$0.isHidden }
-            .map { view.bounds.maxY - $0.convert($0.bounds, to: view).minY }.max() ?? 0
-        // The gap is added above this height, and the raised button needs none: only its frame must stay clear.
-        return max(bar, raised - Self.glassMargin)
-    }
-}
 
 /**
  * A list searched by a BottomSearchBar, with a round button that reverses the order.

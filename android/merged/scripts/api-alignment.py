@@ -13,6 +13,8 @@ import os, re, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 SWIFT = os.path.join(ROOT, 'Sources', 'CYLSearchBar')
+# The optional BottomSearchBar component's public API.
+BOTTOM_BAR = os.path.join(ROOT, 'Sources', 'CYLBottomSearchBar')
 KOTLIN = os.path.join(ROOT, 'android', 'merged', 'cylsearch', 'src', 'main', 'kotlin', 'com', 'cyl', 'search')
 DOC = os.path.join(ROOT, 'docs', 'android-api-alignment.md')
 BEGIN, END = '<!-- api-alignment:begin -->', '<!-- api-alignment:end -->'
@@ -187,10 +189,10 @@ def selector_name(selector):
 
 def parse_swift():
     rows = []
-    for file in sorted(os.listdir(SWIFT)):
-        if not file.endswith('.swift'):
+    for folder, file in [(d, f) for d in (SWIFT, BOTTOM_BAR) for f in sorted(os.listdir(d))]:
+        if not file.endswith('.swift') or file.startswith('._'):
             continue
-        lines = read(os.path.join(SWIFT, file)).split('\n')
+        lines = read(os.path.join(folder, file)).split('\n')
         owner, kind, comment, objc = None, None, [], None
         for number, line in enumerate(lines):
             stripped = line.strip()

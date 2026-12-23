@@ -37,6 +37,7 @@
 		7C96CCCB0BDDE2551F46F29A /* CYLSearchControllerTestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = C55511CF119FDE63CCDF5A42 /* CYLSearchControllerTestSupport.swift */; };
 		7CD022B63D4149C07ADAE43A /* CYLSearchControllerLaunchViewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9D3AA5758E049D4F2C8D5120 /* CYLSearchControllerLaunchViewTests.swift */; };
 		7DF022CB0E62991655EDBC25 /* CYLOriginalSearchDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F66C8EE3FD197741FB8EE397 /* CYLOriginalSearchDemoViewController.swift */; };
+		BB5EA0000000000000000001 /* CYLBottomSearchBar in Frameworks */ = {isa = PBXBuildFile; productRef = BB5EA0000000000000000002 /* CYLBottomSearchBar */; };
 		819501E8FB36C986701B5DB9 /* CYLSearchViewController in Frameworks */ = {isa = PBXBuildFile; productRef = BE8B0086B2364337BBCC84AB /* CYLSearchViewController */; };
 		8196AA5AE36B22231F60767A /* CYLContactRemarkViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 92A2E83820BF435F5277152B /* CYLContactRemarkViewController.swift */; };
 		83556410E6BEAB20335A0D5F /* CYLContactTagServer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1EBBACF8BF1441DABDD9379 /* CYLContactTagServer.swift */; };
@@ -181,6 +182,7 @@
 			files = (
 				AECF70647E07466898903E7C /* Foundation.framework in Frameworks */,
 				819501E8FB36C986701B5DB9 /* CYLSearchViewController in Frameworks */,
+				BB5EA0000000000000000001 /* CYLBottomSearchBar in Frameworks */,
 				136A6BAF3052F97AD895D8F8 /* CYLTabBarController in Frameworks */,
 				FDCFC5C781A810620E377B67 /* CYLAnimatedItem in Frameworks */,
 				FEE54B0D15A5A8F081936EBB /* CYLBadge in Frameworks */,
@@ -354,6 +356,7 @@
 			name = CYLSearchExample;
 			packageProductDependencies = (
 				BE8B0086B2364337BBCC84AB /* CYLSearchViewController */,
+				BB5EA0000000000000000002 /* CYLBottomSearchBar */,
 				13B43F5BAB1250A29F4E3085 /* CYLTabBarController */,
 				A346134A2D8D199353639270 /* CYLAnimatedItem */,
 				788FD6BFF708EE66356C3C14 /* CYLBadge */,
@@ -811,6 +814,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C91DA437C53B882F33EC507D /* XCLocalSwiftPackageReference "." */;
 			productName = CYLSearchViewController;
+		};
+		BB5EA0000000000000000002 /* CYLBottomSearchBar */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C91DA437C53B882F33EC507D /* XCLocalSwiftPackageReference "." */;
+			productName = CYLBottomSearchBar;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

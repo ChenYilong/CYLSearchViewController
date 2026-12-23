@@ -38,14 +38,27 @@ The example page is Examples, "Bottom search bar" (`CYLSearchBottomBarDemoViewCo
 
 - Interactive dismissal: give the list `keyboardDismissMode = .interactive` and set `dismissesKeyboardOnOutsideTouch = false`,
   else the start of a drag hides the keyboard at once.
-- **Raised plus button, flat style only (open, owner to decide)**: the example's plus button (64 x 84 pt) takes taps over
-  the bottom of the field in the flat style (iOS 17.5, taps at y = 743, 748 and 752; field 709 to 753). In liquid glass the
-  bar now rests clear of it (below).
+- **Raised plus button (expected, owner 2026-12-23)**: the button may overlap the bottom of the search bar and handles its
+  own taps there, in both styles. The bar sits fully above the tab bar itself.
+
+## Install: the optional `CYLBottomSearchBar` component
+
+The style needs CYLTabBarController for its default height and gaps (owner, 2026-12-23), so it is a separate component. The
+core alone brings no tab bar and does not have `bottomSearchBar(placeholder:)`.
+
+- SwiftPM (and Xcode "Add Package Dependencies"): add the product `CYLBottomSearchBar`, then
+  `import CYLBottomSearchBar` and `import CYLSearchViewController`.
+- CocoaPods: `pod 'CYLSearchViewController/BottomBar'`; `import CYLSearchViewController`. The pods it depends on are not on
+  the trunk, so the Podfile names them by `:git` and `:tag`.
+- A separate product, not a SwiftPM trait: any consumer can select a product. Whether Xcode's UI can enable a trait of a
+  package was not verified, and CocoaPods has no traits.
+- The tab bar is the product `CYLTabBarController` of CYLTabBarController-Swift, with `traits: []` (no Lottie). It does not
+  depend on this package.
 
 ## Room for the tab bar: `CYLSearchBottomBarGeometry`
 
-The core imports no tab bar. A view controller, or its tab bar controller, that conforms tells the bar its room at every
-layout; without it the bar keeps 16 / 12 and the safe area.
+A `CYLTabBarController` answers by default; the bar finds it from the page given to `installAtBottom`. A page or a tab bar
+controller of your own that conforms overrides it (the page first). Without either, the bar keeps 16 / 12 and the safe area.
 
 ```swift
 extension MyTabBarController: CYLSearchBottomBarGeometry {
@@ -55,16 +68,15 @@ extension MyTabBarController: CYLSearchBottomBarGeometry {
 }
 ```
 
-The example's conformance for `CYLTabBarController` is in `CYLSearchBottomBarDemoViewController.swift`:
-
-| | Flat (and below iOS 26) | Liquid glass |
+| | Flat (and without liquid glass) | Liquid glass |
 |:---|:---|:---|
-| Side margin | 12 pt | 21 pt, as the glass platter |
-| Gap | 16 pt above the safe area | 21 pt above the platter, and never lower than the raised button's frame |
-| Result on iPhone 17, iOS 26.5 | bar bottom 16 pt above the tab bar | platter top y = 791, button frame top y = 760: bar bottom y = 760, so 31 pt above the platter |
+| Side margin | 12 pt | 21 pt |
+| Gap | 16 pt above the safe area | 21 pt above the tab bar |
+| Result on iPhone 17, iOS 26.5 | bar bottom 16 pt above the tab bar | tab bar top y = 791: bar bottom y = 770; the raised button's frame (top y = 760) overlaps 10 pt |
 
-Content still runs under the glass; `scrollView` is inset so the last row scrolls clear of the bar. A CocoaPods or SwiftPM
-trait was not used: the tab bar package has no trait that removes the tab bar, and CocoaPods has no traits.
+The 21 pt is a value measured on iOS 26.5: neither UIKit nor CYLTabBarController has an API for the glass platter's inset.
+The covered height comes from `tabBar.frame`, and glass is detected with `CYLUtils.isLiquidGlassActive()`. Content runs
+under the glass; `scrollView` is inset so the last row scrolls clear of the bar.
 
 ## Rules this style departs from (owner to confirm)
 
@@ -90,12 +102,17 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
-- `CYLSearchBottomBarTests`, 11 of 11 on iOS 26.5 (iPhone 17) and iPadOS 26.5; on iOS 17.5, 10 and the glass test skipped.
-- The glass test uses the example's real `CYLTabBarController`: a hit test across the whole bar, the margins, the last row
+- `CYLSearchBottomBarTests` with the component, 11 of 11 on iOS 26.5 (iPhone 17) and iPadOS 26.5; on iOS 17.5, 10 and the glass test skipped.
+- The glass test uses the example's real `CYLTabBarController`: a hit test across the bar (the raised button answers where it overlaps), the margins, the last row
   and the list running under the glass.
 - Light and dark, keyboard up, and minimize on scroll (`cyl_tabBarMinimizeBehavior = .onScrollDown`, switched on only for
   the check): the tab bar shrinks, the plus button and the safe area stay, so the bar stays where it was.
-- The position is the only guarantee of order: the tab bar's container is above the page, so the bar must not overlap it.
+- The position is the only guarantee of order: the tab bar's container is above the page, so the bar stays above the tab bar itself.
+
+- Component off and on: `scripts/ci-build-core.sh` (SwiftPM, in CI) builds a core-only consumer without CYLTabBarController,
+  checks `bottomSearchBar` does not compile there, then builds the component consumer without Lottie. CocoaPods 1.17.0, local
+  only, static frameworks: a plain pod and `/BottomBar` both build; no `CYLTabBarController` in the plain `Podfile.lock`, no
+  `lottie-ios` with `/BottomBar`.
 
 UNVERIFIED in liquid glass: a tab bar hidden or a page pushed with `hidesBottomBarWhenPushed`, rotation, interactive
 keyboard dismissal, a second iPhone width, a physical device.
@@ -109,7 +126,7 @@ keyboard dismissal, a second iPhone width, a physical device.
   recorded frame shows a list row between the bar and the lagging keyboard.
 - Accessibility tree on iOS 17.5 and iPad: at rest the round button ("Reverse order" in the example) then the field; while
   searching the field then "Cancel", and the hidden round button is not exposed.
-- Raised plus button, flat style: see above; its visible circle is below the bar, its tap area is not.
+- Raised plus button: see above.
 
 ## TODO: iOS not verified
 

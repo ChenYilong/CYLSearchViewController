@@ -69,6 +69,7 @@ The earlier set of 2026-11-12 (suggestions, multiple mode, Issue #1317) stays in
 
 ### BottomSearchBar style (iOS)
 
+Add the product `CYLBottomSearchBar` (CocoaPods: `CYLSearchViewController/BottomBar`), which brings CYLTabBarController.
 `CYLSearchBarView.bottomSearchBar(placeholder:)` makes a bar that floats above the tab bar and rides on the keyboard; the
 default style is unchanged. Use and layout: [docs/bottom-search-bar.md](docs/bottom-search-bar.md).
 

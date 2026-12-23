@@ -5713,7 +5713,11 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - **Prompt** (verbatim, added): "特别考虑液态玻璃 允许内容穿透tabbar时候 cylsearchbar 也应在cyltabbar之上"
 - **Prompt** (English): in liquid glass, when content passes through the tab bar, the search bar must still be above CYLTabBar.
 - **Acceptance**: a hit test on the real CYLTabBarController shows the whole bar is tappable in liquid glass; tests pass in liquid and flat; screenshots; anything not run is marked UNVERIFIED.
-- **Status** (2026-12-23): implemented. `CYLSearchBottomBarGeometry` in the core, conformance in the example; glass side
-  margin 21, gap 21, raised button cleared (31 pt above the platter on iPhone 17); flat 16 / 12 unchanged. 11 tests pass on
-  iOS 26.5 and iPadOS 26.5, 10 and 1 skipped on iOS 17.5. UNVERIFIED in glass: hidden tab bar, rotation, interactive
-  dismissal, a second iPhone width, a device.
+- **Prompt** (verbatim, added): "cyltabbar 加号按钮可以压住cylsearch"
+- **Prompt** (English): the CYLTabBar plus button may overlap the search bar.
+- **Prompt** (verbatim, added): "我已经决定，cylsearchbar 的core 将 引入cyltabbar 作为可选组件，在 bottombar场景下必须引入该组件，以完成高度与间隔的默认配置。"
+- **Prompt** (English): the core takes CYLTabBar as an optional component; the bottom bar requires it, for the default height and gaps. This replaces "the core imports no tab bar".
+- **Status** (2026-12-23): implemented as the optional component `CYLBottomSearchBar` (pod subspec `BottomBar`). Glass side
+  margin 21, gap 21, the raised button may overlap; flat 16 / 12 unchanged. 11 tests pass on iOS 26.5 and iPadOS 26.5, 10 and
+  1 skipped on iOS 17.5; SwiftPM and CocoaPods consumers build with the component on and off. UNVERIFIED in glass: hidden tab
+  bar, rotation, interactive dismissal, a second iPhone width, a device.

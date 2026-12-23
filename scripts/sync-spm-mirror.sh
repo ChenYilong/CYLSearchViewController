@@ -1,7 +1,7 @@
 #!/bin/bash
 # Usage: scripts/sync-spm-mirror.sh [<branch>] [--tag <version>]     e.g. scripts/sync-spm-mirror.sh master --tag 0.1.0
 #
-# Copies Package.swift, Sources/CYLSearchBar, Resources/CYLSearchViewController.bundle and LICENSE of a PUSHED branch of this repository (and,
+# Copies Package.swift, Sources/CYLSearchBar, Sources/CYLBottomSearchBar, Resources/CYLSearchViewController.bundle and LICENSE of a PUSHED branch of this repository (and,
 # when that commit has them, .agents/skills, docs/skills and .claude-plugin: the agent skills and the Claude plugin manifests) into
 # the same-named branch of the source mirror ChenYilong/CYLSearchViewController-Swift, so a project that depends on the mirror clones a few
 # megabytes, not the whole repository (Android, HarmonyOS, Flutter, React Native and the screenshot history are not in it). Adapted from
@@ -40,7 +40,7 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
 ARCHIVE_PATHS=(Package.swift Sources/CYLSearchBar Resources/CYLSearchViewController.bundle LICENSE)
 # [EN] Only the paths the commit has, so a commit from before the skills and the plugin existed still syncs.
-for optional in .agents/skills docs/skills .claude-plugin; do
+for optional in Sources/CYLBottomSearchBar .agents/skills docs/skills .claude-plugin; do
     if git cat-file -e "$SHA:$optional" 2> /dev/null; then
         ARCHIVE_PATHS+=("$optional")
     fi
