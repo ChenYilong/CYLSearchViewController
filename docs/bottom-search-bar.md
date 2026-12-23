@@ -136,8 +136,8 @@ None of them has this style yet. Each needs, in its core:
   since); iPad Pro 11-inch iPadOS 26.5, 24 passed; iPhone 15 iOS 17.5 (flat), 22 passed, the 2 keyboard install tests
   skipped (no software keyboard). A real tap on the strip under the field of a `UITableViewController` selected no row.
 - `8d29646`, fresh export, iPhone 17 iOS 27.2: 24 passed in liquid glass and 24 passed with the example's flat style.
-- Latest code (fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
-  and once in the flat style. iOS 17.5 and 27.2 were not rerun on it; the counts below belong to earlier commits.
+- At `a234b34` (#101, fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
+  and once in the flat style.
 - `CYLSearchBottomBarTests`, 16 of 16 on iOS 17.5 (iPhone 15, flat), 26.5 and 27.2 (iPhone 17, glass), with the fade,
   inset, tap strip, keyboard and VoiceOver label fixes. The push with `hidesBottomBarWhenPushed` is animated; a
   `UITableViewController` host takes its own taps.
@@ -176,5 +176,5 @@ UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 ## TODO: iOS not verified
 
 - iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), a second width since the fade
-  fixes, a screenshot of the end of the list, iPad floating and split keyboards, a physical device.
+  fixes, iPad floating and split keyboards, a physical device.
 - VoiceOver on a device.

@@ -967,7 +967,7 @@ export type CYLSearchBarHandle = {
    */
   goBack: () => void;
   /**
-   * Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`).
+   * Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`). On iOS an editing bar (`editingBar`) reports no submit.
    */
   setText: (text: string, submit?: boolean) => void;
   /**
