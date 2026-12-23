@@ -5,6 +5,7 @@
 #import <react/renderer/components/CylsearchViewSpec/EventEmitters.h>
 #import <react/renderer/components/CylsearchViewSpec/Props.h>
 #import <react/renderer/components/CylsearchViewSpec/RCTComponentViewHelpers.h>
+#import <objc/message.h>
 
 using namespace facebook::react;
 
@@ -31,6 +32,10 @@ using namespace facebook::react;
   NSNumber *_shownCancel;
   NSNumber *_shownLeading;
   NSNumber *_shownTrailing;
+  // Whether the `bottomSearchBarStyle` prop asks for the style, and whether the bar on screen has it (the optional
+  // component is linked): such a bar owns its look, its close button and its missing search button.
+  BOOL _bottomStyle;
+  BOOL _ownsLook;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -94,6 +99,13 @@ using namespace facebook::react;
 - (void)updateProps:(Props::Shared const &)props oldProps:(Props::Shared const &)oldProps
 {
   const auto &p = *std::static_pointer_cast<CylsearchBarViewProps const>(props);
+  if ((BOOL)p.bottomSearchBarStyle != _bottomStyle) {
+    // Read at creation, and Fabric reuses views: start again from a new bar of the asked style.
+    _bottomStyle = p.bottomSearchBarStyle;
+    _navigationBar.backHandler = nil;
+    _navigationBar = nil;
+    [self useEditingBar:NO placeholder:CYLRNString(p.placeholder) actionTitle:nil];
+  }
   if (_navigationBar && (!p.embedsInNavigationBar || _navigationBarShowsBackButton != (BOOL)p.showsBackButton)) {
     // A recycled view (Fabric reuses the Discover bar's view for another field) or new props: no navigation bar, or
     // the other back button. Start again from a plain bar, as at init; the lines below embed it again when asked.
@@ -159,7 +171,9 @@ using namespace facebook::react;
     _bar.onFirstLevelTap = nil;
   }
   // The core's default search button: shown unless JavaScript hides it; with a JavaScript handler a tap sends onSearchButtonTap.
-  _bar.showsSearchButton = p.showsSearchButton;
+  if (!_ownsLook) {
+    _bar.showsSearchButton = p.showsSearchButton;
+  }
   CYLSearchBarSearchButtonStyle buttonStyle = [CYLRNString(p.searchButtonStyle) isEqualToString:@"text"] ? CYLSearchBarSearchButtonStyleText : CYLSearchBarSearchButtonStyleIcon;
   if (_bar.searchButtonStyle != buttonStyle) {
     _bar.searchButtonStyle = buttonStyle;
@@ -183,7 +197,9 @@ using namespace facebook::react;
   } else {
     _bar.searchButtonHandler = nil;
   }
-  if (p.navigationFieldStyle) {
+  if (_ownsLook) {
+    [self applyNavigationButton:CYLRNString(p.optionsJSON)];
+  } else if (p.navigationFieldStyle) {
     // The core's one navigation field look (bordered capsule, soft shadow, no magnifier, opaque fill).
     [_bar applyNavigationFieldStyle];
   } else {
@@ -195,7 +211,7 @@ using namespace facebook::react;
   _bar.canGoForward = p.canGoForward;
   _bar.backForwardButtonStyle = [CYLRNString(p.backForwardButtonStyle) isEqualToString:@"liquidGlass"] ? CYLSearchBarBackForwardButtonStyleLiquidGlass : CYLSearchBarBackForwardButtonStyleFlat;
   // An editing bar keeps the core's own setup: no magnifier, its action button always shown.
-  if (!_bar.isEditingBar) {
+  if (!_bar.isEditingBar && !_ownsLook) {
     // Cancel changes with an animation from the second change on (`setShowsCancelButton(_:animated:)`).
     if (_shownCancel == nil || _shownCancel.boolValue != (BOOL)p.showsCancelButton) {
       [_bar setShowsCancelButton:p.showsCancelButton animated:p.animatesChanges && _shownCancel != nil];
@@ -315,7 +331,8 @@ using namespace facebook::react;
     }
     _bar.trailingAccessoryViews = views;
   }
-  if (_shownLeading == nil || _shownLeading.boolValue != (BOOL)p.showsLeadingView) {
+  // A BottomSearchBar hides and shows its round button itself; the prop's default (false) would hide it.
+  if (!_ownsLook && (_shownLeading == nil || _shownLeading.boolValue != (BOOL)p.showsLeadingView)) {
     [_bar setShowsLeadingView:p.showsLeadingView animated:p.animatesChanges && _shownLeading != nil];
     _shownLeading = @(p.showsLeadingView);
   }
@@ -366,11 +383,66 @@ using namespace facebook::react;
       bar.text = @"";
     };
   } else {
+    _bar = _bottomStyle ? [self bottomBarWithPlaceholder:placeholder] : nil;
+  }
+  _ownsLook = !editing && _bar != nil;
+  if (_bar == nil) {
     _bar = [[CYLSearchBarView alloc] initWithFrame:self.bounds];
   }
   _bar.delegate = self;
   _bar.embedsInNavigationBar = NO;
   self.contentView = _bar;
+}
+
+/*!
+ * The core's `bottomSearchBar(placeholder:)`; nil, with one message in debug builds, when the app did not add the optional
+ * component (the pod's `BottomBar` subspec). It is asked at run time: a CocoaPods subspec is part of the core's module,
+ * so no import can tell whether it is there. The component's `installAtBottom` is not called: JavaScript places the view.
+ */
+- (nullable CYLSearchBarView *)bottomBarWithPlaceholder:(NSString *)placeholder
+{
+  SEL factory = NSSelectorFromString(@"bottomSearchBarWithPlaceholder:");
+  if ([CYLSearchBarView respondsToSelector:factory]) {
+    return ((CYLSearchBarView * (*)(id, SEL, NSString *)) objc_msgSend)(CYLSearchBarView.class, factory, placeholder);
+  }
+#if DEBUG
+  static dispatch_once_t once;
+  dispatch_once(&once, ^{
+    NSLog(@"[CYLSearch] bottomSearchBarStyle needs pod 'CYLSearchViewController/BottomBar'; showing the default search bar.");
+  });
+#endif
+  return nil;
+}
+
+/*!
+ * The round button of a BottomSearchBar, from `optionsJSON`: `navigationImage` (an image name, an SF Symbol name or a
+ * file URL) and `navigationAccessibilityLabel`; a tap sends `onNavigationButtonTap`.
+ */
+- (void)applyNavigationButton:(NSString *)optionsJSON
+{
+  id options = CYLRNJSON(optionsJSON);
+  NSDictionary *values = [options isKindOfClass:[NSDictionary class]] ? options : @{};
+  NSString *name = [values[@"navigationImage"] isKindOfClass:[NSString class]] ? values[@"navigationImage"] : @"";
+  UIImage *image = nil;
+  if (name.length > 0) {
+    NSURL *url = [NSURL URLWithString:name];
+    image = url.isFileURL ? [UIImage imageWithContentsOfFile:url.path] : [UIImage imageNamed:name] ?: [UIImage systemImageNamed:name];
+  }
+  _bar.navigationImage = image;
+  _bar.navigationAccessibilityLabel =
+      [values[@"navigationAccessibilityLabel"] isKindOfClass:[NSString class]] ? values[@"navigationAccessibilityLabel"] : nil;
+  __weak __typeof(self) weakSelf = self;
+  _bar.navigationHandler = ^(CYLSearchBarView *view) {
+    [weakSelf emitNavigationButtonTap];
+  };
+}
+
+- (void)emitNavigationButtonTap
+{
+  if (_eventEmitter) {
+    std::static_pointer_cast<CylsearchBarViewEventEmitter const>(_eventEmitter)
+        ->onNavigationButtonTap(CylsearchBarViewEventEmitter::OnNavigationButtonTap{});
+  }
 }
 
 - (void)emitEditingSubmit:(NSString *)text

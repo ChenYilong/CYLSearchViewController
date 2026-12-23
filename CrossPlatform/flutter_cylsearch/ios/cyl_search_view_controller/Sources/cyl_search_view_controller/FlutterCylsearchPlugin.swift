@@ -1,3 +1,6 @@
+#if canImport(CYLBottomSearchBar)
+import CYLBottomSearchBar
+#endif
 import CollectionViewClassifyMenu
 // CYLTableViewPlaceHolder: the core's placeholder sub-dependency; imported for `CYLPlaceholderScenario`, the type of
 // `CYLSearchView.emptyResultsScenario` (Swift does not see a dependency's types through the core).
@@ -412,12 +415,48 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     private var container: CYLFlutterNavigationBarContainer?
     private let channel: FlutterMethodChannel
 
+    /// A BottomSearchBar owns its look, its close button and its missing search button: the defaults would undo them.
+    private var ownsLook = false
+
+    /**
+     * The core's `bottomSearchBar(placeholder:)`; nil, with one message in debug builds, when the app did not add the
+     * optional component (the SwiftPM product `CYLBottomSearchBar`, the pod's `BottomBar` subspec). A subspec is part of
+     * the core's module, so without the product's module it is asked at run time. The component's `installAtBottom` is not
+     * called: Dart places the view.
+     */
+    private static func bottomBar(placeholder: String?) -> CYLSearchBarView? {
+        #if canImport(CYLBottomSearchBar)
+        return CYLSearchBarView.bottomSearchBar(placeholder: placeholder)
+        #else
+        let factory = NSSelectorFromString("bottomSearchBarWithPlaceholder:")
+        let type: AnyObject = CYLSearchBarView.self
+        if type.responds(to: factory) {
+            return type.perform(factory, with: placeholder)?.takeUnretainedValue() as? CYLSearchBarView
+        }
+        _ = missingBottomBarMessage
+        return nil
+        #endif
+    }
+
+    #if !canImport(CYLBottomSearchBar)
+    private static let missingBottomBarMessage: Void = {
+        #if DEBUG
+        NSLog("[CYLSearch] bottomSearchBarStyle needs the CYLBottomSearchBar component; showing the default search bar.")
+        #endif
+    }()
+    #endif
+
     init(frame: CGRect, arguments: [String: Any], channel: FlutterMethodChannel) {
         if arguments["editingBar"] as? Bool ?? false {
             let title = arguments["actionTitle"] as? String ?? ""
             bar = CYLSearchBarView.editingBar(placeholder: arguments["placeholder"] as? String,
                                               actionTitle: title.isEmpty ? NSLocalizedString("Done", comment: "") : title)
             bar.frame = frame
+        } else if arguments["bottomSearchBarStyle"] as? Bool == true,
+                  let bottom = Self.bottomBar(placeholder: arguments["placeholder"] as? String) {
+            bar = bottom
+            bar.frame = frame
+            ownsLook = true
         } else {
             bar = CYLSearchBarView(frame: frame)
         }
@@ -435,6 +474,12 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             // The back button of a second-level page: Dart pops its route.
             navigationBar?.backHandler = { [weak channel] in
                 channel?.invokeMethod("didTapBackButton", arguments: nil)
+            }
+        }
+        if ownsLook {
+            // The round button before the field, when Dart names an image for it.
+            bar.navigationHandler = { [weak channel] _ in
+                channel?.invokeMethod("didTapNavigationButton", arguments: nil)
             }
         }
         // The editing bar's submit: the trimmed text to Dart, then an empty field for the next name.
@@ -564,7 +609,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             bar.onFirstLevelTap = nil
         }
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`).
-        bar.showsSearchButton = arguments["showsSearchButton"] as? Bool ?? true
+        if !ownsLook { bar.showsSearchButton = arguments["showsSearchButton"] as? Bool ?? true }
         let buttonStyle: CYLSearchBarSearchButtonStyle = (arguments["searchButtonStyle"] as? String) == "text" ? .text : .icon
         if bar.searchButtonStyle != buttonStyle { bar.searchButtonStyle = buttonStyle }
         let buttonTitle = arguments["searchButtonTitle"] as? String
@@ -582,7 +627,12 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         } else {
             bar.searchButtonHandler = nil
         }
-        if arguments["navigationFieldStyle"] as? Bool == true {
+        if ownsLook {
+            let image = arguments["navigationImage"] as? String ?? ""
+            bar.navigationImage = image.isEmpty ? nil : cylFlutterAssetImage(image, displayScale: bar.traitCollection.displayScale)?
+                .withRenderingMode(.alwaysTemplate)
+            bar.navigationAccessibilityLabel = arguments["navigationAccessibilityLabel"] as? String
+        } else if arguments["navigationFieldStyle"] as? Bool == true {
             // The core's one navigation field look (bordered capsule, soft shadow, no magnifier, opaque fill).
             bar.applyNavigationFieldStyle()
         } else {
@@ -596,7 +646,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         if bar.isEditingBar {
             // The core's own setup stays: no magnifier, its action button always shown.
             if let title = arguments["actionTitle"] as? String, !title.isEmpty { bar.cancelButtonTitle = title }
-        } else {
+        } else if !ownsLook {
             // The widget's flag only when it changed: a controller call (animated) must not be undone by the next update.
             let showsCancel = arguments["showsCancelButton"] as? Bool ?? false
             if showsCancel != appliedShowsCancelButton {
