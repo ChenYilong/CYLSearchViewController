@@ -33,3 +33,16 @@ test('the demo rows filter and reverse', () => {
   assert.equal(cylBottomDemoRows('Row ', '', false).length, 30);
   assert.deepEqual(cylBottomDemoRows('Row ', 'row 3', true), ['Row 30', 'Row 3']);
 });
+
+test('a keyboard lower than the resting place leaves the bar there', () => {
+  assert.equal(cylSearchBottomBarOffset(55, 83, 21), 104);
+});
+
+test('the room above the tab bar, by style and safe area', () => {
+  const { cylBottomSearchBarRoom } = require('../src/core/cyl-bottom-tab-bar');
+  assert.deepEqual(cylBottomSearchBarRoom('liquidGlass', 0), { bottomInset: 70, bottomRestingGap: 21, bottomSideInset: 21 });
+  assert.equal(cylBottomSearchBarRoom('liquidGlass', 34).bottomInset, 83);
+  assert.deepEqual(cylBottomSearchBarRoom('flatDesign', 34), { bottomInset: 82, bottomRestingGap: 16, bottomSideInset: 12 });
+  assert.equal(cylBottomSearchBarRoom('flatDesign', 0).bottomInset, 48);
+  assert.equal(cylBottomSearchBarRoom(undefined, 34).bottomInset, 34);
+});
