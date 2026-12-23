@@ -2474,7 +2474,8 @@ class CYLSearchBarView @JvmOverloads constructor(
             val close = requireNotNull(ContextCompat.getDrawable(context, R.drawable.cyl_search_ic_close)).mutate()
             close.setTint(themeColor(android.R.attr.textColorPrimary))
             return LayerDrawable(arrayOf(CYLSearchBottomBar.circle(context, night), close)).apply {
-                val inset = dp(12f)
+                // Icon and insets add up to the control size: a larger sum is the background's minimum width, an oval.
+                val inset = ((dp(CYLSearchBottomBar.CONTROL_SIZE) - close.intrinsicWidth) / 2).coerceAtLeast(0)
                 setLayerInset(1, inset, inset, inset, inset)
             }
         }

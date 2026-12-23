@@ -171,7 +171,7 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         val density = bar.resources.displayMetrics.density
         fun extra(px: Int) = (px.coerceAtLeast(0) / density + 0.5f).toInt()
         val left = side + extra(dispatchedLeft - location[0] - host.paddingLeft)
-        val right = side + extra(dispatchedRight - (host.rootView.width - location[0] - host.width) - host.paddingRight)
+        val right = side + extra(dispatchedRight - (host.rootView.width - location[0] - host.width).coerceAtLeast(0) - host.paddingRight)
         if (given.left != left || given.right != right) bar.contentInsets = Rect(left, given.top, right, given.bottom)
         val systemBars = dispatchedBottom ?: insets?.getInsets(WindowInsetsCompat.Type.systemBars())?.bottom ?: 0
         val cover = maxOf(systemBars, dp(geometry.bottomBarCoveredHeight(host)))

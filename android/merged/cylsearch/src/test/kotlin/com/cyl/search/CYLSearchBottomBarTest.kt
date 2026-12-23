@@ -200,10 +200,24 @@ class CYLSearchBottomBarTest {
     fun theStylesColorsFollowALightToDarkSwitch() {
         val bar = bar()
         assertEquals(CYLSearchBottomBar.fillColor(false), bar.fieldBackgroundColor)
-        org.robolectric.RuntimeEnvironment.setQualifiers("+night")
-        bar.dispatchConfigurationChanged(activity.resources.configuration)
+        val night = android.content.res.Configuration(activity.resources.configuration).apply {
+            uiMode = android.content.res.Configuration.UI_MODE_NIGHT_YES or android.content.res.Configuration.UI_MODE_TYPE_NORMAL
+        }
+        // The bar reads dark mode from the theme's background, which a real switch re-resolves.
+        activity.theme.applyStyle(android.R.style.Theme_Material, true)
+        bar.dispatchConfigurationChanged(night)
         assertEquals(CYLSearchBottomBar.fillColor(true), bar.fieldBackgroundColor)
         assertEquals(CYLSearchBottomBar.fillColor(true), bar.navigationBackgroundColor)
+    }
+
+    @Test
+    fun theCloseButtonIsACircle() {
+        val bar = bar()
+        bar.text = "a"
+        bar.measure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
+        bar.layout(0, 0, bar.measuredWidth, bar.measuredHeight)
+        assertTrue(bar.cancelButton.measuredWidth > 0)
+        assertEquals(bar.cancelButton.measuredHeight, bar.cancelButton.measuredWidth)
     }
 
     @Test
