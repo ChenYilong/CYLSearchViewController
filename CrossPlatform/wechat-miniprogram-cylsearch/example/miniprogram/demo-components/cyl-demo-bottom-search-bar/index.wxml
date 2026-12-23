@@ -1,7 +1,7 @@
 <view class="demo">
   <view class="header" style="padding-top: {{statusBarHeight}}px">
     <view class="row" style="height: {{navigationBarHeight}}px">
-      <view class="back" role="button" aria-label="{{backLabel}}" bindtap="onBack" id="CYLBottomSearchBarBack">&#x2039;</view>
+      <view class="back" role="button" aria-label="{{backLabel}}" bindtap="onBack" id="CYLBottomSearchBarBack">‹</view>
       <view class="title" role="heading">{{texts.title}}</view>
     </view>
   </view>
