@@ -421,13 +421,28 @@ final class CYLSearchBottomBarTests: XCTestCase {
     }
 
     // A text field of `view` brings the keyboard up; skipped where the simulator shows none.
-    private func showKeyboard(on view: UIView) throws {
+    private func showKeyboard(on view: UIView) throws -> CGRect {
         let other = UITextField(frame: CGRect(x: 20, y: 100, width: 200, height: 40))
         view.addSubview(other)
-        other.becomeFirstResponder()
+        return try raiseKeyboard(for: other)
+    }
+
+    // Whether there is a keyboard is read from UIKit's notification, never from the layout guide the bar itself reads.
+    @discardableResult
+    private func raiseKeyboard(for field: UITextField) throws -> CGRect {
+        let keyboard = CYLSearchKeyboardRecorder()
+        field.becomeFirstResponder()
         spin(1.5)
-        try XCTSkipUnless(view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5,
+        try XCTSkipUnless((keyboard.shown?.minY ?? .infinity) < window.screen.bounds.maxY - 100,
                           "no software keyboard on this simulator")
+        return try XCTUnwrap(keyboard.shown)
+    }
+
+    // On screen, not only in its constraint: its own height, 8 pt above the keyboard.
+    private func assertBar(_ bar: UIView, restsOver keyboard: CGRect, file: StaticString = #filePath, line: UInt = #line) {
+        let frame = bar.convert(bar.bounds, to: window)
+        XCTAssertEqual(frame.height, 44, accuracy: 0.5, file: file, line: line)
+        XCTAssertEqual(frame.maxY, keyboard.minY - 8, accuracy: 0.5, file: file, line: line)
     }
 
     private func bottomConstant(_ bar: UIView, in view: UIView) -> CGFloat? {
@@ -438,17 +453,20 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let page = UIViewController()
         _ = show(page)
         page.view.layoutIfNeeded()
-        try showKeyboard(on: page.view)
+        let keyboard = try showKeyboard(on: page.view)
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
         bar.installAtBottom(of: page, scrollView: nil)
+        // iOS 17.5 reports the keyboard on the next turn of the run loop, not inside the call.
+        spin()
         XCTAssertEqual(bottomConstant(bar, in: page.view), -8)
+        assertBar(bar, restsOver: keyboard)
     }
 
     // Installed in a view outside any window, as from `viewDidLoad`: the keyboard is read when the view arrives.
     func testEnteringTheWindowWhileTheKeyboardIsUpRestsOverIt() throws {
         let page = UIViewController()
         _ = show(page)
-        try showKeyboard(on: page.view)
+        let keyboard = try showKeyboard(on: page.view)
         let child = UIViewController()
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
         bar.installAtBottom(of: child, scrollView: nil)
@@ -459,6 +477,7 @@ final class CYLSearchBottomBarTests: XCTestCase {
         child.didMove(toParent: page)
         spin()
         XCTAssertEqual(bottomConstant(bar, in: child.view), -8)
+        assertBar(bar, restsOver: keyboard)
     }
 
     // A real keyboard over a `UITableViewController`, which makes its own room too: the bar's inset adds nothing on top.
@@ -470,9 +489,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: "Search")
         bar.installAtBottom(of: page, scrollView: page.tableView)
         spin()
-        bar.textField.becomeFirstResponder()
-        spin(1.5)
-        try XCTSkipUnless(bottomConstant(bar, in: page.view) == -8, "no software keyboard on this simulator")
+        try raiseKeyboard(for: bar.textField)
+        XCTAssertEqual(bottomConstant(bar, in: page.view), -8)
         let table = page.tableView!
         table.scrollToRow(at: IndexPath(row: 29, section: 0), at: .bottom, animated: false)
         table.layoutIfNeeded()
@@ -543,6 +561,21 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(bar.fieldHeight, 36)
         bar.text = "a"
         XCTAssertFalse(bar.showsCancelButton)
+    }
+}
+
+// The end frame of the last keyboard UIKit showed while this lives.
+private final class CYLSearchKeyboardRecorder: NSObject {
+    private(set) var shown: CGRect?
+
+    override init() {
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(didShow(_:)),
+                                               name: UIResponder.keyboardDidShowNotification, object: nil)
+    }
+
+    @objc private func didShow(_ notification: Notification) {
+        shown = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
     }
 }
 

@@ -132,9 +132,15 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
+- 2026-12-24, keyboard tests, now skipped by UIKit's own keyboard notification: on iOS 17.5 (iPhone 15) a keyboard was up
+  and the view's `keyboardLayoutGuide`, first read then, still said it was down, so a bar installed at that moment rested
+  16 pt above the home indicator, under the keyboard. The bar now calls `reloadInputViews()` on the focused text field when
+  the guide reports no keyboard, and reaches its place on the next turn of the run loop. The 3 keyboard tests pass on iOS
+  17.5; the 2 install tests fail without that call. The call also happens when a field has the focus and no keyboard covers
+  the page (a hardware keyboard, a floating iPad keyboard).
 - 2026-12-24, `df2e71e`, `CYLSearchBottomBarTests` (24 tests): iPhone 17 iOS 27.2, 24 passed (at `79992fa`, comments only
   since); iPad Pro 11-inch iPadOS 26.5, 24 passed; iPhone 15 iOS 17.5 (flat), 22 passed, the 2 keyboard install tests
-  skipped (no software keyboard). A real tap on the strip under the field of a `UITableViewController` selected no row.
+  skipped. The skip reason recorded then (no software keyboard) was wrong: see the next entry. A real tap on the strip under the field of a `UITableViewController` selected no row.
 - `8d29646`, fresh export, iPhone 17 iOS 27.2: 24 passed in liquid glass and 24 passed with the example's flat style.
 - At `a234b34` (#101, fourth review fixes): `CYLSearchBottomBarTests`, 22 of 22 on iPhone 17, iOS 26.5, once in liquid glass
   and once in the flat style.
@@ -159,6 +165,10 @@ None of them has this style yet. Each needs, in its core:
 
 `tabBar.isHidden` set alone on a page already shown (checked on iOS 27.2): the safe area stays, the bar keeps its place,
 and from the next layout the fade reaches the bottom of the page, unless a toolbar or additional insets hold that room.
+
+Known problem (iOS 17.5 and 27.2 simulators, open): with a `UITableViewController` as the host, the keyboard up and the
+list scrolled, the bar's height becomes 0 and it cannot be seen. Without the keyboard it scrolls correctly. A fixed height
+constraint alone leaves the bar 0 pt above the keyboard, not 8.
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 

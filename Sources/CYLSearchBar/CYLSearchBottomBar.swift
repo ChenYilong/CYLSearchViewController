@@ -111,8 +111,22 @@ extension CYLSearchBarView {
     func readBottomBarKeyboard() {
         guard let bottomBar, bottomBar.isDocked, let view = superview, view === bottomBar.host, view.window != nil else { return }
         view.layoutIfNeeded()
-        bottomBar.isKeyboardUp = view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
+        // A guide first read while the keyboard is up can still say it is down (iOS 17.5): reloading the input views of the
+        // field that has the focus makes UIKit report the keyboard again.
+        if !Self.isKeyboard(over: view), let field = view.window.flatMap(Self.firstResponder(in:)), field is UITextInput {
+            field.reloadInputViews()
+            view.layoutIfNeeded()
+        }
+        bottomBar.isKeyboardUp = Self.isKeyboard(over: view)
         bottomBar.applyGeometry(self, in: view)
+    }
+
+    private static func isKeyboard(over view: UIView) -> Bool {
+        view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
+    }
+
+    private static func firstResponder(in view: UIView) -> UIView? {
+        view.isFirstResponder ? view : view.subviews.lazy.compactMap(firstResponder(in:)).first
     }
 
     private func bottomBarKeyboardChanged() {
