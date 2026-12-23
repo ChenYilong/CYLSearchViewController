@@ -267,6 +267,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
             // The flat design and systems without liquid glass: the flat tab bar is in the safe area.
             XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
             XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12, accuracy: 0.5)
+            // The flat tab bar covers the bottom: the fade ends where it begins.
+            XCTAssertEqual(fadeBottom(of: bar, in: appWindow), appWindow.bounds.maxY - page.view.safeAreaInsets.bottom, accuracy: 0.5)
             // The tab bar still takes its taps.
             let tab = CGPoint(x: appWindow.bounds.width / 8, y: appWindow.bounds.maxY - appWindow.safeAreaInsets.bottom - 20)
             let tabHit = appWindow.hitTest(tab, with: nil)
@@ -307,9 +309,11 @@ final class CYLSearchBottomBarTests: XCTestCase {
         // `isHidden` alone leaves the safe area as it was: nothing covers the bottom, so the fade reaches it.
         tabs.tabBar.isHidden = true
         defer { tabs.tabBar.isHidden = false }
-        bar.setNeedsLayout()
         spin()
         XCTAssertEqual(fadeBottom(of: bar, in: appWindow), appWindow.bounds.maxY, accuracy: 0.5)
+        // And the bar takes the flat room: 16 pt above the unchanged safe area, 12 pt sides.
+        XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
+        XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12, accuracy: 0.5)
         tabs.tabBar.isHidden = false
         spin()
 
@@ -322,6 +326,60 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(gapAboveSafeArea(full.searchBar, in: full.view), 16, accuracy: 0.5)
         XCTAssertEqual(full.searchBar.fieldView.convert(full.searchBar.fieldView.bounds, to: appWindow).maxX,
                        appWindow.bounds.maxX - 12, accuracy: 0.5)
+    }
+
+    // `tabBar.isHidden` keeps the safe area. The fade takes that room, unless something else still holds it.
+    func testAHiddenTabBarLeavesTheRoomToTheFadeUnlessSomethingElseHoldsIt() {
+        let page = UIViewController()
+        let tabs = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        let pageBottom = { self.window.bounds.maxY }
+        let safeLine = { self.window.bounds.maxY - page.view.safeAreaInsets.bottom }
+        tabs.tabBar.isHidden = true
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), pageBottom(), accuracy: 0.5)
+        // Before anything else lays the page out: iOS 17.5 then drops the tab bar's room from the safe area for good.
+        tabs.tabBar.isHidden = false
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "the tab bar is back")
+        tabs.tabBar.isHidden = true
+        spin()
+
+        page.additionalSafeAreaInsets.bottom = 40
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "additional insets hold the room")
+        page.additionalSafeAreaInsets.bottom = 0
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), pageBottom(), accuracy: 0.5)
+
+        page.navigationController?.setToolbarHidden(false, animated: false)
+        // Over the room the hidden tab bar leaves, a toolbar moves no safe area: nothing lays the bar out by itself.
+        bar.setNeedsLayout()
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "a toolbar holds the room")
+        page.navigationController?.setToolbarHidden(true, animated: false)
+        spin()
+
+    }
+
+    // An inner tab bar hidden inside an outer visible one: the outer one still covers the bottom.
+    func testAVisibleOuterTabBarStillCoversTheBottom() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "iPadOS shows the tabs at the top")
+        let page = UIViewController()
+        let inner = UITabBarController()
+        inner.viewControllers = [page]
+        let outer = UITabBarController()
+        outer.viewControllers = [inner]
+        window.rootViewController = outer
+        window.makeKeyAndVisible()
+        spin()
+        inner.tabBar.isHidden = true
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), window.bounds.maxY - page.view.safeAreaInsets.bottom, accuracy: 0.5)
     }
 
     // A CYLTabBarController subclass in the app changes the room; this compiles only while the methods are open.

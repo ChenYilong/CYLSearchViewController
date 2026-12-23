@@ -163,8 +163,11 @@ None of them has this style yet. Each needs, in its core:
   only, static frameworks: a plain pod and `/BottomBar` both build; no `CYLTabBarController` in the plain `Podfile.lock`, no
   `lottie-ios` with `/BottomBar`.
 
-`tabBar.isHidden` set alone on a page already shown (checked on iOS 27.2): the safe area stays, the bar keeps its place,
-and from the next layout the fade reaches the bottom of the page, unless a toolbar or additional insets hold that room.
+`tabBar.isHidden` set alone on a page already shown (iOS 17.5 and 27.2): the safe area stays; the bar follows the change
+by itself and takes the flat room (16 pt gap, 12 pt sides), and the fade reaches the bottom of the page. A visible outer tab
+bar, a toolbar or additional insets still count as a cover. A toolbar shown over that room moves no safe area, so the host
+calls `setNeedsLayout()` on the bar. An app with a bar of its own in that room returns its height from
+`bottomBarCoveredHeight`.
 
 Known problem (iOS 17.5 and 27.2 simulators, open): with a `UITableViewController` as the host, the keyboard up and the
 list scrolled, the bar's height becomes 0 and it cannot be seen. Without the keyboard it scrolls correctly. A fixed height

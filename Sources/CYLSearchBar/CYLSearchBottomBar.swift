@@ -179,6 +179,9 @@ final class CYLSearchBottomBar {
     // Whether a room set the side insets, to give the style's own back once it is gone.
     private var hasRoomSides = false
     var positionObservation: NSKeyValueObservation?
+    // UIKit lays nothing out when `tabBar.isHidden` changes.
+    private var tabBarObservation: NSKeyValueObservation?
+    private weak var observedTabBar: UITabBar?
     // The view the bar was placed in; in any other the bar is not docked.
     weak var host: UIView?
     var isDocked = false
@@ -224,6 +227,7 @@ final class CYLSearchBottomBar {
 
     // Where the bar rests and how far it stands off the sides, asked anew each time: a tab bar hides, shrinks or changes style.
     func applyGeometry(_ bar: CYLSearchBarView, in host: UIView) {
+        observeTabBar(over: host, for: bar)
         let room = room?(host)
         var constant = -Self.keyboardGap
         // A cover is what a host names, or what grows the page's safe area beyond the window's, as a tab bar does.
@@ -245,13 +249,23 @@ final class CYLSearchBottomBar {
         }
     }
 
-    // `tabBar.isHidden` alone leaves the safe area as it was: what stays free for that tab bar covers nothing. A toolbar, or
-    // additional insets (as CYLTabBarController's flat design sets while it hides the system bar), still do.
+    private func observeTabBar(over host: UIView, for bar: CYLSearchBarView) {
+        let tabBar = (host.next as? UIViewController)?.tabBarController?.tabBar
+        guard tabBar !== observedTabBar else { return }
+        observedTabBar = tabBar
+        tabBarObservation = tabBar?.layer.observe(\.isHidden) { [weak bar] _, _ in
+            MainActor.assumeIsolated { bar?.setNeedsLayout() }
+        }
+    }
+
+    // `tabBar.isHidden` alone leaves the safe area as it was: what stays free for that tab bar covers nothing. A toolbar, an
+    // outer tab bar, or additional insets (as CYLTabBarController's flat design sets while it hides the system bar), still do.
     private static func keepsRoomForAHiddenTabBarOnly(_ host: UIView) -> Bool {
-        guard var page = host.next as? UIViewController, page.tabBarController?.tabBar.isHidden == true,
-              page.navigationController?.isToolbarHidden != false else { return false }
+        guard var page = host.next as? UIViewController, page.tabBarController?.tabBar.isHidden == true else { return false }
         while true {
             if page.additionalSafeAreaInsets.bottom > 0 { return false }
+            if let tabs = page as? UITabBarController, !tabs.tabBar.isHidden { return false }
+            if let navigation = page as? UINavigationController, !navigation.isToolbarHidden { return false }
             guard let parent = page.parent else { return true }
             page = parent
         }
@@ -285,6 +299,8 @@ final class CYLSearchBottomBar {
         scrollView = nil
         keyboard = nil
         positionObservation = nil
+        tabBarObservation = nil
+        observedTabBar = nil
         bottomConstraint = nil
         room = nil
         isKeyboardUp = false
