@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 627; DONE 583, N/A 34, TODO 10; score 98/100.
+Rows: 624; DONE 583, N/A 34, TODO 7; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -683,7 +683,4 @@ Rows: 627; DONE 583, N/A 34, TODO 10; score 98/100.
 | `CYLSearchBarView.bottomSearchBar(placeholder:)` | — | `CYLSearchBarView.bottomSearchBar` | TODO |
 | `CYLSearchBarView.bottomFadeColor` | `systemBackground` by default | `CYLSearchBarView.bottomFadeColor` | TODO |
 | `CYLSearchBarView.installAtBottom(of:scrollView:)` | — | `CYLSearchBarView.installAtBottom` | TODO |
-| `CYLTabBarController.bottomBarRestingGap(in:)` | — | `CYLTabBarController.bottomBarRestingGap` | TODO |
-| `CYLTabBarController.bottomBarSideInset(in:)` | — | `CYLTabBarController.bottomBarSideInset` | TODO |
-| `CYLTabBarController.bottomBarCoveredHeight(in:)` | — | `CYLTabBarController.bottomBarCoveredHeight` | TODO |
 <!-- api-alignment:end -->

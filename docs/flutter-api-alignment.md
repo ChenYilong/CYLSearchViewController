@@ -40,7 +40,7 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [flutter-reverse-api-alignment.md](flutter-reverse-api-alignment.md), 75 | 100 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 627; counterpart 524, N/A 92, TODO 11; score 98/100 (counterpart or N/A / rows).
+Rows: 624; counterpart 524, N/A 92, TODO 8; score 98/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -668,7 +668,4 @@ Rows: 627; counterpart 524, N/A 92, TODO 11; score 98/100 (counterpart or N/A / 
 | `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage` and `navigationHandler` for a round button before the fi… | TODO |
 | `CYLSearchBarView.bottomFadeColor` | The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none. Other bars ignore it. | TODO |
 | `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view, above the tab bar (16 pt, 21 pt in liquid glass) or the home indicator, and 8 pt above the keyboard, following show, hide and interactive dismissal. `scrollView` gets a… | TODO |
-| `CYLTabBarController.bottomBarRestingGap(in:)` | The gap above the tab bar: 21 pt in liquid glass, else 16. | TODO |
-| `CYLTabBarController.bottomBarSideInset(in:)` | The side margin: 21 pt in liquid glass, else 12. | TODO |
-| `CYLTabBarController.bottomBarCoveredHeight(in:)` | The height of the floating glass tab bar, else 0. | TODO |
 <!-- flutter-api-alignment:end -->

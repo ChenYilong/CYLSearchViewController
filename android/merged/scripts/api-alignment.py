@@ -190,7 +190,8 @@ def selector_name(selector):
 def parse_swift():
     rows = []
     for folder, file in [(d, f) for d in (SWIFT, BOTTOM_BAR) for f in sorted(os.listdir(d))]:
-        if not file.endswith('.swift') or file.startswith('._'):
+        # The CYLTabBarController conformance repeats the CYLSearchBottomBarGeometry rows.
+        if not file.endswith('.swift') or file.startswith('._') or file.startswith('CYLTabBarController+'):
             continue
         lines = read(os.path.join(folder, file)).split('\n')
         owner, kind, comment, objc = None, None, [], None
