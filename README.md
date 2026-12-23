@@ -79,9 +79,11 @@ With a liquid glass tab bar (iOS 26) and in the flat style:
 
 Each state, and the difference from the default style: [the tables in docs/bottom-search-bar.md](docs/bottom-search-bar.md#states).
 
-On Android (the other platforms' status is in [docs/bottom-search-bar.md](docs/bottom-search-bar.md), "Other platforms, seen running"):
+On Android and HarmonyOS (the other platforms' status is in [docs/bottom-search-bar.md](docs/bottom-search-bar.md), "Other platforms, seen running"):
 
-![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261223.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit f2f56fba, 2026-12-23 NZDT.
+![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261223.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit f2f56fba (before the rebase onto #101), 2026-12-23 NZDT.
+
+![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
 
 ### iOS milestone (2026-11-22): Swift migration 100/100, raised plus button
 
