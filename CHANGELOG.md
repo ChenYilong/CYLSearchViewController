@@ -4,6 +4,8 @@
 
 - CocoaPods: the core did not compile without an animation engine subspec (`CYLTabBarItemAnimatorRegistry` not found); it now depends on `CYLAnimatedItem/Engine`, the engine with no animation library.
 - iOS: the BottomSearchBar style, in the optional component `CYLBottomSearchBar` (SwiftPM product; CocoaPods `CYLSearchViewController/BottomBar`), which brings CYLTabBarController. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`, with `navigationAccessibilityLabel` for VoiceOver) and `CYLSearchBottomBarGeometry`, which `CYLTabBarController` answers by default (liquid glass: 21 pt gap and side margin) and a host can override. The default style is unchanged. See docs/bottom-search-bar.md.
+- React Native on iOS: the bar's ref takes `setText` (it did nothing before).
+- iOS 17.5: a pushed page's bar in the navigation bar with `focusesOnAppear` did not focus; it does now, when the push ends.
 
 ## 1.101.2, compared with `0.1.5`
 
@@ -12,6 +14,7 @@
 - React Native on iOS: a change of another prop no longer puts the old `text` back over what the person typed.
 - Every platform: a second failure while the error page shows replaces its text (HarmonyOS: not built or run yet). `stop()` hides the error page and ignores later events (HarmonyOS, mini program). Flutter: a rebuild no longer writes the widget's unchanged `text` over the field.
 - Flutter and React Native: `CYLSearchPageLifecycle.runPending` is no longer public (owner's decision); `launchTagView` is N/A on both.
+- Android: `CYLSearchPageLifecycle.runPending` is `internal` (owner's decision): a removal from the public Android API.
 - Flutter and React Native: the load error page's default texts in English, Japanese, Simplified and Traditional Chinese.
 - iOS: the address-page API of the Android core. `CYLSearchBarView.isURLField`, `applyURLFieldInput()` (URL keyboard, no capitalization or correction, Go key), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) with the optional delegate method `searchBarViewStopButtonClicked(_:)`; `CYLSearchPageLoadCoordinator` (drives the address field, stop button, progress HUD and error page from a `CYLSearchPageLoadState`); on `CYLSearchView`: `launchTagView`, `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle` and `showsLaunchViewUntilTextChanges`. New strings `search.stop` and `search.popular` (en, ja, zh-Hans, zh-Hant). Built for the iOS Simulator; not run.
 - iOS: the search icon of `CYLSearchBarView` follows the progress of a page load (stage 1). `searchIconLoadProgress` (0 to 1) or

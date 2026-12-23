@@ -329,7 +329,7 @@ to(look, 'textFieldBorderColor', f'{look}.fieldBorderColor')
 # Members whose iOS half is missing and that the text search of the bridges cannot tell.
 ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.shouldSubmitText', 'CYLSearchBarView.searchButtonItem',
                 'CYLSearchBarView.fieldBorderColor'} | {
-    f'CYLSearchBarView.{name}' for name in ('setText', 'submit', 'performFirstLevelTap', 'hideBackButton',
+    f'CYLSearchBarView.{name}' for name in ('submit', 'performFirstLevelTap', 'hideBackButton',
                                             'hideKeyboard', 'setIconified', 'beginNewSearch', 'completeSearch',
                                             'selectSearch')} | {
     f'{look}.{name}' for name in ('fieldBorderColor', 'barBackgroundColor', 'font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}

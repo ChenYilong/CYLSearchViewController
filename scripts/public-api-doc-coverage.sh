@@ -1,12 +1,13 @@
 #!/bin/sh
-# Usage: scripts/public-api-doc-coverage.sh [built products dir]   (macOS with Xcode)
+# Usage: scripts/public-api-doc-coverage.sh [built products dir] [Swift package checkouts dir]   (macOS with Xcode)
 #        e.g. scripts/public-api-doc-coverage.sh build/DerivedData/Build/Products/Debug-iphonesimulator
+# The second argument is needed only when the build used -clonedSourcePackagesDirPath (then <that dir>/checkouts).
 #
 # Counts the public symbols of the core (Sources/CYLSearchBar) and of the component (Sources/CYLBottomSearchBar) that carry a documentation comment, as the symbol graph
 # (the data Xcode Quick Help and DocC read) sees them.
 # - Swift (the core today): give the products directory of a simulator build of the example (it holds
-#   CYLSearchViewController.framework and the frameworks it imports). The script runs swift-symbolgraph-extract on the
-#   module, counts the core's own public symbols per file and lists the ones without a comment. Overrides have none by
+#   CYLSearchViewController.swiftmodule for Swift packages, or CYLSearchViewController.framework for CocoaPods). The script
+#   runs swift-symbolgraph-extract on each built module, counts the core's own public symbols per file and lists the ones without a comment. Overrides have none by
 #   design: they inherit the documentation of the declaration they override (scripts/check-public-api-comments.sh),
 #   and Quick Help shows that one.
 # - Objective-C headers (none at the moment): clang -extract-api on each header.
@@ -18,15 +19,45 @@ SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
 
 if [ -n "$(find "$REPO/Sources/CYLSearchBar" -name '*.swift' ! -name '._*')" ]; then
   PRODUCTS="${1:-}"
-  if [ -z "$PRODUCTS" ] || [ ! -d "$PRODUCTS/CYLSearchViewController/CYLSearchViewController.framework" ]; then
-    echo "Swift core: pass the products directory of a simulator build of CYLSearchExample.xcworkspace" >&2
+  CHECKOUTS_DIR="${2:-}"
+  set --
+  MODULES=""
+  if [ -n "$PRODUCTS" ] && [ -d "$PRODUCTS/CYLSearchViewController.swiftmodule" ]; then
+    # Swift packages: the modules sit in the products directory; the Objective-C dependencies bring a module map each.
+    set -- -I "$PRODUCTS" -F "$PRODUCTS" -F "$PRODUCTS/PackageFrameworks"
+    MAPS="$PRODUCTS/../../Intermediates.noindex/GeneratedModuleMaps-iphonesimulator"
+    for map in "$MAPS"/*.modulemap; do
+      [ -f "$map" ] && set -- "$@" -Xcc "-fmodule-map-file=$map"
+    done
+    # The C targets of a package keep a hand-written module map beside their headers, in the checkout. Their headers
+    # import each other by bare name (the build resolves that with header maps), so every header directory is searched.
+    CHECKOUTS="${CHECKOUTS_DIR:-$PRODUCTS/../../../SourcePackages/checkouts}"
+    if [ -d "$CHECKOUTS" ]; then
+      IFS='
+'
+      maps=$(find "$CHECKOUTS" -path '*/include/module.modulemap')
+      for map in $maps; do
+        set -- "$@" -Xcc "-fmodule-map-file=$map"
+      done
+      for dir in $(find "$CHECKOUTS" -name '*.h' ! -name '._*' | sed 's|/[^/]*$||' | sort -u); do
+        set -- "$@" -Xcc "-I$dir"
+      done
+      unset IFS
+    fi
+    for module in CYLSearchViewController CYLBottomSearchBar; do
+      [ -d "$PRODUCTS/$module.swiftmodule" ] && MODULES="$MODULES $module"
+    done
+  elif [ -n "$PRODUCTS" ] && [ -d "$PRODUCTS/CYLSearchViewController/CYLSearchViewController.framework" ]; then
+    # CocoaPods: the component is a subspec of the same module, so its symbols are in the core's graph.
+    for dir in "$PRODUCTS"/*/; do
+      set -- "$@" -F "$dir"
+    done
+    MODULES=CYLSearchViewController
+  else
+    echo "Swift core: pass the products directory of a simulator build (Swift packages or CocoaPods)" >&2
     exit 2
   fi
-  set --
-  for dir in "$PRODUCTS"/*/; do
-    set -- "$@" -F "$dir"
-  done
-  for module in CYLSearchViewController CYLBottomSearchBar; do
+  for module in $MODULES; do
     xcrun swift-symbolgraph-extract -module-name "$module" -target arm64-apple-ios15.0-simulator \
       -sdk "$SDK" "$@" -minimum-access-level public -output-dir "$OUT"
   done

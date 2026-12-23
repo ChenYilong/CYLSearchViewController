@@ -15,8 +15,9 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
 | 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
+| 2026-12-24 | The wrapped view of the error page is N/A (owner's decision) | 100 |
 
-Rows: 478; counterpart 446, N/A 31, TODO 1; score 99/100 (counterpart or N/A / rows).
+Rows: 478; counterpart 446, N/A 32, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -226,7 +227,7 @@ Rows: 478; counterpart 446, N/A 31, TODO 1; score 99/100 (counterpart or N/A / r
 | `CYLSearchBarView.selectsAllOnFocus` | Whether the whole text is selected when the field gets the focus, as a browser's address field does (`selectsAllOnFocus`). The native bar writes the value it gets; the `CYLSearchBarView` component sends the value of `urlFieldInput` while… | `CYLSearchBarView.selectsAllOnFocus` |
 | `CYLSearchBarView.setActive` | Starts (focus, the keyboard rises) or ends the search from code (`isActive`). | `CYLSearchBarView.showKeyboard()`, `CYLSearchBarView.becomeFirstResponder()` |
 | `CYLSearchBarView.setIconified` | Opens or closes the field of an iconified bar (`setIconified(_:animated:)`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.setIconified(_:animated:)` |
-| `CYLSearchBarView.setText` | Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.setText(_:submit:)` |
+| `CYLSearchBarView.setText` | Sets the text and, with `submit`, submits it as if the search key were tapped (`setText(_:submit:)`). An editing bar (`editingBar`) reports no submit. | `CYLSearchBarView.setText(_:submit:)` |
 | `CYLSearchBarView.shouldSubmitText` | Asks whether a text may be submitted, before `onSubmitted` (`searchBarView(_:shouldSubmitText:)`). The native view holds the submit and runs it once the answer is true; a text changed in the meantime is not submitted. Android only so far. | `CYLSearchBarViewDelegate.-searchBarView:shouldSubmitText:`, `CYLSearchBarView.submitFromKeyboard()` |
 | `CYLSearchBarView.showsBackButton` | With `embedsInNavigationBar`: the navigation bar has the back button of a second-level page on its leading side and the search bar takes the width that is left; a tap reports `onBackButtonTap` (the host closes the page). Default false. | `CYLSearchBarView.showBackButton(animated:)`, `CYLSearchNavigationBar.holding(_:showsBackButton:)` |
 | `CYLSearchBarView.showsBackForwardButtons` | The URL (navigation field) style of a web view's address bar: the back button on the left and the forward button on the right of the bar (`showsBackForwardButtons`, Android core). Each reports its own tap (`onBackButtonClicked`, `onForwa… | `CYLSearchBarView.showsBackForwardButtons` |
@@ -293,7 +294,7 @@ Rows: 478; counterpart 446, N/A 31, TODO 1; score 99/100 (counterpart or N/A / r
 | `CYLSearchListView.suggestions` | The launch area (the core's suggestion area, shown under the bar while the text is empty): these tags while there is no history, then the history, with its title and clear button (`suggestions`, `showsSuggestionsForEmptyQuery`). | `CYLSearchController.suggestions` |
 | `CYLSearchListView.supportsSwipeToDismissSearch` | A swipe from the edge ends the search (`supportsSwipeToDismissSearch`; Android: the predictive back swipe). | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
 | `CYLSearchLoadErrorPage` | — | `CYLSearchLoadErrorPage`, `CYLSearchLoadErrorPage.init(state:container:)`, `CYLSearchPageLoadCoordinator.container`, `CYLSearchPageLoadCoordinator.errorPage` |
-| `CYLSearchLoadErrorPage.children` | — | TODO |
+| `CYLSearchLoadErrorPage.children` | — | N/A: the wrapped view; iOS takes a `container` view and needs no parameter of that name |
 | `CYLSearchLoadErrorPage.message` | — | `CYLSearchLoadErrorPage.scenario` (the text of the scenario) |
 | `CYLSearchLoadErrorPage.onRetry` | — | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
 | `CYLSearchLoadErrorPage.placeholderStyle` | — | `CYLSearchLoadErrorPage.scenario` |

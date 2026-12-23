@@ -424,7 +424,7 @@ interface NativeCommands {
    */
   goBack: (viewRef: React.ElementRef<HostComponent<NativeProps>>) => void;
   /**
-   * Sets the text and, with `submit`, submits it (`setText(_:submit:)`). This and the commands below are Android only so far.
+   * Sets the text and, with `submit`, submits it (`setText(_:submit:)`). The commands below are Android only so far.
    */
   setText: (
     viewRef: React.ElementRef<HostComponent<NativeProps>>,

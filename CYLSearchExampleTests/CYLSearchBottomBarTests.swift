@@ -197,6 +197,10 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let field = bar.fieldView.convert(bar.fieldView.bounds, to: window)
         let hit = window.hitTest(CGPoint(x: field.midX, y: field.midY), with: nil)
         XCTAssertTrue(hit?.isDescendant(of: bar) == true, "\(String(describing: hit))")
+        // The strip under the field is the bar's, not a row's. A unit test cannot tap: that no row is selected was
+        // checked with a real tap (`axe tap`, iPhone 17, iOS 27.2).
+        let under = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.maxY + 8), to: window)
+        XCTAssertTrue(window.hitTest(under, with: nil) === bar)
     }
 
     func testRemovingTheBarGivesTheInsetBack() {
@@ -263,9 +267,21 @@ final class CYLSearchBottomBarTests: XCTestCase {
             // The flat design and systems without liquid glass: the flat tab bar is in the safe area.
             XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
             XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12, accuracy: 0.5)
+            // The flat tab bar covers the bottom: the fade ends where it begins.
+            XCTAssertEqual(fadeBottom(of: bar, in: appWindow), appWindow.bounds.maxY - page.view.safeAreaInsets.bottom,
+                           accuracy: 0.5)
             // The tab bar still takes its taps.
             let tab = CGPoint(x: appWindow.bounds.width / 8, y: appWindow.bounds.maxY - appWindow.safeAreaInsets.bottom - 20)
-            XCTAssertFalse(appWindow.hitTest(tab, with: nil)?.isDescendant(of: page.view) == true)
+            let tabHit = appWindow.hitTest(tab, with: nil)
+            XCTAssertNotNil(tabHit)
+            XCTAssertFalse(tabHit?.isDescendant(of: page.view) == true)
+            // The bar and the raised plus button take theirs.
+            let centre = appWindow.hitTest(CGPoint(x: frame.midX, y: frame.midY), with: nil)
+            XCTAssertTrue(centre?.isDescendant(of: bar) == true, "\(String(describing: centre))")
+            let plus = try XCTUnwrap(plusButton(in: appWindow))
+            let raised = plus.convert(plus.bounds, to: appWindow)
+            let plusHit = appWindow.hitTest(CGPoint(x: raised.midX, y: raised.midY), with: nil)
+            XCTAssertTrue(plusHit?.isDescendant(of: plus) == true, "\(String(describing: plusHit))")
             return
         }
         XCTAssertLessThanOrEqual(frame.maxY, tabs.tabBar.convert(tabs.tabBar.bounds, to: appWindow).minY - 21 + 0.5)
@@ -291,6 +307,18 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let glassTop = tabs.tabBar.convert(tabs.tabBar.bounds, to: appWindow).minY
         XCTAssertLessThanOrEqual(fadeBottom(of: bar, in: appWindow), glassTop + 0.5)
 
+        // `isHidden` alone leaves the safe area as it was: nothing covers the bottom, so the fade reaches it.
+        tabs.tabBar.isHidden = true
+        defer { tabs.tabBar.isHidden = false }
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: appWindow), appWindow.bounds.maxY, accuracy: 0.5)
+        // And the bar takes the flat room: 16 pt above the unchanged safe area, 12 pt sides.
+        XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
+        XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12,
+                       accuracy: 0.5)
+        tabs.tabBar.isHidden = false
+        spin()
+
         // A page that hides the tab bar: the bar goes down to the flat room, above the home indicator.
         let full = CYLSearchBottomBarDemoViewController()
         full.hidesBottomBarWhenPushed = true
@@ -300,6 +328,273 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(gapAboveSafeArea(full.searchBar, in: full.view), 16, accuracy: 0.5)
         XCTAssertEqual(full.searchBar.fieldView.convert(full.searchBar.fieldView.bounds, to: appWindow).maxX,
                        appWindow.bounds.maxX - 12, accuracy: 0.5)
+    }
+
+    // `tabBar.isHidden` keeps the safe area. The fade takes that room, unless something else still holds it.
+    func testAHiddenTabBarLeavesTheRoomToTheFadeUnlessSomethingElseHoldsIt() {
+        let page = UIViewController()
+        let tabs = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        let pageBottom = { self.window.bounds.maxY }
+        let safeLine = { self.window.bounds.maxY - page.view.safeAreaInsets.bottom }
+        tabs.tabBar.isHidden = true
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), pageBottom(), accuracy: 0.5)
+        // Before the toolbar below: after showing and hiding it, iOS 17.5 no longer keeps the tab bar's room in the
+        // safe area.
+        tabs.tabBar.isHidden = false
+        spin()
+        // iPadOS shows the tabs at the top: nothing comes back to cover the bottom.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "the tab bar is back")
+        }
+        tabs.tabBar.isHidden = true
+        spin()
+
+        page.additionalSafeAreaInsets.bottom = 40
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "additional insets hold the room")
+        page.additionalSafeAreaInsets.bottom = 0
+        spin()
+        XCTAssertEqual(fadeBottom(of: bar, in: window), pageBottom(), accuracy: 0.5)
+
+        page.navigationController?.setToolbarHidden(false, animated: false)
+        // Over the room the hidden tab bar leaves, a toolbar moves no safe area: nothing lays the bar out by itself.
+        bar.setNeedsLayout()
+        spin()
+        // iPadOS 26.5 never puts this empty toolbar in the window: nothing covers the bottom there.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            XCTAssertEqual(fadeBottom(of: bar, in: window), safeLine(), accuracy: 0.5, "a toolbar holds the room")
+        } else {
+            XCTAssertEqual(fadeBottom(of: bar, in: window), pageBottom(), accuracy: 0.5)
+        }
+        page.navigationController?.setToolbarHidden(true, animated: false)
+        spin()
+    }
+
+    // An inner tab bar hidden inside an outer visible one: the outer one still covers the bottom.
+    func testAVisibleOuterTabBarStillCoversTheBottom() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom != .phone, "iPadOS shows the tabs at the top")
+        let page = UIViewController()
+        let inner = UITabBarController()
+        inner.viewControllers = [page]
+        let outer = UITabBarController()
+        outer.viewControllers = [inner]
+        window.rootViewController = outer
+        window.makeKeyAndVisible()
+        spin()
+        inner.tabBar.isHidden = true
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        // Not the safe area line: on iOS 17.5 that still holds the hidden inner bar's room, a strip above the outer
+        // bar.
+        let outerTop = outer.tabBar.convert(outer.tabBar.bounds, to: window).minY
+        XCTAssertEqual(fadeBottom(of: bar, in: window), outerTop, accuracy: 0.5,
+                       "no strip between the fade and the outer tab bar")
+    }
+
+    // A cover the host names stays the host's: the fade ends at its top and its taps go to it.
+    func testACoverTheHostNamesEndsTheFadeUnderAHiddenInnerTabBar() {
+        let page = CYLSearchGeometryPage()
+        let bar = nestedBar(on: page)
+        let coverTop = window.bounds.maxY - 200
+        XCTAssertEqual(fadeBottom(of: bar, in: window), coverTop, accuracy: 0.5)
+        let inCover = CGPoint(x: window.bounds.midX, y: coverTop + 20)
+        XCTAssertFalse(window.hitTest(inCover, with: nil)?.isDescendant(of: bar) == true)
+    }
+
+    // With the tabs at the top (iPadOS) the outer tab bar is above the search bar: it bounds nothing.
+    func testAnOuterTabBarNeverShrinksTheFadeAboveTheBar() throws {
+        let page = UIViewController()
+        let bar = nestedBar(on: page)
+        let outer = try XCTUnwrap(window.rootViewController as? UITabBarController)
+        func assertTheFadeHoldsTheBar(_ message: String) {
+            bar.setNeedsLayout()
+            bar.layoutIfNeeded()
+            let maxY = bar.convert(bar.bounds, to: window).maxY
+            XCTAssertGreaterThanOrEqual(fadeBottom(of: bar, in: window), maxY - 0.5, message)
+        }
+        assertTheFadeHoldsTheBar("as laid out")
+        // As iPadOS may put the tabs at the top, and as a tab bar taken out of the window.
+        let frame = outer.tabBar.frame
+        outer.tabBar.frame.origin.y = 0
+        assertTheFadeHoldsTheBar("tab bar above")
+        // Back where it was, so that only the window guard can reject it.
+        outer.tabBar.frame = frame
+        outer.tabBar.removeFromSuperview()
+        assertTheFadeHoldsTheBar("tab bar gone")
+        // An iPad's tabs are at the top: the bar's own room is all there is in every step.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let bottom = CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom)
+            let line = window.convert(bottom, from: page.view).y
+            XCTAssertEqual(fadeBottom(of: bar, in: window), line, accuracy: 0.5, "tab bar gone")
+        }
+    }
+
+    func testAToolbarUnderAHiddenInnerTabBarEndsTheFade() {
+        let page = UIViewController()
+        page.toolbarItems = [UIBarButtonItem(title: "a", style: .plain, target: nil, action: nil)]
+        let navigation = UINavigationController(rootViewController: page)
+        let inner = UITabBarController()
+        inner.viewControllers = [navigation]
+        let outer = UITabBarController()
+        outer.viewControllers = [inner]
+        window.rootViewController = outer
+        window.makeKeyAndVisible()
+        spin()
+        inner.tabBar.isHidden = true
+        navigation.setToolbarHidden(false, animated: false)
+        spin()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        // iOS 27.2 never puts `navigation.toolbar` in the window: the safe area line is where the toolbar begins.
+        let bottom = CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom)
+        let line = window.convert(bottom, from: page.view).y
+        XCTAssertFalse(navigation.isToolbarHidden)
+        XCTAssertLessThanOrEqual(fadeBottom(of: bar, in: window), line + 0.5)
+    }
+
+    // `page` inside a tab bar controller, hidden tab bar, inside another one.
+    private func nestedBar(on page: UIViewController) -> CYLSearchBarView {
+        let inner = UITabBarController()
+        inner.viewControllers = [page]
+        let outer = UITabBarController()
+        outer.viewControllers = [inner]
+        window.rootViewController = outer
+        window.makeKeyAndVisible()
+        spin()
+        inner.tabBar.isHidden = true
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        return bar
+    }
+
+    // The keyboard's notifications during a rotation can come before the screen's bounds change.
+    func testRotatingWithTheKeyboardUpKeepsTheBarOverIt() throws {
+        // iPadOS 26.5 leaves `keyboardLayoutGuide` turned by 90 degrees after a rotation asked for in code, also for a
+        // plain view with no code of this library: docs/bottom-search-bar.md.
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "UIKit's keyboard guide does not turn on the iPad")
+        Self.orientations = .allButUpsideDown
+        allowLandscape()
+        let page = UIViewController()
+        _ = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        var shown = try raiseKeyboard(for: bar.textField)
+        let name = UIResponder.keyboardDidShowNotification
+        let observer = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { note in
+            shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
+        }
+        defer {
+            NotificationCenter.default.removeObserver(observer)
+            Self.orientations = .portrait
+            rotate(to: .portrait)
+            XCTAssertGreaterThan(window.bounds.height, window.bounds.width, "turned back")
+        }
+        for orientation in [UIInterfaceOrientationMask.landscapeRight, .portrait] {
+            rotate(to: orientation)
+            let landscape = window.bounds.width > window.bounds.height
+            if orientation == .landscapeRight {
+                try XCTSkipUnless(landscape, "this simulator does not rotate the app")
+            } else {
+                XCTAssertFalse(landscape, "turned back")
+            }
+            let keyboard = window.convert(shown, from: window.screen.coordinateSpace)
+            XCTAssertEqual(bottomConstant(bar, in: page.view), -8, "landscape \(landscape)")
+            let maxY = bar.convert(bar.bounds, to: window).maxY
+            XCTAssertEqual(maxY, keyboard.minY - 8, accuracy: 0.5, "landscape \(landscape)")
+        }
+    }
+
+    private func rotate(to orientations: UIInterfaceOrientationMask) {
+        // Below iOS 16 nothing turns and the test skips.
+        guard #available(iOS 16.0, *) else { return }
+        window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
+        spin(2.5)
+    }
+
+    // What the method added below answers: a method cannot be taken away again, its answer can.
+    private nonisolated(unsafe) static var orientations = UIInterfaceOrientationMask.portrait
+
+    // The example is portrait only. Its delegate's answer, added here, overrides the Info.plist for this process.
+    private func allowLandscape() {
+        guard let delegate = UIApplication.shared.delegate else { return }
+        let selector = #selector(UIApplicationDelegate.application(_:supportedInterfaceOrientationsFor:))
+        let answer: @convention(block) (AnyObject, UIApplication, UIWindow?) -> UInt = { _, _, _ in
+            CYLSearchBottomBarTests.orientations.rawValue
+        }
+        if class_addMethod(type(of: delegate), selector, imp_implementationWithBlock(answer), "Q@:@@") {
+            // UIKit reads what a delegate answers to when it is set.
+            // The property does not retain, and UIKit lets go of the app's delegate when it is replaced.
+            _ = Unmanaged.passRetained(delegate)
+            UIApplication.shared.delegate = nil
+            UIApplication.shared.delegate = delegate
+        }
+    }
+
+    // Installed off screen, then the keyboard comes up, then the page arrives: the notification was heard, the guide is
+    // new.
+    func testArrivingAfterTheKeyboardCameUpRestsOverIt() throws {
+        let page = UIViewController()
+        _ = show(page)
+        let child = UIViewController()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: child, scrollView: nil)
+        let keyboard = try showKeyboard(on: page.view)
+        page.addChild(child)
+        child.view.frame = page.view.bounds
+        page.view.addSubview(child.view)
+        child.didMove(toParent: page)
+        spin()
+        assertBar(bar, restsOver: keyboard)
+    }
+
+    // An iPad's floating keyboard covers nothing under the bar: a frame that stops short of the screen's bottom.
+    func testAFloatingKeyboardDoesNotLiftTheBar() {
+        let page = UIViewController()
+        _ = show(page)
+        let child = UIViewController()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: child, scrollView: nil)
+        let screen = window.screen.bounds
+        let floating = CGRect(x: 40, y: screen.midY - 100, width: 320, height: 260)
+        NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil,
+                                        userInfo: [UIResponder.keyboardFrameEndUserInfoKey: floating])
+        page.addChild(child)
+        child.view.frame = page.view.bounds
+        page.view.addSubview(child.view)
+        child.didMove(toParent: page)
+        spin()
+        XCTAssertEqual(bottomConstant(bar, in: child.view), -16)
+        // And one that comes up while the bar is on screen.
+        NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil,
+                                        userInfo: [UIResponder.keyboardFrameEndUserInfoKey: floating])
+        spin()
+        XCTAssertEqual(bottomConstant(bar, in: child.view), -16)
+    }
+
+    // Reloading the input views would break the text a field is still composing.
+    func testArrivingDoesNotReloadAFieldThatIsComposing() {
+        let page = UIViewController()
+        _ = show(page)
+        let field = CYLSearchReloadCountingField(frame: CGRect(x: 20, y: 100, width: 200, height: 40))
+        field.inputView = UIView()
+        page.view.addSubview(field)
+        field.becomeFirstResponder()
+        field.setMarkedText("zh", selectedRange: NSRange(location: 2, length: 0))
+        XCTAssertNotNil(field.markedTextRange)
+        let reloads = field.reloads
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        XCTAssertEqual(field.reloads, reloads)
     }
 
     // A CYLTabBarController subclass in the app changes the room; this compiles only while the methods are open.
@@ -359,6 +654,13 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(tabs.bottomBarCoveredHeight(in: window), 0)
     }
 
+    // The visible plus button under `view`, wherever the tab bar design keeps it.
+    private func plusButton(in view: UIView) -> UIView? {
+        if view.isHidden { return nil }
+        if view is CYLPlusButton { return view }
+        return view.subviews.lazy.compactMap { self.plusButton(in: $0) }.first
+    }
+
     private func fadeBottom(of bar: CYLSearchBarView, in view: UIView) -> CGFloat {
         let fade = bar.layer.sublayers?.compactMap { $0 as? CAGradientLayer }.first
         return bar.convert(fade?.frame ?? .zero, to: view).maxY
@@ -391,19 +693,175 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertFalse(window.hitTest(under, with: nil)?.isDescendant(of: bar) == true)
     }
 
-    func testInstallingWhileTheKeyboardIsUpRestsOverIt() {
+    // A text field of `view` brings the keyboard up; skipped where the simulator shows none.
+    private func showKeyboard(on view: UIView) throws -> CGRect {
+        let other = UITextField(frame: CGRect(x: 20, y: 100, width: 200, height: 40))
+        view.addSubview(other)
+        return try raiseKeyboard(for: other)
+    }
+
+    // Whether there is a keyboard is read from UIKit's notification, never from the layout guide the bar itself reads.
+    @discardableResult
+    private func raiseKeyboard(for field: UITextField) throws -> CGRect {
+        let keyboard = CYLSearchKeyboardRecorder()
+        field.becomeFirstResponder()
+        spin(1.5)
+        // A busy machine shows it late: wait before calling it absent.
+        let deadline = Date(timeIntervalSinceNow: 10)
+        while keyboard.shown == nil && Date() < deadline { spin(0.5) }
+        try XCTSkipUnless((keyboard.shown?.minY ?? .infinity) < window.screen.bounds.maxY - 100,
+                          "no software keyboard on this simulator")
+        return try XCTUnwrap(keyboard.shown)
+    }
+
+    // On screen, not only in its constraint: its own height, 8 pt above the keyboard.
+    private func assertBar(_ bar: UIView, restsOver keyboard: CGRect,
+                           file: StaticString = #filePath, line: UInt = #line) {
+        let frame = bar.convert(bar.bounds, to: window)
+        XCTAssertEqual(frame.height, 44, accuracy: 0.5, file: file, line: line)
+        XCTAssertEqual(frame.maxY, keyboard.minY - 8, accuracy: 0.5, file: file, line: line)
+    }
+
+    private func bottomConstant(_ bar: UIView, in view: UIView) -> CGFloat? {
+        view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom }?.constant
+    }
+
+    func testInstallingWhileTheKeyboardIsUpRestsOverIt() throws {
         let page = UIViewController()
         _ = show(page)
-        let other = UITextField(frame: CGRect(x: 20, y: 100, width: 200, height: 40))
-        page.view.addSubview(other)
-        other.becomeFirstResponder()
-        spin(1.5)
-        let guide = page.view.keyboardLayoutGuide.layoutFrame.minY
-        let up = guide < page.view.bounds.maxY - page.view.safeAreaInsets.bottom - 0.5
+        page.view.layoutIfNeeded()
+        let keyboard = try showKeyboard(on: page.view)
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
         bar.installAtBottom(of: page, scrollView: nil)
-        XCTAssertEqual(page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom }?.constant,
-                       up ? -8 : -16)
+        // iOS 17.5 reports the keyboard on the next turn of the run loop, not inside the call.
+        spin()
+        XCTAssertEqual(bottomConstant(bar, in: page.view), -8)
+        assertBar(bar, restsOver: keyboard)
+    }
+
+    // Installed in a view outside any window, as from `viewDidLoad`: the keyboard is read when the view arrives.
+    func testEnteringTheWindowWhileTheKeyboardIsUpRestsOverIt() throws {
+        let page = UIViewController()
+        _ = show(page)
+        let keyboard = try showKeyboard(on: page.view)
+        let child = UIViewController()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: child, scrollView: nil)
+        XCTAssertEqual(bottomConstant(bar, in: child.view), -16)
+        page.addChild(child)
+        child.view.frame = page.view.bounds
+        page.view.addSubview(child.view)
+        child.didMove(toParent: page)
+        spin()
+        XCTAssertEqual(bottomConstant(bar, in: child.view), -8)
+        assertBar(bar, restsOver: keyboard)
+    }
+
+    // A pushed page's keyboard goes away with the page: the bar below rests again once the pop has ended.
+    func testPoppingAPageWithTheKeyboardUpLeavesTheBarAtRest() throws {
+        let page = CYLSearchBottomBarDemoViewController()
+        let tabs = show(page)
+        let navigation = try XCTUnwrap(tabs.viewControllers?.first as? UINavigationController)
+        let pushed = UIViewController()
+        navigation.pushViewController(pushed, animated: true)
+        spin(1.5)
+        try showKeyboard(on: pushed.view)
+        navigation.popViewController(animated: true)
+        spin(2)
+        XCTAssertEqual(bottomConstant(page.searchBar, in: page.view), -16)
+        XCTAssertEqual(gapAboveSafeArea(page.searchBar, in: page.view), 16, accuracy: 0.5)
+    }
+
+    // A host that is itself the scroll view: the bar stays where it is on screen at every offset.
+    func testTheBarOfATableViewControllerStaysOnScreenWhileItScrolls() throws {
+        let page = UITableViewController(style: .plain)
+        let source = CYLSearchBottomBarRows()
+        page.tableView.dataSource = source
+        try scrollUnderTheBar(of: page, list: page.tableView)
+    }
+
+    func testTheBarOfACollectionViewControllerStaysOnScreenWhileItScrolls() throws {
+        let page = UICollectionViewController(collectionViewLayout: UICollectionViewFlowLayout())
+        let source = CYLSearchBottomBarCells()
+        page.collectionView.register(UICollectionViewCell.self, forCellWithReuseIdentifier: "cell")
+        page.collectionView.dataSource = source
+        try scrollUnderTheBar(of: page, list: page.collectionView)
+    }
+
+    // The keyboard of a text field in a row, not the bar's: the bar rides on it too.
+    func testATextFieldInARowTakesTheBarOverTheKeyboard() throws {
+        let page = UITableViewController(style: .plain)
+        let source = CYLSearchBottomBarRows()
+        page.tableView.dataSource = source
+        _ = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: page.tableView)
+        spin()
+        let field = UITextField(frame: CGRect(x: 100, y: 0, width: 200, height: 40))
+        try XCTUnwrap(page.tableView.cellForRow(at: IndexPath(row: 1, section: 0))).contentView.addSubview(field)
+        let keyboard = try raiseKeyboard(for: field)
+        assertBar(bar, restsOver: keyboard)
+        page.tableView.setContentOffset(CGPoint(x: 0, y: 400), animated: false)
+        spin()
+        assertBar(bar, restsOver: keyboard)
+    }
+
+    private func scrollUnderTheBar(of page: UIViewController, list: UIScrollView) throws {
+        _ = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: "Search")
+        bar.installAtBottom(of: page, scrollView: list)
+        spin()
+        let rest = bar.convert(bar.bounds, to: window)
+        XCTAssertEqual(rest.height, 44, accuracy: 0.5)
+        let end = { list.contentSize.height + list.adjustedContentInset.bottom - list.bounds.height }
+        func scroll(to y: CGFloat, animated: Bool) {
+            list.setContentOffset(CGPoint(x: 0, y: y), animated: animated)
+            spin()
+        }
+        let keyboard = try raiseKeyboard(for: bar.textField)
+        for animated in [false, true] {
+            for y in [300, 0, end(), 600] {
+                scroll(to: y, animated: animated)
+                XCTContext.runActivity(named: "keyboard up, offset \(y), animated \(animated)") { _ in
+                    assertBar(bar, restsOver: keyboard)
+                    let frame = bar.convert(bar.bounds, to: window)
+                    XCTAssertEqual(frame.minX, window.bounds.minX, accuracy: 0.5)
+                    XCTAssertEqual(frame.maxX, window.bounds.maxX, accuracy: 0.5)
+                }
+            }
+        }
+        bar.textField.resignFirstResponder()
+        spin(1.5)
+        for y in [0, 500, end()] {
+            scroll(to: y, animated: false)
+            let frame = bar.convert(bar.bounds, to: window)
+            XCTAssertEqual(frame.height, 44, accuracy: 0.5, "keyboard down, offset \(y)")
+            XCTAssertEqual(frame.maxY, rest.maxY, accuracy: 0.5, "keyboard down, offset \(y)")
+        }
+    }
+
+    // A real keyboard over a `UITableViewController`, which makes its own room too: the bar's inset adds nothing on
+    // top.
+    func testTableViewControllerWithTheKeyboardUpEndsTheLastRowAboveTheFade() throws {
+        let page = UITableViewController(style: .plain)
+        let source = CYLSearchBottomBarRows()
+        page.tableView.dataSource = source
+        _ = show(page)
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: "Search")
+        bar.installAtBottom(of: page, scrollView: page.tableView)
+        spin()
+        let keyboard = try raiseKeyboard(for: bar.textField)
+        let table = page.tableView!
+        table.scrollToRow(at: IndexPath(row: 29, section: 0), at: .bottom, animated: false)
+        table.layoutIfNeeded()
+        // To the very end, past the row itself, so an inset counted twice shows as a gap.
+        let end = table.contentSize.height + table.adjustedContentInset.bottom - table.bounds.height
+        table.setContentOffset(CGPoint(x: 0, y: end), animated: false)
+        spin()
+        let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 29, section: 0)), to: window)
+        // A collapsed bar would still end 36 pt under the last row.
+        assertBar(bar, restsOver: keyboard)
+        XCTAssertEqual(lastRow.maxY, bar.convert(bar.bounds, to: window).minY - 36, accuracy: 0.5)
     }
 
     func testABarTakesTheRoomOfATabBarControllerSubclass() {
@@ -468,6 +926,29 @@ final class CYLSearchBottomBarTests: XCTestCase {
     }
 }
 
+// The end frame of the last keyboard UIKit showed while this lives.
+private final class CYLSearchKeyboardRecorder: NSObject {
+    private(set) var shown: CGRect?
+
+    override init() {
+        super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(didShow(_:)),
+                                               name: UIResponder.keyboardDidShowNotification, object: nil)
+    }
+
+    @objc private func didShow(_ notification: Notification) {
+        shown = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect
+    }
+}
+
+private final class CYLSearchReloadCountingField: UITextField {
+    private(set) var reloads = 0
+    override func reloadInputViews() {
+        reloads += 1
+        super.reloadInputViews()
+    }
+}
+
 private final class CYLSearchBottomBarRows: NSObject, UITableViewDataSource {
     func tableView(_: UITableView, numberOfRowsInSection _: Int) -> Int { 30 }
     func tableView(_: UITableView, cellForRowAt _: IndexPath) -> UITableViewCell {
@@ -491,4 +972,14 @@ private final class CYLSearchRoomTabs: CYLTabBarController {
 private final class CYLSearchRoomPage: UIViewController {
     var tabs: UITabBarController?
     override var tabBarController: UITabBarController? { tabs }
+}
+
+private final class CYLSearchBottomBarCells: NSObject, UICollectionViewDataSource {
+
+    func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int { 200 }
+
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+        collectionView.dequeueReusableCell(withReuseIdentifier: "cell", for: indexPath)
+    }
 }

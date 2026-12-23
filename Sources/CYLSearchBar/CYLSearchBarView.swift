@@ -2455,15 +2455,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     private func focusIfAppearing() {
         guard focusesOnAppear, window != nil, textField.isEnabled, isOnSecondLevelOrDeeperPage else { return }
-        var responder: UIResponder? = self
-        var controller: UIViewController?
-        while let current = responder {
-            if let found = current as? UIViewController {
-                controller = found
-                break
-            }
-            responder = current.next
-        }
+        let controller = owningController
         if let coordinator = controller?.transitionCoordinator ?? controller?.navigationController?.transitionCoordinator {
             coordinator.animate(alongsideTransition: nil) { [weak self] context in
                 if !context.isCancelled { self?.focusNow() }
@@ -2471,6 +2463,11 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         } else {
             DispatchQueue.main.async { [weak self] in self?.focusNow() }
         }
+    }
+
+    // The first view controller up the responder chain: the navigation controller for a title view.
+    private var owningController: UIViewController? {
+        sequence(first: self as UIResponder, next: \.next).first { $0 is UIViewController } as? UIViewController
     }
 
     private func focusNow() {
@@ -2812,8 +2809,14 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     override public func didMoveToWindow() {
         super.didMoveToWindow()
-        // A host's tab bar lays out its buttons after the page: ask for a BottomSearchBar's room once more.
-        if bottomBar != nil, window != nil { DispatchQueue.main.async { [weak self] in self?.setNeedsLayout() } }
+        // A host's tab bar lays out its buttons after the page: ask for a BottomSearchBar's room once more, and read
+        // the keyboard.
+        if bottomBar != nil, window != nil {
+            DispatchQueue.main.async { [weak self] in
+                self?.setNeedsLayout()
+                self?.readBottomBarKeyboard()
+            }
+        }
         guard window != nil, isPageSearchBar else { return }
         if wasAddedOffScreen {
             // The page is appearing and its layout is complete: moving now lets the bar arrive with the push animation.
@@ -2870,7 +2873,14 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         bottomBar?.layout(self)
         // A bar in a navigation bar is a system-owned view: CYLDeallocBlockExecutor re-evaluates its on-screen state only at window
         // moves, when a pushed page's bar may still be off screen. Ask again after every layout while it waits to focus.
-        if focusesOnAppear, window != nil { cylRefreshScreenState() }
+        if focusesOnAppear, window != nil {
+            cylRefreshScreenState()
+            // iOS 17.5 last lays a pushed page's title view out while it is still transparent: ask again when the push
+            // ends.
+            owningController?.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] _ in
+                self?.cylRefreshScreenState()
+            }
+        }
         if mode == .multiple {
             // The searches take the whole height; the field and its buttons are hidden.
             let width = max(0, bounds.width - contentInsets.left - contentInsets.right)

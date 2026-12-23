@@ -56,7 +56,7 @@ if [ -n "$SWIFT" ]; then
           report("trailing comment after a declaration: " trimmed)
         }
       }
-      if (trimmed ~ /^@[A-Za-z]+(\([^)]*\))?$/) {
+      if (trimmed ~ /^@[A-Za-z_]+(\([^)]*\))?$/) {
         next
       }
       if (trimmed != "") {
