@@ -419,10 +419,19 @@ final class CYLSearchBottomBarTests: XCTestCase {
         }
         assertTheFadeHoldsTheBar("as laid out")
         // As iPadOS may put the tabs at the top, and as a tab bar taken out of the window.
+        let frame = outer.tabBar.frame
         outer.tabBar.frame.origin.y = 0
         assertTheFadeHoldsTheBar("tab bar above")
+        // Back where it was, so that only the window guard can reject it.
+        outer.tabBar.frame = frame
         outer.tabBar.removeFromSuperview()
         assertTheFadeHoldsTheBar("tab bar gone")
+        // An iPad's tabs are at the top: the bar's own room is all there is in every step.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            let bottom = CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom)
+            let line = window.convert(bottom, from: page.view).y
+            XCTAssertEqual(fadeBottom(of: bar, in: window), line, accuracy: 0.5, "tab bar gone")
+        }
     }
 
     func testAToolbarUnderAHiddenInnerTabBarEndsTheFade() {
@@ -470,6 +479,7 @@ final class CYLSearchBottomBarTests: XCTestCase {
         // iPadOS 26.5 leaves `keyboardLayoutGuide` turned by 90 degrees after a rotation asked for in code, also for a
         // plain view with no code of this library: docs/bottom-search-bar.md.
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "UIKit's keyboard guide does not turn on the iPad")
+        Self.orientations = .allButUpsideDown
         allowLandscape()
         let page = UIViewController()
         _ = show(page)
@@ -483,12 +493,18 @@ final class CYLSearchBottomBarTests: XCTestCase {
         }
         defer {
             NotificationCenter.default.removeObserver(observer)
+            Self.orientations = .portrait
             rotate(to: .portrait)
+            XCTAssertGreaterThan(window.bounds.height, window.bounds.width, "turned back")
         }
         for orientation in [UIInterfaceOrientationMask.landscapeRight, .portrait] {
             rotate(to: orientation)
             let landscape = window.bounds.width > window.bounds.height
-            try XCTSkipUnless(landscape == (orientation == .landscapeRight), "this simulator does not rotate the app")
+            if orientation == .landscapeRight {
+                try XCTSkipUnless(landscape, "this simulator does not rotate the app")
+            } else {
+                XCTAssertFalse(landscape, "turned back")
+            }
             let keyboard = window.convert(shown, from: window.screen.coordinateSpace)
             XCTAssertEqual(bottomConstant(bar, in: page.view), -8, "landscape \(landscape)")
             let maxY = bar.convert(bar.bounds, to: window).maxY
@@ -504,12 +520,15 @@ final class CYLSearchBottomBarTests: XCTestCase {
         spin(2.5)
     }
 
+    // What the method added below answers: a method cannot be taken away again, its answer can.
+    private nonisolated(unsafe) static var orientations = UIInterfaceOrientationMask.portrait
+
     // The example is portrait only. Its delegate's answer, added here, overrides the Info.plist for this process.
     private func allowLandscape() {
         guard let delegate = UIApplication.shared.delegate else { return }
         let selector = #selector(UIApplicationDelegate.application(_:supportedInterfaceOrientationsFor:))
         let answer: @convention(block) (AnyObject, UIApplication, UIWindow?) -> UInt = { _, _, _ in
-            UIInterfaceOrientationMask.allButUpsideDown.rawValue
+            CYLSearchBottomBarTests.orientations.rawValue
         }
         if class_addMethod(type(of: delegate), selector, imp_implementationWithBlock(answer), "Q@:@@") {
             // UIKit reads what a delegate answers to when it is set.
@@ -957,7 +976,7 @@ private final class CYLSearchRoomPage: UIViewController {
 
 private final class CYLSearchBottomBarCells: NSObject, UICollectionViewDataSource {
 
-    func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { 200 }
+    func collectionView(_: UICollectionView, numberOfItemsInSection _: Int) -> Int { 200 }
 
     func collectionView(_ collectionView: UICollectionView,
                         cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
