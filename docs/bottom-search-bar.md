@@ -133,19 +133,21 @@ None of them has this style yet. Each needs, in its core:
 ## Verified in liquid glass (2026-12-23, simulators)
 
 - 2026-12-24, iPhone 15 iOS 17.5, the build of `fdcb35e`: the whole unit suite, 295 tests, 1 skipped, 0 failures. The
-  focus of a pushed page's bar is checked by that unit test only, not by hand in the running example.
+  focus of a pushed page's bar is checked by the unit test `testFirstLevelPageInstallsAPushingBar` only, not by hand in the running example.
 - 2026-12-24, `fdcb35e`, one build-for-testing: iPhone 17 iOS 27.2, the whole unit suite, 295 tests, 1 skipped, 0
-  failures; iPhone 15 iOS 17.5, `CYLSearchBottomBarTests` 33 and the two `CYLSearchExampleSearchBarTests` above, 0 failures;
+  failures; iPhone 15 iOS 17.5, `CYLSearchBottomBarTests` 33 and `testFirstLevelPageInstallsAPushingBar` and `testPlusButtonIsRaisedAboveTheTabBar` of
+  `CYLSearchExampleSearchBarTests`, 0 failures;
   iPad Pro 11-inch iPadOS 26.5, 33 tests, 1 skipped (tabs at the top), 0 failures. The app launch on the iPad simulator hung
   in some attempts (`SimDevice launchApplicationWithID` never returned) and passed on a new device.
-- 2026-12-24, `d8cd056`: `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 27 tests, 0 failures; on iPhone 17 iOS 27.2 in the
-  full run of 289, 0 failures; iPad not rerun then.
 - 2026-12-24, `33504ae`: only a docked keyboard counts for the bar, so an iPad's floating keyboard does not lift it (tested
   with its notification frame, not a real floating keyboard); a bar that arrives after the keyboard came up rests over it on
   iOS 17.5; under a hidden inner tab bar the fade reaches a visible outer one.
+- 2026-12-24, `d8cd056`: `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 27 tests, 0 failures; on iPhone 17 iOS 27.2 in the
+  full run of 289, 0 failures; iPad not rerun then.
 - 2026-12-24, `a45282f`, iOS 27.2: after popping a page whose keyboard was up, the bar below kept the 8 pt keyboard gap, because
-  the guide still showed that keyboard. The bar now takes what UIKit's keyboard notifications last said, and reads the
-  guide only before the first one (`testPoppingAPageWithTheKeyboardUpLeavesTheBarAtRest`, passed on 17.5 and 27.2).
+  the guide still showed that keyboard. The bar now takes what UIKit's keyboard notifications last said, and decides from
+  the guide only before the first one; since `33504ae` it also checks the guide after a report that the keyboard is up, to
+  repair a stale one (`testPoppingAPageWithTheKeyboardUpLeavesTheBarAtRest`, passed on 17.5 and 27.2).
 - 2026-12-24, `99df7de`, keyboard tests, now skipped by UIKit's own keyboard notification: on iOS 17.5 (iPhone 15) a keyboard was up
   and the view's `keyboardLayoutGuide`, first read then, still said it was down, so a bar installed at that moment rested
   16 pt above the home indicator, under the keyboard. The bar now calls `reloadInputViews()` on the focused text field when
@@ -188,6 +190,13 @@ A list that is itself the host (`UITableViewController`, `UICollectionViewContro
 high, at every offset, keyboard up or down (iOS 17.5 and 27.2 simulators). An earlier note here said its height became 0.
 That was made by a temporary test probe which read `keyboardLayoutGuide` of the bar's own field view: that read adds
 UIKit constraints inside the bar. Do not read `keyboardLayoutGuide` of the bar or of its subviews.
+
+Known limit (2026-12-24, iPad Pro 11-inch M4, iPadOS 26.5): after a rotation asked for in code
+(`requestGeometryUpdate`) with the keyboard up, `view.keyboardLayoutGuide` stays turned by 90 degrees (in landscape
+`(0, -376, 428, 1210)` in a 1210 x 834 window), so the bar is off its place: it follows the guide. A plain view pinned to
+the guide, with no code of this library, lands in the same place, also with landscape entries in `Info.plist`. Rotating
+the device itself was not tried. On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
+(`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`, skipped on the iPad).
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device. Open: an interactive swipe back, finished or
 cancelled, from a page with the keyboard up: not tried, neither by hand nor by a test.

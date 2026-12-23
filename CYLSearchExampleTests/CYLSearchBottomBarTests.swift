@@ -197,8 +197,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let field = bar.fieldView.convert(bar.fieldView.bounds, to: window)
         let hit = window.hitTest(CGPoint(x: field.midX, y: field.midY), with: nil)
         XCTAssertTrue(hit?.isDescendant(of: bar) == true, "\(String(describing: hit))")
-        // The strip under the field is the bar's, not a row's. A unit test cannot tap: that no row is selected was checked
-        // with a real tap (`axe tap`, iPhone 17, iOS 27.2).
+        // The strip under the field is the bar's, not a row's. A unit test cannot tap: that no row is selected was
+        // checked with a real tap (`axe tap`, iPhone 17, iOS 27.2).
         let under = bar.convert(CGPoint(x: bar.bounds.midX, y: bar.bounds.maxY + 8), to: window)
         XCTAssertTrue(window.hitTest(under, with: nil) === bar)
     }
@@ -268,7 +268,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
             XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
             XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12, accuracy: 0.5)
             // The flat tab bar covers the bottom: the fade ends where it begins.
-            XCTAssertEqual(fadeBottom(of: bar, in: appWindow), appWindow.bounds.maxY - page.view.safeAreaInsets.bottom, accuracy: 0.5)
+            XCTAssertEqual(fadeBottom(of: bar, in: appWindow), appWindow.bounds.maxY - page.view.safeAreaInsets.bottom,
+                           accuracy: 0.5)
             // The tab bar still takes its taps.
             let tab = CGPoint(x: appWindow.bounds.width / 8, y: appWindow.bounds.maxY - appWindow.safeAreaInsets.bottom - 20)
             let tabHit = appWindow.hitTest(tab, with: nil)
@@ -313,7 +314,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertEqual(fadeBottom(of: bar, in: appWindow), appWindow.bounds.maxY, accuracy: 0.5)
         // And the bar takes the flat room: 16 pt above the unchanged safe area, 12 pt sides.
         XCTAssertEqual(gapAboveSafeArea(bar, in: page.view), 16, accuracy: 0.5)
-        XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12, accuracy: 0.5)
+        XCTAssertEqual(bar.fieldView.convert(bar.fieldView.bounds, to: appWindow).maxX, appWindow.bounds.maxX - 12,
+                       accuracy: 0.5)
         tabs.tabBar.isHidden = false
         spin()
 
@@ -340,7 +342,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         tabs.tabBar.isHidden = true
         spin()
         XCTAssertEqual(fadeBottom(of: bar, in: window), pageBottom(), accuracy: 0.5)
-        // Before the toolbar below: after showing and hiding it, iOS 17.5 no longer keeps the tab bar's room in the safe area.
+        // Before the toolbar below: after showing and hiding it, iOS 17.5 no longer keeps the tab bar's room in the
+        // safe area.
         tabs.tabBar.isHidden = false
         spin()
         // iPadOS shows the tabs at the top: nothing comes back to cover the bottom.
@@ -386,8 +389,10 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
         bar.installAtBottom(of: page, scrollView: nil)
         spin()
-        // Not the safe area line: on iOS 17.5 that still holds the hidden inner bar's room, a strip above the outer bar.
-        XCTAssertEqual(fadeBottom(of: bar, in: window), outer.tabBar.convert(outer.tabBar.bounds, to: window).minY, accuracy: 0.5,
+        // Not the safe area line: on iOS 17.5 that still holds the hidden inner bar's room, a strip above the outer
+        // bar.
+        let outerTop = outer.tabBar.convert(outer.tabBar.bounds, to: window).minY
+        XCTAssertEqual(fadeBottom(of: bar, in: window), outerTop, accuracy: 0.5,
                        "no strip between the fade and the outer tab bar")
     }
 
@@ -438,7 +443,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         bar.installAtBottom(of: page, scrollView: nil)
         spin()
         // iOS 27.2 never puts `navigation.toolbar` in the window: the safe area line is where the toolbar begins.
-        let line = window.convert(CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom), from: page.view).y
+        let bottom = CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom)
+        let line = window.convert(bottom, from: page.view).y
         XCTAssertFalse(navigation.isToolbarHidden)
         XCTAssertLessThanOrEqual(fadeBottom(of: bar, in: window), line + 0.5)
     }
@@ -471,8 +477,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         bar.installAtBottom(of: page, scrollView: nil)
         spin()
         var shown = try raiseKeyboard(for: bar.textField)
-        let observer = NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidShowNotification, object: nil,
-                                                              queue: nil) { note in
+        let name = UIResponder.keyboardDidShowNotification
+        let observer = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { note in
             shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
         }
         defer {
@@ -485,7 +491,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
             try XCTSkipUnless(landscape == (orientation == .landscapeRight), "this simulator does not rotate the app")
             let keyboard = window.convert(shown, from: window.screen.coordinateSpace)
             XCTAssertEqual(bottomConstant(bar, in: page.view), -8, "landscape \(landscape)")
-            XCTAssertEqual(bar.convert(bar.bounds, to: window).maxY, keyboard.minY - 8, accuracy: 0.5, "landscape \(landscape)")
+            let maxY = bar.convert(bar.bounds, to: window).maxY
+            XCTAssertEqual(maxY, keyboard.minY - 8, accuracy: 0.5, "landscape \(landscape)")
         }
     }
 
@@ -513,7 +520,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         }
     }
 
-    // Installed off screen, then the keyboard comes up, then the page arrives: the notification was heard, the guide is new.
+    // Installed off screen, then the keyboard comes up, then the page arrives: the notification was heard, the guide is
+    // new.
     func testArrivingAfterTheKeyboardCameUpRestsOverIt() throws {
         let page = UIViewController()
         _ = show(page)
@@ -688,7 +696,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
     }
 
     // On screen, not only in its constraint: its own height, 8 pt above the keyboard.
-    private func assertBar(_ bar: UIView, restsOver keyboard: CGRect, file: StaticString = #filePath, line: UInt = #line) {
+    private func assertBar(_ bar: UIView, restsOver keyboard: CGRect,
+                           file: StaticString = #filePath, line: UInt = #line) {
         let frame = bar.convert(bar.bounds, to: window)
         XCTAssertEqual(frame.height, 44, accuracy: 0.5, file: file, line: line)
         XCTAssertEqual(frame.maxY, keyboard.minY - 8, accuracy: 0.5, file: file, line: line)
@@ -812,7 +821,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         }
     }
 
-    // A real keyboard over a `UITableViewController`, which makes its own room too: the bar's inset adds nothing on top.
+    // A real keyboard over a `UITableViewController`, which makes its own room too: the bar's inset adds nothing on
+    // top.
     func testTableViewControllerWithTheKeyboardUpEndsTheLastRowAboveTheFade() throws {
         let page = UITableViewController(style: .plain)
         let source = CYLSearchBottomBarRows()
@@ -826,8 +836,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         table.scrollToRow(at: IndexPath(row: 29, section: 0), at: .bottom, animated: false)
         table.layoutIfNeeded()
         // To the very end, past the row itself, so an inset counted twice shows as a gap.
-        table.setContentOffset(CGPoint(x: 0, y: table.contentSize.height + table.adjustedContentInset.bottom - table.bounds.height),
-                               animated: false)
+        let end = table.contentSize.height + table.adjustedContentInset.bottom - table.bounds.height
+        table.setContentOffset(CGPoint(x: 0, y: end), animated: false)
         spin()
         let lastRow = table.convert(table.rectForRow(at: IndexPath(row: 29, section: 0)), to: window)
         // A collapsed bar would still end 36 pt under the last row.
@@ -949,7 +959,8 @@ private final class CYLSearchBottomBarCells: NSObject, UICollectionViewDataSourc
 
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int { 200 }
 
-    func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
+    func collectionView(_ collectionView: UICollectionView,
+                        cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
         collectionView.dequeueReusableCell(withReuseIdentifier: "cell", for: indexPath)
     }
 }

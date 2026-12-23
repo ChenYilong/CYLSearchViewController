@@ -127,7 +127,8 @@ final class CYLSearchKeyboardOverlap: NSObject {
     }
     // `overlap` of a docked keyboard only: a floating or undocked one stops short of the screen's bottom.
     var dockedOverlap: CGFloat {
-        guard let keyboardFrame, let screen = host()?.window?.screen, keyboardFrame.maxY >= screen.bounds.maxY - 1 else { return 0 }
+        guard let keyboardFrame, let screen = host()?.window?.screen,
+              keyboardFrame.maxY >= screen.bounds.maxY - 1 else { return 0 }
         return overlap
     }
     private var keyboardFrame: CGRect?

@@ -107,8 +107,8 @@ extension CYLSearchBarView {
         readBottomBarKeyboard()
     }
 
-    // Installed, or brought to a window: what UIKit last reported holds. A keyboard already up then is read from the guide,
-    // which during a pop still shows the popped page's keyboard.
+    // Installed, or brought to a window: what UIKit last reported holds. A keyboard already up then is read from the
+    // guide, which during a pop still shows the popped page's keyboard.
     func readBottomBarKeyboard() {
         guard let bottomBar, bottomBar.isDocked, let view = superview, view === bottomBar.host, view.window != nil,
               let keyboard = bottomBar.keyboard else { return }
@@ -289,10 +289,12 @@ final class CYLSearchBottomBar {
         }
     }
 
-    // `tabBar.isHidden` alone leaves the safe area as it was: what stays free for that tab bar covers nothing. A toolbar, an
-    // outer tab bar, or additional insets (as CYLTabBarController's flat design sets while it hides the system bar), still do.
+    // `tabBar.isHidden` alone leaves the safe area as it was: what stays free for that tab bar covers nothing. A
+    // toolbar, an outer tab bar, or additional insets (as CYLTabBarController's flat design sets while it hides the
+    // system bar), still do.
     private static func keepsRoomForAHiddenTabBarOnly(_ host: UIView) -> Bool {
-        guard var page = host.next as? UIViewController, page.tabBarController?.tabBar.isHidden == true else { return false }
+        guard var page = host.next as? UIViewController,
+              page.tabBarController?.tabBar.isHidden == true else { return false }
         while true {
             if page.additionalSafeAreaInsets.bottom > 0 { return false }
             if let tabs = page as? UITabBarController, !tabs.tabBar.isHidden { return false }

@@ -19,7 +19,8 @@ import UIKit
  */
 extension CYLTabBarController: CYLSearchBottomBarGeometry {
 
-    // Measured on iOS 26.5 and 27.2 (iPhone 17): the platter's inset. Neither UIKit nor CYLTabBarController has an API for it.
+    // Measured on iOS 26.5 and 27.2 (iPhone 17): the platter's inset. Neither UIKit nor CYLTabBarController has an API
+    // for it.
     private static let glassMargin: CGFloat = 21
 
     // The floating glass tab bar, while it is on screen under `view`; nil for the flat design (the system bar is hidden) and

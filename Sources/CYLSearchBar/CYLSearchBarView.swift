@@ -2809,7 +2809,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     override public func didMoveToWindow() {
         super.didMoveToWindow()
-        // A host's tab bar lays out its buttons after the page: ask for a BottomSearchBar's room once more, and read the keyboard.
+        // A host's tab bar lays out its buttons after the page: ask for a BottomSearchBar's room once more, and read
+        // the keyboard.
         if bottomBar != nil, window != nil {
             DispatchQueue.main.async { [weak self] in
                 self?.setNeedsLayout()
@@ -2874,7 +2875,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         // moves, when a pushed page's bar may still be off screen. Ask again after every layout while it waits to focus.
         if focusesOnAppear, window != nil {
             cylRefreshScreenState()
-            // iOS 17.5 last lays a pushed page's title view out while it is still transparent: ask again when the push ends.
+            // iOS 17.5 last lays a pushed page's title view out while it is still transparent: ask again when the push
+            // ends.
             owningController?.transitionCoordinator?.animate(alongsideTransition: nil) { [weak self] _ in
                 self?.cylRefreshScreenState()
             }

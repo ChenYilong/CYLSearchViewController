@@ -282,9 +282,12 @@ final class CYLSearchExampleSearchBarTests: CYLSearchExampleTestCase {
             XCTAssertTrue(titles.contains("Search bar"), "the plus title is drawn by its tab item: \(titles)")
         } else {
             // What is drawn: under a button configuration (iOS 17.5) `titleColor(for:)` keeps its initial gray.
-            func labels(in view: UIView) -> [UILabel] { view.subviews.flatMap { ($0 as? UILabel).map { [$0] } ?? labels(in: $0) } }
+            func labels(in view: UIView) -> [UILabel] {
+                view.subviews.flatMap { ($0 as? UILabel).map { [$0] } ?? labels(in: $0) }
+            }
             let tabTitle = try XCTUnwrap(labels(in: tabBarController.tabBar).first { $0.text == "Discover" })
-            XCTAssertEqual(plusButton.titleLabel?.textColor, tabTitle.textColor, "the plus title follows the tab titles")
+            XCTAssertEqual(plusButton.titleLabel?.textColor, tabTitle.textColor,
+                           "the plus title follows the tab titles")
         }
         window.isHidden = true
     }
