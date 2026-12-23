@@ -44,13 +44,14 @@ written anew in UIKit; no code is copied.
 |:---|:---|
 | Android | Seen: at rest, keyboard up, light and dark (Liquid Glass) |
 | HarmonyOS | Seen: at rest and keyboard up, light (Liquid Glass) |
-| Flutter (Android) | UNVERIFIED: not captured. The dependencies were ready, but another session held the shared Windows host's build lock from 23:29 NZDT on 2026-12-23 until this run's 00:15 stop |
+| Flutter (Android) | Seen: at rest and keyboard up, light. At rest the gap over the glass capsule is about 40 dp, not 21: the page ends above the whole tab bar view, raised plus button included |
 | React Native (Android) | UNVERIFIED: not captured. The dependencies were ready, but another session held the shared Windows host's build lock from 23:29 NZDT on 2026-12-23 until this run's 00:15 stop |
 | Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
 
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261223.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit f2f56fba (before the rebase onto #101), 2026-12-23 NZDT.
 - ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
 - ![BottomSearchBar in the WeChat mini program](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-miniprogram-pr102-20261223.png) WeChat DevTools simulator, iPhone 12/13 (Pro) 390x844, base library 3.6.6, WeChat 8.0.5, host Windows 11 Pro 10.0.22631; commit 13860029, 2026-12-23 NZDT.
+- ![BottomSearchBar in Flutter](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-pr102-20261224.png) Flutter on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 724849e8, 2026-12-24 NZDT.
 
 ## Use
 
