@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 617; DONE 584, N/A 33, TODO 0; score 100/100.
+Rows: 625; DONE 584, N/A 34, TODO 7; score 98/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -307,6 +307,7 @@ Rows: 617; DONE 584, N/A 33, TODO 0; score 100/100.
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | — | `CYLSearchBarView.embedsInToolbar` | DONE |
 | `CYLSearchBarView.intrinsicContentSize` | — | framework override (Android: measured height, `minimumHeight`) | N/A |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | framework override (Android: `onMeasure`) | N/A |
+| `CYLSearchBarView.point(inside:with:)` | — | framework override (iOS BottomSearchBar, which Android does not have yet) | N/A |
 | `CYLSearchBarView.layoutSubviews()` | — | framework override (Android lays out with its layout classes) | N/A |
 | `CYLSearchBarView.textFieldShouldBeginEditing(_:)` | — | internal listener (UIKit protocol conformance) | N/A |
 | `CYLSearchBarView.textFieldShouldReturn(_:)` | — | internal listener (UIKit protocol conformance) | N/A |
@@ -676,4 +677,11 @@ Rows: 617; DONE 584, N/A 33, TODO 0; score 100/100.
 | `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | — | constructor(view, loadImage) | DONE |
 | `CYLSearchViewSettings.apply(_:)` | true: the suggestions of `suggestionMatches` match | `CYLSearchViewSettings.apply` | DONE |
 | `CYLSearchViewSettings.state()` | — | `CYLSearchViewSettings.state` | DONE |
+| **protocol `CYLSearchBottomBarGeometry`** | — | CYLSearchBottomBarGeometry | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | — | `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | — | `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | — | `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | — | `CYLSearchBarView.bottomSearchBar` | TODO |
+| `CYLSearchBarView.bottomFadeColor` | `systemBackground` by default | `CYLSearchBarView.bottomFadeColor` | TODO |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | — | `CYLSearchBarView.installAtBottom` | TODO |
 <!-- api-alignment:end -->

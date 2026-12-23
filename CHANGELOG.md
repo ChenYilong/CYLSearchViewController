@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- CocoaPods: the core did not compile without an animation engine subspec (`CYLTabBarItemAnimatorRegistry` not found); it now depends on `CYLAnimatedItem/Engine`, the engine with no animation library.
+- iOS: the BottomSearchBar style, in the optional component `CYLBottomSearchBar` (SwiftPM product; CocoaPods `CYLSearchViewController/BottomBar`), which brings CYLTabBarController. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`, with `navigationAccessibilityLabel` for VoiceOver) and `CYLSearchBottomBarGeometry`, which `CYLTabBarController` answers by default (liquid glass: 21 pt gap and side margin) and a host can override. The default style is unchanged. See docs/bottom-search-bar.md.
+
 ## 1.101.2, compared with `0.1.5`
 
 - HarmonyOS, Flutter, React Native and the mini program: `CYLSearchPageLoadCoordinator`. On every platform a failed load sets the failure text and address before the `Failed` phase. HarmonyOS and the mini program add `stop()`; React Native adds an `onChange` callback and ignores a refresh while one runs; the mini program sends the field's values to the page. Not run on a device.

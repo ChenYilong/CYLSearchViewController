@@ -9,6 +9,7 @@
 #import <XCTest/XCTest.h>
 #import <objc/runtime.h>
 @import CYLSearchViewController;
+@import CYLBottomSearchBar;
 @import CYLTableViewPlaceHolder;
 
 /*!
@@ -819,3 +820,13 @@
 #pragma clang diagnostic pop
 
 @end
+
+// API fence of the optional CYLBottomSearchBar component.
+static __attribute__((unused)) void CYLFenceBottomBar(UIViewController *page, id<CYLSearchBottomBarGeometry> geometry) {
+    CYLSearchBarView *bar = [CYLSearchBarView bottomSearchBarWithPlaceholder:nil];
+    bar.bottomFadeColor = bar.bottomFadeColor;
+    [bar installAtBottomOfViewController:page scrollView:nil];
+    (void)[geometry bottomBarRestingGapIn:page.view];
+    (void)[geometry bottomBarSideInsetIn:page.view];
+    (void)[geometry bottomBarCoveredHeightIn:page.view];
+}

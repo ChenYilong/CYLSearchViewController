@@ -107,8 +107,8 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
         let navigation = CYLSearchTestNavigationController(rootViewController: menu)
         menu.loadViewIfNeeded()
         XCTAssertIdentical(menu.navigationController, navigation)
-        XCTAssertEqual(menu.tableView(menu.tableView, numberOfRowsInSection: 0), 13,
-                       "reproduction, styles, search bar, ports of other libraries, the SVGA tab bar in SwiftUI, contact tags, the original demo, search bar styles, search controller")
+        XCTAssertEqual(menu.tableView(menu.tableView, numberOfRowsInSection: 0), 14,
+                       "reproduction, styles, search bar, ports of other libraries, the SVGA tab bar in SwiftUI, contact tags, the original demo, search bar styles, search controller, the issue scenarios and the BottomSearchBar style")
         menu.tableView(menu.tableView, didSelectRowAt: IndexPath(row: 7, section: 0))
         XCTAssertTrue(navigation.lastPushedController is CYLSearchBarStylesViewController, "the QMUI search bar styles screen")
         navigation.popViewController(animated: false)

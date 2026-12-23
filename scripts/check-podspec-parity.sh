@@ -10,7 +10,7 @@ need() { # need <file> <fixed text> <what>
   grep -qF -- "$text" "$file" || { echo "parity: $file lacks $what ($text)" >&2; fail=1; }
 }
 # Pod names a podspec depends on, subspec removed.
-pods() { file="$1"; sed -n "s/^ *s\.dependency *['\"]\([^'\"/]*\).*/\1/p" "$file" | sort -u; }
+pods() { file="$1"; sed -n "s/^ *[a-z]*\.dependency *['\"]\([^'\"/]*\).*/\1/p" "$file" | sort -u; }
 # Product names the manifest's targets depend on.
 products() { file="$1"; sed -n 's/.*\.product(name: "\([^"]*\)".*/\1/p' "$file" | sort -u; }
 
@@ -29,11 +29,25 @@ need $CORE "s.frameworks = 'UIKit'" "the framework"
 need Package.swift '.linkedFramework("UIKit")' "the framework"
 need $CORE "s.libraries = 'sqlite3'" "the library"
 need Package.swift '.linkedLibrary("sqlite3")' "the library"
-need $CORE "s.source_files = 'Sources/CYLSearchBar/**/*.swift'" "the sources"
+need $CORE "core.source_files = 'Sources/CYLSearchBar/**/*.swift'" "the sources"
 need Package.swift 'sources: ["Sources/CYLSearchBar"]' "the sources"
-need $CORE "s.resources = 'Resources/CYLSearchViewController.bundle'" "the resources"
+need $CORE "core.resources = 'Resources/CYLSearchViewController.bundle'" "the resources"
 need Package.swift '.copy("Resources/CYLSearchViewController.bundle")' "the resources"
-same_deps $CORE Package.swift none none
+need $CORE "s.default_subspec = 'Core'" "the core as the default subspec"
+need $CORE "bar.source_files = 'Sources/CYLBottomSearchBar/**/*.swift'" "the BottomSearchBar sources"
+need Package.swift 'path: "Sources/CYLBottomSearchBar"' "the BottomSearchBar target"
+# Which subspec holds the tab bar: the names alone (below) do not say, and the core must not bring one.
+block() { name="$1"; sed -n "/s\.subspec '$name'/,/^  end/p" $CORE; }
+[ -n "$(block Core)" ] || { echo "parity: $CORE has no Core subspec block" >&2; fail=1; }
+if grep -E '^ *s\.dependency' $CORE | grep -q CYLTabBarController; then
+  echo "parity: $CORE root depends on the tab bar" >&2; fail=1
+fi
+if block Core | grep -v '^ *#' | grep -q CYLTabBarController; then
+  echo "parity: $CORE Core subspec depends on the tab bar" >&2; fail=1
+fi
+block BottomBar | grep -qF "bar.dependency 'CYLTabBarController/Core'" || { echo "parity: $CORE BottomBar lacks the tab bar" >&2; fail=1; }
+# Ignored: the subspec's dependency on the pod's own Core; CYLUtilsKit, which CocoaPods gets through CYLTabBarController/Core.
+same_deps $CORE Package.swift CYLSearchViewController CYLUtilsKit
 
 FSPEC=CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller.podspec
 FPKG=CrossPlatform/flutter_cylsearch/ios/cyl_search_view_controller/Package.swift

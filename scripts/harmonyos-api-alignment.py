@@ -29,6 +29,7 @@ NOT_APPLICABLE = {
     'init(nibName:bundle:)': 'not available on iOS either (`@available(*, unavailable)`)',
     'init(style:)': 'not available on iOS either (`@available(*, unavailable)`)',
     'layoutSubviews()': 'ArkUI lays a component out from its declaration',
+    'point(inside:with:)': 'ArkUI sets a touch area in the declaration',
     'sizeThatFits(_:)': 'ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height)',
     'traitCollectionDidChange(_:)': 'system colors (`sys.color.*`) follow the color mode by themselves',
 }

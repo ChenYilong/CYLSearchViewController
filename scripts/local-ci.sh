@@ -126,7 +126,7 @@ no_simulator() { echo "simulator $SIM could not be created; the step did not run
 
 source_warnings() { # ios.yml, job example, step "Fail on warnings in Sources/"
   local found
-  found=$( (grep -hE '/Sources/CYLSearchBar/[^:]*\.(swift|m|h):[0-9]*:[0-9]*: warning: ' build/build.log build/analyze.log || true) | sort -u)
+  found=$( (grep -hE '/Sources/CYL(SearchBar|BottomSearchBar)/[^:]*\.(swift|m|h):[0-9]*:[0-9]*: warning: ' build/build.log build/analyze.log || true) | sort -u)
   echo "Source warnings: $(printf '%s' "$found" | grep -c .)"
   [ -z "$found" ] || { echo "$found"; return 1; }
 }
