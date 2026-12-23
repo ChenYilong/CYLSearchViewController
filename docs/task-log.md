@@ -5906,3 +5906,14 @@ repository is not edited here (owner: stop and report). React Native and the oth
 - Android `CYLSearchBottomBarTest` passed and the app was rebuilt; recaptured at rest, keyboard up, dark and landscape (the close
   button is now a circle). React Native built and seen at rest and keyboard up: about 38 dp over the glass capsule instead of
   21, as in Flutter (about 40 dp). This replaces the Flutter and React Native UNVERIFIED line of the first run.
+
+### CYLTabBar component: not built, what each pinned tab bar exposes (2026-12-24)
+
+No optional module was added on any platform: it moves public API into new published packages, and their names and
+publishing are not decided. Found by name search in the pinned sources, not by building against them:
+
+- Android: `CYLTabBarController.tabBarStyleType` and `tabBarHeight`; the bar also dispatches its height as insets. Buildable.
+- HarmonyOS: `CYLTabBarStyleType` and `CYLTabBarDefaultHeight`; likely buildable, the floating bar's height still to check.
+- React Native: no exported height or inset name in `cyl-tab-bar-controller-react-native`; likely needs that package.
+- Flutter: blocked, the height without the plus button's rise is private (above).
+- Mini program: not checked.
