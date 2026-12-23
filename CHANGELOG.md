@@ -7,6 +7,12 @@
 
 ## 1.101.2, compared with `0.1.5`
 
+- HarmonyOS, Flutter, React Native and the mini program: `CYLSearchPageLoadCoordinator`. On every platform a failed load sets the failure text and address before the `Failed` phase. HarmonyOS and the mini program add `stop()`; React Native adds an `onChange` callback and ignores a refresh while one runs; the mini program sends the field's values to the page. Not run on a device.
+- Flutter on iOS: the bar takes `setText` and reports `onBeginEditing` and `onEndEditing`; the plugin needs `CYLSearchViewController-Swift` 0.1.5 or later.
+- React Native on iOS: a change of another prop no longer puts the old `text` back over what the person typed.
+- Every platform: a second failure while the error page shows replaces its text (HarmonyOS: not built or run yet). `stop()` hides the error page and ignores later events (HarmonyOS, mini program). Flutter: a rebuild no longer writes the widget's unchanged `text` over the field.
+- Flutter and React Native: `CYLSearchPageLifecycle.runPending` is no longer public (owner's decision); `launchTagView` is N/A on both.
+- Flutter and React Native: the load error page's default texts in English, Japanese, Simplified and Traditional Chinese.
 - iOS: the address-page API of the Android core. `CYLSearchBarView.isURLField`, `applyURLFieldInput()` (URL keyboard, no capitalization or correction, Go key), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) with the optional delegate method `searchBarViewStopButtonClicked(_:)`; `CYLSearchPageLoadCoordinator` (drives the address field, stop button, progress HUD and error page from a `CYLSearchPageLoadState`); on `CYLSearchView`: `launchTagView`, `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle` and `showsLaunchViewUntilTextChanges`. New strings `search.stop` and `search.popular` (en, ja, zh-Hans, zh-Hant). Built for the iOS Simulator; not run.
 - iOS: the search icon of `CYLSearchBarView` follows the progress of a page load (stage 1). `searchIconLoadProgress` (0 to 1) or
   `bindLoadState(_:)` with a `CYLSearchPageLoadState` (new `addChangeObserver(_:)` and `removeChangeObserver(_:)`: any number of observers) drive it; `preferredSearchIconEngine`,

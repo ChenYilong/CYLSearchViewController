@@ -126,7 +126,9 @@ using namespace facebook::react;
   _bar.overrideUserInterfaceStyle = CYLRNInterfaceStyle(CYLRNString(p.colorScheme));
   _bar.placeholder = CYLRNString(p.placeholder);
   NSString *text = CYLRNString(p.text);
-  if (text.length > 0 && ![text isEqualToString:_bar.text ?: @""]) {
+  // Only a new value of the prop: any other prop's change must not put the old text back over what the person typed
+  // (React Native on Android calls its text setter for a changed prop only).
+  if (text.length > 0 && ![text isEqualToString:_textProp ?: @""] && ![text isEqualToString:_bar.text ?: @""]) {
     _bar.text = text;
   }
   // An editing bar given a new title (the host's answer to `onRenameRequest`) takes focus with the title selected, so
@@ -401,6 +403,7 @@ using namespace facebook::react;
 - (void)prepareForRecycle
 {
   [super prepareForRecycle];
+  _textProp = nil;
   _searches = nil;
   _itemsJSON = nil;
   _appearanceKey = nil;
@@ -411,6 +414,8 @@ using namespace facebook::react;
   _shownTrailing = nil;
   [self applySearches:@[]];
   [_bar removeAllItems];
+  // A reused bar must not open with the text typed on the previous screen.
+  _bar.text = @"";
 }
 
 #pragma mark - CYLSearchBarViewDelegate

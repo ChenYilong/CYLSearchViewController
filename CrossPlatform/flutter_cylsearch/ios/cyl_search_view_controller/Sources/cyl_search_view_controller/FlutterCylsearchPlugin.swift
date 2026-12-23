@@ -471,6 +471,9 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             case "setShowsCancelButton":
                 self.bar.setShowsCancelButton(arguments["shows"] as? Bool ?? false, animated: arguments["animated"] as? Bool ?? true)
                 result(nil)
+            case "setText":
+                self.bar.setText(arguments["text"] as? String ?? "", submit: arguments["submit"] as? Bool ?? false)
+                result(nil)
             case "showKeyboard":
                 self.bar.showKeyboard()
                 result(nil)
@@ -536,7 +539,8 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         applySearches(arguments["searches"] as? [String] ?? [])
         bar.placeholder = arguments["placeholder"] as? String
         let text = arguments["text"] as? String ?? ""
-        if !text.isEmpty, text != bar.text { bar.text = text }
+        // Only a new value: a rebuild must not undo setText or what the person typed.
+        if !text.isEmpty, text != appliedText, text != bar.text { bar.text = text }
         // An editing bar given a new title (Dart's answer to `didRequestRename`) takes focus with the title selected,
         // once per new value, so the rename is typed at once.
         if bar.isEditingBar, !text.isEmpty, text != appliedText {
@@ -707,6 +711,14 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     func searchBarView(_ searchBarView: CYLSearchBarView, textDidChange text: String) {
         channel.invokeMethod("textDidChange", arguments: ["text": text])
+    }
+
+    func searchBarViewDidBeginEditing(_ _: CYLSearchBarView) {
+        channel.invokeMethod("didBeginEditing", arguments: nil)
+    }
+
+    func searchBarViewDidEndEditing(_ _: CYLSearchBarView) {
+        channel.invokeMethod("didEndEditing", arguments: nil)
     }
 
     func searchBarViewSearchButtonClicked(_ searchBarView: CYLSearchBarView) {

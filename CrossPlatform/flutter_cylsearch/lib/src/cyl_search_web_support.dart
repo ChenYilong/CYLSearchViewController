@@ -98,7 +98,7 @@ class CYLSearchPageLoadState {
   /// The load progress, 0 to 1.
   double get progress => _progress;
 
-  /// Calls [handler], on the thread of the event, after [phase] or [progress] changed (iOS `addChangeObserver(_:)`).
+  /// Calls [handler], on the thread of the event, after [phase] or [progress] changed, or a second failure replaced the text or address (iOS `addChangeObserver(_:)`).
   /// Any number of observers (the search icon of `CYLSearchBarWidgetController.bindLoadState`, a
   /// [CYLSearchLoadProgressHUD]); keep the token and pass it to [removeChangeObserver].
   Object addChangeObserver(void Function(CYLSearchPageLoadState state) handler) {
@@ -183,12 +183,17 @@ class CYLSearchPageLoadState {
   }
 
   void pageFailed(String? url, String? description) {
+    // A second failure changes no phase, so the observers are told here.
+    final replaced = phase == CYLSearchPageLoadPhase.failed &&
+        (failureDescription != description || (url != null && url != this.url));
     _failedBeforeStart = _startReported && (url == null || url == this.url) ? null : url;
     _startReported = false;
     isRefreshing = false;
-    _setPhase(CYLSearchPageLoadPhase.failed);
+    // The text and the address first: an observer called by the phase change reads both (as on iOS).
     failureDescription = description;
     if (url != null) this.url = url;
+    _setPhase(CYLSearchPageLoadPhase.failed);
+    if (replaced) _notify();
   }
 
   void pageLeft() {

@@ -195,7 +195,7 @@ class CYLSearchPageLoadState {
   }
 
   /**
-   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed (iOS `addChangeObserver(_:)`). Any
+   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address (iOS `addChangeObserver(_:)`). Any
    * number of observers (the search icon of `CYLSearchBarView.bindLoadState`, a `CYLSearchLoadProgressHUD`); keep the
    * token and pass it to `removeChangeObserver`.
    */
@@ -303,13 +303,20 @@ class CYLSearchPageLoadState {
   }
 
   pageFailed(url: string | null, description: string | null): void {
+    // A second failure changes no phase, so the observers are told here.
+    const replaced: boolean = this.phase === CYLSearchPageLoadPhase.Failed &&
+      (this.failureDescription !== description || (url !== null && url !== this.url));
     this.failedBeforeStart = this.startReported && (url === null || url === this.url) ? null : url;
     this.startReported = false;
     this.isRefreshing = false;
-    this.setPhase(CYLSearchPageLoadPhase.Failed);
+    // The text and the address first: an observer called by the phase change reads both (as on iOS).
     this.failureDescription = description;
     if (url !== null) {
       this.url = url;
+    }
+    this.setPhase(CYLSearchPageLoadPhase.Failed);
+    if (replaced) {
+      this.notifyObservers();
     }
   }
 
@@ -401,7 +408,7 @@ class CYLTeardownToken {
  * Runs a teardown when a page object (a web view, a page component model) is collected: remove its observers, handlers and
  * refresh handler there. The teardown must not capture the page itself (iOS `CYLSearchPageLifecycle`).
  *
- * UNVERIFIED (static, not built): built on `FinalizationRegistry`; whether ArkTS on API 21 has it is for the owner to check. The
+ * Built with hvigor at commit 7ce2010, not run on a device: built on `FinalizationRegistry`; whether ArkTS on API 21 has it is for the owner to check. The
  * teardown runs asynchronously after the page was collected, on the thread of the registry, not on the thread the page is
  * freed on as on iOS, and not at all when the app exits first.
  */
