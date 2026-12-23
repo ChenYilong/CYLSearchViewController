@@ -3,6 +3,7 @@
 // / `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)` named in Index.ets; build it with hvigor before relying on it.
 import {
   CYLPlaceholderActions,
+  CYLPlaceholderComponent,
   CYLPlaceholderScenario,
   CYLPlaceholderScenarioCatalog,
   CYLPlaceholderStackView,
@@ -56,9 +57,12 @@ export struct CYLSearchLoadErrorPageView {
 
   private makeModel(): CYLPlaceholderStackViewModel {
     const detail: string | null = this.page.failureDescription;
-    const model: CYLPlaceholderStackViewModel = detail !== null && detail.length > 0 ?
-      CYLPlaceholderStackViewModel.initWithComponents(CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail), null) :
-      CYLPlaceholderStackViewModel.initWithScenario(this.scenario);
+    const components: CYLPlaceholderComponent[] = CYLPlaceholderScenarioCatalog.componentsForScenario(this.scenario);
+    // The failure's own text goes before the last component, the Retry button (iOS `CYLSearchLoadErrorPage.show()`).
+    if (detail !== null && detail.length > 0 && components.length > 0) {
+      components.splice(components.length - 1, 0, CYLPlaceholderComponent.hintComponentWithText(detail));
+    }
+    const model: CYLPlaceholderStackViewModel = CYLPlaceholderStackViewModel.initWithComponents(components, null);
     model.setHandler((_: CYLPlaceholderStackViewModel, __: string) => {
       this.page.retry();
     }, CYLPlaceholderActions.Retry);

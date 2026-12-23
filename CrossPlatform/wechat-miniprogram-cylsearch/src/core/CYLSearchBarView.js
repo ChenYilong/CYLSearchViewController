@@ -1507,9 +1507,10 @@ class CYLSearchBarView {
 
   /**
    * Follows a page load: `isLoading` is true while the state loads and `searchIconLoadProgress` is its progress; a second
-   * call replaces the first. `hud`, when given (a `CYLSearchLoadProgressHUD`), follows the state as well.
+   * call replaces the first. `hud`, when given (a `CYLSearchLoadProgressHUD`), follows the state as well. UNVERIFIED (static, not
+   * run in the WeChat developer tool): `onErrorPageChange`, when given, is the `onChange` of the `loadErrorPage` (for `setData`).
    */
-  bindLoadState(state, hud) {
+  bindLoadState(state, hud, onErrorPageChange) {
     this.unbindLoadState();
     this.boundLoadState = state;
     const apply = (value) => {
@@ -1519,7 +1520,7 @@ class CYLSearchBarView {
     this.loadStateToken = state.addChangeObserver(apply);
     apply(state);
     if (hud && typeof hud.bind === 'function') hud.bind(state);
-    this.loadErrorPage = new CYLSearchLoadErrorPage(state);
+    this.loadErrorPage = new CYLSearchLoadErrorPage(state, onErrorPageChange);
     this.loadErrorPage.retryHandler = this.loadRetryHandler;
   }
 

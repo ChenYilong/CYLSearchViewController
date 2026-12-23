@@ -39,11 +39,12 @@ export {
 } from './CYLSearchLoadProgress';
 export {
   CYLSearchPageLifecycle,
+  CYLSearchPageLoadCoordinator,
   CYLSearchPageLoadPhase,
   CYLSearchPageLoadState,
   CYLSearchURLCompletion,
 } from './CYLSearchWebSupport';
-export { CYLSearchPageLoadCoordinator } from './CYLSearchPageLoadCoordinator';
+export type { CYLSearchPageLoadBar } from './CYLSearchWebSupport';
 export type {
   CYLSearchSuggestionCache,
   CYLSearchSuggestionCachePolicy,

@@ -650,7 +650,7 @@ Score: 100/100 (642 of 642 rows; API 617/617, demos 25/25; TODO left 0).
 | `CYLSearchPageLoadState.refreshStarted()` | `CYLSearchPageLoadState.refreshStarted` |
 | `CYLSearchPageLoadState.retryStarted()` | `CYLSearchPageLoadState.retryStarted` |
 | **class `CYLSearchPageLoadCoordinator`** | `CYLSearchPageLoadCoordinator` |
-| `CYLSearchPageLoadCoordinator.container` | TODO: N/A on HarmonyOS: no view object to add views to; the page places `CYLSearchLoadProgressHUDView` and `CYLSearchLoadErrorPageView` |
+| `CYLSearchPageLoadCoordinator.container` | `CYLSearchPageLoadCoordinator.container` |
 | `CYLSearchPageLoadCoordinator.scrollView` | `CYLSearchPageLoadCoordinator.scrollView` |
 | `CYLSearchPageLoadCoordinator.searchBarView` | `CYLSearchPageLoadCoordinator.searchBarView` |
 | `CYLSearchPageLoadCoordinator.state` | `CYLSearchPageLoadCoordinator.state` |
@@ -658,7 +658,7 @@ Score: 100/100 (642 of 642 rows; API 617/617, demos 25/25; TODO left 0).
 | `CYLSearchPageLoadCoordinator.errorPage` | `CYLSearchPageLoadCoordinator.errorPage` |
 | `CYLSearchPageLoadCoordinator.retryHandler` | `CYLSearchPageLoadCoordinator.retryHandler` |
 | `CYLSearchPageLoadCoordinator.refreshHandler` | `CYLSearchPageLoadCoordinator.refreshHandler` |
-| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | `new CYLSearchPageLoadCoordinator(scrollView, searchBarView)` (UNVERIFIED, static; no container) |
+| `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | `new CYLSearchPageLoadCoordinator(…)` |
 | `CYLSearchPageLoadCoordinator.pageStarted(_:)` | `CYLSearchPageLoadCoordinator.pageStarted` |
 | `CYLSearchPageLoadCoordinator.progressChanged(_:)` | `CYLSearchPageLoadCoordinator.progressChanged` |
 | `CYLSearchPageLoadCoordinator.pageFinished(_:)` | `CYLSearchPageLoadCoordinator.pageFinished` |

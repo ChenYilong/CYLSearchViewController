@@ -1,84 +1,84 @@
-// The cases of the Android CYLSearchPageLoadCoordinatorTest and the iOS
-// CYLSearchPageLoadCoordinatorTests, on the props the coordinator hands out.
-import { describe, expect, it, jest } from '@jest/globals';
-import { CYLSearchPageLoadCoordinator } from '../CYLSearchPageLoadCoordinator';
+// The pure logic of CYLSearchPageLoadCoordinator (UNVERIFIED, static port of the iOS and Android coordinator).
+import { describe, expect, it } from '@jest/globals';
+import {
+  CYLSearchPageLoadCoordinator,
+  CYLSearchPageLoadPhase,
+  type CYLSearchPageLoadBar,
+} from '../CYLSearchWebSupport';
 
-const page = 'https://example.com/';
+const newBar = (): CYLSearchPageLoadBar => ({
+  text: '',
+  isLoading: false,
+  canGoBack: true,
+  canGoForward: true,
+  isActive: false,
+});
 
 describe('CYLSearchPageLoadCoordinator', () => {
-  it('drives the field and the progress together', () => {
-    const coordinator = new CYLSearchPageLoadCoordinator();
-    coordinator.pageStarted(page);
-    expect(coordinator.searchBarView.text).toBe(page);
-    expect(coordinator.searchBarView.isLoading).toBe(true);
-    expect(coordinator.progressHUD.state.showsProgress).toBe(true);
-    coordinator.pageFinished(page);
-    expect(coordinator.searchBarView.isLoading).toBe(false);
+  it('shows the address and the loading state in the field', () => {
+    const bar = newBar();
+    const coordinator = new CYLSearchPageLoadCoordinator(bar);
+    coordinator.pageStarted('https://a.com/');
+    expect(bar.text).toBe('https://a.com/');
+    expect(bar.isLoading).toBe(true);
+    coordinator.pageFinished('https://a.com/');
+    expect(bar.isLoading).toBe(false);
   });
 
-  it('keeps what the person types', () => {
-    const coordinator = new CYLSearchPageLoadCoordinator();
-    coordinator.pageStarted(page);
-    coordinator.pageFinished(page);
-    coordinator.searchBarView.onActiveChange({ nativeEvent: { active: true } });
-    coordinator.addressChanged('https://example.com/redirected');
-    expect(coordinator.searchBarView.text).toBe(page);
+  it('keeps the text while the person edits and shows an address once', () => {
+    const bar = newBar();
+    const coordinator = new CYLSearchPageLoadCoordinator(bar);
+    bar.isActive = true;
+    coordinator.pageStarted('https://a.com/');
+    expect(bar.text).toBe('');
+    bar.isActive = false;
+    coordinator.addressChanged('https://a.com/');
+    expect(bar.text).toBe('https://a.com/');
+    bar.text = 'typed';
+    coordinator.progressChanged(0.5);
+    expect(bar.text).toBe('typed');
   });
 
-  it('calls the retry handler once on both paths', () => {
-    const coordinator = new CYLSearchPageLoadCoordinator();
-    const retry = jest.fn();
-    coordinator.retryHandler = retry;
-    coordinator.pageFailed(page, 'offline');
-    // What the error page component does: retryStarted(), then onRetry.
-    coordinator.errorPage.state.retryStarted();
-    coordinator.errorPage.onRetry();
-    expect(retry).toHaveBeenCalledTimes(1);
-    coordinator.pageFailed(page, 'offline');
+  it('sets the history buttons and ignores them without a field', () => {
+    const bar = newBar();
+    const coordinator = new CYLSearchPageLoadCoordinator(bar);
+    coordinator.historyChanged(false, true);
+    expect([bar.canGoBack, bar.canGoForward]).toEqual([false, true]);
+    coordinator.searchBarView = null;
+    expect(() => coordinator.historyChanged(true, true)).not.toThrow();
+  });
+
+  it('fails, retries and calls the retry handler', () => {
+    let retried = 0;
+    const coordinator = new CYLSearchPageLoadCoordinator(newBar());
+    coordinator.retryHandler = () => retried++;
+    coordinator.pageFailed('https://a.com/', 'offline');
+    expect(coordinator.state.showsFailure).toBe(true);
     coordinator.retry();
-    expect(retry).toHaveBeenCalledTimes(2);
-    expect(coordinator.state.isLoading).toBe(true);
+    expect(coordinator.state.phase).toBe(CYLSearchPageLoadPhase.Loading);
+    expect(retried).toBe(1);
   });
 
-  it('clears on leaving the page and keeps the text', () => {
+  it('refreshes only with a handler and ends the pull with the page', () => {
     const coordinator = new CYLSearchPageLoadCoordinator();
-    coordinator.pageStarted(page);
-    coordinator.pageFailed(page, 'refused');
-    coordinator.pageLeft();
-    expect(coordinator.state.showsFailure).toBe(false);
-    expect(coordinator.searchBarView.text).toBe(page);
-  });
-
-  it('enables back and forward from the history', () => {
-    const coordinator = new CYLSearchPageLoadCoordinator();
-    coordinator.historyChanged(true, false);
-    expect(coordinator.searchBarView.canGoBack).toBe(true);
-    expect(coordinator.searchBarView.canGoForward).toBe(false);
-  });
-
-  it('refreshes on a pull and ends with the load', () => {
-    const changes = jest.fn();
-    const coordinator = new CYLSearchPageLoadCoordinator({ onChange: changes });
-    expect(coordinator.refreshControl).toBeUndefined();
-    const pull = jest.fn();
-    coordinator.refreshHandler = pull;
     coordinator.beginRefreshing();
-    expect(pull).toHaveBeenCalledTimes(1);
-    expect(coordinator.refreshControl?.refreshing).toBe(true);
-    coordinator.pageStarted(page);
-    expect(coordinator.state.showsProgress).toBe(false);
-    coordinator.pageFinished(page);
-    expect(coordinator.refreshControl?.refreshing).toBe(false);
-    expect(changes).toHaveBeenCalled();
+    expect(coordinator.state.isRefreshing).toBe(false);
+    let pulled = 0;
+    coordinator.refreshHandler = () => pulled++;
+    coordinator.beginRefreshing();
+    expect(pulled).toBe(1);
+    expect(coordinator.state.isRefreshing).toBe(true);
+    coordinator.pageFinished(null);
+    expect(coordinator.state.isRefreshing).toBe(false);
   });
 
-  it('has the failure text ready when the phase changes', () => {
-    const coordinator = new CYLSearchPageLoadCoordinator();
-    let seen: string | null = null;
-    coordinator.state.addChangeObserver((state) => {
-      seen = state.failureDescription;
-    });
-    coordinator.pageFailed(page, 'offline');
-    expect(seen).toBe('offline');
+  it('leaves the page and keeps the text', () => {
+    const bar = newBar();
+    const coordinator = new CYLSearchPageLoadCoordinator(bar);
+    coordinator.pageStarted('https://a.com/');
+    coordinator.pageLeft();
+    expect(bar.isLoading).toBe(false);
+    expect(bar.text).toBe('https://a.com/');
+    expect(coordinator.state.phase).toBe(CYLSearchPageLoadPhase.Idle);
   });
 });

@@ -420,11 +420,6 @@ MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the widget follows the s
 # The iOS URL field rows of PR 97: the wrappers' stop-button event and URL field preset.
 to('CYLSearchBarViewDelegate', '-searchBarViewStopButtonClicked:', f'{bar}.onStopButtonClicked', 'the host calls its web view\'s `stopLoading`')
 to(bar, 'applyURLFieldInput()', f'{bar}.urlFieldInput', 'a parameter; the page has the same one')
-# The page load coordinator, where its members are not named like iOS.
-pl = 'CYLSearchPageLoadCoordinator'
-to(pl, 'container', f'{pl}.progressHUD {pl}.errorPage', 'the container is the `child` of the two widgets')
-to(pl, 'scrollView', f'{pl}.onRefresh', 'give it to the `RefreshIndicator` of your scroll view')
-to(pl, 'init(container:scrollView:searchBarView:)', f'{pl}.new', 'no arguments; the views are widgets')
 # UNVERIFIED (static, not analyzed): the error page widget and the page lifecycle.
 err = 'CYLSearchLoadErrorPage'
 to(bar, 'loadRetryHandler', f'{err}.retryHandler', 'UNVERIFIED: the error page is a widget placed over the web view, not a bar member')
@@ -435,6 +430,7 @@ to(err, 'init(state:container:)', f'{err}.new', 'the container is its `child`')
 MANUAL[(err, 'stop()')] = ('N/A: the widget follows the state while it is in the tree and stops when it leaves '
                            '(`State.dispose`); a native error page object has no widget counterpart to stop')
 to('CYLSearchPageLifecycle', 'onPageDealloc(_:teardown:)', 'CYLSearchPageLifecycle.onPageDealloc', 'UNVERIFIED: `Finalizer`, asynchronous')
+to('CYLSearchPageLoadCoordinator', 'init(container:scrollView:searchBarView:)', 'CYLSearchPageLoadCoordinator.new', 'UNVERIFIED: `container` is a widget, `scrollView` a `ScrollController`, `searchBarView` a `CYLSearchBarWidgetController`')
 to('CYLSearchPageLifecycle', 'cancelTeardown(_:identifier:)', 'CYLSearchPageLifecycle.cancelTeardown')
 to('CYLSearchURLCompletion', 'address(forText:searchEngineURLTemplate:)', 'CYLSearchURLCompletion.address')
 ANDROID_ONLY |= {f'{bar}.searchIconLoadProgress', f'{bar}.preferredSearchIconEngine', f'{bar}.searchIconAnimatesFramesWithoutEngine',

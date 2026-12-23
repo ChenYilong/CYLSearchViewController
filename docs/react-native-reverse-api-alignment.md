@@ -15,7 +15,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-11-29 | First table: only the names the forward table's rows hold | 75 |
 | 2026-11-30 | Hand entries for the rest, checked against the iOS sources | 99 |
 
-Rows: 482; counterpart 447, N/A 32, TODO 3; score 99/100 (counterpart or N/A / rows).
+Rows: 478; counterpart 444, N/A 31, TODO 3; score 99/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -291,13 +291,13 @@ Rows: 482; counterpart 447, N/A 32, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchListView.suggestionCachePolicy` | Where submitted queries are kept (`suggestionCachePolicy`): "none" (default), "userDefaults", "database" or "sandboxFile". | `CYLSearchView.suggestionCachePolicy` (of the controller's search page) |
 | `CYLSearchListView.suggestions` | The launch area (the core's suggestion area, shown under the bar while the text is empty): these tags while there is no history, then the history, with its title and clear button (`suggestions`, `showsSuggestionsForEmptyQuery`). | `CYLSearchController.suggestions` |
 | `CYLSearchListView.supportsSwipeToDismissSearch` | A swipe from the edge ends the search (`supportsSwipeToDismissSearch`; Android: the predictive back swipe). | `CYLSearchController.supportsSwipeToDismissSearch`, `CYLSearchView.supportsSwipeToDismissSearch` |
-| `CYLSearchLoadErrorPage` | — | `CYLSearchLoadErrorPage`, `CYLSearchLoadErrorPage.init(state:container:)` |
+| `CYLSearchLoadErrorPage` | — | `CYLSearchLoadErrorPage`, `CYLSearchLoadErrorPage.init(state:container:)`, `CYLSearchPageLoadCoordinator.container`, `CYLSearchPageLoadCoordinator.errorPage` |
 | `CYLSearchLoadErrorPage.message` | — | TODO |
 | `CYLSearchLoadErrorPage.onRetry` | — | `CYLSearchBarView.loadRetryHandler`, `CYLSearchLoadErrorPage.retryHandler` |
 | `CYLSearchLoadErrorPage.placeholderStyle` | — | `CYLSearchLoadErrorPage.scenario` |
 | `CYLSearchLoadErrorPage.retryTitle` | — | TODO |
 | `CYLSearchLoadErrorPage.state` | — | `CYLSearchLoadErrorPage.isShowing` |
-| `CYLSearchLoadProgressHUD` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD`, `CYLSearchLoadProgressHUD.hud`, `CYLSearchLoadProgressHUD.init(state:container:)` |
+| `CYLSearchLoadProgressHUD` | — | `CYLSearchBarView.bindLoadState(_:hudContainer:)`, `CYLSearchLoadProgressHUD`, `CYLSearchLoadProgressHUD.hud`, `CYLSearchLoadProgressHUD.init(state:container:)` and 2 more |
 | `CYLSearchPageLifecycle` | — | `CYLSearchPageLifecycle` |
 | `CYLSearchPageLifecycle.cancelTeardown` | — | `CYLSearchPageLifecycle.cancelTeardown(_:identifier:)` |
 | `CYLSearchPageLifecycle.onPageDealloc` | — | `CYLSearchPageLifecycle.onPageDealloc(_:teardown:)` |
@@ -305,21 +305,17 @@ Rows: 482; counterpart 447, N/A 32, TODO 3; score 99/100 (counterpart or N/A / r
 | `CYLSearchPageLoadCoordinator` | — | `CYLSearchPageLoadCoordinator`, `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` |
 | `CYLSearchPageLoadCoordinator.addressChanged` | — | `CYLSearchPageLoadCoordinator.addressChanged(_:)` |
 | `CYLSearchPageLoadCoordinator.beginRefreshing` | — | `CYLSearchPageLoadCoordinator.beginRefreshing()` |
-| `CYLSearchPageLoadCoordinator.errorPage` | — | `CYLSearchPageLoadCoordinator.container`, `CYLSearchPageLoadCoordinator.errorPage` |
 | `CYLSearchPageLoadCoordinator.historyChanged` | — | `CYLSearchPageLoadCoordinator.historyChanged(canGoBack:canGoForward:)` |
 | `CYLSearchPageLoadCoordinator.pageFailed` | — | `CYLSearchPageLoadCoordinator.pageFailed(_:description:)` |
 | `CYLSearchPageLoadCoordinator.pageFinished` | — | `CYLSearchPageLoadCoordinator.pageFinished(_:)` |
 | `CYLSearchPageLoadCoordinator.pageLeft` | — | `CYLSearchPageLoadCoordinator.pageLeft()` |
 | `CYLSearchPageLoadCoordinator.pageStarted` | — | `CYLSearchPageLoadCoordinator.pageStarted(_:)` |
 | `CYLSearchPageLoadCoordinator.progressChanged` | — | `CYLSearchPageLoadCoordinator.progressChanged(_:)` |
-| `CYLSearchPageLoadCoordinator.progressHUD` | — | `CYLSearchPageLoadCoordinator.container`, `CYLSearchPageLoadCoordinator.progressHUD` |
-| `CYLSearchPageLoadCoordinator.refreshControl` | — | `CYLSearchPageLoadCoordinator.scrollView` |
-| `CYLSearchPageLoadCoordinator.refreshHandler` | — | `CYLSearchPageLoadCoordinator.refreshHandler` |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | — | `CYLSearchPageLoadCoordinator.scrollView`, `CYLSearchPageLoadCoordinator.refreshHandler` |
 | `CYLSearchPageLoadCoordinator.retry` | — | `CYLSearchPageLoadCoordinator.retry()` |
 | `CYLSearchPageLoadCoordinator.retryHandler` | — | `CYLSearchPageLoadCoordinator.retryHandler` |
 | `CYLSearchPageLoadCoordinator.searchBarView` | — | `CYLSearchPageLoadCoordinator.searchBarView` |
 | `CYLSearchPageLoadCoordinator.state` | — | `CYLSearchPageLoadCoordinator.state` |
-| `CYLSearchPageLoadCoordinator.stop` | — | N/A: iOS releases the coordinator instead (`deinit` removes the refresh header) |
 | `CYLSearchPageLoadPhase` | — | `CYLSearchPageLoadPhase` |
 | `CYLSearchPageLoadPhase.Failed` | — | `CYLSearchPageLoadPhase.failed` |
 | `CYLSearchPageLoadPhase.Finished` | — | `CYLSearchPageLoadPhase.finished` |

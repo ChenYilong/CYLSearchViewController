@@ -1,7 +1,8 @@
 // Web view support of the Android core on HarmonyOS, without views: the scheme completion of a URL field
 // (`CYLSearchURLCompletion`) and the state machine of a page load (`CYLSearchPageLoadState`, `CYLSearchPageLoadPhase`). The
 // events keep the names of the Android `CYLSearchPageLoadCoordinator`; a container reports them from its `Web` component and
-// shows what the state says. `CYLSearchPageLoadCoordinator` (CYLSearchPageLoadCoordinator.ets) drives them together.
+// shows what the state says. The coordinator (HUD, error page, refresh) is `CYLSearchPageLoadCoordinator`, in
+// CYLSearchPageLoadCoordinator.ets.
 
 // MARK: - Pure logic (begin): no ArkUI, no kit; harmonyos/scripts/host-logic-test.mjs runs it with Node.
 

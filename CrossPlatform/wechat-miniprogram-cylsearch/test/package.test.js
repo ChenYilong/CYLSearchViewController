@@ -34,7 +34,7 @@ test('the entry exports the three core modules with the iOS names', () => {
 
 test('src has four components (search bar, search, refresh button, navigation bar) and the core modules', () => {
   const components = fs.readdirSync(src).filter((name) => fs.existsSync(path.join(src, name, 'index.json')));
-  assert.deepStrictEqual(components.sort(), ['cyl-search', 'cyl-search-bar', 'cyl-search-navigation-bar', 'cyl-search-refresh-button']);
+  assert.deepStrictEqual(components.sort(), ['cyl-search', 'cyl-search-bar', 'cyl-search-load-error-page', 'cyl-search-navigation-bar', 'cyl-search-refresh-button']);
   assert.deepStrictEqual(fs.readdirSync(path.join(src, 'core')).sort(), ['CYLSearchBar.js', 'CYLSearchBarView.js', 'CYLSearchController.js', 'CYLSearchIconEngines.js',
     'CYLSearchLoadErrorPage.js', 'CYLSearchLoadProgressHUD.js', 'CYLSearchNavigationBar.js', 'CYLSearchPageLifecycle.js', 'CYLSearchPageLoadCoordinator.js', 'CYLSearchPageLoadState.js', 'CYLSearchResources.js', 'CYLSearchTableViewController.js', 'CYLSearchTagListStyle.js', 'CYLSearchURLCompletion.js',
     'CYLSearchView.js']);

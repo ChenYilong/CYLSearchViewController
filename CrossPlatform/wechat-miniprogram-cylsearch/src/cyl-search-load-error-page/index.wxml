@@ -1,0 +1,6 @@
+<!-- The error page of a failed page load: the message, the failure hint and the Retry button (accessibility label: the button text). -->
+<view wx:if="{{showing}}" class="cyl-load-error">
+  <view class="cyl-load-error-message">{{message || defaultMessage}}</view>
+  <view wx:if="{{hint}}" class="cyl-load-error-hint">{{hint}}</view>
+  <view class="cyl-load-error-retry" role="button" aria-label="{{retryLabel}}" bindtap="onRetry">{{retryLabel}}</view>
+</view>

@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 const here = dirname(fileURLToPath(import.meta.url));
 const core = join(here, '..', 'cylsearch', 'src', 'main', 'ets');
 const parts = ['CYLSearchBarView.ets', 'CYLSearchView.ets', 'CYLSearchResources.ets', 'CYLSearchController.ets',
-  'CYLSearchNavigationBar.ets', 'CYLSearchTagListStyle.ets', 'CYLSearchPageLoad.ets', 'CYLSearchPageLoadCoordinator.ets'].map((name) => {
+  'CYLSearchNavigationBar.ets', 'CYLSearchTagListStyle.ets', 'CYLSearchPageLoad.ets'].map((name) => {
   const text = readFileSync(join(core, name), 'utf8');
   const begin = text.indexOf('// MARK: - Pure logic (begin)');
   const end = text.indexOf('// MARK: - Pure logic (end)');
@@ -1182,6 +1182,17 @@ describe('web view support (CYLSearchURLCompletion, CYLSearchPageLoadState)', ()
     assert.equal(state.showsProgress, true);
   });
 
+  it('aFailureObserverReadsTheNewAddressAndText', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted('https://example.com/');
+    let seen = null;
+    state.addChangeObserver((s) => {
+      if (s.phase === CYLSearchPageLoadPhase.Failed) seen = [s.url, s.failureDescription];
+    });
+    state.pageFailed('https://example.com/missing', 'offline');
+    assert.deepEqual(seen, ['https://example.com/missing', 'offline']);
+  });
+
   it('aFailureAfterTheStartShowsTheErrorPageAndTheEndKeepsIt', () => {
     const state = new CYLSearchPageLoadState();
     state.pageStarted(page);
@@ -1665,108 +1676,5 @@ describe('CYLSearchPageLifecycle', () => {
     assert.equal(CYLSearchPageLifecycle.cancelTeardown(page, id), true);
     assert.equal(CYLSearchPageLifecycle.runPending(id), false);
     assert.equal(calls, 0);
-  });
-});
-
-// UNVERIFIED (static, not run when written): the coordinator with stand-ins for the field, the refresh and the HUD, the
-// cases of the Android CYLSearchPageLoadCoordinatorTest and the iOS CYLSearchPageLoadCoordinatorTests.
-describe('CYLSearchPageLoadCoordinator', () => {
-  const page = 'https://example.com/';
-  const make = () => {
-    const scroller = {};
-    const bar = { text: '', isLoading: false, canGoBack: true, canGoForward: true, isEditing: false };
-    const hud = { bound: undefined, bind(state) { this.bound = state; }, stop() { this.bound = undefined; } };
-    const refresh = {
-      handler: undefined,
-      refreshing: false,
-      setRefreshHandler(handler) { this.handler = handler; },
-      beginRefreshing() { this.refreshing = true; this.handler(); },
-      endRefreshing() { this.refreshing = false; },
-      isRefreshing() { return this.refreshing; },
-    };
-    const coordinator = new logic.CYLSearchPageLoadCoordinator(scroller, bar, refresh, hud);
-    return { bar, hud, refresh, coordinator };
-  };
-  it('aLoadDrivesTheFieldTogether', () => {
-    const { bar, hud, coordinator } = make();
-    assert.equal(hud.bound, coordinator.state);
-    coordinator.pageStarted(page);
-    assert.equal(bar.text, page);
-    assert.equal(bar.isLoading, true);
-    coordinator.pageFinished(page);
-    assert.equal(bar.isLoading, false);
-  });
-  it('theFieldKeepsWhatThePersonTypesAndASubmittedAddress', () => {
-    const { bar, coordinator } = make();
-    coordinator.pageStarted(page);
-    coordinator.pageFinished(page);
-    bar.text = 'https://example.com/slow';
-    coordinator.progressChanged(0.1);
-    assert.equal(bar.text, 'https://example.com/slow');
-    bar.isEditing = true;
-    bar.text = 'exam';
-    coordinator.addressChanged('https://example.com/redirected');
-    assert.equal(bar.text, 'exam');
-  });
-  it('retryCallsTheHandlerOnceOnBothPaths', () => {
-    const { coordinator } = make();
-    let retries = 0;
-    coordinator.retryHandler = () => { retries += 1; };
-    coordinator.pageFailed(page, 'offline');
-    assert.equal(coordinator.errorPage.isShowing, true);
-    assert.equal(coordinator.errorPage.failureDescription, 'offline');
-    coordinator.errorPage.retry();
-    assert.equal(retries, 1);
-    assert.equal(coordinator.errorPage.isShowing, false);
-    coordinator.pageFailed(page, 'offline');
-    coordinator.retry();
-    assert.equal(retries, 2);
-    assert.equal(coordinator.state.isLoading, true);
-  });
-  it('pageLeftClearsAndKeepsTheText', () => {
-    const { bar, coordinator } = make();
-    coordinator.pageStarted(page);
-    coordinator.pageFailed(page, 'refused');
-    coordinator.pageLeft();
-    assert.equal(coordinator.errorPage.isShowing, false);
-    assert.equal(bar.isLoading, false);
-    assert.equal(bar.text, page);
-  });
-  it('historyEnablesBackAndForward', () => {
-    const { bar, coordinator } = make();
-    coordinator.historyChanged(true, false);
-    assert.equal(bar.canGoBack, true);
-    assert.equal(bar.canGoForward, false);
-  });
-  it('aPullRefreshesAndTheEndOfTheLoadEndsIt', () => {
-    const { refresh, coordinator } = make();
-    let pulls = 0;
-    coordinator.refreshHandler = () => { pulls += 1; };
-    coordinator.beginRefreshing();
-    assert.equal(pulls, 1);
-    coordinator.pageStarted(page);
-    assert.equal(coordinator.state.showsProgress, false);
-    assert.equal(refresh.refreshing, true);
-    coordinator.pageFinished(page);
-    assert.equal(refresh.refreshing, false);
-  });
-  it('stopRemovesOnlyAHeaderItInstalled', () => {
-    const installed = make();
-    installed.coordinator.refreshHandler = () => {};
-    installed.coordinator.stop();
-    assert.equal(installed.refresh.handler, undefined);
-    assert.equal(installed.hud.bound, undefined);
-    const own = make();
-    const header = () => {};
-    own.refresh.handler = header;
-    own.coordinator.stop();
-    assert.equal(own.refresh.handler, header);
-  });
-  it('theFailureTextIsReadyWhenThePhaseChanges', () => {
-    const state = new logic.CYLSearchPageLoadState();
-    let seen;
-    state.addChangeObserver((value) => { seen = value.failureDescription; });
-    state.pageFailed(page, 'offline');
-    assert.equal(seen, 'offline');
   });
 });

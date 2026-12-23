@@ -45,6 +45,7 @@ export {
   CYLSearchViewDelegate,
   CYLSearchViewSettings
 } from './src/main/ets/CYLSearchView';
+export { CYLSearchPageLoadCoordinator } from './src/main/ets/CYLSearchPageLoadCoordinator';
 export { CYLSearchLoadErrorPageView } from './src/main/ets/CYLSearchLoadErrorPageView';
 export { CYLSearchBar } from './src/main/ets/CYLSearchBar';
 export {
@@ -57,8 +58,6 @@ export {
   CYLSearchPageLoadState,
   CYLSearchURLCompletion
 } from './src/main/ets/CYLSearchPageLoad';
-export { CYLSearchPageLoadCoordinator } from './src/main/ets/CYLSearchPageLoadCoordinator';
-export type { CYLSearchPageRefresh } from './src/main/ets/CYLSearchPageLoadCoordinator';
 export {
   CYLSearchController,
   CYLSearchControllerDelegate,

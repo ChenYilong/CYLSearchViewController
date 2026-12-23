@@ -26,6 +26,18 @@ class CYLSearchPageLoadStateTest {
     }
 
     @Test
+    fun aFailureObserverReadsTheNewAddressAndText() {
+        val state = CYLSearchPageLoadState()
+        state.pageStarted(page)
+        var seen: List<String?>? = null
+        state.addChangeObserver {
+            if (it.phase == CYLSearchPageLoadPhase.Failed) seen = listOf(it.url, it.failureDescription)
+        }
+        state.pageFailed("https://example.com/missing", "offline")
+        assertEquals(listOf("https://example.com/missing", "offline"), seen)
+    }
+
+    @Test
     fun aLoadStartsProgressesAndFinishes() {
         val state = CYLSearchPageLoadState()
         state.pageStarted(page)

@@ -1,176 +1,185 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 
 import 'cyl_search_load_error_page.dart';
 import 'cyl_search_load_progress_hud.dart';
+import 'cyl_search_view.dart';
 import 'cyl_search_web_support.dart';
 
-/// What the address field of a [CYLSearchPageLoadCoordinator] takes.
-typedef CYLSearchPageAddressBarValues = ({
-  String? text,
-  bool isLoading,
-  bool canGoBack,
-  bool canGoForward,
-  VoidCallback onBeginEditing,
-  VoidCallback onEndEditing,
-});
-
-/// Drives what a page shows while it loads, together (iOS and Android `CYLSearchPageLoadCoordinator`): the address field
-/// ([searchBarView]), the progress ([progressHUD]), the error page ([errorPage], with Retry) and pull to refresh
-/// ([onRefresh]). The container is the `child` of those two widgets. The app reports the web view's events: [pageStarted],
-/// [progressChanged], [pageFinished], [pageFailed], [pageLeft], and [addressChanged] / [historyChanged] for the field.
-/// Listen to the coordinator (a [ListenableBuilder]) to rebuild the bar. Call [dispose] when the page goes away.
+/// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+///
+/// Drives the address field, the progress bar, the error page and pull to refresh of a page together (iOS and Android `CYLSearchPageLoadCoordinator`); put [errorPage] in the tree.
 class CYLSearchPageLoadCoordinator extends ChangeNotifier {
-  /// A coordinator for one page; the views take its values, so it needs no arguments.
-  CYLSearchPageLoadCoordinator();
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// A coordinator for the page in [container], with the scroll controller of the page and the address field when it has them.
+  CYLSearchPageLoadCoordinator({required this.container, this.scrollView, CYLSearchBarWidgetController? searchBarView})
+      : _searchBarView = searchBarView;
 
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The widget around the page (the web view); the progress bar and the error page are laid over it.
+  final Widget container;
+
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The controller of the scrollable inside [container], for pull to refresh; null for a page without it.
+  final ScrollController? scrollView;
+
+  CYLSearchBarWidgetController? _searchBarView;
+  String? _shownURL;
+  Completer<void>? _pull;
+  final _refreshKey = GlobalKey<RefreshIndicatorState>();
+
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The address field, or null: its text follows the page's address; [state] `isLoading` and [canGoBack] feed its widget.
+  CYLSearchBarWidgetController? get searchBarView => _searchBarView;
+  set searchBarView(CYLSearchBarWidgetController? value) {
+    _searchBarView = value;
+    _shownURL = null;
+    _render();
+  }
+
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
   /// The state the views show: the phase, the address, the progress, the failure.
   final CYLSearchPageLoadState state = CYLSearchPageLoadState();
 
-  /// Called by the error page's Retry button and by [retry]: load the failed address again here.
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// Whether the page can go back, set by [historyChanged]; pass it to [CYLSearchBarView.canGoBack] and rebuild on this notifier.
+  bool canGoBack = true;
+
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// Whether the page can go forward, set by [historyChanged]; pass it to [CYLSearchBarView.canGoForward].
+  bool canGoForward = true;
+
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The progress bar over [container] (a [CYLSearchLoadProgressHUD] that follows [state]).
+  CYLSearchLoadProgressHUD get progressHUD => CYLSearchLoadProgressHUD(state: state, child: _page);
+
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The error page over [progressHUD], shown while the load failed; its Retry button runs the steps of [retry].
+  CYLSearchLoadErrorPage get errorPage => CYLSearchLoadErrorPage(state: state, retryHandler: _retried, child: progressHUD);
+
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// Called by the error page's Retry button and by [retry]: load the failed address again here (a web view's `reload`).
   VoidCallback? retryHandler;
 
-  /// Called on each pull of [onRefresh] and by [beginRefreshing]: reload the page here; the refresh ends with
-  /// [pageFinished], [pageFailed] or [pageLeft].
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// Non-null (with a [scrollView]) adds pull to refresh at the next build, null removes it; called on each pull, it reloads the page.
   VoidCallback? refreshHandler;
 
-  String? _shownURL;
-  String? _text;
-  bool _textTaken = false;
-  bool _editing = false;
-  bool _canGoBack = true;
-  bool _canGoForward = true;
-  bool _disposed = false;
-  Completer<void>? _refresh;
+  Widget get _page => refreshHandler != null && scrollView != null
+      ? RefreshIndicator(key: _refreshKey, onRefresh: _pulled, child: container)
+      : container;
 
-  /// What the address field takes: its text follows the address, except while the person edits it. Pass the values to a
-  /// `CYLSearchBarView`. `text` is a new address only until it was read and the next event came, else null: the native bar
-  /// puts a non-null text over what the person typed on every rebuild.
-  CYLSearchPageAddressBarValues get searchBarView {
-    _textTaken = _text != null;
-    return (
-      text: _text,
-      isLoading: state.isLoading,
-      canGoBack: _canGoBack,
-      canGoForward: _canGoForward,
-      onBeginEditing: _beganEditing,
-      onEndEditing: _endedEditing,
-    );
-  }
-
-  /// The progress bar over [child].
-  Widget progressHUD({required Widget child}) => CYLSearchLoadProgressHUD(state: state, child: child);
-
-  /// The error page over [child]: its Retry button leaves the failure, then [retryHandler] runs.
-  Widget errorPage({required Widget child}) =>
-      CYLSearchLoadErrorPage(state: state, retryHandler: _retried, child: child);
-
-  /// For the `RefreshIndicator` of your scroll view: a pull calls [refreshHandler] and completes when the load ends.
-  Future<void> onRefresh() {
-    beginRefreshing();
-    return _refresh?.future ?? Future<void>.value();
-  }
-
-  /// A page starts to load, a reload too: the error page goes away, the field shows [url] and its stop button.
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// A page starts to load, a reload too: the error page goes away, the field shows [url], the progress bar starts.
   void pageStarted(String? url) {
     state.pageStarted(url);
     _render();
   }
 
-  /// The load progress, 0 to 1. Ignored while the error page shows.
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The load progress, 0 to 1; progress below 1 before [pageStarted] starts the loading state too; ignored while the error page shows.
   void progressChanged(double progress) {
     state.progressChanged(progress);
     _render();
   }
 
-  /// The load ended: the progress bar and the refresh end. After [pageFailed] the error page stays.
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The load ended: the progress bar and the refresh indicator end; after [pageFailed] the error page stays.
   void pageFinished(String? url) {
     state.pageFinished(url);
     _render();
   }
 
-  /// The page could not be loaded: the error page shows with [description].
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The page could not be loaded: the error page covers [container] with [description]; its Retry button runs [retry]'s steps.
   void pageFailed(String? url, String? description) {
     state.pageFailed(url, description);
     _render();
   }
 
-  /// The page is gone and nothing loads. The field keeps its text.
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The page is gone and nothing loads: the progress bar, the error page and the refresh indicator go away; the field keeps its text.
   void pageLeft() {
     state.pageLeft();
     _render();
   }
 
-  /// The address changed without a new load (a redirect, Back, a fragment).
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// The address changed without a new load being reported (a redirect, Back, a fragment): the field shows [url].
   void addressChanged(String? url) {
     state.addressChanged(url);
     _render();
   }
 
-  /// Enables the field's back and forward buttons.
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// Whether the page can go back and forward in its history: sets [canGoBack] and [canGoForward] and notifies.
   void historyChanged({required bool canGoBack, required bool canGoForward}) {
-    _canGoBack = canGoBack;
-    _canGoForward = canGoForward;
+    this.canGoBack = canGoBack;
+    this.canGoForward = canGoForward;
     notifyListeners();
   }
 
-  /// What the error page's Retry button does: the loading state starts, [retryHandler] is called.
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// What the error page's Retry button does: the error page goes away, the loading state starts, [retryHandler] is called.
   void retry() {
     state.retryStarted();
     _retried();
   }
 
-  /// Starts a refresh and calls [refreshHandler], like a pull. Nothing without a handler or while refreshing.
+  /// UNVERIFIED (static, not analyzed or run: no Dart SDK on the writing machine).
+  ///
+  /// Shows the refresh indicator and calls [refreshHandler], like a pull; nothing without [refreshHandler] and [scrollView].
   void beginRefreshing() {
-    if (refreshHandler == null || state.isRefreshing) return;
-    _refresh = Completer<void>();
-    state.refreshStarted();
-    _render();
-    refreshHandler?.call();
+    if (refreshHandler == null) return;
+    _refreshKey.currentState?.show();
   }
 
-  @override
-  void dispose() {
-    if (_disposed) return;
-    _disposed = true;
-    refreshHandler = null;
-    _endRefresh();
-    super.dispose();
-  }
-
+  // The error page already ran `retryStarted`.
   void _retried() {
     _render();
     retryHandler?.call();
   }
 
-  void _beganEditing() {
-    _editing = true;
-    _text = null;
+  Future<void> _pulled() {
+    final pull = _pull ??= Completer<void>();
+    state.refreshStarted();
+    _render();
+    refreshHandler?.call();
+    return pull.future;
   }
 
-  void _endedEditing() => _editing = false;
-
-  void _endRefresh() {
-    final refresh = _refresh;
-    _refresh = null;
-    if (refresh != null && !refresh.isCompleted) refresh.complete();
-  }
-
+  // The field's text, the end of the refresh indicator, and the listeners (the stop button, back and forward).
   void _render() {
-    // A web view reports events after its page left the tree.
-    if (_disposed) return;
-    // Only an address the field has not shown yet: between a submit and the start of its page the state still holds the old
-    // address, and the text the person or the app put into the field stays.
     final url = state.url;
-    if (url != null && url != _shownURL && !_editing) {
+    if (url != null && url != _shownURL) {
       _shownURL = url;
-      _text = url;
-      _textTaken = false;
-    } else if (_textTaken) {
-      _text = null;
+      _searchBarView?.setText(url);
     }
-    if (!state.isRefreshing) _endRefresh();
+    if (!state.isRefreshing) {
+      _pull?.complete();
+      _pull = null;
+    }
     notifyListeners();
   }
 }

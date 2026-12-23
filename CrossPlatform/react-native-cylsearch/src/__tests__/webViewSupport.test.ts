@@ -117,6 +117,18 @@ describe('CYLSearchURLCompletion and CYLSearchPageLoadState', () => {
     assert.equal(state.isRefreshing, false);
   });
 
+  it('aFailureObserverReadsTheNewAddressAndText', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageStarted('https://example.com/');
+    let seen: (string | null)[] | null = null;
+    state.addChangeObserver((s) => {
+      if (s.phase === CYLSearchPageLoadPhase.Failed)
+        seen = [s.url, s.failureDescription];
+    });
+    state.pageFailed('https://example.com/missing', 'offline');
+    assert.equal(String(seen), 'https://example.com/missing,offline');
+  });
+
   it('aLoadStartsProgressesAndFinishes', () => {
     const state = new CYLSearchPageLoadState();
     state.pageStarted(page);

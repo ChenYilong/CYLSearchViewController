@@ -274,3 +274,14 @@ test('anAddressChangeKeepsThePhase', () => {
   state.addressChanged(null);
   assert.equal(state.url, "https://example.com/#section");
 });
+
+test('aFailureObserverReadsTheNewAddressAndText', () => {
+  const state = new CYLSearchPageLoadState();
+  state.pageStarted('https://example.com/');
+  let seen = null;
+  state.addChangeObserver((s) => {
+    if (s.phase === CYLSearchPageLoadPhase.Failed) seen = [s.url, s.failureDescription];
+  });
+  state.pageFailed('https://example.com/missing', 'offline');
+  assert.deepEqual(seen, ['https://example.com/missing', 'offline']);
+});
