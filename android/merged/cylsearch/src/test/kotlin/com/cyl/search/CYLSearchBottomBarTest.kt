@@ -71,6 +71,12 @@ class CYLSearchBottomBarTest {
     }
 
     @Test
+    fun aLargeSystemTextMakesTheFieldTaller() {
+        assertEquals(44f, CYLSearchBottomBar.fieldHeight(activity, 17f), 0f)
+        assertTrue(CYLSearchBottomBar.fieldHeight(activity, 34f) > 44f)
+    }
+
+    @Test
     fun theDefaultBarIsUnchanged() {
         val bar = CYLSearchBarView(activity)
         assertFalse(bar.isBottomSearchBar)
