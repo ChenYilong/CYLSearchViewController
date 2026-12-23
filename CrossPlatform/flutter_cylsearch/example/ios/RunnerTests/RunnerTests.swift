@@ -10,7 +10,7 @@ import XCTest
 class RunnerTests: XCTestCase {
 
   func testBottomBarKeepsItsLookThroughAnUpdate() throws {
-    try XCTSkipUnless(CYLSearchBarView.responds(to: NSSelectorFromString("bottomSearchBarWithPlaceholder:")),
+    try XCTSkipUnless((CYLSearchBarView.self as AnyObject).responds(to: NSSelectorFromString("bottomSearchBarWithPlaceholder:")),
                       "the CYLSearchViewController release in use has no BottomSearchBar component")
     let engine = FlutterEngine(name: "RunnerTests")
     let arguments: [String: Any] = ["bottomSearchBarStyle": true, "embedsInNavigationBar": false]

@@ -417,6 +417,9 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     /// A BottomSearchBar owns its look, its close button and its missing search button: the defaults would undo them.
     private var ownsLook = false
+    /// The field colors the bottom style was created with.
+    private var styleFill: UIColor?
+    private var styleBorder: UIColor?
 
     /**
      * The core's `bottomSearchBar(placeholder:)`; nil, with one message in debug builds, when the app did not add the
@@ -457,6 +460,8 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             bar = bottom
             bar.frame = frame
             ownsLook = true
+            styleFill = bar.fieldBackgroundColor
+            styleBorder = bar.fieldBorderColor
         } else {
             bar = CYLSearchBarView(frame: frame)
         }
@@ -721,8 +726,8 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
                 style.font = font
                 if ownsLook {
                     // An appearance replaces the whole field look: what it leaves out stays the bottom style's.
-                    style.textFieldBackgroundColor = style.textFieldBackgroundColor ?? bar.fieldBackgroundColor
-                    style.textFieldBorderColor = style.textFieldBorderColor ?? bar.fieldBorderColor
+                    style.textFieldBackgroundColor = style.textFieldBackgroundColor ?? styleFill
+                    style.textFieldBorderColor = style.textFieldBorderColor ?? styleBorder
                 }
                 bar.appearanceStyle = style
             }

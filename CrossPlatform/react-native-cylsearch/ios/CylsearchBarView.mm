@@ -36,6 +36,9 @@ using namespace facebook::react;
   // component is linked): such a bar owns its look, its close button and its missing search button.
   BOOL _bottomStyle;
   BOOL _ownsLook;
+  // The field colors the bottom style was created with.
+  UIColor *_styleFill;
+  UIColor *_styleBorder;
   // The `optionsJSON` and the image name of the navigation button applied last.
   NSString *_navigationOptions;
   NSString *_navigationImageName;
@@ -305,8 +308,8 @@ using namespace facebook::react;
       }
       if (_ownsLook) {
         // An appearance replaces the whole field look: what it leaves out stays the bottom style's.
-        appearance.textFieldBackgroundColor = appearance.textFieldBackgroundColor ?: _bar.fieldBackgroundColor;
-        appearance.textFieldBorderColor = appearance.textFieldBorderColor ?: _bar.fieldBorderColor;
+        appearance.textFieldBackgroundColor = appearance.textFieldBackgroundColor ?: _styleFill;
+        appearance.textFieldBorderColor = appearance.textFieldBorderColor ?: _styleBorder;
       }
       _bar.appearanceStyle = appearance;
     } else {
@@ -416,6 +419,8 @@ using namespace facebook::react;
   }
   _bar.delegate = self;
   _bar.embedsInNavigationBar = NO;
+  _styleFill = _bar.fieldBackgroundColor;
+  _styleBorder = _bar.fieldBorderColor;
   _navigationOptions = nil;
   _navigationImageName = nil;
   if (!editing) {

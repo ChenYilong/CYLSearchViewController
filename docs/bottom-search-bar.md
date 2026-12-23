@@ -182,7 +182,8 @@ calls stay public, so the add-on is how to get the room right and nothing enforc
 On Flutter, React Native and the mini program the bar draws 12 of the side distance itself, so a smaller `sideInset` has
 no effect. On iOS the Flutter and React Native add-ons take UIKit's
 tab bar (49 plus the safe area) as the covered height, and the Flutter demo is not offered until a release has the
-component. The React Native overlap with the keyboard needs
+component. These iOS values are UNVERIFIED on a running build (only the React Native glass tab bar frame was
+measured, 83 on iPhone 17 iOS 27.2). The React Native overlap with the keyboard needs
 React Native 0.86 or later in an edge-to-edge app.
 
 TODO:
