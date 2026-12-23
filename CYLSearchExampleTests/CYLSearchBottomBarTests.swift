@@ -480,6 +480,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         // plain view with no code of this library: docs/bottom-search-bar.md.
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "UIKit's keyboard guide does not turn on the iPad")
         Self.orientations = .allButUpsideDown
+        // Here, not in the defer below: a skip while the keyboard is raised leaves before that one is registered.
+        defer { Self.orientations = .portrait }
         allowLandscape()
         let page = UIViewController()
         _ = show(page)
@@ -517,7 +519,11 @@ final class CYLSearchBottomBarTests: XCTestCase {
         guard #available(iOS 16.0, *) else { return }
         window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
         window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
-        spin(2.5)
+        // A busy machine turns late: wait for the window's size, then for the keyboard and the layout to follow.
+        let landscape = orientations != .portrait
+        let deadline = Date(timeIntervalSinceNow: 10)
+        while (window.bounds.width > window.bounds.height) != landscape && Date() < deadline { spin(0.5) }
+        spin(1.5)
     }
 
     // What the method added below answers: a method cannot be taken away again, its answer can.
