@@ -1034,7 +1034,7 @@ export function cylSearchBarHandle<T>(
     supported = true,
   }: {
     requests?: ReturnType<typeof cylSearchBarStateRequests<CYLSearchBarState>>;
-    /** False where the native bar lacks the Android-only commands (iOS). */
+    /** False where the native bar lacks the Android-only commands (iOS); `setText` is sent on both. */
     supported?: boolean;
   } = {}
 ): CYLSearchBarHandle {
@@ -1043,8 +1043,10 @@ export function cylSearchBarHandle<T>(
     if (view && supported) command(view);
   };
   return {
-    setText: (text: string, submit = false) =>
-      send((view) => commands.setText(view, text, submit)),
+    setText: (text: string, submit = false) => {
+      const view = native();
+      if (view) commands.setText(view, text, submit);
+    },
     submit: () => send((view) => commands.submit(view)),
     performFirstLevelTap: () =>
       send((view) => commands.performFirstLevelTap(view)),

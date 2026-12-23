@@ -35,7 +35,8 @@ if [ -n "$(find "$REPO/Sources/CYLSearchBar" -name '*.swift' ! -name '._*')" ]; 
     if [ -d "$CHECKOUTS" ]; then
       IFS='
 '
-      for map in $(find "$CHECKOUTS" -path '*/include/module.modulemap'); do
+      maps=$(find "$CHECKOUTS" -path '*/include/module.modulemap')
+      for map in $maps; do
         set -- "$@" -Xcc "-fmodule-map-file=$map"
       done
       for dir in $(find "$CHECKOUTS" -name '*.h' ! -name '._*' | sed 's|/[^/]*$||' | sort -u); do
