@@ -189,6 +189,21 @@ describe('CYLSearchURLCompletion and CYLSearchPageLoadState', () => {
     assert.equal(state.showsProgress, true);
   });
 
+  it('theFailureDescriptionAndAddressAreSetBeforeAnObserverSeesTheFailedPhase', () => {
+    const state = new CYLSearchPageLoadState();
+    let seen: string | null = null;
+    let seenURL: string | null = null;
+    state.addChangeObserver((s) => {
+      if (s.phase === CYLSearchPageLoadPhase.Failed) {
+        seen = s.failureDescription;
+        seenURL = s.url;
+      }
+    });
+    state.pageFailed(page, 'net::ERR_CONNECTION_REFUSED');
+    assert.equal(seen, 'net::ERR_CONNECTION_REFUSED');
+    assert.equal(seenURL, page);
+  });
+
   it('aFailureAfterTheStartShowsTheErrorPageAndTheEndKeepsIt', () => {
     const state = new CYLSearchPageLoadState();
     state.pageStarted(page);
@@ -353,14 +368,14 @@ describe('CYLSearchURLCompletion and CYLSearchPageLoadState', () => {
   });
 });
 
-describe('CYLSearchPageLifecycle (UNVERIFIED registry, deterministic part)', () => {
+describe('CYLSearchPageLifecycle (the deterministic part; Hermes support of the registry is open)', () => {
   it('runsATeardownAtMostOnce', () => {
     let calls = 0;
     const id = CYLSearchPageLifecycle.onPageDealloc({}, () => {
       calls += 1;
     });
-    expect(CYLSearchPageLifecycle.runPending(id)).toBe(true);
-    expect(CYLSearchPageLifecycle.runPending(id)).toBe(false);
+    expect(CYLSearchPageLifecycle['runPending'](id)).toBe(true);
+    expect(CYLSearchPageLifecycle['runPending'](id)).toBe(false);
     expect(calls).toBe(1);
   });
   it('aCancelledTeardownNeverRuns', () => {
@@ -370,7 +385,7 @@ describe('CYLSearchPageLifecycle (UNVERIFIED registry, deterministic part)', () 
     });
     expect(CYLSearchPageLifecycle.cancelTeardown(target, id)).toBe(true);
     expect(CYLSearchPageLifecycle.cancelTeardown(target, id)).toBe(false);
-    expect(CYLSearchPageLifecycle.runPending(id)).toBe(false);
+    expect(CYLSearchPageLifecycle['runPending'](id)).toBe(false);
   });
   it('cancellingOneTeardownOfAPageKeepsTheOtherRegistered', () => {
     const target = {};
@@ -401,5 +416,17 @@ describe('CYLSearchPageLifecycle (UNVERIFIED registry, deterministic part)', () 
     } finally {
       registry.unregister = original;
     }
+  });
+});
+
+describe('a second failure', () => {
+  it('tells the observers of the new text once', () => {
+    const state = new CYLSearchPageLoadState();
+    state.pageFailed('https://a.b/', 'first');
+    const seen: (string | null)[] = [];
+    state.addChangeObserver((s) => seen.push(s.failureDescription));
+    state.pageFailed('https://a.b/', 'second');
+    state.pageFailed('https://a.b/', 'second');
+    expect(seen).toEqual(['second']);
   });
 });

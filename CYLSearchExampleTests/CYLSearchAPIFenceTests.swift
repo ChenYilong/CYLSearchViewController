@@ -12,6 +12,7 @@
 
 import UIKit
 import XCTest
+import CYLBottomSearchBar
 import CYLSearchViewController
 import CYLTableViewPlaceHolder
 import CollectionViewClassifyMenu
@@ -594,4 +595,18 @@ final class CYLSearchAPIFenceTests: XCTestCase {
         let _: CGFloat = CYLSearchTagListStyle.tagContentHorizontalInset
         let _: (String) -> CYLTagBackgroundStyle = CYLSearchTagListStyle.backgroundStyle(named:)
     }
+}
+
+// The optional CYLBottomSearchBar component.
+private final class FenceBottomBarGeometry: NSObject, CYLSearchBottomBarGeometry {
+    func bottomBarRestingGap(in _: UIView) -> CGFloat { 0 }
+    func bottomBarSideInset(in _: UIView) -> CGFloat { 0 }
+    func bottomBarCoveredHeight(in _: UIView) -> CGFloat { 0 }
+}
+
+@MainActor private func fenceBottomBar(page: UIViewController) {
+    let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+    let fadeColor = bar.bottomFadeColor
+    bar.bottomFadeColor = fadeColor
+    bar.installAtBottom(of: page, scrollView: nil)
 }

@@ -1,0 +1,264 @@
+//
+//  CYLSearchBottomBar.swift
+//  CYLSearchViewController
+//
+//  The BottomSearchBar style of `CYLSearchBarView` (docs/bottom-search-bar.md): the bar floats above the tab bar and rides on
+//  the keyboard. Its public API is in Sources/CYLBottomSearchBar. The design follows Orca's BottomSearchBar (MIT), written anew in UIKit.
+//
+
+import UIKit
+
+/**
+ * The room a docked bar leaves around itself, asked at every layout. The optional `CYLBottomSearchBar` component supplies it
+ * from the host's `CYLSearchBottomBarGeometry`.
+ */
+@_spi(CYLBottomBar) public struct CYLSearchBottomBarRoom {
+
+    let restingGap: CGFloat
+    let sideInset: CGFloat
+    let coveredHeight: CGFloat
+
+    /**
+     * The three values, in points.
+     */
+    public init(restingGap: CGFloat, sideInset: CGFloat, coveredHeight: CGFloat) {
+        self.restingGap = restingGap
+        self.sideInset = sideInset
+        self.coveredHeight = coveredHeight
+    }
+}
+
+extension CYLSearchBarView {
+
+    // The BottomSearchBar style's internals. The public API is the optional `CYLBottomSearchBar` component's (its SwiftPM
+    // product, the pod's `BottomBar` subspec).
+
+    /**
+     * A bar of the BottomSearchBar style, not yet placed; `bottomSearchBar(placeholder:)` is the public factory.
+     */
+    @_spi(CYLBottomBar) public static func makeBottomBarStyle(placeholder: String?) -> CYLSearchBarView {
+        let bar = CYLSearchBarView(frame: .zero)
+        bar.bottomBar = CYLSearchBottomBar()
+        bar.isPlacedByCore = true
+        bar.placeholder = placeholder
+        bar.showsSearchButton = false
+        bar.searchBarStyle = .plain
+        bar.searchIcon = CYLSearchResources.magnifierIcon
+        bar.fieldHeight = CYLSearchBottomBar.controlSize
+        bar.fieldShadowOpacity = 0
+        bar.fieldBackgroundColor = CYLSearchBottomBar.fillColor
+        bar.fieldBorderColor = CYLSearchBottomBar.borderColor
+        bar.fieldBorderWidth = 1 / UIScreen.main.scale
+        bar.contentInsets = UIEdgeInsets(top: 0, left: CYLSearchBottomBar.sideMargin, bottom: 0, right: CYLSearchBottomBar.sideMargin)
+        // Around the 44 pt round button: flush with the side margin, and 8 pt from the field.
+        bar.leadingViewMargins = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 6)
+        bar.navigationBackgroundColor = CYLSearchBottomBar.fillColor
+        bar.cancelButtonStyle = .icon
+        bar.clearsTextOnCancel = true
+        bar.textField.clearButtonMode = .never
+        bar.textStateChanged()
+        return bar
+    }
+
+    /**
+     * The color of the fade behind a BottomSearchBar, nil for none; `bottomFadeColor` is the public property.
+     */
+    @_spi(CYLBottomBar) public var bottomBarFadeColor: UIColor? {
+        get { bottomBar?.fadeColor }
+        set { bottomBar?.fadeColor = newValue; bottomBar?.layout(self) }
+    }
+
+    /**
+     * Places a BottomSearchBar at the bottom of the view, asking `room` at every layout; see `installAtBottom(of:scrollView:)`.
+     */
+    @_spi(CYLBottomBar) public func dockAtBottom(of viewController: UIViewController, scrollView: UIScrollView?,
+                                                 room: @escaping (UIView) -> CYLSearchBottomBarRoom?) {
+        guard let bottomBar else {
+            assertionFailure("installAtBottom(of:scrollView:) needs a bar made with bottomSearchBar(placeholder:)")
+            return
+        }
+        viewController.loadViewIfNeeded()
+        let view: UIView = viewController.view
+        removeFromSuperview()
+        view.addSubview(self)
+        translatesAutoresizingMaskIntoConstraints = false
+        // Above the rows a list adds later.
+        layer.zPosition = 1
+        bottomBar.host = view
+        bottomBar.isDocked = true
+        bottomBar.scrollView = scrollView
+        bottomBar.room = room
+        // Auto Layout moves the bar without laying it out, as with the keyboard: redraw the fade and the list's inset then too.
+        bottomBar.positionObservation = layer.observe(\.position) { [weak self] _, _ in
+            MainActor.assumeIsolated {
+                if let self { self.bottomBar?.layout(self) }
+            }
+        }
+        let bottom = bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -CYLSearchBottomBar.restingGap)
+        bottomBar.bottomConstraint = bottom
+        bottomBar.keyboard = CYLSearchKeyboardOverlap(host: { [weak view] in view }, changed: { [weak self] in
+            self?.bottomBarKeyboardChanged()
+        })
+        NSLayoutConstraint.activate([
+            leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
+            trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
+            bottom,
+        ])
+        // Installed while the keyboard is already up: no notification will say so.
+        if view.window != nil {
+            view.layoutIfNeeded()
+            bottomBar.isKeyboardUp = view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
+            bottomBar.applyGeometry(self, in: view)
+        }
+    }
+
+    private func bottomBarKeyboardChanged() {
+        guard let bottomBar, let host = superview, let keyboard = bottomBar.keyboard else { return }
+        bottomBar.isKeyboardUp = keyboard.overlap > host.safeAreaInsets.bottom
+        bottomBar.applyGeometry(self, in: host)
+        // Posted inside the keyboard's animation: laying out here moves the bar with it.
+        if window != nil { host.layoutIfNeeded() }
+    }
+
+    // The round button gives way to Close while the bar is searching: it has the focus or a query.
+    func updateBottomBarSearching() {
+        guard bottomBar != nil else { return }
+        let searching = textField.isFirstResponder || !(textField.text ?? "").isEmpty
+        // Only what the search hid comes back: a host's `showsLeadingView = false` stays.
+        if searching ? showsLeadingView : bottomBar?.hidLeadingView == true {
+            // The layout fades the round button (alpha), so it animates with the field taking or giving up its room.
+            let apply = {
+                self.showsLeadingView = !searching
+                self.bottomBar?.hidLeadingView = searching
+                self.layoutIfNeeded()
+            }
+            if window != nil {
+                UIView.animate(withDuration: 0.25, animations: apply)
+            } else {
+                apply()
+            }
+        }
+        if searching != showsCancelButton { setShowsCancelButton(searching, animated: window != nil) }
+    }
+}
+
+// The state of a BottomSearchBar.
+@MainActor
+final class CYLSearchBottomBar {
+
+    static let controlSize: CGFloat = 44
+    static let sideMargin: CGFloat = 12
+    static let restingGap: CGFloat = 16
+    static let keyboardGap: CGFloat = 8
+    static let fadeHeight: CGFloat = 36
+    static let fillColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.149, alpha: 1) : UIColor(white: 0.961, alpha: 1) }
+    static let borderColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.98, alpha: 0.09) : UIColor(white: 0.04, alpha: 0.11) }
+
+    var fadeColor: UIColor? = .systemBackground
+    var bottomConstraint: NSLayoutConstraint?
+    var keyboard: CYLSearchKeyboardOverlap?
+    var isKeyboardUp = false
+    var room: ((UIView) -> CYLSearchBottomBarRoom?)?
+    // Whether a room set the side insets, to give the style's own back once it is gone.
+    private var hasRoomSides = false
+    var positionObservation: NSKeyValueObservation?
+    // The view the bar was placed in; in any other the bar is not docked.
+    weak var host: UIView?
+    var isDocked = false
+    var hidLeadingView = false
+    weak var scrollView: UIScrollView? {
+        didSet {
+            guard scrollView !== oldValue else { return }
+            oldValue?.contentInset.bottom -= addedInset
+            oldValue?.verticalScrollIndicatorInsets.bottom -= addedInset
+            addedInset = 0
+        }
+    }
+    private var addedInset: CGFloat = 0
+    // Whether something covers the bottom of the page under the resting bar, as a floating tab bar does, and the gap to it.
+    private var isOverCover = false
+    private var coverGap = CYLSearchBottomBar.restingGap
+    // The fade's opaque part, in the bar's coordinates: taps there are the bar's. Nil without a fade.
+    private(set) var opaqueRect: CGRect?
+    private let fade = CAGradientLayer()
+
+    // Draws the fade and insets the list, after the bar moved or changed size.
+    func layout(_ bar: CYLSearchBarView) {
+        guard isDocked, let host = bar.superview, host === self.host else { return }
+        applyGeometry(bar, in: host)
+        let frame = bar.frame
+        guard frame.height > 0 else { return }
+        if fade.superlayer !== bar.layer { bar.layer.insertSublayer(fade, at: 0) }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        // Clear at the top, the page's color from the bar's top edge on. Over a floating tab bar it ends at that bar's top,
+        // so the rows show in the glass; else it reaches the bottom of the page, behind the keyboard too.
+        let height = Self.fadeHeight + (isOverCover && !isKeyboardUp ? frame.height + coverGap : host.bounds.maxY - frame.minY)
+        fade.frame = CGRect(x: host.bounds.minX - frame.minX, y: -Self.fadeHeight, width: host.bounds.width, height: height)
+        let color = fadeColor?.resolvedColor(with: bar.traitCollection)
+        fade.colors = color.map { [$0.withAlphaComponent(0).cgColor, $0.cgColor] }
+        fade.locations = [0, NSNumber(value: Double(Self.fadeHeight / height))]
+        fade.isHidden = color == nil
+        CATransaction.commit()
+        opaqueRect = color == nil ? nil : CGRect(x: fade.frame.minX, y: 0, width: fade.frame.width, height: height - Self.fadeHeight)
+        // The last row ends above the fade, not under it.
+        insetScrollView(top: frame.minY - (color == nil ? 0 : Self.fadeHeight), in: host)
+    }
+
+    // Where the bar rests and how far it stands off the sides, asked anew each time: a tab bar hides, shrinks or changes style.
+    func applyGeometry(_ bar: CYLSearchBarView, in host: UIView) {
+        let room = room?(host)
+        var constant = -Self.keyboardGap
+        // A cover is what a host names, or what grows the page's safe area beyond the window's, as a tab bar does.
+        let system = host.window.map { host.safeAreaInsets.bottom > $0.safeAreaInsets.bottom + 0.5 } ?? false
+        isOverCover = (room?.coveredHeight ?? 0) > 0 || system
+        coverGap = room?.restingGap ?? Self.restingGap
+        if !isKeyboardUp {
+            let covered = room?.coveredHeight ?? 0
+            let gap = room?.restingGap ?? Self.restingGap
+            constant = -(max(0, covered - host.safeAreaInsets.bottom) + gap)
+        }
+        if let bottomConstraint, abs(bottomConstraint.constant - constant) > 0.1 { bottomConstraint.constant = constant }
+        guard room != nil || hasRoomSides else { return }
+        hasRoomSides = room != nil
+        let side = room?.sideInset ?? Self.sideMargin
+        if bar.contentInsets.left != side || bar.contentInsets.right != side {
+            bar.contentInsets.left = side
+            bar.contentInsets.right = side
+        }
+    }
+
+    private func insetScrollView(top: CGFloat, in host: UIView) {
+        guard let scrollView, scrollView.window != nil else { return }
+        let edge = scrollView === host ? top : scrollView.convert(CGPoint(x: 0, y: top), from: host).y
+        let covered = scrollView.bounds.maxY - edge
+        // What the system already insets (the tab bar, the home indicator).
+        let system = scrollView.adjustedContentInset.bottom - scrollView.contentInset.bottom
+        let inset = max(0, covered - system)
+        guard abs(inset - addedInset) > 0.5 else { return }
+        let change = inset - addedInset
+        addedInset = inset
+        scrollView.contentInset.bottom += change
+        scrollView.verticalScrollIndicatorInsets.bottom += change
+    }
+
+    // The bar takes back what it added to the list and to itself.
+    func detach(_ bar: CYLSearchBarView) {
+        isDocked = false
+        host = nil
+        bar.layer.zPosition = 0
+        fade.removeFromSuperlayer()
+        if hasRoomSides {
+            hasRoomSides = false
+            bar.contentInsets.left = Self.sideMargin
+            bar.contentInsets.right = Self.sideMargin
+        }
+        scrollView = nil
+        keyboard = nil
+        positionObservation = nil
+        bottomConstraint = nil
+        room = nil
+        isKeyboardUp = false
+        opaqueRect = nil
+    }
+}

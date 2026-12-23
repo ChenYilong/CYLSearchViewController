@@ -346,6 +346,8 @@
     },
     { "name": "discover_styleLabel", "value": "Style: %s" },
     { "name": "discover_styleGlass", "value": "Liquid Glass" },
-    { "name": "discover_styleFlat", "value": "Flat" }
+    { "name": "discover_styleFlat", "value": "Flat" },
+    { "name": "demo_bottomSearchBar", "value": "Bottom search bar" },
+    { "name": "demo_bottomSearchBar_reverse", "value": "Reverse order" }
   ]
 }

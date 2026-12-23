@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 617; implemented or N/A 617, TODO 0; score 100/100.
+Rows: 625; implemented or N/A 618, TODO 7; score 98/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -217,7 +217,7 @@ Rows: 617; implemented or N/A 617, TODO 0; score 100/100.
 | `CYLSearchBarView.clearsTextOnEndEditing` | Ending editing also clears the text (lapism `setTextClearOnClearFocus`). NO by default. | `CYLSearchBarView.clearsTextOnEndEditing` |
 | `CYLSearchBarView.navigationIcon` | A built-in navigation icon. `CYLSearchBarNavigationIconNone` by default. | `CYLSearchBarView.navigationIcon` |
 | `CYLSearchBarView.navigationImage` | A custom navigation icon; it wins over `navigationIcon`. | `CYLSearchBarView.navigationImage` |
-| `CYLSearchBarView.navigationAccessibilityLabel` | What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier. | `CYLSearchBarView.navigationAccessibilityLabel` |
+| `CYLSearchBarView.navigationAccessibilityLabel` | What VoiceOver reads for the navigation button. Defaults to "Back" for the arrow and "Search" for the magnifier; a BottomSearchBar with only a `navigationImage` has no default, so set it then. | `CYLSearchBarView.navigationAccessibilityLabel` |
 | `CYLSearchBarView.navigationBackgroundColor` | A circle drawn behind the navigation icon. Nil (none) by default. | `CYLSearchBarView.navigationBackgroundColor` |
 | `CYLSearchBarView.navigationShadowOpacity` | The shadow of that circle, 0 to 1 (lapism `setNavigationElevation`). 0 by default. | `CYLSearchBarView.navigationShadowOpacity` |
 | `CYLSearchBarView.navigationHandler` | Called on taps on the navigation button, after the delegate. | `CYLSearchBarView.navigationHandler` |
@@ -284,6 +284,7 @@ Rows: 617; implemented or N/A 617, TODO 0; score 100/100.
 | `CYLSearchBarView.isEmbeddedInNavigationBar` | True after `embedInNavigationBar(of:)`: the bar is the title view of a navigation bar and fills its width. | `CYLSearchBarView.isEmbeddedInNavigationBar` |
 | `CYLSearchBarView.intrinsicContentSize` | — | `CYLSearchBarView.intrinsicContentSize` |
 | `CYLSearchBarView.sizeThatFits(_:)` | — | TODO: N/A on HarmonyOS: ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height) |
+| `CYLSearchBarView.point(inside:with:)` | — | TODO: N/A on HarmonyOS: ArkUI sets a touch area in the declaration |
 | `CYLSearchBarView.layoutSubviews()` | — | TODO: N/A on HarmonyOS: ArkUI lays a component out from its declaration |
 | `CYLSearchBarView.textFieldShouldBeginEditing(_:)` | Asks the delegate whether editing may start; a refusal reports a tap instead. | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
 | `CYLSearchBarView.textFieldShouldReturn(_:)` | The return key submits the text. | TODO: N/A on HarmonyOS: a UIKit protocol conformance (ArkUI reports the same events to the model) |
@@ -393,7 +394,7 @@ Rows: 617; implemented or N/A 617, TODO 0; score 100/100.
 | `CYLSearchIconEngines.available` | The engines the app loaded: those registered with the animator registry (what plays a file at run time), or whose CYLAnimatedItem subspec is in the build. The build switch alone misses Rive, SVGA and GIF under Swift Package Manager. | `CYLSearchIconEngines.available` |
 | **class `CYLSearchLoadErrorPage`** | Covers `container` (the view that wraps the web page) with a CYLTableViewPlaceHolder scenario while the state has failed (`CYLSearchPageLoadState.showsFailure`) and removes it when a load starts again or the page is left. Its Retry actio… | `CYLSearchLoadErrorPage` |
 | `CYLSearchLoadErrorPage.retryHandler` | Called after the Retry action started the retry; the app reloads the page here. | `CYLSearchLoadErrorPage.retryHandler` |
-| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | `CYLSearchLoadErrorPageView.scenario` (UNVERIFIED, static: a `@Param` of the view that draws the error page; the model has no placeholder import) |
+| `CYLSearchLoadErrorPage.scenario` | The scenario shown for a failed load: a message with a Retry button by default, and the state's `failureDescription` as a hint above the button when there is one. Set it before the failure. | `CYLSearchLoadErrorPageView.scenario` (not run on a device: a `@Param` of the view that draws the error page; the model has no placeholder import) |
 | `CYLSearchLoadErrorPage.isShowing` | Whether the error page shows now. | `CYLSearchLoadErrorPage.isShowing` |
 | `CYLSearchLoadErrorPage.init(state:container:)` | An error page in `container` that follows `state` until `stop()` or until this object goes. | `new CYLSearchLoadErrorPage(state)` (no container: the page places `CYLSearchLoadErrorPageView`) |
 | `CYLSearchLoadErrorPage.stop()` | Stops following the state and removes the error page. | `CYLSearchLoadErrorPage.stop` |
@@ -428,7 +429,7 @@ Rows: 617; implemented or N/A 617, TODO 0; score 100/100.
 | `CYLSearchPageLoadPhase.failed` | The page could not be loaded. | `CYLSearchPageLoadPhase.Failed` |
 | **class `CYLSearchPageLoadState`** | The state machine of a page load, without views: the events keep the names of the Android `CYLSearchPageLoadCoordinator`. | `CYLSearchPageLoadState` |
 | `CYLSearchPageLoadState.phase` | Where the load stands. | `CYLSearchPageLoadState.phase` |
-| `CYLSearchPageLoadState.addChangeObserver(_:)` | Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search icon of `CYLSearchBarView.bindLoadState(_:)`, a progress bar of the page container); keep the token and pass it to `rem… | `CYLSearchPageLoadState.addChangeObserver` |
+| `CYLSearchPageLoadState.addChangeObserver(_:)` | Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address. Any number of observers (the search icon of `CYLSearchBarView.bindLoadState(_:)`, a progress bar of the p… | `CYLSearchPageLoadState.addChangeObserver` |
 | `CYLSearchPageLoadState.removeChangeObserver(_:)` | Stops the calls of the observer that `addChangeObserver(_:)` returned `token` for. | `CYLSearchPageLoadState.removeChangeObserver` |
 | `CYLSearchPageLoadState.url` | The address of the page that loads, is shown or failed; nil before the first page and after the page was left. | `CYLSearchPageLoadState.url` |
 | `CYLSearchPageLoadState.progress` | The load progress, 0 to 1. | `CYLSearchPageLoadState.progress` |
@@ -653,4 +654,11 @@ Rows: 617; implemented or N/A 617, TODO 0; score 100/100.
 | `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | Makes the settings of `view`; `loadImage` loads the image at a location (a name, a path or a URL of the host) and calls its completion with it, nil when it cannot. | `new CYLSearchViewSettings(…)` |
 | `CYLSearchViewSettings.apply(_:)` | Applies the dictionary. Keys are the property names of `CYLSearchView`: `dividerColor`, `backgroundColor`, `resultsHeaderTextColor`, `suggestionImageTintColor`, `suggestionBackgroundColor`, `suggestionTextColor` (colors as an ARGB number… | `CYLSearchViewSettings.apply` |
 | `CYLSearchViewSettings.state()` | What the view shows now, as plain values: `isActive`, `searchOpen`, `isRefreshing`, `isEmptyViewShowing`, `searchBarMaxY` (points), `filteredSuggestions`, `listsContent` (false while nothing is listed under the bar, so a host may show a… | `CYLSearchViewSettings.state` |
+| **protocol `CYLSearchBottomBarGeometry`** | The room a BottomSearchBar leaves around itself. The bar asks its view controller, else that controller's tab bar controller, at every layout; `CYLTabBarController` answers by default. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | The gap between the bar at rest and what covers the bottom of `view`, in points; 16 without this protocol. Over the keyboard the bar keeps 8. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | The margin between the bar's controls and the left and right safe area edges, in points; 12 without this protocol. It replaces the bar's left and right `contentInsets`. | TODO |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | The height from the bottom of `view` that is covered, such as by a floating tab bar. The bar rests above the larger of this and the bottom safe area; 0 leaves the safe area alone to decide. | TODO |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | A search bar of the BottomSearchBar style: a 44 pt capsule with a magnifier that floats at the bottom of a page, above the tab bar, and rides on the keyboard. Set `navigationImage`, `navigationAccessibilityLabel` and `navigationHandler`… | TODO |
+| `CYLSearchBarView.bottomFadeColor` | The color of the fade behind a BottomSearchBar, the page's background (`systemBackground` by default); nil draws none. Other bars ignore it. | TODO |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | Puts a BottomSearchBar at the bottom of the view controller's view, above the tab bar (16 pt, 21 pt in liquid glass) or the home indicator, and 8 pt above the keyboard, following show, hide and interactive dismissal. `scrollView` gets a… | TODO |
 <!-- harmonyos-api-alignment:end -->

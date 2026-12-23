@@ -346,6 +346,8 @@
     },
     { "name": "discover_styleLabel", "value": "樣式：%s" },
     { "name": "discover_styleGlass", "value": "液態玻璃" },
-    { "name": "discover_styleFlat", "value": "扁平" }
+    { "name": "discover_styleFlat", "value": "扁平" },
+    { "name": "demo_bottomSearchBar", "value": "底部搜尋列" },
+    { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" }
   ]
 }

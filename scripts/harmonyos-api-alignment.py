@@ -29,6 +29,7 @@ NOT_APPLICABLE = {
     'init(nibName:bundle:)': 'not available on iOS either (`@available(*, unavailable)`)',
     'init(style:)': 'not available on iOS either (`@available(*, unavailable)`)',
     'layoutSubviews()': 'ArkUI lays a component out from its declaration',
+    'point(inside:with:)': 'ArkUI sets a touch area in the declaration',
     'sizeThatFits(_:)': 'ArkUI measures a component from its declaration (`intrinsicContentSize` gives the height)',
     'traitCollectionDidChange(_:)': 'system colors (`sys.color.*`) follow the color mode by themselves',
 }
@@ -56,7 +57,7 @@ MANUAL = {
     ('CYLSearchPageLoadPhase', 'CYLSearchPageLoadPhase.loading'): '`CYLSearchPageLoadPhase.Loading`',
     ('CYLSearchPageLoadPhase', 'CYLSearchPageLoadPhase.finished'): '`CYLSearchPageLoadPhase.Finished`',
     ('CYLSearchPageLoadPhase', 'CYLSearchPageLoadPhase.failed'): '`CYLSearchPageLoadPhase.Failed`',
-    ('CYLSearchLoadErrorPage', 'scenario'): '`CYLSearchLoadErrorPageView.scenario` (UNVERIFIED, static: a `@Param` of the view that draws the error page; the model has no placeholder import)',
+    ('CYLSearchLoadErrorPage', 'scenario'): '`CYLSearchLoadErrorPageView.scenario` (not run on a device: a `@Param` of the view that draws the error page; the model has no placeholder import)',
     ('CYLSearchLoadErrorPage', 'init(state:container:)'): '`new CYLSearchLoadErrorPage(state)` (no container: the page places `CYLSearchLoadErrorPageView`)',
     ('CYLSearchLoadProgressHUD', 'hud'): '`CYLSearchLoadProgressHUD.visible` and `CYLSearchLoadProgressHUD.fraction` (ArkUI has no HUD view object; `CYLSearchLoadProgressHUDView` draws them as a 3 vp bar)',
     ('CYLSearchLoadProgressHUD', 'init(state:container:)'): '`new CYLSearchLoadProgressHUD(state)` (no container: the page places `CYLSearchLoadProgressHUDView`)',

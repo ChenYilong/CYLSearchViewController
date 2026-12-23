@@ -44,7 +44,7 @@ class CYLSearchPageLoadState internal constructor() {
     private val observers = mutableListOf<Pair<Any, (CYLSearchPageLoadState) -> Unit>>()
 
     /**
-     * Calls `handler`, on the thread of the event, after `phase` or `progress` changed. Any number of observers (the search
+     * Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address. Any number of observers (the search
      * icon of `CYLSearchBarView.bindLoadState`, a progress bar of the page container); keep the token and pass it to
      * `removeChangeObserver`.
      */
@@ -158,9 +158,13 @@ class CYLSearchPageLoadState internal constructor() {
         failedBeforeStart = if (startReported && (url == null || url == this.url)) null else url
         startReported = false
         isRefreshing = false
-        phase = CYLSearchPageLoadPhase.Failed
+        // The text and the address first: an observer called by the phase change reads both (as on iOS).
+        // A second failure changes no phase, so the observers are told here.
+        val replaced = phase == CYLSearchPageLoadPhase.Failed && (failureDescription != description || (url != null && url != this.url))
         failureDescription = description
         if (url != null) this.url = url
+        phase = CYLSearchPageLoadPhase.Failed
+        if (replaced) notifyObservers()
     }
 
     internal fun pageLeft() {

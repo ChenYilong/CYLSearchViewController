@@ -143,7 +143,7 @@ export class CYLSearchPageLoadState {
   }
 
   /**
-   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed (`addChangeObserver(_:)`). Any number
+   * Calls `handler`, on the thread of the event, after `phase` or `progress` changed, or a second failure replaced the text or address (`addChangeObserver(_:)`). Any number
    * of observers (the search icon of `useCYLSearchLoadState`, a `CYLSearchLoadProgressHUD`); keep the token and pass it to
    * `removeChangeObserver`.
    */
@@ -255,14 +255,23 @@ export class CYLSearchPageLoadState {
   }
 
   pageFailed(url: string | null, description: string | null): void {
+    // A second failure changes no phase, so the observers are told here.
+    const replaced =
+      this.phase === CYLSearchPageLoadPhase.Failed &&
+      (this.failureDescription !== description ||
+        (url != null && url !== this.url));
     this.failedBeforeStart =
       this.startReported && (url == null || url === this.url) ? null : url;
     this.startReported = false;
     this.isRefreshing = false;
-    this.setPhase(CYLSearchPageLoadPhase.Failed);
+    // The text and the address first: an observer called by the phase change reads both (as on iOS).
     this.failureDescription = description;
     if (url != null) {
       this.url = url;
+    }
+    this.setPhase(CYLSearchPageLoadPhase.Failed);
+    if (replaced) {
+      this.notifyObservers();
     }
   }
 
@@ -297,9 +306,10 @@ export class CYLSearchPageLoadState {
 }
 
 /**
- * UNVERIFIED (static, not run): the address field a `CYLSearchPageLoadCoordinator` drives (`searchBarView`): the fields of
+ * Compiled and unit tested, not run on a device: the address field a `CYLSearchPageLoadCoordinator` drives (`searchBarView`): the fields of
  * a `CYLSearchBarView` that follow a page. The app keeps them in its state and passes them as the bar's props `text`,
- * `isLoading`, `canGoBack` and `canGoForward`; `isActive` says the person is editing (`CYLSearchBarState.isActive`).
+ * `isLoading`, `canGoBack` and `canGoForward`; `isActive` says the person is editing (set it from the bar's
+ * `onActiveChange`).
  */
 export type CYLSearchPageLoadBar = {
   text: string;
@@ -310,7 +320,7 @@ export type CYLSearchPageLoadBar = {
 };
 
 /**
- * UNVERIFIED (static, not run): drives what a page shows while it loads, together: the address field, the progress, the
+ * Compiled and unit tested, not run on a device: drives what a page shows while it loads, together: the address field, the progress, the
  * error page and pull to refresh (`CYLSearchPageLoadCoordinator`). The owner of the page reports its events (`pageStarted`,
  * `progressChanged`, `pageFinished`, `pageFailed`, `pageLeft`, `addressChanged`, `historyChanged`); the views follow
  * `state`: `CYLSearchLoadProgressHUD` and `CYLSearchLoadErrorPage` take it as their prop, and a `RefreshControl` takes
@@ -330,11 +340,20 @@ export class CYLSearchPageLoadCoordinator {
   refreshHandler: (() => void) | null = null;
 
   private bar: CYLSearchPageLoadBar | null = null;
+  private readonly onChange: (() => void) | null = null;
   private shownURL: string | null = null;
 
-  constructor(searchBarView: CYLSearchPageLoadBar | null = null) {
+  /**
+   * `onChange` is called after every event: the field is a plain object, so re-render here to draw its new values.
+   */
+  constructor(
+    searchBarView: CYLSearchPageLoadBar | null = null,
+    onChange: (() => void) | null = null
+  ) {
     this.bar = searchBarView;
     this.render();
+    // Set after the first draw: nothing has changed yet, and the owner is still constructing.
+    this.onChange = onChange;
   }
 
   /**
@@ -394,6 +413,7 @@ export class CYLSearchPageLoadCoordinator {
     }
     this.bar.canGoBack = canGoBack;
     this.bar.canGoForward = canGoForward;
+    this.onChange?.();
   }
 
   /** What the error page's Retry button does: the error page goes away, the loading state starts, `retryHandler` is called. */
@@ -403,9 +423,9 @@ export class CYLSearchPageLoadCoordinator {
     this.retryHandler?.();
   }
 
-  /** A pull to refresh, or a refresh from code: shows the indicator (`state.isRefreshing`) and calls `refreshHandler`. Nothing without it. */
+  /** A pull to refresh, or a refresh from code: shows the indicator (`state.isRefreshing`) and calls `refreshHandler`. Nothing without it, or while a refresh runs. */
   beginRefreshing(): void {
-    if (this.refreshHandler == null) {
+    if (this.refreshHandler == null || this.state.isRefreshing) {
       return;
     }
     this.state.refreshStarted();
@@ -416,9 +436,13 @@ export class CYLSearchPageLoadCoordinator {
   // Shows the state in the field; the progress and the error page follow the state themselves.
   private render(): void {
     const bar = this.bar;
-    if (bar == null) {
-      return;
+    if (bar != null) {
+      this.show(bar);
     }
+    this.onChange?.();
+  }
+
+  private show(bar: CYLSearchPageLoadBar): void {
     bar.isLoading = this.state.isLoading;
     // Only an address the field has not shown yet: between a submit and the start of its page the state still holds the old
     // address, and the text the owner put into the field stays.
@@ -431,10 +455,10 @@ export class CYLSearchPageLoadCoordinator {
 }
 
 /**
- * UNVERIFIED (static): runs a teardown when a page object (a web view ref, a page model) is collected (iOS
+ * Compiled and unit tested, not run on a device: runs a teardown when a page object (a web view ref, a page model) is collected (iOS
  * `CYLSearchPageLifecycle`). It uses `FinalizationRegistry` (Hermes support is for the owner to check): the teardown runs
  * asynchronously after the collection, not on the thread the page is freed on as on iOS, and not at all when the app exits
- * first. The teardown must not capture the page itself.
+ * first. The teardown must not capture the page itself. The asynchronous teardown is accepted (owner, 2026-12-23).
  */
 export class CYLSearchPageLifecycle {
   private static nextIdentifier = 1;
@@ -473,7 +497,7 @@ export class CYLSearchPageLifecycle {
   }
 
   /** The registry's callback: runs the teardown of `identifier` if it is still pending, at most once. */
-  static runPending(identifier: number): boolean {
+  private static runPending(identifier: number): boolean {
     const teardown = CYLSearchPageLifecycle.pending.get(identifier);
     if (teardown === undefined) {
       return false;

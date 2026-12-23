@@ -20,6 +20,12 @@ def read(path):
         return handle.read().replace('\r\n', '\n')
 
 
+def without_function_types(line):
+    """`line` without a leading `Function` return type, so that `Function` is never read as a member name."""
+    line = re.sub(r'<[^=;]*\bFunction\b[^=;]*>', '', line)
+    return re.sub(r'\bFunction(?=\s*[(<])', '', line)
+
+
 def code_lines(text):
     """The lines of a Dart or TypeScript source without comments and with empty string literals, so braces can be counted."""
     text = re.sub(r'/\*.*?\*/', lambda m: '\n' * m.group(0).count('\n'), text, flags=re.S)
@@ -134,7 +140,7 @@ VIEW_OBJECTS = {
     'CYLSearchView': 'searchBarView dividerView suggestionsTableView suggestionsTagView emptyResultsView resultsTableView suggestionCacheHeaderView suggestionCacheTitleLabel clearSuggestionCacheButton emptySuggestionsView',
     'CYLSearchController': 'searchBar searchResultsController tableView swipeGestureRecognizer',
 }
-UIKIT_MEMBERS = ('layoutSubviews', 'intrinsicContentSize', 'sizeThatFits', 'traitCollectionDidChange', 'tintColorDidChange',
+UIKIT_MEMBERS = ('layoutSubviews', 'point', 'intrinsicContentSize', 'sizeThatFits', 'traitCollectionDidChange', 'tintColorDidChange',
                  'safeAreaInsetsDidChange', 'encodeRestorableState', 'decodeRestorableState', 'accessibilityPerformEscape',
                  'gestureRecognizerShouldBegin', 'gestureRecognizer', 'didMoveToSuperview', 'didMoveToWindow')
 

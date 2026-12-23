@@ -18,6 +18,8 @@ let package = Package(
     ],
     products: [
         .library(name: "CYLSearchViewController", targets: ["CYLSearchViewController"]),
+        // The BottomSearchBar style: the core plus CYLTabBarController. A product, not a trait: any consumer can select it.
+        .library(name: "CYLBottomSearchBar", targets: ["CYLBottomSearchBar"]),
     ],
     dependencies: [
         .package(url: "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git", from: "1.0.1"),
@@ -39,7 +41,7 @@ let package = Package(
             // repository root with the sources and the resources named; everything else is excluded.
             path: ".",
             exclude: [
-                "CrossPlatform", "android", "harmonyos", "docs", "build", "scripts", "CYLSearchExample",
+                "Sources/CYLBottomSearchBar", "CrossPlatform", "android", "harmonyos", "docs", "build", "scripts", "CYLSearchExample",
                 "CYLSearchExampleTests", "CYLSearchExample.xcodeproj",
                 "CYLSearchViewController", "Examples", "CYLSearchViewController.podspec",
                 "CYLSearchViewController.base", "Resources/instructions.md", "Resources/Resources.base",
@@ -52,6 +54,15 @@ let package = Package(
                 .linkedFramework("UIKit"),
                 .linkedLibrary("sqlite3"),
             ]
+        ),
+        .target(
+            name: "CYLBottomSearchBar",
+            dependencies: [
+                "CYLSearchViewController",
+                .product(name: "CYLTabBarController", package: "CYLTabBarController-Swift"),
+                .product(name: "CYLUtilsKit", package: "CYLTabBarController-Swift"),
+            ],
+            path: "Sources/CYLBottomSearchBar"
         ),
     ],
     swiftLanguageModes: [.v5]

@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CollectionViewClassifyMenu-Swift.git",
       "state" : {
-        "revision" : "23eda4cc9fa060d297f7e9e30e80c0d7fc4927c5",
-        "version" : "1.0.1"
+        "revision" : "f5edd65745cee8aabbbfe67e9eb11a3156f7ab90",
+        "version" : "1.0.5"
       }
     },
     {
@@ -14,8 +14,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLDeallocBlockExecutor-Swift.git",
       "state" : {
-        "revision" : "55d6df17c5081041174cb632eb7a0d359d2c4f4f",
-        "version" : "1.4.1"
+        "revision" : "b31af7edd6a5d6d8c6d1ed46a0e1e7f4803c9417",
+        "version" : "1.5.3"
       }
     },
     {
@@ -23,8 +23,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLSearchViewController-Swift.git",
       "state" : {
-        "revision" : "0d3da7de11c9c69c379b627c2e3bb2ffd307d47c",
-        "version" : "0.1.0"
+        "revision" : "488538021820df33c688a76d2ba1711002e427ac",
+        "version" : "0.1.5"
       }
     },
     {
@@ -32,8 +32,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
       "state" : {
-        "revision" : "f72ee86a64394eeb6a177c4fc3e358fdc6753418",
-        "version" : "1.100.6"
+        "revision" : "2a7b3d39fead272949829d1407dadc298a65068c",
+        "version" : "1.101.2"
       }
     },
     {
@@ -41,8 +41,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTableViewPlaceHolder-Swift.git",
       "state" : {
-        "revision" : "bcac92beadbca292e8d7fd2e6e1978256d07602f",
-        "version" : "2.0.0"
+        "revision" : "3b9806ae8273d5b40e32c4bc2f0c782dda2550c5",
+        "version" : "2.0.4"
       }
     },
     {
@@ -59,8 +59,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/rive-app/rive-ios.git",
       "state" : {
-        "revision" : "1cc05ff11cf9a7d1cf25a3987b40225769f98e66",
-        "version" : "6.31.0"
+        "revision" : "a81bc04167f53d33cf1947d8d2a05f428edbce81",
+        "version" : "6.32.1"
       }
     },
     {

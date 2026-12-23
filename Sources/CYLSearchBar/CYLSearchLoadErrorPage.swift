@@ -34,6 +34,7 @@ public final class CYLSearchLoadErrorPage: NSObject {
     @objc public private(set) var isShowing = false
 
     private weak var state: CYLSearchPageLoadState?
+    private var shownDescription: String?
     private weak var container: UIView?
     private var token: NSObject?
     private var pageView: UIView?
@@ -51,6 +52,8 @@ public final class CYLSearchLoadErrorPage: NSObject {
 
     private func follow(_ state: CYLSearchPageLoadState) {
         if state.showsFailure {
+            // A second failure: the page is built again with its text.
+            if isShowing, state.failureDescription != shownDescription { hide() }
             show()
         } else {
             hide()
@@ -60,6 +63,7 @@ public final class CYLSearchLoadErrorPage: NSObject {
     private func show() {
         guard !isShowing, let container else { return }
         var components = CYLPlaceholderScenarioCatalog.components(for: scenario)
+        shownDescription = state?.failureDescription
         // The state's own text (the error the web view reported) goes before the last component, the Retry button.
         if let text = state?.failureDescription, !text.isEmpty, !components.isEmpty {
             components.insert(CYLPlaceholderComponent.hint(text: text), at: components.count - 1)

@@ -26,8 +26,11 @@ class CYLSearchLoadErrorPage {
     this.state = state;
     const apply = (value) => {
       const showing = Boolean(value.showsFailure);
-      const changed = showing !== this.isShowing;
+      // Also a second failure while the page shows: its text changed.
+      const description = showing ? value.failureDescription : undefined;
+      const changed = showing !== this.isShowing || description !== this.shownDescription;
       this.isShowing = showing;
+      this.shownDescription = description;
       if (changed && typeof this.onChange === 'function') this.onChange(this);
     };
     this.token = state.addChangeObserver(apply);

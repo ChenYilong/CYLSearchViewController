@@ -5,6 +5,25 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-22): pending work after pull requests 95, 93 and 96 (branch `chore/pending-tasks-after-pr93`)
+
+- Context: pull requests 95 (`5417f1a7`), 93 (`f0578ab5`) and 96 (`5159ae91`) were squash-merged into `master`; 90 was merged before (`fff97f63`). This branch is the only one that tracks what they left open; the checklist is the description of its draft pull request.
+- Requirements: read every description, comment and review thread; carry over each missing point; then do what can be done and verified on this Mac.
+- Prompt (verbatim): "Merge all open PRs into the master/main branch.after ci is green. fix merge conflict . For each open PR you merge, perform the following steps: Read the descriptions and comment sections of all PRs ready for merging; pay attention to comments that have been reviewed but not marked as resolved; identify any missing points; and move all pending tasks to the comment section of a new branch you create. In the PR description, ensure that this operation creates only a single branch to track the remaining tasks. Once all merges are complete, begin reading the description section of the newly created PR and start working on the to-do items, and mark as draft , not ready to review."
+- Prompt (English): the original is English.
+- Acceptance: 100 = every item of the checklist is done or signed off by the owner; 60 = the checklist exists and every item that needs only this Mac is done.
+- Done here: the `ios-alignment:begin` marker is back and `docs/ios-api-alignment.md` is regenerated with the ClassifyMenu checkout; the Flutter table generators no longer report a member named after a type (`CYLSearchPageLifecycle.Function`); the `UNVERIFIED` markers are gone from the Android and Flutter error page and lifecycle code, which is compiled and unit tested (not run on a device); the full local CI dry run owed by pull request 96 ran (entry below).
+- Also done: `isShowing` maps to `CYLSearchPageLoadState.showsFailure` in the Flutter and React Native tables; a mini program test collects a page and sees its teardown run.
+- Status (2026-12-22): 60 reached, 100 not. `bash scripts/local-ci.sh` at `123dae44`: 31 passed, 0 failed, 0 not run. Wrapper example builds at `123dae44` (arm64 Mac, Xcode 27.2): Flutter Android passes. Three fail, none from a file changed here: React Native Android (`libs.json` unresolved in the tab bar's `Example-Android/tabpages/build.gradle.kts` line 34, the same line at the old pin `ca4caa27`); Flutter iOS (Swift Package Manager: identity `flutter_cylsearch` does not match the package `cyl_search_view_controller`); React Native iOS (the example `Podfile` pins CYLTableViewPlaceHolder `97b6093b`, 1.1.0, which has no `progressStyle`).
+- Second prompt (verbatim, owner: "continue", relayed by the coordinator): "First re-read PR #100 description and state with gh. Then work what can be done and verified on this Mac, on the #100 branch: (1) the three failing example builds: React Native Android, React Native iOS, Flutter iOS; (2) the two Small items; (3) for draft #99, compare its CYLSearchPageLoadCoordinator with the one #93 put on master and recommend what to keep. Do not merge or close #99 or push to it. Leave Windows, WeChat DevTools, device and owner-decision items unchecked. If a fix belongs in another repository (tab bar, placeholder library), record it on #100 instead of changing that repo."
+- Continued (2026-12-22, built in a clean `/private/tmp` worktree: the vault volume writes `._*` files that break Android and ESLint): React Native iOS now builds (`xcodebuild` Debug, iphonesimulator, BUILD SUCCEEDED): the example `Podfile` takes CYLTableViewPlaceHolder by tag `2.0.4`, the version the core's `Package.swift` names for the `-Swift` mirror, and `Podfile.lock` is refreshed (it still held 1.100.6). React Native Android builds (`./gradlew :app:assembleDebug`, BUILD SUCCESSFUL in 24 minutes): the `libs.json` failure did not come back in a clean worktree, so it was stale build state, not the pin. Flutter iOS still fails on Flutter 3.47 (corrected 2026-12-23, below): Flutter 3.47 (`swift_package_manager.dart`) names a path plugin's symlink after its folder but its SwiftPM package after the plugin name, so the folder must be called like the package; `CrossPlatform/flutter_cylsearch` (plugin `cyl_search_view_controller`) and the tab bar's `CrossPlatform/flutter_cyltabbar` (plugin `cyl_tab_bar_controller`, repository CYLTabBarController) both differ. The `UNVERIFIED` notes of the Flutter and React Native forward rows are gone (each claim was read in the source or a test; Hermes support of `FinalizationRegistry` stays for the owner), and the simulator skill no longer names a Homebrew path.
+- Third prompt (verbatim, the coordinator's message): "Continue: port the three fixes from PR 99 … on the PR #100 branch: failure text set before the Failed phase, Flutter address handed once, Flutter editing check. Keep the master coordinator API; do not merge, close or push to #99. Add or update tests, run local CI, wait for GitHub checks. Also for Flutter iOS: rename our plugin folder CrossPlatform/flutter_cylsearch to the plugin name only if that is self-contained and verifiable here; do not change the CYLTabBarController repo, and record what stays blocked on it."
+- Continued (2026-12-22, ports from PR 99, master's coordinator API kept): (1) the failure description is set before the phase changes to Failed on Flutter, React Native and HarmonyOS (the mini program already did), so an observer called by the phase change reads it; tests on Flutter, React Native and the HarmonyOS host logic. (2) Flutter hands an address to the field once: master's coordinator calls `setText` only when the address differs from the one shown, so there was nothing to port (a test pins it). (3) Flutter editing check: `editingBegan()`, `editingEnded()` and `isEditing` on the coordinator (pass them to `CYLSearchBarView.onBeginEditing` and `onEndEditing`); a new address waits while the person edits and shows when editing ends, like Android's `bar.isActive`. The doc comments of the Flutter coordinator say "Compiled and unit tested, not run on a device" instead of `UNVERIFIED`.
+- Fourth prompt (the coordinator's message, summarized): refresh the tracked Flutter example `Package.resolved` that pins `CYLSearchViewController-Swift` 0.1.0 to a released tag that has the members the plugin uses; verify without the folder rename or a CYLTabBarController change; tag and release nothing.
+- Continued (2026-12-22, Flutter example pins): tag 0.1.5 of `CYLSearchViewController-Swift` has `embedsInNavigationBar`, `showsBackForwardButtons`, `canGoBack`, `canGoForward`, `backForwardButtonStyle` and `liquidGlass`; the file now pins it, with ClassifyMenu 1.0.5, DeallocBlockExecutor 1.5.3, tab bar 1.101.2, placeholder 2.0.4 and Rive 6.32.1 (generated by SwiftPM in a temporary worktree). Check there, with both plugin folders renamed and the tab bar plugin taken from a local copy: `flutter build ios --simulator --debug` shows 0 Swift compiler errors; it then stops at the step `flutter_cyltabbar ref not found in pubspec.yaml`, which is this repository's own build phase `Fetch Rive tab icons` (it needs the `ref:` line a local copy does not have). Not verified in this repository's own layout then.
+- Fifth prompt (owner, verbatim, 2026-12-23): "continue fix all pr to 100 scores" (the coordinator passed on the review of `215f0e61`, comment 7980799584, and the pieces of pull request 99, comment 7980799667).
+- Continued (2026-12-23): Flutter 3.50.4 (a separate copy) builds the iOS example in this repository's own layout with the committed pubspec: `BUILD SUCCEEDED`, `CYLSearchViewController-Swift` 0.1.5. No folder rename is needed; Flutter 3.47 and older still fail. Fixed: the Flutter iOS bridge (`setText`, editing events), the two Flutter coordinator defects, the React Native iOS text prop, the error page texts in four languages, and the ports from pull request 99. Left: a second failure while the error page shows keeps the first text on iOS, HarmonyOS, the mini program and React Native; the owner decisions.
+
 ## DONE (2026-12-18): simslim steps in the simulator skills and example rule 21 (branch `docs/read-tag-before-example-and-ci`)
 
 - Branch: `docs/read-tag-before-example-and-ci`; pull request base: `master`. The rule itself (tag `ci-cd`, `docs/instructions/ci-cd.md`, "Simulators in a local CI dry run") came with #97; see the next entry. This entry covers only what this pull request adds: the steps in the skills `cyl-ci-wait` and `cyl-simulator-run` and rule 21 of `docs/instructions/example-demos.md`, each one line plus a link, so the rule has one home.
@@ -22,6 +41,7 @@ begins and becomes `DONE` when it ends.
 - Acceptance: 100 = the rule is in the tag file, both skills and the example rule, and one full local CI dry run slimmed its own simulator; 60 = the rule and the skill steps are written. Status: DONE (60 reached; the 40 missing points are the TODO below).
 - Evidence: `simslim 0.18.0` (arm64) slimmed a throwaway simulator (173 of 173 services disabled), booted it and took an `xcrun simctl io` screenshot; the simulator was deleted. `bash scripts/local-ci.sh --quick`: 21 passed, 1 failed ("committed tables up to date", only because the tree was uncommitted), 2 not run (no JDK 17, no Flutter). GitHub CI is green at the head of the pull request.
 - TODO (40 points): run the full `bash scripts/local-ci.sh` (without `--quick`) on an arm64 Mac with `simslim` installed, and record the `Simulator` row of its summary.
+- DONE (2026-12-21, the 40 points): the full `bash scripts/local-ci.sh` ran on an arm64 Mac (Xcode 27.2) at `4206fb4f`: 31 passed, 0 failed, 0 not run; `Simulator` row: "slimmed with simslim" (pull request 93, comment 7904472551).
 
 ## TODO (2026-12-18): close the HarmonyOS parity rows of PR #69 (branch `claude/keen-turing-qhxdfg`)
 
@@ -5655,3 +5675,166 @@ Windows. The `tables` job failed on `feat/ios-parity-100` because the eight gene
 - Prompt (verbatim): "Investigate and fix the \"shared CI gap\" in ChenYilong/CYLSearchViewController (iOS + Android share CI)." The exact gap was not named.
 - Finding: AGENTS.md (tag `scripts`) says `bash scripts/check-scripts-registry.sh` must pass, but no workflow and no step of `scripts/local-ci.sh` ran it, so a script without a registry row passed CI on every platform. (`check-commit-message.sh` is a commit-time hook check and `check-maven-gate.sh` asks the network; both stay manual.)
 - Fix: step in the `shellcheck` job of `ios.yml`, matching step in `scripts/local-ci.sh`, rows in `docs/instructions/ci-cd.md` and `scripts/` registry. Checked: registry ok (58 entries), shellcheck and actionlint clean, local-ci parity step passes. Not checked on GitHub yet.
+
+## TODO (2026-12-23): take PR 100 to ready for merge
+
+- Context: owner's order of 2026-12-23 16:58 NZDT, relayed by the coordinator: PR 100 (`chore/pending-tasks-after-pr93`, code head `d9bfa51`) is this session's only task.
+- Requirements: mark the pull request Ready for Review; fix every open review comment and listed score deduction; merge only with base `master`, an independent score of 90 or more on the current head, no unresolved thread and green required checks; compile checks only; no tag, release or publish.
+- Prompt (verbatim): "PR 96 is not in my assignment; gudgeon (ctx_67f94855e8fa) keeps it. Do not touch PR 96. Your task is #100 only (branch chore/pending-tasks-after-pr93, head d9bfa51). Proceed on #100 per the order."
+- Prompt (English): the original is English.
+- Acceptance: 100: every item of the PR body done. 60: the code on the branch compiles and no open review comment is left.
+- Status: in progress. The score is posted on the pull request, not here, so that it names the head it reviewed.
+- Progress: Ready for Review set; Flutter coordinator widget tests added; failure text and address now set before the
+  `Failed` phase on five platforms; CYLTableViewPlaceHolder in the React Native iOS example pinned by commit (lock edited
+  by hand, `pod install` not rerun).
+
+## TODO (2026-12-23): PR 100, second review round
+
+- Context: independent review of head `3b1c38a7` (no blocker; 94.25 for the code).
+- Requirements: fix the page load findings (mini program shared model, React Native recycle, Flutter `text`, `stop()`,
+  second failure, Flutter coordinator, React Native constructor), the small items and the documents, in one push.
+- Prompt (verbatim): "Second round for PR 100. [...] Please fix the list below in one push. Do not merge, do not rename
+  folders, no force push." (English already; from the coordinating session.)
+- Acceptance: 100: every item fixed with a test where one can run; 60: the two-line and SonarCloud items and tests.
+- Status: fixes pushed (`9beb6f2`); `CylsearchBarView.mm` not compiled, Windows and device checks open; see the pull request.
+
+## TODO (2026-12-23): PR 100, third review round
+
+- Context: reviewers scored head `0ede089` at 97.3 for code, tests and docs; no blocker.
+- Requirements: Flutter Discover `setText`, mini program focus on a written-back text, two SonarCloud issues, the
+  HarmonyOS error view redraw, an iOS test of the rebuilt error page, `refreshHandler` after `stop()`, documents, the
+  pull request description, then one React Native iOS compile and one Flutter Android build.
+- Prompt (verbatim): "PR 100 round 3. [...] This list closes the code part. Same branch, same workspace, one push at
+  the end. Do not merge, do not close #99, do not decide the owner's open questions." (English already; from the
+  coordinating session.)
+- Acceptance: 100: every item done, with what did not run named; 60: items 1 to 6 with their light tests.
+- Status: round 3 pushed (`fa282b1`); the owner then decided (22:54 NZDT, "1、2、3、5 同意"): close #99, move the open
+  items to a tracking pull request, `runPending` not public, `launchTagView` N/A on Flutter and React Native,
+  asynchronous teardown accepted; what ran and what is open is in the pull request description.
+
+## TODO (2026-12-22): BottomSearchBar style of CYLSearchBarView (iOS)
+
+- **Branch**: `feat/bottom-search-bar` from `master`. Do not touch PR #99 or #100.
+- **Context**: design reference Orca `mobile/src/components/nav-bar/BottomSearchBar.tsx` (MIT), reimplemented natively, no code copied; owner screenshots, keyboard down and up.
+- **Requirements**: keep the default navigation-bar style unchanged; new BottomSearchBar style above the CYLTabBarController tab bar; on the keyboard when editing; fixed gaps (16 pt at rest, 8 pt over the keyboard); left button configurable, hidden when unset; safe area, keyboard show, hide and interactive dismiss, tab switch, hidden tab bar, rotation, list inset; iOS only, list the other platforms' work; no change in CYLTabBarController; draft PR with screenshots; no merge, no release.
+- **Prompt** (verbatim): "cylsearchbarview 在保留默认嵌入导航栏的样式基础上， 新增样式BottomSearchBar， 嵌入cyltabbar ， 样式描述如下， 用户调用此样式初始化后， cylsearchbarview显示在CYLTabBar 上方， 当点击弹出输入框时候， cylsearchbarview还是和原来一样显示在输入框顶端。 除此之外中间保持固定的间距， ，以下面的效果为准。那么就去 orca的BottomSearchBar实现为准，效果见附件 代码见https://github.com/stablyai/orca/blob/main/mobile/src/components/nav-bar/BottomSearchBar.tsx"
+- **Prompt** (English): keep the default navigation-bar style of CYLSearchBarView and add the style BottomSearchBar, embedded with CYLTabBar: it shows above the tab bar, and on top of the keyboard when the field is tapped, with a fixed gap, following Orca's BottomSearchBar.
+- **Placement rule**: this style floats over the list by design, against "a search bar never covers any view"; inferred from the request, to be confirmed. The list is inset so its last row stays reachable.
+- **Acceptance**: 100 = every requirement verified by tests and simulator screenshots, local CI green, documents, draft PR. 60 = the style builds, tests pass, screenshots keyboard down and up.
+- **Status** (2026-12-22): implemented, 8 tests in `CYLSearchBottomBarTests` pass, screenshots in docs/bottom-search-bar.md, draft PR open.
+  Score 85/100 (pass). Local CI on `484e553`: 28 passed, 3 failed (stale parity tables, two missing HarmonyOS strings, an old menu row count); the three were fixed and rerun green on `8e8ef24`.
+  Missing: (5) iOS 15 to 18, iPad keyboards, device, real rotation; (4) VoiceOver, tab switching and interactive dismiss have no test; (3) the macOS GitHub jobs had not finished; (3) the rule departures in docs/bottom-search-bar.md wait for the owner.
+  Remaining: the TODO sections of docs/bottom-search-bar.md.
+
+## DONE (2026-12-23): PR #101 to 90 points and ready for review
+
+- **Branch**: `feat/bottom-search-bar`. Do not merge or release; do not touch PR #99 or #100.
+- **Context**: draft PR #101 (BottomSearchBar, entry of 2026-12-22) stands at 85/100. No general pull request scoring rule was found in this repository, so the rubric below is that entry's acceptance and its four missing-point lines.
+- **Requirements**: show the screenshots in the documentation itself; score the PR, list what loses points, fix until at least 90, without counting untested things; report `Example build and analyze` and SonarCloud on the head; mark ready for review only when the score is 90 or more and checks are green.
+- **Prompt** (verbatim): "直接把截图放进文档中 并修复pr分数到90分，然后标记为ready to review"
+- **Prompt** (English): put the screenshots directly into the document, bring the PR score to 90, then mark it ready for review.
+- **Rubric** (fixed before the work; 85 already earned):
+
+| Missing item | Points |
+|:---|---:|
+| Tests pass and screenshot on an iOS 17.5 iPhone (flat tab bar) | 1 |
+| Tests pass and screenshot on an iPad | 2 |
+| Real interface rotation, not a window resize | 1 |
+| A physical device, and iOS 15, 16, 18 | 1 |
+| Tab switching tested | 1 |
+| Interactive keyboard dismissal seen mid-drag | 1 |
+| Accessibility tree order and hidden controls checked | 1 |
+| VoiceOver on a device | 1 |
+| All GitHub checks pass on the head | 2 |
+| SonarCloud analyzed the head with no open issue | 1 |
+| The owner accepts the departures from project rules | 3 |
+
+- **Screenshots**: embedded from the image repository (tag `assets`), not committed here; `scripts/check-screenshot-labels.sh` fails an added image.
+- **Acceptance**: 100 = all rows; 90 = ready for review.
+- **Status** (2026-12-23): 89/100, draft. Earned: iOS 17.5 (1), iPad (2), rotation (1), tab switching (1), interactive
+  dismissal (1), accessibility tree (1), so 92 on the rubric; minus 3 for a defect the rubric did not foresee: the example's
+  raised plus button takes taps over the bottom of the field (docs/bottom-search-bar.md).
+  Missing: the defect (3); physical device and iOS 15, 16, 18 (1); VoiceOver on a device (1); all GitHub checks on the head
+  (2); SonarCloud analysis of the head (1); the owner's acceptance of the rule departures (3).
+  CI on `159777a`: `Unit tests` was cancelled 4 times with no GitHub runner; the other checks passed, local CI 31/31.
+  Update (2026-12-23): the checks and SonarCloud then passed on `cf7ca65`; the score was 92/100 and the PR was marked ready.
+
+## TODO (2026-12-23): BottomSearchBar in liquid glass
+
+- **Branch**: `feat/bottom-search-bar` (PR #101). Do not merge or release; do not change CYLTabBarController.
+- **Context**: with the liquid glass tab bar the page's content passes under it, and the raised plus button reaches above the safe area.
+- **Requirements**: a geometry protocol in the core (no CYLTabBarController import; defaults 16 / 12 unchanged); conformance in the example; side insets match the glass tab bar; a larger gap than flat; the bar fully above the tab bar and tappable while content passes under it; fade and list inset checked; minimize-on-scroll checked; screenshots of both styles from the image repository.
+- **Prompt** (verbatim): "advisor还需要考虑液态样式的时候的cyltabbar安全区，液态cyltabbar底部安全区左右安全区以及cylsearchbar与cyltabbar的间距在液态样式下要比扁平样式时更多。如有必要core核心层可以将cyltabbar作为可选的依赖项，通过版本管理工具比如spm是traits选择在cyl bottomsearchbar样式时引入cyltabbar。或者通过面向协议编程的方式不引入cyltabbar但通过协议约束安全区"
+- **Prompt** (English): handle the CYLTabBar safe area in liquid glass: its bottom and side insets, and a larger gap between the search bar and the tab bar than in the flat style; if needed make CYLTabBar an optional dependency (SwiftPM trait), or constrain the safe area through a protocol without importing it.
+- **Prompt** (verbatim, added): "特别考虑液态玻璃 允许内容穿透tabbar时候 cylsearchbar 也应在cyltabbar之上"
+- **Prompt** (English): in liquid glass, when content passes through the tab bar, the search bar must still be above CYLTabBar.
+- **Acceptance**: a hit test on the real CYLTabBarController shows the whole bar is tappable in liquid glass; tests pass in liquid and flat; screenshots; anything not run is marked UNVERIFIED.
+- **Prompt** (verbatim, added): "cyltabbar 加号按钮可以压住cylsearch"
+- **Prompt** (English): the CYLTabBar plus button may overlap the search bar.
+- **Prompt** (verbatim, added): "我已经决定，cylsearchbar 的core 将 引入cyltabbar 作为可选组件，在 bottombar场景下必须引入该组件，以完成高度与间隔的默认配置。"
+- **Prompt** (English): the core takes CYLTabBar as an optional component; the bottom bar requires it, for the default height and gaps. This replaces "the core imports no tab bar".
+- **Status** (2026-12-23): implemented as the optional component `CYLBottomSearchBar` (pod subspec `BottomBar`). Glass side
+  margin 21, gap 21, the raised button may overlap; flat 16 / 12 unchanged. 11 tests pass on iOS 26.5 and iPadOS 26.5, 10 and
+  1 skipped on iOS 17.5; SwiftPM and CocoaPods consumers build with the component on and off. UNVERIFIED in glass: hidden tab
+  bar, rotation, interactive dismissal, a second iPhone width, a device.
+  Later the same day (PR #101, `0bd2eba`): a pushed page hiding the tab bar, rotation and a second width were checked.
+
+## TODO (2026-12-23): PR #101 to 90 or more on the current head, then merge
+
+- **Branch**: `feat/bottom-search-bar` (PR #101, base `master`). Deadline 2026-12-23 19:58 NZDT.
+- **Context**: the last score on the pull request (95) was given for an older head. A review of `ea1dcff` gave 92/100 and found
+  that a `CYLTabBarController` subclass cannot override the bottom bar's geometry.
+- **Requirements**: fix every open comment and deduction that code can fix; score only from a reviewer that did not write the
+  code; merge only when the base is `master`, the score is 90 or more on the head, no thread is open and checks are green.
+- **Prompt** (owner's order as dispatched, English): own this pull request until merged; reach 90 or more, then keep going
+  toward 100; test locally on the Mac (compile checks, not full suites); do not wait for CI before reporting.
+- **Acceptance**: 100 = every deduction closed, including a device, VoiceOver and the owner's acceptance of the rule
+  departures; 60 = subclass override fixed and checked.
+- **Status** (2026-12-23): the three geometry methods are `open` (checked by a subclass in the tests), a tab bar at the top
+  no longer counts as covering the bottom, and `CYLSearchBottomBarTests` passed 12/12 on iPhone 17 and 17 Pro Max (iOS 26.5,
+  glass, with a temporary rotation check) and iPhone 15 (iOS 17.5, flat). The score of the final head is recorded on the pull
+  request, not here. Open: a physical device with iOS 15, 16, 18; VoiceOver on a device; the owner's acceptance of the rule
+  departures; the iPad run of the new test.
+
+
+Update (2026-12-23 17:45 NZDT, owner, sent from the group chat): "continue fix all pr to 100 scores". A second independent
+review of `0bd2eba` scored it 81.5/100 (pull request comment 7980799653); merge held. Fixed with tests: list inset ends
+above the fade, fade reaches the bottom when nothing covers it, taps in the opaque strip, keyboard state after a reinstall,
+no "Back" label, podspec parity by subspec, API fence, documents. `CYLSearchBottomBarTests` 16/16 on iOS 17.5, 26.5, 27.2.
+The new tests were not run against the old code first (machine load). Open: restitched screenshots (image repository), the
+demo gradient and the rule exceptions (owner), device and iOS 15, 16, 18.
+
+Prompts of this entry, verbatim:
+
+- 2026-12-23 16:58 NZDT (owner's order as the worker received it): "Owner's direct order, 23 Dec 2026 16:58 NZDT. Deadline
+  19:58 NZDT today (run `date` first). You own this PR until merged." followed by the merge rules now in Requirements.
+- 2026-12-23 17:45 NZDT (owner, sent from the group chat): "continue fix all pr to 100 scores"
+- 2026-12-23 evening (the coordinator's task): "Independent review (not the author) scored PR 101 head 93b0e488 at 86/100.
+  Fix the code-fixable deductions, then ask for a fresh independent re-score; do not self-score; do not merge until 90+ on
+  the new head, green required checks, zero threads. No force push."
+
+Result of the third review: fixed the host's hidden leading view, the undock on removal or reparenting, the SPI
+documentation blocks and the superseded screenshot. Not done: a minimum CYLTabBarController version in the podspec (the
+owner's rule in docs/Release.md is that the podspec names no version; needs the owner's yes) and a CocoaPods check in CI
+(the owner's rule keeps CocoaPods commands out of CI).
+
+Fourth review of `93b0e488` (relayed from the group room), fixed in the same push: the fade ends at the top of what covers
+the bottom (a named cover or one the safe area holds), its sides take taps, `.arrow` keeps its "Back" label, the parity
+script also rejects a root-level tab bar dependency, the documentation coverage script reads the component.
+`docs/instructions/search-bar-placement.md` still says the exception waits for confirmation: the owner has not answered.
+
+- Update 2026-12-23 22:2x: `CYLSearchBottomBarTests` 22 of 22 on iPhone 17 (iOS 26.5), glass and flat. The first run failed
+  one new test in both styles (bar installed while the keyboard is up kept the 16 pt gap); fixed by applying the geometry
+  again after the keyboard check. Not run: `scripts/local-ci.sh`, iOS 17.5 and 27.2, a physical device.
+
+- Owner decision 2026-12-23 22:50 NZDT: "A" (accept the new bottom style as it is, plain page background; B was a gradient
+  background as in the default style). A includes: (1) the bar floats over the list and holds no fixed place; (2) no search
+  button, the keyboard's Search key does it; (3) light gray fill with a thin border, different from the default style;
+  (4) the example page is plain white, no gradient. It approves no merge. `a651cfc` pushed before the pictures (sessions
+  were being ended on this Mac).
+
+- Owner order 2026-12-23 22:14 NZDT, verbatim: "Place screenshots and description table in the relevant docs; if appropriate,
+  place them in the corresponding Git repository for image resources." Done: `bottom-search-bar-states-20261223.png` (8
+  states from `a651cfc` plus temporary test code), image repository commit `e17e5b6`; two tables in
+  `docs/bottom-search-bar.md`; README updated.
+

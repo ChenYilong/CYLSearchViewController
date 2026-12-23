@@ -87,6 +87,20 @@ Page({
 });
 ```
 
+### Page load coordinator and the field
+
+`CYLSearchPageLoadCoordinator` drives a field through the component's own model, the one supported wiring: pass
+`this.selectComponent('#bar').model` as `searchBarView` and bind the values it sends with `setData`.
+
+```html
+<cyl-search-bar id="bar" value="{{searchBarText}}" isLoading="{{searchBarIsLoading}}"
+  canGoBack="{{searchBarCanGoBack}}" canGoForward="{{searchBarCanGoForward}}" showsBackForwardButtons />
+```
+
+```js
+onReady() { this.coordinator = new CYLSearchPageLoadCoordinator(this, undefined, this.selectComponent('#bar').model); }
+```
+
 ### `<cyl-search-bar>` (iOS `CYLSearchBarView`)
 
 | Property | Default | Meaning |

@@ -24,3 +24,5 @@
 "demo.style.liquid" = "Liquid Glass";
 "demo.style.flat" = "Flat";
 "demo.style.hint" = "Switches the tab bar and the tag lists between Liquid Glass and flat";
+"demo.bottomSearchBar" = "Bottom search bar";
+"demo.bottomSearchBar.reverse" = "Reverse order";

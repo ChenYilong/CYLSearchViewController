@@ -530,7 +530,7 @@ The other two manifests (`CYLSearchExample/Packages/ExampleDependencies/Package.
 | Framework, library | UIKit, sqlite3 | `linkedFramework`, `linkedLibrary` | Same |
 | Sources | `Sources/CYLSearchBar/**/*.swift` | `sources: ["Sources/CYLSearchBar"]`, `instructions.md` excluded | Same |
 | Resources | `Resources/CYLSearchViewController.bundle` | `.copy`, read through `Bundle.module` | Same 58 files; self-check 43 images, 258 strings |
-| Dependencies | ClassifyMenu, CYLAnimatedItem, CYLBadge, CYLTableViewPlaceHolder/Core, CYLDeallocBlockExecutor; no version | the same 5 products from 4 mirrors, with `from:` floors | Same set |
+| Dependencies | subspec `Core` (default): ClassifyMenu, CYLAnimatedItem/Engine, CYLBadge, CYLTableViewPlaceHolder/Core, CYLDeallocBlockExecutor; subspec `BottomBar`: Core and CYLTabBarController/Core; no version | products `CYLSearchViewController` (the same 5) and `CYLBottomSearchBar` (core plus the tab bar), with `from:` floors | Same set |
 | Conditional code | - | 4 `#if canImport` blocks | Import names only; no feature body is compiled out |
 | Animation engines | subspecs LottieSwift, PAG, Rive, SVGA, GIF | tab bar mirror traits | See the next table |
 | Privacy manifest | none | none | Same (not a migration gap) |

@@ -1,6 +1,6 @@
-// UNVERIFIED (static, not built): the drawing of `CYLSearchLoadErrorPage`. It uses only placeholder calls that this library already
+// Built with hvigor at commit 7ce2010; `detail`, `revision` and the `ForEach` came later: not built, not run. Not run on a device: the drawing of `CYLSearchLoadErrorPage`. It uses only placeholder calls that this library already
 // makes (`initWithScenario`, `initWithComponents`, `setHandler`, `CYLPlaceholderActions.Retry`) and `CYLPlaceholderScenario.PageLoadFailed`
-// / `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)` named in Index.ets; build it with hvigor before relying on it.
+// / `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)` named in Index.ets.
 import {
   CYLPlaceholderActions,
   CYLPlaceholderComponent,
@@ -28,7 +28,7 @@ struct CYLSearchLoadErrorPageHost {
  * Draws a `CYLSearchLoadErrorPage` (iOS: the placeholder over the container) while `page.isShowing`: `scenario` (iOS
  * `CYLSearchLoadErrorPage.scenario`, `PageLoadFailed` by default; set it before the failure) with a Retry button that calls
  * `page.retry()`. The page's `failureDescription` goes in as the detail of the failed-load components. Place it over the page
- * in a `Stack` and pass `showing` from the state's change observer (this view draws what it is given).
+ * in a `Stack` and pass `showing` and `detail` (`page.failureDescription`) from the state's change observer (this view draws what it is given).
  */
 @ComponentV2
 export struct CYLSearchLoadErrorPageView {
@@ -42,12 +42,17 @@ export struct CYLSearchLoadErrorPageView {
   /** Built when the error page starts to show, so the failure description of that failure reaches the placeholder. */
   @Local model: CYLPlaceholderStackViewModel = CYLPlaceholderStackViewModel.initWithScenario(CYLPlaceholderScenario.PageLoadFailed);
 
-  // UNVERIFIED: a new failure while the page is already showing keeps the first failureDescription unless the host sets `showing` to
-  // false and true again; whether the observer can fire that way is for the emulator run.
-  @Monitor('showing')
+  /** Raised with each new model: the V1 host keeps its first `@State` model, so it is made again under this key. */
+  @Local revision: number = 0;
+
+  /** The page's `failureDescription`, set by the host with `showing`: a second failure builds the placeholder again. */
+  @Param detail: string | null = null;
+
+  @Monitor('showing', 'detail')
   onShowingChanged(): void {
     if (this.showing) {
       this.model = this.makeModel();
+      this.revision += 1;
     }
   }
 
@@ -72,7 +77,9 @@ export struct CYLSearchLoadErrorPageView {
   build() {
     if (this.showing) {
       Column() {
-        CYLSearchLoadErrorPageHost({ model: this.model })
+        ForEach([this.revision], (_: number) => {
+          CYLSearchLoadErrorPageHost({ model: this.model })
+        }, (revision: number) => `${revision}`)
       }
       .width('100%')
       .height('100%')

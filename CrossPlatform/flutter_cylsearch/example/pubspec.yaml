@@ -54,7 +54,8 @@ dev_dependencies:
 # The following section is specific to Flutter packages.
 flutter:
   # Swift Package Manager, no Podfile: the plugins come through Flutter's generated package, and the tab bar animation
-  # engines (Rive, SVGA) through ios/CYLTabBarTraits. UNVERIFIED (static, 2026-12-06).
+  # engines (Rive, SVGA) through ios/CYLTabBarTraits. Built with Flutter 3.50.4 for the simulator SDK
+  # (2026-12-23), not launched.
   config:
     enable-swift-package-manager: true
 

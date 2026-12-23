@@ -151,8 +151,8 @@ def typescript_index():
     progress = wrapper.read(os.path.join(SRC, 'CYLSearchLoadProgress.tsx'))
     for name in re.findall(r'^export (?:const|function) (\w+)', progress, re.M):
         index[name] = 'export'
-    # UNVERIFIED (static): the props of the error page component and the statics of the page lifecycle.
-    for prop in ('state', 'onRetry', 'message', 'retryTitle', 'placeholderStyle'):
+    # Compiled and unit tested, not run on a device: the props of the error page component and the statics of the page lifecycle.
+    for prop in ('state', 'onRetry', 'children', 'message', 'retryTitle', 'placeholderStyle'):
         if re.search(rf'^ {{2}}{prop}\??[:,= ]', progress.split('export function CYLSearchLoadErrorPage', 1)[-1], re.M):
             index[f'CYLSearchLoadErrorPage.{prop}'] = 'field'
     index['CYLSearchPageLifecycle'] = 'export'
@@ -564,16 +564,17 @@ MANUAL[('CYLSearchLoadProgressHUD', 'stop()')] = ('N/A: the component follows th
 # The iOS URL field rows of PR 97: the wrappers' stop-button event and URL field preset.
 to('CYLSearchBarViewDelegate', '-searchBarViewStopButtonClicked:', f'{bar}.onStopButtonClicked', 'the host calls its web view\'s `stopLoading`')
 to(bar, 'applyURLFieldInput()', f'{bar}.urlFieldInput', 'a parameter; the page has the same one')
-# UNVERIFIED (static): the error page and the page lifecycle.
+# Compiled and unit tested, not run on a device: the error page and the page lifecycle.
 err = 'CYLSearchLoadErrorPage'
-to(bar, 'loadRetryHandler', f'{err}.onRetry', 'UNVERIFIED: the error page is a component placed over the web view, not a bar member')
+to(bar, 'loadRetryHandler', f'{err}.onRetry', 'the error page is a component placed over the web view, not a bar member')
 to(err, 'retryHandler', f'{err}.onRetry')
-to(err, 'scenario', f'{err}.placeholderStyle', 'UNVERIFIED: the native placeholder image; `message` and `retryTitle` are the texts')
-to(err, 'isShowing', f'{err}.state', 'it shows while `CYLSearchPageLoadState.showsFailure`')
-to(err, 'init(state:container:)', err, 'the container is its children')
+to(err, 'scenario', f'{err}.placeholderStyle', 'the native placeholder image; `message` and `retryTitle` are the texts')
+to(err, 'isShowing', 'CYLSearchPageLoadState.showsFailure', 'the component follows the state you give it')
+to(err, 'init(state:container:)', f'{err} {err}.state', 'the container is its children')
+MANUAL[('CYLSearchView', 'launchTagView')] = 'N/A: no native view handle crosses the bridge'
 MANUAL[(err, 'stop()')] = ('N/A: the component follows the state while it is mounted and stops when it unmounts; '
                            'a native error page object has no component counterpart to stop')
-# UNVERIFIED (static): the page load coordinator; the views it creates on iOS are components over the same state.
+# Compiled and unit tested, not run on a device: the page load coordinator; the views it creates on iOS are components over the same state.
 coord = 'CYLSearchPageLoadCoordinator'
 to(coord, 'init(container:scrollView:searchBarView:)', coord, 'only the address field is a parameter; the container is the children of the components and the scroll view is the app\'s `RefreshControl`')
 to(coord, 'container', 'CYLSearchLoadProgressHUD CYLSearchLoadErrorPage', 'the children of both components; no native view handle crosses')
@@ -581,7 +582,7 @@ to(coord, 'scrollView', f'{coord}.refreshHandler', 'no view handle crosses: give
 to(coord, 'progressHUD', 'CYLSearchLoadProgressHUD', 'a component with the props `topBarHeight` and `color`')
 to(coord, 'errorPage', 'CYLSearchLoadErrorPage', 'a component; pass `onRetry` the coordinator\'s `retry()`')
 life = 'CYLSearchPageLifecycle'
-to(life, 'onPageDealloc(_:teardown:)', f'{life}.onPageDealloc', 'UNVERIFIED: `FinalizationRegistry`, asynchronous')
+to(life, 'onPageDealloc(_:teardown:)', f'{life}.onPageDealloc', '`FinalizationRegistry`, asynchronous (Hermes support is for the owner to check)')
 to(life, 'cancelTeardown(_:identifier:)', f'{life}.cancelTeardown')
 for case in ('idle', 'loading', 'finished', 'failed'):
     to('CYLSearchPageLoadPhase', f'CYLSearchPageLoadPhase.{case}', f'CYLSearchPageLoadPhase.{case.capitalize()}')
