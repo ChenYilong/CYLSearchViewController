@@ -136,6 +136,8 @@ final class CYLSearchKeyboardOverlap: NSObject {
     private(set) var hasReported = false
     private let host: () -> UIView?
     private let changed: () -> Void
+    // After the keyboard's animation: a host that moved with it, as an iPad's form sheet does, has its place by now.
+    var settled: (() -> Void)?
 
     init(host: @escaping () -> UIView?, changed: @escaping () -> Void) {
         self.host = host
@@ -145,6 +147,12 @@ final class CYLSearchKeyboardOverlap: NSObject {
                                                name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardHidden(_:)),
                                                name: UIResponder.keyboardWillHideNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(keyboardSettled),
+                                               name: UIResponder.keyboardDidChangeFrameNotification, object: nil)
+    }
+
+    @objc private func keyboardSettled() {
+        settled?()
     }
 
     deinit {

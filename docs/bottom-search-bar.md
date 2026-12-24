@@ -364,12 +364,13 @@ keyboard top 194). It now stands on the reported keyboard frame while the guide 
 with the keyboard down, turned or not. Its pin keeps the host weakly (`testAPageWithAPinnedBarIsFreed`, which failed with
 a strong reference). The example's contact tag editor still reads the guide itself for its placeholder's frame.
 
-Known fault, not fixed: a bar in a form sheet on an iPad. `testRotatingKeepsTheBarOfAFormSheetOverTheKeyboard`, iPad Pro
-11-inch iPadOS 26.5: right in landscape, but back in portrait with the keyboard up the bar's bottom was at 360 where 747
-is expected (the sheet's own bottom, above the keyboard). The sheet moves after the keyboard's report and nothing reads
-the overlap again, so the fallback keeps a stale value. The test marks this as an expected failure on an iPad. Also seen
-there before any rotation: the bar stands 8 pt above the sheet's bottom, not 16. On the iPhone simulators the form sheet
-was right.
+A bar in a form sheet on an iPad (fixed 2026-12-24): back in portrait with the keyboard up, the sheet ends above the
+keyboard while the guide is still turned (`dockedOverlap` 0), and the bar was left on that guide: bottom at 360. A turned
+guide is now ignored whether or not the keyboard reaches the host; the bar rests 16 pt above the sheet's own bottom (739 on
+iPad Pro 11-inch iPadOS 26.5), and the pinned editing bar stands on the sheet's safe area (755). The sheet also moves after
+the keyboard's report, so the overlap is read once more at `keyboardDidChangeFrame` (before that the bar stood 8 pt, not
+16, above the sheet's bottom). Tests: `testRotatingKeepsTheBarOfAFormSheetOverTheKeyboard` and
+`testRotatingKeepsThePinnedBarOfAFormSheetOverTheKeyboard`, iPad as above and iPhone 17 iOS 26.5.
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 

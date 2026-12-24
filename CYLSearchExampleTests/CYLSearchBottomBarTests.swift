@@ -732,6 +732,7 @@ final class CYLSearchBottomBarTests: XCTestCase {
     }
 
     // A form sheet, which does not fill the window on an iPad, with the keyboard up through a rotation.
+    @MainActor
     func testRotatingKeepsTheBarOfAFormSheetOverTheKeyboard() throws {
         Self.orientations = .allButUpsideDown
         defer {
@@ -756,10 +757,23 @@ final class CYLSearchBottomBarTests: XCTestCase {
             shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
         }
         defer { NotificationCenter.default.removeObserver(observer) }
-        // Over the keyboard, or over the sheet's own bottom where the sheet ends above the keyboard (iPad, portrait).
+        // 8 pt over a keyboard that reaches into the sheet; 16 pt over the sheet's own bottom where it ends above the
+        // keyboard (iPad, portrait).
         func expected() -> CGFloat {
             let line = CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom)
-            return min(window.convert(shown, from: window.screen.coordinateSpace).minY, window.convert(line, from: page.view).y) - 8
+            let bottom = window.convert(line, from: page.view).y
+            let top = window.convert(shown, from: window.screen.coordinateSpace).minY
+            return top < bottom - 0.5 ? top - 8 : bottom - 16
+        }
+        // What the fallback works from, and which constraint holds the bar.
+        func printState(_ when: String) {
+            let keyboard = bar.bottomBar?.keyboard
+            let held = page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom && $0.isActive }
+            print("CYLSheetState \(when) sheet=\(page.view.convert(page.view.bounds, to: window)) "
+                + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) turned=\(isTurned(page.view)) "
+                + "keyboard=\(window.convert(shown, from: window.screen.coordinateSpace)) "
+                + "dockedOverlap=\(keyboard?.dockedOverlap ?? -1) "
+                + "held=\(held?.secondItem === page.view.keyboardLayoutGuide ? "guide" : "frame") constant=\(held?.constant ?? 0)")
         }
         func assertOverTheKeyboard() {
             let deadline = Date(timeIntervalSinceNow: 10)
@@ -775,12 +789,54 @@ final class CYLSearchBottomBarTests: XCTestCase {
         try XCTSkipUnless(window.bounds.width > window.bounds.height, "this simulator does not rotate the app")
         assertOverTheKeyboard()
         rotate(to: .portrait)
-        // Known fault (docs/bottom-search-bar.md): on an iPad the sheet moves after the keyboard's report, and nothing reads
-        // the overlap again, so the turned-guide fallback stands the bar too high.
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            XCTExpectFailure("form sheet on an iPad, back in portrait", options: .nonStrict())
-        }
+        printState("turned back")
+        spin(1)
+        printState("a second later")
         assertOverTheKeyboard()
+    }
+
+    // The same sheet with a pinned editing bar: on the keyboard, or on the sheet's safe area where it ends above it.
+    @MainActor
+    func testRotatingKeepsThePinnedBarOfAFormSheetOverTheKeyboard() throws {
+        Self.orientations = .allButUpsideDown
+        defer {
+            Self.orientations = .portrait
+            rotate(to: .portrait)
+        }
+        allowLandscape()
+        let under = UIViewController()
+        _ = show(under)
+        let page = UIViewController()
+        page.modalPresentationStyle = .formSheet
+        under.present(page, animated: false)
+        defer { under.dismiss(animated: false) }
+        spin()
+        let bar = CYLSearchBarView.editingBar(placeholder: nil, actionTitle: "Add")
+        bar.pinToKeyboard(in: page.view)
+        spin()
+        var shown = try raiseKeyboard(for: bar.textField)
+        let observer = NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidShowNotification,
+                                                              object: nil, queue: nil) { note in
+            shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        func expected() -> CGFloat {
+            let line = CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom)
+            return min(window.convert(shown, from: window.screen.coordinateSpace).minY, window.convert(line, from: page.view).y)
+        }
+        func assertInPlace() {
+            let deadline = Date(timeIntervalSinceNow: 10)
+            while abs(bar.convert(bar.bounds, to: window).maxY - expected()) > 0.5 && Date() < deadline { spin(0.5) }
+            let maxY = bar.convert(bar.bounds, to: window).maxY
+            print("CYLSheet pinned window=\(window.bounds.size) turned=\(isTurned(page.view)) barMaxY=\(maxY) expected=\(expected())")
+            XCTAssertEqual(maxY, expected(), accuracy: 0.5)
+        }
+        assertInPlace()
+        rotate(to: .landscapeRight)
+        try XCTSkipUnless(window.bounds.width > window.bounds.height, "this simulator does not rotate the app")
+        assertInPlace()
+        rotate(to: .portrait)
+        assertInPlace()
     }
 
     // Raises the keyboard of the bar's field, turns to landscape, and prints where the host, its guide and the bar are.

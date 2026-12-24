@@ -1705,6 +1705,10 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             if self.window != nil { self.superview?.layoutIfNeeded() }
             self.keyboardOverlapHandler?(overlap.overlap)
         })
+        keyboardOverlap?.settled = { [weak self] in
+            self?.updateKeyboardPin()
+            self?.superview?.layoutIfNeeded()
+        }
         translatesAutoresizingMaskIntoConstraints = false
         view.keyboardLayoutGuide.followsUndockedKeyboard = true
         // Pinned again: the old pair would hold the bar twice.
@@ -1721,13 +1725,15 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     }
 
     // After a rotation with the keyboard up, iOS 26.5 can leave the keyboard layout guide turned by 90 degrees
-    // (docs/bottom-search-bar.md): the pinned bar then stands on the keyboard frame UIKit reported. A floating keyboard
-    // reaches no docked overlap and stays on the guide.
+    // (docs/bottom-search-bar.md): the pinned bar then stands on the keyboard frame UIKit reported, or on the host's safe
+    // area where no docked keyboard reaches it.
     private func updateKeyboardPin() {
         guard let pin = keyboardPin, let host = pin.view, superview === host, pin.guide.isActive || pin.frame.isActive,
               let overlap = keyboardOverlap?.dockedOverlap else { return }
-        let fromFrame = overlap > host.safeAreaInsets.bottom && Self.isGuideTurned(in: host)
-        if fromFrame, abs(pin.frame.constant + overlap) > 0.1 { pin.frame.constant = -overlap }
+        let fromFrame = Self.isGuideTurned(in: host)
+        // Where no keyboard reaches the host, the bottom of its safe area.
+        let covered = max(overlap, host.safeAreaInsets.bottom)
+        if fromFrame, abs(pin.frame.constant + covered) > 0.1 { pin.frame.constant = -covered }
         let used = fromFrame ? pin.frame : pin.guide
         guard !used.isActive else { return }
         (fromFrame ? pin.guide : pin.frame).isActive = false
