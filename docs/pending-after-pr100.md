@@ -177,3 +177,18 @@
 - Status: DONE (2026-12-24), run at `d002bfa`; Android job and `tables` passed at `7fc1499`. Open: a real rotation on
   the iPad.
 
+
+## TODO (2026-12-24): the open items of the rotation fix's review
+
+- Context: #106 took the rotation fix to `master` (`fcc0d69`); its review left items in the description of #104.
+- Requirements: write them without a build (another worker uses the Mac).
+- Prompt (verbatim, English): "a. A bar installed, or installed again, while the guide is already turned: in
+  readBottomBarKeyboard also reload when nothing was reported and the guide is turned [...] b. A host that ends above the
+  window's bottom: first a test that prints the turned guide [...] Do not change isTurned before that run shows the
+  numbers. c. The second raiseKeyboard of the rotation test must fail, not skip. d. [...] the portrait frame that the iPhone
+  printed is (539, 472, 335, 402). e. pinToKeyboard(in:) of the core uses the same guide: say whether the editing bar has
+  the same fault, by reading; the run settles it later."
+- Acceptance: 100: a, b and e run on iPhone 17 iOS 26.5 and the class on iOS 17.5; 60: the code written and compiled.
+- Status: written, not compiled, not run. `pinToKeyboard(in:)`, by reading: it ties the bar to the guide's top with no
+  fallback, as the plain view of the rotation test is tied, so the same fault is expected; UNVERIFIED, since it also sets
+  `followsUndockedKeyboard`. `testRotationPrintsTheBarPinnedToTheKeyboard` prints it.

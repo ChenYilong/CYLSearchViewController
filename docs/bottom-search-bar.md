@@ -227,8 +227,8 @@ iPad Pro 11-inch on iOS 26.5, iPhone 17 and iPhone 17 Pro Max on iOS 27.2. On 26
 keyboard dismissed while turned the guide was right again. On iOS 27.2 the guide was not turned. UNVERIFIED for a
 rotation by hand.
 
-Limits of that fallback: a bar installed while the guide is already turned stays on the turned guide until the next
-keyboard notification. A host that ends above the window's bottom (above an opaque tab bar, a form sheet) is UNVERIFIED,
+Limits of that fallback: a bar installed while the guide is already turned stayed on the turned guide until the next
+keyboard notification; a reload of the focused field's input views for that case is written (2026-12-24), not run. A host that ends above the window's bottom (above an opaque tab bar, a form sheet) is UNVERIFIED,
 because all recorded guides come from hosts that fill the window. While the guide is turned the bar does not follow an
 interactive drag of the keyboard, UNVERIFIED in a run.
 
