@@ -179,11 +179,10 @@ pull to refresh together while a page loads. Android core only in this task; the
   Score 87 of 100: pin moved and built 10; URL field, select all on focus, loading state 20; scheme completion 10; coordinator 30;
   `:cylsearch:testDebugUnitTest` green 10 (216 tests, 0 failures, JDK 17, Gradle 9.4.1, Windows; 46 of them new); documents, parity rows
   and CHANGELOG 5; draft pull request opened, code not pushed 2 of 5.
-  - TODO (3 points): push the commits to pull request 60 after the owner's answer, replace its "work in progress" description, post the
-    local CI summary and the review on it.
-  - TODO (5 points): the HarmonyOS re-exports are not built (no `harmonyos/vendor` in this worktree, hvigor not run). Static checks
-    only: `node harmonyos/scripts/check-ios-parity.mjs` (711 match), `host-logic-test.mjs` (128 pass), `check-accessibility-i18n.mjs`
-    (0 problems).
+  - DONE (checked 2026-12-25): pull request 60 is merged (2026-12-13).
+  - DONE (checked 2026-12-25): the re-exports were built and run on 2026-12-13 through CYLWebViewController's HarmonyOS
+    package (docs/instructions/dependencies.md, "Sub-repositories"), and this repository's example ran on the emulator at
+    commit `a9bcf637` with the same pins (docs/bottom-search-bar.md).
   - TODO (5 points): no emulator run and no screenshot of the field, the top bar and the error page (the rules ask for a labelled
     screenshot of a visible change; not taken in this task).
 
@@ -345,7 +344,8 @@ repository's example: `android/merged/app/.../CYLSearchAddressPageFragment.kt` (
   had typed it: "changed since it opened" is not saved.
 - The Android job of the pull request failed on `c1170847` and `f579b246` with Robolectric's `MavenArtifactFetcher` `IOException`
   (the runner could not download the android-all jar; every Robolectric test of the run failed the same way): not a code failure.
-- TODO: the HarmonyOS example was not built with hvigor at the pin `da216876` in this task (host checks only).
+- DONE (checked 2026-12-25): the HarmonyOS example was built and ran on the emulator at commit `a9bcf637` (2026-12-24),
+  whose `harmonyos/oh-package.json5` names `da216876` (docs/bottom-search-bar.md, the HarmonyOS picture).
 - TODO: the Liquid Glass default of the suggestion tags is not on iOS (row below). iOS has `showsHistoryAndSuggestionsLaunchView`,
   `launchTagView`, `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges`, `isURLField` and the strings "Stop" and "Popular
   searches" in all four languages. The Flutter and React Native bridges set no style on `suggestionsTagView`, so their Android hosts are
@@ -367,7 +367,7 @@ Ported on 2026-12-12 (written on Linux): the pure logic, `CYLSearchURLCompletion
 | `CYLSearchURLCompletion` | DONE 2026-12-12 (pull request 61, `CYLSearchURLCompletion.swift`; 25 XCTest cases run on Linux, Xcode not run) | DONE (`CYLSearchPageLoad.ets`, host test) | DONE (`cyl_search_web_support.dart`, Dart test) | DONE (`CYLSearchWebSupport.ts`, jest) | DONE (`core/CYLSearchURLCompletion.js`, node test) |
 | `CYLSearchPageLoadState`, `CYLSearchPageLoadPhase` (the state machine, no views) | DONE 2026-12-12 (pull request 61, `CYLSearchPageLoadState.swift`) | DONE (host test) | DONE (Dart test) | DONE (jest) | DONE (node test) |
 | `CYLSearchPageLoadCoordinator` (field, HUD, error page, refresh, history) | DONE (`CYLSearchPageLoadState.swift`, XCTest; no example page) | DONE (host test; hvigor build at `cdb9ee1b`, DevEco Studio 6.0.1; emulator run open) | DONE (Dart test; iOS example builds on Flutter 3.50.4; not run on a device) | DONE (jest; not run on a device) | DONE (node test; DevTools not run) |
-| `setRefreshHandler(handler, scrollView, triggerMode)` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `setRefreshHandler(handler, scrollView, triggerMode)` | `setRefreshHandler(_:for:)` exists; `triggerMode` TODO (the iOS CYLTableViewPlaceHolder header has `triggerMode`, the core does not pass it) | `setRefreshHandler(handler, scroller)` exists; `triggerMode` TODO | no static form (`refreshEnabled`, `onRefresh` of the view; `refreshHandler` of the coordinator); TODO | no static form (`refreshEnabled`, `onRefresh` of the view); TODO | `setRefreshHandler` exists; `triggerMode` TODO |
 | The text "Stop" in the shared string table (`search.stop`) | DONE (`CYLSearchViewController.bundle`, 4 languages) | DONE 2026-12-13 (`cyl_search_stop`, 4 languages, copied from Android) | By the Android core on the Android host | By the Android core on the Android host | DONE 2026-12-13 (copied by hand into `CYLSearchResources.js`: no generator in the repository) |
 | `showsHistoryAndSuggestionsLaunchView`, `launchTagView`, `suggestionsSectionTitle` (2026-12-13) | DONE (`CYLSearchView.swift`) | DONE 2026-12-13 (`launchTagView` is a `CYLTagListState`; host test, hvigor build; not seen on a device) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host TODO (Mac session); without `launchTagView` | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host TODO (Mac session); in `CYLSearchViewSettings`, without `launchTagView` | DONE 2026-12-13, without `launchTagView` (a component has no tag list object: one `cyl-tag-list` per section, title and clear button drawn by `cyl-search`; node test, DevTools not run) |
 | `showsLaunchViewUntilTextChanges` (2026-12-13) | DONE (`CYLSearchView.swift`) | DONE 2026-12-13 (host test) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host TODO (Mac session) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host TODO (Mac session) | DONE 2026-12-13 (node test) |
@@ -405,8 +405,10 @@ CYLTabBarController `b10d4702`, unchanged. Both new pins are commits of unmerged
   Retry, and its check list (a `CYLTagListView`) drew its title. Details: that repository's `docs/Lifecycle.md`, "HarmonyOS".
   This repository's own example was built at the new pins too (`hvigorw assembleHap --mode module -p module=entry@emulator -p product=default
   -p buildMode=emulatorTest`, in the worktree after `sync-sub-repositories.sh`: `BUILD SUCCESSFUL`); it was not run on the emulator.
-- TODO: run this repository's HarmonyOS example on the emulator at the new pins (its tag lists and placeholders come from the two moved
-  libraries); check the ohpm publishing form of the new `cyl-utils` dependency (docs/Publishing-Platforms.md). The HarmonyOS
+- DONE (checked 2026-12-25): this repository's HarmonyOS example ran on the emulator at commit `a9bcf637` with the pins of
+  today (docs/bottom-search-bar.md). The run was for the bottom search bar; the tag lists and placeholders of the two moved
+  libraries were not checked one by one.
+- TODO: check the ohpm publishing form of the new `cyl-utils` dependency (docs/Publishing-Platforms.md). The HarmonyOS
   coordinator exists (`CYLSearchPageLoadCoordinator.ets`); the container of CYLWebViewController still drives the HUD and the
   error page itself.
 
@@ -420,13 +422,18 @@ CYLTabBarController `b10d4702`, unchanged. Both new pins are commits of unmerged
 
 ## TODO
 
+`triggerMode` is wanted on the other platforms (checked 2026-12-25): the Android page-load coordinator pulls with `OnEdge`,
+so that a drag from the middle of a web page does not refresh.
+
 - TODO: emulator run with a real `WebView` as the scroll view (pull at the top, a drag from the middle, the top bar, the error page),
   with labelled screenshots; that run also shows whether the stop icon (`cyl_search_ic_clear`, which carries a tint of its own) takes the
   capsule's inverse color. The `OnEdge` gesture itself (CYLTableViewPlaceHolder's code) is not tested here: the tests check only that the header gets the mode.
 - TODO: CYLWebViewController adopts the coordinator (its session), then pins this branch's commit.
 - TODO: after CYLTableViewPlaceHolder pull request 82 is merged, move `cyl.placeholder.commit` to the merge commit; a Maven release of
   this core with the coordinator needs a CYLTableViewPlaceHolder release that has the new API (`cyl.placeholder.maven`).
-- TODO: the Flutter and React Native Android hosts were not built against the new pin in this task.
-- TODO: the Android strings of the back and forward buttons of pull request 59 (`"back"`, `"forward"`) are written in code, and "Stop"
-  is in a hand-written resource file: both belong in the shared string table once the iOS bundle has the keys.
+- DONE (checked 2026-12-25): the Flutter and React Native Android hosts were built and run on the Android 17 emulator at
+  commits `724849e8` and `6609c7c2` (2026-12-24), which pin `1b728942` (docs/bottom-search-bar.md, the two pictures).
+- DONE in part (checked 2026-12-25): "Back", "Forward" and "Stop" are Android string resources in four languages
+  (`cyl_search_back`, `cyl_search_forward`, `cyl_search_stop`), not text in code. They are still hand-written Android
+  files, not rows of a shared string table.
 - TODO: the other platforms (table above) and the HarmonyOS build.
