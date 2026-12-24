@@ -219,7 +219,7 @@ export struct SearchExampleView {
       .width('100%')
       .height('100%')
 
-      CYLSearchComponent({ searchView: this.overlaySearchView })
+      CYLSearchComponent({ searchView: this.overlaySearchView, contentEndOffset: cylDemoContentEndOffset() })
     }
     .width('100%')
     .height('100%')

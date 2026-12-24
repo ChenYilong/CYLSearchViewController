@@ -117,7 +117,7 @@ export struct SearchControllerView {
       .height('100%')
       .backgroundColor($r('sys.color.background_primary'))
 
-      CYLSearchComponent({ searchView: this.searchView })
+      CYLSearchComponent({ searchView: this.searchView, contentEndOffset: cylDemoContentEndOffset() })
     }
     .width('100%')
     .height('100%')

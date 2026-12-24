@@ -259,6 +259,14 @@ function cylSearchHeaderFillerHeight(viewportHeight: number, rowsHeight: number,
 }
 
 /**
+ * The room a list of the search view still needs after its last row for a bottom bar: the keyboard, which the content
+ * already ends above, covers the bar, so its height is taken off; never less than 0.
+ */
+function cylSearchOverlayEndOffset(contentEndOffset: number, keyboardInset: number): number {
+  return Math.max(0, contentEndOffset - keyboardInset);
+}
+
+/**
  * Where a header that rests at `offset` settles: fully hidden (its height) from its half on, else fully shown (0);
  * undefined when it already is, or when it is not in the header band (iOS `CYLSearchHeaderSnapper.settle`).
  */
@@ -2004,6 +2012,12 @@ export struct CYLSearchComponent {
    * The search view to draw.
    */
   @Require @Param searchView: CYLSearchView;
+  /**
+   * The height at the bottom of the component that a bar above it covers (a floating tab bar), as
+   * `CYLSearchTableComponent.contentEndOffset`: the last result, suggestion or tag can be scrolled above it while rows
+   * still pass behind the bar. A launch view of your own (`launchView`) leaves that room itself. 0 by default.
+   */
+  @Param contentEndOffset: number = 0;
   // The part of the area under the search bar that the keyboard covers (vp): the placeholders and suggestions end
   // above the keyboard, whatever keyboard mode the app's window uses (iOS insets the scroll view for the keyboard).
   @Local keyboardInset: number = 0;
@@ -2012,6 +2026,8 @@ export struct CYLSearchComponent {
   private keyboardHeight: number = 0;
   private contentBottom: number = 0;
   private hostWindow: window.Window | undefined = undefined;
+  // True once the launch tag list got an inset from here; a list whose app sets its own inset is left alone.
+  private insetsLaunchTags: boolean = false;
   private keyboardListener: (height: number) => void = (height: number) => {
     this.keyboardHeight = this.getUIContext().px2vp(height);
     this.updateKeyboardInset();
@@ -2033,6 +2049,7 @@ export struct CYLSearchComponent {
     }
     // The history needs the app's context; a search view opened with `showSearch` has not been given one yet.
     this.searchView.installInView(context);
+    this.updateLaunchTagsInset();
     window.getLastWindow(context).then((win: window.Window) => {
       this.hostWindow = win;
       win.on('keyboardHeightChange', this.keyboardListener);
@@ -2065,6 +2082,18 @@ export struct CYLSearchComponent {
       return;
     }
     this.keyboardInset = Math.max(0, this.keyboardHeight - (screenHeight - this.contentBottom));
+  }
+
+  private endOffset(): number {
+    return cylSearchOverlayEndOffset(this.contentEndOffset, this.keyboardInset);
+  }
+
+  @Monitor('contentEndOffset', 'keyboardInset')
+  private updateLaunchTagsInset(): void {
+    if (this.contentEndOffset > 0 || this.insetsLaunchTags) {
+      this.insetsLaunchTags = true;
+      this.searchView.launchTagView.bottomOverlayInset = this.endOffset();
+    }
   }
 
   private rowHeight(): number {
@@ -2167,6 +2196,7 @@ export struct CYLSearchComponent {
     .layoutWeight(1)
     .divider({ strokeWidth: 0.5, color: $r('sys.color.comp_divider'), startMargin: 16 })
     .enableScrollInteraction(!this.searchView.tagGestureActive)
+    .contentEndOffset(this.endOffset())
     .accessibilityText($r('app.string.cyl_search_suggestions'))
   }
 
@@ -2182,6 +2212,7 @@ export struct CYLSearchComponent {
           .id('CYLSearchSuggestionTags')
       }
       .width('100%')
+      .padding({ bottom: this.endOffset() })
     }
     .width('100%')
     .layoutWeight(1)
@@ -2245,6 +2276,7 @@ export struct CYLSearchComponent {
     .divider({ strokeWidth: 0.5, color: $r('sys.color.comp_divider'), startMargin: 16 })
     .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
     .enableScrollInteraction(!this.searchView.tagGestureActive)
+    .contentEndOffset(this.endOffset())
   }
 
   build() {

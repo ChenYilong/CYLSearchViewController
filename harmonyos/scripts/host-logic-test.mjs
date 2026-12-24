@@ -317,6 +317,10 @@ describe('QMUI search port: header snapping (issue 1160)', () => {
     assert.equal(logic.cylSearchHeaderFillerHeight(700, 300), 400);
     assert.equal(logic.cylSearchHeaderFillerHeight(700, 900), 0);
     assert.equal(logic.cylSearchHeaderFillerHeight(700, 700), 0);
+    // The search view's lists end above a bottom bar; a keyboard over the bar takes that room away.
+    assert.equal(logic.cylSearchOverlayEndOffset(90, 0), 90);
+    assert.equal(logic.cylSearchOverlayEndOffset(90, 300), 0);
+    assert.equal(logic.cylSearchOverlayEndOffset(0, 0), 0);
     // What a floating tab bar covers at the end of the list leaves less to fill.
     assert.equal(logic.cylSearchHeaderFillerHeight(700, 300, 90), 310);
   });
