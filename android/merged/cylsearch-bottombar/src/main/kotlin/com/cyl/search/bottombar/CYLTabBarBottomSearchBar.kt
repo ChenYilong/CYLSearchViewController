@@ -15,30 +15,38 @@ import com.cyl.tabbar.CYLTabBarController
 /**
  * The room a BottomSearchBar keeps above a CYLTabBarController (iOS `CYLTabBarController` as `CYLSearchBottomBarGeometry`):
  * the Liquid Glass capsule floats 16 dp inside the screen, so the bar takes the same side margin and a 21 dp gap above it,
- * and the raised plus button may overlap the bar; the flat bar keeps 16 / 12. A floating bar's height is covered height; the
- * classic bar is under the pages.
+ * and the raised plus button may overlap the bar; the flat bar, and a hidden one, keep 16 / 12. Covered height is what the
+ * shown tab bar overlaps the page: nothing for a hidden bar, one behind the keyboard or the classic bar under the pages.
  */
 class CYLTabBarBottomBarGeometry internal constructor(
     private val style: () -> CYLEnums.CYLTabBarStyleType?,
-    private val barHeightPx: () -> Int,
+    private val tabBar: () -> View?,
 ) : CYLSearchBottomBarGeometry {
 
-    constructor(controller: CYLTabBarController?) : this(
-        { controller?.tabBarStyleType },
-        { controller?.tabBar?.takeIf { it.isShown }?.height ?: 0 },
-    )
+    constructor(controller: CYLTabBarController?) : this({ controller?.tabBarStyleType }, { controller?.tabBar })
+
+    private val shownTabBar: View?
+        get() = tabBar()?.takeIf { it.isShown && it.height > 0 }
 
     private val glass: Boolean
-        get() = style() == CYLEnums.CYLTabBarStyleType.LiquidGlass
+        get() = style() == CYLEnums.CYLTabBarStyleType.LiquidGlass && shownTabBar != null
 
     override fun bottomBarRestingGap(view: View): Float = if (glass) 21f else 16f
 
     override fun bottomBarSideInset(view: View): Float = if (glass) 16f else 12f
 
-    // A floating bar covers the bottom of the page. Its height also comes with the page's insets, but not below API 35 in a
-    // window that is not edge to edge: the decor consumes the system bars there, and a page added later gets nothing.
-    override fun bottomBarCoveredHeight(view: View): Float =
-        if (glass || style() == CYLEnums.CYLTabBarStyleType.FlatDesign) barHeightPx() / view.resources.displayMetrics.density else 0f
+    // Measured, not the bar's height: a floating bar covers the bottom of the page, one that slides away or that the keyboard
+    // covers does not. The page's insets cannot say: below API 35 they may never arrive, and they outlast a hidden bar.
+    override fun bottomBarCoveredHeight(view: View): Float {
+        val bar = shownTabBar ?: return 0f
+        val at = IntArray(2)
+        view.getLocationInWindow(at)
+        val pageBottom = at[1] + view.height
+        bar.getLocationInWindow(at)
+        return (pageBottom - at[1]).coerceAtLeast(0) / view.resources.displayMetrics.density
+    }
+
+    override fun bottomBarCoveredHeightIsExact(view: View): Boolean = tabBar() != null
 }
 
 /**

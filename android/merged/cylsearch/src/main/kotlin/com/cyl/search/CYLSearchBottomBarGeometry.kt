@@ -15,4 +15,10 @@ interface CYLSearchBottomBarGeometry {
 
     /** How much of the bottom of the page is covered, when the window insets do not say; 0 by default. */
     fun bottomBarCoveredHeight(view: View): Float = 0f
+
+    /**
+     * True when `bottomBarCoveredHeight` measures the cover itself, so that it replaces the bottom inset the page got instead
+     * of only raising it: a hidden tab bar then leaves no room behind. False by default.
+     */
+    fun bottomBarCoveredHeightIsExact(view: View): Boolean = false
 }

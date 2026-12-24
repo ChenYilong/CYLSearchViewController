@@ -184,7 +184,8 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         val windowBars = bottomOf(insets, WindowInsetsCompat.Type.systemBars())
         // What a floating tab bar covers, measured from the page's bottom: the inset the page got when it is not just the
         // window's system bars, and the geometry's height (below API 35 the inset may never arrive).
-        val pageCover = maxOf(dispatchedBottom?.takeIf { it != windowBars } ?: 0, dp(geometry.bottomBarCoveredHeight(host)))
+        val dispatched = if (geometry.bottomBarCoveredHeightIsExact(host)) 0 else dispatchedBottom?.takeIf { it != windowBars } ?: 0
+        val pageCover = maxOf(dispatched, dp(geometry.bottomBarCoveredHeight(host)))
         val restingGap = dp(geometry.bottomBarRestingGap(host))
         val margin = bottomMargin(
             Cover(
@@ -207,7 +208,8 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         // bottom of the page, behind the keyboard too (iOS).
         fade?.let { view ->
             val overTabBar = (pageCover - host.paddingBottom).coerceAtLeast(0)
-            val under = if (overTabBar > 0 && margin == overTabBar + restingGap) overTabBar else 0
+            val onTabBar = margin == overTabBar + restingGap || margin == overTabBar + dp(KEYBOARD_GAP)
+            val under = if (overTabBar > 0 && onTabBar) overTabBar else 0
             val height = if (bar.height == 0) 0 else (dp(FADE_HEIGHT) + bar.height + margin - under).coerceAtLeast(0)
             val fadeParams = view.layoutParams as FrameLayout.LayoutParams
             if (fadeParams.height != height || fadeParams.bottomMargin != under) {
@@ -291,8 +293,9 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
             // A floating keyboard or a hardware keyboard's strip covers no more than the system bars: the bar stays.
             if (!cover.keyboardVisible || cover.keyboard <= cover.systemBars) return rest
             // A keyboard or input strip over the page never takes the bar below its resting place (a low one would, under the
-            // tab bar). A window resized for the keyboard already ends at it: the bar sits on that end.
-            return if (cover.keyboard > cover.below) maxOf(rest, overKeyboard) else overKeyboard
+            // tab bar). A window resized for the keyboard already ends at it: the bar sits on that end, or on a floating tab bar
+            // that rose with the window (CYLTabBarController below Android 15 before its keyboard fix).
+            return if (cover.keyboard > cover.below) maxOf(rest, overKeyboard) else maxOf(overKeyboard, above(cover.page, keyboardGap))
         }
     }
 }

@@ -109,6 +109,47 @@ class CYLSearchBottomBarTest {
         return x
     }
 
+    /** A page that ends 48 px above the window's bottom and reports the window's insets the test gives it. */
+    private class KeyboardPage(context: android.content.Context) : FrameLayout(context) {
+        var ime = 0
+
+        override fun getRootWindowInsets(): WindowInsets = WindowInsets.Builder()
+            .setInsets(WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, ime))
+            .setVisible(WindowInsets.Type.ime(), ime > 0)
+            .build()
+    }
+
+    @Test
+    fun aSettledKeyboardAndATabBarThatRoseWithTheWindow() {
+        val window = FrameLayout(activity)
+        val page = KeyboardPage(activity)
+        val match = FrameLayout.LayoutParams.MATCH_PARENT
+        window.addView(page, FrameLayout.LayoutParams(match, match).apply { bottomMargin = 48 })
+        activity.setContentView(window)
+        var covered = 0f
+        val bar = bar()
+        bar.installAtBottom(page, null, object : CYLSearchBottomBarGeometry {
+            override fun bottomBarCoveredHeight(view: View) = covered
+            override fun bottomBarCoveredHeightIsExact(view: View) = true
+        })
+        fun margin(): Int {
+            repeat(2) {
+                layOut(activity.window.decorView)
+                bar.viewTreeObserver.dispatchOnPreDraw()
+            }
+            return bottomMarginOf(bar)
+        }
+        // A keyboard over the page: what reaches above the page's end, and 8 dp.
+        page.ime = 748
+        assertEquals(700 + px(8f), margin())
+        // A window already resized for the keyboard: on the tab bar that rose with it, or on the page's end without one.
+        page.ime = 40
+        covered = 200f
+        assertEquals(px(200f) + px(8f), margin())
+        covered = 0f
+        assertEquals(px(8f), margin())
+    }
+
     @Test
     fun aLargeSystemTextMakesTheFieldTaller() {
         assertEquals(44f, CYLSearchBottomBar.fieldHeight(activity, 17f), 0f)

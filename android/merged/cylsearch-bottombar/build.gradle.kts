@@ -30,6 +30,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.appcompat)
+    testImplementation(libs.androidx.fragment.ktx)
 }
 
 // The mirror of Central that Robolectric downloads from (as :cylsearch).
