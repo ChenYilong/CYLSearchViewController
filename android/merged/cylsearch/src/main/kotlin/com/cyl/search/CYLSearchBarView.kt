@@ -3019,6 +3019,9 @@ class CYLSearchBarView @JvmOverloads constructor(
         bottomBar = CYLSearchBottomBar(this)
         resetFieldLook()
         embedsInNavigationBar = false
+        // A host may have put the bar in a toolbar first (React Native before its `embedsInNavigationBar` arrives): the flag
+        // would keep the toolbar's 16 dp side rule.
+        embedsInToolbar = false
         showsSearchButton = false
         searchIcon = defaultSearchIcon(context)
         fieldHeight = CYLSearchBottomBar.fieldHeight(context, fontSize)

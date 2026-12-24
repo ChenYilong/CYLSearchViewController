@@ -71,6 +71,45 @@ class CYLSearchBottomBarTest {
     }
 
     @Test
+    fun aBarThatWasInAToolbarKeepsTheTwelveDpSides() {
+        val bar = CYLSearchBarView(activity)
+        bar.embedInToolbar(androidx.appcompat.widget.Toolbar(activity))
+        bar.applyBottomSearchBarStyle()
+        (bar.parent as ViewGroup).removeView(bar)
+        assertFalse(bar.embedsInToolbar)
+        layOut(bar)
+        val plain = bar()
+        layOut(plain)
+        assertEquals(left(plain.textField, plain), left(bar.textField, bar))
+    }
+
+    @Test
+    fun aThemeChangedOnTheContextRecolorsTheBar() {
+        val context = android.view.ContextThemeWrapper(activity, androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar)
+        val bar = CYLSearchBarView.bottomSearchBar(context, "Search")
+        fun colors() = Triple(bar.fieldBackgroundColor, bar.textField.currentTextColor, bar.textField.currentHintTextColor)
+        val light = colors()
+        context.setTheme(androidx.appcompat.R.style.Theme_AppCompat_NoActionBar)
+        bar.dispatchConfigurationChanged(context.resources.configuration)
+        val dark = colors()
+        assertEquals(CYLSearchBottomBar.fillColor(true), dark.first)
+        assertTrue(dark.second != light.second && dark.third != light.third)
+        context.setTheme(androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar)
+        bar.dispatchConfigurationChanged(context.resources.configuration)
+        assertEquals(light, colors())
+    }
+
+    private fun left(view: View, root: View): Int {
+        var x = 0
+        var at: View = view
+        while (at !== root) {
+            x += at.left
+            at = at.parent as View
+        }
+        return x
+    }
+
+    @Test
     fun aLargeSystemTextMakesTheFieldTaller() {
         assertEquals(44f, CYLSearchBottomBar.fieldHeight(activity, 17f), 0f)
         assertTrue(CYLSearchBottomBar.fieldHeight(activity, 34f) > 44f)
