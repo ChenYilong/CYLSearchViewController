@@ -162,6 +162,17 @@ class CYLSearchBottomBarTest {
     }
 
     @Test
+    fun aKeyboardOpeningOverAResizedWindowUsesTheSettledRuleFromTheStart() {
+        fun moving(keyboard: Int, below: Int) = CYLSearchBottomBar.bottomMargin(
+            CYLSearchBottomBar.Cover(true, keyboard, 0, below, page = 76, keyboardAtEnd = 800), 16, 8, animating = true,
+        )
+        assertEquals(84, moving(keyboard = 800, below = 800))
+        assertEquals(84, moving(keyboard = 0, below = 800))
+        // A page that ends above a classic tab bar is not resized for the keyboard: it follows from its resting place.
+        assertEquals(92, moving(keyboard = 0, below = 150))
+    }
+
+    @Test
     fun aLargeSystemTextMakesTheFieldTaller() {
         assertEquals(44f, CYLSearchBottomBar.fieldHeight(activity, 17f), 0f)
         assertTrue(CYLSearchBottomBar.fieldHeight(activity, 34f) > 44f)

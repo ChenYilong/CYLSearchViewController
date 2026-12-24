@@ -195,6 +195,7 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
                 below = below,
                 hostPadding = host.paddingBottom,
                 page = pageCover,
+                keyboardAtEnd = bottomOf(insets, WindowInsetsCompat.Type.ime()),
             ),
             restingGap = restingGap,
             keyboardGap = dp(KEYBOARD_GAP),
@@ -253,6 +254,8 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         val below: Int,
         val hostPadding: Int = 0,
         val page: Int = 0,
+        /** The height the keyboard moves to; only a moving keyboard reads it. */
+        val keyboardAtEnd: Int = 0,
     )
 
     companion object {
@@ -289,7 +292,11 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
             val rest = above(maxOf(cover.systemBars - cover.below, cover.page), restingGap)
             val overKeyboard = above(cover.keyboard - cover.below, keyboardGap)
             // While the keyboard moves, the window's insets already say where it ends: follow its height, never below rest.
-            if (animating) return maxOf(rest, overKeyboard)
+            if (animating) {
+                // A window already resized for the end state: the settled rule from the start, so nothing drops at the end.
+                val resized = cover.keyboardAtEnd > cover.systemBars && cover.keyboardAtEnd <= cover.below
+                return if (resized) maxOf(overKeyboard, above(cover.page, keyboardGap)) else maxOf(rest, overKeyboard)
+            }
             // A floating keyboard or a hardware keyboard's strip covers no more than the system bars: the bar stays.
             if (!cover.keyboardVisible || cover.keyboard <= cover.systemBars) return rest
             // A keyboard or input strip over the page never takes the bar below its resting place (a low one would, under the

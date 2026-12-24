@@ -1,10 +1,10 @@
 #!/bin/sh
-# Checks that Android, the mini program and the Flutter example name ONE CYLTabBarController commit, that this commit is the
+# Checks that Android, the mini program, the Flutter example and the Flutter add-on (flutter_cylsearch_bottombar) name ONE CYLTabBarController commit, that this commit is the
 # release tag named by `cyl.tabbar.tag` in android/merged/gradle.properties, that HarmonyOS names the same commit or, when
 # `cyl.tabbar.harmony.tag` is set there, the commit of that tag, and (online) that
 # CollectionViewClassifyMenu at the pinned commit bundles the same tab bar commit (merge row P1).
 # UNVERIFIED (static, 2026-12-06): written without running a build; the owner runs it.
-# Usage: sh scripts/check-nonios-pins.sh [--offline]     (offline: only the four manifests are compared)
+# Usage: sh scripts/check-nonios-pins.sh [--offline]     (offline: only the five manifests are compared)
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OFFLINE=0
