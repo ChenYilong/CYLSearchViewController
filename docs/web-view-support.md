@@ -338,11 +338,12 @@ repository's example: `android/merged/app/.../CYLSearchAddressPageFragment.kt` (
 
 - ![Flutter on iOS: web address settings](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-address-flutter-ios-pr107-20261225.png) Flutter 3.47.9, Debug build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit 8b23942, 2026-12-25 NZDT; a temporary page, not in the repository.
 - ![React Native on iOS: web address settings](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-address-rn-ios-pr107-20261225.png) React Native 0.88.0, Release build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit 8b23942, 2026-12-25 NZDT; a temporary page, not in the repository.
-- ![Flutter on iOS: the address page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/address-page-flutter-ios-pr107-20261225.png) Flutter 3.47.9, Debug build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit 61d6d99 (built from the same changes before the commit), 2026-12-25 NZDT; the address page of the example.
+- ![Flutter on iOS: the address page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/address-page-flutter-ios-pr107-20261225-b.png) Flutter 3.47.9, Debug build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit bce3e9f for the failed load and Retry, 61d6d99 for the other pictures, 2026-12-25 NZDT; the address page of the example.
 - ![React Native on iOS: the address page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/address-page-rn-ios-pr107-20261225.png) React Native 0.88.0, Release build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit 61d6d99 (built from the same changes before the commit), 2026-12-25 NZDT; the address page of the example.
 
 Seen on those pages: the address selected on focus, both lists under it until the text changes, the progress bar, stop,
-the failed load with Retry (shown, not tapped) and pull to refresh. The two pictures above are from the earlier temporary pages; the
+the failed load with Retry and pull to refresh. Retry was tapped in both examples (Flutter at bce3e9f, React Native at
+e7b3cff): the error page goes at once, the progress bar starts and the sample address fails again. The two pictures above are from the earlier temporary pages; the
 React Native one shows a focused bar without a clear button, which did not come back on 61d6d99 (cause not found).
 
 ## TODO
