@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Flutter: the failed-load page (`CYLSearchLoadErrorPage`) shows the placeholder image with the message and an outlined Retry button at least 44 pt high, like React Native.
 - Flutter and React Native examples: an address page ("List style", "Address page") with the page load coordinator, the launch view with history and popular searches, stop, Retry and pull to refresh. It needs no network and no web view.
 - Flutter and React Native on iOS: `isEditable: false` and `onTapWhileNotEditable` work; the field edited and no tap was reported.
 - Flutter: the progress bar of `CYLSearchLoadProgressHUD` drew with no height, so it never showed.

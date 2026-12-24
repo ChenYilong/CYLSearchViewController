@@ -1,11 +1,13 @@
+import 'package:flutter/material.dart' show Theme, ThemeData;
 import 'package:flutter/widgets.dart';
 
 import 'cyl_search_load_error_texts.dart';
+import 'cyl_search_view.dart';
 import 'cyl_search_web_support.dart';
 
 /// The error page of a page that failed to load (iOS and Android `CYLSearchLoadErrorPage`). While
-/// [CYLSearchPageLoadState.showsFailure] it covers [child] (the widget that wraps the web page) with [message], the state's
-/// `failureDescription` as a hint and a Retry button. The button calls [CYLSearchPageLoadState.retryStarted] (the page leaves
+/// [CYLSearchPageLoadState.showsFailure] it covers [child] (the widget that wraps the web page) with the placeholder image and
+/// [message] ([CYLPlaceholderView]), the state's `failureDescription` as a hint and a Retry button. The button calls [CYLSearchPageLoadState.retryStarted] (the page leaves
 /// the failure at once) and then [retryHandler], where the app reloads. It follows [state] until it leaves the tree.
 ///
 /// Without [message] and [retryTitle] the page shows its own texts in the device's language: English, Japanese, Simplified
@@ -41,6 +43,8 @@ class CYLSearchLoadErrorPage extends StatefulWidget {
 }
 
 class _CYLSearchLoadErrorPageState extends State<CYLSearchLoadErrorPage> {
+  static const Color _retryColor = Color(0xFF007AFF);
+
   Object? _token;
 
   @override
@@ -101,16 +105,41 @@ class _CYLSearchLoadErrorPageState extends State<CYLSearchLoadErrorPage> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(widget.message ?? texts.message, textAlign: TextAlign.center),
-                      if (hint != null && hint.isNotEmpty) Text(hint, textAlign: TextAlign.center),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 200,
+                        // The placeholder takes its text color from the theme; this page follows the system setting.
+                        child: Theme(
+                          data: dark ? ThemeData.dark() : ThemeData.light(),
+                          child: CYLPlaceholderView(text: widget.message ?? texts.message),
+                        ),
+                      ),
+                      if (hint != null && hint.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8, left: 24, right: 24),
+                          child: Text(hint, textAlign: TextAlign.center),
+                        ),
+                      const SizedBox(height: 16),
                       Semantics(
                         button: true,
                         label: retryTitle,
+                        excludeSemantics: true,
+                        onTap: _retry,
                         child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
                           onTap: _retry,
-                          child: Padding(
-                            padding: const EdgeInsets.all(12),
-                            child: Text(retryTitle),
+                          child: Container(
+                            constraints: const BoxConstraints(minHeight: 44),
+                            padding: const EdgeInsets.symmetric(horizontal: 24),
+                            decoration: BoxDecoration(
+                              border: Border.all(color: _retryColor),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Center(
+                              widthFactor: 1,
+                              heightFactor: 1,
+                              child: Text(retryTitle, style: const TextStyle(color: _retryColor)),
+                            ),
                           ),
                         ),
                       ),
