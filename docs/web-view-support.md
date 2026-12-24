@@ -463,8 +463,10 @@ so that a drag from the middle of a web page does not refresh.
   with labelled screenshots; that run also shows whether the stop icon (`cyl_search_ic_clear`, which carries a tint of its own) takes the
   capsule's inverse color. The `OnEdge` gesture itself (CYLTableViewPlaceHolder's code) is not tested here: the tests check only that the header gets the mode.
 - TODO: CYLWebViewController adopts the coordinator (its session), then pins this branch's commit.
-- TODO: after CYLTableViewPlaceHolder pull request 82 is merged, move `cyl.placeholder.commit` to the merge commit; a Maven release of
-  this core with the coordinator needs a CYLTableViewPlaceHolder release that has the new API (`cyl.placeholder.maven`).
+- DONE (2026-12-25): `cyl.placeholder.commit` names `16bf80e6`, the merge commit of CYLTableViewPlaceHolder pull request 82
+  (from `1b728942` only a library test file differs in `android/merged/library/src`).
+- TODO: a Maven release of this core with the coordinator needs a CYLTableViewPlaceHolder release that has the new API
+  (`cyl.placeholder.maven`; docs/Publishing-Platforms.md, "Dependencies that block the first publish").
 - DONE (checked 2026-12-25): the Flutter and React Native Android hosts were built and run on the Android 17 emulator at
   commits `724849e8` and `6609c7c2` (2026-12-24), which pin `1b728942` (docs/bottom-search-bar.md, the two pictures).
 - DONE in part (checked 2026-12-25): "Back", "Forward" and "Stop" are Android string resources in four languages
