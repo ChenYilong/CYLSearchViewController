@@ -489,7 +489,7 @@ screenshots during and after the gesture):
   keyboard up and the bar over it.
 
 Open: the same on iOS 17.5. There `axe` delivers a swipe from the edge as a plain touch (a row is highlighted), so no
-swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`).
+swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`). Closed on 2026-12-25 with XCUITest, see "Swipe back with the keyboard up on iOS 17.5".
 
 A pushed page's search bar takes the focus on iOS 17.5 (2026-12-25, iPhone 15 simulator, the example built at
 `a10317b`, driven with `axe`): on the Discover tab one tap on the search bar opened the page with the keyboard up, and a
