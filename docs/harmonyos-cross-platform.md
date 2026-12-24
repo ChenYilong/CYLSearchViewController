@@ -858,7 +858,7 @@ Score: 100/100 (650 of 650 rows; API 625/625, demos 25/25; TODO left 0).
 | `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | `new CYLSearchViewSettings(…)` |
 | `CYLSearchViewSettings.apply(_:)` | `CYLSearchViewSettings.apply` |
 | `CYLSearchViewSettings.state()` | `CYLSearchViewSettings.state` |
-| **protocol `CYLSearchBottomBarGeometry`** | parameters of `CYLSearchBottomBarContainer` |
+| **protocol `CYLSearchBottomBarGeometry`** | parameters of `CYLSearchBottomBarContainer`; the optional HAR `cyl-search-bottom-bar` fills them for a tab bar (`CYLTabBarSearchBottomBarContainer`, `cylTabBarBottomSearchBar`, `cylTabBarSearchBottomBarCoveredHeight`, `cylTabBarSearchBottomBarRestingGap`, `cylTabBarSearchBottomBarSideInset`) |
 | `CYLSearchBottomBarGeometry.bottomBarRestingGap` | `CYLSearchBottomBarContainer.restingGap` |
 | `CYLSearchBottomBarGeometry.bottomBarSideInset` | `CYLSearchBottomBarContainer.sideInset` |
 | `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | `CYLSearchBottomBarContainer.coveredHeight` |
