@@ -204,12 +204,13 @@ high, at every offset, keyboard up or down (iOS 17.5 and 27.2 simulators). An ea
 That was made by a temporary test probe which read `keyboardLayoutGuide` of the bar's own field view: that read adds
 UIKit constraints inside the bar. Do not read `keyboardLayoutGuide` of the bar or of its subviews.
 
-Known limit (2026-12-24, iPad Pro 11-inch M4, iPadOS 26.5): after a rotation asked for in code
-(`requestGeometryUpdate`) with the keyboard up, `view.keyboardLayoutGuide` stays turned by 90 degrees (in landscape
-`(0, -376, 428, 1210)` in a 1210 x 834 window), so the bar is off its place: it follows the guide. A plain view pinned to
-the guide, with no code of this library, lands in the same place. Whether a host meets this outside the test's rotation
-is open: not tried by a real rotation (2026-12-24: `devicectl device orientation` timed out waiting for CoreDeviceService,
-Device Hub listed no device, `axe rotate` does not drive this simulator). On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
+Known limit (2026-12-24, iPad Pro 11-inch M4, iPadOS 26.5): after a rotation asked for in code (`requestGeometryUpdate`)
+with the keyboard up, `view.keyboardLayoutGuide` stays turned by 90 degrees (in landscape `(0, -376, 428, 1210)` in a
+1210 x 834 window), and a plain view pinned to it, with no code of this library, is off its place. A bar that only
+follows the guide is off too: since the fallback described below it stands on the reported keyboard frame. Whether a
+host meets this outside the test's rotation is open: not tried by a real rotation (2026-12-24: `devicectl device
+orientation` timed out waiting for CoreDeviceService, Device Hub listed no device, `axe rotate` does not drive this
+simulator). On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
 (`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`).
 
 The same shape on iPhone 17, iOS 26.5, Xcode 26.6, in [the CI job on `master`
@@ -225,6 +226,11 @@ iPad Pro 11-inch on iOS 26.5, iPhone 17 and iPhone 17 Pro Max on iOS 27.2. On 26
 -472, 204, 874)` in landscape and `(539, 472, 335, 402)` back in portrait, and a plain view stayed on it; with the
 keyboard dismissed while turned the guide was right again. On iOS 27.2 the guide was not turned. UNVERIFIED for a
 rotation by hand.
+
+Limits of that fallback: a bar installed while the guide is already turned stays on the turned guide until the next
+keyboard notification. A host that ends above the window's bottom (above an opaque tab bar, a form sheet) is UNVERIFIED,
+because all recorded guides come from hosts that fill the window. While the guide is turned the bar does not follow an
+interactive drag of the keyboard, UNVERIFIED in a run.
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 
