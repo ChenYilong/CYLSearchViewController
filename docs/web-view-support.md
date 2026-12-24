@@ -375,7 +375,8 @@ Ported on 2026-12-12 (written on Linux): the pure logic, `CYLSearchURLCompletion
 | The default look of `suggestionsTagView`: the tag list's default style with Liquid Glass (2026-12-13) | TODO (Mac session) | TODO | TODO (Android host: by the core) | TODO (Android host: by the core) | TODO |
 | The text "Popular searches" in the shared string table (`search.popular`) | DONE (`CYLSearchViewController.bundle`, 4 languages) | DONE 2026-12-13 (`cyl_search_popular`) | By the Android core on the Android host | By the Android core on the Android host | DONE 2026-12-13 (copied by hand) |
 
-The Flutter reverse table (`docs/flutter-reverse-api-alignment.md`) scores 99 (1 `TODO` of 534 rows: `CYLSearchLoadErrorPage.child`).
+The Flutter reverse table (`docs/flutter-reverse-api-alignment.md`) scores 100 (534 rows, no `TODO`; the wrapped view of the
+error page is N/A, owner 2026-12-24).
 
 ## HarmonyOS: re-exports
 

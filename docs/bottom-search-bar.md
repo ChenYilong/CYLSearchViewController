@@ -227,10 +227,19 @@ iPad Pro 11-inch on iOS 26.5, iPhone 17 and iPhone 17 Pro Max on iOS 27.2. On 26
 keyboard dismissed while turned the guide was right again. On iOS 27.2 the guide was not turned. UNVERIFIED for a
 rotation by hand.
 
-Limits of that fallback: a bar installed while the guide is already turned stays on the turned guide until the next
-keyboard notification. A host that ends above the window's bottom (above an opaque tab bar, a form sheet) is UNVERIFIED,
-because all recorded guides come from hosts that fill the window. While the guide is turned the bar does not follow an
+A bar installed while the guide is already turned reloads the focused field's input views, so that UIKit reports the
+frame (2026-12-24, iPhone 17 iOS 26.5, `testInstallingOnATurnedGuideRestsOverTheKeyboard`: bar bottom 186, expected 186;
+with that condition removed it was at -480). Focusing another field while turned also put the guide right.
+
+A host that ends above the window's bottom (`edgesForExtendedLayout = []` over an opaque tab bar, iPhone 17 iOS 26.5,
+2026-12-24): in landscape the host was `(0, 54, 874, 284)` in an 874 x 402 window, the guide turned `(0, -526, 204, 874)`,
+so its height is the window's width, not less the 64 pt below the host. `isTurned` counts it and the bar was on the keyboard
+(bottom 186, keyboard top 194). A form sheet is UNVERIFIED. While the guide is turned the bar does not follow an
 interactive drag of the keyboard, UNVERIFIED in a run.
+
+Known fault, not fixed: the editing bar pinned with `pinToKeyboard(in:)` ties itself to the same guide with no fallback.
+On iPhone 17 iOS 26.5 after the same rotation it was at y -520 to -472 (keyboard top 194), and back in portrait at 424 to 472
+(keyboard top 539), 67 pt too high. On iOS 17.5 the guide did not turn and it sat on the keyboard.
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 
