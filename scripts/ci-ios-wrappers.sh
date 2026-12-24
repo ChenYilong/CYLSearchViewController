@@ -71,5 +71,5 @@ flutter build ios --config-only --simulator --debug --no-codesign
 (cd ios && xcodebuild test -workspace Runner.xcworkspace -scheme Runner -configuration Debug -destination "id=$SIM" \
   -derivedDataPath "$WORK/dd-fl" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO) | tee "$WORK/runnertests.log"
 # With the component linked this test must run, not skip.
-grep -q "testBottomBarKeepsItsLookThroughAnUpdate()' passed" "$WORK/runnertests.log" ||
+grep -Eq "testBottomBarKeepsItsLookThroughAnUpdate(\]|\(\))' passed" "$WORK/runnertests.log" ||
   { echo "the BottomSearchBar test did not run" >&2; exit 1; }
