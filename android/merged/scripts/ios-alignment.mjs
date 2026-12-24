@@ -33,8 +33,12 @@ try {
 const SECTIONS = [
   {
     title: 'A. CYLSearchViewController: `android/merged/cylsearch` → `Sources/CYLSearchBar`',
-    kotlin: join(ROOT, 'android', 'merged', 'cylsearch', 'src', 'main', 'kotlin', 'com', 'cyl', 'search'),
-    ios: [join(ROOT, 'Sources', 'CYLSearchBar')],
+    // The core and its optional add-on for CYLTabBarController (iOS `CYLBottomSearchBar`).
+    kotlin: [
+      join(ROOT, 'android', 'merged', 'cylsearch', 'src', 'main', 'kotlin', 'com', 'cyl', 'search'),
+      join(ROOT, 'android', 'merged', 'cylsearch-bottombar', 'src', 'main', 'kotlin', 'com', 'cyl', 'search', 'bottombar'),
+    ],
+    ios: [join(ROOT, 'Sources', 'CYLSearchBar'), join(ROOT, 'Sources', 'CYLBottomSearchBar')],
   },
   {
     title: `B. CollectionViewClassifyMenu (tag views): \`com.cyl.classifymenu\` → its iOS library (measured at \`${MENU_COMMIT}\`)`,
@@ -50,6 +54,11 @@ const MANUAL = {
   // A. CYLSearchViewController
   'CYLBottomSearchBarComponentApi': 'the optional component `CYLBottomSearchBar` (a SwiftPM product, a CocoaPods subspec)',
   'CYLSearchBarView.isBottomSearchBar': '`CYLSearchBarView.bottomSearchBar(placeholder:)` makes the bar in this style; iOS has no flag to read',
+  'CYLSearchBottomBarGeometry.bottomBarCoveredHeightIsExact': '`CYLSearchBottomBarGeometry.bottomBarCoveredHeight` (the safe area there already leaves out a hidden tab bar, so iOS needs no flag)',
+  CYLTabBarBottomBarGeometry: '`CYLTabBarController` as `CYLSearchBottomBarGeometry`',
+  CYLTabBarBottomSearchBar: 'the optional component `CYLBottomSearchBar` (a SwiftPM product, a CocoaPods subspec)',
+  'CYLTabBarBottomSearchBar.create': '`CYLSearchBarView.bottomSearchBar(placeholder:)`',
+  'CYLTabBarBottomSearchBar.install': '`CYLSearchBarView.installAtBottom(of:scrollView:)`',
   'CYLSearchBarView.applyBottomSearchBarStyle': 'part of `CYLSearchBarView.bottomSearchBar(placeholder:)`',
   'CYLMultiSearchView.fontSize': '`CYLMultiSearchView.font` (`UIFont.pointSize`)',
   'CYLSearchBarView.fontSize': '`CYLSearchBarView.font` (`UIFont.pointSize`)',
@@ -320,7 +329,7 @@ function build() {
   let matched = 0;
   const parts = [];
   for (const section of SECTIONS) {
-    const rows = kotlinRows(section.kotlin);
+    const rows = [].concat(section.kotlin).flatMap((dir) => kotlinRows(dir));
     const index = iosIndex(section.ios);
     const table = tableMap(section.table);
     let ok = 0;

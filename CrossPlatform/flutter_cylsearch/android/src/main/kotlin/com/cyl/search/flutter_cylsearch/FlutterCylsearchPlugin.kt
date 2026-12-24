@@ -118,11 +118,7 @@ class FlutterCylsearchPlugin : FlutterPlugin {
             // Flutter's context has no theme for these views (it resolved to a dark default: a black page, white text)
             // and the system setting can differ from the app's: the views use the Flutter app's brightness.
             val arguments = (args as? Map<String, Any?>) ?: emptyMap()
-            val theme = if (arguments["brightness"] == "dark") {
-                androidx.appcompat.R.style.Theme_AppCompat_NoActionBar
-            } else {
-                androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar
-            }
+            val theme = themeFor(arguments["brightness"])
             return make(ContextThemeWrapper(context, theme), arguments, MethodChannel(messenger, "cyl_search/view_$viewId"))
         }
     }
@@ -435,6 +431,13 @@ internal class CYLFlutterSearchResultsDataSource : CYLSearchViewDataSource {
  * (`2.0x/name.png`, `3.0x/name.png` beside the 1x file): the one for this screen, so a 30 x 18 image is 30 x 18 dp as on iOS,
  * not 30 px (11 dp on a 2.8 density screen).
  */
+/** The theme of a platform view for Dart's `brightness`. */
+private fun themeFor(brightness: Any?): Int = if (brightness == "dark") {
+    androidx.appcompat.R.style.Theme_AppCompat_NoActionBar
+} else {
+    androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar
+}
+
 private fun cylTypeface(weight: Int): android.graphics.Typeface =
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
         android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, weight, false)
@@ -538,6 +541,9 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
 
     private var appliedUsesDefault = false
 
+    /** Dart's `brightness` the view's theme was built from. */
+    private var appliedBrightness: Any? = arguments["brightness"]
+
     private val submitGate: CYLFlutterSubmitGate = CYLFlutterSubmitGate({ bar }) { text ->
         channel.invokeMethod("shouldSubmitText", mapOf("text" to text), object : MethodChannel.Result {
             override fun success(result: Any?) {
@@ -617,9 +623,24 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
 
     /** Everything Dart sends: the settings of `apply`, then the optional ones, so a value set there wins. */
     private fun update(arguments: Map<String, Any?>) {
+        // The theme first, so that the colors Dart sends win over it: an app's light/dark switch reaches the view's own
+        // context, and the core re-reads its default colors.
+        val brightness = arguments["brightness"]
+        val rethemed = brightness != appliedBrightness
+        if (rethemed) {
+            appliedBrightness = brightness
+            (bar.context as? ContextThemeWrapper)?.let {
+                // A new theme: setTheme lays the light one over the dark one, and what only the dark one defines stays.
+                val theme = it.resources.newTheme()
+                theme.setTo(it.baseContext.theme)
+                theme.applyStyle(themeFor(brightness), true)
+                it.theme.setTo(theme)
+                getView().dispatchConfigurationChanged(it.resources.configuration)
+            }
+        }
         // The default first, so that every setting Dart sends wins over it.
         val usesDefault = arguments["usesDefaultAppearance"] == true
-        if (usesDefault && !appliedUsesDefault) bar.applyDefaultAppearance()
+        if (usesDefault && (!appliedUsesDefault || rethemed)) bar.applyDefaultAppearance()
         appliedUsesDefault = usesDefault
         submitGate.asks = arguments["asksBeforeSubmit"] == true
         @Suppress("UNCHECKED_CAST")

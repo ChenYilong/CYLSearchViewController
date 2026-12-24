@@ -271,7 +271,8 @@ to(bar, 'isEditingBar', f'{bar}.editingBar')
 to(bar, 'navigationImage', f'{bar}.navigationImage', 'on an ordinary bar it shows only with `showsLeadingView`')
 # The geometry protocol of the BottomSearchBar style.
 GEOMETRY = 'CYLSearchBottomBarGeometry'
-to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'options of the page; Android; iOS with the `BottomBar` subspec')
+to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'options of the page; Android; iOS with the `BottomBar` subspec; `cylBottomSearchBarRoom` gives them '
+   'for a tab bar')
 for member, option in (('bottomBarRestingGap', 'restingGap'), ('bottomBarSideInset', 'sideInset'),
                        ('bottomBarCoveredHeight', 'bottomInset')):
     to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{option}` option; Android; iOS with the `BottomBar` subspec')

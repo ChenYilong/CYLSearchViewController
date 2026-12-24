@@ -48,7 +48,8 @@ COMPONENT = {
     ('CYLSearchView', 'install(in:)'): '`<cyl-search inline>` (drawn in place, always open)',
     ('CYLSearchBarView', 'bottomSearchBar(placeholder:)'): '`<cyl-search-bar bottomSearchBarStyle>`',
     ('CYLSearchBarView', 'bottomFadeColor'): '`<cyl-search-bar bottomFadeColor>` (the page color by default, "none" for none)',
-    ('CYLSearchBottomBarGeometry', 'CYLSearchBottomBarGeometry'): 'properties of `<cyl-search-bar bottomSearchBarStyle>`',
+    ('CYLSearchBottomBarGeometry', 'CYLSearchBottomBarGeometry'): (
+        'properties of `<cyl-search-bar bottomSearchBarStyle>`; `cylBottomSearchBarRoom` gives them for a tab bar'),
     ('CYLSearchBottomBarGeometry', 'bottomBarRestingGap'): '`<cyl-search-bar bottomRestingGap>`',
     ('CYLSearchBottomBarGeometry', 'bottomBarSideInset'): '`<cyl-search-bar bottomSideInset>`',
     ('CYLSearchBottomBarGeometry', 'bottomBarCoveredHeight'): '`<cyl-search-bar bottomInset>`',

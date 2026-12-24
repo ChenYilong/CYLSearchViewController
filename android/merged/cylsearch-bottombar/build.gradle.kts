@@ -19,6 +19,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        // The real controller reads the tab bar's resources.
+        unitTests.isIncludeAndroidResources = true
+    }
+
     kotlinOptions {
         jvmTarget = "17"
     }
@@ -30,6 +35,8 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.appcompat)
+    testImplementation(libs.androidx.fragment.ktx)
 }
 
 // The mirror of Central that Robolectric downloads from (as :cylsearch).

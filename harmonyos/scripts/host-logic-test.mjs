@@ -41,6 +41,11 @@ const arkTsStubs = "const $r = (name: string) => ({ resource: name });\n" +
   "  isRefreshingIn(scroller: any) { return scroller.refreshing === true; },\n" +
   "  endRefreshingIn(scroller: any) { scroller.refreshing = false; },\n" +
   "};\n";
+// The optional add-on for CYLTabBarController: its pure part names the tab bar's style enum.
+const addOn = readFileSync(join(here, '..', 'cylsearch_bottombar', 'src', 'main', 'ets', 'CYLTabBarSearchBottomBar.ets'), 'utf8');
+parts.push("export const CYLTabBarStyleType = { Default: 'Default', FlatDesign: 'FlatDesign', LiquidGlass: 'LiquidGlass' };\n" +
+  addOn.slice(addOn.indexOf('// MARK: - Pure logic (begin)'), addOn.indexOf('// MARK: - Pure logic (end)'))
+    .replace(/^function /gm, 'export function '));
 writeFileSync(target, arkTsStubs + parts.join('\n'));
 const logic = await import(pathToFileURL(target).href);
 after(() => rmSync(folder, { recursive: true, force: true }));
@@ -1789,6 +1794,21 @@ describe('CYLSearchPageLoadState second failure and coordinator stop', () => {
     coordinator.pageStarted('https://c.d/');
     assert.equal(bar.text, 'https://a.b/');
     assert.equal(bar.isLoading, false);
+  });
+});
+
+describe('bottom search bar above a tab bar', () => {
+  const room = (style, stored) => {
+    const covered = logic.cylTabBarSearchBottomBarCoveredHeight(logic.CYLTabBarStyleType[style], stored);
+    return [logic.cylTabBarSearchBottomBarRestingGap(style, covered), logic.cylTabBarSearchBottomBarSideInset(style, covered), covered];
+  };
+  it('takes the capsule margins only while the capsule covers the page', () => {
+    assert.deepEqual(room('LiquidGlass', 82), [21, 21, 82]);
+    assert.deepEqual(room('LiquidGlass', 0), [16, 12, 0]);
+    assert.deepEqual(room('FlatDesign', 82), [16, 12, 82]);
+  });
+  it('ignores the height an earlier floating bar left behind', () => {
+    assert.deepEqual(room('Default', 82), [16, 12, 0]);
   });
 });
 

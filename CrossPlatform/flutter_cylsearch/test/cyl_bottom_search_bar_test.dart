@@ -112,6 +112,24 @@ void main() {
     expect(window - tester.getRect(find.byKey(viewKey)).bottom, 308);
   });
 
+  testWidgets('forgets the rest height when the screen rotates with the keyboard up', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: CYLSearchBarView.bottomSearchBar().installAtBottom(scrollView: const SizedBox.expand()),
+      ),
+    ));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    tester.view.physicalSize = const Size(800, 400);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 200);
+    await tester.pumpAndSettle();
+    expect(400 - tester.getRect(find.byKey(viewKey)).bottom, 208);
+  });
+
   testWidgets('counts only the part of the page the keyboard covers', (tester) async {
     tester.view.viewInsets = FakeViewPadding(bottom: 300 * tester.view.devicePixelRatio);
     addTearDown(tester.view.resetViewInsets);
