@@ -407,7 +407,12 @@ class CYLDemoStyleButton extends StatelessWidget {
               minimumSize: const Size(48, 48),
             ),
             onPressed: () => cylSetDemoFlatStyle(!cylDemoFlatStyle.value),
-            child: Text(data.text('discover.styleLabel', data.text(cylDemoFlatStyle.value ? 'discover.styleFlat' : 'discover.styleGlass'))),
+            // Listened to here: the pages place a const button, which a parent's rebuild does not rebuild.
+            child: ValueListenableBuilder<bool>(
+              valueListenable: cylDemoFlatStyle,
+              builder: (context, flat, _) =>
+                  Text(data.text('discover.styleLabel', data.text(flat ? 'discover.styleFlat' : 'discover.styleGlass'))),
+            ),
           );
         },
       );
