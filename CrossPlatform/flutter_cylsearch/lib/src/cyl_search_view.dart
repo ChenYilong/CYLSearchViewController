@@ -2272,6 +2272,8 @@ class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> with W
   double? _restInset;
   // The page's height with the keyboard down: a lower one means the page was resized for the keyboard.
   double? _restHeight;
+  // The width that height was built at: after a rotation it says nothing.
+  double? _restWidth;
 
   @override
   void initState() {
@@ -2312,13 +2314,14 @@ class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> with W
         // The window's own inset: a Scaffold that resizes for the keyboard removes it from its body's MediaQuery.
         final keyboardUp = View.of(context).viewInsets.bottom > 0;
         final view = View.of(context);
-        final rest = _restHeight;
+        final rest = _restWidth == constraints.maxWidth ? _restHeight : null;
         final resized = rest == null ? media.viewInsets.bottom == 0 : constraints.maxHeight < rest - 0.5;
         WidgetsBinding.instance.addPostFrameCallback((_) => _measureBelow(keyboardUp, resized));
         final inset = math.max(media.padding.bottom, widget.coveredHeight) + widget.restingGap;
         if (!keyboardUp) {
           _restInset = inset;
           _restHeight = constraints.maxHeight;
+          _restWidth = constraints.maxWidth;
         }
         final gap = keyboardUp
             ? cylBottomSearchBarKeyboardGap(

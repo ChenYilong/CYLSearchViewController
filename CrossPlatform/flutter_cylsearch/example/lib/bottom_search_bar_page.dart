@@ -44,7 +44,7 @@ class _CYLBottomSearchBarDemoPageState extends State<CYLBottomSearchBarDemoPage>
           leading: BackButton(onPressed: () => cylShowsBottomSearchBarDemo.value = false),
           title: Text(cylExampleText('Bottom search bar')),
         ),
-        body: MediaQuery.removePadding(context: context, removeBottom: true, child: CYLSearchBarView.bottomSearchBar(
+        body: MediaQuery.removePadding(context: context, removeTop: true, removeBottom: true, child: CYLSearchBarView.bottomSearchBar(
           placeholder: cylExampleText('Filter results'),
           navigationImage: 'assets/tab_list.png',
           navigationAccessibilityLabel: cylExampleText('Reverse order'),
