@@ -285,6 +285,23 @@ TODO:
   `action` at line 672, and at `CYLTabBarController+CYLSetUp.swift:111` read the action as a block, as `cylPageProvider`
   does, instead of `as?`. With it the bar shows in both styles, tabs switch and flat does not crash. TODO: the plus button
   highlights but its page does not open on 17.5, cause not found.
+- 2026-12-25, both wrappers with newer CYLTabBarController (pull request 898), build copies only, our pins unchanged. The
+  two lines named above are at `CYLTabBarHostView.swift:669` and `:673` in `1.101.1` too, the tag the React Native example
+  builds on macOS (`b10d4702` is Flutter's pin). `b7791ed7`, unchanged, iOS 17.5: the tab bar is still missing. `d591ae28`
+  stores both blocks as block objects (the two casts) and both examples build with it unchanged. On iPhone 15 iOS 17.5,
+  React Native and Flutter, the bar shows in liquid glass and FlatDesign, liquid glass tabs switch, and a tap on the plus
+  button highlights its title but opens no page. On iOS 26.5 (React Native) the plus page opens in liquid glass, and the
+  title under the plus button is whole in FlatDesign. ![React Native tab bar on iOS 17.5, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-rn-pr898-20261225.png)
+  React Native and Flutter examples, iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit 100404d with
+  CYLTabBarController b7791ed7 and d591ae28; 2026-12-25 NZDT.
+- TODO, FlatDesign, not only iOS 17.5 and not new: a tap on a tab moves the highlight but the page stays. Seen on iOS 17.5
+  (both wrappers, `d591ae28`) and iOS 26.5 (React Native with the pinned `1.101.1`, style saved at launch or switched while
+  running). This replaces "tabs switch" above for FlatDesign. Cause and repository not located.
+- For the change of the pin: the Flutter plugin takes the native library from the `CYLTabBarController-Swift` mirror
+  (`from: "1.100.4"`), so a Dart path override alone does not change it, and the example's `ios/CYLTabBarTraits` package
+  turns on the Rive and SVGA traits on that same URL.
+- 2026-12-25, a failed page load on the address page ends at the bottom safe area in all three examples (Flutter, React
+  Native, native iOS `CYLSearchAddressDemoViewController.swift`, `safeAreaLayoutGuide.bottomAnchor`): no change.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
