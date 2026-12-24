@@ -189,6 +189,6 @@
   printed is (539, 472, 335, 402). e. pinToKeyboard(in:) of the core uses the same guide: say whether the editing bar has
   the same fault, by reading; the run settles it later."
 - Acceptance: 100: a, b and e run on iPhone 17 iOS 26.5 and the class on iOS 17.5; 60: the code written and compiled.
-- Status: written, not compiled, not run. `pinToKeyboard(in:)`, by reading: it ties the bar to the guide's top with no
-  fallback, as the plain view of the rotation test is tied, so the same fault is expected; UNVERIFIED, since it also sets
-  `followsUndockedKeyboard`. `testRotationPrintsTheBarPinnedToTheKeyboard` prints it.
+- Status: run 2026-12-24 (`CYLSearchBottomBarTests`: iPhone 17 iOS 26.5, 41 tests, 0 failures; iPhone 15 iOS 17.5,
+  41 tests, 1 skipped, 0 failures). a, b, c, d done; the numbers are in docs/bottom-search-bar.md. Open: e, the editing bar
+  of `pinToKeyboard(in:)` is off its place while the guide is turned (not changed: the owner decides).

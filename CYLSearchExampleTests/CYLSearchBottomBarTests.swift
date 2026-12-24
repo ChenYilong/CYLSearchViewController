@@ -558,24 +558,6 @@ final class CYLSearchBottomBarTests: XCTestCase {
             let maxY = waitForTheBar(at: overTheKeyboard)
             XCTAssertEqual(maxY, overTheKeyboard(), accuracy: 0.5, "landscape \(landscape)")
             guard landscape else { continue }
-            // Installed again while the guide is turned, with another field holding the keyboard: nothing was reported to
-            // the new listener. `shown` follows that field's keyboard.
-            let other = UITextField(frame: CGRect(x: 20, y: 60, width: 200, height: 40))
-            page.view.addSubview(other)
-            let change = NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidChangeFrameNotification,
-                                                                object: nil, queue: nil) { note in
-                shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
-            }
-            other.becomeFirstResponder()
-            spin(1.5)
-            XCTAssertTrue(other.isFirstResponder)
-            print("CYLRotation reinstall turned=\(isTurned(page.view))")
-            bar.installAtBottom(of: page, scrollView: nil)
-            let installed = waitForTheBar(at: overTheKeyboard)
-            XCTAssertEqual(installed, overTheKeyboard(), accuracy: 0.5, "installed again in landscape")
-            NotificationCenter.default.removeObserver(change)
-            other.resignFirstResponder()
-            other.removeFromSuperview()
             // The way back while turned: the keyboard goes, the bar rests on the guide again.
             bar.textField.resignFirstResponder()
             let resting = waitForTheBar(at: atRest)
@@ -591,6 +573,46 @@ final class CYLSearchBottomBarTests: XCTestCase {
                 return
             }
         }
+    }
+
+    // Another field holds the keyboard through the rotation, so the guide is still turned when the bar is installed: nothing
+    // was reported to its new listener.
+    func testInstallingOnATurnedGuideRestsOverTheKeyboard() throws {
+        Self.orientations = .allButUpsideDown
+        defer {
+            Self.orientations = .portrait
+            rotate(to: .portrait)
+        }
+        allowLandscape()
+        let page = UIViewController()
+        _ = show(page)
+        let plain = UIView()
+        plain.translatesAutoresizingMaskIntoConstraints = false
+        page.view.addSubview(plain)
+        NSLayoutConstraint.activate([
+            plain.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            plain.widthAnchor.constraint(equalToConstant: 60),
+            plain.heightAnchor.constraint(equalToConstant: 4),
+            plain.bottomAnchor.constraint(equalTo: page.view.keyboardLayoutGuide.topAnchor),
+        ])
+        var shown = try showKeyboard(on: page.view)
+        let observer = NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidChangeFrameNotification,
+                                                              object: nil, queue: nil) { note in
+            shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        rotate(to: .landscapeRight)
+        try XCTSkipUnless(window.bounds.width > window.bounds.height, "this simulator does not rotate the app")
+        print("CYLRotation install turned=\(isTurned(page.view)) guide=\(page.view.keyboardLayoutGuide.layoutFrame)")
+        try XCTSkipUnless(isTurned(page.view), "the guide is not turned here: nothing to prove")
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        func expected() -> CGFloat { window.convert(shown, from: window.screen.coordinateSpace).minY - 8 }
+        let deadline = Date(timeIntervalSinceNow: 10)
+        repeat { spin(0.5) } while abs(bar.convert(bar.bounds, to: window).maxY - expected()) > 0.5 && Date() < deadline
+        print("CYLRotation installed barMaxY=\(bar.convert(bar.bounds, to: window).maxY) expected=\(expected()) "
+            + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) turned=\(isTurned(page.view))")
+        XCTAssertEqual(bar.convert(bar.bounds, to: window).maxY, expected(), accuracy: 0.5)
     }
 
     // Prints only: the guide of a host that ends above the window's bottom, turned or not. No rule changes before these numbers.
@@ -627,7 +649,7 @@ final class CYLSearchBottomBarTests: XCTestCase {
         allowLandscape()
         let page = UIViewController()
         _ = show(page)
-        let bar = CYLSearchBarView(frame: .zero)
+        let bar = CYLSearchBarView.editingBar(placeholder: nil, actionTitle: "Add")
         bar.pinToKeyboard(in: page.view)
         spin()
         try printRotation("CYLPinned", of: page, bar: bar)
@@ -647,11 +669,14 @@ final class CYLSearchBottomBarTests: XCTestCase {
                 + "safeArea=\(view.safeAreaInsets) windowSafeArea=\(window.safeAreaInsets) "
                 + "guide=\(view.keyboardLayoutGuide.layoutFrame) turned=\(isTurned(view)) "
                 + "keyboard=\(window.convert(shown, from: window.screen.coordinateSpace)) "
-                + "bar=\(bar.convert(bar.bounds, to: window))")
+                + "bar=\(bar.convert(bar.bounds, to: window)) onPage=\(bar.superview === view)")
         }
         printNow()
         rotate(to: .landscapeRight)
         try XCTSkipUnless(window.bounds.width > window.bounds.height, "this simulator does not rotate the app")
+        spin(3)
+        printNow()
+        rotate(to: .portrait)
         spin(3)
         printNow()
     }
