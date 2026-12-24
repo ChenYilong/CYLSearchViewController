@@ -6,6 +6,7 @@ import android.widget.FrameLayout
 import com.cyl.tabbar.CYLEnums
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -70,6 +71,44 @@ class CYLTabBarBottomBarGeometryTest {
     @Test
     fun aPageNotLaidOutYetKeepsAFloatingBarsHeightFree() =
         assertEquals(76f, room(CYLEnums.CYLTabBarStyleType.LiquidGlass) { page, _ -> page.layout(0, 0, 0, 0) }.third)
+
+    @Test
+    fun aPageLeavingThroughTheOverlayKeepsTheCoverMeasuredLast() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().visible().get()
+        val window = FrameLayout(activity)
+        val page = View(activity)
+        val tabBar = View(activity)
+        window.addView(page, FrameLayout.LayoutParams(100, 200))
+        window.addView(tabBar, FrameLayout.LayoutParams(100, 76))
+        activity.setContentView(window)
+        page.layout(0, 0, 100, 200)
+        tabBar.layout(0, 124, 100, 200)
+        val geometry = CYLTabBarBottomBarGeometry({ CYLEnums.CYLTabBarStyleType.LiquidGlass }, { tabBar })
+        val covered = geometry.bottomBarCoveredHeight(page)
+        // As androidx.transition does with a leaving page: its parents no longer reach the window.
+        window.removeView(page)
+        window.overlay.add(page)
+        assertEquals(covered, geometry.bottomBarCoveredHeight(page), 0f)
+    }
+
+    @Test
+    fun aPageNotLaidOutYetCountsTheTabBarsSlide() = assertEquals(
+        36f,
+        room(CYLEnums.CYLTabBarStyleType.LiquidGlass) { page, tabBar ->
+            page.layout(0, 0, 0, 0)
+            tabBar.translationY = 40f
+        }.third,
+    )
+
+    @Test
+    fun aTabBarNotLaidOutYetLeavesTheCoverToTheInsets() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().visible().get()
+        val tabBar = View(activity)
+        val geometry = CYLTabBarBottomBarGeometry({ CYLEnums.CYLTabBarStyleType.LiquidGlass }, { tabBar })
+        assertFalse(geometry.bottomBarCoveredHeightIsExact(tabBar))
+        tabBar.visibility = View.GONE
+        assertTrue(geometry.bottomBarCoveredHeightIsExact(tabBar))
+    }
 
     @Test
     fun withoutAControllerTheCoreValuesStayAndTheInsetsDecide() {

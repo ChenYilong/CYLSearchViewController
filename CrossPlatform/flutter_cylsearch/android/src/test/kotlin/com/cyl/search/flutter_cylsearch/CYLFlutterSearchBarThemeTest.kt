@@ -49,14 +49,25 @@ class CYLFlutterSearchBarThemeTest {
         )
         val bar = CYLFlutterSearchBarView(context, arguments, MethodChannel(messenger, "test")).getView() as CYLSearchBarView
         val lightFill = bar.fieldBackgroundColor
+        val lightText = bar.textField.currentTextColor
+
+        fun update(values: Map<String, Any?>) {
+            val message = StandardMethodCodec.INSTANCE.encodeMethodCall(MethodCall("update", values))
+            message.rewind()
+            messenger.handler!!.onMessage(message) {}
+        }
 
         val dark = arguments + mapOf("brightness" to "dark", "textColor" to Color.RED)
-        val message = StandardMethodCodec.INSTANCE.encodeMethodCall(MethodCall("update", dark))
-        message.rewind()
-        messenger.handler!!.onMessage(message) {}
+        update(dark)
 
         assertNotEquals(lightFill, bar.fieldBackgroundColor)
         assertEquals(Color.rgb(38, 38, 38), bar.fieldBackgroundColor)
         assertEquals(Color.RED, bar.textField.currentTextColor)
+
+        // And back, with no color of the app's own to hide what the theme gives.
+        bar.textColor = null
+        update(arguments)
+        assertEquals(lightFill, bar.fieldBackgroundColor)
+        assertEquals(lightText, bar.textField.currentTextColor)
     }
 }

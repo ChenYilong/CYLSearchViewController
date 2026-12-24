@@ -3,7 +3,6 @@
 package com.cyl.search.bottombar
 
 import android.content.Context
-import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -32,8 +31,12 @@ class CYLTabBarBottomBarGeometry internal constructor(
     private val floating: Boolean
         get() = style() == CYLEnums.CYLTabBarStyleType.LiquidGlass || style() == CYLEnums.CYLTabBarStyleType.FlatDesign
 
+    // Also before the bar has a height: a page set up at app start takes the glass margins at once.
     private val glass: Boolean
-        get() = style() == CYLEnums.CYLTabBarStyleType.LiquidGlass && shownTabBar != null
+        get() = style() == CYLEnums.CYLTabBarStyleType.LiquidGlass && tabBar()?.isShown == true
+
+    /** What was measured last: kept while a page leaves the window with a transition. */
+    private var covered = 0f
 
     override fun bottomBarRestingGap(view: View): Float = if (glass) 21f else 16f
 
@@ -42,20 +45,43 @@ class CYLTabBarBottomBarGeometry internal constructor(
     // Measured from the layout, not the bar's height: a floating bar covers the bottom of the page, one that slides away or that the keyboard
     // covers does not. The page's insets cannot say: below API 35 they may never arrive, and they outlast a hidden bar.
     override fun bottomBarCoveredHeight(view: View): Float {
-        val bar = shownTabBar ?: return 0f
+        val bar = shownTabBar
         val density = view.resources.displayMetrics.density
-        // A page not laid out yet: the height a floating bar is going to cover, so its first frame is not behind it.
-        if (view.height == 0) return if (floating) bar.height / density else 0f
-        val root = view.rootView as? ViewGroup ?: return 0f
-        if (bar.rootView !== root) return 0f
-        // Layout positions: a page that scales or slides while it opens does not move the search bar. The tab bar's own
-        // slide counts.
-        fun top(of: View) = Rect(0, 0, of.width, of.height).also { root.offsetDescendantRectToMyCoords(of, it) }.top
-        val pageBottom = top(view) + view.height
-        return (pageBottom - top(bar) - bar.translationY).coerceAtLeast(0f) / density
+        covered = when {
+            bar == null -> 0f
+            // A page not laid out yet: what a floating bar is going to cover, so its first frame is not behind it.
+            view.height == 0 -> if (floating) (bar.height - bar.translationY).coerceAtLeast(0f) / density else 0f
+            else -> {
+                // Layout positions: a page that scales or slides while it opens does not move the search bar. The tab
+                // bar's own slide counts.
+                val root = view.rootView
+                val page = layoutTop(view, root) ?: return covered
+                val top = layoutTop(bar, root) ?: return covered
+                (page + view.height - top - bar.translationY).coerceAtLeast(0f) / density
+            }
+        }
+        return covered
     }
 
-    override fun bottomBarCoveredHeightIsExact(view: View): Boolean = tabBar() != null
+    // The view's top below `root`'s, by the parents; null when they do not end at `root`: a page leaving with a transition
+    // is drawn from an overlay, where `ViewGroup.offsetDescendantRectToMyCoords` would throw.
+    private fun layoutTop(of: View, root: View): Int? {
+        var top = 0
+        var at = of
+        while (at !== root) {
+            top += at.top
+            val parent = at.parent as? View ?: return null
+            top -= parent.scrollY
+            at = parent
+        }
+        return top
+    }
+
+    // A tab bar that is shown but not laid out yet says nothing: the inset the page got counts until it is.
+    override fun bottomBarCoveredHeightIsExact(view: View): Boolean {
+        val bar = tabBar() ?: return false
+        return bar.height > 0 || bar.visibility != View.VISIBLE
+    }
 }
 
 /**
