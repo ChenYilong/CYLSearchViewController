@@ -25,4 +25,5 @@
 "demo.style.flat" = "フラット";
 "demo.style.hint" = "タブバーとタグ一覧を Liquid Glass とフラットで切り替えます";
 "demo.bottomSearchBar" = "下部の検索バー";
+"demo.addressPage" = "Web ビューのアドレスページ";
 "demo.bottomSearchBar.reverse" = "順序を逆にする";
