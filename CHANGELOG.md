@@ -4,7 +4,7 @@
 
 - CocoaPods: the core did not compile without an animation engine subspec (`CYLTabBarItemAnimatorRegistry` not found); it now depends on `CYLAnimatedItem/Engine`, the engine with no animation library.
 - iOS: the BottomSearchBar style, in the optional component `CYLBottomSearchBar` (SwiftPM product; CocoaPods `CYLSearchViewController/BottomBar`), which brings CYLTabBarController. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`, with `navigationAccessibilityLabel` for VoiceOver) and `CYLSearchBottomBarGeometry`, which `CYLTabBarController` answers by default (liquid glass: 21 pt gap and side margin) and a host can override. The default style is unchanged. See docs/bottom-search-bar.md.
-- iOS: the BottomSearchBar stands on the reported keyboard frame while `keyboardLayoutGuide` is turned (seen after a rotation asked for in code on iOS 26.5; not run yet).
+- iOS: the BottomSearchBar stands on the reported keyboard frame while `keyboardLayoutGuide` is turned (seen after a rotation asked for in code on iOS 26.5; not tried with a rotation by hand).
 - React Native on iOS: the bar's ref takes `setText` (it did nothing before).
 - iOS 17.5: a pushed page's bar in the navigation bar with `focusesOnAppear` did not focus; it does now, when the push ends.
 

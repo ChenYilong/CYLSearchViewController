@@ -205,17 +205,21 @@ Known limit (2026-12-24, iPad Pro 11-inch M4, iPadOS 26.5): after a rotation ask
 the guide, with no code of this library, lands in the same place. Whether a host meets this outside the test's rotation
 is open: not tried by a real rotation (2026-12-24: `devicectl device orientation` timed out waiting for CoreDeviceService,
 Device Hub listed no device, `axe rotate` does not drive this simulator). On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
-(`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`, skipped on the iPad).
+(`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`).
 
 The same shape on iPhone 17, iOS 26.5, Xcode 26.6, in [the CI job on `master`
 `f07e8ae`](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/51446138765/job/158976393979): the bar's
 bottom edge was -480 in landscape (expected 186) and 464 back in portrait (expected 531), which puts the guide's top at
 -472 and 472. The window had turned and the reported keyboard frame was right. The guide is not only late: [a second CI
 job](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/51448541732), at `7ce0e15`, whose test waits for
-the window to turn and 1.5 s more, failed with the same -480 and 464 (the other 298 tests: 1 skipped, 0 failures).
-UNVERIFIED for a rotation by hand, and UNVERIFIED for the code that answers it: while a docked keyboard is reported and
-the guide has the turned shape (as high as the window is wide, and not as wide as the host view), the bar stands on the
-reported keyboard frame (`CYLSearchBottomBar.isTurned`).
+the window to turn and 1.5 s more, failed with the same -480 and 464 (the other 298 tests: 1 skipped, 0 failures). While
+a docked keyboard is reported and the guide has the turned shape (as high as the window is wide, and not as wide as the
+host view), the bar stands on the reported keyboard frame (`CYLSearchBottomBar.isTurned`). With that,
+`testRotatingWithTheKeyboardUpKeepsTheBarOverIt` passes (at `7b07d40` with the iPad skip then removed): iPhone 17 and
+iPad Pro 11-inch on iOS 26.5, iPhone 17 and iPhone 17 Pro Max on iOS 27.2. On 26.5 the iPhone printed the guide `(0,
+-472, 204, 874)` in landscape and `(539, 472, 335, 402)` back in portrait, and a plain view stayed on it; with the
+keyboard dismissed while turned the guide was right again. On iOS 27.2 the guide was not turned. UNVERIFIED for a
+rotation by hand.
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 
