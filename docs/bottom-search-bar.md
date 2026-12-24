@@ -370,6 +370,11 @@ so its height is the window's width, not less the 64 pt below the host. `isTurne
 (bottom 186, keyboard top 194). For a form sheet see below. While the guide is turned the bar does not follow an
 interactive drag of the keyboard, UNVERIFIED in a run.
 
+2026-12-25, iPhone 17 simulator, iOS 26.5, a temporary build of the example with landscape allowed: with the keyboard up,
+a turn to landscape and back asked for in code left the guide with its normal shape both times (landscape `(0, 198, 874,
+204)`, portrait `(0, 539, 402, 335)`), and a 6 s drag down the list took the keyboard and the bar down together to rest.
+So the turned case did not come up, and what the bar does during a drag while turned is still unverified.
+
 The editing bar pinned with `pinToKeyboard(in:)` met the same fault (iPhone 17 iOS 26.5: y -520 to -472 in landscape,
 keyboard top 194). It now stands on the reported keyboard frame while the guide is turned. 2026-12-24,
 `testRotatingKeepsTheBarPinnedToTheKeyboardOverIt` on iPhone 17 iOS 26.5 and 27.2, iPhone 15 iOS 17.5 and iPad Pro
