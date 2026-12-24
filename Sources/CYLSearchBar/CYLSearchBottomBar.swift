@@ -262,7 +262,8 @@ final class CYLSearchBottomBar {
         // turned by 90 degrees: the bar then stands on the keyboard frame UIKit reported.
         let overlap = keyboard?.dockedOverlap ?? 0
         let fromFrame = isKeyboardUp && overlap > host.safeAreaInsets.bottom
-            && Self.isTurned(guide: host.keyboardLayoutGuide.layoutFrame, hostWidth: host.bounds.width)
+            && Self.isTurned(guide: host.keyboardLayoutGuide.layoutFrame, hostWidth: host.bounds.width,
+                             windowWidth: host.window?.bounds.width)
         if fromFrame { constant = -(overlap + Self.keyboardGap) }
         let used = fromFrame ? keyboardFrameConstraint : bottomConstraint
         let unused = fromFrame ? bottomConstraint : keyboardFrameConstraint
@@ -282,10 +283,11 @@ final class CYLSearchBottomBar {
         }
     }
 
-    // A docked keyboard's guide is as wide as the view it belongs to. Not the heights: during an interactive drag the
-    // guide is lower than the reported keyboard, and there the bar follows the guide.
-    nonisolated static func isTurned(guide: CGRect, hostWidth: CGFloat) -> Bool {
-        abs(guide.width - hostWidth) > 0.5
+    // The turned shape seen on iOS 26.5: the guide is as high as the window is wide, and not as wide as the host. A
+    // narrower host (split view, sheet) or landscape insets alone leave the bar on the guide, as does an interactive drag.
+    nonisolated static func isTurned(guide: CGRect, hostWidth: CGFloat, windowWidth: CGFloat?) -> Bool {
+        guard let windowWidth else { return false }
+        return abs(guide.height - windowWidth) <= 1 && abs(guide.width - hostWidth) > 0.5
     }
 
     // Under a hidden tab bar of its own, a visible outer one begins below the safe area line: the fade goes down to it.

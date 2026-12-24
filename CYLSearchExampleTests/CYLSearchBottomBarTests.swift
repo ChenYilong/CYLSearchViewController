@@ -474,14 +474,24 @@ final class CYLSearchBottomBarTests: XCTestCase {
         return bar
     }
 
-    func testAGuideAsWideAsTheHostIsNotTurned() {
-        let isTurned = CYLSearchBottomBar.isTurned
-        XCTAssertFalse(isTurned(CGRect(x: 0, y: 539, width: 402, height: 335), 402))
+    func testOnlyTheTurnedShapeOfTheGuideCountsAsTurned() {
+        func turned(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, host: CGFloat, window: CGFloat) -> Bool {
+            CYLSearchBottomBar.isTurned(guide: CGRect(x: x, y: y, width: width, height: height), hostWidth: host,
+                                        windowWidth: window)
+        }
+        XCTAssertFalse(turned(0, 539, 402, 335, host: 402, window: 402))
         // Lower than the keyboard, as during an interactive drag.
-        XCTAssertFalse(isTurned(CGRect(x: 0, y: 700, width: 402, height: 174), 402))
-        // As the CI run and the iPad run showed it.
-        XCTAssertTrue(isTurned(CGRect(x: 0, y: -472, width: 402, height: 874), 874))
-        XCTAssertTrue(isTurned(CGRect(x: 870, y: 376, width: 340, height: 834), 834))
+        XCTAssertFalse(turned(0, 700, 402, 174, host: 402, window: 402))
+        // Narrower than its host with a keyboard's height, as a split view or a sheet might report it.
+        XCTAssertFalse(turned(0, 700, 200, 335, host: 320, window: 1210))
+        // Printed by the iPad run.
+        XCTAssertTrue(turned(0, -376, 428, 1210, host: 1210, window: 1210))
+        XCTAssertTrue(turned(870, 376, 340, 834, host: 834, window: 834))
+        // The iPhone's, calculated from the CI log (top and bottom); the log has no width, so these widths are assumed.
+        XCTAssertTrue(turned(0, -472, 402, 874, host: 874, window: 874))
+        XCTAssertTrue(turned(0, 472, 335, 402, host: 402, window: 402))
+        XCTAssertFalse(CYLSearchBottomBar.isTurned(guide: CGRect(x: 0, y: -376, width: 428, height: 1210),
+                                                   hostWidth: 1210, windowWidth: nil))
     }
 
     // The keyboard's notifications during a rotation can come before the screen's bounds change.
@@ -519,6 +529,27 @@ final class CYLSearchBottomBarTests: XCTestCase {
             rotate(to: .portrait)
             XCTAssertGreaterThan(window.bounds.height, window.bounds.width, "turned back")
         }
+        // Waits for the place itself (a busy machine shows the keyboard late), then prints what it saw, pass or fail.
+        func waitForTheBar(at expected: () -> CGFloat) -> CGFloat {
+            let start = Date()
+            var maxY: CGFloat = 0
+            repeat {
+                maxY = bar.convert(bar.bounds, to: window).maxY
+                if abs(maxY - expected()) <= 0.5 { break }
+                spin(0.5)
+            } while Date().timeIntervalSince(start) < 10
+            print("CYLRotation landscape=\(window.bounds.width > window.bounds.height) window=\(window.bounds.size) "
+                + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) "
+                + "keyboard=\(window.convert(shown, from: window.screen.coordinateSpace)) barMaxY=\(maxY) "
+                + "expected=\(expected()) plain=\(plain.frame) "
+                + "waited=\(String(format: "%.1f", Date().timeIntervalSince(start)))")
+            return maxY
+        }
+        func overTheKeyboard() -> CGFloat { window.convert(shown, from: window.screen.coordinateSpace).minY - 8 }
+        func atRest() -> CGFloat {
+            let line = CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom)
+            return window.convert(line, from: page.view).y - 16
+        }
         for orientation in [UIInterfaceOrientationMask.landscapeRight, .portrait] {
             rotate(to: orientation)
             let landscape = window.bounds.width > window.bounds.height
@@ -527,20 +558,17 @@ final class CYLSearchBottomBarTests: XCTestCase {
             } else {
                 XCTAssertFalse(landscape, "turned back")
             }
-            // A busy machine shows the keyboard late: wait for the place itself.
-            let start = Date()
-            var keyboard = CGRect.zero
-            var maxY: CGFloat = 0
-            repeat {
-                keyboard = window.convert(shown, from: window.screen.coordinateSpace)
-                maxY = bar.convert(bar.bounds, to: window).maxY
-                if abs(maxY - (keyboard.minY - 8)) <= 0.5 { break }
-                spin(0.5)
-            } while Date().timeIntervalSince(start) < 10
-            print("CYLRotation landscape=\(landscape) window=\(window.bounds.size) "
-                + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) keyboard=\(keyboard) barMaxY=\(maxY) "
-                + "plain=\(plain.frame) waited=\(String(format: "%.1f", Date().timeIntervalSince(start)))")
-            XCTAssertEqual(maxY, keyboard.minY - 8, accuracy: 0.5, "landscape \(landscape)")
+            let maxY = waitForTheBar(at: overTheKeyboard)
+            XCTAssertEqual(maxY, overTheKeyboard(), accuracy: 0.5, "landscape \(landscape)")
+            guard landscape else { continue }
+            // The way back while turned: the keyboard goes, the bar rests on the guide again.
+            bar.textField.resignFirstResponder()
+            let resting = waitForTheBar(at: atRest)
+            XCTAssertEqual(resting, atRest(), accuracy: 0.5, "at rest in landscape")
+            let constraint = page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom }
+            XCTAssertTrue(constraint?.secondItem === page.view.keyboardLayoutGuide, "on the guide again")
+            XCTAssertEqual(constraint?.constant, -16)
+            shown = try raiseKeyboard(for: bar.textField)
         }
     }
 
