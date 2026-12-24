@@ -675,6 +675,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         let options = arguments["options"] as? [String: Any] ?? [:]
         if let selects = options["selectsAllOnFocus"] as? Bool { bar.selectsAllOnFocus = selects }
         if let isURLField = options["isURLField"] as? Bool { bar.isURLField = isURLField }
+        applyInputOptions(options)
         bar.isLoading = arguments["isLoading"] as? Bool ?? false
         let items = arguments["items"] as? [[String: Any]] ?? []
         // Rebuilt only when Dart sends other items, so a rebuild of the widget keeps the native selection; a change of
@@ -703,6 +704,37 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         if image == nil, !asset.isEmpty { NSLog("[CYLSearch] navigationImage gave no image: %@", asset) }
         #endif
         bar.navigationImage = image?.withRenderingMode(.alwaysTemplate)
+    }
+
+    /// The input settings Dart sets on the widget. They are written after the URL field preset, so they win over it, and
+    /// only when they differ: the keyboard and the return key reload the input views.
+    private func applyInputOptions(_ options: [String: Any]) {
+        let keyboards: [String: UIKeyboardType] = ["text": .default, "emailAddress": .emailAddress, "url": .URL,
+                                                   "phone": .phonePad, "number": .numberPad, "decimal": .decimalPad]
+        if let type = (options["keyboardType"] as? String).flatMap({ keyboards[$0] }), type != bar.keyboardType {
+            bar.keyboardType = type
+        }
+        let returnKeys: [String: UIReturnKeyType] = ["search": .search, "go": .go, "done": .done, "send": .send,
+                                                     "next": .next, "join": .join, "route": .route,
+                                                     "continueAction": .continue, "emergencyCall": .emergencyCall]
+        if let key = (options["returnKeyType"] as? String).flatMap({ returnKeys[$0] }), key != bar.returnKeyType {
+            bar.returnKeyType = key
+        }
+        let capitalizations: [String: UITextAutocapitalizationType] = ["none": .none, "words": .words,
+                                                                       "sentences": .sentences,
+                                                                       "characters": .allCharacters]
+        if let type = (options["autocapitalizationType"] as? String).flatMap({ capitalizations[$0] }),
+           type != bar.autocapitalizationType {
+            bar.autocapitalizationType = type
+        }
+        let corrections: [String: UITextAutocorrectionType] = ["systemDefault": .default, "no": .no, "yes": .yes]
+        if let type = (options["autocorrectionType"] as? String).flatMap({ corrections[$0] }),
+           type != bar.autocorrectionType {
+            bar.autocorrectionType = type
+        }
+        if let shows = options["showsCancelButtonWhenEditing"] as? Bool, shows != bar.showsCancelButtonWhenEditing {
+            bar.showsCancelButtonWhenEditing = shows
+        }
     }
 
     private var appliedNavigationImage = ""

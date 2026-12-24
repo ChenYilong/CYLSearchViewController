@@ -67,5 +67,19 @@ class RunnerTests: XCTestCase {
     view.apply(arguments.merging(["isLoading": false, "options": ["isURLField": false]]) { _, new in new })
     XCTAssertFalse(view.bar.isLoading)
     XCTAssertFalse(view.bar.isURLField)
+
+    // The input settings of the widget win over the preset too, each one.
+    let options: [String: Any] = ["keyboardType": "emailAddress", "returnKeyType": "search",
+                                  "autocapitalizationType": "words", "autocorrectionType": "yes",
+                                  "showsCancelButtonWhenEditing": false]
+    let custom = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44),
+                                         arguments: ["embedsInNavigationBar": false, "urlFieldInput": true,
+                                                     "options": options],
+                                         channel: channel)
+    XCTAssertEqual(custom.bar.keyboardType, .emailAddress)
+    XCTAssertEqual(custom.bar.returnKeyType, .search)
+    XCTAssertEqual(custom.bar.autocapitalizationType, .words)
+    XCTAssertEqual(custom.bar.autocorrectionType, .yes)
+    XCTAssertFalse(custom.bar.showsCancelButtonWhenEditing)
   }
 }

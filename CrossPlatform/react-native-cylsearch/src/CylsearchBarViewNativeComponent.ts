@@ -119,9 +119,9 @@ export interface NativeProps extends ViewProps {
    * The URL field preset of a field that holds an address (Android core `applyURLFieldInput()`): the URL keyboard, no
    * capitalization, no correction, Go as the return key, `selectsAllOnFocus`, `showsCancelButtonWhenEditing` and
    * `isURLField`. It sets input behaviour only, so it combines with any look (`preset`, `navigationFieldStyle`). The native
-   * bar applies it first: `selectsAllOnFocus`, `isURLField` and the settings of `optionsJSON` (`keyboardType`,
-   * `returnKeyType`, ...) are written after it and win. False gives the bar back the input settings it had before. Default
-   * false. Android and iOS.
+   * bar applies it first: `selectsAllOnFocus` and `isURLField` are written after it and win, on Android also the settings
+   * of `optionsJSON` (`keyboardType`, `returnKeyType`, ...), which iOS does not read. False gives the bar back the input
+   * settings it had before. Default false. Android and iOS.
    */
   urlFieldInput?: CodegenTypes.WithDefault<boolean, false>;
   /**
