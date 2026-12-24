@@ -48,6 +48,9 @@ target 'CylsearchExample' do
   # SVGAPlayerLite, as the Flutter example; static linking needs module maps for this Objective-C pod.
   pod 'CYLTabBarController/SVGA', :path => '../vendor/CYLTabBarController'
   pod 'SVGAPlayerLite', :modular_headers => true
+  # The flat tab bar (src/demoAppearance.ts, `flatDesign`): CYLTabBarController's CYLFlatDesignTabBar subspec. Without it
+  # the library falls back to its default style, which iOS 26 and later draw as Liquid Glass.
+  pod 'CYLTabBarController/CYLFlatDesignTabBar', :path => '../vendor/CYLTabBarController'
 
   use_react_native!(
     :path => config[:reactNativePath],

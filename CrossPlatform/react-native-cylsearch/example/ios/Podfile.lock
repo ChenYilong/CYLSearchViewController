@@ -90,15 +90,24 @@ PODS:
     - CYLTabBarController/CYLUtils
   - CYLTabBarController/CYLAnimatedItem (1.101.1):
     - CYLAnimatedItem/Core (= 1.101.1)
+  - CYLTabBarController/CYLAnimatedItemLottieSwift (1.101.1):
+    - CYLAnimatedItem/LottieSwift (= 1.101.1)
   - CYLTabBarController/CYLAnimatedItemRive (1.101.1):
     - CYLAnimatedItem/Rive (= 1.101.1)
   - CYLTabBarController/CYLAnimatedItemSVGA (1.101.1):
     - CYLAnimatedItem/SVGA (= 1.101.1)
   - CYLTabBarController/CYLBadgeView (1.101.1):
     - CYLBadge (= 1.101.1)
+  - CYLTabBarController/CYLFlatDesignTabBar (1.101.1):
+    - CYLTabBarController/CYLFlatDesignTabBar-ObjectiveC
+  - CYLTabBarController/CYLFlatDesignTabBar-ObjectiveC (1.101.1):
+    - CYLTabBarController/LottieSwift
   - CYLTabBarController/CYLUtils (1.101.1):
     - CYLAnimatedItem/Core (= 1.101.1)
     - CYLUtils (= 1.101.1)
+  - CYLTabBarController/LottieSwift (1.101.1):
+    - CYLTabBarController/Core
+    - CYLTabBarController/CYLAnimatedItemLottieSwift
   - CYLTabBarController/Rive (1.101.1):
     - CYLTabBarController/Core
     - CYLTabBarController/CYLAnimatedItemRive
@@ -1955,6 +1964,7 @@ DEPENDENCIES:
   - CYLSearchViewController/Core (from `../../../..`)
   - Cyltabbar (from `../node_modules/cyl-tab-bar-controller-react-native`)
   - CYLTabBarController (from `../vendor/CYLTabBarController`)
+  - CYLTabBarController/CYLFlatDesignTabBar (from `../vendor/CYLTabBarController`)
   - CYLTabBarController/Rive (from `../vendor/CYLTabBarController`)
   - CYLTabBarController/SVGA (from `../vendor/CYLTabBarController`)
   - CYLTableViewPlaceHolder/Core (from `https://github.com/ChenYilong/CYLTableViewPlaceHolder.git`, commit `60ca8c2e7814e7b9ddee76d525cb5e598f1f206e`)
@@ -2367,6 +2377,6 @@ SPEC CHECKSUMS:
   SVGAPlayerLite: ae073300a9faa016e88a54afa8fec43f54fed682
   Yoga: 58b502c52b14ad3c4468805d461fc37d275c2a42
 
-PODFILE CHECKSUM: 01c338bd15e4f2ed864ba7db50e92b51a09cb9ba
+PODFILE CHECKSUM: 52b415f73dac4599c5b4c14156df47d47ad6682e
 
 COCOAPODS: 1.17.0

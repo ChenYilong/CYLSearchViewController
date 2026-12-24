@@ -192,8 +192,11 @@ recorded frame of a rise the bar is at least 8.3 pt above the keyboard, also wit
 500 ms (the strip then comes late); in a fall the gap grows with the keyboard's way out, to 100.7 pt at most (104 at
 rest), so the bar does not hang; in landscape and back with the keyboard up it stands 8 pt above it; the field and the
 close button take taps while lifted. UNVERIFIED: a page inside a `KeyboardAvoidingView`, a floating iPad keyboard, Slide
-Over, interactive dismissal. In the
-React Native example the tab bar keeps its capsule look after the switch to flat. The React Native overlap with the
+Over, interactive dismissal. The React Native flat values of 3f51051 were measured over CYLTabBarController's default
+bar, a glass capsule on iOS 26: the example's Podfile lacked `CYLTabBarController/CYLFlatDesignTabBar`, which an app with
+CocoaPods needs for `flatDesign`. With it (2026-12-24, iPhone 17 iOS 26.5): the flat bar is full width and 83 pt high,
+sides 12, gap above it 16, gap above the keyboard 8, and the switch goes flat, glass, flat, glass, flat; the raised plus
+button covers its tab's title in flat (an offset is the owner's choice). The React Native overlap with the
 keyboard needs
 React Native 0.86 or later in an edge-to-edge app.
 
