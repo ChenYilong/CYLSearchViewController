@@ -128,6 +128,7 @@ export function CYLSearchLoadErrorPage({
           testID="CYLSearchLoadErrorPage"
         >
           <CylsearchPlaceholderViewNative
+            style={styles.placeholder}
             colorScheme={scheme === 'dark' ? 'dark' : 'light'}
             placeholderStyle={placeholderStyle}
             text={message}
@@ -171,6 +172,7 @@ const styles = StyleSheet.create({
   },
   errorPageLight: { backgroundColor: '#FFFFFF' },
   errorPageDark: { backgroundColor: '#000000' },
+  placeholder: { alignSelf: 'stretch', height: 200 },
   hint: { marginTop: 8, marginHorizontal: 24, textAlign: 'center' },
   hintLight: { color: '#000000' },
   hintDark: { color: '#FFFFFF' },

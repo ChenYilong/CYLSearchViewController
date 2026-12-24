@@ -436,6 +436,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     /// A BottomSearchBar owns its look, its close button and its missing search button: the defaults would undo them.
     private var ownsLook = false
+    private var isEditable = true
     /// What the bottom style was created with: all it sets that an appearance changes. The font is not kept: nil is the
     /// system's text style, which follows the text size. The placeholder is not kept: it is the app's, set at every update.
     private var styleLook: [String: Any] = [:]
@@ -601,6 +602,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         let mode: CYLSearchBarMode = (arguments["mode"] as? String) == "multiple" ? .multiple : .single
         if mode != bar.mode { bar.mode = mode }
         applySearches(arguments["searches"] as? [String] ?? [])
+        isEditable = (arguments["options"] as? [String: Any])?["isEditable"] as? Bool ?? true
         bar.placeholder = arguments["placeholder"] as? String
         let text = arguments["text"] as? String ?? ""
         // Only a new value: a rebuild must not undo setText or what the person typed.
@@ -872,6 +874,14 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     func searchBarView(_ searchBarView: CYLSearchBarView, textDidChange text: String) {
         channel.invokeMethod("textDidChange", arguments: ["text": text])
+    }
+
+    func searchBarViewShouldBeginEditing(_ _: CYLSearchBarView) -> Bool {
+        isEditable
+    }
+
+    func searchBarViewDidTapWhileNotEditable(_ _: CYLSearchBarView) {
+        channel.invokeMethod("didTapWhileNotEditable", arguments: nil)
     }
 
     func searchBarViewDidBeginEditing(_ _: CYLSearchBarView) {

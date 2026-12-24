@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Flutter and React Native examples: an address page ("List style", "Address page") with the page load coordinator, the launch view with history and popular searches, stop, Retry and pull to refresh. It needs no network and no web view.
+- Flutter and React Native on iOS: `isEditable: false` and `onTapWhileNotEditable` work; the field edited and no tap was reported.
+- Flutter: the progress bar of `CYLSearchLoadProgressHUD` drew with no height, so it never showed.
+- React Native: `CYLSearchLoadErrorPage` showed neither its image nor its message, because the native placeholder had no size.
 - HarmonyOS: `CYLSearchTableComponent` has `contentEndOffset` (default 0), the room a bottom bar covers, so that the list's last row can be scrolled above it while rows still pass behind the bar. The example uses it, and the same on its other scrolling pages, with the height the tab bar reports: the last row of a page was covered by the tab bar.
 - iOS example: an address page (Examples, "Address page with a web view") with a web view, the page load coordinator and the launch view with history and popular searches.
 - iOS: the round button of the BottomSearchBar stays round at the largest text sizes, and its image no longer grows past it. The bar in the navigation bar is unchanged.

@@ -31,6 +31,7 @@ import {
   type CYLTabBarPlusButton,
 } from 'cyl-tab-bar-controller-react-native';
 import discoverData from './search-discover.json';
+import { AddressDemo } from './AddressDemo';
 import { BottomSearchBarDemo } from './BottomSearchBarDemo';
 import { ContactTagsDemo } from './ContactTagsDemo';
 import { CYLDemoBackdrop } from './CYLDemoBackdrop';
@@ -108,6 +109,10 @@ type Demo = {
   qmui?: 'controller' | 'styles';
   bottomBar?: boolean;
   /**
+   * The address page with the page load coordinator (iOS "Address page with a web view"; no web view here).
+   */
+  addressPage?: boolean;
+  /**
    * Starts the contact tags demo without tags (the placeholders; iOS `-CYLContactTagsEmpty YES`).
    */
   emptyTags?: boolean;
@@ -125,6 +130,7 @@ const DEMO_LABEL_KEYS: Record<string, string> = {
   'Search controller': 'demo.searchController',
   'Search bar styles': 'demo.searchBarStyles',
   'Bottom search bar': 'demo.bottomSearchBar',
+  'Address page': 'demo.addressPage',
   'Contact tags (CollectionViewClassifyMenu)': 'demo.contactTags',
   'Contact tags without tags': 'demo.contactTagsEmpty',
   'No matching results': 'demo.noMatch',
@@ -143,6 +149,7 @@ const TABS: Tab[] = [
       { label: 'Search controller', qmui: 'controller' },
       { label: 'Search bar styles', qmui: 'styles' },
       { label: 'Bottom search bar', bottomBar: true },
+      { label: 'Address page', addressPage: true },
     ],
   },
   {
@@ -361,6 +368,16 @@ function Screens() {
       ? 'svga'
       : 'rive'
   );
+  if (open?.addressPage) {
+    return (
+      <SafeAreaView
+        style={[styles.fill, palette.page]}
+        edges={['top', 'bottom']}
+      >
+        <AddressDemo text={text} onClose={() => setOpen(null)} />
+      </SafeAreaView>
+    );
+  }
   if (open?.qmui) {
     return (
       <SafeAreaView

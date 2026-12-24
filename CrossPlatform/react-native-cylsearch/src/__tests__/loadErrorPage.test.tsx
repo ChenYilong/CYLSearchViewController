@@ -49,6 +49,11 @@ describe('CYLSearchLoadErrorPage', () => {
       ...own,
     });
     expect(find(page, 'CylsearchPlaceholderView')!.props.text).toBe(message);
+    // The native view has no size of its own in the layout: without a height neither image nor message draws.
+    expect(find(page, 'CylsearchPlaceholderView')!.props.style).toMatchObject({
+      alignSelf: 'stretch',
+      height: 200,
+    });
     const button = find(page, 'Pressable')!;
     expect(button.props.accessibilityLabel).toBe(retryTitle);
     button.props.onPress();

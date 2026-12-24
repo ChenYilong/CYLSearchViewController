@@ -343,7 +343,7 @@ export interface NativeProps extends ViewProps {
    */
   onBarState?: CodegenTypes.DirectEventHandler<BarStateEvent>;
   /**
-   * The bar was tapped while `isEditable` is false (`searchBarViewDidTapWhileNotEditable(_:)`). Android only so far.
+   * The bar was tapped while `isEditable` is false (`searchBarViewDidTapWhileNotEditable(_:)`). Android and iOS.
    */
   onTapWhileNotEditable?: CodegenTypes.DirectEventHandler<CancelEvent>;
   /**

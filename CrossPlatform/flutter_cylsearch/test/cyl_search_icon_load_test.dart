@@ -43,6 +43,8 @@ void main() {
     state.progressChanged(0.4);
     await tester.pump();
     expect(find.byType(Positioned), findsOneWidget);
+    // The bar is drawn: the test surface is 800 wide, and the bar is 3 high.
+    expect(tester.getSize(find.byType(ColoredBox)), const Size(320, 3));
     state.pageFinished('https://a.com');
     await tester.pump();
     expect(find.byType(Positioned), findsNothing);

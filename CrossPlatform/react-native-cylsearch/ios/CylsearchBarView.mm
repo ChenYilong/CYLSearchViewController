@@ -38,6 +38,7 @@ using namespace facebook::react;
   // component is linked): such a bar owns its look, its close button and its missing search button.
   BOOL _bottomStyle;
   BOOL _ownsLook;
+  BOOL _notEditable;
   // What the bottom style was created with: all it sets that an appearance changes. The placeholder is not kept: it is
   // the app's, set at every update.
   NSDictionary<NSString *, id> *_styleLook;
@@ -228,6 +229,9 @@ using namespace facebook::react;
   if (!_bar.isEditingBar) {
     [self applyNavigationButton:CYLRNString(p.optionsJSON)];
   }
+  id options = CYLRNJSON(CYLRNString(p.optionsJSON));
+  id editable = [options isKindOfClass:[NSDictionary class]] ? options[@"isEditable"] : nil;
+  _notEditable = [editable isKindOfClass:[NSNumber class]] && ![editable boolValue];
   if (!_ownsLook && p.navigationFieldStyle) {
     // The core's one navigation field look (bordered capsule, soft shadow, no magnifier, opaque fill).
     [_bar applyNavigationFieldStyle];
@@ -718,6 +722,18 @@ using namespace facebook::react;
 - (void)searchBarViewDidBeginEditing:(CYLSearchBarView *)searchBarView
 {
   [self emitActive:YES];
+}
+
+- (BOOL)searchBarViewShouldBeginEditing:(CYLSearchBarView *)searchBarView
+{
+  return !_notEditable;
+}
+
+- (void)searchBarViewDidTapWhileNotEditable:(CYLSearchBarView *)searchBarView
+{
+  if (_eventEmitter) {
+    std::static_pointer_cast<CylsearchBarViewEventEmitter const>(_eventEmitter)->onTapWhileNotEditable(CylsearchBarViewEventEmitter::OnTapWhileNotEditable{});
+  }
 }
 
 - (void)searchBarViewDidEndEditing:(CYLSearchBarView *)searchBarView

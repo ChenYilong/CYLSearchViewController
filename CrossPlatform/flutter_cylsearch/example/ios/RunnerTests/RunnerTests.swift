@@ -81,6 +81,11 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(custom.bar.autocapitalizationType, .words)
     XCTAssertEqual(custom.bar.autocorrectionType, .yes)
     XCTAssertFalse(custom.bar.showsCancelButtonWhenEditing)
+
+    // A bar that is not editable is a button: the core asks before editing starts.
+    XCTAssertTrue(custom.searchBarViewShouldBeginEditing(custom.bar))
+    custom.apply(["embedsInNavigationBar": false, "options": ["isEditable": false]])
+    XCTAssertFalse(custom.searchBarViewShouldBeginEditing(custom.bar))
   }
 
   func testRemovedAppearanceGivesTheNormalFontBack() {
