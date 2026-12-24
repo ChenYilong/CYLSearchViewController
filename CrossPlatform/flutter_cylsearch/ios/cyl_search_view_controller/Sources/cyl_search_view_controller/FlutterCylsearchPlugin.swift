@@ -752,9 +752,6 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         let placeholderColor = color(arguments["placeholderColor"])
         let textColor = color(arguments["textColor"])
         let font = (arguments["fontSize"] as? Double).map { UIFont.systemFont(ofSize: CGFloat($0)) }
-        // An appearance or a font size writes the bar's font: keep the one it had (a preset's own, say) for later.
-        let writesFont = arguments["appearance"] is [String: Any] || font != nil
-        if writesFont, fontBeforeStyle == nil { fontBeforeStyle = bar.font }
         if let appearance = arguments["appearance"] as? [String: Any] {
             // One appearance for the bar; assigned again only when Dart sent another one (assigning resets every knob).
             let key = ["appearance": appearance, "placeholder": arguments["placeholder"] ?? NSNull(),
@@ -786,12 +783,15 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             dropAppearance()
             if let value = placeholderColor { bar.placeholderColor = value }
             if let value = textColor { bar.textColor = value }
-            if let value = font { bar.font = value }
-        }
-        if !writesFont, let saved = fontBeforeStyle {
-            // The bottom style's own font is the system's text style, which `dropAppearance` asks for with nil.
-            bar.font = ownsLook ? nil : saved
-            fontBeforeStyle = nil
+            if let value = font {
+                // Without an appearance the core restores nothing: keep the font the bar had (a preset's own, say).
+                if fontBeforeStyle == nil { fontBeforeStyle = bar.font }
+                bar.font = value
+            } else if let saved = fontBeforeStyle {
+                // The bottom style's own font is the system's text style, which nil asks for.
+                bar.font = ownsLook ? nil : saved
+                fontBeforeStyle = nil
+            }
         }
         bar.centersPlaceholder = arguments["centersPlaceholder"] as? Bool ?? false
         applyMargins(arguments)
@@ -837,8 +837,8 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         styleLook[key] as? UIColor
     }
 
-    /// Takes a removed appearance off. The core keeps what an appearance drew, so the bottom style goes back to its own
-    /// look.
+    /// Takes a removed appearance off; the core restores the look it replaced. The bottom style writes its own look
+    /// again, as it may have been set after the appearance.
     private func dropAppearance() {
         appliedAppearance = nil
         guard bar.appearanceStyle != nil else { return }

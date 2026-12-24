@@ -554,9 +554,73 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * its own look). Assigning a style maps it onto `font`, `textColor`, `placeholderColor`, `placeholder`,
      * `tintColor`, `searchIcon`, `fieldBackgroundColor`, `fieldBackgroundImage`, `fieldBorderColor`,
      * `fieldBorderWidth`, `fieldCornerRadius`, `cancelButtonTitle` and, when set, `backgroundColor`.
+     *
+     * Setting it back to nil gives the bar the look it had before the first appearance: each value listed above is restored,
+     * also one that was set while an appearance was on. The placeholder and `backgroundColor` are restored only if an
+     * appearance wrote them.
      */
     @objc public var appearanceStyle: CYLSearchBarAppearance? {
-        didSet { applyAppearance() }
+        didSet {
+            guard appearanceStyle != nil else {
+                restoreOwnLook?()
+                restoreOwnLook = nil
+                return
+            }
+            if oldValue == nil { restoreOwnLook = saveOwnLook() }
+            applyAppearance()
+        }
+    }
+
+    // Puts back what the first appearance replaced; nil while there is no appearance.
+    private var restoreOwnLook: (() -> Void)?
+    // Whether an appearance wrote the placeholder or the bar's background; both are optional in an appearance.
+    private var appearanceWrotePlaceholder = false
+    private var appearanceWroteBackground = false
+    // The tint set on this bar itself; `tintColor` also reads the inherited one, which must not be written back.
+    private var customTintColor: UIColor?
+
+    override public var tintColor: UIColor! {
+        get { super.tintColor }
+        set {
+            customTintColor = newValue
+            super.tintColor = newValue
+        }
+    }
+
+    // The values `applyAppearance()` writes, as they are now; calling the result puts them back.
+    private func saveOwnLook() -> () -> Void {
+        let font = customFont
+        let textColor = customTextColor
+        let placeholderColor = placeholderColor
+        let placeholder = placeholder
+        let tint = customTintColor
+        let icon = searchIcon
+        let fill = customFieldBackgroundColor
+        let fillImage = fieldBackgroundImage
+        let borderColor = fieldBorderColor
+        let borderWidth = fieldBorderWidth
+        let radius = fieldCornerRadius
+        let cancel = customCancelButtonTitle
+        let background = backgroundColor
+        appearanceWrotePlaceholder = false
+        appearanceWroteBackground = false
+        return { [weak self] in
+            guard let self else { return }
+            self.customFont = font
+            self.customTextColor = textColor
+            self.placeholderColor = placeholderColor
+            if self.appearanceWrotePlaceholder { self.placeholder = placeholder }
+            self.tintColor = tint
+            self.searchIcon = icon
+            self.customFieldBackgroundColor = fill
+            self.fieldBackgroundImage = fillImage
+            self.fieldBorderColor = borderColor
+            self.fieldBorderWidth = borderWidth
+            self.fieldCornerRadius = radius
+            self.customCancelButtonTitle = cancel
+            if self.appearanceWroteBackground { self.backgroundColor = background }
+            self.applyStyle()
+        }
     }
 
     /**
@@ -572,7 +636,10 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         font = style.font
         textColor = style.textColor
         placeholderColor = style.placeholderColor
-        if let text = style.placeholder { placeholder = text }
+        if let text = style.placeholder {
+            placeholder = text
+            appearanceWrotePlaceholder = true
+        }
         tintColor = style.tintColor
         searchIcon = style.searchIconImage ?? CYLSearchResources.magnifierIcon
         fieldBackgroundColor = style.textFieldBackgroundColor
@@ -581,7 +648,10 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         fieldBorderWidth = field.borderWidth
         fieldCornerRadius = field.cornerRadius ?? -1
         cancelButtonTitle = style.cancelTitle
-        if let color = style.barBackgroundColor { backgroundColor = color }
+        if let color = style.barBackgroundColor {
+            backgroundColor = color
+            appearanceWroteBackground = true
+        }
     }
 
     private var customFieldBackgroundColor: UIColor?

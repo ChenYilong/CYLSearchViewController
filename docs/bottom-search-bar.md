@@ -260,8 +260,8 @@ TODO:
   (UNVERIFIED); large system text on every platform; the mini program on a phone.
 - Seen on iOS (iPhone 17, iOS 26.5, commit 8b23942, 2026-12-25): a temporary React Native page set left a page with a bottom bar and
   opened one with an ordinary bar three times with the right look each time, and a 28 pt appearance font was set and removed
-  with the normal font back. `RunnerTests` covers the same font reset in Flutter. The appearance's fill and missing border
-  stay on an ordinary bar after it is removed (the core keeps what an appearance drew; only the bottom style is restored).
+  with the normal font back. `RunnerTests` covers the same font reset in Flutter. Later the same day the core was changed so that a removed appearance also
+  gives the fill, the border and the other looks it drew back (unit tests; not seen on screen).
 
 ## Verified in liquid glass (2026-12-23, simulators)
 

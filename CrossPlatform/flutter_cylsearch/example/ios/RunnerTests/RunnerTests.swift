@@ -90,11 +90,22 @@ class RunnerTests: XCTestCase {
     let arguments: [String: Any] = ["embedsInNavigationBar": false]
     let view = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: arguments, channel: channel)
     let normal = view.bar.font
+    let fill = view.bar.fieldBackgroundColor
+    let border = view.bar.fieldBorderColor
+    let borderWidth = view.bar.fieldBorderWidth
+    let radius = view.bar.fieldCornerRadius
+    let tint = view.bar.tintColor
     let large = arguments.merging(["appearance": [String: Any](), "fontSize": 30.0]) { _, new in new }
     view.apply(large)
     XCTAssertEqual(view.bar.font?.pointSize, 30)
     view.apply(arguments)
     XCTAssertEqual(view.bar.font?.pointSize, normal?.pointSize)
+    // The appearance's fill, border, corners and tint go with it.
+    XCTAssertEqual(view.bar.fieldBackgroundColor, fill)
+    XCTAssertEqual(view.bar.fieldBorderColor, border)
+    XCTAssertEqual(view.bar.fieldBorderWidth, borderWidth)
+    XCTAssertEqual(view.bar.fieldCornerRadius, radius)
+    XCTAssertEqual(view.bar.tintColor, tint)
     // A view created with the large font gets the normal one too.
     let created = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: large, channel: channel)
     XCTAssertEqual(created.bar.font?.pointSize, 30)
