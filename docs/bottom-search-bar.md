@@ -421,3 +421,9 @@ letter typed without a second tap went into the field.
 - iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), a second width since the fade
   fixes, iPad floating and split keyboards, a physical device.
 - VoiceOver on a device.
+
+## Check the wrappers on iOS
+
+`bash scripts/ci-ios-wrappers.sh <simulator udid>` builds the React Native example and runs the Flutter example's
+`RunnerTests` against this checkout, with the BottomSearchBar component linked. `scripts/local-ci.sh` runs it on macOS; no
+GitHub workflow does. The React Native package has no native iOS test: its bottom bar stays a check by hand.

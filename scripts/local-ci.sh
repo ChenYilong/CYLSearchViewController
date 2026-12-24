@@ -196,6 +196,9 @@ if [ "$QUICK" = 0 ]; then
   step "Example analyze: scripts/ci-build-example.sh analyze" scripts/ci-build-example.sh analyze
   step "Example: no warnings in Sources/" source_warnings
   if [ "$SIM_OK" = 1 ]; then
+    # No workflow has this job: the iOS code of the Flutter and React Native packages is checked here only.
+    platform_step "Wrappers on iOS: scripts/ci-ios-wrappers.sh" "$(need flutter pod node python3)" \
+      bash scripts/ci-ios-wrappers.sh "$SIM_UDID"
     step "Unit tests: scripts/unit-tests.sh" scripts/unit-tests.sh "$SIM"
     step "Example screenshots: scripts/example-screenshots.sh" bash scripts/example-screenshots.sh "$SIM"
   else
