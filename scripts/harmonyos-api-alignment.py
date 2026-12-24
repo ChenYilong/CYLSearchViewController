@@ -64,7 +64,10 @@ MANUAL = {
     ('CYLSearchBarView', 'didMoveToSuperview()'): 'N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it)',
     ('CYLSearchBarView', 'didMoveToWindow()'): 'N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it)',
     ('CYLSearchBarItemView', 'intrinsicContentSize'): 'TODO: N/A on HarmonyOS: ArkUI measures `CYLSearchBarItemView` from its content (36 vp minimum)',
-    ('CYLSearchBottomBarGeometry', 'CYLSearchBottomBarGeometry'): 'parameters of `CYLSearchBottomBarContainer`',
+    ('CYLSearchBottomBarGeometry', 'CYLSearchBottomBarGeometry'): (
+        'parameters of `CYLSearchBottomBarContainer`; the optional HAR `cyl-search-bottom-bar` fills them for a tab bar '
+        '(`CYLTabBarSearchBottomBarContainer`, `cylTabBarBottomSearchBar`, `cylTabBarSearchBottomBarCoveredHeight`, '
+        '`cylTabBarSearchBottomBarRestingGap`, `cylTabBarSearchBottomBarSideInset`)'),
     ('CYLSearchBottomBarGeometry', 'bottomBarRestingGap'): '`CYLSearchBottomBarContainer.restingGap`',
     ('CYLSearchBottomBarGeometry', 'bottomBarSideInset'): '`CYLSearchBottomBarContainer.sideInset`',
     ('CYLSearchBottomBarGeometry', 'bottomBarCoveredHeight'): '`CYLSearchBottomBarContainer.coveredHeight`',

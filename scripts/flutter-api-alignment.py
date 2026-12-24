@@ -152,7 +152,8 @@ to(bar, 'showBackButton(animated:)', f'{bar}.showsBackButton {bar}.animatesBackB
 to(bar, 'isEditingBar', f'{bar}.editingBar')
 # The geometry protocol of the BottomSearchBar style.
 GEOMETRY = 'CYLSearchBottomBarGeometry'
-to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'arguments of the page; Android only')
+to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'arguments of the page; Android only; for a CYLTabBar the optional package '
+   '`cyl_search_bottom_bar` gives them (`cylBottomSearchBarRoom`, `CYLTabBar.bottomSearchBarRoom`)')
 for member, argument in (('bottomBarRestingGap', 'restingGap'), ('bottomBarSideInset', 'sideInset'),
                          ('bottomBarCoveredHeight', 'coveredHeight')):
     to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{argument}` argument; Android only')

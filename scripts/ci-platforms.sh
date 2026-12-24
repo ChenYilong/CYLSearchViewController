@@ -67,6 +67,14 @@ flutter_checks() {
   printf 'dependency_overrides:\n  cyl_tab_bar_controller:\n    path: %s/CrossPlatform/flutter_cyltabbar\n' "$vendor" > "$overrides"
   flutter pub get
   flutter test --no-pub
+
+  # The optional add-on, against the same checkout of the tab bar. Its overrides and lock are put back right after.
+  local addon=../../flutter_cylsearch_bottombar
+  [[ ! -e "$addon/$overrides" ]] || { echo "$addon/$overrides exists; remove it first" >&2; exit 1; }
+  cp "$addon/pubspec.lock" build/ci-vendor/bottombar.lock
+  trap 'rm -f pubspec_overrides.yaml ../../flutter_cylsearch_bottombar/pubspec_overrides.yaml; cp build/ci-vendor/pubspec.lock pubspec.lock; cp build/ci-vendor/bottombar.lock ../../flutter_cylsearch_bottombar/pubspec.lock' EXIT
+  printf 'dependency_overrides:\n  cyl_tab_bar_controller:\n    path: ../flutter_cylsearch/example/%s/CrossPlatform/flutter_cyltabbar\n' "$vendor" > "$addon/$overrides"
+  (cd "$addon" && flutter pub get && flutter analyze --no-pub --no-fatal-infos lib)
 }
 
 react_native() {

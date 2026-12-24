@@ -270,7 +270,8 @@ for name in ('hideKeyboard()', 'resignFirstResponder()'):
 to(bar, 'isEditingBar', f'{bar}.editingBar')
 # The geometry protocol of the BottomSearchBar style.
 GEOMETRY = 'CYLSearchBottomBarGeometry'
-to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'options of the page; Android only')
+to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'options of the page; Android only; `cylBottomSearchBarRoom` gives them '
+   'for a tab bar')
 for member, option in (('bottomBarRestingGap', 'restingGap'), ('bottomBarSideInset', 'sideInset'),
                        ('bottomBarCoveredHeight', 'bottomInset')):
     to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{option}` option; Android only')
