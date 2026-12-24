@@ -276,7 +276,15 @@ TODO:
 - Seen on iOS 17.5 (iPhone 15 Simulator, commit 9950f66, same builds, 2026-12-25), both wrappers: sides 21 pt, 21 pt above
   the tab bar's frame, 8 pt above the keyboard. Flutter in landscape there: sides 21 pt from the safe area, 8 pt above the
   keyboard. **The tab bar of both examples is invisible on iOS 17.5, on every page**: its 83 pt frame is there, nothing is
-  drawn in it and rows show through (cause not looked at; TODO).
+  drawn in it and rows show through. In the flat style the React Native example crashes there
+  (`setSelectedViewController:`), and again at each launch, because the style is saved. Cause, in CYLTabBarController at
+  b10d4702 (not this repository): `CYLTabBarHostView.swift:669` puts a Swift `@convention(block)` closure into the
+  configuration, `cylIsBlock` (`CYLTabBarController+CYLConfiguration.swift:1255-1258`) is false for it on 17.5 and lines
+  1282-1285 drop the page resolver, so every tab is skipped and line 676 of the host view returns before the bar is added.
+  Proposed fix (tried in a build copy, not here): `unsafeBitCast(resolver, to: AnyObject.self)` at line 669, the same for
+  `action` at line 672, and at `CYLTabBarController+CYLSetUp.swift:111` read the action as a block, as `cylPageProvider`
+  does, instead of `as?`. With it the bar shows in both styles, tabs switch and flat does not crash. TODO: the plus button
+  highlights but its page does not open on 17.5, cause not found.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
