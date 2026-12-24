@@ -161,7 +161,6 @@ using namespace facebook::react;
   }
   _actionTitle = actionTitle;
   _bar.overrideUserInterfaceStyle = CYLRNInterfaceStyle(CYLRNString(p.colorScheme));
-  _bar.placeholder = CYLRNString(p.placeholder);
   NSString *text = CYLRNString(p.text);
   // Only a new value of the prop: any other prop's change must not put the old text back over what the person typed
   // (React Native on Android calls its text setter for a changed prop only).
@@ -325,9 +324,7 @@ using namespace facebook::react;
     }
   }
   // The appearance may carry a placeholder of its own; the prop wins.
-  if (p.placeholder.length() > 0) {
-    _bar.placeholder = CYLRNString(p.placeholder);
-  }
+  _bar.placeholder = p.placeholder.length() > 0 ? CYLRNString(p.placeholder) : (_bar.appearanceStyle.placeholder ?: @"");
   UIColor *placeholderColor = CYLRNColor(CYLRNString(p.placeholderColor));
   if (placeholderColor) {
     _bar.placeholderColor = placeholderColor;
