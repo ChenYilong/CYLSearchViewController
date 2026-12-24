@@ -1,7 +1,7 @@
 import XCTest
 import UIKit
 import CYLBottomSearchBar
-import CYLSearchViewController
+@testable import CYLSearchViewController
 import CYLTabBarController
 @testable import CYLSearchExample
 
@@ -479,17 +479,49 @@ final class CYLSearchBottomBarTests: XCTestCase {
         return bar
     }
 
+    func testOnlyTheTurnedShapeOfTheGuideCountsAsTurned() {
+        func turned(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, host: CGFloat, window: CGFloat) -> Bool {
+            CYLSearchBottomBar.isTurned(guide: CGRect(x: x, y: y, width: width, height: height), hostWidth: host,
+                                        windowWidth: window)
+        }
+        XCTAssertFalse(turned(0, 539, 402, 335, host: 402, window: 402))
+        // Lower than the keyboard, as during an interactive drag.
+        XCTAssertFalse(turned(0, 700, 402, 174, host: 402, window: 402))
+        // Narrower than its host with a keyboard's height, as a split view or a sheet might report it.
+        XCTAssertFalse(turned(0, 700, 200, 335, host: 320, window: 1210))
+        // Printed by the iPad run.
+        XCTAssertTrue(turned(0, -376, 428, 1210, host: 1210, window: 1210))
+        XCTAssertTrue(turned(870, 376, 340, 834, host: 834, window: 834))
+        // The iPhone's, calculated from the CI log (top and bottom); the log has no width, so these widths are assumed.
+        XCTAssertTrue(turned(0, -472, 402, 874, host: 874, window: 874))
+        XCTAssertTrue(turned(0, 472, 335, 402, host: 402, window: 402))
+        XCTAssertFalse(CYLSearchBottomBar.isTurned(guide: CGRect(x: 0, y: -376, width: 428, height: 1210),
+                                                   hostWidth: 1210, windowWidth: nil))
+    }
+
     // The keyboard's notifications during a rotation can come before the screen's bounds change.
     func testRotatingWithTheKeyboardUpKeepsTheBarOverIt() throws {
         // iPadOS 26.5 leaves `keyboardLayoutGuide` turned by 90 degrees after a rotation asked for in code, also for a
         // plain view with no code of this library: docs/bottom-search-bar.md.
         try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "UIKit's keyboard guide does not turn on the iPad")
         Self.orientations = .allButUpsideDown
+        // Here, not in the defer below: a skip while the keyboard is raised leaves before that one is registered.
+        defer { Self.orientations = .portrait }
         allowLandscape()
         let page = UIViewController()
         _ = show(page)
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
         bar.installAtBottom(of: page, scrollView: nil)
+        // A view with no code of the library on the same guide: its printed frame tells UIKit's behaviour from ours.
+        let plain = UIView()
+        plain.translatesAutoresizingMaskIntoConstraints = false
+        page.view.addSubview(plain)
+        NSLayoutConstraint.activate([
+            plain.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            plain.widthAnchor.constraint(equalToConstant: 60),
+            plain.heightAnchor.constraint(equalToConstant: 4),
+            plain.bottomAnchor.constraint(equalTo: page.view.keyboardLayoutGuide.topAnchor),
+        ])
         spin()
         var shown = try raiseKeyboard(for: bar.textField)
         let name = UIResponder.keyboardDidShowNotification
@@ -502,6 +534,27 @@ final class CYLSearchBottomBarTests: XCTestCase {
             rotate(to: .portrait)
             XCTAssertGreaterThan(window.bounds.height, window.bounds.width, "turned back")
         }
+        // Waits for the place itself (a busy machine shows the keyboard late), then prints what it saw, pass or fail.
+        func waitForTheBar(at expected: () -> CGFloat) -> CGFloat {
+            let start = Date()
+            var maxY: CGFloat = 0
+            repeat {
+                maxY = bar.convert(bar.bounds, to: window).maxY
+                if abs(maxY - expected()) <= 0.5 { break }
+                spin(0.5)
+            } while Date().timeIntervalSince(start) < 10
+            print("CYLRotation landscape=\(window.bounds.width > window.bounds.height) window=\(window.bounds.size) "
+                + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) "
+                + "keyboard=\(window.convert(shown, from: window.screen.coordinateSpace)) barMaxY=\(maxY) "
+                + "expected=\(expected()) plain=\(plain.frame) "
+                + "waited=\(String(format: "%.1f", Date().timeIntervalSince(start)))")
+            return maxY
+        }
+        func overTheKeyboard() -> CGFloat { window.convert(shown, from: window.screen.coordinateSpace).minY - 8 }
+        func atRest() -> CGFloat {
+            let line = CGPoint(x: 0, y: page.view.bounds.maxY - page.view.safeAreaInsets.bottom)
+            return window.convert(line, from: page.view).y - 16
+        }
         for orientation in [UIInterfaceOrientationMask.landscapeRight, .portrait] {
             rotate(to: orientation)
             let landscape = window.bounds.width > window.bounds.height
@@ -510,10 +563,17 @@ final class CYLSearchBottomBarTests: XCTestCase {
             } else {
                 XCTAssertFalse(landscape, "turned back")
             }
-            let keyboard = window.convert(shown, from: window.screen.coordinateSpace)
-            XCTAssertEqual(bottomConstant(bar, in: page.view), -8, "landscape \(landscape)")
-            let maxY = bar.convert(bar.bounds, to: window).maxY
-            XCTAssertEqual(maxY, keyboard.minY - 8, accuracy: 0.5, "landscape \(landscape)")
+            let maxY = waitForTheBar(at: overTheKeyboard)
+            XCTAssertEqual(maxY, overTheKeyboard(), accuracy: 0.5, "landscape \(landscape)")
+            guard landscape else { continue }
+            // The way back while turned: the keyboard goes, the bar rests on the guide again.
+            bar.textField.resignFirstResponder()
+            let resting = waitForTheBar(at: atRest)
+            XCTAssertEqual(resting, atRest(), accuracy: 0.5, "at rest in landscape")
+            let constraint = page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom }
+            XCTAssertTrue(constraint?.secondItem === page.view.keyboardLayoutGuide, "on the guide again")
+            XCTAssertEqual(constraint?.constant, -16)
+            shown = try raiseKeyboard(for: bar.textField)
         }
     }
 
@@ -522,7 +582,11 @@ final class CYLSearchBottomBarTests: XCTestCase {
         guard #available(iOS 16.0, *) else { return }
         window.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
         window.windowScene?.requestGeometryUpdate(.iOS(interfaceOrientations: orientations))
-        spin(2.5)
+        // A busy machine turns late: wait for the window's size, then for the keyboard and the layout to follow.
+        let landscape = orientations != .portrait
+        let deadline = Date(timeIntervalSinceNow: 10)
+        while (window.bounds.width > window.bounds.height) != landscape && Date() < deadline { spin(0.5) }
+        spin(1.5)
     }
 
     // What the method added below answers: a method cannot be taken away again, its answer can.
