@@ -408,7 +408,7 @@ class CYLTeardownToken {
  * Runs a teardown when a page object (a web view, a page component model) is collected: remove its observers, handlers and
  * refresh handler there. The teardown must not capture the page itself (iOS `CYLSearchPageLifecycle`).
  *
- * Built with hvigor at commit 7ce2010, not run on a device: built on `FinalizationRegistry`; whether ArkTS on API 21 has it is for the owner to check. The
+ * Built with hvigor at commit cdb9ee1b, not run on a device: built on `FinalizationRegistry`; whether ArkTS on API 21 has it is for the owner to check. The
  * teardown runs asynchronously after the page was collected, on the thread of the registry, not on the thread the page is
  * freed on as on iOS, and not at all when the app exits first.
  */
