@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- HarmonyOS: `CYLSearchTableComponent` has `contentEndOffset` (default 0), the room a bottom bar covers, so that the list's last row can be scrolled above it while rows still pass behind the bar. The example uses it, and the same on its other scrolling pages, with the height the tab bar reports: the last row of a page was covered by the tab bar.
 - iOS example: an address page (Examples, "Address page with a web view") with a web view, the page load coordinator and the launch view with history and popular searches.
 - iOS: the round button beside the field stays round at the largest text sizes, and its image no longer grows past it.
 - Flutter and React Native on iOS: the web address settings (`urlFieldInput`, `selectsAllOnFocus`, `isURLField`, the launch view with history and popular searches, `isLoading` and the stop event) now reach the native views; seen running on an iPhone 17 simulator with iOS 26.5.

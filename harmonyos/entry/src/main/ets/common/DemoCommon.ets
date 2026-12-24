@@ -376,3 +376,13 @@ export struct CYLDemoPlaceholderItem {
     .padding(16)
   }
 }
+
+/**
+ * Where the content of a scrolling tab page ends, in vp above its bottom: what the tab bar reports it covers
+ * (`onBottomOverlayInsetChange`, 0 while it is hidden or a keyboard replaces it) and the raised plus button above
+ * it. Give it to the end of the content (`contentEndOffset`, or bottom padding inside a `Scroll`), not to a margin, so
+ * that rows still pass behind the glass.
+ */
+export function cylDemoContentEndOffset(): number {
+  return cylDemoBottomOverlay.inset + CYL_PLUS_OVERHANG;
+}

@@ -16,7 +16,7 @@ import {
   CYLPlaceholderDetailParam,
   cylSetTabIconSource,
   CYL_TAB_ICON_SOURCE_KEY,
-  CYL_PLUS_OVERHANG
+  cylDemoContentEndOffset
 } from '../common/DemoCommon';
 import { CYLDemoTagMenuView, CYLDemoTagRow, CYLDemoTagSection } from '../common/DemoTagMenu';
 import { cylGalleryNextChunkCount, cylGalleryRange } from './CYLGalleryChunks';
@@ -187,15 +187,18 @@ export struct ExamplesMenuView {
         this.svgaHeader()
         this.styleButton()
         Scroll() {
-          CYLDemoTagMenuView({
-            sections: this.menuSections(),
-            tagId: 'CYLDemoExamplesTags',
-            onSelect: (section: number, item: number) => {
-              this.stack.pushPath({ name: this.routes[item] });
-            }
-          })
+          Column() {
+            CYLDemoTagMenuView({
+              sections: this.menuSections(),
+              tagId: 'CYLDemoExamplesTags',
+              onSelect: (section: number, item: number) => {
+                this.stack.pushPath({ name: this.routes[item] });
+              }
+            })
+          }
+          .width('100%')
+          .padding({ bottom: cylDemoContentEndOffset() })
         }
-        .margin({ bottom: CYL_PLUS_OVERHANG })
         .layoutWeight(1)
         .scrollBar(BarState.Off)
       }
@@ -300,11 +303,11 @@ export struct PlaceholderGalleryPage {
                 })
               }, (chunk: number) => 'chunk' + chunk)
             }
+            .padding({ bottom: cylDemoContentEndOffset() })
           }
           .onReachEnd(() => {
             this.chunks = cylGalleryNextChunkCount(this.chunks, this.sections.length);
           })
-          .margin({ bottom: CYL_PLUS_OVERHANG })
           .layoutWeight(1)
           .scrollBar(BarState.Off)
         }

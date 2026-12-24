@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { LengthMetrics } from '@kit.ArkUI';
 import { CYLSearchBarSearchButtonStyle, CYLSearchBarView, CYLSearchNavigationPage } from 'cyl-search-view-controller';
-import { cylAppText, CYLDemoRoute, CYLSearchSecondLevelParam } from '../common/DemoCommon';
+import { cylAppText, cylDemoContentEndOffset, CYLDemoRoute, CYLSearchSecondLevelParam } from '../common/DemoCommon';
 import { CYLDiscoverTopic, cylLoadDiscoverData } from './Discover';
 
 /**
@@ -99,6 +99,7 @@ export struct SearchSecondLevelPage {
         this.header(cylAppText(this.context, 'discover_title'))
         this.tags(this.topics.map((topic: CYLDiscoverTopic) => topic.title), 'CYLSearchPopularTags')
       }
+      .padding({ bottom: cylDemoContentEndOffset() })
     }
     .width('100%')
     .height('100%')

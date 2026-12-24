@@ -11,7 +11,7 @@ import {
   CYLSearchViewDataSource
 } from 'cyl-search-view-controller';
 import { cylFirstLevelBar } from './FirstLevel';
-import { cylDemoText, CYLDemoNavBar, CYLDemoPlaceholderStack, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
+import { cylDemoText, CYLDemoNavBar, CYLDemoPlaceholderStack, cylDemoContentEndOffset } from '../common/DemoCommon';
 
 /**
  * Forty localized sample results, filtered by the query; also the example's refresh provider (iOS
@@ -204,7 +204,7 @@ export struct SearchExampleView {
                   }
                 }, (result: string) => result)
               }
-              .contentEndOffset(CYL_PLUS_OVERHANG)
+              .contentEndOffset(cylDemoContentEndOffset())
               .width('100%')
               .height('100%')
               .divider({ strokeWidth: 0.5, color: $r('sys.color.comp_divider'), startMargin: 16 })

@@ -7,7 +7,7 @@ import {
 } from 'cyl-collection-view-classify-menu';
 import { CYLPlaceholderStyle, CYLPlaceholderView, CYLPlaceholderViewModel } from 'cyl-table-view-place-holder';
 import { CYLSearchBarComponent, CYLSearchBarSearchButtonStyle, CYLSearchBarView } from 'cyl-search-view-controller';
-import { CYLDemoNavBar, CYLDemoRoute } from '../../common/DemoCommon';
+import { CYLDemoNavBar, CYLDemoRoute, cylDemoContentEndOffset } from '../../common/DemoCommon';
 import {
   CYL_CONTACT_TAGS_MINE,
   CYL_CONTACT_TAGS_RECENT,
@@ -250,6 +250,7 @@ export struct CYLContactRemarkPage {
             }
           }
           .width('100%')
+          .padding({ bottom: cylDemoContentEndOffset() })
         }
         .layoutWeight(1)
         .align(Alignment.Top)
@@ -862,6 +863,7 @@ export struct CYLContactListPage {
           .borderRadius(10)
           .margin(16)
           .layoutWeight(1)
+          .contentEndOffset(cylDemoContentEndOffset())
           .id('CYLContactList')
         }
       }

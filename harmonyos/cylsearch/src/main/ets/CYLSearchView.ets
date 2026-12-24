@@ -254,8 +254,8 @@ function cylSearchDimmingShown(hasDimming: boolean, hasLaunchView: boolean, quer
  * The height to add after the rows so that a header of the list can scroll out of sight above a short list:
  * what the rows leave of the viewport, never less than 0 (iOS `CYLSearchHeaderSnapper`, issue 1160).
  */
-function cylSearchHeaderFillerHeight(viewportHeight: number, rowsHeight: number): number {
-  return Math.max(0, viewportHeight - rowsHeight);
+function cylSearchHeaderFillerHeight(viewportHeight: number, rowsHeight: number, endOffset: number = 0): number {
+  return Math.max(0, viewportHeight - endOffset - rowsHeight);
 }
 
 /**
@@ -2499,16 +2499,17 @@ export class CYLSearchTableView {
    * The list reports where the end filler is (in the viewport) and how tall the viewport is; the filler grows so the
    * bar can scroll out, and a bar that starts hidden scrolls out once.
    */
-  layoutChanged(viewportHeight: number, fillerTopInViewport: number): void {
+  layoutChanged(viewportHeight: number, fillerTopInViewport: number, endOffset: number = 0): void {
     this.viewportHeight = viewportHeight;
     if (fillerTopInViewport >= 0) {
-      this.fillerTop = fillerTopInViewport + this.scroller.currentOffset().yOffset;
+      // No offset before a list is bound to the scroller.
+      this.fillerTop = fillerTopInViewport + (this.scroller.currentOffset()?.yOffset ?? 0);
     }
     if (!this.showsHeader || this.headerHeight <= 0 || this.fillerTop < 0) {
       return;
     }
     const rowsHeight = this.fillerTop - this.headerHeight;
-    const wanted = cylSearchHeaderFillerHeight(viewportHeight, rowsHeight);
+    const wanted = cylSearchHeaderFillerHeight(viewportHeight, rowsHeight, endOffset);
     if (Math.abs(wanted - this.fillerHeight) > 1) {
       this.fillerHeight = wanted;
     }
@@ -2548,6 +2549,16 @@ export struct CYLSearchTableComponent {
    * Your rows: `ListItem`s and `ListItemGroup`s.
    */
   @BuilderParam rows: () => void = cylSearchEmptyContent;
+  /**
+   * How much the list's content ends above its bottom, in vp, for something that floats over it (a tab bar); rows still
+   * scroll behind it. 0 by default. iOS gets this from the safe area.
+   */
+  @Param contentEndOffset: number = 0;
+
+  @Monitor('contentEndOffset')
+  onContentEndOffsetChanged(): void {
+    this.searchTable.layoutChanged(this.searchTable.viewportHeight, -1, this.contentEndOffset);
+  }
 
   // The bar's placeholder as text, for screen readers (a resource in the language the app shows).
   private placeholderLabel(): string {
@@ -2589,7 +2600,8 @@ export struct CYLSearchTableComponent {
       if (this.searchTable.emptyView.isShowing) {
         ListItem() {
           CYLSearchEmptyViewComponent({ content: this.searchTable.emptyView })
-            .height(Math.max(240, this.searchTable.viewportHeight - this.searchTable.headerHeight))
+            .height(Math.max(240, this.searchTable.viewportHeight - this.searchTable.headerHeight -
+              this.contentEndOffset))
         }
       } else {
         this.rows()
@@ -2600,14 +2612,15 @@ export struct CYLSearchTableComponent {
           .height(this.searchTable.fillerHeight)
       }
       .onAreaChange((_: Area, area: Area) => {
-        this.searchTable.layoutChanged(this.searchTable.viewportHeight, Number(area.position.y));
+        this.searchTable.layoutChanged(this.searchTable.viewportHeight, Number(area.position.y), this.contentEndOffset);
       })
     }
     .width('100%')
     .height('100%')
     .edgeEffect(EdgeEffect.Spring, { alwaysEnabled: true })
+    .contentEndOffset(this.contentEndOffset)
     .onAreaChange((_: Area, area: Area) => {
-      this.searchTable.layoutChanged(Number(area.height), -1);
+      this.searchTable.layoutChanged(Number(area.height), -1, this.contentEndOffset);
     })
     .onScrollStop(() => {
       this.searchTable.settle();
