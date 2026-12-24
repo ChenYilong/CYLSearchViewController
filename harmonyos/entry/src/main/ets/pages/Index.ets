@@ -29,6 +29,7 @@ import { DiscoverEntryView, DiscoverPage } from '../demos/Discover';
 import { SearchSecondLevelPage } from '../demos/FirstLevel';
 import { SearchBarStylesPage, SearchControllerPage } from '../demos/SearchController';
 import { BottomSearchBarPage } from '../demos/BottomSearchBar';
+import { PageLoadErrorPage } from '../demos/PageLoadError';
 import {
   CYLContactListPage,
   CYLContactListParam,
@@ -228,6 +229,8 @@ struct Index {
       SearchBarStylesPage({ stack: this.stack(this.currentIdentifier()) })
     } else if (name === CYLDemoRoute.bottomSearchBar) {
       BottomSearchBarPage({ stack: this.stack(this.currentIdentifier()) })
+    } else if (name === CYLDemoRoute.pageLoadError) {
+      PageLoadErrorPage({ stack: this.stack(this.currentIdentifier()) })
     } else if (name === CYLDemoRoute.contactTags) {
       CYLContactRemarkPage({ stack: this.stack(this.currentIdentifier()) })
     } else if (name === CYLDemoRoute.contactTagEditor) {

@@ -136,10 +136,11 @@ export struct ExamplesMenuView {
   }
   // Row 5 (iOS row 6, `-CYLDemoRow 5`): CollectionViewClassifyMenu's contact tags example on CYLSearchViewController.
   private rows: string[] = ['demo.reproduction', 'demo.styles', 'demo.searchBar', 'demo.ports', 'contactTags_row',
-    'demo.searchController', 'demo.searchBarStyles', 'demo_bottomSearchBar'];
+    'demo.searchController', 'demo.searchBarStyles', 'demo_bottomSearchBar',
+    'demo_pageLoadError'];
   private routes: string[] = [CYLDemoRoute.reproduction, CYLDemoRoute.styles, CYLDemoRoute.searchBar, CYLDemoRoute.ports,
     CYLDemoRoute.contactTags, CYLDemoRoute.searchController, CYLDemoRoute.searchBarStyles,
-    CYLDemoRoute.bottomSearchBar];
+    CYLDemoRoute.bottomSearchBar, CYLDemoRoute.pageLoadError];
 
   // One titled section, a tag per row (docs/instructions/example-demos.md).
   private menuSections(): CYLDemoTagSection[] {

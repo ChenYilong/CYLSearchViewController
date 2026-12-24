@@ -61,6 +61,7 @@ export class CYLDemoRoute {
   static readonly searchBarStyles: string = 'searchBarStyles';
   /** The Bottom search bar demo (iOS Examples). */
   static readonly bottomSearchBar: string = 'bottomSearchBar';
+  static readonly pageLoadError: string = 'pageLoadError';
   /** The contact tags example (iOS Examples row 6, `-CYLDemoRow 5`): Edit Remarks, Edit Tags and a tag's contacts. */
   static readonly contactTags: string = 'contactTags';
   static readonly contactTagEditor: string = 'contactTagEditor';

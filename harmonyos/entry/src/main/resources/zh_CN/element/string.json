@@ -348,6 +348,14 @@
     { "name": "discover_styleGlass", "value": "液态玻璃" },
     { "name": "discover_styleFlat", "value": "扁平" },
     { "name": "demo_bottomSearchBar", "value": "底部搜索栏" },
-    { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" }
+    { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" },
+    { "name": "demo_pageLoadError", "value": "页面加载失败" },
+    { "name": "demo_pageLoadError_fail", "value": "让页面加载失败" },
+    { "name": "demo_pageLoadError_start", "value": "开始加载" },
+    { "name": "demo_pageLoadError_stop", "value": "停止" },
+    { "name": "demo_pageLoadError_failAgain", "value": "再次失败" },
+    { "name": "demo_pageLoadError_content", "value": "页面内容。重试次数：%d" },
+    { "name": "demo_pageLoadError_offline", "value": "无网络连接" },
+    { "name": "demo_pageLoadError_server", "value": "服务器返回了错误" }
   ]
 }
