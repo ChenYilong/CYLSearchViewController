@@ -342,12 +342,22 @@ with that condition removed it was at -480). Focusing another field while turned
 A host that ends above the window's bottom (`edgesForExtendedLayout = []` over an opaque tab bar, iPhone 17 iOS 26.5,
 2026-12-24): in landscape the host was `(0, 54, 874, 284)` in an 874 x 402 window, the guide turned `(0, -526, 204, 874)`,
 so its height is the window's width, not less the 64 pt below the host. `isTurned` counts it and the bar was on the keyboard
-(bottom 186, keyboard top 194). A form sheet is UNVERIFIED. While the guide is turned the bar does not follow an
+(bottom 186, keyboard top 194). For a form sheet see below. While the guide is turned the bar does not follow an
 interactive drag of the keyboard, UNVERIFIED in a run.
 
-Known fault, not fixed: the editing bar pinned with `pinToKeyboard(in:)` ties itself to the same guide with no fallback.
-On iPhone 17 iOS 26.5 after the same rotation it was at y -520 to -472 (keyboard top 194), and back in portrait at 424 to 472
-(keyboard top 539), 67 pt too high. On iOS 17.5 the guide did not turn and it sat on the keyboard.
+The editing bar pinned with `pinToKeyboard(in:)` met the same fault (iPhone 17 iOS 26.5: y -520 to -472 in landscape,
+keyboard top 194). It now stands on the reported keyboard frame while the guide is turned. 2026-12-24,
+`testRotatingKeepsTheBarPinnedToTheKeyboardOverIt` on iPhone 17 iOS 26.5 and 27.2, iPhone 15 iOS 17.5 and iPad Pro
+11-inch (M4) iPadOS 26.5: its bottom was the keyboard's top in landscape and back in portrait, and the safe area's bottom
+with the keyboard down, turned or not. Its pin keeps the host weakly (`testAPageWithAPinnedBarIsFreed`, which failed with
+a strong reference). The example's contact tag editor still reads the guide itself for its placeholder's frame.
+
+Known fault, not fixed: a bar in a form sheet on an iPad. `testRotatingKeepsTheBarOfAFormSheetOverTheKeyboard`, iPad Pro
+11-inch iPadOS 26.5: right in landscape, but back in portrait with the keyboard up the bar's bottom was at 360 where 747
+is expected (the sheet's own bottom, above the keyboard). The sheet moves after the keyboard's report and nothing reads
+the overlap again, so the fallback keeps a stale value. The test marks this as an expected failure on an iPad. Also seen
+there before any rotation: the bar stands 8 pt above the sheet's bottom, not 16. On the iPhone simulators the form sheet
+was right.
 
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 

@@ -1679,7 +1679,14 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     private var keyboardOverlap: CYLSearchKeyboardOverlap?
     // `pinToKeyboard(in:)`'s two bottom constraints, one active: on the keyboard layout guide, or on the reported keyboard
     // frame while that guide is turned.
-    private var keyboardPin: (view: UIView, guide: NSLayoutConstraint, frame: NSLayoutConstraint)?
+    private var keyboardPin: KeyboardPin?
+
+    // The host is weak: it holds the bar as its subview.
+    private struct KeyboardPin {
+        weak var view: UIView?
+        let guide: NSLayoutConstraint
+        let frame: NSLayoutConstraint
+    }
 
     /**
      * Pins the bar to the top of the keyboard in `view` (its keyboard layout guide, iOS 15): full width within the safe
@@ -1705,7 +1712,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         let onGuide = bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
         // A scroll view's own bottom anchor is its content's.
         let visibleBottom = (view as? UIScrollView)?.frameLayoutGuide.bottomAnchor ?? view.bottomAnchor
-        keyboardPin = (view, onGuide, bottomAnchor.constraint(equalTo: visibleBottom))
+        keyboardPin = KeyboardPin(view: view, guide: onGuide, frame: bottomAnchor.constraint(equalTo: visibleBottom))
         NSLayoutConstraint.activate([
             leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
@@ -1717,9 +1724,9 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     // (docs/bottom-search-bar.md): the pinned bar then stands on the keyboard frame UIKit reported. A floating keyboard
     // reaches no docked overlap and stays on the guide.
     private func updateKeyboardPin() {
-        guard let pin = keyboardPin, superview === pin.view, pin.guide.isActive || pin.frame.isActive,
+        guard let pin = keyboardPin, let host = pin.view, superview === host, pin.guide.isActive || pin.frame.isActive,
               let overlap = keyboardOverlap?.dockedOverlap else { return }
-        let fromFrame = overlap > pin.view.safeAreaInsets.bottom && Self.isGuideTurned(in: pin.view)
+        let fromFrame = overlap > host.safeAreaInsets.bottom && Self.isGuideTurned(in: host)
         if fromFrame, abs(pin.frame.constant + overlap) > 0.1 { pin.frame.constant = -overlap }
         let used = fromFrame ? pin.frame : pin.guide
         guard !used.isActive else { return }
