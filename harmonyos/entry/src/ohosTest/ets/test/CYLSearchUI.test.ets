@@ -177,6 +177,23 @@ export default function cylSearchUITest() {
       await closeReproduction(driver);
     });
 
+    // The close button clears the text from code: the list, filtered by `text`, has to follow.
+    it('bottomSearchBarListFollowsTextSetFromCode', 0, async () => {
+      const driver = Driver.create();
+      await backToTabBar(driver);
+      await tapLabel(driver, appString('tab_examples'));
+      await tapDemoTag(driver, appString('demo_bottomSearchBar'), 7);
+      const fields = await driver.findComponents(ON.type('TextInput').inWindow(BUNDLE));
+      await fields[fields.length - 1].inputText('29');
+      await driver.delayMs(1000);
+      const first = libString('sample.result').replace('%d', '1');
+      expect(await driver.findComponent(ON.text(first).inWindow(BUNDLE)) === null).assertTrue();
+      await (await driver.findComponent(ON.id('CYLBottomSearchBarClose'))).click();
+      await driver.delayMs(1000);
+      await assertLabel(driver, first);
+      await closeReproduction(driver);
+    });
+
     it('examplesMenuOpensPlaceholderStyles', 0, async () => {
       const driver = Driver.create();
       await backToTabBar(driver);
