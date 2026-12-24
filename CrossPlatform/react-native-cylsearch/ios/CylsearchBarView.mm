@@ -20,6 +20,7 @@ using namespace facebook::react;
   CYLSearchBarView *_bar;
   // Undoes the URL field preset while `urlFieldInput` is on.
   dispatch_block_t _restoreURLFieldInput;
+  UIFont *_fontBeforeAppearance;
   CYLSearchNavigationBar *_navigationBar;
   BOOL _navigationBarShowsBackButton;
   NSString *_itemsJSON;
@@ -334,6 +335,8 @@ using namespace facebook::react;
         }
         appearance.textFieldBorderColor = appearance.textFieldBorderColor ?: [self styleValue:@"fieldBorderColor"];
       }
+      // Keep the font the bar had (a preset's own, say): removing the appearance gives it back.
+      _fontBeforeAppearance = _fontBeforeAppearance ?: _bar.font;
       _bar.appearanceStyle = appearance;
     } else {
       [self dropAppearance];
@@ -494,7 +497,10 @@ using namespace facebook::react;
     _bar.tintColor = nil;
     // Not saved and set back: nil is the system's text style, which follows the text size.
     _bar.font = nil;
+  } else if (_fontBeforeAppearance) {
+    _bar.font = _fontBeforeAppearance;
   }
+  _fontBeforeAppearance = nil;
 }
 
 - (void)forwardNavigationTap

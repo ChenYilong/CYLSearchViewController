@@ -82,4 +82,28 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(custom.bar.autocorrectionType, .yes)
     XCTAssertFalse(custom.bar.showsCancelButtonWhenEditing)
   }
+
+  func testRemovedAppearanceGivesTheNormalFontBack() {
+    let engine = FlutterEngine(name: "RunnerTests")
+    XCTAssertTrue(engine.run())
+    let channel = FlutterMethodChannel(name: "RunnerTests", binaryMessenger: engine.binaryMessenger)
+    let arguments: [String: Any] = ["embedsInNavigationBar": false]
+    let view = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: arguments, channel: channel)
+    let normal = view.bar.font
+    let large = arguments.merging(["appearance": [String: Any](), "fontSize": 30.0]) { _, new in new }
+    view.apply(large)
+    XCTAssertEqual(view.bar.font?.pointSize, 30)
+    view.apply(arguments)
+    XCTAssertEqual(view.bar.font?.pointSize, normal?.pointSize)
+    // A view created with the large font gets the normal one too.
+    let created = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: large, channel: channel)
+    XCTAssertEqual(created.bar.font?.pointSize, 30)
+    created.apply(arguments)
+    XCTAssertEqual(created.bar.font?.pointSize, normal?.pointSize)
+    // The same without an appearance: the widget's own font size is set and taken back.
+    view.apply(arguments.merging(["fontSize": 30.0]) { _, new in new })
+    XCTAssertEqual(view.bar.font?.pointSize, 30)
+    view.apply(arguments)
+    XCTAssertEqual(view.bar.font?.pointSize, normal?.pointSize)
+  }
 }

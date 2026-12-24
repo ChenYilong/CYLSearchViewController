@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Flutter and React Native on iOS: the web address settings (`urlFieldInput`, `selectsAllOnFocus`, `isURLField`, the launch view with history and popular searches, `isLoading` and the stop event) now reach the native views; compiled and unit tested in Flutter, not yet seen running.
+- Flutter and React Native on iOS: removing an appearance (or, in Flutter, `fontSize`) gives an ordinary bar the font it had before; it kept the large one.
 - Flutter on iOS: `keyboardType`, `returnKeyType`, `autocapitalizationType`, `autocorrectionType` and `showsCancelButtonWhenEditing` of `CYLSearchBarView` now reach the bar and win over `urlFieldInput`.
 - Android: the screen reader texts of the web back and forward buttons come from the string table (English, Simplified and Traditional Chinese, Japanese), not fixed English words.
 - HarmonyOS: `CYLSearchBarView.navigationImage` also takes an app's own image (drawn in the text color), not only a system symbol.
