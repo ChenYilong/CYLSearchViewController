@@ -215,7 +215,8 @@ to(look, 'init()', f'{look}.new')
 to(look, 'copy(with:)', f'{look}.copyWith')
 # Members whose iOS half is missing and that the text search of the bridges cannot tell.
 ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.usesDefaultAppearance', 'CYLSearchBarView.shouldSubmitText',
-                'CYLSearchBarView.searchButtonItem'} | {
+                'CYLSearchBarView.searchButtonItem', 'CYLSearchBarView.fieldBorderWidth',
+                'CYLSearchBarView.fieldBackgroundImage'} | {
     f'{calls}.{name}' for name in ('submit', 'performFirstLevelTap', 'hideBackButton', 'hideKeyboard',
                                    'setIconified')} | {
     f'{look}.{name}' for name in ('font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}
