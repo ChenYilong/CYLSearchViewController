@@ -349,6 +349,7 @@
     { "name": "discover_styleFlat", "value": "Flat" },
     { "name": "demo_bottomSearchBar", "value": "Bottom search bar" },
     { "name": "demo_bottomSearchBar_reverse", "value": "Reverse order" },
+    { "name": "demo_addressPage", "value": "Address page with a web view" },
     { "name": "demo_pageLoadError", "value": "Page load error" },
     { "name": "demo_pageLoadError_fail", "value": "Fail the page load" },
     { "name": "demo_pageLoadError_start", "value": "Start loading" },

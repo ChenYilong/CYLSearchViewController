@@ -349,6 +349,7 @@
     { "name": "discover_styleFlat", "value": "扁平" },
     { "name": "demo_bottomSearchBar", "value": "底部搜尋列" },
     { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" },
+    { "name": "demo_addressPage", "value": "網頁檢視網址頁" },
     { "name": "demo_pageLoadError", "value": "頁面載入失敗" },
     { "name": "demo_pageLoadError_fail", "value": "讓頁面載入失敗" },
     { "name": "demo_pageLoadError_start", "value": "開始載入" },
