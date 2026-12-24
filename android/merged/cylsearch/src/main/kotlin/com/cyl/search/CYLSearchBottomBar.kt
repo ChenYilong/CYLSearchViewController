@@ -260,6 +260,13 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         const val KEYBOARD_GAP = 8f
         const val FADE_HEIGHT = 36f
 
+        // 44 dp, or more so that the field's text is not cut at a large system font size.
+        fun fieldHeight(context: android.content.Context, fontSize: Float): Float {
+            val metrics = context.resources.displayMetrics
+            val text = android.util.TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_SP, fontSize, metrics)
+            return maxOf(CONTROL_SIZE, kotlin.math.ceil(text / metrics.density * 1.2f) + 12f)
+        }
+
         fun fillColor(night: Boolean): Int = if (night) Color.rgb(38, 38, 38) else Color.rgb(245, 245, 245)
 
         fun borderColor(night: Boolean): Int = if (night) Color.argb(23, 250, 250, 250) else Color.argb(28, 10, 10, 10)

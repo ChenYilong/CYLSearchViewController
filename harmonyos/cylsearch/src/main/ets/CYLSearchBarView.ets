@@ -715,6 +715,13 @@ function cylSearchBottomBarCovered(coveredHeight: number, pageBottom: number, wi
 }
 
 /**
+ * The bottom search bar field's height: 44 vp, or more so that its text is not cut at a large system font size.
+ */
+function cylSearchBottomBarFieldHeight(scaledFontSize: number): number {
+  return Math.max(44, Math.ceil(scaledFontSize * 1.2) + 12);
+}
+
+/**
  * The room the list leaves below its last row: the gap, the field and, when one is drawn, the 36 vp fade.
  */
 function cylSearchBottomBarInset(gap: number, fieldHeight: number, hasFade: boolean): number {
@@ -4693,6 +4700,8 @@ export struct CYLSearchBottomBarContainer {
     this.covered = cylSearchBottomBarCovered(this.coveredHeight, pageBottom, windowHeight, avoidHeight);
     this.gap = cylSearchBottomBarGap(pageBottom, windowHeight, uiContext.px2vp(this.keyboardHeight),
       this.restingGap, this.covered);
+    this.searchBarView.fieldHeight =
+      cylSearchBottomBarFieldHeight(uiContext.px2vp(uiContext.fp2px(this.searchBarView.font)));
     this.updateInset();
   }
 

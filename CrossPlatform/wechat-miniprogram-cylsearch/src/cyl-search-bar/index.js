@@ -462,12 +462,17 @@ Component({
       model.clearsTextOnCancel = true;
       this.setData({
         navigationFieldStyle: false, navigationFill: false, searchBarStyle: 'bordered', showsSearchIcon: true,
-        fieldHeight: 44, fieldCornerRadius: -1, fieldShadowOpacity: 0, cancelButtonStyle: 'icon',
+        fieldHeight: this.bottomBarHeight(), fieldCornerRadius: -1, fieldShadowOpacity: 0, cancelButtonStyle: 'icon',
         showsSearchButton: false, showsClearButton: false,
       });
       this.applySearchButtonProperties();
       model.showsSearchButton = false;
       this.placeBottomBar();
+    },
+    // 44, or more so that the field's 17px text is not cut at a large WeChat font size (16 is the standard one).
+    bottomBarHeight() {
+      const info = typeof wx !== 'undefined' && wx.getAppBaseInfo ? wx.getAppBaseInfo() : {};
+      return Math.max(44, Math.ceil((17 * (info.fontSizeSetting || 16)) / 16 * 1.2) + 12);
     },
     // The bar's place above the keyboard or the page's bottom, the fade behind it and the list's inset.
     placeBottomBar() {
@@ -484,9 +489,9 @@ Component({
       // The fade stops above a tab bar the page named (`bottomInset`), so it never covers it.
       const fadeBottom = p.bottomInset > 0 && offset === p.bottomInset + p.bottomRestingGap ? p.bottomInset : 0;
       // The bar draws 12px of the side distance itself (`.cyl-bar-bottom`).
-      this.setData({ bottomSide: Math.max(0, p.bottomSideInset - 12), bottomOffset: offset, fadeColor: color === 'none' ? '' : color, fadeBottom, fadeHeight: offset + 44 + 36 - fadeBottom });
+      this.setData({ bottomSide: Math.max(0, p.bottomSideInset - 12), bottomOffset: offset, fadeColor: color === 'none' ? '' : color, fadeBottom, fadeHeight: offset + this.bottomBarHeight() + 36 - fadeBottom });
       // The last row ends above the fade (36px), not under it (iOS).
-      this.triggerEvent('bottominsetchange', { inset: offset + 44 + (color === 'none' ? 0 : 36) });
+      this.triggerEvent('bottominsetchange', { inset: offset + this.bottomBarHeight() + (color === 'none' ? 0 : 36) });
     },
     // Searching (the focus, or a text): the button before the field leaves and the close button comes.
     updateBottomSearching(animated) {

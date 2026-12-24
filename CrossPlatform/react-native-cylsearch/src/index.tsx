@@ -18,6 +18,7 @@ import {
   type CYLSearchBottomBarList,
   type CYLSearchBottomBarOptions,
 } from './CYLSearchBottomBarHost';
+import { cylBottomSearchBarHeight } from './barHeight';
 import CylsearchListViewNative, {
   Commands as ListCommands,
   type NativeProps as NativeListProps,
@@ -934,7 +935,7 @@ CYLSearchBarView.bottomSearchBar = (props: SearchBarProps = {}) => (
   <CYLSearchBarView
     {...props}
     bottomSearchBarStyle
-    style={[{ height: 44 }, props.style]}
+    style={[{ height: cylBottomSearchBarHeight() }, props.style]}
   />
 );
 

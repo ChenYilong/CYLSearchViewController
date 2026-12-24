@@ -3021,7 +3021,7 @@ class CYLSearchBarView @JvmOverloads constructor(
         embedsInNavigationBar = false
         showsSearchButton = false
         searchIcon = defaultSearchIcon(context)
-        fieldHeight = CYLSearchBottomBar.CONTROL_SIZE
+        fieldHeight = CYLSearchBottomBar.fieldHeight(context, fontSize)
         fieldBorderWidth = 1f / resources.displayMetrics.density
         val side = CYLSearchBottomBar.SIDE_MARGIN.toInt()
         contentInsets = Rect(side, 0, side, 0)
