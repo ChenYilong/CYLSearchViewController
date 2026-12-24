@@ -389,6 +389,13 @@ Largest accessibility text size (same build and simulator): at rest the placehol
 button's icon fills the button and the last row clears the bar; with the keyboard up the placeholder is whole. The last
 row with the keyboard up was not checked.
 
+Fixed (2026-12-25): the round button stays a circle as high as the field at every text size, and its symbol stops growing
+at `extraExtraExtraLarge`, while it still fits (the large content viewer shows the title). Before, the button was 84 x 44 pt
+with the symbol outside it. `testTheRoundButtonStaysRoundAtTheLargestTextSize` failed without the fix (2 failures) and
+passes with it (44 x 44, symbol 27 x 22 pt at large and at the largest size). On an iPhone 17 simulator, iOS 26.5, at the
+largest size: the placeholder is whole at rest, and with the keyboard up and the list scrolled to its end the last row
+stands above the bar. Whole test target there: 309 tests, 1 skipped, 0 failures.
+
 UNVERIFIED in liquid glass: a physical device.
 
 Interactive swipe back with the keyboard up (2026-12-24, `aa46f0e`, iPhone 17 iOS 27.2, `axe swipe` from the left edge,

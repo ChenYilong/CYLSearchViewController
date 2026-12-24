@@ -2174,6 +2174,8 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         updateBackForwardButtons()
 
         navigationButton.isHidden = true
+        // Round at every text size: its symbol stops growing while it still fits; the large content viewer shows the rest.
+        navigationButton.maximumContentSizeCategory = .extraExtraExtraLarge
         navigationButton.addTarget(self, action: #selector(navigationTapped), for: .touchUpInside)
         addSubview(navigationButton)
         voiceButton.isHidden = true
@@ -2955,6 +2957,11 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             var size = Self.fittingSize(of: leadingView, height: max(fieldHeight, 44))
             size.width = max(size.width, 44)
             size.height = max(size.height, min(44, height))
+            // The icon-only round button is a circle, as high as the field.
+            if leadingView === navigationButton, (navigationButton.configuration?.title ?? "").isEmpty {
+                let side = max(fieldHeight, min(44, height))
+                size = CGSize(width: side, height: side)
+            }
             // A back button set by hand (`backButtonProgress` between 0 and 1) is part way in: slid left and faded.
             let progress = partialBackProgress ?? 1
             let slot = leadingViewMargins

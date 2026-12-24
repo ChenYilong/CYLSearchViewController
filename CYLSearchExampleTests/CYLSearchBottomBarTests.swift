@@ -1277,6 +1277,43 @@ final class CYLSearchBottomBarTests: XCTestCase {
         XCTAssertFalse(bar.layer.sublayers?.contains { $0 is CAGradientLayer } == true)
     }
 
+    // The round button stays a circle with its symbol inside at the largest text size, and is as before at the default one.
+    @MainActor
+    func testTheRoundButtonStaysRoundAtTheLargestTextSize() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
+        let page = UIViewController()
+        _ = show(page)
+        defer { window.traitOverrides.preferredContentSizeCategory = .large }
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: "Filter results")
+        bar.navigationImage = UIImage(systemName: "slider.horizontal.3")
+        bar.installAtBottom(of: page, scrollView: nil)
+        func image(at size: UIContentSizeCategory) throws -> (button: CGSize, image: CGRect) {
+            window.traitOverrides.preferredContentSizeCategory = size
+            spin()
+            bar.setNeedsLayout()
+            bar.layoutIfNeeded()
+            bar.navigationButton.layoutIfNeeded()
+            let imageView = try XCTUnwrap(bar.navigationButton.imageView)
+            print("CYLRound size=\(size.rawValue) button=\(bar.navigationButton.frame.size) image=\(imageView.frame) "
+                + "field=\(bar.fieldView.frame.height)")
+            return (bar.navigationButton.frame.size, imageView.frame)
+        }
+        let usual = try image(at: .large)
+        XCTAssertEqual(usual.button, CGSize(width: 44, height: 44))
+        // The same symbol as a button without any cap draws it at this size.
+        let plain = UIButton(configuration: .plain())
+        plain.configuration?.image = UIImage(systemName: "slider.horizontal.3")
+        page.view.addSubview(plain)
+        plain.sizeToFit()
+        plain.layoutIfNeeded()
+        XCTAssertEqual(usual.image.size, try XCTUnwrap(plain.imageView).frame.size)
+        let largest = try image(at: .accessibilityExtraExtraExtraLarge)
+        XCTAssertEqual(largest.button.width, largest.button.height, accuracy: 0.5)
+        XCTAssertEqual(largest.button.height, bar.fieldView.frame.height, accuracy: 0.5)
+        XCTAssertTrue(CGRect(origin: .zero, size: largest.button).insetBy(dx: 6, dy: 6).contains(largest.image),
+                      "\(largest.image) in \(largest.button)")
+    }
+
     func testDefaultBarIsUnchanged() {
         let bar = CYLSearchBarView()
         XCTAssertNil(bar.bottomFadeColor)

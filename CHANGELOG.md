@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- iOS: the round button beside the field stays round at the largest text sizes, and its image no longer grows past it.
 - Flutter and React Native on iOS: the web address settings (`urlFieldInput`, `selectsAllOnFocus`, `isURLField`, the launch view with history and popular searches, `isLoading` and the stop event) now reach the native views; compiled and unit tested in Flutter, not yet seen running.
 - Flutter and React Native on iOS: removing an appearance (or, in Flutter, `fontSize`) gives an ordinary bar the font it had before; it kept the large one.
 - Flutter on iOS: `keyboardType`, `returnKeyType`, `autocapitalizationType`, `autocorrectionType` and `showsCancelButtonWhenEditing` of `CYLSearchBarView` now reach the bar and win over `urlFieldInput`.
