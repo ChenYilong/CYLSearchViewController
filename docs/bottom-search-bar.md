@@ -257,7 +257,7 @@ TODO:
   swiped and the first frame of a push; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);
   Flutter (Android) strip taps in Liquid Glass and API 35 and later; React Native (Android) the keyboard motion and API 35 and later; on iOS, Flutter in landscape and iOS 27.2 for both wrappers
   (UNVERIFIED); large system text on every platform; the mini program on a phone.
-- Seen on iOS (iPhone 17, iOS 26.5, commit 8b23942, 2026-12-25): the React Native example left a page with a bottom bar and
+- Seen on iOS (iPhone 17, iOS 26.5, commit 8b23942, 2026-12-25): a temporary React Native page set left a page with a bottom bar and
   opened one with an ordinary bar three times with the right look each time, and a 28 pt appearance font was set and removed
   with the normal font back. `RunnerTests` covers the same font reset in Flutter. The appearance's fill and missing border
   stay on an ordinary bar after it is removed (the core keeps what an appearance drew; only the bottom style is restored).
