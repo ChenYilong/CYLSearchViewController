@@ -225,8 +225,9 @@ under it; with the keyboard up each touch outside the bar also hides the keyboar
 hiding the keyboard does not move the rows, and the last row ends above the fade. After filtering while
 scrolled to the end (30 rows, then `1`, 12 rows), hiding the keyboard by a tap or a drag moves the rows with the bar (the
 rider view moves the list to its new end; seen in recordings on iPhone 17, iOS 26.5, Release build of 585cf24 plus this
-change, 2026-12-25; before it they moved about 240 pt in one frame). UNVERIFIED: `raised` on a running build, a page inside a `KeyboardAvoidingView`, a floating iPad keyboard, Slide
-Over. Interactive dismissal cannot happen while the React Native iOS bar's own field has the focus: the start of a drag
+change, 2026-12-25; before it they moved about 240 pt in one frame). Inside a `KeyboardAvoidingView` (`behavior="padding"`) the bar is not lifted twice: it stood at the same place as without
+one, 8 pt above the docked keyboard (iPhone 17, iOS 26.5, Release build of 8b23942 with a temporary page, 2026-12-25).
+UNVERIFIED: a floating iPad keyboard and Slide Over (they need an iPad with a real pointer). Interactive dismissal cannot happen while the React Native iOS bar's own field has the focus: the start of a drag
 hides the keyboard at once, and the iOS bridge ignores `dismissesKeyboardOnOutsideTouch` (by the code). Two limits of
 React Native on iOS, both by the code: inside a sheet (a `Modal` with `pageSheet` or `formSheet`) the list's bottom
 padding is too small by the sheet's top offset while the keyboard is up, though the bar is placed correctly; and a page
@@ -254,9 +255,12 @@ TODO:
 - Publishing the add-ons, and their names, are the owner's decision.
 - Per platform, not seen on a running build: Android the hidden tab bar and transitions on API 35 and later, the field's width while pages are
   swiped and the first frame of a push; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);
-  Flutter (Android) strip taps in Liquid Glass and API 35 and later; React Native (Android) the keyboard motion and API 35 and later; on iOS, Flutter in landscape, iOS 27.2 for both wrappers, and the React Native view's
-  return from a bottom bar to an ordinary one when Fabric recycles it, and the font reset when an appearance is removed
+  Flutter (Android) strip taps in Liquid Glass and API 35 and later; React Native (Android) the keyboard motion and API 35 and later; on iOS, Flutter in landscape and iOS 27.2 for both wrappers
   (UNVERIFIED); large system text on every platform; the mini program on a phone.
+- Seen on iOS (iPhone 17, iOS 26.5, commit 8b23942, 2026-12-25): the React Native example left a page with a bottom bar and
+  opened one with an ordinary bar three times with the right look each time, and a 28 pt appearance font was set and removed
+  with the normal font back. `RunnerTests` covers the same font reset in Flutter. The appearance's fill and missing border
+  stay on an ordinary bar after it is removed (the core keeps what an appearance drew; only the bottom style is restored).
 
 ## Verified in liquid glass (2026-12-23, simulators)
 

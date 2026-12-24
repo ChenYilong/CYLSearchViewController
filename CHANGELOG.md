@@ -4,7 +4,7 @@
 
 - iOS example: an address page (Examples, "Address page with a web view") with a web view, the page load coordinator and the launch view with history and popular searches.
 - iOS: the round button beside the field stays round at the largest text sizes, and its image no longer grows past it.
-- Flutter and React Native on iOS: the web address settings (`urlFieldInput`, `selectsAllOnFocus`, `isURLField`, the launch view with history and popular searches, `isLoading` and the stop event) now reach the native views; compiled and unit tested in Flutter, not yet seen running.
+- Flutter and React Native on iOS: the web address settings (`urlFieldInput`, `selectsAllOnFocus`, `isURLField`, the launch view with history and popular searches, `isLoading` and the stop event) now reach the native views; seen running on an iPhone 17 simulator with iOS 26.5.
 - Flutter and React Native on iOS: removing an appearance (or, in Flutter, `fontSize`) gives an ordinary bar the font it had before; it kept the large one.
 - Flutter on iOS: `keyboardType`, `returnKeyType`, `autocapitalizationType`, `autocorrectionType` and `showsCancelButtonWhenEditing` of `CYLSearchBarView` now reach the bar and win over `urlFieldInput`.
 - Android: the screen reader texts of the web back and forward buttons come from the string table (English, Simplified and Traditional Chinese, Japanese), not fixed English words.
