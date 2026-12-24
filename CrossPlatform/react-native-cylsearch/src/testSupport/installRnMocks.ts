@@ -13,6 +13,7 @@ const nativeComponents: Record<string, string> = {
   CylsearchListViewNativeComponent: 'CylsearchListView',
   CylsearchTagListViewNativeComponent: 'CylsearchTagListView',
   CylsearchPlaceholderViewNativeComponent: 'CylsearchPlaceholderView',
+  CylsearchKeyboardRiderViewNativeComponent: 'CylsearchKeyboardRiderView',
 };
 
 for (const [file, name] of Object.entries(nativeComponents)) {

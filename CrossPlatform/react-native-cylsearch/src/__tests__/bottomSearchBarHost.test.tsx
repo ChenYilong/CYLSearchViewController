@@ -40,6 +40,7 @@ jest.mock('react', () => ({
 
 jest.mock('react-native', () => ({
   View: 'View',
+  codegenNativeComponent: (name: string) => name,
   get Platform() {
     return mockPlatform;
   },
@@ -72,6 +73,8 @@ type Element = {
   props: {
     children?: unknown;
     style?: any;
+    keyboardInset?: number;
+    raised?: number;
     contentContainerStyle?: any;
     pointerEvents?: string;
     ref?: { current: unknown };
@@ -93,14 +96,14 @@ function render(options: Partial<Props> = {}) {
     ...options,
   }) as unknown as Element;
   mockHooks.mounted = true;
-  const [list, fade, bar] = host.props.children as [
-    Element,
-    Element | null,
-    Element,
-  ];
+  // iOS wraps the fade and the bar in the keyboard rider; elsewhere they are the page's own children.
+  const [list, second] = host.props.children as [Element, Element];
+  const rider = mockPlatform.OS === 'ios' ? second : null;
+  const overlay = rider ? (rider.props.children as Element) : second;
+  const [fade, bar] = overlay.props.children as [Element | null, Element];
   const paddingBottom = list.props.contentContainerStyle[1].paddingBottom;
   const { height, ...place } = bar.props.style[1];
-  return { host, paddingBottom, fade, bar: place, height };
+  return { host, rider, paddingBottom, fade, bar: place, height };
 }
 
 beforeEach(() => {
@@ -172,30 +175,56 @@ describe('the BottomSearchBar host', () => {
     expect(render({ bottomInset: 34 }).bar.bottom).toBe(50);
   });
 
-  it('moves with the keyboard on iOS, in its duration', () => {
+  const iosPage = () => {
     mockPlatform.OS = 'ios';
+    let bottom = 800;
     const first = render({ bottomInset: 34 });
     first.host.props.ref!.current = {
       measureInWindow: (
         done: (x: number, y: number, w: number, h: number) => void
-      ) => done(0, 0, 400, 800),
+      ) => done(0, 0, 400, bottom),
     };
+    return {
+      resize: (next: number) => {
+        bottom = next;
+      },
+    };
+  };
+  const show = () =>
+    mockListeners.get('keyboardWillShow')!({
+      endCoordinates: { screenY: 500 },
+    });
+
+  it('leaves the move on iOS to the keyboard rider', () => {
+    iosPage();
     expect([...mockListeners.keys()]).toEqual([
       'keyboardWillShow',
       'keyboardWillHide',
     ]);
-    mockListeners.get('keyboardWillShow')!({
-      duration: 333,
-      endCoordinates: { screenY: 500 },
-    } as never);
-    expect(render({ bottomInset: 34 }).bar.bottom).toBe(308);
-    expect(mockAnimations).toEqual([[333, 'keyboard', 'opacity']]);
+    show();
+    const up = render({ bottomInset: 34 });
+    expect(up.bar.bottom).toBe(50);
+    expect(up.rider!.props.keyboardInset).toBe(42);
+    expect(up.rider!.props.raised).toBe(0);
+    expect(up.fade!.props.style[1]).toEqual({ bottom: -258 });
+    const [, strip] = up.fade!.props.children as [Element[], Element];
+    expect(strip.props.style.height).toBe(352);
+    expect(up.paddingBottom).toBe(10 + 308 + 44 + 36);
     mockListeners.get('keyboardWillHide')!({
-      duration: 222,
       endCoordinates: { screenY: 800 },
-    } as never);
-    expect(render({ bottomInset: 34 }).bar.bottom).toBe(50);
-    expect(mockAnimations[1]).toEqual([222, 'keyboard', 'opacity']);
+    });
+    expect(render({ bottomInset: 34 }).paddingBottom).toBe(10 + 50 + 44 + 36);
+    expect(mockAnimations).toEqual([]);
+  });
+
+  it('tells the rider how far the page itself moved on iOS', () => {
+    const page = iosPage();
+    show();
+    page.resize(500);
+    show();
+    const up = render({ bottomInset: 34 });
+    expect(up.rider!.props.raised).toBe(300);
+    expect(up.paddingBottom).toBe(10 + 8 + 44 + 36);
   });
 
   it('removes its keyboard listeners when it goes', () => {

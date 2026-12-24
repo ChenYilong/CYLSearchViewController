@@ -49,7 +49,9 @@ written anew in UIKit; no code is copied.
 | React Native (Android) | Seen on API 34 behind the tab bar: 21 dp above the glass capsule, at rest and at the end of the list. The sides measured about 20 dp where 16 is meant; the cause (a toolbar flag) is fixed (UNVERIFIED on a running build). Flat and dark: UNVERIFIED. Keyboard: seen only on the earlier build at 6609c7c2 |
 | Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
 
-With the keyboard, the bar moves over 0.25 s on HarmonyOS, React Native and in the mini program. The opaque strip takes
+With the keyboard, the bar moves over 0.25 s on HarmonyOS, React Native on Android and in the mini program. React
+Native on iOS moves it in the keyboard's own animation (`CylsearchKeyboardRiderView`, because Fabric's LayoutAnimation
+has no keyboard curve). The opaque strip takes
 its own taps on every platform. These animations and, on HarmonyOS, the mini program and React Native, the strip's tap handling
 are UNVERIFIED on a running build.
 
@@ -184,8 +186,13 @@ On Flutter, React Native and the mini program the bar draws 12 of the side dista
 no effect. On iOS the Flutter and React Native add-ons take UIKit's
 tab bar (49 plus the safe area) as the covered height, and the Flutter demo is not offered until a release has the
 component. Measured on 2026-12-24 (commit 3f51051, iPhone 17 iOS 26.5 Simulator, React Native and Flutter, light and
-dark; the Flutter values come from a build copy with the demo shown and that local override): sides 21 in glass and 12 flat, gap above the tab bar 21 and 16, gap above the keyboard 8. In React Native the
-keyboard covers the bar while it rises and the bar shows above it about 0.3 s later (hidden from about 6.52 to 6.86 s of one recording, loaded Mac). In the
+dark; the Flutter values come from a build copy with the demo shown and that local override): sides 21 in glass and 12 flat, gap above the tab bar 21 and 16, gap above the keyboard 8. The React Native
+keyboard rider on iOS (2026-12-24, iPhone 17 iOS 26.5, liquid glass, notification duration 0.383 s, curve 7): in every
+recorded frame of a rise the bar is at least 8.3 pt above the keyboard, also with the JavaScript thread blocked for
+500 ms (the strip then comes late); in a fall the gap grows with the keyboard's way out, to 100.7 pt at most (104 at
+rest), so the bar does not hang; in landscape and back with the keyboard up it stands 8 pt above it; the field and the
+close button take taps while lifted. UNVERIFIED: a page inside a `KeyboardAvoidingView`, a floating iPad keyboard, Slide
+Over, interactive dismissal. In the
 React Native example the tab bar keeps its capsule look after the switch to flat. The React Native overlap with the
 keyboard needs
 React Native 0.86 or later in an edge-to-edge app.
