@@ -403,6 +403,51 @@ test('cyl-search: the launch view with two sections holds the address until the 
   assert.equal(search.events.at(-1)[0], 'stopbuttonclicked');
 });
 
+test('cyl-search-bar bottomSearchBarStyle: searching swaps the buttons, cancel restores, bottomInset moves the bar', () => {
+  const bar = load('cyl-search-bar')({ bottomSearchBarStyle: true, navigationIcon: 'search', bottomInset: 0 });
+  assert.equal(bar.data.leadingShown, true);
+  assert.equal(bar.data.cancelShown, false);
+  assert.equal(bar.data.bottomOffset, 16);
+  bar.onFocus();
+  assert.equal(bar.data.leadingShown, false);
+  assert.equal(bar.data.cancelShown, true);
+  bar.onInput({ detail: { value: 'row' } });
+  bar.onBlur();
+  assert.equal(bar.data.cancelShown, true, 'a query keeps the close button');
+  bar.onCancel();
+  assert.equal(bar.data.text, '');
+  assert.equal(bar.data.leadingShown, true);
+  assert.equal(bar.data.cancelShown, false);
+  bar.set('bottomInset', 84);
+  assert.equal(bar.data.bottomOffset, 100);
+  assert.equal(bar.data.fadeBottom, 84);
+  assert.deepEqual(bar.events.filter(([type]) => type === 'bottominsetchange').pop(), ['bottominsetchange', { inset: 180 }]);
+  // A floating tab bar's room: its own resting gap, and the side distance less the 12px the bar draws.
+  bar.set('bottomRestingGap', 21);
+  bar.set('bottomSideInset', 21);
+  assert.equal(bar.data.bottomOffset, 105);
+  assert.equal(bar.data.bottomSide, 9);
+});
+
+test('cyl-search-bar bottomSearchBarStyle: the keyboard moves the bar and the fade, and a hidden button stays hidden', () => {
+  let keyboard;
+  global.wx.onKeyboardHeightChange = (listener) => { keyboard = listener; };
+  global.wx.offKeyboardHeightChange = () => {};
+  const bar = load('cyl-search-bar')({ bottomSearchBarStyle: true, navigationIcon: 'search', bottomInset: 83, bottomRestingGap: 21, showsLeadingView: false });
+  keyboard({ height: 300 });
+  assert.equal(bar.data.bottomOffset, 308);
+  assert.equal(bar.data.fadeBottom, 0);
+  keyboard({ height: 0 });
+  assert.equal(bar.data.bottomOffset, 104);
+  assert.equal(bar.data.fadeBottom, 83);
+  assert.deepEqual(bar.events.filter(([type]) => type === 'bottominsetchange').pop(), ['bottominsetchange', { inset: 184 }]);
+  bar.onFocus();
+  bar.onBlur();
+  assert.equal(bar.data.leadingShown, false, 'the app hid it');
+  delete global.wx.onKeyboardHeightChange;
+  delete global.wx.offKeyboardHeightChange;
+});
+
 test('cyl-search-bar draws the address a coordinator sets on its own model, and typed text reaches it', () => {
   const { CYLSearchPageLoadCoordinator } = require('../src/index');
   const bar = load('cyl-search-bar')();

@@ -19,6 +19,14 @@
     {
       "name": "cyl_search_navigation_field_fill",
       "value": "#000000"
+    },
+    {
+      "name": "cyl_search_bottom_bar_fill",
+      "value": "#262626"
+    },
+    {
+      "name": "cyl_search_bottom_bar_border",
+      "value": "#17FAFAFA"
     }
   ]
 }

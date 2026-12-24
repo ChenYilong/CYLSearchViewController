@@ -166,7 +166,10 @@ ANDROID_MISSING=$(android_missing)
 [ -n "${ANDROID_HOME:-}" ] || { [ ! -d "$HOME/Library/Android/sdk" ] || ANDROID_HOME="$HOME/Library/Android/sdk"; }
 export JAVA_HOME ANDROID_HOME
 platform_step "Android build and unit tests" "$ANDROID_MISSING" bash scripts/ci-platforms.sh android
-platform_step "Flutter analyze and tests" "$(need flutter)" bash scripts/ci-platforms.sh flutter
+# The Flutter job also runs the plugin's Gradle test, so it needs what the Android job needs.
+FLUTTER_MISSING=$(need flutter)
+[ -z "$ANDROID_MISSING" ] || FLUTTER_MISSING="${FLUTTER_MISSING:+$FLUTTER_MISSING, }$ANDROID_MISSING"
+platform_step "Flutter analyze and tests" "$FLUTTER_MISSING" bash scripts/ci-platforms.sh flutter
 platform_step "React Native lint and tests" "$(need node yarn)" bash scripts/ci-platforms.sh react-native
 platform_step "Mini program tests" "$(need node npm)" bash scripts/ci-platforms.sh miniprogram
 

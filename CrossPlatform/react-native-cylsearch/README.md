@@ -45,6 +45,28 @@ import { CYLSearchBarView, CYLSearchView } from 'cyl-search-view-controller-reac
 The empty-results placeholder and the pull-to-refresh header come from CYLTableViewPlaceHolder through the core; the
 package depends on no other search library.
 
+## BottomSearchBar style
+
+On iOS the style is an optional part of the native library: add `pod 'CYLSearchViewController/BottomBar'` to the app's
+Podfile and run `pod install` (this package's podspec brings `Core` only). The `BottomBar` subspec comes with the release after 1.101.2. The component
+needs CYLTabBarController 1.100 or later, which the CocoaPods trunk does not have: name it by `:git` and `:tag`, as
+[the install section](../../docs/bottom-search-bar.md#install-the-optional-cylbottomsearchbar-component) shows. Without it
+the default search bar shows.
+A `flatDesign` tab bar also needs `pod 'CYLTabBarController/CYLFlatDesignTabBar'` from the same `:git` and `:tag` (it brings Lottie); without it iOS 26 and later draw the default glass bar, which the flat room does not fit.
+
+```tsx
+CYLSearchBarView.installAtBottom(
+  CYLSearchBarView.bottomSearchBar({ placeholder: 'Search' }),
+  <FlatList data={rows} renderItem={renderRow} />,
+  cylBottomSearchBarRoom(tabBarStyle, safeAreaBottom) // above a CYLTabBar
+)
+```
+
+`cylBottomSearchBarRoom` comes from `cyl-search-view-controller-react-native/bottom-tab-bar`; on a page without a tab bar pass
+`cylBottomSearchBarRoom(undefined, safeAreaBottom)` instead of leaving the options out, else the bar lies behind
+three-button navigation. `bottomFadeColor` is one of the options. An edge-to-edge app needs React Native 0.86 or later: below it the bar
+overlaps the keyboard by the status bar's height. See `docs/bottom-search-bar.md` of the repository.
+
 ## Building the example on Windows
 
 - Clone to a short path (for example `C:

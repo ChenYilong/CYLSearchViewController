@@ -136,9 +136,10 @@ export struct ExamplesMenuView {
   }
   // Row 5 (iOS row 6, `-CYLDemoRow 5`): CollectionViewClassifyMenu's contact tags example on CYLSearchViewController.
   private rows: string[] = ['demo.reproduction', 'demo.styles', 'demo.searchBar', 'demo.ports', 'contactTags_row',
-    'demo.searchController', 'demo.searchBarStyles'];
+    'demo.searchController', 'demo.searchBarStyles', 'demo_bottomSearchBar'];
   private routes: string[] = [CYLDemoRoute.reproduction, CYLDemoRoute.styles, CYLDemoRoute.searchBar, CYLDemoRoute.ports,
-    CYLDemoRoute.contactTags, CYLDemoRoute.searchController, CYLDemoRoute.searchBarStyles];
+    CYLDemoRoute.contactTags, CYLDemoRoute.searchController, CYLDemoRoute.searchBarStyles,
+    CYLDemoRoute.bottomSearchBar];
 
   // One titled section, a tag per row (docs/instructions/example-demos.md).
   private menuSections(): CYLDemoTagSection[] {
@@ -149,9 +150,9 @@ export struct ExamplesMenuView {
     return [new CYLDemoTagSection(cylDemoText(this.context, 'demo.title'), rows)];
   }
 
-  // The library's `demo.*` texts, or the example's own (`contactTags_row`).
+  // The library's `demo.*` texts, or the example's own (`contactTags_row`, `demo_bottomSearchBar`).
   private rowText(key: string): string {
-    return key.startsWith('contactTags_') ? cylAppText(this.context, key) : cylDemoText(this.context, key);
+    return key.startsWith('contactTags_') || key.startsWith('demo_') ? cylAppText(this.context, key) : cylDemoText(this.context, key);
   }
 
   private styleTitle(): string {

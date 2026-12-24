@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
@@ -11,6 +12,7 @@ import 'discover_page.dart';
 import 'example_texts.dart';
 import 'qmui_search_bar_styles_page.dart';
 import 'qmui_search_controller_page.dart';
+import 'bottom_search_bar_page.dart';
 import 'qmui_short_list_page.dart';
 import 'tab_search_bar.dart';
 
@@ -127,6 +129,7 @@ const List<CYLSearchDemoTab> cylDemoTabs = <CYLSearchDemoTab>[
         CYLSearchDemo('Search controller', page: 'controller', subtitle: 'The QMUI search controller port.'),
         CYLSearchDemo('Search bar styles', page: 'styles', subtitle: 'Every search bar style on one screen.'),
         CYLSearchDemo('Short list', page: 'short', subtitle: 'A short suggestion list without scrolling.'),
+        CYLSearchDemo('Bottom search bar', page: 'bottom', subtitle: 'A search bar above the tab bar that rides on the keyboard.'),
       ]),
   CYLSearchDemoTab('Tag style', 'The same suggestions as tags (CollectionViewClassifyMenu).',
       <CYLSearchDemo>[
@@ -226,15 +229,33 @@ class _CYLSearchTabsState extends State<CYLSearchTabs> {
     }
   }
 
-  // The one style switch rebuilds the tab bar and the page.
+  // The one style switch rebuilds the tab bar and the page; the bottom search bar demo takes the tab's body.
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
-        valueListenable: cylDemoFlatStyle,
-        builder: (context, flat, _) => _buildTabs(context),
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: Listenable.merge(<Listenable>[cylDemoFlatStyle, cylShowsBottomSearchBarDemo]),
+        builder: (context, _) => _buildTabs(context),
       );
 
+  // The flat bar ignores the Y multiplier, so the plus button would cover its title (iOS).
+  Map<String, Object?> get _tabBarConfiguration {
+    const key = 'CYLTabBarControllerPlusButton';
+    final plusButton = widget.tabBarConfiguration[key];
+    if (!cylDemoFlatStyle.value || defaultTargetPlatform != TargetPlatform.iOS || plusButton is! Map<String, Object?>) {
+      return widget.tabBarConfiguration;
+    }
+    return <String, Object?>{
+      ...widget.tabBarConfiguration,
+      key: <String, Object?>{...plusButton, 'CYLPlusButtonCenterYOffset': -16},
+    };
+  }
+
   Widget _buildTabs(BuildContext context) => Scaffold(
-        body: _plusPageSelected
+        // The bottom search bar demo runs behind the tab bar and places its bar itself, over it and over the keyboard.
+        extendBody: cylShowsBottomSearchBarDemo.value,
+        resizeToAvoidBottomInset: !cylShowsBottomSearchBarDemo.value,
+        body: cylShowsBottomSearchBarDemo.value
+            ? const CYLBottomSearchBarDemoPage()
+            : _plusPageSelected
             ? const CYLSearchBarDemoPage()
             : _selectedIndex < cylDemoTabs.length
                 ? CYLSearchDemoPage(key: ValueKey<int>(_selectedIndex), tab: cylDemoTabs[_selectedIndex], tabIndex: _selectedIndex)
@@ -243,11 +264,12 @@ class _CYLSearchTabsState extends State<CYLSearchTabs> {
           // The native bar reads its style when it is created.
           key: ValueKey<String>(cylDemoTabBarStyle),
           styleType: cylDemoTabBarStyle,
-          configuration: widget.tabBarConfiguration,
+          configuration: _tabBarConfiguration,
           selectedIndex: _plusPageSelected ? null : _selectedIndex,
           tapAnimation: 'scale',
           // index < 0: the plus button's page.
           onTabSelect: (index, identifier) => setState(() {
+            cylShowsBottomSearchBarDemo.value = false;
             _plusPageSelected = index < 0;
             if (index >= 0) _selectedIndex = index;
           }),
@@ -255,8 +277,12 @@ class _CYLSearchTabsState extends State<CYLSearchTabs> {
       );
 }
 
-/// Opens a screen of the QMUI search port: `controller`, `styles` or `short`.
+/// Opens a screen of the QMUI search port: `controller`, `styles` or `short`; `bottom` is the bottom search bar demo.
 void openCYLQMUIPage(BuildContext context, String page) {
+  if (page == 'bottom') {
+    cylShowsBottomSearchBarDemo.value = true;
+    return;
+  }
   final Widget screen = switch (page) {
     'controller' => const CYLQMUISearchControllerPage(),
     'styles' => const CYLQMUISearchBarStylesPage(),
@@ -318,6 +344,13 @@ class CYLSearchDemoPage extends StatelessWidget {
     ));
   }
 
+  // The plugin's iOS side has the BottomSearchBar style; the demo is hidden on iOS until a release of the native library
+  // has the component.
+  List<CYLSearchDemo> get _demos => <CYLSearchDemo>[
+        for (final demo in tab.demos)
+          if (demo.page != 'bottom' || defaultTargetPlatform != TargetPlatform.iOS) demo,
+      ];
+
   // The app's backdrop shows through: the tag list draws no background, so the glass tags sit on it.
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -337,7 +370,7 @@ class CYLSearchDemoPage extends StatelessWidget {
               const SizedBox(height: 16),
               if (tabIndex == 0) const CYLDemoStyleButton(),
               CYLTagListView(
-                tags: <String>[for (final demo in tab.demos) cylExampleText(demo.label)],
+                tags: <String>[for (final demo in _demos) cylExampleText(demo.label)],
                 // docs/instructions/example-demos.md: a titled section, a fold after 3 rows, the tail control (the last tag) shows the chevron icon only.
                 sectionTitle: cylExampleText(tab.title),
                 // Liquid Glass unless the style button chose flat (docs/instructions/example-demos.md, rules 6, 11 and 12).
@@ -345,10 +378,10 @@ class CYLSearchDemoPage extends StatelessWidget {
                 foldedRowCount: 3,
                 // Adaptive width, titles may wrap; a long press shows the cell's subtitle in a callout; a tap opens the demo as the cell did.
                 titleMaxLines: cylTagTitleUnlimited,
-                tagSubtitles: <String>[for (final demo in tab.demos) cylExampleText(demo.subtitle ?? '')],
+                tagSubtitles: <String>[for (final demo in _demos) cylExampleText(demo.subtitle ?? '')],
                 foldControlPosition: CYLTagFoldControlPosition.inline,
                 foldControlContent: CYLTagFoldControlContent.icon,
-                onTagSelected: (index, title) => _openSearch(context, tab.demos[index]),
+                onTagSelected: (index, title) => _openSearch(context, _demos[index]),
               ),
             ],
           ),

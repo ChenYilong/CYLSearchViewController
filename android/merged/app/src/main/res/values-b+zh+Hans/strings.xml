@@ -33,4 +33,6 @@
     <!-- The SVGA demo above the Examples list (iOS CYLSearchTabs.strings "svga.demo", "svga.demo.hint"). -->
     <string name="svga_demo">SVGA 动画：点按再次播放</string>
     <string name="svga_demo_hint">再次播放 SVGA 动画</string>
+    <string name="example_bottom_bar">底部搜索栏</string>
+    <string name="example_bottom_bar_reverse">倒序排列</string>
 </resources>

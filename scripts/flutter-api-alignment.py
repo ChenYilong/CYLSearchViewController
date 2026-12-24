@@ -150,6 +150,16 @@ to('CYLSearchBarPreset', 'CYLSearchBarPreset.navigationField', f'{bar}.navigatio
 to(bar, 'embedInNavigationBar(of:)', f'{bar}.embedsInNavigationBar')
 to(bar, 'showBackButton(animated:)', f'{bar}.showsBackButton {bar}.animatesBackButton', 'read when the native view is created')
 to(bar, 'isEditingBar', f'{bar}.editingBar')
+# The geometry protocol of the BottomSearchBar style.
+GEOMETRY = 'CYLSearchBottomBarGeometry'
+to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'arguments of the page; Android; iOS needs a release with the component; for a CYLTabBar the optional package '
+   '`cyl_search_bottom_bar` gives them (`cylBottomSearchBarRoom`, `CYLTabBar.bottomSearchBarRoom`)')
+for member, argument in (('bottomBarRestingGap', 'restingGap'), ('bottomBarSideInset', 'sideInset'),
+                         ('bottomBarCoveredHeight', 'coveredHeight')):
+    to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{argument}` argument; Android; iOS needs a release with the component')
+to(bar, 'bottomSearchBar(placeholder:)', f'{bar}.bottomSearchBar', 'Android; iOS needs a release with the component')
+to(bar, 'bottomFadeColor', f'{bar}.installAtBottom', 'the `bottomFadeColor` argument; Android; iOS needs a release with the component')
+to(bar, 'installAtBottom(of:scrollView:)', f'{bar}.installAtBottom', 'returns the page widget; Android; iOS needs a release with the component')
 to(bar, 'editingBar(placeholder:actionTitle:)', f'{bar}.editingBar {bar}.actionTitle')
 to(bar, 'editingSubmitHandler', f'{bar}.onEditingSubmitted')
 for name in ('items', ):
@@ -205,7 +215,8 @@ to(look, 'init()', f'{look}.new')
 to(look, 'copy(with:)', f'{look}.copyWith')
 # Members whose iOS half is missing and that the text search of the bridges cannot tell.
 ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.usesDefaultAppearance', 'CYLSearchBarView.shouldSubmitText',
-                'CYLSearchBarView.searchButtonItem'} | {
+                'CYLSearchBarView.searchButtonItem', 'CYLSearchBarView.fieldBorderWidth',
+                'CYLSearchBarView.fieldBackgroundImage'} | {
     f'{calls}.{name}' for name in ('submit', 'performFirstLevelTap', 'hideBackButton', 'hideKeyboard',
                                    'setIconified')} | {
     f'{look}.{name}' for name in ('font', 'searchIconImage', 'clearIconImage', 'textFieldBackgroundImage', 'barBackgroundImage', 'barBorderColor', 'hidesBarBackground')}

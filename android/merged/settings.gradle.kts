@@ -104,3 +104,5 @@ include(":search-lapism", ":search-materialsearchview", ":search-multisearchview
 include(":sample-materialsearchview", ":sample-multisearchview", ":sample-yechaoa", ":sample-reveal")
 // The CYL API that matches the iOS library, and the example app.
 include(":cylsearch", ":app")
+// The optional room of the BottomSearchBar above the tab bar (not published).
+include(":cylsearch-bottombar")

@@ -183,6 +183,11 @@ export interface NativeProps extends ViewProps {
    */
   navigationFieldStyle?: CodegenTypes.WithDefault<boolean, false>;
   /**
+   * The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a
+   * magnifier and a round close button while searching. Place it with `CYLSearchBarView.installAtBottom`. On iOS it needs the pod's `BottomBar` subspec.
+   */
+  bottomSearchBarStyle?: CodegenTypes.WithDefault<boolean, false>;
+  /**
    * The core's default search button after the field and the items (iOS and Android `showsSearchButton`): true by default; an
    * editing bar (`editingBar`) and `mode="multiple"` never show it. A tap submits the text (`onSubmit`), also when the text is empty.
    */
@@ -317,7 +322,7 @@ export interface NativeProps extends ViewProps {
   cancelButtonFontJSON?: string;
   /**
    * The optional settings of the bar as JSON, under the iOS names (see `CYLSearchBarView` in index.tsx). Android reads it;
-   * iOS does not yet.
+   * iOS reads `navigationImage` and `navigationAccessibilityLabel`.
    */
   optionsJSON?: string;
   /**
@@ -346,8 +351,8 @@ export interface NativeProps extends ViewProps {
    */
   onVoiceButtonTap?: CodegenTypes.DirectEventHandler<CancelEvent>;
   /**
-   * The button of `navigationIcon` or `navigationImage` was tapped (`searchBarViewNavigationButtonClicked(_:)`). Android only
-   * so far.
+   * The button of `navigationIcon` or `navigationImage` was tapped (`searchBarViewNavigationButtonClicked(_:)`). iOS
+   * has the button of `navigationImage` only.
    */
   onNavigationButtonTap?: CodegenTypes.DirectEventHandler<CancelEvent>;
   /**

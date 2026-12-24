@@ -318,6 +318,8 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
   var showsCancel = false
   /** The core navigation field preset (`CYLSearchBarView.applyNavigationFieldStyle()`), applied last in `applyQMUIStyle`. */
   var navigationFieldStyle = false
+  /** The BottomSearchBar style (`CYLSearchBarView.applyBottomSearchBarStyle()`); the bar then owns its leading and close buttons. */
+  var bottomSearchBarStyle = false
   private var appliedAppearance: Pair<Boolean, String?>? = null
   private var appliedLeading: String? = null
   private var appliedTrailing: String? = null
@@ -449,6 +451,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
 
   /** Called once per prop update (the manager's onAfterUpdateTransaction). */
   fun applyQMUIStyle() {
+    if (bottomSearchBarStyle) bar.applyBottomSearchBarStyle()
     applyPresetProp()
     val appearance = usesDefaultAppearance to appearanceStyleJSON
     if (appearance != appliedAppearance) {
@@ -484,7 +487,7 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
       }
     }
     // Changes of the shown state animate once the first one is on screen (setShows...(_:animated:)).
-    if (shownLeading != showsLeadingView) {
+    if (!bar.isBottomSearchBar && shownLeading != showsLeadingView) {
       bar.setShowsLeadingView(showsLeadingView, animatesChanges && shownLeading != null)
       shownLeading = showsLeadingView
     }
@@ -492,11 +495,11 @@ class CylsearchBarView(private val reactContext: ThemedReactContext) : FrameLayo
       bar.setShowsTrailingAccessoryViews(showsTrailingAccessoryViews, animatesChanges && shownTrailing != null)
       shownTrailing = showsTrailingAccessoryViews
     }
-    if (shownCancel != showsCancel) {
+    if (!bar.isBottomSearchBar && shownCancel != showsCancel) {
       bar.setShowsCancelButton(showsCancel, animatesChanges && shownCancel != null)
       shownCancel = showsCancel
     }
-    if (navigationFieldStyle && !usesPreset) bar.applyNavigationFieldStyle()
+    if (navigationFieldStyle && !usesPreset && !bar.isBottomSearchBar) bar.applyNavigationFieldStyle()
     applyURLField()
     applySearchButtonLook()
     applyOptions()

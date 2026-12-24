@@ -1,0 +1,7 @@
+{
+  "module": {
+    "name": "cylsearch_bottombar",
+    "type": "har",
+    "deviceTypes": ["phone", "tablet", "2in1"]
+  }
+}

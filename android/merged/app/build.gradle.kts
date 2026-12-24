@@ -49,6 +49,7 @@ dependencies {
     // subspecs).
     implementation(libs.lottie)
     implementation(project(":cylsearch"))
+    implementation(project(":cylsearch-bottombar"))
     implementation(project(":sample-materialsearchview"))
     implementation(project(":sample-multisearchview"))
     implementation(project(":sample-yechaoa"))

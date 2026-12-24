@@ -2,7 +2,10 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "cyl-search-view-controller-react-native": ["./src/index"]
+      "cyl-search-view-controller-react-native": ["./src/index"],
+      "cyl-search-view-controller-react-native/bottom-tab-bar": [
+        "./src/bottomTabBar"
+      ]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,

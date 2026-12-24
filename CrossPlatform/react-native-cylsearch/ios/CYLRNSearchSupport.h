@@ -9,6 +9,10 @@
 #import <CollectionViewClassifyMenu/CollectionViewClassifyMenu-Swift.h>
 // The types the generated Swift header uses (CYLPlaceholderScenario, CYLTagListView) come first.
 #import <CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.h>
+// With the pod's `BottomBar` subspec that header extends CYLTabBarController.
+#if __has_include(<CYLTabBarController/CYLTabBarController.h>)
+#import <CYLTabBarController/CYLTabBarController.h>
+#endif
 #import <CYLSearchViewController/CYLSearchViewController-Swift.h>
 #import <string>
 #import <vector>

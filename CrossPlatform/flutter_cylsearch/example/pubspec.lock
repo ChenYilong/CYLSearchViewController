@@ -49,6 +49,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.0.9"
+  cyl_search_bottom_bar:
+    dependency: "direct main"
+    description:
+      path: "../../flutter_cylsearch_bottombar"
+      relative: true
+    source: path
+    version: "0.1.0"
   cyl_search_view_controller:
     dependency: "direct main"
     description:

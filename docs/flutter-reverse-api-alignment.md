@@ -17,7 +17,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 | 2026-12-24 | The wrapped view of the error page is N/A (owner's decision) | 100 |
 
-Rows: 534; counterpart 524, N/A 10, TODO 0; score 100/100 (counterpart or N/A / rows).
+Rows: 538; counterpart 528, N/A 10, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -165,6 +165,8 @@ Rows: 534; counterpart 524, N/A 10, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.autocapitalizationType` | Automatic capitalization (iOS `autocapitalizationType`). | `CYLSearchBarView.autocapitalizationType` |
 | `CYLSearchBarView.autocorrectionType` | Autocorrection (iOS `autocorrectionType`). | `CYLSearchBarView.autocorrectionType` |
 | `CYLSearchBarView.backForwardButtonStyle` | The look of the back and forward buttons: [CYLSearchBarBackForwardButtonStyle.flat] (default) or [CYLSearchBarBackForwardButtonStyle.liquidGlass]. | `CYLSearchBarView.backForwardButtonStyle` |
+| `CYLSearchBarView.bottomSearchBar` | A search bar of the BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`). Place it with [installAtBottom]. | `CYLSearchBarView.bottomSearchBar(placeholder:)` |
+| `CYLSearchBarView.bottomSearchBarStyle` | The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a magnifier, a round button before the field when [navigationImage] is set, and a round close button after it while searchin… | `CYLSearchBarView.bottomSearchBar(placeholder:)` |
 | `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`). A disabled button is dimmed and sends no click. Default true. | `CYLSearchBarView.canGoBack` |
 | `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). A disabled button is dimmed and sends no click. Default true. | `CYLSearchBarView.canGoForward` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
@@ -191,6 +193,7 @@ Rows: 534; counterpart 524, N/A 10, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.hasItem` | Whether [items] holds an item of [style] (iOS `hasItem(of:)`). | `CYLSearchBarView.hasItem(of:)` |
 | `CYLSearchBarView.iconPosition` | Where the button of an iconified bar sits (iOS `iconPosition`). | `CYLSearchBarView.iconPosition` |
 | `CYLSearchBarView.iconifiedByDefault` | Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`). | `CYLSearchBarView.iconifiedByDefault` |
+| `CYLSearchBarView.installAtBottom` | Puts a BottomSearchBar at the bottom of a page (iOS `installAtBottom(of:scrollView:)`): 16 pt above the bottom safe area (the tab bar, or the home indicator) and 8 pt above the keyboard. [scrollView], the page's list, is padded so that t… | `CYLSearchBottomBarGeometry`, `CYLSearchBottomBarGeometry.bottomBarRestingGap`, `CYLSearchBottomBarGeometry.bottomBarSideInset`, `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` and 2 more |
 | `CYLSearchBarView.isEditable` | Whether a tap may start editing; false uses the bar as a button, reported by [onTapWhileNotEditable] (a fixed answer to iOS `searchBarViewShouldBeginEditing(_:)`). Default true. | `CYLSearchBarViewDelegate.-searchBarViewShouldBeginEditing:` |
 | `CYLSearchBarView.isIconified` | Shows only a search button instead of the field (iOS `isIconified`). The native view follows a new value; the user opens and closes the field in between, reported by [onIconifiedChanged]. | `CYLSearchBarView.isIconified` |
 | `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading (Android `isLoading`): while true the default search button is a stop button and a tap calls [onStopButtonClicked] instead of searching ([searchButtonHandler] is not called). A bar witho… | `CYLSearchBarView.isLoading` |
@@ -233,6 +236,7 @@ Rows: 534; counterpart 524, N/A 10, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.onTextChange` | [CYLSearchBarMode.multiple]: the text of the search being typed changed, with its index (iOS `searchBarView(_:textDidChange:at:)`). [CYLSearchBarMode.single] reports [onTextChanged] instead. | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:atIndex:` |
 | `CYLSearchBarView.onTextChanged` | [CYLSearchBarMode.single]: the text changed (iOS `searchBarView(_:textDidChange:)`). | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:`, `CYLSearchBarView.delegate` |
 | `CYLSearchBarView.onVoiceButtonTap` | The voice button was tapped (iOS `searchBarViewVoiceButtonClicked(_:)`); [showsVoiceButton] shows it. | `CYLSearchBarViewDelegate.-searchBarViewVoiceButtonClicked:` |
+| `CYLSearchBarView.pageFadeColor` | The `bottomFadeColor` of [installAtBottom] that stands for the page's own color (the theme's scaffold background). | `CYLSearchBarView.bottomFadeColor` |
 | `CYLSearchBarView.placeholder` | The placeholder (iOS `placeholder`). | `CYLSearchBarAppearance.placeholder`, `CYLSearchBarView.placeholder` |
 | `CYLSearchBarView.placeholderColor` | The placeholder's color (iOS `placeholderColor`); null keeps the native default. | `CYLSearchBarAppearance.placeholderColor`, `CYLSearchBarView.placeholderColor` |
 | `CYLSearchBarView.preferredSearchIconEngine` | The animation engine that plays the search icon, one of [CYLSearchIconEngines] (Android `preferredSearchIconEngine`). Null takes the engine the app loaded; when the app loaded several, name one here, else none plays. Android only so far. | `CYLSearchBarView.preferredSearchIconEngine` |

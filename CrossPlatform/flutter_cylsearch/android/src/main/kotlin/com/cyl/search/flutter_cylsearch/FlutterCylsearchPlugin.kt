@@ -118,11 +118,7 @@ class FlutterCylsearchPlugin : FlutterPlugin {
             // Flutter's context has no theme for these views (it resolved to a dark default: a black page, white text)
             // and the system setting can differ from the app's: the views use the Flutter app's brightness.
             val arguments = (args as? Map<String, Any?>) ?: emptyMap()
-            val theme = if (arguments["brightness"] == "dark") {
-                androidx.appcompat.R.style.Theme_AppCompat_NoActionBar
-            } else {
-                androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar
-            }
+            val theme = themeFor(arguments["brightness"])
             return make(ContextThemeWrapper(context, theme), arguments, MethodChannel(messenger, "cyl_search/view_$viewId"))
         }
     }
@@ -435,6 +431,13 @@ internal class CYLFlutterSearchResultsDataSource : CYLSearchViewDataSource {
  * (`2.0x/name.png`, `3.0x/name.png` beside the 1x file): the one for this screen, so a 30 x 18 image is 30 x 18 dp as on iOS,
  * not 30 px (11 dp on a 2.8 density screen).
  */
+/** The theme of a platform view for Dart's `brightness`. */
+private fun themeFor(brightness: Any?): Int = if (brightness == "dark") {
+    androidx.appcompat.R.style.Theme_AppCompat_NoActionBar
+} else {
+    androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar
+}
+
 private fun cylTypeface(weight: Int): android.graphics.Typeface =
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
         android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, weight, false)
@@ -485,7 +488,7 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     private val bar: CYLSearchBarView = if (arguments["editingBar"] == true) {
         CYLSearchBarView.editingBar(context, arguments["placeholder"] as? String, arguments["actionTitle"] as? String ?: "Done")
     } else {
-        CYLSearchBarView(context)
+        CYLSearchBarView(context).also { if (arguments["bottomSearchBarStyle"] == true) it.applyBottomSearchBarStyle() }
     }
 
     /**
@@ -537,6 +540,9 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
     private val barOptions = CYLFlutterBarOptions(bar) { key, done -> done(cylFlutterAssetDrawable(bar.context, key)) }
 
     private var appliedUsesDefault = false
+
+    /** Dart's `brightness` the view's theme was built from. */
+    private var appliedBrightness: Any? = arguments["brightness"]
 
     private val submitGate: CYLFlutterSubmitGate = CYLFlutterSubmitGate({ bar }) { text ->
         channel.invokeMethod("shouldSubmitText", mapOf("text" to text), object : MethodChannel.Result {
@@ -617,9 +623,24 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
 
     /** Everything Dart sends: the settings of `apply`, then the optional ones, so a value set there wins. */
     private fun update(arguments: Map<String, Any?>) {
+        // The theme first, so that the colors Dart sends win over it: an app's light/dark switch reaches the view's own
+        // context, and the core re-reads its default colors.
+        val brightness = arguments["brightness"]
+        val rethemed = brightness != appliedBrightness
+        if (rethemed) {
+            appliedBrightness = brightness
+            (bar.context as? ContextThemeWrapper)?.let {
+                // A new theme: setTheme lays the light one over the dark one, and what only the dark one defines stays.
+                val theme = it.resources.newTheme()
+                theme.setTo(it.baseContext.theme)
+                theme.applyStyle(themeFor(brightness), true)
+                it.theme.setTo(theme)
+                getView().dispatchConfigurationChanged(it.resources.configuration)
+            }
+        }
         // The default first, so that every setting Dart sends wins over it.
         val usesDefault = arguments["usesDefaultAppearance"] == true
-        if (usesDefault && !appliedUsesDefault) bar.applyDefaultAppearance()
+        if (usesDefault && (!appliedUsesDefault || rethemed)) bar.applyDefaultAppearance()
         appliedUsesDefault = usesDefault
         submitGate.asks = arguments["asksBeforeSubmit"] == true
         @Suppress("UNCHECKED_CAST")
@@ -717,15 +738,17 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
             barOptions.forgetApplied()
         }
         applyStyle(arguments)
-        bar.showsCancelButton = arguments["showsCancelButton"] as? Boolean ?: false
-        if (preset == null) {
+        // A BottomSearchBar owns its look, its close button and its missing search button: the defaults below would undo them.
+        val ownsLook = bar.isBottomSearchBar
+        if (!ownsLook) bar.showsCancelButton = arguments["showsCancelButton"] as? Boolean ?: false
+        if (preset == null && !ownsLook) {
             bar.fieldShadowOpacity = (arguments["fieldShadowOpacity"] as? Number)?.toFloat() ?: 0.06f
             bar.searchBarStyle = if (arguments["searchBarStyle"] == "plain") CYLSearchBarStyle.Plain else CYLSearchBarStyle.Bordered
         }
-        if (preset == null) {
+        if (preset == null && !ownsLook) {
             bar.searchIcon = if (arguments["showsSearchIcon"] as? Boolean == true) ContextCompat.getDrawable(bar.context, com.cyl.search.R.drawable.cyl_search_ic_search) else null
         }
-        if (preset == null && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
+        if (preset == null && !ownsLook && arguments["navigationFieldStyle"] == true) bar.applyNavigationFieldStyle()
         // The URL field preset once, when Dart turns it on: the options (`selectsAllOnFocus`, `isURLField`, the keyboard)
         // are applied after this function and win over it.
         val urlFieldInput = arguments["urlFieldInput"] == true
@@ -737,12 +760,12 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         bar.canGoForward = arguments["canGoForward"] as? Boolean ?: true
         bar.backForwardButtonStyle =
             if (arguments["backForwardButtonStyle"] == "liquidGlass") CYLSearchBarBackForwardButtonStyle.LiquidGlass else CYLSearchBarBackForwardButtonStyle.Flat
-        bar.cancelButtonStyle =
+        if (!ownsLook) bar.cancelButtonStyle =
             if (arguments["cancelButtonStyle"] == "icon") CYLSearchBarCancelButtonStyle.Icon else CYLSearchBarCancelButtonStyle.Text
         bar.searchEngineURLTemplate = arguments["searchEngineURLTemplate"] as? String ?: CYLSearchURLCompletion.DEFAULT_SEARCH_ENGINE_URL_TEMPLATE
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`),
         // else the core submits (`didSubmit`).
-        bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true
+        if (!ownsLook) bar.showsSearchButton = arguments["showsSearchButton"] as? Boolean ?: true
         bar.searchButtonStyle = if (arguments["searchButtonStyle"] == "text") CYLSearchBarSearchButtonStyle.Text else CYLSearchBarSearchButtonStyle.Icon
         if (bar.searchButtonTitle != arguments["searchButtonTitle"]) bar.searchButtonTitle = arguments["searchButtonTitle"] as? String
         val buttonImage = arguments["searchButtonImage"] as? String ?: ""

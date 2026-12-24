@@ -158,6 +158,9 @@ def typescript_index():
     index['CYLSearchPageLifecycle'] = 'export'
     for member in re.findall(r'^ {2}static (\w+)\(', web, re.M):
         index[f'CYLSearchPageLifecycle.{member}'] = 'field'
+    # The statics assigned to the components (`CYLSearchBarView.bottomSearchBar = ...`).
+    for component, member in re.findall(r'^(CYLSearch\w+View)\.(\w+) =', entry, re.M):
+        index[f'{component}.{member}'] = 'method'
     return index
 
 
@@ -265,6 +268,17 @@ for name in ('showKeyboard()', 'becomeFirstResponder()'):
 for name in ('hideKeyboard()', 'resignFirstResponder()'):
     to(bar, name, handle, '`setActive(false)` on the ref')
 to(bar, 'isEditingBar', f'{bar}.editingBar')
+to(bar, 'navigationImage', f'{bar}.navigationImage', 'on an ordinary bar it shows only with `showsLeadingView`')
+# The geometry protocol of the BottomSearchBar style.
+GEOMETRY = 'CYLSearchBottomBarGeometry'
+to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'options of the page; Android; iOS with the `BottomBar` subspec; `cylBottomSearchBarRoom` gives them '
+   'for a tab bar')
+for member, option in (('bottomBarRestingGap', 'restingGap'), ('bottomBarSideInset', 'sideInset'),
+                       ('bottomBarCoveredHeight', 'bottomInset')):
+    to(GEOMETRY, member, f'{bar}.installAtBottom', f'the `{option}` option; Android; iOS with the `BottomBar` subspec')
+to(bar, 'bottomSearchBar(placeholder:)', f'{bar}.bottomSearchBar', 'Android; iOS with the `BottomBar` subspec')
+to(bar, 'bottomFadeColor', f'{bar}.installAtBottom', 'the `bottomFadeColor` argument; Android; iOS with the `BottomBar` subspec')
+to(bar, 'installAtBottom(of:scrollView:)', f'{bar}.installAtBottom', 'returns the page widget; Android; iOS with the `BottomBar` subspec')
 to(bar, 'editingBar(placeholder:actionTitle:)', f'{bar}.editingBar {bar}.actionTitle')
 to(bar, 'editingSubmitHandler', f'{bar}.onEditingSubmit')
 for swift in ('addItem(_:)', 'insertItem(_:at:)', 'removeItem(_:)', 'removeAllItems()', 'setItems(dictionaries:)'):
@@ -328,7 +342,8 @@ MANUAL[(look, 'copy(with:)')] = 'N/A: a plain object: `{ ...style }` copies it'
 to(look, 'textFieldBorderColor', f'{look}.fieldBorderColor')
 # Members whose iOS half is missing and that the text search of the bridges cannot tell.
 ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.shouldSubmitText', 'CYLSearchBarView.searchButtonItem',
-                'CYLSearchBarView.fieldBorderColor'} | {
+                'CYLSearchBarView.fieldBorderColor', 'CYLSearchBarView.fieldBorderWidth',
+                'CYLSearchBarView.fieldBackgroundImage'} | {
     f'CYLSearchBarView.{name}' for name in ('submit', 'performFirstLevelTap', 'hideBackButton',
                                             'hideKeyboard', 'setIconified', 'beginNewSearch', 'completeSearch',
                                             'selectSearch')} | {

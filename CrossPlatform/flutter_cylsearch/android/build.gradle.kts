@@ -58,6 +58,9 @@ android {
             all {
                 it.useJUnitPlatform()
 
+                // The mirror of Central that Robolectric downloads from (as :cylsearch): Central answers 429 to CI runners.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+
                 it.outputs.upToDateWhen { false }
 
                 it.testLogging {
@@ -78,6 +81,10 @@ kotlin {
 dependencies {
     testImplementation("org.jetbrains.kotlin:kotlin-test")
     testImplementation("org.mockito:mockito-core:5.0.0")
+    // Robolectric's tests are JUnit 4; the engine runs them on the JUnit Platform set above.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.robolectric:robolectric:4.14.1")
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.11.4")
 }
 
 dependencies {

@@ -1,0 +1,12 @@
+{
+  "name": "cyl-search-bottom-bar",
+  "version": "0.1.0",
+  "description": "The bottom search bar of CYLSearchViewController above CYLTabBarController's tab bar: the optional add-on an app needs for that style. Not published.",
+  "main": "Index.ets",
+  "author": "ChenYilong",
+  "license": "MIT",
+  "dependencies": {
+    "cyl-search-view-controller": "file:../cylsearch",
+    "cyl-tab-bar-controller": "file:../vendor/cyltabbar"
+  }
+}
