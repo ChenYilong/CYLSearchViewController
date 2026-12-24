@@ -400,6 +400,9 @@ with the symbol outside it. `testTheRoundButtonStaysRoundAtTheLargestTextSize` f
 passes with it (44 x 44, symbol 27 x 22 pt at large and at the largest size). On an iPhone 17 simulator, iOS 26.5, at the
 largest size: the placeholder is whole at rest, and with the keyboard up and the list scrolled to its end the last row
 stands above the bar. Whole test target there: 309 tests, 1 skipped, 0 failures.
+The change is for the bottom style only; `testTheDefaultBarKeepsItsButtonAndFieldFrames` holds the button and field frames
+of the bar in the navigation bar to what they were before. That bar has the same overflow at the largest size (button
+84 x 44 pt, symbol 84 x 68 pt); it is not changed.
 
 ![iOS bottom search bar at the largest text size](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-bottom-bar-largest-text-2026-12-25.png) iPhone simulator (iPhone 17), iOS 26.5, Xcode 27.2, host macOS 27.4; commit 91d230b (built from the same changes on 045abe4), 2026-12-25 NZDT.
 

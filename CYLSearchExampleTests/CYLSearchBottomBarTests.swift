@@ -1314,6 +1314,43 @@ final class CYLSearchBottomBarTests: XCTestCase {
                       "\(largest.image) in \(largest.button)")
     }
 
+    // The round button of the bottom style must not reach the bar in the navigation bar: the expected frames were read from the
+    // code before that change (commit d32e509).
+    @MainActor func testTheDefaultBarKeepsItsButtonAndFieldFrames() throws {
+        guard #available(iOS 17.0, *) else { throw XCTSkip("trait overrides need iOS 17") }
+        let page = UIViewController()
+        _ = show(page)
+        defer { window.traitOverrides.preferredContentSizeCategory = .large }
+        // Text size, bar height, then the button and the field in the bar. At the largest size the symbol of this style already
+        // grew past the button before the change; that is not this test's subject.
+        let large = UIContentSizeCategory.large
+        let largest = UIContentSizeCategory.accessibilityExtraExtraExtraLarge
+        let expected: [(UIContentSizeCategory, CGFloat, CGRect, CGRect)] = [
+            (large, 44, CGRect(x: -8, y: 0, width: 44, height: 44), CGRect(x: 50, y: 4, width: 256, height: 36)),
+            (large, 32, CGRect(x: 8, y: 0, width: 44, height: 32), CGRect(x: 64, y: 6, width: 250, height: 20)),
+            (largest, 44, CGRect(x: 8, y: 0, width: 84, height: 44), CGRect(x: 104.667, y: 6, width: 207.333, height: 32)),
+            (largest, 32, CGRect(x: 8, y: -6, width: 84, height: 44), CGRect(x: 104, y: 6, width: 210, height: 20)),
+        ]
+        for (category, height, button, field) in expected {
+            window.traitOverrides.preferredContentSizeCategory = category
+            let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 100, width: 390, height: height))
+            bar.navigationImage = UIImage(systemName: "slider.horizontal.3")
+            page.view.addSubview(bar)
+            bar.setNeedsLayout()
+            bar.layoutIfNeeded()
+            spin(0.2)
+            let found = [bar.navigationButton.frame, bar.textField.convert(bar.textField.bounds, to: bar)]
+            for (frame, wanted) in zip(found, [button, field]) {
+                let name = "\(category.rawValue) \(height): \(frame), not \(wanted)"
+                XCTAssertEqual(frame.minX, wanted.minX, accuracy: 0.5, name)
+                XCTAssertEqual(frame.minY, wanted.minY, accuracy: 0.5, name)
+                XCTAssertEqual(frame.width, wanted.width, accuracy: 0.5, name)
+                XCTAssertEqual(frame.height, wanted.height, accuracy: 0.5, name)
+            }
+            bar.removeFromSuperview()
+        }
+    }
+
     func testDefaultBarIsUnchanged() {
         let bar = CYLSearchBarView()
         XCTAssertNil(bar.bottomFadeColor)
