@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- HarmonyOS: `CYLSearchBarView.navigationImage` also takes an app's own image (drawn in the text color), not only a system symbol.
 - CocoaPods: the core did not compile without an animation engine subspec (`CYLTabBarItemAnimatorRegistry` not found); it now depends on `CYLAnimatedItem/Engine`, the engine with no animation library.
 - iOS: the BottomSearchBar style, in the optional component `CYLBottomSearchBar` (SwiftPM product; CocoaPods `CYLSearchViewController/BottomBar`), which brings CYLTabBarController. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`, with `navigationAccessibilityLabel` for VoiceOver) and `CYLSearchBottomBarGeometry`, which `CYLTabBarController` answers by default (liquid glass: 21 pt gap and side margin) and a host can override. The default style is unchanged. See docs/bottom-search-bar.md.
 - Android, HarmonyOS, Flutter (Android), React Native (Android, and iOS with the pod's `BottomBar` subspec) and the WeChat mini program: the BottomSearchBar style, in each core, with the room for a floating tab bar from an optional part, not published: the Android module `cylsearch-bottombar`, the HarmonyOS HAR `cyl-search-bottom-bar`, the Flutter package `cyl_search_bottom_bar`, and `cylBottomSearchBarRoom` in the React Native and mini program libraries. See docs/bottom-search-bar.md, "Other platforms".

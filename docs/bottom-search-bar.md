@@ -227,10 +227,9 @@ TODO:
   bar into every app); the plugin looks for the component at run time (the lookup found it on 2026-12-24 with the product
   linked by `flutter_cylsearch`'s own package through a local override; UNVERIFIED when the optional package or the app
   links it).
-- The round button of the Android, Flutter, React Native (Android) and mini program demos shows three sliders drawn for
-  them after the iOS `slider.horizontal.3` (owner, 2026-12-24; not exported or traced). The HarmonyOS demo still shows
-  the refresh symbol: the library draws this button with `SymbolGlyph`, which takes system symbols only. Not yet seen on
-  an emulator.
+- The round button of the Android, HarmonyOS, Flutter, React Native (Android) and mini program demos shows three sliders
+  drawn for them after the iOS `slider.horizontal.3` (owner, 2026-12-24; not exported or traced). On HarmonyOS the library
+  draws a system symbol as a symbol and any other resource as an image in the text color. Not yet seen on an emulator.
 - Publishing the add-ons, and their names, are the owner's decision.
 - Per platform, not seen on a running build: Android the moving keyboard, a page leaving or opening with a transition, and
   the keyboard on API 34; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);

@@ -2,8 +2,8 @@ import { KeyboardAvoidMode } from '@kit.ArkUI';
 import { FrameNode, UIContext, uiObserver, window } from '@kit.ArkUI';
 import { common, ApplicationStateChangeCallback, ConfigurationConstant } from '@kit.AbilityKit';
 import {
-  CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize, CYLTagButton,
-  CYLTagButtonHost
+  CYLControlState, CYLEdgeInsets, CYLFont, CYLImageIsSymbol, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize,
+  CYLTagButton, CYLTagButtonHost
 } from 'cyl-collection-view-classify-menu';
 import { CYLBadgeAppearance } from 'cyl-badge';
 import { CYLSearchResources } from './CYLSearchResources';
@@ -1784,7 +1784,7 @@ export class CYLSearchBarView {
    */
   @Trace navigationIcon: CYLSearchBarNavigationIcon = CYLSearchBarNavigationIcon.none;
   /**
-   * A symbol of yours for the button before the field; it wins over `navigationIcon`.
+   * Your symbol or image for the button before the field (wins over `navigationIcon`), tinted like the text (SVG fills).
    */
   @Trace navigationImage: Resource | undefined = undefined;
   /**
@@ -4275,9 +4275,18 @@ export struct CYLSearchBarComponent {
         if (this.searchBarView.navigationSymbol !== undefined && this.searchBarView.leadingView === undefined &&
           (!this.searchBarView.isBottomSearchBar || this.searchBarView.showsLeadingView)) {
           Row() {
-            SymbolGlyph(this.searchBarView.navigationSymbol)
-              .fontSize(22)
-              .fontColor([this.searchBarView.textColor ?? $r('sys.color.font_primary')])
+            if (CYLImageIsSymbol(this.searchBarView.navigationSymbol)) {
+              SymbolGlyph(this.searchBarView.navigationSymbol)
+                .fontSize(22)
+                .fontColor([this.searchBarView.textColor ?? $r('sys.color.font_primary')])
+            } else {
+              Image(this.searchBarView.navigationSymbol)
+                .width(22)
+                .height(22)
+                .objectFit(ImageFit.Contain)
+                .fillColor(this.searchBarView.textColor ?? $r('sys.color.font_primary'))
+                .draggable(false)
+            }
           }
           .width(44)
           .height(44)
