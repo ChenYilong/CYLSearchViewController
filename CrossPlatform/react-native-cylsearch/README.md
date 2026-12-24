@@ -48,7 +48,9 @@ package depends on no other search library.
 ## BottomSearchBar style
 
 On iOS the style is an optional part of the native library: add `pod 'CYLSearchViewController/BottomBar'` to the app's
-Podfile and run `pod install` (CYLTabBarController 1.100 or later; this package's podspec brings `Core` only). Without it
+Podfile and run `pod install` (this package's podspec brings `Core` only). The component needs CYLTabBarController 1.100 or later, which the CocoaPods
+trunk does not have: name it by `:git` and `:tag`, as
+[the install section](../../docs/bottom-search-bar.md#install-the-optional-cylbottomsearchbar-component) shows. Without it
 the default search bar shows.
 
 ```tsx

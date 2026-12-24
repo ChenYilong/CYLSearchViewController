@@ -268,6 +268,7 @@ for name in ('showKeyboard()', 'becomeFirstResponder()'):
 for name in ('hideKeyboard()', 'resignFirstResponder()'):
     to(bar, name, handle, '`setActive(false)` on the ref')
 to(bar, 'isEditingBar', f'{bar}.editingBar')
+to(bar, 'navigationImage', f'{bar}.navigationImage', 'on an ordinary bar it shows only with `showsLeadingView`')
 # The geometry protocol of the BottomSearchBar style.
 GEOMETRY = 'CYLSearchBottomBarGeometry'
 to(GEOMETRY, GEOMETRY, f'{bar}.installAtBottom', 'options of the page; Android; iOS with the `BottomBar` subspec')

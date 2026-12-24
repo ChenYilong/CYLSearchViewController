@@ -478,7 +478,8 @@ export type SearchBarProps = Omit<
   /**
    * An image (a URL, a file URI or a resource name) for the navigation button; it wins over `navigationIcon` (iOS
    * `navigationImage`). iOS takes an http(s) or file URL, a file path, an image name or an SF Symbol name, and shows it
-   * as a template; it has no `navigationIcon` yet, and an editing bar has no button.
+   * as a template; it has no `navigationIcon` yet, and an editing bar has no button. On a bar that is not of the BottomSearchBar style
+   * (also when its component is missing) the button has no room unless `showsLeadingView` is true; Android is the same.
    */
   navigationImage?: string;
   /**

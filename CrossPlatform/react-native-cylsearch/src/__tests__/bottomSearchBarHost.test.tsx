@@ -11,6 +11,8 @@ const mockHooks = {
   mounted: false,
 };
 const mockListeners = new Map<string, Listener>();
+const mockPlatform = { OS: 'android' };
+const mockAnimations: unknown[][] = [];
 
 jest.mock('react', () => ({
   ...jest.requireActual<object>('react'),
@@ -37,8 +39,16 @@ jest.mock('react', () => ({
 
 jest.mock('react-native', () => ({
   View: 'View',
-  Platform: { OS: 'android' },
-  LayoutAnimation: { create: () => ({}), configureNext: () => {} },
+  get Platform() {
+    return mockPlatform;
+  },
+  LayoutAnimation: {
+    create: (...args: unknown[]) => {
+      mockAnimations.push(args);
+      return {};
+    },
+    configureNext: () => {},
+  },
   useColorScheme: () => 'light',
   StyleSheet: {
     flatten: (style: unknown) =>
@@ -95,6 +105,8 @@ beforeEach(() => {
   mockHooks.cleanups = [];
   mockHooks.mounted = false;
   mockListeners.clear();
+  mockAnimations.length = 0;
+  mockPlatform.OS = 'android';
 });
 
 describe('the BottomSearchBar host', () => {
@@ -146,6 +158,32 @@ describe('the BottomSearchBar host', () => {
     expect(up.fade!.props.style[1]).toEqual({ bottom: 0 });
     mockListeners.get('keyboardDidHide')!({ endCoordinates: { screenY: 0 } });
     expect(render({ bottomInset: 34 }).bar.bottom).toBe(50);
+  });
+
+  it('moves with the keyboard on iOS, in its duration', () => {
+    mockPlatform.OS = 'ios';
+    const first = render({ bottomInset: 34 });
+    first.host.props.ref!.current = {
+      measureInWindow: (
+        done: (x: number, y: number, w: number, h: number) => void
+      ) => done(0, 0, 400, 800),
+    };
+    expect([...mockListeners.keys()]).toEqual([
+      'keyboardWillShow',
+      'keyboardWillHide',
+    ]);
+    mockListeners.get('keyboardWillShow')!({
+      duration: 333,
+      endCoordinates: { screenY: 500 },
+    } as never);
+    expect(render({ bottomInset: 34 }).bar.bottom).toBe(308);
+    expect(mockAnimations).toEqual([[333, 'keyboard', 'opacity']]);
+    mockListeners.get('keyboardWillHide')!({
+      duration: 222,
+      endCoordinates: { screenY: 800 },
+    } as never);
+    expect(render({ bottomInset: 34 }).bar.bottom).toBe(50);
+    expect(mockAnimations[1]).toEqual([222, 'keyboard', 'opacity']);
   });
 
   it('removes its keyboard listeners when it goes', () => {

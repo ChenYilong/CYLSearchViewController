@@ -5954,5 +5954,6 @@ publishing are not decided. Found by name search in the pinned sources, not by b
   the core test, `pod install` for `Podfile.lock`, the new pictures.
 - Flutter and the optional component (plan): `CYLBottomSearchBar` belongs to the optional package
   `flutter_cylsearch_bottombar`, with an iOS plugin of its own that links the product once a release has it; the plugin
-  `flutter_cylsearch` finds the factory at run time and does not depend on the product.
+  `flutter_cylsearch` looks for the factory at run time (UNVERIFIED: never run with the component present that way) and
+  does not depend on the product.
 

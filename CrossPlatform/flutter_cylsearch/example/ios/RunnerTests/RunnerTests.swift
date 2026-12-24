@@ -13,6 +13,8 @@ class RunnerTests: XCTestCase {
     try XCTSkipUnless((CYLSearchBarView.self as AnyObject).responds(to: NSSelectorFromString("bottomSearchBarWithPlaceholder:")),
                       "the CYLSearchViewController release in use has no BottomSearchBar component")
     let engine = FlutterEngine(name: "RunnerTests")
+    // An engine that never ran has no messenger to register a handler with.
+    XCTAssertTrue(engine.run())
     let arguments: [String: Any] = ["bottomSearchBarStyle": true, "embedsInNavigationBar": false]
     let view = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: arguments,
                                        channel: FlutterMethodChannel(name: "RunnerTests", binaryMessenger: engine.binaryMessenger))
@@ -26,5 +28,18 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(view.bar.fieldBackgroundColor, UIColor(red: 0, green: 1, blue: 0, alpha: 1))
     XCTAssertEqual(view.bar.fieldBorderColor, border)
     XCTAssertEqual(view.bar.navigationImage?.renderingMode, .alwaysTemplate)
+  }
+
+  // With the component and without it: without, the bar is the default one.
+  func testAskedBottomStyleWithoutTheComponentKeepsTheSearchButton() throws {
+    try XCTSkipIf((CYLSearchBarView.self as AnyObject).responds(to: NSSelectorFromString("bottomSearchBarWithPlaceholder:")),
+                  "the CYLSearchViewController in use has the BottomSearchBar component")
+    let engine = FlutterEngine(name: "RunnerTests")
+    XCTAssertTrue(engine.run())
+    let arguments: [String: Any] = ["bottomSearchBarStyle": true, "embedsInNavigationBar": false]
+    let view = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: arguments,
+                                       channel: FlutterMethodChannel(name: "RunnerTests", binaryMessenger: engine.binaryMessenger))
+    view.apply(arguments.merging(["showsSearchButton": false]) { _, new in new })
+    XCTAssertTrue(view.bar.showsSearchButton)
   }
 }

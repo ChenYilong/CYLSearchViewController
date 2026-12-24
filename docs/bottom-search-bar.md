@@ -166,8 +166,8 @@ published.
 |:---|:---|:---|
 | Android | module `cylsearch-bottombar`: `CYLTabBarBottomSearchBar.create` and `install(bar, controller, container, list)` | the controller's style; the covered height comes with the page's insets |
 | HarmonyOS | HAR `cyl-search-bottom-bar`: `cylTabBarBottomSearchBar` in `CYLTabBarSearchBottomBarContainer` | the app passes `styleType`; the covered height from `CYLBottomOverlayInsetStorageKey` |
-| Flutter | package `cyl_search_bottom_bar`: `tabBar.bottomSearchBarRoom(...)` | the tab bar's `styleType`, its height (64 by default) and the bottom inset |
-| React Native | `cyl-search-view-controller-react-native/bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (64 by default) |
+| Flutter | package `cyl_search_bottom_bar`: `tabBar.bottomSearchBarRoom(...)` | the tab bar's `styleType`, its height (64 by default, 49 on iOS) and the bottom inset |
+| React Native | `cyl-search-view-controller-react-native/bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (64 by default, 49 on iOS) |
 | Mini program | `core/cyl-bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (48 by default) |
 
 | | Flat | Liquid glass |
@@ -191,7 +191,8 @@ TODO:
 
 - Flutter on iOS: publish a release with `CYLBottomSearchBar`, then let the optional package
   `flutter_cylsearch_bottombar` link it with an iOS plugin of its own (not `flutter_cylsearch`, which would link the tab
-  bar into every app); the plugin already finds the component at run time.
+  bar into every app); the plugin looks for the component at run time (UNVERIFIED: never run with the component
+  present that way).
 - The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
   art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
 - Publishing the add-ons, and their names, are the owner's decision.

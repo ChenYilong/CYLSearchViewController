@@ -331,7 +331,8 @@ class CYLSearchDemoPage extends StatelessWidget {
     ));
   }
 
-  // The BottomSearchBar style is not in the plugin's iOS side yet, so iOS does not offer its demo.
+  // The plugin's iOS side has the BottomSearchBar style; the demo is hidden on iOS until a release of the native library
+  // has the component.
   List<CYLSearchDemo> get _demos => <CYLSearchDemo>[
         for (final demo in tab.demos)
           if (demo.page != 'bottom' || defaultTargetPlatform != TargetPlatform.iOS) demo,

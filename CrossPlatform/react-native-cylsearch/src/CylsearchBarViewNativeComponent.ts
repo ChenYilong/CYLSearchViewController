@@ -322,7 +322,7 @@ export interface NativeProps extends ViewProps {
   cancelButtonFontJSON?: string;
   /**
    * The optional settings of the bar as JSON, under the iOS names (see `CYLSearchBarView` in index.tsx). Android reads it;
-   * iOS does not yet.
+   * iOS reads `navigationImage` and `navigationAccessibilityLabel`.
    */
   optionsJSON?: string;
   /**

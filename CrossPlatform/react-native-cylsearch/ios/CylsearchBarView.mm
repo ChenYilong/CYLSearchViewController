@@ -36,12 +36,14 @@ using namespace facebook::react;
   // component is linked): such a bar owns its look, its close button and its missing search button.
   BOOL _bottomStyle;
   BOOL _ownsLook;
-  // The field colors the bottom style was created with.
-  UIColor *_styleFill;
-  UIColor *_styleBorder;
+  // What the bottom style was created with: all it sets that an appearance changes.
+  NSDictionary<NSString *, id> *_styleLook;
   // The `optionsJSON` and the image name of the navigation button applied last.
   NSString *_navigationOptions;
   NSString *_navigationImageName;
+  BOOL _navigationImageFailed;
+  BOOL _sentNavigationLabel;
+  NSString *_loggedImageName;
 }
 
 + (ComponentDescriptorProvider)componentDescriptorProvider
@@ -115,16 +117,18 @@ using namespace facebook::react;
 {
   const auto &p = *std::static_pointer_cast<CylsearchBarViewProps const>(props);
   if ((BOOL)p.bottomSearchBarStyle != _bottomStyle) {
-    // Fabric reuses views: start again from a new bar of the asked style. A bar on screen keeps what was typed in it.
+    // Fabric reuses views: start again from a new bar of the asked style. A bar on screen keeps what its field holds,
+    // empty too.
     NSString *typed = self.window ? _bar.text : nil;
+    NSString *applied = _textProp;
     _bottomStyle = p.bottomSearchBarStyle;
     _navigationBar.backHandler = nil;
     _navigationBar = nil;
     [self useEditingBar:NO placeholder:CYLRNString(p.placeholder) actionTitle:nil];
-    if (typed.length > 0) {
+    if (self.window) {
       _bar.text = typed;
-      // The new bar has the text the `text` prop gave: it must not be applied again over what was typed.
-      _textProp = CYLRNString(p.text);
+      // The `text` prop applied so far stays applied: only a change in this update goes over what was typed.
+      _textProp = applied;
     }
   }
   if (_navigationBar && (!p.embedsInNavigationBar || _navigationBarShowsBackButton != (BOOL)p.showsBackButton)) {
@@ -289,6 +293,7 @@ using namespace facebook::react;
     NSDictionary *values = [CYLRNJSON(appearanceJSON) isKindOfClass:[NSDictionary class]] ? CYLRNJSON(appearanceJSON) : @{};
     if (p.usesDefaultAppearance || values.count > 0) {
       CYLSearchBarAppearance *appearance = p.usesDefaultAppearance ? [CYLSearchBarAppearance.defaultAppearance copy] : [CYLSearchBarAppearance new];
+      NSString *fill = [values[@"fieldBackgroundColor"] isKindOfClass:[NSString class]] ? values[@"fieldBackgroundColor"] : nil;
       NSDictionary<NSString *, NSString *> *colors = @{@"textColor": @"textColor", @"placeholderColor": @"placeholderColor", @"tintColor": @"tintColor",
                                                        @"fieldBackgroundColor": @"textFieldBackgroundColor"};
       for (NSString *key in colors) {
@@ -308,12 +313,15 @@ using namespace facebook::react;
       }
       if (_ownsLook) {
         // An appearance replaces the whole field look: what it leaves out stays the bottom style's.
-        appearance.textFieldBackgroundColor = appearance.textFieldBackgroundColor ?: _styleFill;
-        appearance.textFieldBorderColor = appearance.textFieldBorderColor ?: _styleBorder;
+        // A new appearance has a fill of its own, so it is the JSON that says whether one was asked for.
+        if (!(fill && CYLRNColor(fill))) {
+          appearance.textFieldBackgroundColor = [self styleValue:@"fieldBackgroundColor"];
+        }
+        appearance.textFieldBorderColor = appearance.textFieldBorderColor ?: [self styleValue:@"fieldBorderColor"];
       }
       _bar.appearanceStyle = appearance;
     } else {
-      _bar.appearanceStyle = nil;
+      [self dropAppearance];
     }
   }
   // The appearance may carry a placeholder of its own; the prop wins.
@@ -419,10 +427,13 @@ using namespace facebook::react;
   }
   _bar.delegate = self;
   _bar.embedsInNavigationBar = NO;
-  _styleFill = _bar.fieldBackgroundColor;
-  _styleBorder = _bar.fieldBorderColor;
+  _styleLook = _ownsLook ? [_bar dictionaryWithValuesForKeys:@[@"font", @"textColor", @"placeholderColor", @"placeholder",
+      @"searchIcon", @"fieldBackgroundColor", @"fieldBackgroundImage", @"fieldBorderColor", @"fieldBorderWidth",
+      @"fieldCornerRadius", @"cancelButtonTitle", @"backgroundColor"]] : nil;
   _navigationOptions = nil;
   _navigationImageName = nil;
+  _navigationImageFailed = NO;
+  _sentNavigationLabel = NO;
   if (!editing) {
     [self forwardNavigationTap];
   }
@@ -449,6 +460,27 @@ using namespace facebook::react;
   return nil;
 }
 
+- (nullable id)styleValue:(NSString *)key
+{
+  id value = _styleLook[key];
+  return value == NSNull.null ? nil : value;
+}
+
+/*!
+ * Takes the appearance off. The core keeps what an appearance drew, so the bottom style goes back to its own look.
+ */
+- (void)dropAppearance
+{
+  if (_bar.appearanceStyle == nil) {
+    return;
+  }
+  _bar.appearanceStyle = nil;
+  if (_ownsLook) {
+    [_bar setValuesForKeysWithDictionary:_styleLook];
+    _bar.tintColor = nil;
+  }
+}
+
 - (void)forwardNavigationTap
 {
   __weak __typeof(self) weakSelf = self;
@@ -463,26 +495,27 @@ using namespace facebook::react;
  */
 - (void)applyNavigationButton:(NSString *)optionsJSON
 {
-  if ([optionsJSON isEqualToString:_navigationOptions ?: @""]) {
+  if (_navigationOptions && [optionsJSON isEqualToString:_navigationOptions]) {
     return;
   }
   id options = CYLRNJSON(optionsJSON);
   NSDictionary *values = [options isKindOfClass:[NSDictionary class]] ? options : @{};
-  NSDictionary *applied = [CYLRNJSON(_navigationOptions ?: @"") isKindOfClass:[NSDictionary class]] ? CYLRNJSON(_navigationOptions) : @{};
   _navigationOptions = optionsJSON;
   id label = values[@"navigationAccessibilityLabel"];
-  if (label || applied[@"navigationAccessibilityLabel"]) {
+  if (label || _sentNavigationLabel) {
+    _sentNavigationLabel = label != nil;
     _bar.navigationAccessibilityLabel = [label isKindOfClass:[NSString class]] ? label : nil;
   }
   NSString *name = [values[@"navigationImage"] isKindOfClass:[NSString class]] ? values[@"navigationImage"] : @"";
-  if ([name isEqualToString:_navigationImageName ?: @""]) {
+  if (!_navigationImageFailed && [name isEqualToString:_navigationImageName ?: @""]) {
     return;
   }
   _navigationImageName = name;
+  _navigationImageFailed = NO;
   NSURL *url = [NSURL URLWithString:name];
   if ([url.scheme.lowercaseString hasPrefix:@"http"]) {
     // A required asset of a debug build comes from Metro.
-    _bar.navigationImage = nil;
+    // The image shown so far stays until this one is there.
     __weak __typeof(self) weakSelf = self;
     [[NSURLSession.sharedSession dataTaskWithURL:url
                                completionHandler:^(NSData *data, NSURLResponse *response, NSError *error) {
@@ -513,11 +546,18 @@ using namespace facebook::react;
   if (![name isEqualToString:_navigationImageName ?: @""]) {
     return;
   }
-#if DEBUG
   if (!image && name.length > 0) {
-    NSLog(@"[CYLSearch] navigationImage gave no image: %@", name);
-  }
+    // Forgotten, so that the next update tries again; the image shown so far stays.
+    _navigationImageFailed = YES;
+    _navigationOptions = nil;
+#if DEBUG
+    if (![name isEqualToString:_loggedImageName]) {
+      _loggedImageName = name;
+      NSLog(@"[CYLSearch] navigationImage gave no image: %@", name);
+    }
 #endif
+    return;
+  }
   _bar.navigationImage = [image imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
 }
 
@@ -570,6 +610,7 @@ using namespace facebook::react;
   _shownTrailing = nil;
   [self applySearches:@[]];
   [_bar removeAllItems];
+  [self dropAppearance];
   if (!_bar.isEditingBar) {
     [self applyNavigationButton:@""];
   }

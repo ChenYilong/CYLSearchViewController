@@ -2,6 +2,7 @@
 // for the tab bar and every tag list unless the style button chose the flat style, and the backdrop behind every page:
 // two colors from the top left to the bottom right with two waves.
 
+import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:math' as math;
 
@@ -25,20 +26,35 @@ String get cylDemoTagListStyle => cylDemoFlatStyle.value ? 'flat' : 'liquidGlass
 String get cylDemoTabBarStyle => cylDemoFlatStyle.value ? 'flatDesign' : 'liquidGlass';
 
 /// Reads the kept choice.
-Future<void> cylLoadDemoLook() async {
+Future<void> cylLoadDemoLook({Duration limit = const Duration(seconds: 2)}) async {
   try {
     // With a time limit: `main` waits for this before the first frame, and a host that never answers must not stop it.
-    cylDemoFlatStyle.value = await cylDemoAppearanceChannel
-            .invokeMethod<bool>('get', cylDemoFlatStyleKey)
-            .timeout(const Duration(seconds: 2), onTimeout: () => false) ??
-        false;
+    // An answer that comes later is still applied, unless a style was chosen in the meantime.
+    final choices = _cylDemoStyleChoices;
+    final answer = cylDemoAppearanceChannel.invokeMethod<bool>('get', cylDemoFlatStyleKey);
+    var late = false;
+    final flat = await answer.timeout(limit, onTimeout: () {
+      late = true;
+      debugPrint('CYLDemoAppearance: no answer within $limit; going on with Liquid Glass');
+      return false;
+    });
+    cylDemoFlatStyle.value = flat ?? false;
+    if (late) {
+      unawaited(answer.then((value) {
+        if (choices == _cylDemoStyleChoices) cylDemoFlatStyle.value = value ?? false;
+      }, onError: (Object error) => debugPrint('CYLDemoAppearance: $error')));
+    }
   } on MissingPluginException {
     // No host channel (a test, or a platform without it): Liquid Glass.
   }
 }
 
+/// How often a style was chosen, so that a late answer of the host does not undo a choice.
+int _cylDemoStyleChoices = 0;
+
 /// Applies and keeps the choice.
 Future<void> cylSetDemoFlatStyle(bool flat) async {
+  _cylDemoStyleChoices++;
   cylDemoFlatStyle.value = flat;
   try {
     await cylDemoAppearanceChannel.invokeMethod<void>('set', <String, Object>{'key': cylDemoFlatStyleKey, 'value': flat});
