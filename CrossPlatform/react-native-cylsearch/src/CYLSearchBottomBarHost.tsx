@@ -14,6 +14,7 @@ import {
   Platform,
   StyleSheet,
   useColorScheme,
+  useWindowDimensions,
   View,
   type HostInstance,
   type StyleProp,
@@ -21,7 +22,6 @@ import {
 } from 'react-native';
 
 import { cylBottomSearchBarHeight } from './barHeight';
-const BAR_HEIGHT = cylBottomSearchBarHeight();
 const RESTING_GAP = 16;
 // The side margin the native view draws itself.
 const NATIVE_SIDE_INSET = 12;
@@ -81,6 +81,8 @@ export function CYLSearchBottomBarHost({
   scrollView: ReactElement<CYLSearchBottomBarList>;
 }) {
   const scheme = useColorScheme();
+  // As the bar computes its own height: again when the system font size changes.
+  const barHeight = cylBottomSearchBarHeight(useWindowDimensions().fontScale);
   const page = useRef<HostInstance>(null);
   const [keyboardTop, setKeyboardTop] = useState<number | null>(null);
   const [pageBottom, setPageBottom] = useState(0);
@@ -141,7 +143,7 @@ export function CYLSearchBottomBarHost({
     restPage.current.bottom
   );
   const side = Math.max(0, sideInset - NATIVE_SIDE_INSET);
-  const covered = gap + BAR_HEIGHT;
+  const covered = gap + barHeight;
   // The fade ends where the tab bar begins (iOS): nothing is painted under it.
   const rested =
     gap === cylBottomSearchBarGap(pageBottom, null, bottomInset, restingGap);
@@ -183,7 +185,12 @@ export function CYLSearchBottomBarHost({
           <View style={{ height: covered - lift, backgroundColor: color }} />
         </View>
       )}
-      <View style={[styles.bar, { bottom: gap, left: side, right: side }]}>
+      <View
+        style={[
+          styles.bar,
+          { bottom: gap, left: side, right: side, height: barHeight },
+        ]}
+      >
         {bar}
       </View>
     </View>
@@ -194,5 +201,5 @@ export function CYLSearchBottomBarHost({
 const styles = {
   page: { flex: 1 },
   fade: { position: 'absolute', left: 0, right: 0 },
-  bar: { position: 'absolute', left: 0, right: 0, height: BAR_HEIGHT },
+  bar: { position: 'absolute', left: 0, right: 0 },
 } as const;

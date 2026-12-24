@@ -12,6 +12,7 @@ const mockHooks = {
 };
 const mockListeners = new Map<string, Listener>();
 const mockPlatform = { OS: 'android' };
+const mockWindow = { fontScale: 1 };
 const mockAnimations: unknown[][] = [];
 
 jest.mock('react', () => ({
@@ -50,6 +51,7 @@ jest.mock('react-native', () => ({
     configureNext: () => {},
   },
   useColorScheme: () => 'light',
+  useWindowDimensions: () => mockWindow,
   StyleSheet: {
     flatten: (style: unknown) =>
       Array.isArray(style) ? Object.assign({}, ...style) : style,
@@ -97,7 +99,8 @@ function render(options: Partial<Props> = {}) {
     Element,
   ];
   const paddingBottom = list.props.contentContainerStyle[1].paddingBottom;
-  return { host, paddingBottom, fade, bar: bar.props.style[1] };
+  const { height, ...place } = bar.props.style[1];
+  return { host, paddingBottom, fade, bar: place, height };
 }
 
 beforeEach(() => {
@@ -107,6 +110,7 @@ beforeEach(() => {
   mockListeners.clear();
   mockAnimations.length = 0;
   mockPlatform.OS = 'android';
+  mockWindow.fontScale = 1;
 });
 
 describe('the BottomSearchBar host', () => {
@@ -116,6 +120,14 @@ describe('the BottomSearchBar host', () => {
     // The list's own 10, the bar and its gap, and the fade.
     expect(page.paddingBottom).toBe(10 + 101 + 44 + 36);
     expect(page.fade!.props.style[1]).toEqual({ bottom: 80 });
+  });
+
+  it('follows the system font size', () => {
+    expect(render().paddingBottom).toBe(10 + 16 + 44 + 36);
+    mockWindow.fontScale = 2;
+    const page = render();
+    expect(page.paddingBottom).toBe(10 + 16 + 53 + 36);
+    expect(page.height).toBe(53);
   });
 
   it('lets touches through the fade and takes them on the opaque strip', () => {

@@ -13,6 +13,7 @@ jest.mock('react-native', () => ({
   Platform: { OS: 'android' },
   LayoutAnimation: { create: () => ({}), configureNext: () => {} },
   useColorScheme: () => 'light',
+  useWindowDimensions: () => ({ fontScale: 1 }),
   StyleSheet: {
     flatten: (style: unknown) =>
       Array.isArray(style) ? Object.assign({}, ...style) : style,

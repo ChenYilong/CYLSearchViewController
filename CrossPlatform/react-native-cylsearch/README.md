@@ -61,8 +61,9 @@ CYLSearchBarView.installAtBottom(
 )
 ```
 
-`cylBottomSearchBarRoom` comes from `cyl-search-view-controller-react-native/bottom-tab-bar`; without a tab bar leave the
-options out. `bottomFadeColor` is one of them. An edge-to-edge app needs React Native 0.86 or later: below it the bar
+`cylBottomSearchBarRoom` comes from `cyl-search-view-controller-react-native/bottom-tab-bar`; on a page without a tab bar pass
+`cylBottomSearchBarRoom(undefined, safeAreaBottom)` instead of leaving the options out, else the bar lies behind
+three-button navigation. `bottomFadeColor` is one of the options. An edge-to-edge app needs React Native 0.86 or later: below it the bar
 overlaps the keyboard by the status bar's height. See `docs/bottom-search-bar.md` of the repository.
 
 ## Building the example on Windows

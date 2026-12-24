@@ -1,8 +1,15 @@
 import 'package:cyl_search_bottom_bar/cyl_search_bottom_bar.dart';
+import 'package:cyl_tab_bar_controller/cyl_tab_bar_controller.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('the tab bar itself takes the height of the tab bar', () {
+    const tabBar = CYLTabBar(styleType: 'flatDesign');
+    expect(tabBar.bottomSearchBarRoom(bottomInset: 34).coveredHeight, 98);
+    expect(tabBar.bottomSearchBarRoom(bottomInset: 34, tabBarHeight: 80).coveredHeight, 114);
+  });
+
   test('iOS: the room of UIKit tab bar', () {
     debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);

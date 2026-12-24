@@ -26,6 +26,6 @@ CYLBottomSearchBarRoom cylBottomSearchBarRoom(String? styleType, {required doubl
 /// The same, asked of the tab bar itself.
 extension CYLTabBarBottomSearchBarRoom on CYLTabBar {
   /// The room above this tab bar; `bottomInset` is the screen's own bottom safe area.
-  CYLBottomSearchBarRoom bottomSearchBarRoom({required double bottomInset}) =>
-      cylBottomSearchBarRoom(styleType, bottomInset: bottomInset);
+  CYLBottomSearchBarRoom bottomSearchBarRoom({required double bottomInset, double? tabBarHeight}) =>
+      cylBottomSearchBarRoom(styleType, bottomInset: bottomInset, tabBarHeight: tabBarHeight);
 }
