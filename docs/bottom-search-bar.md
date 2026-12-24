@@ -188,8 +188,10 @@ React Native 0.86 or later in an edge-to-edge app.
 TODO:
 
 - The iOS side of the Flutter and React Native bridges does not pass the style (iOS files were out of this task's scope).
-- The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
-  art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
+- The round button of the Android, Flutter, React Native (Android) and mini program demos shows three sliders drawn for
+  them after the iOS `slider.horizontal.3` (owner, 2026-12-24; not exported or traced). The HarmonyOS demo still shows
+  the refresh symbol: the library draws this button with `SymbolGlyph`, which takes system symbols only. Not yet seen on
+  an emulator.
 - Publishing the add-ons, and their names, are the owner's decision.
 - Per platform, not seen on a running build: Android the moving keyboard, a page leaving or opening with a transition, and
   the keyboard on API 34; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size); Flutter the light/dark switch, the keyboard and landscape; React Native flat, dark,

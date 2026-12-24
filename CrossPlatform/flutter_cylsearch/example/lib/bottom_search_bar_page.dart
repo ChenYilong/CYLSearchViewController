@@ -46,7 +46,7 @@ class _CYLBottomSearchBarDemoPageState extends State<CYLBottomSearchBarDemoPage>
         ),
         body: MediaQuery.removePadding(context: context, removeTop: true, removeBottom: true, child: CYLSearchBarView.bottomSearchBar(
           placeholder: cylExampleText('Filter results'),
-          navigationImage: 'assets/tab_list.png',
+          navigationImage: 'assets/slider_horizontal.png',
           navigationAccessibilityLabel: cylExampleText('Reverse order'),
           onNavigationButtonTap: () => setState(() => _reversed = !_reversed),
           onTextChanged: (text) => setState(() => _query = text),
