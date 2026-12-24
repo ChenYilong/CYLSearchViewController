@@ -111,6 +111,11 @@ core alone brings no tab bar and does not have `bottomSearchBar(placeholder:)`.
   named that way, at 1.100 or later: the trunk's 1.99.72 has no `CYLUtils` class and the component does not compile with it.
   A `flatDesign` tab bar also needs `pod 'CYLTabBarController/CYLFlatDesignTabBar'` from the same `:git` and `:tag` (it
   brings Lottie); without it iOS 26 and later draw the default glass bar, which the flat room does not fit.
+  Objective-C++ (`.mm`, where C++ modules are off) that imports the Swift header must import these two first, each on its
+  own line: `#import <CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.h>` and, with `BottomBar`,
+  `#import <CYLTabBarController/CYLTabBarController.h>`, then `#import <CYLSearchViewController/CYLSearchViewController-Swift.h>`.
+  Plain Objective-C with modules needs neither: the header imports them itself (checked by compiling each case against the
+  React Native example's CocoaPods build, Xcode 27.2, 2026-12-24).
 - A separate product, not a SwiftPM trait: any consumer can select a product. Whether Xcode's UI can enable a trait of a
   package was not verified, and CocoaPods has no traits.
 - The tab bar is the product `CYLTabBarController` of CYLTabBarController-Swift, with `traits: []` (no Lottie). It does not
