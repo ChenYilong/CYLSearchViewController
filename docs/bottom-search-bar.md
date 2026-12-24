@@ -376,7 +376,16 @@ the keyboard's report, so the overlap is read once more at `keyboardDidChangeFra
 16, above the sheet's bottom). Tests: `testRotatingKeepsTheBarOfAFormSheetOverTheKeyboard` and
 `testRotatingKeepsThePinnedBarOfAFormSheetOverTheKeyboard`, iPad as above and iPhone 17 iOS 26.5.
 
-UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
+Interactive keyboard dismissal in liquid glass (2026-12-25, iPhone 17 simulator iOS 26.5, the example at `a10317b`,
+Examples, "Bottom search bar", a 5 s `axe swipe` down the list, screen recorded): the bar followed the keyboard down, no
+list row showed between them, and it ended at rest 21 pt above the tab bar. A swipe released partway into the keyboard
+dismissed it too, so a drag halfway and back up is still unverified.
+
+Largest accessibility text size (same build and simulator): at rest the placeholder is cut ("Filter resu..."), the round
+button's icon fills the button and the last row clears the bar; with the keyboard up the placeholder is whole. The last
+row with the keyboard up was not checked.
+
+UNVERIFIED in liquid glass: a physical device.
 
 Interactive swipe back with the keyboard up (2026-12-24, `aa46f0e`, iPhone 17 iOS 27.2, `axe swipe` from the left edge,
 screenshots during and after the gesture):
