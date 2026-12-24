@@ -20,6 +20,15 @@ enum CYLSearchSuggestionStyle {
   tags,
 }
 
+/// Where a pull to refresh may start (iOS and Android `CYLRefreshTriggerMode`).
+enum CYLRefreshTriggerMode {
+  /// Also a drag that started below the top of the list and reaches it.
+  anywhere,
+
+  /// Only a drag that started at the top.
+  onEdge,
+}
+
 /// What a [CYLSearchBarView] holds (iOS and Android `CYLSearchBarMode`).
 enum CYLSearchBarMode {
   /// One search field (the default).
@@ -536,6 +545,7 @@ class CYLSearchView extends StatefulWidget {
     this.onSelectResult,
     this.refreshEnabled = false,
     this.onRefresh,
+    this.refreshTriggerMode = CYLRefreshTriggerMode.anywhere,
     this.suggestions = const <String>[],
     this.suggestionStyle = CYLSearchSuggestionStyle.tags,
     this.placeholder,
@@ -778,6 +788,10 @@ class CYLSearchView extends StatefulWidget {
   /// The results list was pulled to refresh (iOS and Android `refreshHandler`). Call
   /// [CYLSearchViewWidgetController.endRefreshing] on every completion path.
   final VoidCallback? onRefresh;
+
+  /// Where a pull of the results list may start (iOS `setRefreshHandler(_:for:triggerMode:)`, Android
+  /// `setRefreshHandler(handler, scrollView, triggerMode)`). [CYLRefreshTriggerMode.anywhere] by default.
+  final CYLRefreshTriggerMode refreshTriggerMode;
 
   /// The suggestions to filter as the text changes (iOS `suggestions`).
   final List<String> suggestions;
@@ -2543,6 +2557,7 @@ Map<String, Object?> cylSearchViewParameters(CYLSearchView widget,
       'brightness': brightness.name,
       'results': widget.results,
       'refreshEnabled': widget.refreshEnabled,
+      'refreshTriggerMode': widget.refreshTriggerMode.name,
       'suggestions': widget.suggestions,
       'suggestionStyle': widget.suggestionStyle.name,
       'placeholder': widget.placeholder,

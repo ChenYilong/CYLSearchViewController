@@ -6,6 +6,7 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
+import com.cyl.refresh.CYLRefreshTriggerMode
 import com.cyl.classifymenu.CYLIndexPath
 import com.cyl.classifymenu.CYLMenuDataSource
 import com.cyl.classifymenu.CYLMenuDelegate
@@ -274,6 +275,10 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         val refreshEnabled = arguments["refreshEnabled"] as? Boolean ?: false
         if (refreshEnabled != (searchView.refreshHandler != null)) {
             searchView.refreshHandler = if (refreshEnabled) ({ channel.invokeMethod("refresh", null) }) else null
+        }
+        searchView.refreshHandler?.let {
+            val mode = if (arguments["refreshTriggerMode"] == "onEdge") CYLRefreshTriggerMode.OnEdge else CYLRefreshTriggerMode.Anywhere
+            CYLSearchView.setRefreshHandler(it, searchView.resultsTableView, mode)
         }
         (arguments["suggestions"] as? List<String>)?.let { searchView.suggestions = it }
         searchView.suggestionStyle = if (arguments["suggestionStyle"] == "tags") CYLSearchSuggestionStyle.Tags else CYLSearchSuggestionStyle.List

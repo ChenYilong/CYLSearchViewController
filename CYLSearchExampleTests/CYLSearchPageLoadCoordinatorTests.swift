@@ -62,7 +62,19 @@ final class CYLSearchPageLoadCoordinatorTests: XCTestCase {
         XCTAssertNil(scrollView.cylHeader)
         coordinator.refreshHandler = { /* the test only needs a handler to exist */ }
         XCTAssertNotNil(scrollView.cylHeader)
+        // A web page scrolls far: a drag from the middle must not refresh it (as on Android).
+        XCTAssertEqual(scrollView.cylHeader?.triggerMode, .onEdge)
         coordinator.refreshHandler = nil
+        XCTAssertNil(scrollView.cylHeader)
+    }
+
+    func testRefreshHandlerTriggerModeIsAnywhereUnlessAsked() {
+        let scrollView = UIScrollView()
+        CYLSearchView.setRefreshHandler({ /* the test only needs a handler to exist */ }, for: scrollView)
+        XCTAssertEqual(scrollView.cylHeader?.triggerMode, .anywhere)
+        CYLSearchView.setRefreshHandler({ /* the test only needs a handler to exist */ }, for: scrollView, triggerMode: .onEdge)
+        XCTAssertEqual(scrollView.cylHeader?.triggerMode, .onEdge)
+        CYLSearchView.setRefreshHandler(nil, for: scrollView, triggerMode: .onEdge)
         XCTAssertNil(scrollView.cylHeader)
     }
 

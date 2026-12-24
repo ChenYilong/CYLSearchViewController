@@ -327,6 +327,7 @@ for name in ('selectedIndex', 'selectedSearchIndex', 'isEditingNewSearch', 'isBa
 to(bar, 'selectedItem', 'CYLSearchBarState.selectedIndex', 'the item is the one at that index of `items`')
 to(bar, 'addItem(style:title:image:index:handler:)', f'{bar}.items', 'put the item in the list at that index')
 MANUAL[('CYLSearchView', 'willMove(toWindow:)')] = ('N/A: a UIKit override of the embedded native view, which gives the navigation bar back itself; React Navigation owns the header')
+to(bar, 'tintColor', 'CYLSearchBarAppearance.tintColor', 'set through the bar appearance')
 MANUAL[(bar, 'pinToKeyboard(in:)')] = ('N/A: pins the native view with a native constraint, but the framework lays out the '
                                       'embedded view; pad by the keyboard inset (KeyboardAvoidingView)')
 to('CYLSearchBarViewDelegate', '-searchBarView:shouldSubmitText:', f'{bar}.shouldSubmitText',

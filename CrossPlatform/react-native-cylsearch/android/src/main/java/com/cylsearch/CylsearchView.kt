@@ -3,6 +3,7 @@ package com.cylsearch
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
+import com.cyl.refresh.CYLRefreshTriggerMode
 import com.cyl.placeholder.CYLPlaceholderScenario
 import com.cyl.search.CYLSearchMirroredSuggestionCache
 import com.cyl.search.CYLSearchSuggestionCachePolicy
@@ -190,6 +191,7 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
 
   private var resultsShown = false
   private var refreshAllowed = false
+  private var refreshOnEdge = false
   private var refreshRequested = false
   private var refreshFromProps = false
 
@@ -213,6 +215,20 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
   }
 
   /**
+   * The `refreshTriggerMode` prop: where a pull of the results list may start.
+   */
+  fun setRefreshTriggerMode(value: String?) {
+    refreshOnEdge = value == "onEdge"
+    applyRefreshTriggerMode()
+  }
+
+  private fun applyRefreshTriggerMode() {
+    val handler = searchView.refreshHandler ?: return
+    val mode = if (refreshOnEdge) CYLRefreshTriggerMode.OnEdge else CYLRefreshTriggerMode.Anywhere
+    CYLSearchView.setRefreshHandler(handler, searchView.resultsTableView, mode)
+  }
+
+  /**
    * The `refreshEnabled` prop: the core's `refreshHandler`.
    */
   fun setRefreshEnabled(value: Boolean) {
@@ -220,6 +236,7 @@ class CylsearchView(private val reactContext: ThemedReactContext) : FrameLayout(
     refreshAllowed = value
     if (value) {
       searchView.refreshHandler = { refreshStarted() }
+      applyRefreshTriggerMode()
       if (refreshRequested && !searchView.isRefreshing) beginRefreshingFromProps()
     } else {
       searchView.endRefreshing()

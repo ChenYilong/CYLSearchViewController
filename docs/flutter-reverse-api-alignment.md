@@ -17,7 +17,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 | 2026-12-24 | The wrapped view of the error page is N/A (owner's decision) | 100 |
 
-Rows: 538; counterpart 528, N/A 10, TODO 0; score 100/100 (counterpart or N/A / rows).
+Rows: 542; counterpart 532, N/A 10, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | Flutter public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -39,6 +39,9 @@ Rows: 538; counterpart 528, N/A 10, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLPlaceholderView.new` | Creates the placeholder. | `CYLPlaceholderView` (CYLTableViewPlaceHolder) (`init(style:text:)`) |
 | `CYLPlaceholderView.placeholderStyle` | The image. | `CYLPlaceholderStyle` (CYLTableViewPlaceHolder) (the first argument of `init(style:text:)`) |
 | `CYLPlaceholderView.text` | The text under the image. | `CYLPlaceholderView.textLabel` (CYLTableViewPlaceHolder) (or `init(style:text:)`) |
+| `CYLRefreshTriggerMode` | Where a pull to refresh may start (iOS and Android `CYLRefreshTriggerMode`). | `CYLSearchView.setRefreshHandler(_:)` (CYLTableViewPlaceHolder type of its `triggerMode` argument) |
+| `CYLRefreshTriggerMode.anywhere` | Also a drag that started below the top of the list and reaches it. | `CYLSearchView.setRefreshHandler(_:)` (CYLTableViewPlaceHolder type of its `triggerMode` argument) |
+| `CYLRefreshTriggerMode.onEdge` | Only a drag that started at the top. | `CYLSearchView.setRefreshHandler(_:)` (CYLTableViewPlaceHolder type of its `triggerMode` argument) |
 | `CYLSearchBarAnimatedImage` | An animated icon from its frames (iOS `UIImage.animatedImage(with:duration:)`). | `CYLSearchBarItem.animatedImage` (an animated `UIImage`) |
 | `CYLSearchBarAnimatedImage.duration` | The seconds of one pass. | `CYLSearchBarItem.animatedImage` (`UIImage.duration`) |
 | `CYLSearchBarAnimatedImage.images` | The names of the frames. | `CYLSearchBarItem.animatedImage` (`UIImage.images`) |
@@ -59,7 +62,7 @@ Rows: 538; counterpart 528, N/A 10, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarAppearance.new` | An appearance; every value is optional. | `CYLSearchBarAppearance.init()` |
 | `CYLSearchBarAppearance.searchIconImage` | An asset key for the magnifier (iOS `searchIconImage`). | `CYLSearchBarAppearance.searchIconImage` |
 | `CYLSearchBarAppearance.textFieldBackgroundImage` | An asset key for the background of the field (iOS `textFieldBackgroundImage`); it wins over [fieldBackgroundColor]. | `CYLSearchBarAppearance.textFieldBackgroundImage` |
-| `CYLSearchBarAppearance.tintColor` | The color of Cancel and of the cursor (iOS `tintColor`). | `CYLSearchBarAppearance.tintColor` |
+| `CYLSearchBarAppearance.tintColor` | The color of Cancel and of the cursor (iOS `tintColor`). | `CYLSearchBarAppearance.tintColor`, `CYLSearchBarView.tintColor` |
 | `CYLSearchBarBackForwardButtonStyle` | The look of the back and forward buttons of [CYLSearchBarView.showsBackForwardButtons] (Android `CYLSearchBarBackForwardButtonStyle`, iOS `.liquidGlass`). | `CYLSearchBarBackForwardButtonStyle` |
 | `CYLSearchBarBackForwardButtonStyle.flat` | A solid circle. | `CYLSearchBarBackForwardButtonStyle.flat` |
 | `CYLSearchBarBackForwardButtonStyle.liquidGlass` | A translucent, lightly bordered circle that lets the page behind show through. | `CYLSearchBarBackForwardButtonStyle.liquidGlass` |
@@ -457,6 +460,7 @@ Rows: 538; counterpart 528, N/A 10, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchView.placeholder` | The search bar's placeholder (iOS `searchBarView.placeholder`). | `CYLSearchView.searchBarView`, `CYLSearchBarView.placeholder` |
 | `CYLSearchView.query` | The query to start with (iOS `query`). | `CYLSearchView.query` |
 | `CYLSearchView.refreshEnabled` | Adds pull-to-refresh to the results list (iOS and Android `refreshHandler`, CYLTableViewPlaceHolder's normal header). A pull, or [CYLSearchViewWidgetController.beginRefreshing], calls [onRefresh]. | `CYLSearchView.refreshHandler` |
+| `CYLSearchView.refreshTriggerMode` | Where a pull of the results list may start (iOS `setRefreshHandler(_:for:triggerMode:)`, Android `setRefreshHandler(handler, scrollView, triggerMode)`). [CYLRefreshTriggerMode.anywhere] by default. | `CYLSearchView.setRefreshHandler(_:)` (the `triggerMode` argument, for the page's own refresh) |
 | `CYLSearchView.resultMatchHighlightColor` | The color of the highlighted match (iOS `resultMatchHighlightColor`); null uses the tint color. | `CYLSearchController.resultMatchHighlightColor`, `CYLSearchView.resultMatchHighlightColor` |
 | `CYLSearchView.results` | The results of the current query, one row each (iOS and Android `resultsDataSource`, `searchResults`). Non-null lists them in `resultsTableView` while the query is not empty, instead of the suggestions; an empty list shows the empty resu… | `CYLSearchControllerDelegate`, `CYLSearchControllerDelegate.-searchController:updateResultsForSearchString:`, `CYLSearchController.searchResultsDelegate`, `CYLSearchTableViewController.searchController(_:updateResultsFor:)` and 4 more |
 | `CYLSearchView.resultsHeaderTextColor` | The color of the results header text (iOS `resultsHeaderTextColor`). | `CYLSearchView.resultsHeaderTextColor` |

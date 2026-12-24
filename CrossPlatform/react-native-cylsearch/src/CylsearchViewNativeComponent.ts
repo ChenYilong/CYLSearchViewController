@@ -137,6 +137,11 @@ export interface NativeProps extends ViewProps {
    */
   refreshEnabled?: boolean;
   /**
+   * Where a pull of the results list may start (the core's `setRefreshHandler` with a `triggerMode`): `onEdge` only a drag
+   * that started at the top, `anywhere` (the default) also one that reaches the top.
+   */
+  refreshTriggerMode?: string;
+  /**
    * True starts the refresh indicator (`beginRefreshing`), false stops it (`endRefreshing`); set it to false on
    * every completion path of `onRefresh`.
    */

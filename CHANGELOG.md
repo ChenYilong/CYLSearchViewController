@@ -7,6 +7,7 @@
 - iOS: the round button of the BottomSearchBar stays round at the largest text sizes, and its image no longer grows past it. The bar in the navigation bar is unchanged.
 - Flutter and React Native on iOS: the web address settings (`urlFieldInput`, `selectsAllOnFocus`, `isURLField`, the launch view with history and popular searches, `isLoading` and the stop event) now reach the native views; seen running on an iPhone 17 simulator with iOS 26.5.
 - iOS core: setting `CYLSearchBarView.appearanceStyle` back to nil gives an ordinary bar its own font, colors, fill and border again. So removing an appearance does the same in Flutter and React Native on iOS, and so does removing `fontSize` in Flutter.
+- iOS, Flutter, React Native: pull to refresh takes a trigger mode (`setRefreshHandler(_:for:triggerMode:)`, `refreshTriggerMode`; `anywhere` by default). The iOS page load coordinator now pulls on edge, as on Android: a drag that started below the top no longer refreshes.
 - Flutter on iOS: `keyboardType`, `returnKeyType`, `autocapitalizationType`, `autocorrectionType` and `showsCancelButtonWhenEditing` of `CYLSearchBarView` now reach the bar and win over `urlFieldInput`.
 - Android: the screen reader texts of the web back and forward buttons come from the string table (English, Simplified and Traditional Chinese, Japanese), not fixed English words.
 - HarmonyOS: `CYLSearchBarView.navigationImage` also takes an app's own image (drawn in the text color), not only a system symbol.

@@ -99,6 +99,7 @@ final class CYLFlutterSearchResultsDataSource: NSObject, CYLSearchViewDataSource
 final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView, CYLSearchViewDelegate {
     private let container: UIView
     private let searchView = CYLSearchView(frame: .zero)
+    private var refreshOnEdge = false
     private let channel: FlutterMethodChannel
     // `resultsDataSource` is weak: the platform view keeps it.
     private let resultsDataSource = CYLFlutterSearchResultsDataSource()
@@ -226,6 +227,12 @@ final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView,
             } else {
                 searchView.refreshHandler = nil
             }
+            refreshOnEdge = false
+        }
+        let onEdge = arguments["refreshTriggerMode"] as? String == "onEdge"
+        if let handler = searchView.refreshHandler, onEdge != refreshOnEdge {
+            refreshOnEdge = onEdge
+            CYLSearchView.setRefreshHandler(handler, for: searchView.resultsTableView, triggerMode: onEdge ? .onEdge : .anywhere)
         }
         if let suggestions = arguments["suggestions"] as? [String] { searchView.suggestions = suggestions }
         searchView.suggestionStyle = (arguments["suggestionStyle"] as? String) == "tags" ? .tags : .list

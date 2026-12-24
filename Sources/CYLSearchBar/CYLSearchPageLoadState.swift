@@ -264,9 +264,9 @@ public final class CYLSearchPageLoadCoordinator: NSObject {
     @objc public var retryHandler: (() -> Void)?
 
     /**
-     * Non-nil adds pull to refresh to `scrollView`, nil removes it. Called on each pull: reload the page here; the indicator
-     * ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft()`. No progress bar shows during a pull, which has
-     * its own indicator.
+     * Non-nil adds pull to refresh to `scrollView`, started by a drag that began at the top only, nil removes it. Called on
+     * each pull: reload the page here; the indicator ends with `pageFinished(_:)`, `pageFailed(_:description:)` or
+     * `pageLeft()`. No progress bar shows during a pull, which has its own indicator.
      */
     @objc public var refreshHandler: (() -> Void)? {
         didSet {
@@ -274,7 +274,7 @@ public final class CYLSearchPageLoadCoordinator: NSObject {
             if refreshHandler == nil {
                 CYLSearchView.setRefreshHandler(nil, for: scrollView)
             } else {
-                CYLSearchView.setRefreshHandler({ [weak self] in self?.pulled() }, for: scrollView)
+                CYLSearchView.setRefreshHandler({ [weak self] in self?.pulled() }, for: scrollView, triggerMode: .onEdge)
             }
         }
     }

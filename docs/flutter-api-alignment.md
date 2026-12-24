@@ -40,7 +40,7 @@ rows with a Dart counterpart.
 | 2026-11-29 | Batch 5: the app's own history store and `CYLSearchResources` (images, strings, the built-in stores), Android only; every row is filled or `N/A`. Reverse table: [flutter-reverse-api-alignment.md](flutter-reverse-api-alignment.md), 75 | 100 |
 
 <!-- flutter-api-alignment:begin -->
-Rows: 625; counterpart 531, N/A 94, TODO 0; score 100/100 (counterpart or N/A / rows).
+Rows: 627; counterpart 532, N/A 95, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | iOS public API | Doc comment | Flutter (Dart API) |
 | :--- | :--- | :--- |
@@ -145,6 +145,7 @@ Rows: 625; counterpart 531, N/A 94, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.textFieldMargins` | The space around the field in points on top of `contentInsets`, in both states (Android `textFieldMargins`). Zero by default; `textFieldMarginsProvider` wins when it is set. It counts in the bar's height. | `CYLSearchBarView.textFieldMargins` |
 | `CYLSearchBarView.centersPlaceholder` | Whether the magnifier and the placeholder are centered in the field while the bar is not editing and has no text (the same knob as `CYLSearchBar.centersPlaceholder`). NO by default. | `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchBarView.appearanceStyle` | The style of the field, one `CYLSearchBarAppearance` for this bar and `CYLSearchBar`; nil by default (the bar keeps its own look). Assigning a style maps it onto `font`, `textColor`, `placeholderColor`, `placeholder`, `tintColor`, `searc… | `CYLSearchBarView.appearance` |
+| `CYLSearchBarView.tintColor` | — | `CYLSearchBarAppearance.tintColor` (set through the bar appearance) |
 | `CYLSearchBarView.applyDefaultAppearance()` | Applies `CYLSearchBarAppearance.defaultAppearance` (the same method as `CYLSearchBar`). | `CYLSearchBarView.usesDefaultAppearance` [Android only: the iOS bridge does not read `usesDefaultAppearance`] |
 | `CYLSearchBarView.fieldBackgroundColor` | The field's background. `tertiarySystemFillColor` by default. | `CYLSearchBarAppearance.fieldBackgroundColor` |
 | `CYLSearchBarView.fieldCornerRadius` | The field's corner radius; negative makes a capsule. 18 in a new bar (the navigation field look). | `CYLSearchBarAppearance.fieldCornerRadius` |
@@ -462,7 +463,7 @@ Rows: 625; counterpart 531, N/A 94, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchPageLoadCoordinator.progressHUD` | The progress bar over `container` (the `.topBar` style of CYLTableViewPlaceHolder's HUD): change its look through its `hud`. | `CYLSearchPageLoadCoordinator.progressHUD` |
 | `CYLSearchPageLoadCoordinator.errorPage` | The error page, shown over `container` while the load failed (`CYLSearchLoadErrorPage.isShowing`). | `CYLSearchPageLoadCoordinator.errorPage` |
 | `CYLSearchPageLoadCoordinator.retryHandler` | Called by the error page's Retry button and by `retry()`: load the failed address again here (a web view's `reload`). | `CYLSearchPageLoadCoordinator.retryHandler` |
-| `CYLSearchPageLoadCoordinator.refreshHandler` | Non-nil adds pull to refresh to `scrollView`, nil removes it. Called on each pull: reload the page here; the indicator ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft()`. No progress bar shows during a pull, which… | `CYLSearchPageLoadCoordinator.refreshHandler` |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | Non-nil adds pull to refresh to `scrollView`, started by a drag that began at the top only, nil removes it. Called on each pull: reload the page here; the indicator ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft(… | `CYLSearchPageLoadCoordinator.refreshHandler` |
 | `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | A coordinator for the page in `container`, with the scroll view of the page and the address field when it has them. | `CYLSearchPageLoadCoordinator.new` (`container` is a widget, `scrollView` a `ScrollController`, `searchBarView` a `CYLSearchBarWidgetController`) |
 | `CYLSearchPageLoadCoordinator.pageStarted(_:)` | A page starts to load, a reload too (a web view's `didStartProvisionalNavigation`): the error page goes away, the field shows `url` and its stop button, the progress bar starts. A start that follows a failure of the same address reported… | `CYLSearchPageLoadCoordinator.pageStarted` |
 | `CYLSearchPageLoadCoordinator.progressChanged(_:)` | The load progress, 0 to 1 (a web view's `estimatedProgress`). Progress below 1 that arrives before `pageStarted(_:)` starts the loading state too. Ignored while the error page shows. | `CYLSearchPageLoadCoordinator.progressChanged` |
@@ -580,6 +581,7 @@ Rows: 625; counterpart 531, N/A 94, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchView.beginRefreshing()` | Starts the refresh of `resultsTableView`, as a pull would; calls `refreshHandler`. | `CYLSearchViewWidgetController.beginRefreshing` |
 | `CYLSearchView.endRefreshing()` | Stops the refresh of `resultsTableView`. | `CYLSearchViewWidgetController.endRefreshing` |
 | `CYLSearchView.setRefreshHandler(_:)` | The same pull-to-refresh on a scroll view of yours, such as the table of a screen whose navigation item holds a `the system search controller` (the Issue #1317 page): non-nil adds CYLTableViewPlaceHolder's normal header with the handler,… | N/A: takes a native scroll view of the caller; a Dart app has none to pass |
+| `CYLSearchView.setRefreshHandler(_:)` | `+setRefreshHandler:forScrollView:` with the place where a pull may start: `CYLRefreshTriggerModeOnEdge` lets only a drag that started at the top become a pull, which a page that scrolls far (a web view) wants; `CYLRefreshTriggerModeAnyw… | N/A: takes a native scroll view of the caller; a Dart app has none to pass |
 | `CYLSearchView.beginRefreshing(in:)` | Starts the refresh of a scroll view set up with `+setRefreshHandler:forScrollView:`. | N/A: takes a native scroll view of the caller; a Dart app has none to pass |
 | `CYLSearchView.endRefreshing(in:)` | Stops the refresh of a scroll view set up with `+setRefreshHandler:forScrollView:`. Call it on every completion path of the handler. | N/A: takes a native scroll view of the caller; a Dart app has none to pass |
 | `CYLSearchView.isRefreshing(in:)` | YES while a scroll view set up with `+setRefreshHandler:forScrollView:` refreshes. | N/A: takes a native scroll view of the caller; a Dart app has none to pass |

@@ -380,6 +380,7 @@ for swift, ref in (('trailingAccessoryView', f'{bar}.trailingAccessoryViews'),
                    ('leadingAccessoryViewMargins', f'{bar}.leadingViewMargins')):
     to(bar, swift, ref, 'the same member under its Flutter name')
 to(bar, 'setSearchButtonLook(_:)', f'{bar}.searchButtonItem', 'the look values of an item; the plugin sends them as that map')
+to(bar, 'tintColor', 'CYLSearchBarAppearance.tintColor', 'set through the bar appearance')
 to(bar, 'saveFieldLook()', f'{bar}.preset', 'declarative: a preset set back to null gives the field its look back')
 to(bar, 'segmentedControl', f'{bar}.scopeButtonTitles {bar}.onScopeButtonSelected', 'the selection crosses as an index')
 MANUAL[(bar, 'backgroundView')] = ('N/A: a native view; no native view handle crosses to Dart. Its color is '

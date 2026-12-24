@@ -32,7 +32,7 @@ Type aliases have no row: the one public alias, `CYLSearchBarViewMarginsProvider
 ## Table
 
 <!-- harmonyos-api-alignment:begin -->
-Rows: 625; implemented or N/A 625, TODO 0; score 100/100.
+Rows: 627; implemented or N/A 627, TODO 0; score 100/100.
 
 | iOS public API | Doc comment | HarmonyOS |
 | :--- | :--- | :--- |
@@ -137,6 +137,7 @@ Rows: 625; implemented or N/A 625, TODO 0; score 100/100.
 | `CYLSearchBarView.textFieldMargins` | The space around the field in points on top of `contentInsets`, in both states (Android `textFieldMargins`). Zero by default; `textFieldMarginsProvider` wins when it is set. It counts in the bar's height. | `CYLSearchBarView.textFieldMargins` |
 | `CYLSearchBarView.centersPlaceholder` | Whether the magnifier and the placeholder are centered in the field while the bar is not editing and has no text (the same knob as `CYLSearchBar.centersPlaceholder`). NO by default. | `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchBarView.appearanceStyle` | The style of the field, one `CYLSearchBarAppearance` for this bar and `CYLSearchBar`; nil by default (the bar keeps its own look). Assigning a style maps it onto `font`, `textColor`, `placeholderColor`, `placeholder`, `tintColor`, `searc… | `CYLSearchBarView.appearanceStyle` |
+| `CYLSearchBarView.tintColor` | — | `CYLSearchBarView.tintColor` |
 | `CYLSearchBarView.applyDefaultAppearance()` | Applies `CYLSearchBarAppearance.defaultAppearance` (the same method as `CYLSearchBar`). | `CYLSearchBarView.applyDefaultAppearance` |
 | `CYLSearchBarView.fieldBackgroundColor` | The field's background. `tertiarySystemFillColor` by default. | `CYLSearchBarView.fieldBackgroundColor` |
 | `CYLSearchBarView.fieldCornerRadius` | The field's corner radius; negative makes a capsule. 18 in a new bar (the navigation field look). | `CYLSearchBarView.fieldCornerRadius` |
@@ -454,7 +455,7 @@ Rows: 625; implemented or N/A 625, TODO 0; score 100/100.
 | `CYLSearchPageLoadCoordinator.progressHUD` | The progress bar over `container` (the `.topBar` style of CYLTableViewPlaceHolder's HUD): change its look through its `hud`. | `CYLSearchPageLoadCoordinator.progressHUD` |
 | `CYLSearchPageLoadCoordinator.errorPage` | The error page, shown over `container` while the load failed (`CYLSearchLoadErrorPage.isShowing`). | `CYLSearchPageLoadCoordinator.errorPage` |
 | `CYLSearchPageLoadCoordinator.retryHandler` | Called by the error page's Retry button and by `retry()`: load the failed address again here (a web view's `reload`). | `CYLSearchPageLoadCoordinator.retryHandler` |
-| `CYLSearchPageLoadCoordinator.refreshHandler` | Non-nil adds pull to refresh to `scrollView`, nil removes it. Called on each pull: reload the page here; the indicator ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft()`. No progress bar shows during a pull, which… | `CYLSearchPageLoadCoordinator.refreshHandler` |
+| `CYLSearchPageLoadCoordinator.refreshHandler` | Non-nil adds pull to refresh to `scrollView`, started by a drag that began at the top only, nil removes it. Called on each pull: reload the page here; the indicator ends with `pageFinished(_:)`, `pageFailed(_:description:)` or `pageLeft(… | `CYLSearchPageLoadCoordinator.refreshHandler` |
 | `CYLSearchPageLoadCoordinator.init(container:scrollView:searchBarView:)` | A coordinator for the page in `container`, with the scroll view of the page and the address field when it has them. | `new CYLSearchPageLoadCoordinator(…)` |
 | `CYLSearchPageLoadCoordinator.pageStarted(_:)` | A page starts to load, a reload too (a web view's `didStartProvisionalNavigation`): the error page goes away, the field shows `url` and its stop button, the progress bar starts. A start that follows a failure of the same address reported… | `CYLSearchPageLoadCoordinator.pageStarted` |
 | `CYLSearchPageLoadCoordinator.progressChanged(_:)` | The load progress, 0 to 1 (a web view's `estimatedProgress`). Progress below 1 that arrives before `pageStarted(_:)` starts the loading state too. Ignored while the error page shows. | `CYLSearchPageLoadCoordinator.progressChanged` |
@@ -572,6 +573,7 @@ Rows: 625; implemented or N/A 625, TODO 0; score 100/100.
 | `CYLSearchView.beginRefreshing()` | Starts the refresh of `resultsTableView`, as a pull would; calls `refreshHandler`. | `CYLSearchView.beginRefreshing` |
 | `CYLSearchView.endRefreshing()` | Stops the refresh of `resultsTableView`. | `CYLSearchView.endRefreshing` |
 | `CYLSearchView.setRefreshHandler(_:)` | The same pull-to-refresh on a scroll view of yours, such as the table of a screen whose navigation item holds a `the system search controller` (the Issue #1317 page): non-nil adds CYLTableViewPlaceHolder's normal header with the handler,… | `CYLSearchView.setRefreshHandler` |
+| `CYLSearchView.setRefreshHandler(_:)` | `+setRefreshHandler:forScrollView:` with the place where a pull may start: `CYLRefreshTriggerModeOnEdge` lets only a drag that started at the top become a pull, which a page that scrolls far (a web view) wants; `CYLRefreshTriggerModeAnyw… | `CYLSearchView.setRefreshHandler` |
 | `CYLSearchView.beginRefreshing(in:)` | Starts the refresh of a scroll view set up with `+setRefreshHandler:forScrollView:`. | `CYLSearchView.beginRefreshing` |
 | `CYLSearchView.endRefreshing(in:)` | Stops the refresh of a scroll view set up with `+setRefreshHandler:forScrollView:`. Call it on every completion path of the handler. | `CYLSearchView.endRefreshing` |
 | `CYLSearchView.isRefreshing(in:)` | YES while a scroll view set up with `+setRefreshHandler:forScrollView:` refreshes. | `CYLSearchView.isRefreshing` |
