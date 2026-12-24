@@ -3,6 +3,7 @@ package com.cyl.search
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Point
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Rect
@@ -165,17 +166,18 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         val host = container ?: return
         val params = bar.layoutParams as? FrameLayout.LayoutParams ?: return
         val insets = ViewCompat.getRootWindowInsets(host)
-        val location = IntArray(2)
-        host.getLocationInWindow(location)
-        val below = (host.rootView.height - (location[1] + host.height)).coerceAtLeast(0)
+        // Layout positions, so a page that scales or slides while it opens or leaves keeps its place; a page drawn from an
+        // overlay by a leaving transition keeps what it has.
+        val location = layoutPosition(host) ?: return
+        val below = (host.rootView.height - (location.y + host.height)).coerceAtLeast(0)
         val keyboard = animatedKeyboard ?: bottomOf(insets, WindowInsetsCompat.Type.ime())
         val side = geometry.bottomBarSideInset(host).toInt()
         val given = bar.contentInsets
         // Only what of the side insets the page does not already keep clear of (px; `contentInsets` are dp).
         val density = bar.resources.displayMetrics.density
         fun extra(px: Int) = (px.coerceAtLeast(0) / density + 0.5f).toInt()
-        val left = side + extra(dispatchedLeft - location[0] - host.paddingLeft)
-        val right = side + extra(dispatchedRight - (host.rootView.width - location[0] - host.width).coerceAtLeast(0) - host.paddingRight)
+        val left = side + extra(dispatchedLeft - location.x.coerceAtLeast(0) - host.paddingLeft)
+        val right = side + extra(dispatchedRight - (host.rootView.width - location.x - host.width).coerceAtLeast(0) - host.paddingRight)
         // `contentInsets.left` and `right` are the start and the end of the row.
         val rtl = host.layoutDirection == View.LAYOUT_DIRECTION_RTL
         val start = if (rtl) right else left
@@ -185,7 +187,9 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         // What a floating tab bar covers, measured from the page's bottom: the inset the page got when it is not just the
         // window's system bars, and the geometry's height (below API 35 the inset may never arrive).
         val dispatched = if (geometry.bottomBarCoveredHeightIsExact(host)) 0 else dispatchedBottom?.takeIf { it != windowBars } ?: 0
-        val pageCover = maxOf(dispatched, dp(geometry.bottomBarCoveredHeight(host)))
+        // Before the page's first layout `below` says nothing: the window's bars it was told of count, for the first frame.
+        val firstFrame = if (host.height == 0) minOf(dispatchedBottom ?: 0, windowBars) else 0
+        val pageCover = maxOf(dispatched, dp(geometry.bottomBarCoveredHeight(host)), firstFrame)
         val restingGap = dp(geometry.bottomBarRestingGap(host))
         val margin = bottomMargin(
             Cover(
@@ -229,16 +233,29 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
         if (bar.height == 0 || !list.isAttachedToWindow) return
         // The host changed the padding itself: that is the new base.
         if (list.paddingBottom != basePadding + addedPadding) basePadding = list.paddingBottom
-        val listAt = IntArray(2)
-        list.getLocationInWindow(listAt)
-        val barAt = IntArray(2)
-        bar.getLocationInWindow(barAt)
+        val listAt = layoutPosition(list) ?: return
+        val barAt = layoutPosition(bar) ?: return
         // The last row ends above the fade, not under it.
-        val covered = listAt[1] + list.height - barAt[1] + if (fadeColor != null) dp(FADE_HEIGHT) else 0
+        val covered = listAt.y + list.height - barAt.y + if (fadeColor != null) dp(FADE_HEIGHT) else 0
         val added = (covered - basePadding).coerceAtLeast(0)
         if (added == addedPadding && list.paddingBottom == basePadding + added) return
         addedPadding = added
         list.setPadding(list.paddingLeft, list.paddingTop, list.paddingRight, basePadding + added)
+    }
+
+    // Where the view's layout puts it below its root, by the parents, whatever scales or slides them; null when they do not
+    // end at the root (`ViewGroup.offsetDescendantRectToMyCoords` throws there).
+    private fun layoutPosition(of: View): Point? {
+        val root = of.rootView
+        val position = Point()
+        var at = of
+        while (at !== root) {
+            position.offset(at.left, at.top)
+            val parent = at.parent as? View ?: return null
+            position.offset(-parent.scrollX, -parent.scrollY)
+            at = parent
+        }
+        return position
     }
 
     private fun dp(value: Float): Int = (value * bar.resources.displayMetrics.density + 0.5f).toInt()

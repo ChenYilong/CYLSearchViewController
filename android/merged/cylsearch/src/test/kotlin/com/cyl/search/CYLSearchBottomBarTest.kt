@@ -120,11 +120,40 @@ class CYLSearchBottomBarTest {
         return x
     }
 
+    @Test
+    fun aPageSlidingOutToTheLeftKeepsItsSideMargins() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list)
+        settle(page, bar)
+        page.translationX = -300f
+        bar.viewTreeObserver.dispatchOnPreDraw()
+        assertEquals(12, bar.contentInsets.left)
+    }
+
+    @Test
+    fun aPageOpenedLaterStandsOverTheSystemBarInItsFirstFrame() {
+        val page = KeyboardPage(activity)
+        page.bars = 120
+        val window = FrameLayout(activity)
+        activity.setContentView(window)
+        layOut(activity.window.decorView)
+        val match = FrameLayout.LayoutParams.MATCH_PARENT
+        window.addView(page, FrameLayout.LayoutParams(match, match))
+        val bar = bar()
+        bar.installAtBottom(page, null)
+        val insets = WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(0, 0, 0, 120)).build()
+        ViewCompat.dispatchApplyWindowInsets(page, insets)
+        assertEquals(120 + px(16f), bottomMarginOf(bar))
+    }
+
     /** A page that ends 48 px above the window's bottom and reports the window's insets the test gives it. */
     private class KeyboardPage(context: android.content.Context) : FrameLayout(context) {
         var ime = 0
+        var bars = 0
 
         override fun getRootWindowInsets(): WindowInsets = WindowInsets.Builder()
+            .setInsets(WindowInsets.Type.systemBars(), android.graphics.Insets.of(0, 0, 0, bars))
             .setInsets(WindowInsets.Type.ime(), android.graphics.Insets.of(0, 0, 0, ime))
             .setVisible(WindowInsets.Type.ime(), ime > 0)
             .build()

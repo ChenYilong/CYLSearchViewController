@@ -199,8 +199,10 @@ TODO:
 - The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
   art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
 - Publishing the add-ons, and their names, are the owner's decision.
-- Per platform, not seen on a running build: Android the moving keyboard, and the keyboard on API 34 after the tab bar pin moves; HarmonyOS dark with a floating tab bar;
-  Flutter landscape; React Native flat, dark and landscape; large system text on every platform; the mini program on a phone.
+- Per platform, not seen on a running build: Android the moving keyboard, a page leaving or opening with a transition, and
+  the keyboard on API 34; HarmonyOS the changes after 5b7b3118 (the side margins while the keyboard opens and closes among
+  them) and dark with a floating tab bar; Flutter the light/dark switch, the keyboard and landscape; React Native flat, dark,
+  landscape, the keyboard and the side margins fix; large system text on every platform; the mini program on a phone.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 

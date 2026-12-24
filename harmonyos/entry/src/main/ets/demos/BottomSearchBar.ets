@@ -21,6 +21,11 @@ export struct BottomSearchBarPage {
     cylDemoUsesLiquidGlass() ? CYLTabBarStyleType.LiquidGlass : CYLTabBarStyleType.FlatDesign;
 
   aboutToAppear(): void {
+    // Debug (UI tests): `--ps CYLDebugQuery 29` sets the query from code, as an app restoring a search does.
+    const debugQuery = AppStorage.get<string>('CYLDebugQuery');
+    if (debugQuery !== undefined && debugQuery.length > 0) {
+      this.searchBar.setText(debugQuery, false);
+    }
     this.searchBar.navigationImage = $r('sys.symbol.arrow_clockwise');
     this.searchBar.navigationAccessibilityLabel = $r('app.string.demo_bottomSearchBar_reverse');
     this.searchBar.navigationHandler = () => {

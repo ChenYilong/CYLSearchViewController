@@ -32,7 +32,7 @@ gradle_retrying_downloads() {
   log="$(mktemp)"
   for attempt in 1 2 3; do
     status=0
-    sh ./gradlew --no-daemon --console=plain "$@" 2>&1 | tee "$log" || status=$?
+    bash ./gradlew --no-daemon --console=plain "$@" 2>&1 | tee "$log" || status=$?
     [[ "$status" -ne 0 ]] || break
     grep -Eq 'MavenArtifactFetcher|status code:? 429' "$log" || break
     [[ "$attempt" -lt 3 ]] || break

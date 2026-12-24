@@ -4583,7 +4583,8 @@ export struct CYLSearchBottomBarContainer {
    */
   @Param restingGap: number = 16;
   /**
-   * The distance from the page's sides (iOS `bottomBarSideInset(in:)`).
+   * The distance from the page's sides (iOS `bottomBarSideInset(in:)`). A value set while the keyboard is up is applied
+   * when it closes.
    */
   @Param sideInset: number = 12;
   /**
@@ -4631,6 +4632,17 @@ export struct CYLSearchBottomBarContainer {
     this.stop();
   }
 
+  // A tab bar publishes its height again only after the keyboard has closed, and `sideInset` follows with the next render:
+  // written at once, the inset would still be the one from the time the keyboard was up (21, 12, 21).
+  private applySideInsetAfterClosing(): void {
+    const generation = this.generation;
+    setTimeout(() => {
+      if (generation === this.generation && this.keyboardHeight <= 0) {
+        this.applySideInset();
+      }
+    }, 100);
+  }
+
   // Also when the keyboard closes: `sideInset` may have changed meanwhile without a change after it.
   private applySideInset(): void {
     const side = cylSearchBottomBarHeldSideInset(this.sideInset, this.heldSideInset ?? this.sideInset,
@@ -4657,7 +4669,9 @@ export struct CYLSearchBottomBarContainer {
       }
       const listener = (height: number): void => {
         this.keyboardHeight = height;
-        this.applySideInset();
+        if (height <= 0) {
+          this.applySideInsetAfterClosing();
+        }
         this.place();
       };
       win.on('keyboardHeightChange', listener);
