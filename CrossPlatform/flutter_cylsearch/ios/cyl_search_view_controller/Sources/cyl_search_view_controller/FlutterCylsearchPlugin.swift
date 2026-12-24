@@ -664,8 +664,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     private var appliedItems: [[String: Any]] = []
 
-    /// `navigationImage` and `navigationAccessibilityLabel`; a bar that was sent neither is left as it is. iOS draws
-    /// `navigationImage` as a template, in the bar's tint.
+    /// `navigationImage` and `navigationAccessibilityLabel`; a bar that was sent neither is left as it is.
     private func applyNavigationButton(_ options: [String: Any]) {
         let label = options["navigationAccessibilityLabel"] as? String
         if label != appliedNavigationLabel {

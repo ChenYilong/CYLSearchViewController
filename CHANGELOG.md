@@ -6,7 +6,7 @@
 - iOS: the BottomSearchBar style, in the optional component `CYLBottomSearchBar` (SwiftPM product; CocoaPods `CYLSearchViewController/BottomBar`), which brings CYLTabBarController. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`, with `navigationAccessibilityLabel` for VoiceOver) and `CYLSearchBottomBarGeometry`, which `CYLTabBarController` answers by default (liquid glass: 21 pt gap and side margin) and a host can override. The default style is unchanged. See docs/bottom-search-bar.md.
 - Android, HarmonyOS, Flutter (Android), React Native (Android, and iOS with the pod's `BottomBar` subspec) and the WeChat mini program: the BottomSearchBar style, in each core, with the room for a floating tab bar from an optional part, not published: the Android module `cylsearch-bottombar`, the HarmonyOS HAR `cyl-search-bottom-bar`, the Flutter package `cyl_search_bottom_bar`, and `cylBottomSearchBarRoom` in the React Native and mini program libraries. See docs/bottom-search-bar.md, "Other platforms".
 - React Native on iOS: the bar's ref takes `setText` (it did nothing before).
-- Flutter on iOS now reads `navigationImage`, `navigationAccessibilityLabel` and `onNavigationButtonTap`.
+- Flutter on iOS now reads `navigationImage`, `navigationAccessibilityLabel` and `onNavigationButtonTap`, and an ordinary bar now shows the button on iOS.
 - iOS 17.5: a pushed page's bar in the navigation bar with `focusesOnAppear` did not focus; it does now, when the push ends.
 
 ## 1.101.2, compared with `0.1.5`

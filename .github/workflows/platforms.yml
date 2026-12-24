@@ -81,6 +81,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            CrossPlatform/flutter_cylsearch/**/*.gradle.kts
+            android/merged/**/*.gradle.kts
+            android/merged/gradle.properties
+            android/merged/gradle/**
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable
