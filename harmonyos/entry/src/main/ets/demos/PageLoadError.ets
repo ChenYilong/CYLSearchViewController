@@ -48,6 +48,7 @@ export struct PageLoadErrorPage {
     Button(cylAppText(this.context, titleKey))
       .constraintSize({ minHeight: 44 })
       .id(id)
+      .accessibilityText(cylAppText(this.context, titleKey))
       .onClick(() => this.coordinator.pageFailed(null, cylAppText(this.context, detailKey)))
   }
 
@@ -56,6 +57,7 @@ export struct PageLoadErrorPage {
     Button(cylAppText(this.context, titleKey))
       .constraintSize({ minHeight: 44 })
       .id(id)
+      .accessibilityText(cylAppText(this.context, titleKey))
       .onClick(action)
   }
 
