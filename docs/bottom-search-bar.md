@@ -398,6 +398,24 @@ a turn to landscape and back asked for in code left the guide with its normal sh
 204)`, portrait `(0, 539, 402, 335)`), and a 6 s drag down the list took the keyboard and the bar down together to rest.
 So the turned case did not come up, and what the bar does during a drag while turned is still unverified.
 
+The device itself turned (2026-12-25, `XCUIDevice.shared.orientation` from a temporary UI test, iPad Pro 11-inch (M4)
+iPadOS 26.5 and iPhone 17 iOS 26.5, `dc5cc76`): the known limit above did not happen. The guide kept its normal shape in
+landscape and back in portrait, the bar and a plain view pinned to the guide agreed, and a slow drag of the list took the
+keyboard down and left the bar at rest, in landscape and in portrait. The limit is seen only after a rotation asked for
+in code.
+
+![iPad bottom search bar, the device turned](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-ipad-bottom-bar-device-rotation-2026-12-25.png) iPad Pro 11-inch (M4) simulator, iPadOS 26.5, Xcode 27.2, host macOS 27.4; commit dc5cc76 with a temporary readout, 2026-12-25 NZDT.
+
+Swipe back with the keyboard up on iOS 17.5 (2026-12-25, iPhone 15 simulator, `dc5cc76`, XCUITest
+`press(forDuration:thenDragTo:)` from x = 1; without a keyboard the same swipe pops the page):
+
+- "Bottom search bar": a cancelled swipe leaves the keyboard up and the bar 8 pt above it (bar 464 to 508, guide top 516,
+  as before the swipe); a finished one leaves no keyboard on the page below.
+- The page behind the Discover search bar: a cancelled swipe leaves the field in its place and the keyboard, dismissed by
+  the drag, down; a finished one leaves no keyboard.
+
+![iOS 17.5 swipe back with the keyboard up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios17-swipe-back-keyboard-2026-12-25.png) iPhone 15 simulator, iOS 17.5, Xcode 27.2, host macOS 27.4; commit dc5cc76 with a temporary readout, 2026-12-25 NZDT.
+
 The editing bar pinned with `pinToKeyboard(in:)` met the same fault (iPhone 17 iOS 26.5: y -520 to -472 in landscape,
 keyboard top 194). It now stands on the reported keyboard frame while the guide is turned. 2026-12-24,
 `testRotatingKeepsTheBarPinnedToTheKeyboardOverIt` on iPhone 17 iOS 26.5 and 27.2, iPhone 15 iOS 17.5 and iPad Pro
