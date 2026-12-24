@@ -90,13 +90,19 @@ class CYLSearchBottomBarTest {
         val bar = CYLSearchBarView.bottomSearchBar(context, "Search")
         fun colors() = Triple(bar.fieldBackgroundColor, bar.textField.currentTextColor, bar.textField.currentHintTextColor)
         val light = colors()
-        context.setTheme(androidx.appcompat.R.style.Theme_AppCompat_NoActionBar)
-        bar.dispatchConfigurationChanged(context.resources.configuration)
+        // As the Flutter plugin switches: a new theme, not one style laid over the other.
+        fun switchTo(style: Int) {
+            val theme = context.resources.newTheme()
+            theme.setTo(activity.theme)
+            theme.applyStyle(style, true)
+            context.theme.setTo(theme)
+            bar.dispatchConfigurationChanged(context.resources.configuration)
+        }
+        switchTo(androidx.appcompat.R.style.Theme_AppCompat_NoActionBar)
         val dark = colors()
         assertEquals(CYLSearchBottomBar.fillColor(true), dark.first)
         assertTrue(dark.second != light.second && dark.third != light.third)
-        context.setTheme(androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar)
-        bar.dispatchConfigurationChanged(context.resources.configuration)
+        switchTo(androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar)
         // One line each: the CI log names only the failing line.
         val again = colors()
         assertEquals("fill", light.first, again.first)

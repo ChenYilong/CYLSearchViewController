@@ -630,7 +630,11 @@ internal class CYLFlutterSearchBarView(context: Context, arguments: Map<String, 
         if (rethemed) {
             appliedBrightness = brightness
             (bar.context as? ContextThemeWrapper)?.let {
-                it.setTheme(themeFor(brightness))
+                // A new theme: setTheme lays the light one over the dark one, and what only the dark one defines stays.
+                val theme = it.resources.newTheme()
+                theme.setTo(it.baseContext.theme)
+                theme.applyStyle(themeFor(brightness), true)
+                it.theme.setTo(theme)
                 getView().dispatchConfigurationChanged(it.resources.configuration)
             }
         }
