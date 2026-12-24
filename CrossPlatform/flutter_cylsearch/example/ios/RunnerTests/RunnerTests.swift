@@ -18,8 +18,10 @@ class RunnerTests: XCTestCase {
     let arguments: [String: Any] = ["bottomSearchBarStyle": true, "embedsInNavigationBar": false]
     let view = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: arguments,
                                        channel: FlutterMethodChannel(name: "RunnerTests", binaryMessenger: engine.binaryMessenger))
+    let fill = view.bar.fieldBackgroundColor
     let border = view.bar.fieldBorderColor
-    view.apply(arguments.merging([
+    let changed = arguments.merging(["placeholder": "Changed"]) { _, new in new }
+    view.apply(changed.merging([
       "showsSearchButton": true,
       "appearance": ["fieldBackgroundColor": 0xFF00FF00],
       "options": ["navigationImage": "assets/tab_list.png"],
@@ -28,9 +30,11 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(view.bar.fieldBackgroundColor, UIColor(red: 0, green: 1, blue: 0, alpha: 1))
     XCTAssertEqual(view.bar.fieldBorderColor, border)
     XCTAssertEqual(view.bar.navigationImage?.renderingMode, .alwaysTemplate)
-    // A removed appearance gives the style's look back.
-    view.apply(arguments)
-    XCTAssertNotEqual(view.bar.fieldBackgroundColor, UIColor(red: 0, green: 1, blue: 0, alpha: 1))
+    // A removed appearance gives the style's look back and keeps the app's newer placeholder.
+    view.apply(changed)
+    XCTAssertEqual(view.bar.fieldBackgroundColor, fill)
+    XCTAssertEqual(view.bar.fieldBorderColor, border)
+    XCTAssertEqual(view.bar.placeholder, "Changed")
     XCTAssertNil(view.bar.appearanceStyle)
   }
 

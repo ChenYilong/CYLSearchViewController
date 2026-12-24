@@ -5949,14 +5949,14 @@ decided). Found by name search in the pinned sources, not by building against th
   ChenYilong/feat-bottom-search-bar, do not merge." (English already.)
 - Acceptance: 100 when every row is fixed, tested and seen on the simulator; 60 when the code and unit tests are done.
 - Status: code, Jest (139 of 139), `tsc` of `src`, `flutter test` (138 and 16) and the tables done; the simulator runs
-  wait for a free Mac.
+  were done later on iOS 26.5 (the 17:30 line below).
 - 2026-12-24 12:57 NZDT: no build window in 45 minutes (0 to 0.4% idle, other `xcodebuild` runs), so nothing was built or
   run on iOS. To do: both wrappers on iPhone 17 iOS 27.2 as the dispatch lists, `RunnerTests` with a local path override,
   the core test, the new pictures.
 - Flutter and the optional component (plan): `CYLBottomSearchBar` belongs to the optional package
   `flutter_cylsearch_bottombar`, with an iOS plugin of its own that links the product once a release has it; the plugin
-  `flutter_cylsearch` looks for the factory at run time (UNVERIFIED: never run with the component present that way) and
-  does not depend on the product.
+  `flutter_cylsearch` looks for the factory at run time (run on 2026-12-24 with the product linked by the plugin's own
+  package; UNVERIFIED when the optional package or the app links it) and does not depend on the product.
 - 2026-12-24 17:30 NZDT, on iPhone 17 iOS 26.5 at `3f51051` (Xcode 27.2, macOS 27.4): Flutter `RunnerTests` with a local
   override that has the component: `** TEST SUCCEEDED **` (2 tests, 1 skipped, 0 failures,
   `testBottomBarKeepsItsLookThroughAnUpdate` passed); with the published 0.1.5: `** TEST SUCCEEDED **` (2 tests, 1
@@ -5965,3 +5965,9 @@ decided). Found by name search in the pinned sources, not by building against th
   142 of 142, `flutter test` 139 and 18, `flutter analyze` clean, tables unchanged after merging `a9bcf63`. Open: the
   React Native bar lags behind the keyboard; the React Native example's tab bar keeps its capsule look in flat, so its flat
   values are the search bar's own geometry; the pictures are not published; the core test was not rerun here.
+- 2026-12-24 18:30 NZDT, the two faults above fixed on iPhone 17 iOS 26.5: the React Native bar rides in the keyboard's
+  own animation (at least 8.3 pt above it in every recorded frame of a rise, also with JavaScript blocked for 500 ms) and
+  the example builds the flat tab bar (83 pt high; sides 12, gap 16, keyboard 8). Flutter: the strip reaches the page
+  bottom under the keyboard and a removed appearance keeps the app's placeholder; `RunnerTests` `** TEST SUCCEEDED **`
+  (2 tests, 1 skipped). Jest 143 of 143, `flutter test` 140 and 18, tables unchanged. Open: publishing the pictures; the
+  React Native recycling change and iOS 27.2 (UNVERIFIED); the plus button over its title in flat (owner's choice).

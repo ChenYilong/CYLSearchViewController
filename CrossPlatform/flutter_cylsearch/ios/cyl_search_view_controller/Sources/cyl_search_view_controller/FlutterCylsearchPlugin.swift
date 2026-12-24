@@ -451,7 +451,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             bar = bottom
             bar.frame = frame
             ownsLook = true
-            styleLook = bar.dictionaryWithValues(forKeys: ["textColor", "placeholderColor", "placeholder", "searchIcon",
+            styleLook = bar.dictionaryWithValues(forKeys: ["textColor", "placeholderColor", "searchIcon",
                 "fieldBackgroundColor", "fieldBackgroundImage", "fieldBorderColor", "fieldBorderWidth", "fieldCornerRadius",
                 "cancelButtonTitle", "backgroundColor"])
         } else {

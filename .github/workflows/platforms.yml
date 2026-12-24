@@ -84,6 +84,8 @@ jobs:
           cache: gradle
           cache-dependency-path: |
             CrossPlatform/flutter_cylsearch/**/*.gradle.kts
+            CrossPlatform/flutter_cylsearch/example/android/gradle.properties
+            CrossPlatform/flutter_cylsearch/example/android/gradle/wrapper/gradle-wrapper.properties
             android/merged/**/*.gradle.kts
             android/merged/gradle.properties
             android/merged/gradle/**

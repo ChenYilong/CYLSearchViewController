@@ -186,7 +186,8 @@ On Flutter, React Native and the mini program the bar draws 12 of the side dista
 no effect. On iOS the Flutter and React Native add-ons take UIKit's
 tab bar (49 plus the safe area) as the covered height, and the Flutter demo is not offered until a release has the
 component. Measured on 2026-12-24 (commit 3f51051, iPhone 17 iOS 26.5 Simulator, React Native and Flutter, light and
-dark; the Flutter values come from a build copy with the demo shown and that local override): sides 21 in glass and 12 flat, gap above the tab bar 21 and 16, gap above the keyboard 8. The React Native
+dark; the Flutter values come from a build copy with the demo shown and `flutter_cylsearch`'s own package linking the product through a local path
+override): sides 21 in glass and 12 flat, gap above the tab bar 21 and 16, gap above the keyboard 8. The React Native
 keyboard rider on iOS (2026-12-24, iPhone 17 iOS 26.5, liquid glass, notification duration 0.383 s, curve 7): in every
 recorded frame of a rise the bar is at least 8.3 pt above the keyboard, also with the JavaScript thread blocked for
 500 ms (the strip then comes late); in a fall the gap grows with the keyboard's way out, to 100.7 pt at most (104 at
@@ -212,8 +213,9 @@ TODO:
 - Publishing the add-ons, and their names, are the owner's decision.
 - Per platform, not seen on a running build: Android the moving keyboard, a page leaving or opening with a transition, and
   the keyboard on API 34; HarmonyOS the changes after 5b7b3118 (the side margins while the keyboard opens and closes among
-  them) and dark with a floating tab bar; Flutter the light/dark switch, the keyboard and landscape; React Native flat, dark,
-  landscape, the keyboard and the side margins fix; large system text on every platform; the mini program on a phone.
+  them) and dark with a floating tab bar; Flutter (Android) the light/dark switch, the keyboard and landscape; React Native (Android)
+  flat, dark, landscape, the keyboard and the side margins fix; on iOS, Flutter in landscape, iOS 27.2 for both wrappers, and
+  the React Native view's return from a bottom bar to an ordinary one when Fabric recycles it (UNVERIFIED); large system text on every platform; the mini program on a phone.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 

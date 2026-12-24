@@ -431,7 +431,11 @@ function Screens() {
   ) : null;
   return (
     <SafeAreaView
-      style={[styles.fill, palette.page]}
+      // The bottom search bar demo is a plain page, under the status bar too.
+      style={[
+        styles.fill,
+        showsBottomBar ? { backgroundColor: palette.background } : palette.page,
+      ]}
       edges={['top', 'left', 'right']}
     >
       <View style={styles.fill}>

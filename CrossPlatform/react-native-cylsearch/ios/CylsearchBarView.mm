@@ -427,7 +427,7 @@ using namespace facebook::react;
   }
   _bar.delegate = self;
   _bar.embedsInNavigationBar = NO;
-  _styleLook = _ownsLook ? [_bar dictionaryWithValuesForKeys:@[@"textColor", @"placeholderColor", @"placeholder",
+  _styleLook = _ownsLook ? [_bar dictionaryWithValuesForKeys:@[@"textColor", @"placeholderColor",
       @"searchIcon", @"fieldBackgroundColor", @"fieldBackgroundImage", @"fieldBorderColor", @"fieldBorderWidth",
       @"fieldCornerRadius", @"cancelButtonTitle", @"backgroundColor"]] : nil;
   _navigationOptions = nil;
