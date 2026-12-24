@@ -5952,8 +5952,15 @@ decided). Found by name search in the pinned sources, not by building against th
   wait for a free Mac.
 - 2026-12-24 12:57 NZDT: no build window in 45 minutes (0 to 0.4% idle, other `xcodebuild` runs), so nothing was built or
   run on iOS. To do: both wrappers on iPhone 17 iOS 27.2 as the dispatch lists, `RunnerTests` with a local path override,
-  the core test, `pod install` for `Podfile.lock`, the new pictures.
+  the core test, the new pictures.
 - Flutter and the optional component (plan): `CYLBottomSearchBar` belongs to the optional package
   `flutter_cylsearch_bottombar`, with an iOS plugin of its own that links the product once a release has it; the plugin
   `flutter_cylsearch` looks for the factory at run time (UNVERIFIED: never run with the component present that way) and
   does not depend on the product.
+- 2026-12-24 17:30 NZDT, on iPhone 17 iOS 26.5 at `3f51051` (Xcode 27.2, macOS 27.4): Flutter `RunnerTests` with a local
+  override that has the component: `** TEST SUCCEEDED **` (2 tests, 1 skipped, 0 failures,
+  `testBottomBarKeepsItsLookThroughAnUpdate` passed); with the published 0.1.5: `** TEST SUCCEEDED **` (2 tests, 1
+  skipped, 0 failures); React Native Release and Flutter Debug app: `** BUILD SUCCEEDED **`. Flutter left the splash
+  screen in 3 of 3 cold starts. Demos in glass and flat, light and dark: measured values in `bottom-search-bar.md`. Jest
+  142 of 142, `flutter test` 139 and 18, `flutter analyze` clean, tables unchanged after merging `a9bcf63`. Open: the
+  React Native bar lags behind the keyboard; the pictures are not published; the core test was not rerun here.
