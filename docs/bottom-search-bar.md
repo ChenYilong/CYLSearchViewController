@@ -207,6 +207,13 @@ is open: not tried by a real rotation (2026-12-24: `devicectl device orientation
 Device Hub listed no device, `axe rotate` does not drive this simulator). On iPhone 17 (iOS 27.2) and iPhone 15 (iOS 17.5) the bar stays 8 pt above the keyboard
 (`testRotatingWithTheKeyboardUpKeepsTheBarOverIt`, skipped on the iPad).
 
+The same shape on iPhone 17, iOS 26.5, Xcode 26.6, in [the CI job on `master` `f07e8ae`](https://github.com/ChenYilong/CYLSearchViewController/actions/runs/51446138765/job/158976393979):
+the bar's bottom edge was -480 in landscape (expected 186) and 464 back in portrait (expected 531), which puts the guide's
+top at -472 and 472. The window had turned and the reported keyboard frame was right. Whether that guide was turned or only
+late is not shown by that log. UNVERIFIED for a rotation by hand, and UNVERIFIED for the code that answers it: while a
+docked keyboard is reported and the guide is not as wide as the host view, the bar stands on the reported keyboard frame
+(`CYLSearchBottomBar.isTurned`).
+
 UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
 
 Interactive swipe back with the keyboard up (2026-12-24, `aa46f0e`, iPhone 17 iOS 27.2, `axe swipe` from the left edge,

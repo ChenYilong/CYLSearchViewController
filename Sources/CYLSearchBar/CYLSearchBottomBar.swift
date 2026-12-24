@@ -96,6 +96,9 @@ extension CYLSearchBarView {
         }
         let bottom = bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -CYLSearchBottomBar.restingGap)
         bottomBar.bottomConstraint = bottom
+        // Used instead of the guide while that is turned. A scroll view's own bottom anchor is its content's.
+        let visibleBottom = (view as? UIScrollView)?.frameLayoutGuide.bottomAnchor ?? view.bottomAnchor
+        bottomBar.keyboardFrameConstraint = bottomAnchor.constraint(equalTo: visibleBottom)
         bottomBar.keyboard = CYLSearchKeyboardOverlap(host: { [weak view] in view }, changed: { [weak self] in
             self?.bottomBarKeyboardChanged()
         })
@@ -183,6 +186,8 @@ final class CYLSearchBottomBar {
 
     var fadeColor: UIColor? = .systemBackground
     var bottomConstraint: NSLayoutConstraint?
+    // Active in place of `bottomConstraint` while `keyboardLayoutGuide` is turned under a docked keyboard.
+    var keyboardFrameConstraint: NSLayoutConstraint?
     var keyboard: CYLSearchKeyboardOverlap?
     var isKeyboardUp = false
     var room: ((UIView) -> CYLSearchBottomBarRoom?)?
@@ -253,7 +258,21 @@ final class CYLSearchBottomBar {
             let gap = room?.restingGap ?? Self.restingGap
             constant = -(max(0, covered - host.safeAreaInsets.bottom) + gap)
         }
-        if let bottomConstraint, abs(bottomConstraint.constant - constant) > 0.1 { bottomConstraint.constant = constant }
+        // After a rotation with the keyboard up, iPadOS 26.5 (and, by a CI run, iOS 26.5 on iPhone) can leave the guide
+        // turned by 90 degrees: the bar then stands on the keyboard frame UIKit reported.
+        let overlap = keyboard?.dockedOverlap ?? 0
+        let fromFrame = isKeyboardUp && overlap > host.safeAreaInsets.bottom
+            && Self.isTurned(guide: host.keyboardLayoutGuide.layoutFrame, hostWidth: host.bounds.width)
+        if fromFrame { constant = -(overlap + Self.keyboardGap) }
+        let used = fromFrame ? keyboardFrameConstraint : bottomConstraint
+        let unused = fromFrame ? bottomConstraint : keyboardFrameConstraint
+        if let used {
+            if abs(used.constant - constant) > 0.1 { used.constant = constant }
+            if !used.isActive {
+                unused?.isActive = false
+                used.isActive = true
+            }
+        }
         guard room != nil || hasRoomSides else { return }
         hasRoomSides = room != nil
         let side = room?.sideInset ?? Self.sideMargin
@@ -261,6 +280,12 @@ final class CYLSearchBottomBar {
             bar.contentInsets.left = side
             bar.contentInsets.right = side
         }
+    }
+
+    // A docked keyboard's guide is as wide as the view it belongs to. Not the heights: during an interactive drag the
+    // guide is lower than the reported keyboard, and there the bar follows the guide.
+    nonisolated static func isTurned(guide: CGRect, hostWidth: CGFloat) -> Bool {
+        abs(guide.width - hostWidth) > 0.5
     }
 
     // Under a hidden tab bar of its own, a visible outer one begins below the safe area line: the fade goes down to it.
@@ -335,6 +360,7 @@ final class CYLSearchBottomBar {
         tabBarObservation = nil
         observedTabBar = nil
         bottomConstraint = nil
+        keyboardFrameConstraint = nil
         room = nil
         isKeyboardUp = false
         opaqueRect = nil

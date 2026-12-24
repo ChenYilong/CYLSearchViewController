@@ -1,7 +1,7 @@
 import XCTest
 import UIKit
 import CYLBottomSearchBar
-import CYLSearchViewController
+@testable import CYLSearchViewController
 import CYLTabBarController
 @testable import CYLSearchExample
 
@@ -474,6 +474,16 @@ final class CYLSearchBottomBarTests: XCTestCase {
         return bar
     }
 
+    func testAGuideAsWideAsTheHostIsNotTurned() {
+        let isTurned = CYLSearchBottomBar.isTurned
+        XCTAssertFalse(isTurned(CGRect(x: 0, y: 539, width: 402, height: 335), 402))
+        // Lower than the keyboard, as during an interactive drag.
+        XCTAssertFalse(isTurned(CGRect(x: 0, y: 700, width: 402, height: 174), 402))
+        // As the CI run and the iPad run showed it.
+        XCTAssertTrue(isTurned(CGRect(x: 0, y: -472, width: 402, height: 874), 874))
+        XCTAssertTrue(isTurned(CGRect(x: 870, y: 376, width: 340, height: 834), 834))
+    }
+
     // The keyboard's notifications during a rotation can come before the screen's bounds change.
     func testRotatingWithTheKeyboardUpKeepsTheBarOverIt() throws {
         // iPadOS 26.5 leaves `keyboardLayoutGuide` turned by 90 degrees after a rotation asked for in code, also for a
@@ -487,6 +497,16 @@ final class CYLSearchBottomBarTests: XCTestCase {
         _ = show(page)
         let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
         bar.installAtBottom(of: page, scrollView: nil)
+        // A view with no code of the library on the same guide: its printed frame tells UIKit's behaviour from ours.
+        let plain = UIView()
+        plain.translatesAutoresizingMaskIntoConstraints = false
+        page.view.addSubview(plain)
+        NSLayoutConstraint.activate([
+            plain.leadingAnchor.constraint(equalTo: page.view.leadingAnchor),
+            plain.widthAnchor.constraint(equalToConstant: 60),
+            plain.heightAnchor.constraint(equalToConstant: 4),
+            plain.bottomAnchor.constraint(equalTo: page.view.keyboardLayoutGuide.topAnchor),
+        ])
         spin()
         var shown = try raiseKeyboard(for: bar.textField)
         let name = UIResponder.keyboardDidShowNotification
@@ -507,9 +527,19 @@ final class CYLSearchBottomBarTests: XCTestCase {
             } else {
                 XCTAssertFalse(landscape, "turned back")
             }
-            let keyboard = window.convert(shown, from: window.screen.coordinateSpace)
-            XCTAssertEqual(bottomConstant(bar, in: page.view), -8, "landscape \(landscape)")
-            let maxY = bar.convert(bar.bounds, to: window).maxY
+            // A busy machine shows the keyboard late: wait for the place itself.
+            let start = Date()
+            var keyboard = CGRect.zero
+            var maxY: CGFloat = 0
+            repeat {
+                keyboard = window.convert(shown, from: window.screen.coordinateSpace)
+                maxY = bar.convert(bar.bounds, to: window).maxY
+                if abs(maxY - (keyboard.minY - 8)) <= 0.5 { break }
+                spin(0.5)
+            } while Date().timeIntervalSince(start) < 10
+            print("CYLRotation landscape=\(landscape) window=\(window.bounds.size) "
+                + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) keyboard=\(keyboard) barMaxY=\(maxY) "
+                + "plain=\(plain.frame) waited=\(String(format: "%.1f", Date().timeIntervalSince(start)))")
             XCTAssertEqual(maxY, keyboard.minY - 8, accuracy: 0.5, "landscape \(landscape)")
         }
     }
