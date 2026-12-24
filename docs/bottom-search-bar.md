@@ -290,19 +290,25 @@ TODO:
   highlights but its page does not open on 17.5, cause not found.
 - 2026-12-25, both wrappers with newer CYLTabBarController (pull request 898), build copies only, our pins unchanged. The
   two lines named above are at `CYLTabBarHostView.swift:669` and `:673` in `1.101.1` too, the tag the React Native example
-  builds on macOS (`b10d4702` is Flutter's pin). `b7791ed7`, unchanged, iOS 17.5: the tab bar is still missing. `d591ae28`
+  builds on macOS (`b10d4702` is Flutter's pin). `b7791ed7`, unchanged, iOS 17.5: the tab bar is still missing, and FlatDesign
+  still crashes at launch. `d591ae28`
   stores both blocks as block objects (the two casts) and both examples build with it unchanged. On iPhone 15 iOS 17.5,
   React Native and Flutter, the bar shows in liquid glass and FlatDesign, liquid glass tabs switch, and a tap on the plus
   button highlights its title but opens no page. On iOS 26.5 (React Native) the plus page opens in liquid glass, and the
   title under the plus button is whole in FlatDesign. ![React Native tab bar on iOS 17.5, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-rn-pr898-20261225.png)
-  React Native and Flutter examples, iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit 100404d with
+  The picture shows the React Native example only: iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit 100404d with
   CYLTabBarController b7791ed7 and d591ae28; 2026-12-25 NZDT.
-- TODO, FlatDesign, not only iOS 17.5 and not new: a tap on a tab moves the highlight but the page stays. Seen on iOS 17.5
+  In liquid glass on 17.5 the plus button covers the top of its title.
+- TODO, FlatDesign, not only iOS 17.5: a tap on a tab or the plus button moves the highlight but the page stays. Also with
+  the pinned `1.101.1`, so not from pull request 898; not compared with its master or the native example. Seen on iOS 17.5
   (both wrappers, `d591ae28`) and iOS 26.5 (React Native with the pinned `1.101.1`, style saved at launch or switched while
-  running). This replaces "tabs switch" above for FlatDesign. Cause and repository not located.
+  running). This replaces "tabs switch" above for FlatDesign. Cause and repository not located. As with the plus page on
+  17.5, the native highlight moves while the example's page stays, in both wrappers (an observation, not a cause).
 - For the change of the pin: the Flutter plugin takes the native library from the `CYLTabBarController-Swift` mirror
   (`from: "1.100.4"`), so a Dart path override alone does not change it, and the example's `ios/CYLTabBarTraits` package
-  turns on the Rive and SVGA traits on that same URL.
+  turns on the Rive and SVGA traits on that same URL. The `d591ae28` Flutter build pointed both manifests at a local
+  checkout; `CollectionViewClassifyMenu-Swift` and `CYLTableViewPlaceHolder-Swift` also name the mirror, so SwiftPM warns
+  of a conflicting package identity.
 - 2026-12-25, a failed page load on the address page ends at the bottom safe area in all three examples (Flutter, React
   Native, native iOS `CYLSearchAddressDemoViewController.swift`, `safeAreaLayoutGuide.bottomAnchor`): no change.
 
