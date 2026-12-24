@@ -75,6 +75,7 @@ class CYLSearchBottomBarTest {
         val bar = CYLSearchBarView(activity)
         bar.embedInToolbar(androidx.appcompat.widget.Toolbar(activity))
         bar.applyBottomSearchBarStyle()
+        bar.navigationImage = ColorDrawable(0)
         (bar.parent as ViewGroup).removeView(bar)
         assertFalse(bar.embedsInToolbar)
         layOut(bar)
@@ -96,7 +97,11 @@ class CYLSearchBottomBarTest {
         assertTrue(dark.second != light.second && dark.third != light.third)
         context.setTheme(androidx.appcompat.R.style.Theme_AppCompat_Light_NoActionBar)
         bar.dispatchConfigurationChanged(context.resources.configuration)
-        assertEquals(light, colors())
+        // One line each: the CI log names only the failing line.
+        val again = colors()
+        assertEquals("fill", light.first, again.first)
+        assertEquals("text", light.second, again.second)
+        assertEquals("hint", light.third, again.third)
     }
 
     private fun left(view: View, root: View): Int {
