@@ -388,6 +388,10 @@ screenshots during and after the gesture):
 Open: the same on iOS 17.5. There `axe` delivers a swipe from the edge as a plain touch (a row is highlighted), so no
 swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`).
 
+A pushed page's search bar takes the focus on iOS 17.5 (2026-12-25, iPhone 15 simulator, the example built at
+`a10317b`, driven with `axe`): on the Discover tab one tap on the search bar opened the page with the keyboard up, and a
+letter typed without a second tap went into the field.
+
 ## Verified (2026-12-23, simulators)
 
 - `CYLSearchBottomBarTests` on iPadOS 26.5 (iPad Pro 11-inch): 12 of 12 at `0bd2eba`.
