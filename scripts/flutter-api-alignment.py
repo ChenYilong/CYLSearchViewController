@@ -409,9 +409,10 @@ to(settings, 'init(view:loadImage:@escaping:)', f'{page}.new', 'images are asset
 to(settings, 'apply(_:)', f'{page}.new', 'rebuild the widget with other parameters')
 to(settings, 'state()', f'{driver}.isActive {driver}.isRefreshing {driver}.isEmptyViewShowing {driver}.searchBarMaxY '
    f'{driver}.filteredSuggestions {driver}.listsContent {driver}.history', 'one call per value')
-ANDROID_ONLY |= {f'{bar}.{name}' for name in ('showsCancelButtonWhenEditing', 'alwaysEnablesCancelButton',
-                                               'usedAsTableHeaderView', 'scopeButtonTitles')} | {
-    f'{calls}.goBack', f'{calls}.submitFromKeyboard', f'{driver}.listsContent', f'{page}.clearsQueryOnClose'}
+# The page's address: the iOS plugin has the string "url" as a keyboard type, which the text search takes for this member.
+ANDROID_ONLY |= {f'{bar}.{name}' for name in ('alwaysEnablesCancelButton', 'usedAsTableHeaderView', 'scopeButtonTitles')} | {
+    f'{calls}.goBack', f'{calls}.submitFromKeyboard', f'{driver}.listsContent', f'{page}.clearsQueryOnClose',
+    'CYLSearchPageLoadState.url'}
 
 # The search icon that follows a page load, the engines, the HUD and the address of the field (Android bridge and Dart only).
 ICON = f'{bar}.searchIconLoadProgress'
