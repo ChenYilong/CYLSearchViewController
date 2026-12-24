@@ -5968,6 +5968,13 @@ decided). Found by name search in the pinned sources, not by building against th
 - 2026-12-24 18:30 NZDT, the two faults above fixed on iPhone 17 iOS 26.5: the React Native bar rides in the keyboard's
   own animation (at least 8.3 pt above it in every recorded frame of a rise, also with JavaScript blocked for 500 ms) and
   the example builds the flat tab bar (83 pt high; sides 12, gap 16, keyboard 8). Flutter: the strip reaches the page
-  bottom under the keyboard and a removed appearance keeps the app's placeholder; `RunnerTests` `** TEST SUCCEEDED **`
-  (2 tests, 1 skipped). Jest 143 of 143, `flutter test` 140 and 18, tables unchanged. Open: publishing the pictures; the
-  React Native recycling change and iOS 27.2 (UNVERIFIED); the plus button over its title in flat (owner's choice).
+  bottom under the keyboard (seen in the glass demo with the keyboard up, screenshot of 18:29) and a removed appearance
+  keeps the app's placeholder; `RunnerTests` `** TEST SUCCEEDED **` (2 tests, 1 skipped) with the local override that has
+  the component, `testBottomBarKeepsItsLookThroughAnUpdate` passed. Jest 143 of 143, `flutter test` 140 and 18, tables unchanged. Open: publishing the pictures; the
+  React Native recycling change and iOS 27.2 (UNVERIFIED); the plus button over its title in flat (addressed in the next entry).
+- 2026-12-24 20:35 NZDT, on iPhone 17 iOS 26.5 (Xcode 27.2, macOS 27.4): the flat plus button is raised by 16 on iOS in
+  both wrapper examples and React Native keeps an appearance's placeholder (tried: appearance only, another prop changed, appearance removed, prop
+  set, prop removed, appearance added again, both set, prop removed with the appearance kept). React Native glass: touches
+  through the full-page rider and the list at its end behave as expected; after filtering at the end, hiding the keyboard
+  moves the rows about 240 pt in one frame (not fixed). Flat: the button overlaps the field by about 3 pt and Flutter cuts
+  the ends of its title. Pictures published (commit 4c6766b). Open: a page inside a `KeyboardAvoidingView` (`raised`).
