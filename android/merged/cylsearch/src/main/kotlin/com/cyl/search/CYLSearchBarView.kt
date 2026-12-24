@@ -384,12 +384,12 @@ class CYLSearchBarView @JvmOverloads constructor(
     /**
      * The back button before the bar (`showsBackForwardButtons`); taps call `searchBarViewBackButtonClicked`.
      */
-    val backButton: TextView = chevronButton("‹", "back")
+    val backButton: TextView = chevronButton("‹", context.getString(R.string.cyl_search_back))
 
     /**
      * The forward button after the bar (`showsBackForwardButtons`); taps call `searchBarViewForwardButtonClicked`.
      */
-    val forwardButton: TextView = chevronButton("›", "forward")
+    val forwardButton: TextView = chevronButton("›", context.getString(R.string.cyl_search_forward))
 
     /**
      * Shows the back button on the left and the forward button on the right of the bar (the URL style of a web view's
