@@ -5891,7 +5891,8 @@ script also rejects a root-level tab bar dependency, the documentation coverage 
 
 ### CYLTabBar as the bottom bar's optional component: what is known (2026-12-24)
 
-Not started. Registry answers on 2026-12-24 (HTTP status of the package page, contents not read): Maven Central
+Built later the same day (docs/bottom-search-bar.md, "Room for a floating tab bar: the optional add-ons"); what was
+known before. Registry answers on 2026-12-24 (HTTP status of the package page, contents not read): Maven Central
 `io.github.chenyilong:cyl-tab-bar-controller` 200, pub.dev `cyl_tab_bar_controller` 200, npm
 `cyl-tab-bar-controller-react-native` and `cyl-tab-bar-controller-miniprogram` 200; ohpm `cyl-tab-bar-controller` 404 at
 the address tried (UNVERIFIED as absence). Whether each public API exposes style, height and margins to a consumer is
@@ -5911,8 +5912,8 @@ not checked for this.
 
 ### CYLTabBar component: not built, what each pinned tab bar exposes (2026-12-24)
 
-No optional module was added on any platform: it moves public API into new published packages, and their names and
-publishing are not decided. Found by name search in the pinned sources, not by building against them:
+Superseded the same day: every platform has its add-on now, none published (their names and publishing are not
+decided). Found by name search in the pinned sources, not by building against them:
 
 - Android: `CYLTabBarController.tabBarStyleType` and `tabBarHeight`; the bar also dispatches its height as insets. Buildable.
 - HarmonyOS: `CYLTabBarStyleType` and `CYLTabBarDefaultHeight`; the floating bar's height is published as
@@ -5934,4 +5935,4 @@ publishing are not decided. Found by name search in the pinned sources, not by b
   needs a published package name you cannot create, or a CYLTabBarController repo change, report that platform to me
   instead of editing the repo."
 - **Acceptance**: 100 = the rows closed with tests or runs, except 15 and 28. 60 = rows 1 to 10 closed or reported blocked.
-- **Status** (2026-12-24): started.
+- **Status** (2026-12-24): rows 1 to 10 done and scored 88.7 at 41eb658d; the 21 rows of that score are being closed.
