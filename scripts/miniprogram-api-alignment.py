@@ -56,6 +56,7 @@ COMPONENT = {
     ('CYLSearchBarView', 'installAtBottom(of:scrollView:)'): '`<cyl-search-bar bottomSearchBarStyle bottomInset>` (fixes itself at the page\'s bottom; `bind:bottominsetchange` gives the list its inset)',
     ('CYLSearchBarView', 'pinToKeyboard(in:)'): '`<cyl-search-bar pinsToKeyboard>` (fixed at the page\'s bottom, lifted by `wx.onKeyboardHeightChange`)',
     ('CYLSearchBarView', 'autocorrectionType'): 'N/A: the mini program `<input>` has no autocorrection trait',
+    ('CYLSearchView', 'setRefreshHandler(_:)'): '`CYLSearchView.setRefreshHandler` (no `triggerMode` argument: the pull gesture is in CYLTableViewPlaceHolder, see docs/web-view-support.md)',
     ('CYLSearchBarView', 'tintColor'): '`CYLSearchBarAppearance.tintColor` (set through the bar appearance)',
     ('CYLSearchBarView', 'tintColorDidChange()'): 'N/A: no inherited tint in the mini program (`searchIndicatorColor` and the colors are properties)',
     ('CYLSearchView', 'safeAreaInsetsDidChange()'): 'N/A: `<cyl-search>` reads the safe area from the navigation metrics (`CYLSearchResources`)',

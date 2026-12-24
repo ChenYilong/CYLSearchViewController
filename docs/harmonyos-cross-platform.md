@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 100/100 (650 of 650 rows; API 625/625, demos 25/25; TODO left 0).
+Score: 100/100 (652 of 652 rows; API 627/627, demos 25/25; TODO left 0).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -341,6 +341,7 @@ Score: 100/100 (650 of 650 rows; API 625/625, demos 25/25; TODO left 0).
 | `CYLSearchBarView.textFieldMargins` | `CYLSearchBarView.textFieldMargins` |
 | `CYLSearchBarView.centersPlaceholder` | `CYLSearchBarView.centersPlaceholder` |
 | `CYLSearchBarView.appearanceStyle` | `CYLSearchBarView.appearanceStyle` |
+| `CYLSearchBarView.tintColor` | `CYLSearchBarView.tintColor` |
 | `CYLSearchBarView.applyDefaultAppearance()` | `CYLSearchBarView.applyDefaultAppearance` |
 | `CYLSearchBarView.fieldBackgroundColor` | `CYLSearchBarView.fieldBackgroundColor` |
 | `CYLSearchBarView.fieldCornerRadius` | `CYLSearchBarView.fieldCornerRadius` |
@@ -775,7 +776,8 @@ Score: 100/100 (650 of 650 rows; API 625/625, demos 25/25; TODO left 0).
 | `CYLSearchView.isRefreshing` | `CYLSearchView.isRefreshing` |
 | `CYLSearchView.beginRefreshing()` | `CYLSearchView.beginRefreshing` |
 | `CYLSearchView.endRefreshing()` | `CYLSearchView.endRefreshing` |
-| `CYLSearchView.setRefreshHandler(_:)` | `CYLSearchView.setRefreshHandler` |
+| `CYLSearchView.setRefreshHandler(_:)` | `CYLSearchView.setRefreshHandler` (no `triggerMode` argument: the pull gesture is in CYLTableViewPlaceHolder, see docs/web-view-support.md) |
+| `CYLSearchView.setRefreshHandler(_:)` | `CYLSearchView.setRefreshHandler` (no `triggerMode` argument: the pull gesture is in CYLTableViewPlaceHolder, see docs/web-view-support.md) |
 | `CYLSearchView.beginRefreshing(in:)` | `CYLSearchView.beginRefreshing` |
 | `CYLSearchView.endRefreshing(in:)` | `CYLSearchView.endRefreshing` |
 | `CYLSearchView.isRefreshing(in:)` | `CYLSearchView.isRefreshing` |

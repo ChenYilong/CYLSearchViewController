@@ -55,7 +55,7 @@ messages, localized strings (English, Simplified Chinese, a missing key) and the
 ## Table
 
 <!-- api-alignment:begin -->
-Rows: 625; DONE 591, N/A 34, TODO 0; score 100/100.
+Rows: 627; DONE 593, N/A 34, TODO 0; score 100/100.
 
 | iOS API | Upstream counterpart (named in the iOS doc comment) | Android (`cylsearch`) | Status |
 | :--- | :--- | :--- | :--- |
@@ -160,6 +160,7 @@ Rows: 625; DONE 591, N/A 34, TODO 0; score 100/100.
 | `CYLSearchBarView.textFieldMargins` | Android `textFieldMargins` | `CYLSearchBarView.textFieldMargins` | DONE |
 | `CYLSearchBarView.centersPlaceholder` | — | `CYLSearchBarView.centersPlaceholder` | DONE |
 | `CYLSearchBarView.appearanceStyle` | — | `CYLSearchBarView.appearanceStyle` | DONE |
+| `CYLSearchBarView.tintColor` | — | `CYLSearchBarView.tintColor` | DONE |
 | `CYLSearchBarView.applyDefaultAppearance()` | — | `CYLSearchBarView.applyDefaultAppearance` | DONE |
 | `CYLSearchBarView.fieldBackgroundColor` | — | `CYLSearchBarView.fieldBackgroundColor` | DONE |
 | `CYLSearchBarView.fieldCornerRadius` | — | `CYLSearchBarView.fieldCornerRadius` | DONE |
@@ -594,6 +595,7 @@ Rows: 625; DONE 591, N/A 34, TODO 0; score 100/100.
 | `CYLSearchView.isRefreshing` | — | `CYLSearchView.isRefreshing` | DONE |
 | `CYLSearchView.beginRefreshing()` | — | `CYLSearchView.beginRefreshing` | DONE |
 | `CYLSearchView.endRefreshing()` | — | `CYLSearchView.endRefreshing` | DONE |
+| `CYLSearchView.setRefreshHandler(_:)` | — | `CYLSearchView.setRefreshHandler` | DONE |
 | `CYLSearchView.setRefreshHandler(_:)` | — | `CYLSearchView.setRefreshHandler` | DONE |
 | `CYLSearchView.beginRefreshing(in:)` | — | `CYLSearchView.beginRefreshing` | DONE |
 | `CYLSearchView.endRefreshing(in:)` | — | `CYLSearchView.endRefreshing` | DONE |
