@@ -26,4 +26,5 @@
 "demo.style.hint" = "Switches the tab bar and the tag lists between Liquid Glass and flat";
 "demo.bottomSearchBar" = "Bottom search bar";
 "demo.addressPage" = "Address page with a web view";
+"demo.addressPage.refused" = "This example does not open this address.";
 "demo.bottomSearchBar.reverse" = "Reverse order";

@@ -26,4 +26,5 @@
 "demo.style.hint" = "在液态玻璃与扁平之间切换标签栏和标签列表";
 "demo.bottomSearchBar" = "底部搜索栏";
 "demo.addressPage" = "网页视图地址页";
+"demo.addressPage.refused" = "此示例不打开该地址。";
 "demo.bottomSearchBar.reverse" = "倒序排列";

@@ -31,7 +31,7 @@ final class CYLSearchAddressDemoViewController: UIViewController, CYLSearchBarVi
         configuration.setURLSchemeHandler(CYLSlowDemoPages(), forURLScheme: CYLSlowDemoPages.scheme)
         return WKWebView(frame: .zero, configuration: configuration)
     }()
-    private var coordinator: CYLSearchPageLoadCoordinator?
+    private(set) var coordinator: CYLSearchPageLoadCoordinator?
     private var progressObservation: NSKeyValueObservation?
     // The address of the last load: Retry and pull to refresh load it again (a web view cannot reload a load that failed).
     private var requested: URL?
@@ -122,6 +122,26 @@ final class CYLSearchAddressDemoViewController: UIViewController, CYLSearchBarVi
 
     // MARK: - WKNavigationDelegate
 
+    /**
+     * The only addresses this demo opens: its own `cyl-demo` pages, and the closed port that shows a load that fails.
+     */
+    static func allows(_ url: URL?) -> Bool {
+        guard let url else { return false }
+        if url.scheme == CYLSlowDemoPages.scheme { return true }
+        return url.scheme == "http" && url.host == "127.0.0.1" && url.port == 59999
+    }
+
+    func webView(_ webView: WKWebView, decidePolicyFor action: WKNavigationAction) async -> WKNavigationActionPolicy {
+        if Self.allows(action.request.url) { return .allow }
+        // A refused frame inside a page is only dropped; a refused page stops the load before it and says why.
+        if action.targetFrame?.isMainFrame != false {
+            webView.stopLoading()
+            coordinator?.pageFailed(action.request.url?.absoluteString,
+                                    description: cylSearchTabTitle("demo.addressPage.refused"))
+        }
+        return .cancel
+    }
+
     func webView(_: WKWebView, didStartProvisionalNavigation _: WKNavigation!) {
         coordinator?.pageStarted(requested?.absoluteString)
     }
@@ -139,8 +159,9 @@ final class CYLSearchAddressDemoViewController: UIViewController, CYLSearchBarVi
     }
 
     private func failed(_ error: Error) {
-        // A load that another one or the stop button cancelled is not a failed page.
-        guard (error as NSError).code != NSURLErrorCancelled else { return }
+        // A load that another one or the stop button cancelled is not a failed page; one the policy refused already says so.
+        let failure = error as NSError
+        guard failure.code != NSURLErrorCancelled, !(failure.domain == "WebKitErrorDomain" && failure.code == 102) else { return }
         coordinator?.pageFailed(requested?.absoluteString, description: error.localizedDescription)
     }
 }

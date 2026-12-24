@@ -26,4 +26,5 @@
 "demo.style.hint" = "在液態玻璃與扁平之間切換標籤列和標籤列表";
 "demo.bottomSearchBar" = "底部搜尋列";
 "demo.addressPage" = "網頁檢視網址頁";
+"demo.addressPage.refused" = "此範例不開啟該網址。";
 "demo.bottomSearchBar.reverse" = "倒序排列";

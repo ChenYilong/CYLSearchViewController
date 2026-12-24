@@ -350,6 +350,7 @@
     { "name": "demo_bottomSearchBar", "value": "底部搜索栏" },
     { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" },
     { "name": "demo_addressPage", "value": "网页视图地址页" },
+    { "name": "demo_addressPage_refused", "value": "此示例不打开该地址。" },
     { "name": "demo_pageLoadError", "value": "页面加载失败" },
     { "name": "demo_pageLoadError_fail", "value": "让页面加载失败" },
     { "name": "demo_pageLoadError_start", "value": "开始加载" },
