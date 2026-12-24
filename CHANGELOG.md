@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- iOS example: an address page (Examples, "Address page with a web view") with a web view, the page load coordinator and the launch view with history and popular searches.
 - iOS: the round button beside the field stays round at the largest text sizes, and its image no longer grows past it.
 - Flutter and React Native on iOS: the web address settings (`urlFieldInput`, `selectsAllOnFocus`, `isURLField`, the launch view with history and popular searches, `isLoading` and the stop event) now reach the native views; compiled and unit tested in Flutter, not yet seen running.
 - Flutter and React Native on iOS: removing an appearance (or, in Flutter, `fontSize`) gives an ordinary bar the font it had before; it kept the large one.
@@ -26,7 +27,7 @@
 - Flutter and React Native: `CYLSearchPageLifecycle.runPending` is no longer public (owner's decision); `launchTagView` is N/A on both.
 - Android: `CYLSearchPageLifecycle.runPending` is `internal` (owner's decision): a removal from the public Android API.
 - Flutter and React Native: the load error page's default texts in English, Japanese, Simplified and Traditional Chinese.
-- iOS: the address-page API of the Android core. `CYLSearchBarView.isURLField`, `applyURLFieldInput()` (URL keyboard, no capitalization or correction, Go key), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) with the optional delegate method `searchBarViewStopButtonClicked(_:)`; `CYLSearchPageLoadCoordinator` (drives the address field, stop button, progress HUD and error page from a `CYLSearchPageLoadState`); on `CYLSearchView`: `launchTagView`, `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle` and `showsLaunchViewUntilTextChanges`. New strings `search.stop` and `search.popular` (en, ja, zh-Hans, zh-Hant). Built for the iOS Simulator; not run.
+- iOS: the address-page API of the Android core. `CYLSearchBarView.isURLField`, `applyURLFieldInput()` (URL keyboard, no capitalization or correction, Go key), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) with the optional delegate method `searchBarViewStopButtonClicked(_:)`; `CYLSearchPageLoadCoordinator` (drives the address field, stop button, progress HUD and error page from a `CYLSearchPageLoadState`); on `CYLSearchView`: `launchTagView`, `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle` and `showsLaunchViewUntilTextChanges`. New strings `search.stop` and `search.popular` (en, ja, zh-Hans, zh-Hant). Seen running on 2026-12-25 on an iPhone simulator, iOS 26.5, in the example's address page (docs/web-view-support.md).
 - iOS: the search icon of `CYLSearchBarView` follows the progress of a page load (stage 1). `searchIconLoadProgress` (0 to 1) or
   `bindLoadState(_:)` with a `CYLSearchPageLoadState` (new `addChangeObserver(_:)` and `removeChangeObserver(_:)`: any number of observers) drive it; `preferredSearchIconEngine`,
   `availableSearchIconEngines` and `resolvedSearchIconEngine` choose among the engines of CYLAnimatedItem

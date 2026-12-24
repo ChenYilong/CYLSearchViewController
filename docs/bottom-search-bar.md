@@ -396,6 +396,8 @@ passes with it (44 x 44, symbol 27 x 22 pt at large and at the largest size). On
 largest size: the placeholder is whole at rest, and with the keyboard up and the list scrolled to its end the last row
 stands above the bar. Whole test target there: 309 tests, 1 skipped, 0 failures.
 
+![iOS bottom search bar at the largest text size](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-bottom-bar-largest-text-2026-12-25.png) iPhone simulator (iPhone 17), iOS 26.5, Xcode 27.2, host macOS 27.4; commit 91d230b (built from the same changes on 045abe4), 2026-12-25 NZDT.
+
 UNVERIFIED in liquid glass: a physical device.
 
 Interactive swipe back with the keyboard up (2026-12-24, `aa46f0e`, iPhone 17 iOS 27.2, `axe swipe` from the left edge,
