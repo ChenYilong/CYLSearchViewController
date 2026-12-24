@@ -24,21 +24,28 @@ harmonyos() {
   sh scripts/check-nonios-pins.sh
 }
 
-android() {
-  cd android/merged
-  # Robolectric downloads its android-all jar from Maven Central; a network error there fails every test of the run.
-  # Retry only that case (up to 3 runs); any other failure fails at once.
+# Robolectric downloads its android-all jar from Maven Central; a network error there fails every test of the run.
+# Runs the Gradle wrapper of the current folder and retries only that case (up to 3 runs), a minute apart when Central
+# answers 429 (rate limit); any other failure fails at once.
+gradle_retrying_downloads() {
   local log attempt status=0
   log="$(mktemp)"
   for attempt in 1 2 3; do
     status=0
-    sh ./gradlew --no-daemon --console=plain --continue :app:assembleDebug :app:testDebugUnitTest :cylsearch:testDebugUnitTest :cylsearch-bottombar:testDebugUnitTest 2>&1 | tee "$log" || status=$?
+    sh ./gradlew --no-daemon --console=plain "$@" 2>&1 | tee "$log" || status=$?
     [[ "$status" -ne 0 ]] || break
-    grep -q 'MavenArtifactFetcher' "$log" || break
+    grep -Eq 'MavenArtifactFetcher|status code:? 429' "$log" || break
+    [[ "$attempt" -lt 3 ]] || break
     echo "Robolectric artifact download failed (run $attempt of 3); retrying" >&2
+    ! grep -Eq 'status code:? 429' "$log" || sleep 60
   done
   rm -f "$log"
   return "$status"
+}
+
+android() {
+  cd android/merged
+  gradle_retrying_downloads --continue :app:assembleDebug :app:testDebugUnitTest :cylsearch:testDebugUnitTest :cylsearch-bottombar:testDebugUnitTest
 }
 
 flutter_checks() {
@@ -72,8 +79,8 @@ flutter_checks() {
   flutter build apk --config-only --no-pub
   # JDK 17, as the Android job: Robolectric cannot read the class files of the newest runner's default JDK. A GitHub
   # runner names its JDK 17 in JAVA_HOME_17_X64.
-  (cd android && JAVA_HOME="${JAVA_HOME_17_X64:-${JAVA_HOME:-}}" ./gradlew --no-daemon --console=plain \
-    :cyl_search_view_controller:testDebugUnitTest)
+  (cd android && export JAVA_HOME="${JAVA_HOME_17_X64:-${JAVA_HOME:-}}" &&
+    gradle_retrying_downloads :cyl_search_view_controller:testDebugUnitTest)
 
   # The optional add-on, against the same checkout of the tab bar. Its overrides and lock are put back right after.
   local addon=../../flutter_cylsearch_bottombar

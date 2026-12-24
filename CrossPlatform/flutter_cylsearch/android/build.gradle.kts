@@ -58,6 +58,9 @@ android {
             all {
                 it.useJUnitPlatform()
 
+                // The mirror of Central that Robolectric downloads from (as :cylsearch): Central answers 429 to CI runners.
+                it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2")
+
                 it.outputs.upToDateWhen { false }
 
                 it.testLogging {
