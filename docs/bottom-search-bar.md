@@ -218,9 +218,10 @@ bar (as in the core). Touches through the full-page rider (2026-12-24, commit 4e
 on the rows, iPhone 17 iOS 26.5, liquid glass), with the keyboard down and up: a row takes its tap, a drag from a row or
 from the fade scrolls the list, the back button works, and a tap on the opaque strip beside the bar does not reach the row
 under it; with the keyboard up each touch outside the bar also hides the keyboard. With the list at its end, showing and
-hiding the keyboard does not move the rows, and the last row ends above the fade. A known limit: after filtering while
-scrolled to the end (30 rows, then `1`, 12 rows), hiding the keyboard by a tap or a drag moves the rows about 240 pt in one
-frame, while the bar takes about 0.38 s. UNVERIFIED: `raised` on a running build, a page inside a `KeyboardAvoidingView`, a floating iPad keyboard, Slide
+hiding the keyboard does not move the rows, and the last row ends above the fade. After filtering while
+scrolled to the end (30 rows, then `1`, 12 rows), hiding the keyboard by a tap or a drag moves the rows with the bar (the
+rider view moves the list to its new end; seen in recordings on iPhone 17, iOS 26.5, Release build of 585cf24 plus this
+change, 2026-12-25; before it they moved about 240 pt in one frame). UNVERIFIED: `raised` on a running build, a page inside a `KeyboardAvoidingView`, a floating iPad keyboard, Slide
 Over. Interactive dismissal cannot happen while the React Native iOS bar's own field has the focus: the start of a drag
 hides the keyboard at once, and the iOS bridge ignores `dismissesKeyboardOnOutsideTouch` (by the code). Two limits of
 React Native on iOS, both by the code: inside a sheet (a `Modal` with `pageSheet` or `formSheet`) the list's bottom

@@ -7,6 +7,21 @@
 
 using namespace facebook::react;
 
+// The first scroll view under `view`, the host's list, leaving out the rider's own subtree.
+static UIScrollView *CYLScrollViewIn(UIView *view, UIView *rider)
+{
+  for (UIView *child in view.subviews) {
+    if (child == rider) {
+      continue;
+    }
+    UIScrollView *found = [child isKindOfClass:UIScrollView.class] ? (UIScrollView *)child : CYLScrollViewIn(child, rider);
+    if (found) {
+      return found;
+    }
+  }
+  return nil;
+}
+
 @implementation CylsearchKeyboardRiderView {
   // The last keyboard frame UIKit reported, in screen coordinates; CGRectNull while there is none.
   CGRect _keyboardFrame;
@@ -95,7 +110,18 @@ using namespace facebook::react;
   if (fabs(self.transform.ty + lift) < 0.1) {
     return;
   }
+  // The host's list padding shrinks by as much as the bar comes down, in a commit outside this animation, and a list
+  // scrolled to its end would be put back in one frame: it is moved to its new end here instead.
+  CGFloat drop = -self.transform.ty - lift;
+  UIScrollView *list = notification && drop > 0 ? CYLScrollViewIn(self.superview, self) : nil;
   void (^move)(void) = ^{
+    if (list) {
+      UIEdgeInsets inset = list.adjustedContentInset;
+      CGFloat end = MAX(-inset.top, list.contentSize.height - drop + inset.bottom - CGRectGetHeight(list.bounds));
+      if (list.contentOffset.y > end) {
+        list.contentOffset = CGPointMake(list.contentOffset.x, end);
+      }
+    }
     self.transform = CGAffineTransformMakeTranslation(0, -lift);
   };
   if (!notification) {
