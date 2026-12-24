@@ -536,7 +536,12 @@ function Screens() {
         // Over the bottom search bar demo the page runs behind the bar and places its search bar above it.
         style={[styles.tabBar, showsBottomBar ? styles.tabBarOverPage : null]}
         items={iconSource === 'svga' ? svgaTabItems(text) : tabItems(text)}
-        plusButton={{ ...plusButton(text), titleColor: palette.text }}
+        plusButton={{
+          ...plusButton(text),
+          titleColor: palette.text,
+          // The flat bar ignores the Y multiplier, so the button would cover its title (iOS).
+          ...(Platform.OS === 'ios' && flat ? { centerYOffset: -16 } : null),
+        }}
         tapAnimation="scale"
         selectedIndex={tab === 'bar' ? -1 : TAB_KEYS.indexOf(tab)}
         onTabSelect={(index) => {
