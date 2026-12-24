@@ -132,6 +132,11 @@ None of them has this style yet. Each needs, in its core:
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
+- 2026-12-24, `6cbf4fe`, iPhone 17 iOS 26.5, a clean export: the whole unit test target, 300 tests, 1 skipped, 0 failures.
+- 2026-12-24, `7b07d40` with the iPad skip of the rotation test removed (`6cbf4fe` differs in frames of one rule test and
+  in documents), `CYLSearchBottomBarTests`, 38 tests, 0 failures: iPhone 17 iOS 26.5, iPhone 17 iOS 27.2, iPhone 17 Pro
+  Max iOS 27.2 (440 pt); iPad Pro 11-inch iPadOS 26.5, 38 tests, 1 skipped (tabs at the top), 0 failures. Not run on
+  iOS 17.5 since the guide fallback.
 - 2026-12-24, `d002bfa`, a clean export, one build-for-testing, tests only changed since `71ab7fe` on iOS: the whole unit
   suite on iPhone 17 iOS 27.2, 299 tests, 1 skipped, 0 failures; `CYLSearchBottomBarTests` on iPhone 15 iOS 17.5, 37 tests,
   0 failures. With the window guard taken out locally, `testAnOuterTabBarNeverShrinksTheFadeAboveTheBar` fails on 17.5 in
