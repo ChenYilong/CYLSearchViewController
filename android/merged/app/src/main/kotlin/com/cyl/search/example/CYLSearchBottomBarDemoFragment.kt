@@ -58,7 +58,7 @@ class CYLSearchBottomBarDemoFragment : CYLExamplePage() {
             adapter.notifyDataSetChanged()
         }
         list.adapter = adapter
-        bar.navigationImage = ContextCompat.getDrawable(context, android.R.drawable.ic_menu_sort_by_size)
+        bar.navigationImage = ContextCompat.getDrawable(context, R.drawable.cyl_demo_slider_horizontal)
         bar.navigationAccessibilityLabel = context.getString(R.string.example_bottom_bar_reverse)
         bar.navigationHandler = {
             reversed = !reversed

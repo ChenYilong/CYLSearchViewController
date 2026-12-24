@@ -11,6 +11,6 @@
   </scroll-view>
   <cyl-search-bar generic:cyl-lottie-view="cyl-lottie" generic:cyl-pag-view="cyl-animation-placeholder"
     generic:cyl-rive-view="cyl-animation-placeholder" generic:cyl-svga-view="cyl-svga" bottomSearchBarStyle bottomInset="{{bottomInset}}" bottomRestingGap="{{restingGap}}" bottomSideInset="{{sideInset}}" placeholder="{{texts.placeholder}}"
-    navigationIcon="search" navigationImage="/assets/tab/examples.svg" navigationAccessibilityLabel="{{texts.reverse}}"
+    navigationIcon="search" navigationImage="/assets/slider-horizontal.svg" navigationAccessibilityLabel="{{texts.reverse}}"
     bind:navigationtap="onReverse" bind:textchange="onTextChange" bind:cancel="onCancel" bind:bottominsetchange="onInset" />
 </view>

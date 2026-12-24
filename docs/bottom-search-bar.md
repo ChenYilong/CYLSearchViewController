@@ -44,21 +44,22 @@ written anew in UIKit; no code is copied.
 | Platform | State |
 |:---|:---|
 | Android | Seen on API 37 (Liquid Glass): at rest, keyboard up, light and dark, landscape at rest. Seen on API 34 with three-button navigation: at rest in Liquid Glass and flat, the end of the list, dark and landscape (flat). On API 34 and older the window resizes for the keyboard and the tab bar rises above it, over the search field. The fix belongs in CYLTabBarController; a fallback here keeps the search bar on top of the raised tab bar (UNVERIFIED on a running build) |
-| HarmonyOS | Seen with the add-on: at rest in Liquid Glass and flat, keyboard up, the end of the list, and dark with a Default tab bar (at rest and keyboard up). The strip's own taps are UNVERIFIED: the demo rows have no tap action |
+| HarmonyOS | Seen with the add-on: at rest in Liquid Glass and flat, keyboard up, the end of the list, and dark with the floating glass tab bar (at rest and keyboard up). The side margins are the same at rest, with the keyboard up and while it closes (a9bcf637). The demo does not follow the system font size, so large text is UNVERIFIED; so are the strip's own taps (the demo rows have no tap action) |
 | Flutter (Android) | Seen on API 34 behind the tab bar: 21 dp above the glass capsule (16 dp sides) and 16 dp above the flat bar (12 dp sides), dark, light, the end of the list. A light/dark switch while the page is open left the field in the old colors there; the view now rebuilds its theme (UNVERIFIED on a running build). Keyboard: seen only on the earlier build at 724849e8 |
 | React Native (Android) | Seen on API 34 behind the tab bar: 21 dp above the glass capsule, at rest and at the end of the list. The sides measured about 20 dp where 16 is meant; the cause (a toolbar flag) is fixed (UNVERIFIED on a running build). Flat and dark: UNVERIFIED. Keyboard: seen only on the earlier build at 6609c7c2 |
 | Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
 
 With the keyboard, the bar moves over 0.25 s on HarmonyOS, React Native on Android and in the mini program. React
 Native on iOS moves it in the keyboard's own animation (`CylsearchKeyboardRiderView`, because Fabric's LayoutAnimation
-has no keyboard curve). The opaque strip takes
-its own taps on every platform. The 0.25 s animations and, on HarmonyOS, the mini program and React Native, the strip's
-tap handling are UNVERIFIED on a running build; the iOS move is measured below.
+has no keyboard curve). The opaque strip takes its own taps on every platform. The animations of React Native on Android
+and of the mini program and, on HarmonyOS, the mini program and React Native, the strip's tap handling are UNVERIFIED on
+a running build; HarmonyOS's animation was seen in one frame of the closing keyboard, and the iOS move is measured below.
 
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on Android 14, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-pr102-20261224.png) Android 14 (API 34) emulator, 1080x2400, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commits 50a85af0 (before) and ac60bd27 (after), 2026-12-24 NZDT.
 - ![BottomSearchBar on Android, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-landscape-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 2400x1080, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on HarmonyOS with the add-on](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-tabbar-pr102-20261224.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 5b7b3118 (the two dark images: a temporary build, not committed), 2026-12-24 NZDT.
+- ![BottomSearchBar on HarmonyOS: keyboard, dark and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-emulator-pr102-a9bcf637-20261224.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit a9bcf637, 2026-12-24 NZDT. The hypium test `bottomSearchBarListFollowsTextSetFromCode` passed there (1 of 1).
 - Superseded capture (before the add-on): ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
 - ![BottomSearchBar in the WeChat mini program](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-miniprogram-pr102-20261223.png) WeChat DevTools simulator, iPhone 12/13 (Pro) 390x844, base library 3.6.6, WeChat 8.0.5, host Windows 11 Pro 10.0.22631; commit 13860029, 2026-12-23 NZDT.
 - ![BottomSearchBar in Flutter and React Native behind the tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-wrappers-api34-pr102-20261224.png) Flutter 3.50.0 and React Native 0.88.0 on Android 14 (API 34) emulator, 1080x2400, three-button navigation, host Windows 11 Pro 10.0.22631; commit dd17f80a, 2026-12-24 NZDT.
@@ -215,14 +216,17 @@ TODO:
   bar into every app); the plugin looks for the component at run time (the lookup found it on 2026-12-24 with the product
   linked by `flutter_cylsearch`'s own package through a local override; UNVERIFIED when the optional package or the app
   links it).
-- The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
-  art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
+- The round button of the Android, Flutter, React Native (Android) and mini program demos shows three sliders drawn for
+  them after the iOS `slider.horizontal.3` (owner, 2026-12-24; not exported or traced). The HarmonyOS demo still shows
+  the refresh symbol: the library draws this button with `SymbolGlyph`, which takes system symbols only. Not yet seen on
+  an emulator.
 - Publishing the add-ons, and their names, are the owner's decision.
 - Per platform, not seen on a running build: Android the moving keyboard, a page leaving or opening with a transition, and
-  the keyboard on API 34; HarmonyOS the changes after 5b7b3118 (the side margins while the keyboard opens and closes among
-  them) and dark with a floating tab bar; Flutter (Android) the light/dark switch, the keyboard and landscape; React Native (Android)
-  flat, dark, landscape, the keyboard and the side margins fix; on iOS, Flutter in landscape, iOS 27.2 for both wrappers, and
-  the React Native view's return from a bottom bar to an ordinary one when Fabric recycles it, and the font reset when an appearance is removed (UNVERIFIED); large system text on every platform; the mini program on a phone.
+  the keyboard on API 34; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);
+  Flutter (Android) the light/dark switch, the keyboard and landscape; React Native (Android) flat, dark, landscape, the
+  keyboard and the side margins fix; on iOS, Flutter in landscape, iOS 27.2 for both wrappers, and the React Native view's
+  return from a bottom bar to an ordinary one when Fabric recycles it, and the font reset when an appearance is removed
+  (UNVERIFIED); large system text on every platform; the mini program on a phone.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
