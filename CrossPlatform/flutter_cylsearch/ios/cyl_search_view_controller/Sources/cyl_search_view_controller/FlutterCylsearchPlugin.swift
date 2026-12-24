@@ -415,7 +415,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     /// A BottomSearchBar owns its look, its close button and its missing search button: the defaults would undo them.
     private var ownsLook = false
     /// What the bottom style was created with: all it sets that an appearance changes. The font is not kept: nil is the
-    /// system's text style, which follows the text size.
+    /// system's text style, which follows the text size. The placeholder is not kept: it is the app's, set at every update.
     private var styleLook: [String: Any] = [:]
 
     /**

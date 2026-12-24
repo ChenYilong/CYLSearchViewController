@@ -1,5 +1,6 @@
 #!/bin/sh
-# Example demo menus are glass tag lists (docs/instructions/example-demos.md, rules 1 to 7). Sibling of check-example-fold.sh.
+# Example demo menus are glass tag lists (docs/instructions/example-demos.md, rules 1 to 7), and the React Native example's Podfile builds the
+# flat tab bar. Sibling of check-example-fold.sh.
 # Fails when a demo menu is still a plain cell list, or a tag list of an example sets no glass style / no explicit tail icon.
 cd "$(dirname "$0")/.." || exit 1
 bad=0

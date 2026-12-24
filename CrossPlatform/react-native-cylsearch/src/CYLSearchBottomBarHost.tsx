@@ -52,6 +52,7 @@ export type CYLSearchBottomBarList = {
 /**
  * How far the bar stands above the bottom of its page, from the page's bottom and the keyboard's top (window points);
  * `restPageBottom` is the page's bottom without the keyboard. A keyboard lower than the resting place leaves the bar there.
+ * The iOS rider repeats this rule in CylsearchKeyboardRiderView.mm `ride:`; change both.
  */
 export function cylBottomSearchBarGap(
   pageBottom: number,

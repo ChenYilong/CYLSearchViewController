@@ -52,6 +52,7 @@ Podfile and run `pod install` (this package's podspec brings `Core` only). The `
 needs CYLTabBarController 1.100 or later, which the CocoaPods trunk does not have: name it by `:git` and `:tag`, as
 [the install section](../../docs/bottom-search-bar.md#install-the-optional-cylbottomsearchbar-component) shows. Without it
 the default search bar shows.
+A `flatDesign` tab bar also needs `pod 'CYLTabBarController/CYLFlatDesignTabBar'` from the same `:git` and `:tag` (it brings Lottie); without it iOS 26 and later draw the default glass bar, which the flat room does not fit.
 
 ```tsx
 CYLSearchBarView.installAtBottom(

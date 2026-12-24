@@ -52,8 +52,8 @@ written anew in UIKit; no code is copied.
 With the keyboard, the bar moves over 0.25 s on HarmonyOS, React Native on Android and in the mini program. React
 Native on iOS moves it in the keyboard's own animation (`CylsearchKeyboardRiderView`, because Fabric's LayoutAnimation
 has no keyboard curve). The opaque strip takes
-its own taps on every platform. These animations and, on HarmonyOS, the mini program and React Native, the strip's tap handling
-are UNVERIFIED on a running build.
+its own taps on every platform. The 0.25 s animations and, on HarmonyOS, the mini program and React Native, the strip's
+tap handling are UNVERIFIED on a running build; the iOS move is measured below.
 
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on Android 14, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-pr102-20261224.png) Android 14 (API 34) emulator, 1080x2400, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commits 50a85af0 (before) and ac60bd27 (after), 2026-12-24 NZDT.
@@ -105,6 +105,8 @@ core alone brings no tab bar and does not have `bottomSearchBar(placeholder:)`.
 - CocoaPods: `pod 'CYLSearchViewController/BottomBar'`; `import CYLSearchViewController`. The podspec names no version,
   so the Podfile names by `:git` and `:tag` every pod that the trunk lacks or holds too old. CYLTabBarController must be
   named that way, at 1.100 or later: the trunk's 1.99.72 has no `CYLUtils` class and the component does not compile with it.
+  A `flatDesign` tab bar also needs `pod 'CYLTabBarController/CYLFlatDesignTabBar'` from the same `:git` and `:tag` (it
+  brings Lottie); without it iOS 26 and later draw the default glass bar, which the flat room does not fit.
 - A separate product, not a SwiftPM trait: any consumer can select a product. Whether Xcode's UI can enable a trait of a
   package was not verified, and CocoaPods has no traits.
 - The tab bar is the product `CYLTabBarController` of CYLTabBarController-Swift, with `traits: []` (no Lottie). It does not
@@ -194,7 +196,11 @@ recorded frame of a rise the bar is at least 8.3 pt above the keyboard, also wit
 rest), so the bar does not hang; in landscape and back with the keyboard up it stands 8 pt above it; the field and the
 close button take taps while lifted. On the way down the strip shortens at once, so list rows show under the falling
 bar (as in the core). UNVERIFIED: scrolling through the full-page rider, `raised` on a running build, a page inside a `KeyboardAvoidingView`, a floating iPad keyboard, Slide
-Over, interactive dismissal. The React Native flat values of 3f51051 were measured over CYLTabBarController's default
+Over. Interactive dismissal cannot happen while the React Native iOS bar's own field has the focus: the start of a drag
+hides the keyboard at once, and the iOS bridge ignores `dismissesKeyboardOnOutsideTouch` (by the code). Two limits of
+React Native on iOS, both by the code: inside a sheet (a `Modal` with `pageSheet` or `formSheet`) the list's bottom
+padding is too small by the sheet's top offset while the keyboard is up, though the bar is placed correctly; and a page
+that mounts while the keyboard is already up starts with its bar behind the keyboard. The React Native flat values of 3f51051 were measured over CYLTabBarController's default
 bar, a glass capsule on iOS 26: the example's Podfile lacked `CYLTabBarController/CYLFlatDesignTabBar`, which an app with
 CocoaPods needs for `flatDesign`. With it (2026-12-24, iPhone 17 iOS 26.5): the flat bar is full width and 83 pt high,
 sides 12, gap above it 16, gap above the keyboard 8, and the switch goes flat, glass, flat, glass, flat; the raised plus

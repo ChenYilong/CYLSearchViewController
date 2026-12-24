@@ -36,7 +36,8 @@ using namespace facebook::react;
   // component is linked): such a bar owns its look, its close button and its missing search button.
   BOOL _bottomStyle;
   BOOL _ownsLook;
-  // What the bottom style was created with: all it sets that an appearance changes.
+  // What the bottom style was created with: all it sets that an appearance changes. The placeholder is not kept: it is
+  // the app's, set at every update.
   NSDictionary<NSString *, id> *_styleLook;
   // The `optionsJSON` and the image name of the navigation button applied last.
   NSString *_navigationOptions;
