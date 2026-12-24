@@ -427,7 +427,7 @@ using namespace facebook::react;
   }
   _bar.delegate = self;
   _bar.embedsInNavigationBar = NO;
-  _styleLook = _ownsLook ? [_bar dictionaryWithValuesForKeys:@[@"font", @"textColor", @"placeholderColor", @"placeholder",
+  _styleLook = _ownsLook ? [_bar dictionaryWithValuesForKeys:@[@"textColor", @"placeholderColor", @"placeholder",
       @"searchIcon", @"fieldBackgroundColor", @"fieldBackgroundImage", @"fieldBorderColor", @"fieldBorderWidth",
       @"fieldCornerRadius", @"cancelButtonTitle", @"backgroundColor"]] : nil;
   _navigationOptions = nil;
@@ -478,6 +478,8 @@ using namespace facebook::react;
   if (_ownsLook) {
     [_bar setValuesForKeysWithDictionary:_styleLook];
     _bar.tintColor = nil;
+    // Not saved and set back: nil is the system's text style, which follows the text size.
+    _bar.font = nil;
   }
 }
 
@@ -599,6 +601,13 @@ using namespace facebook::react;
 - (void)prepareForRecycle
 {
   [super prepareForRecycle];
+  if (_ownsLook) {
+    // A styled bar keeps what the last page gave it (colors, a leading view): the next use makes a fresh one.
+    _bottomStyle = NO;
+    _navigationBar.backHandler = nil;
+    _navigationBar = nil;
+    [self useEditingBar:NO placeholder:nil actionTitle:nil];
+  }
   _textProp = nil;
   _searches = nil;
   _itemsJSON = nil;

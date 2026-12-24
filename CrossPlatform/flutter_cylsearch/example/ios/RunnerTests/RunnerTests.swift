@@ -28,6 +28,10 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(view.bar.fieldBackgroundColor, UIColor(red: 0, green: 1, blue: 0, alpha: 1))
     XCTAssertEqual(view.bar.fieldBorderColor, border)
     XCTAssertEqual(view.bar.navigationImage?.renderingMode, .alwaysTemplate)
+    // A removed appearance gives the style's look back.
+    view.apply(arguments)
+    XCTAssertNotEqual(view.bar.fieldBackgroundColor, UIColor(red: 0, green: 1, blue: 0, alpha: 1))
+    XCTAssertNil(view.bar.appearanceStyle)
   }
 
   // With the component and without it: without, the bar is the default one.

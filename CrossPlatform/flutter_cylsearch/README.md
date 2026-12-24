@@ -69,7 +69,8 @@ The native views use the app's theme brightness (`Theme.of(context)`), whatever 
 ## BottomSearchBar style
 
 On iOS the style needs a release of the native library that contains the `CYLBottomSearchBar` component; none does yet,
-so iOS shows the default search bar.
+so iOS shows the default search bar. The app must also add the component: the SwiftPM product `CYLBottomSearchBar`, or
+the pod's `CYLSearchViewController/BottomBar` subspec.
 
 ```dart
 Scaffold(

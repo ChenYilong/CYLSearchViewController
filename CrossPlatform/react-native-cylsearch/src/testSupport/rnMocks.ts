@@ -7,6 +7,7 @@ import { jest } from '@jest/globals';
 export const reactNative = {
   Platform: { OS: 'android' },
   useColorScheme: () => 'light',
+  useWindowDimensions: () => ({ fontScale: 1 }),
   View: 'View',
   StyleSheet: { create: <T>(styles: T): T => styles },
   codegenNativeComponent: (name: string) => name,

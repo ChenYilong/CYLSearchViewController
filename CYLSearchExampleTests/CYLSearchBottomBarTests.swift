@@ -492,8 +492,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         // Printed by the iPad run.
         XCTAssertTrue(turned(0, -376, 428, 1210, host: 1210, window: 1210))
         XCTAssertTrue(turned(870, 376, 340, 834, host: 834, window: 834))
-        // The iPhone's, calculated from the CI log (top and bottom); the log has no width, so these widths are assumed.
-        XCTAssertTrue(turned(0, -472, 402, 874, host: 874, window: 874))
+        // Printed by the iPhone 17 run on iOS 26.5.
+        XCTAssertTrue(turned(0, -472, 204, 874, host: 874, window: 874))
         XCTAssertTrue(turned(0, 472, 335, 402, host: 402, window: 402))
         XCTAssertFalse(CYLSearchBottomBar.isTurned(guide: CGRect(x: 0, y: -376, width: 428, height: 1210),
                                                    hostWidth: 1210, windowWidth: nil))
@@ -501,9 +501,6 @@ final class CYLSearchBottomBarTests: XCTestCase {
 
     // The keyboard's notifications during a rotation can come before the screen's bounds change.
     func testRotatingWithTheKeyboardUpKeepsTheBarOverIt() throws {
-        // iPadOS 26.5 leaves `keyboardLayoutGuide` turned by 90 degrees after a rotation asked for in code, also for a
-        // plain view with no code of this library: docs/bottom-search-bar.md.
-        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "UIKit's keyboard guide does not turn on the iPad")
         Self.orientations = .allButUpsideDown
         // Here, not in the defer below: a skip while the keyboard is raised leaves before that one is registered.
         defer { Self.orientations = .portrait }

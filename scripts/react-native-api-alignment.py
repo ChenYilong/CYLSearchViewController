@@ -342,7 +342,8 @@ MANUAL[(look, 'copy(with:)')] = 'N/A: a plain object: `{ ...style }` copies it'
 to(look, 'textFieldBorderColor', f'{look}.fieldBorderColor')
 # Members whose iOS half is missing and that the text search of the bridges cannot tell.
 ANDROID_ONLY = {'CYLSearchBarState', 'CYLSearchBarView.shouldSubmitText', 'CYLSearchBarView.searchButtonItem',
-                'CYLSearchBarView.fieldBorderColor'} | {
+                'CYLSearchBarView.fieldBorderColor', 'CYLSearchBarView.fieldBorderWidth',
+                'CYLSearchBarView.fieldBackgroundImage'} | {
     f'CYLSearchBarView.{name}' for name in ('submit', 'performFirstLevelTap', 'hideBackButton',
                                             'hideKeyboard', 'setIconified', 'beginNewSearch', 'completeSearch',
                                             'selectSearch')} | {

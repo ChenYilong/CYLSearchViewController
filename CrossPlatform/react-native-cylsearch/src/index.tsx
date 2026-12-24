@@ -8,7 +8,13 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { Platform, useColorScheme, View, type ViewProps } from 'react-native';
+import {
+  Platform,
+  useColorScheme,
+  useWindowDimensions,
+  View,
+  type ViewProps,
+} from 'react-native';
 import CylsearchBarViewNative, {
   Commands as BarCommands,
   type NativeProps as NativeSearchBarProps,
@@ -840,6 +846,8 @@ export function CYLSearchBarView({
   // A BottomSearchBar is never moved into a navigation bar, has no search button and closes with an icon button.
   const bottom = props.bottomSearchBarStyle === true;
   const scheme = useColorScheme();
+  // The bottom style's height follows the system font size, also when it changes while the bar is shown.
+  const { fontScale } = useWindowDimensions();
   const native = useRef<ElementRef<typeof CylsearchBarViewNative>>(null);
   const supported = Platform.OS === 'android';
   // The app-wide default this bar was created with.
@@ -868,7 +876,15 @@ export function CYLSearchBarView({
       canGoForward={canGoForward}
       backForwardButtonStyle={backForwardButtonStyle}
       cancelButtonStyle={bottom ? 'icon' : cancelButtonStyle}
-      {...(bottom ? { showsSearchButton: false } : null)}
+      {...(bottom
+        ? {
+            showsSearchButton: false,
+            style: [
+              { height: cylBottomSearchBarHeight(fontScale) },
+              props.style,
+            ],
+          }
+        : null)}
       searchEngineURLTemplate={searchEngineURLTemplate}
       urlFieldInput={urlFieldInput}
       selectsAllOnFocus={selectsAllOnFocus ?? urlFieldInput}
@@ -933,11 +949,7 @@ export function CYLSearchBarView({
  * `pod 'CYLSearchViewController/BottomBar'`; without it the default search bar shows.
  */
 CYLSearchBarView.bottomSearchBar = (props: SearchBarProps = {}) => (
-  <CYLSearchBarView
-    {...props}
-    bottomSearchBarStyle
-    style={[{ height: cylBottomSearchBarHeight() }, props.style]}
-  />
+  <CYLSearchBarView {...props} bottomSearchBarStyle />
 );
 
 /**

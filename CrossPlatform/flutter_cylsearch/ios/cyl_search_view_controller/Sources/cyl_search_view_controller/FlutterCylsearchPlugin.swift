@@ -1,6 +1,3 @@
-#if canImport(CYLBottomSearchBar)
-import CYLBottomSearchBar
-#endif
 import CollectionViewClassifyMenu
 // CYLTableViewPlaceHolder: the core's placeholder sub-dependency; imported for `CYLPlaceholderScenario`, the type of
 // `CYLSearchView.emptyResultsScenario` (Swift does not see a dependency's types through the core).
@@ -417,20 +414,17 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     /// A BottomSearchBar owns its look, its close button and its missing search button: the defaults would undo them.
     private var ownsLook = false
-    /// The field colors the bottom style was created with.
-    private var styleFill: UIColor?
-    private var styleBorder: UIColor?
+    /// What the bottom style was created with: all it sets that an appearance changes. The font is not kept: nil is the
+    /// system's text style, which follows the text size.
+    private var styleLook: [String: Any] = [:]
 
     /**
      * The core's `bottomSearchBar(placeholder:)`; nil, with one message in debug builds, when the app did not add the
-     * optional component (the SwiftPM product `CYLBottomSearchBar`, the pod's `BottomBar` subspec). A subspec is part of
-     * the core's module, so without the product's module it is asked at run time. The component's `installAtBottom` is not
+     * optional component (the SwiftPM product `CYLBottomSearchBar`, the pod's `BottomBar` subspec). It is asked at run
+     * time, the one way every setup has: a subspec is part of the core's module. The component's `installAtBottom` is not
      * called: Dart places the view.
      */
     private static func bottomBar(placeholder: String?) -> CYLSearchBarView? {
-        #if canImport(CYLBottomSearchBar)
-        return CYLSearchBarView.bottomSearchBar(placeholder: placeholder)
-        #else
         let factory = NSSelectorFromString("bottomSearchBarWithPlaceholder:")
         let type: AnyObject = CYLSearchBarView.self
         if type.responds(to: factory) {
@@ -438,16 +432,13 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         }
         _ = missingBottomBarMessage
         return nil
-        #endif
     }
 
-    #if !canImport(CYLBottomSearchBar)
     private static let missingBottomBarMessage: Void = {
         #if DEBUG
         NSLog("[CYLSearch] bottomSearchBarStyle needs the CYLBottomSearchBar component; showing the default search bar.")
         #endif
     }()
-    #endif
 
     init(frame: CGRect, arguments: [String: Any], channel: FlutterMethodChannel) {
         if arguments["editingBar"] as? Bool ?? false {
@@ -460,8 +451,9 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             bar = bottom
             bar.frame = frame
             ownsLook = true
-            styleFill = bar.fieldBackgroundColor
-            styleBorder = bar.fieldBorderColor
+            styleLook = bar.dictionaryWithValues(forKeys: ["textColor", "placeholderColor", "placeholder", "searchIcon",
+                "fieldBackgroundColor", "fieldBackgroundImage", "fieldBorderColor", "fieldBorderWidth", "fieldCornerRadius",
+                "cancelButtonTitle", "backgroundColor"])
         } else {
             bar = CYLSearchBarView(frame: frame)
         }
@@ -672,7 +664,8 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     private var appliedItems: [[String: Any]] = []
 
-    /// `navigationImage` and `navigationAccessibilityLabel`; a bar that was sent neither is left as it is.
+    /// `navigationImage` and `navigationAccessibilityLabel`; a bar that was sent neither is left as it is. iOS draws
+    /// `navigationImage` as a template, in the bar's tint.
     private func applyNavigationButton(_ options: [String: Any]) {
         let label = options["navigationAccessibilityLabel"] as? String
         if label != appliedNavigationLabel {
@@ -726,12 +719,13 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
                 style.font = font
                 if ownsLook {
                     // An appearance replaces the whole field look: what it leaves out stays the bottom style's.
-                    style.textFieldBackgroundColor = style.textFieldBackgroundColor ?? styleFill
-                    style.textFieldBorderColor = style.textFieldBorderColor ?? styleBorder
+                    style.textFieldBackgroundColor = style.textFieldBackgroundColor ?? styleValue("fieldBackgroundColor")
+                    style.textFieldBorderColor = style.textFieldBorderColor ?? styleValue("fieldBorderColor")
                 }
                 bar.appearanceStyle = style
             }
         } else {
+            dropAppearance()
             if let value = placeholderColor { bar.placeholderColor = value }
             if let value = textColor { bar.textColor = value }
             if let value = font { bar.font = value }
@@ -774,6 +768,23 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     }
 
     private var appliedAppearance: NSDictionary?
+
+    private func styleValue(_ key: String) -> UIColor? {
+        styleLook[key] as? UIColor
+    }
+
+    /// Takes a removed appearance off. The core keeps what an appearance drew, so the bottom style goes back to its own
+    /// look.
+    private func dropAppearance() {
+        appliedAppearance = nil
+        guard bar.appearanceStyle != nil else { return }
+        bar.appearanceStyle = nil
+        if ownsLook {
+            bar.setValuesForKeys(styleLook)
+            bar.tintColor = nil
+            bar.font = nil
+        }
+    }
     private var appliedFieldMargins = (UIEdgeInsets.zero, UIEdgeInsets.zero)
     private var appliedCancelMargins = (UIEdgeInsets.zero, UIEdgeInsets.zero)
     private var appliedShowsCancelButton: Bool?

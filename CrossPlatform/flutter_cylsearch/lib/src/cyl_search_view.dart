@@ -1857,7 +1857,8 @@ class CYLSearchBarView extends StatefulWidget {
   /// The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a
   /// magnifier, a round button before the field when [navigationImage] is set, and a round close button after it while
   /// searching. Place it with [installAtBottom]. Read at creation. On iOS it needs a release of the native library that
-  /// contains the `CYLBottomSearchBar` component (none does yet); without it the default search bar shows.
+  /// contains the `CYLBottomSearchBar` component (none does yet), and the app must add that component too (the SwiftPM
+  /// product, or the pod's `BottomBar` subspec); without it the default search bar shows.
   final bool bottomSearchBarStyle;
 
   /// The `bottomFadeColor` of [installAtBottom] that stands for the page's own color (the theme's scaffold background).
