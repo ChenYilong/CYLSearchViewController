@@ -1813,6 +1813,11 @@ describe('bottom search bar above a tab bar', () => {
 });
 
 describe('bottom search bar rules', () => {
+  it('keeps the side margins while the keyboard is up, and takes the new ones when it closes', () => {
+    assert.equal(logic.cylSearchBottomBarHeldSideInset(12, 21, 300), 21);
+    assert.equal(logic.cylSearchBottomBarHeldSideInset(12, 21, 0), 12);
+    assert.equal(logic.cylSearchBottomBarHeldSideInset(21, 21, 0), 21);
+  });
   it('rests above what reaches higher: the tab bar or the bottom avoid area', () => {
     assert.equal(logic.cylSearchBottomBarCovered(0, 844, 844, 28), 28);
     assert.equal(logic.cylSearchBottomBarCovered(82, 844, 844, 28), 82);

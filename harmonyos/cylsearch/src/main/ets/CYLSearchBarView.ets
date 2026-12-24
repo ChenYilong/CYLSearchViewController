@@ -703,6 +703,14 @@ function cylSearchBottomBarGap(pageBottom: number, windowHeight: number, keyboar
 }
 
 /**
+ * The side inset to write: the one held while the keyboard is up. A floating tab bar publishes no covered height then,
+ * which must not narrow the bar's margins on every focus (iOS keeps them).
+ */
+function cylSearchBottomBarHeldSideInset(sideInset: number, held: number, keyboardHeight: number): number {
+  return keyboardHeight > 0 ? held : sideInset;
+}
+
+/**
  * What covers the bottom of the page at rest: a floating tab bar, or the part of the page inside the window's bottom
  * avoid area (the navigation indicator or bar), whichever reaches higher (iOS: the covered height or the safe area).
  */
@@ -4589,6 +4597,8 @@ export struct CYLSearchBottomBarContainer {
   private shownWindow: window.Window | undefined = undefined;
   private keyboardListener: ((height: number) => void) | undefined = undefined;
   private keyboardHeight: number = 0;
+  // The side inset last written with the keyboard down.
+  private heldSideInset: number | undefined = undefined;
   // What covers the bottom of the page while the keyboard is down, the window's avoid area included.
   private covered: number = 0;
   // Whether this container holds `cylBottomBarAvoidModes`.
@@ -4607,7 +4617,7 @@ export struct CYLSearchBottomBarContainer {
   // Also when a value changes later: a tab bar that hides or returns changes `coveredHeight`.
   @Monitor('restingGap', 'sideInset', 'coveredHeight')
   private applyGeometry(): void {
-    this.searchBarView.contentInsets = { top: 0, left: this.sideInset, bottom: 0, right: this.sideInset };
+    this.applySideInset();
     if (this.shownWindow !== undefined) {
       this.place();
       return;
@@ -4619,6 +4629,14 @@ export struct CYLSearchBottomBarContainer {
 
   aboutToDisappear(): void {
     this.stop();
+  }
+
+  // Also when the keyboard closes: `sideInset` may have changed meanwhile without a change after it.
+  private applySideInset(): void {
+    const side = cylSearchBottomBarHeldSideInset(this.sideInset, this.heldSideInset ?? this.sideInset,
+      this.keyboardHeight);
+    this.heldSideInset = side;
+    this.searchBarView.contentInsets = { top: 0, left: side, bottom: 0, right: side };
   }
 
   // While on screen the bar places itself, so the system must not move or resize the page for the keyboard.
@@ -4639,6 +4657,7 @@ export struct CYLSearchBottomBarContainer {
       }
       const listener = (height: number): void => {
         this.keyboardHeight = height;
+        this.applySideInset();
         this.place();
       };
       win.on('keyboardHeightChange', listener);
@@ -4662,6 +4681,7 @@ export struct CYLSearchBottomBarContainer {
     this.shownWindow = undefined;
     this.keyboardListener = undefined;
     this.keyboardHeight = 0;
+    this.applySideInset();
     if (this.holdsAvoidMode) {
       this.holdsAvoidMode = false;
       const mode = cylBottomBarAvoidModes.release();

@@ -3,6 +3,7 @@
 package com.cyl.search.bottombar
 
 import android.content.Context
+import android.graphics.Rect
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -28,6 +29,9 @@ class CYLTabBarBottomBarGeometry internal constructor(
     private val shownTabBar: View?
         get() = tabBar()?.takeIf { it.isShown && it.height > 0 }
 
+    private val floating: Boolean
+        get() = style() == CYLEnums.CYLTabBarStyleType.LiquidGlass || style() == CYLEnums.CYLTabBarStyleType.FlatDesign
+
     private val glass: Boolean
         get() = style() == CYLEnums.CYLTabBarStyleType.LiquidGlass && shownTabBar != null
 
@@ -35,15 +39,20 @@ class CYLTabBarBottomBarGeometry internal constructor(
 
     override fun bottomBarSideInset(view: View): Float = if (glass) 16f else 12f
 
-    // Measured, not the bar's height: a floating bar covers the bottom of the page, one that slides away or that the keyboard
+    // Measured from the layout, not the bar's height: a floating bar covers the bottom of the page, one that slides away or that the keyboard
     // covers does not. The page's insets cannot say: below API 35 they may never arrive, and they outlast a hidden bar.
     override fun bottomBarCoveredHeight(view: View): Float {
         val bar = shownTabBar ?: return 0f
-        val at = IntArray(2)
-        view.getLocationInWindow(at)
-        val pageBottom = at[1] + view.height
-        bar.getLocationInWindow(at)
-        return (pageBottom - at[1]).coerceAtLeast(0) / view.resources.displayMetrics.density
+        val density = view.resources.displayMetrics.density
+        // A page not laid out yet: the height a floating bar is going to cover, so its first frame is not behind it.
+        if (view.height == 0) return if (floating) bar.height / density else 0f
+        val root = view.rootView as? ViewGroup ?: return 0f
+        if (bar.rootView !== root) return 0f
+        // Layout positions: a page that scales or slides while it opens does not move the search bar. The tab bar's own
+        // slide counts.
+        fun top(of: View) = Rect(0, 0, of.width, of.height).also { root.offsetDescendantRectToMyCoords(of, it) }.top
+        val pageBottom = top(view) + view.height
+        return (pageBottom - top(bar) - bar.translationY).coerceAtLeast(0f) / density
     }
 
     override fun bottomBarCoveredHeightIsExact(view: View): Boolean = tabBar() != null

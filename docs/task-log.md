@@ -5935,4 +5935,4 @@ decided). Found by name search in the pinned sources, not by building against th
   needs a published package name you cannot create, or a CYLTabBarController repo change, report that platform to me
   instead of editing the repo."
 - **Acceptance**: 100 = the rows closed with tests or runs, except 15 and 28. 60 = rows 1 to 10 closed or reported blocked.
-- **Status** (2026-12-24): rows 1 to 10 done and scored 88.7 at 41eb658d; the 21 rows of that score are being closed.
+- **Status** (2026-12-24): scored 88.7 at 41eb658d (rows 4 and 6 partly done, row 7 open) and 92.2 at 110465d6; what those scores left is being closed.

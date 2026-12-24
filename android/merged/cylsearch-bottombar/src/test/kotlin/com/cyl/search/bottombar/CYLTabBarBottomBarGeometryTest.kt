@@ -5,6 +5,7 @@ import android.view.View
 import android.widget.FrameLayout
 import com.cyl.tabbar.CYLEnums
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -19,7 +20,12 @@ import org.robolectric.annotation.Config
 class CYLTabBarBottomBarGeometryTest {
 
     // A 200 px high page whose last 76 px lie under the tab bar.
-    private fun room(style: CYLEnums.CYLTabBarStyleType?, shown: Boolean = true): Triple<Float, Float, Float> {
+    private fun room(
+        style: CYLEnums.CYLTabBarStyleType?,
+        shown: Boolean = true,
+        tabBarTop: Int = 124,
+        arrange: (page: View, tabBar: View) -> Unit = { _, _ -> },
+    ): Triple<Float, Float, Float> {
         val activity = Robolectric.buildActivity(Activity::class.java).setup().visible().get()
         val window = FrameLayout(activity)
         val page = View(activity)
@@ -28,7 +34,8 @@ class CYLTabBarBottomBarGeometryTest {
         window.addView(tabBar, FrameLayout.LayoutParams(100, 76))
         activity.setContentView(window)
         page.layout(0, 0, 100, 200)
-        tabBar.layout(0, 124, 100, 200)
+        tabBar.layout(0, tabBarTop, 100, tabBarTop + 76)
+        arrange(page, tabBar)
         if (!shown) tabBar.visibility = View.GONE
         val geometry = CYLTabBarBottomBarGeometry({ style }, { tabBar })
         val covered = geometry.bottomBarCoveredHeight(page) * activity.resources.displayMetrics.density
@@ -42,6 +49,38 @@ class CYLTabBarBottomBarGeometryTest {
     @Test
     fun theFlatBarKeepsTheCoreValues() =
         assertEquals(Triple(16f, 12f, 76f), room(CYLEnums.CYLTabBarStyleType.FlatDesign))
+
+    @Test
+    fun aClassicBarUnderThePageCoversNothing() =
+        assertEquals(Triple(16f, 12f, 0f), room(CYLEnums.CYLTabBarStyleType.Default, tabBarTop = 200))
+
+    @Test
+    fun aSlidingTabBarCoversLess() =
+        assertEquals(36f, room(CYLEnums.CYLTabBarStyleType.LiquidGlass) { _, tabBar -> tabBar.translationY = 40f }.third)
+
+    @Test
+    fun aPageThatScalesAndSlidesDoesNotMoveTheCover() = assertEquals(
+        76f,
+        room(CYLEnums.CYLTabBarStyleType.LiquidGlass) { page, _ ->
+            page.translationY = 300f
+            page.scaleY = 0.9f
+        }.third,
+    )
+
+    @Test
+    fun aPageNotLaidOutYetKeepsAFloatingBarsHeightFree() =
+        assertEquals(76f, room(CYLEnums.CYLTabBarStyleType.LiquidGlass) { page, _ -> page.layout(0, 0, 0, 0) }.third)
+
+    @Test
+    fun withoutAControllerTheCoreValuesStayAndTheInsetsDecide() {
+        val view = View(Robolectric.buildActivity(Activity::class.java).setup().get())
+        val geometry = CYLTabBarBottomBarGeometry(null)
+        assertEquals(
+            Triple(16f, 12f, 0f),
+            Triple(geometry.bottomBarRestingGap(view), geometry.bottomBarSideInset(view), geometry.bottomBarCoveredHeight(view)),
+        )
+        assertFalse(geometry.bottomBarCoveredHeightIsExact(view))
+    }
 
     @Test
     fun aHiddenTabBarLeavesNoRoomAndNoGlassMargins() =
