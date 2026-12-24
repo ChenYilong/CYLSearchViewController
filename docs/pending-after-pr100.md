@@ -3,17 +3,18 @@
 ## TODO (2026-12-23): the work left after PR 100
 
 - Context: the owner decided at 22:54 NZDT (verbatim: "1、2、3、5 同意") to merge the code of pull request 100 first and to
-  move its open items to a new tracking pull request:
-  [#103](https://github.com/ChenYilong/CYLSearchViewController/pull/103).
-- Requirements: the items are in the description of that pull request, tagged `[Windows]`, `[WeChat DevTools]` or
-  `[device]`, plus three rows that wait for the owner, all open: the `child` row of the Flutter reverse table, the
-  `children` row of the React Native reverse table, and `runPending` in the Android core → iOS table.
+  move its open items to a new tracking pull request
+  ([#103](https://github.com/ChenYilong/CYLSearchViewController/pull/103), merged on 2026-12-24). What was left open then
+  is now tracked in [#104](https://github.com/ChenYilong/CYLSearchViewController/pull/104).
+- Requirements: the items are in the description of #104, tagged `[Windows]`, `[WeChat DevTools]` or
+  `[device]`. The owner decided three more rows on 2026-12-24: the `child` row of the Flutter reverse table and the
+  `children` row of the React Native reverse table are N/A, and `runPending` of the Android core is `internal`.
 - Prompt (verbatim): "Move the open items of #100 to a new tracking pull request and merge the code first." (English
   already; the owner's question 2, agreed in Chinese as quoted above.)
 - Acceptance: 100: every item done with evidence; 60: the Windows items done.
 - Status: open. 2026-12-24, on the Mac: the items "Left from #101" and the React Native iOS compile are done except iOS
   15, 16 and 18 (no runtime that runs here). The React Native same-tag fix was tried in the running app (iPhone 17,
-  iOS 27.2). Windows, WeChat DevTools, device and owner rows are open.
+  iOS 27.2). Windows, WeChat DevTools and device rows are open.
 - The ten findings of the independent review at `1e43067` are fixed on this branch (owner: go for 100). Prompt: the review
   comment on #103; test counts are in its description.
 - Closed (2026-12-24): the collapsed bar over a `UITableViewController` was made by a test probe, not by the product
@@ -176,3 +177,18 @@
 - Status: DONE (2026-12-24), run at `d002bfa`; Android job and `tables` passed at `7fc1499`. Open: a real rotation on
   the iPad.
 
+
+## TODO (2026-12-24): the open items of the rotation fix's review
+
+- Context: #106 took the rotation fix to `master` (`fcc0d69`); its review left items in the description of #104.
+- Requirements: write them without a build (another worker uses the Mac).
+- Prompt (verbatim, English): "a. A bar installed, or installed again, while the guide is already turned: in
+  readBottomBarKeyboard also reload when nothing was reported and the guide is turned [...] b. A host that ends above the
+  window's bottom: first a test that prints the turned guide [...] Do not change isTurned before that run shows the
+  numbers. c. The second raiseKeyboard of the rotation test must fail, not skip. d. [...] the portrait frame that the iPhone
+  printed is (539, 472, 335, 402). e. pinToKeyboard(in:) of the core uses the same guide: say whether the editing bar has
+  the same fault, by reading; the run settles it later."
+- Acceptance: 100: a, b and e run on iPhone 17 iOS 26.5 and the class on iOS 17.5; 60: the code written and compiled.
+- Status: run 2026-12-24 (`CYLSearchBottomBarTests`: iPhone 17 iOS 26.5, 41 tests, 0 failures; iPhone 15 iOS 17.5,
+  41 tests, 1 skipped, 0 failures). a, b, c, d done; the numbers are in docs/bottom-search-bar.md. Open: e, the editing bar
+  of `pinToKeyboard(in:)` is off its place while the guide is turned (not changed: the owner decides).

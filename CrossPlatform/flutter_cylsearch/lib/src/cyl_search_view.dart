@@ -1856,7 +1856,9 @@ class CYLSearchBarView extends StatefulWidget {
 
   /// The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a
   /// magnifier, a round button before the field when [navigationImage] is set, and a round close button after it while
-  /// searching. Place it with [installAtBottom]. Read at creation. Android only so far.
+  /// searching. Place it with [installAtBottom]. Read at creation. On iOS it needs a release of the native library that
+  /// contains the `CYLBottomSearchBar` component (none does yet), and the app must add that component too (the SwiftPM
+  /// product, or the pod's `BottomBar` subspec; UNVERIFIED with the app linking it); without it the default search bar shows.
   final bool bottomSearchBarStyle;
 
   /// The `bottomFadeColor` of [installAtBottom] that stands for the page's own color (the theme's scaffold background).
@@ -2058,7 +2060,8 @@ class CYLSearchBarView extends StatefulWidget {
   /// The field opened or closed (iOS `searchBarView(_:didChangeIconified:)`; see [isIconified]).
   final ValueChanged<bool>? onIconifiedChanged;
 
-  // The settings below are null by default, which keeps what the native core has. Only the Android bridge reads them so far.
+  // The settings below are null by default, which keeps what the native core has. Only the Android bridge reads them so far, but for `navigationImage` and
+  // `navigationAccessibilityLabel`, which iOS reads too.
 
   /// The color of the text cursor (iOS `cursorColor`; Android needs API 29).
   final Color? cursorColor;
@@ -2333,8 +2336,9 @@ class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> with W
         final height = cylBottomSearchBarHeight(MediaQuery.textScalerOf(context));
         const fadeHeight = _CYLSearchBottomBarHost._fadeHeight;
         final covered = gap + height;
-        // The fade ends where a floating tab bar begins (iOS): nothing is painted under it.
-        final lift = keyboardUp && resized ? 0.0 : widget.coveredHeight;
+        // The fade ends where a floating tab bar begins (iOS): nothing is painted under it. Once a keyboard has moved the
+        // bar, or the page was resized for it, the strip reaches the page's bottom, behind the keyboard too (iOS).
+        final lift = keyboardUp && (resized || gap > (_restInset ?? inset) + 0.5) ? 0.0 : widget.coveredHeight;
         final side = math.max(0.0, widget.sideInset - _CYLSearchBottomBarHost._nativeSideInset);
         final color = widget.fadeColor == CYLSearchBarView.pageFadeColor
             ? Theme.of(context).scaffoldBackgroundColor

@@ -40,7 +40,7 @@ authority when it differs.
 |:---|:---|:---|:---|:---|
 | `check-commit-message.sh` | Checks a commit message: `git cz` subject (3 to 64 characters), English only | Before every commit (skill `cyl-commit`) | `<message file>` | Edit the subject regex or the length limits at the top |
 | `check-example-fold.sh` | Example tag lists use the tail fold control with the icon only | After touching an example's tag list | none | Add a pattern to the example list it greps |
-| `check-example-taglist.sh` | Example demo menus are glass tag lists with an explicit tail icon | After adding or changing a demo menu | none | Add the new example's folder to its list |
+| `check-example-taglist.sh` | Example demo menus are glass tag lists with an explicit tail icon, and the React Native example's Podfile builds the flat tab bar | After adding or changing a demo menu or that Podfile | none | Add the new example's folder to its list |
 | `check-licenses.sh` | Every published package ships the MIT `LICENSE` in its bundle | After touching a package manifest or bundle (skill `cyl-license`) | none | Add one line per newly published package |
 | `check-maven-gate.sh` | Asks Maven Central whether each renamed artifact answers 200 | Before switching dependencies to the renamed artifactIds | none; exit 0 live, 1 missing, 2 unreachable | Edit its artifact list |
 | `check-nonios-pins.sh` | Android, mini program, Flutter and HarmonyOS name one CYLTabBarController commit or tag | After changing a tab bar pin | none (online part needs network) | Edit the pin sources it reads |

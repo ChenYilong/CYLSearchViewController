@@ -11,6 +11,9 @@ const mockHooks = {
   mounted: false,
 };
 const mockListeners = new Map<string, Listener>();
+const mockPlatform = { OS: 'android' };
+const mockWindow = { fontScale: 1 };
+const mockAnimations: unknown[][] = [];
 
 jest.mock('react', () => ({
   ...jest.requireActual<object>('react'),
@@ -37,8 +40,19 @@ jest.mock('react', () => ({
 
 jest.mock('react-native', () => ({
   View: 'View',
-  LayoutAnimation: { create: () => ({}), configureNext: () => {} },
+  codegenNativeComponent: (name: string) => name,
+  get Platform() {
+    return mockPlatform;
+  },
+  LayoutAnimation: {
+    create: (...args: unknown[]) => {
+      mockAnimations.push(args);
+      return {};
+    },
+    configureNext: () => {},
+  },
   useColorScheme: () => 'light',
+  useWindowDimensions: () => mockWindow,
   StyleSheet: {
     flatten: (style: unknown) =>
       Array.isArray(style) ? Object.assign({}, ...style) : style,
@@ -59,6 +73,8 @@ type Element = {
   props: {
     children?: unknown;
     style?: any;
+    keyboardInset?: number;
+    raised?: number;
     contentContainerStyle?: any;
     pointerEvents?: string;
     ref?: { current: unknown };
@@ -80,13 +96,14 @@ function render(options: Partial<Props> = {}) {
     ...options,
   }) as unknown as Element;
   mockHooks.mounted = true;
-  const [list, fade, bar] = host.props.children as [
-    Element,
-    Element | null,
-    Element,
-  ];
+  // iOS wraps the fade and the bar in the keyboard rider; elsewhere they are the page's own children.
+  const [list, second] = host.props.children as [Element, Element];
+  const rider = mockPlatform.OS === 'ios' ? second : null;
+  const overlay = rider ? (rider.props.children as Element) : second;
+  const [fade, bar] = overlay.props.children as [Element | null, Element];
   const paddingBottom = list.props.contentContainerStyle[1].paddingBottom;
-  return { host, paddingBottom, fade, bar: bar.props.style[1] };
+  const { height, ...place } = bar.props.style[1];
+  return { host, rider, paddingBottom, fade, bar: place, height };
 }
 
 beforeEach(() => {
@@ -94,6 +111,9 @@ beforeEach(() => {
   mockHooks.cleanups = [];
   mockHooks.mounted = false;
   mockListeners.clear();
+  mockAnimations.length = 0;
+  mockPlatform.OS = 'android';
+  mockWindow.fontScale = 1;
 });
 
 describe('the BottomSearchBar host', () => {
@@ -103,6 +123,14 @@ describe('the BottomSearchBar host', () => {
     // The list's own 10, the bar and its gap, and the fade.
     expect(page.paddingBottom).toBe(10 + 101 + 44 + 36);
     expect(page.fade!.props.style[1]).toEqual({ bottom: 80 });
+  });
+
+  it('follows the system font size', () => {
+    expect(render().paddingBottom).toBe(10 + 16 + 44 + 36);
+    mockWindow.fontScale = 2;
+    const page = render();
+    expect(page.paddingBottom).toBe(10 + 16 + 53 + 36);
+    expect(page.height).toBe(53);
   });
 
   it('lets touches through the fade and takes them on the opaque strip', () => {
@@ -145,6 +173,58 @@ describe('the BottomSearchBar host', () => {
     expect(up.fade!.props.style[1]).toEqual({ bottom: 0 });
     mockListeners.get('keyboardDidHide')!({ endCoordinates: { screenY: 0 } });
     expect(render({ bottomInset: 34 }).bar.bottom).toBe(50);
+  });
+
+  const iosPage = () => {
+    mockPlatform.OS = 'ios';
+    let bottom = 800;
+    const first = render({ bottomInset: 34 });
+    first.host.props.ref!.current = {
+      measureInWindow: (
+        done: (x: number, y: number, w: number, h: number) => void
+      ) => done(0, 0, 400, bottom),
+    };
+    return {
+      resize: (next: number) => {
+        bottom = next;
+      },
+    };
+  };
+  const show = () =>
+    mockListeners.get('keyboardWillShow')!({
+      endCoordinates: { screenY: 500 },
+    });
+
+  it('leaves the move on iOS to the keyboard rider', () => {
+    iosPage();
+    expect([...mockListeners.keys()]).toEqual([
+      'keyboardWillShow',
+      'keyboardWillHide',
+    ]);
+    show();
+    const up = render({ bottomInset: 34 });
+    expect(up.bar.bottom).toBe(50);
+    expect(up.rider!.props.keyboardInset).toBe(42);
+    expect(up.rider!.props.raised).toBe(0);
+    expect(up.fade!.props.style[1]).toEqual({ bottom: -258 });
+    const [, strip] = up.fade!.props.children as [Element[], Element];
+    expect(strip.props.style.height).toBe(352);
+    expect(up.paddingBottom).toBe(10 + 308 + 44 + 36);
+    mockListeners.get('keyboardWillHide')!({
+      endCoordinates: { screenY: 800 },
+    });
+    expect(render({ bottomInset: 34 }).paddingBottom).toBe(10 + 50 + 44 + 36);
+    expect(mockAnimations).toEqual([]);
+  });
+
+  it('tells the rider how far the page itself moved on iOS', () => {
+    const page = iosPage();
+    show();
+    page.resize(500);
+    show();
+    const up = render({ bottomInset: 34 });
+    expect(up.rider!.props.raised).toBe(300);
+    expect(up.paddingBottom).toBe(10 + 8 + 44 + 36);
   });
 
   it('removes its keyboard listeners when it goes', () => {

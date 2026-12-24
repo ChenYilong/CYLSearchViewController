@@ -420,10 +420,7 @@ function Screens() {
     );
   }
   const current = TABS.find((item) => item.key === tab);
-  // The BottomSearchBar style is not on iOS yet, so iOS does not offer its demo.
-  const demos = (current?.demos ?? []).filter(
-    (demo) => !(demo.bottomBar && Platform.OS === 'ios')
-  );
+  const demos = current?.demos ?? [];
   // The BottomSearchBar demo takes the page's place while it shows.
   const bottomBarPage = showsBottomBar ? (
     <BottomSearchBarDemo
@@ -434,7 +431,11 @@ function Screens() {
   ) : null;
   return (
     <SafeAreaView
-      style={[styles.fill, palette.page]}
+      // The bottom search bar demo is a plain page, under the status bar too.
+      style={[
+        styles.fill,
+        showsBottomBar ? { backgroundColor: palette.background } : palette.page,
+      ]}
       edges={['top', 'left', 'right']}
     >
       <View style={styles.fill}>
@@ -535,7 +536,12 @@ function Screens() {
         // Over the bottom search bar demo the page runs behind the bar and places its search bar above it.
         style={[styles.tabBar, showsBottomBar ? styles.tabBarOverPage : null]}
         items={iconSource === 'svga' ? svgaTabItems(text) : tabItems(text)}
-        plusButton={{ ...plusButton(text), titleColor: palette.text }}
+        plusButton={{
+          ...plusButton(text),
+          titleColor: palette.text,
+          // The flat bar ignores the Y multiplier, so the button would cover its title (iOS).
+          ...(Platform.OS === 'ios' && flat ? { centerYOffset: -16 } : null),
+        }}
         tapAnimation="scale"
         selectedIndex={tab === 'bar' ? -1 : TAB_KEYS.indexOf(tab)}
         onTabSelect={(index) => {

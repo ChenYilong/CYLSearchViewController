@@ -118,9 +118,11 @@ extension CYLSearchBarView {
         view.layoutIfNeeded()
         // A guide first read while the keyboard is up can still say it is down (iOS 17.5), whether or not UIKit already
         // reported the keyboard: reloading the input views of the field that has the focus makes UIKit report it again.
+        // The same for a guide already turned with nothing reported: only a report gives the frame to stand on.
         // Never while that field composes, which the reload would break.
         let knownDown = keyboard.hasReported && keyboard.dockedOverlap <= view.safeAreaInsets.bottom
-        if !knownDown, !Self.isKeyboard(over: view), let field = view.window.flatMap(Self.firstResponder(in:)),
+        let turnedUnreported = !keyboard.hasReported && Self.isGuideTurned(in: view)
+        if !knownDown, turnedUnreported || !Self.isKeyboard(over: view), let field = view.window.flatMap(Self.firstResponder(in:)),
            let input = field as? UITextInput, input.markedTextRange == nil {
             field.reloadInputViews()
             view.layoutIfNeeded()
@@ -132,6 +134,11 @@ extension CYLSearchBarView {
 
     private static func isKeyboard(over view: UIView) -> Bool {
         view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
+    }
+
+    fileprivate static func isGuideTurned(in view: UIView) -> Bool {
+        CYLSearchBottomBar.isTurned(guide: view.keyboardLayoutGuide.layoutFrame, hostWidth: view.bounds.width,
+                                    windowWidth: view.window?.bounds.width)
     }
 
     private static func firstResponder(in view: UIView) -> UIView? {
@@ -262,8 +269,7 @@ final class CYLSearchBottomBar {
         // turned by 90 degrees: the bar then stands on the keyboard frame UIKit reported.
         let overlap = keyboard?.dockedOverlap ?? 0
         let fromFrame = isKeyboardUp && overlap > host.safeAreaInsets.bottom
-            && Self.isTurned(guide: host.keyboardLayoutGuide.layoutFrame, hostWidth: host.bounds.width,
-                             windowWidth: host.window?.bounds.width)
+            && CYLSearchBarView.isGuideTurned(in: host)
         if fromFrame { constant = -(overlap + Self.keyboardGap) }
         let used = fromFrame ? keyboardFrameConstraint : bottomConstraint
         let unused = fromFrame ? bottomConstraint : keyboardFrameConstraint

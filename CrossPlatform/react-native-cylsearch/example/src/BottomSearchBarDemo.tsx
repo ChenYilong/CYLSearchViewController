@@ -57,7 +57,7 @@ export function BottomSearchBarDemo({
           navigationImage:
             Platform.OS === 'android'
               ? 'cyl_demo_slider_horizontal'
-              : undefined,
+              : 'slider.horizontal.3',
           navigationAccessibilityLabel: text['demo.bottomSearchBar.reverse'],
           onNavigationButtonTap: () => setReversed((value) => !value),
           onTextChange: (event) => setQuery(event.nativeEvent.text),

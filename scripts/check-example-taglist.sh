@@ -1,5 +1,6 @@
 #!/bin/sh
-# Example demo menus are glass tag lists (docs/instructions/example-demos.md, rules 1 to 7). Sibling of check-example-fold.sh.
+# Example demo menus are glass tag lists (docs/instructions/example-demos.md, rules 1 to 7), and the React Native example's Podfile builds the
+# flat tab bar. Sibling of check-example-fold.sh.
 # Fails when a demo menu is still a plain cell list, or a tag list of an example sets no glass style / no explicit tail icon.
 cd "$(dirname "$0")/.." || exit 1
 bad=0
@@ -28,6 +29,7 @@ need $mp/utils/cyl_demo_tag_list.js "position: 'tail', content: 'icon'" "no expl
 rn=CrossPlatform/react-native-cylsearch/example/src/App.tsx
 need $rn "backgroundStyle=\{cylDemoTagListStyle\(" "no glass tag list"
 need CrossPlatform/react-native-cylsearch/example/src/demoAppearance.ts "'liquidGlass'" "the look has no glass style"
+need CrossPlatform/react-native-cylsearch/example/ios/Podfile "^ *pod 'CYLTabBarController/CYLFlatDesignTabBar'" "the flat tab bar is not built in"
 grep -q "style={styles.button}" $rn && fail "$rn: a button list for demos"
 need $rn "foldControlContent=\"icon\"" "no explicit tail icon"
 fl=CrossPlatform/flutter_cylsearch/example/lib

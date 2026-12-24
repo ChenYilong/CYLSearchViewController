@@ -171,6 +171,24 @@ void main() {
     }
   });
 
+  testWidgets('paints the strip down to the page bottom under a keyboard the page does not resize for', (tester) async {
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: CYLSearchBarView.bottomSearchBar().installAtBottom(scrollView: const SizedBox.expand(), coveredHeight: 83),
+      ),
+    ));
+    final strip = find.byWidgetPredicate((widget) => widget is AbsorbPointer && widget.child is SizedBox);
+    final window = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+    // At rest and under a keyboard lower than the tab bar the strip ends at the tab bar.
+    for (final (keyboard, below) in <(double, double)>[(0, 83), (50, 83), (300, 0), (0, 83)]) {
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard * tester.view.devicePixelRatio);
+      await tester.pumpAndSettle();
+      expect(window - tester.getRect(strip).bottom, moreOrLessEquals(below), reason: 'keyboard $keyboard');
+    }
+  });
+
   testWidgets('stays inside the left and right safe areas', (tester) async {
     await tester.pumpWidget(host(CYLSearchBarView.bottomSearchBar().installAtBottom(scrollView: const SizedBox.expand()),
         padding: const EdgeInsets.only(left: 30, right: 48)));

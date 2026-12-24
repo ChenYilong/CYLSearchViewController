@@ -404,7 +404,7 @@ final class CYLFlutterNavigationBarContainer: UIView {
 // Platform views live on the main thread, as the core views they wrap (main-actor isolated).
 @MainActor
 final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformView, CYLSearchBarViewDelegate {
-    private let bar: CYLSearchBarView
+    let bar: CYLSearchBarView
     /// The core's navigation bar holding the bar, when Dart asks for `embedsInNavigationBar`: the page's search bar is
     /// always in a navigation bar.
     private var navigationBar: CYLSearchNavigationBar?
@@ -412,12 +412,48 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     private var container: CYLFlutterNavigationBarContainer?
     private let channel: FlutterMethodChannel
 
+    /// A BottomSearchBar owns its look, its close button and its missing search button: the defaults would undo them.
+    private var ownsLook = false
+    /// What the bottom style was created with: all it sets that an appearance changes. The font is not kept: nil is the
+    /// system's text style, which follows the text size. The placeholder is not kept: it is the app's, set at every update.
+    private var styleLook: [String: Any] = [:]
+
+    /**
+     * The core's `bottomSearchBar(placeholder:)`; nil, with one message in debug builds, when the app did not add the
+     * optional component (the SwiftPM product `CYLBottomSearchBar`, the pod's `BottomBar` subspec). It is asked at run
+     * time, the one way every setup has: a subspec is part of the core's module. The component's `installAtBottom` is not
+     * called: Dart places the view.
+     */
+    private static func bottomBar(placeholder: String?) -> CYLSearchBarView? {
+        let factory = NSSelectorFromString("bottomSearchBarWithPlaceholder:")
+        let type: AnyObject = CYLSearchBarView.self
+        if type.responds(to: factory) {
+            return type.perform(factory, with: placeholder)?.takeUnretainedValue() as? CYLSearchBarView
+        }
+        _ = missingBottomBarMessage
+        return nil
+    }
+
+    private static let missingBottomBarMessage: Void = {
+        #if DEBUG
+        NSLog("[CYLSearch] bottomSearchBarStyle needs the CYLBottomSearchBar component; showing the default search bar.")
+        #endif
+    }()
+
     init(frame: CGRect, arguments: [String: Any], channel: FlutterMethodChannel) {
         if arguments["editingBar"] as? Bool ?? false {
             let title = arguments["actionTitle"] as? String ?? ""
             bar = CYLSearchBarView.editingBar(placeholder: arguments["placeholder"] as? String,
                                               actionTitle: title.isEmpty ? NSLocalizedString("Done", comment: "") : title)
             bar.frame = frame
+        } else if arguments["bottomSearchBarStyle"] as? Bool == true,
+                  let bottom = Self.bottomBar(placeholder: arguments["placeholder"] as? String) {
+            bar = bottom
+            bar.frame = frame
+            ownsLook = true
+            styleLook = bar.dictionaryWithValues(forKeys: ["textColor", "placeholderColor", "searchIcon",
+                "fieldBackgroundColor", "fieldBackgroundImage", "fieldBorderColor", "fieldBorderWidth", "fieldCornerRadius",
+                "cancelButtonTitle", "backgroundColor"])
         } else {
             bar = CYLSearchBarView(frame: frame)
         }
@@ -435,6 +471,12 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             // The back button of a second-level page: Dart pops its route.
             navigationBar?.backHandler = { [weak channel] in
                 channel?.invokeMethod("didTapBackButton", arguments: nil)
+            }
+        }
+        if !bar.isEditingBar {
+            // The navigation button before the field, when Dart names an image for it.
+            bar.navigationHandler = { [weak channel] _ in
+                channel?.invokeMethod("didTapNavigationButton", arguments: nil)
             }
         }
         // The editing bar's submit: the trimmed text to Dart, then an empty field for the next name.
@@ -532,7 +574,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         syncingSearches = false
     }
 
-    private func apply(_ arguments: [String: Any]) {
+    func apply(_ arguments: [String: Any]) {
         bar.overrideUserInterfaceStyle = (arguments["brightness"] as? String) == "dark" ? .dark : .light
         let mode: CYLSearchBarMode = (arguments["mode"] as? String) == "multiple" ? .multiple : .single
         if mode != bar.mode { bar.mode = mode }
@@ -564,7 +606,10 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             bar.onFirstLevelTap = nil
         }
         // The core's default search button: shown unless Dart hides it; with a Dart handler a tap goes to Dart (`didTapSearchButton`).
-        bar.showsSearchButton = arguments["showsSearchButton"] as? Bool ?? true
+        // The bottom style has no search button, so Dart sends false; without the component the default bar keeps its own.
+        if !ownsLook {
+            bar.showsSearchButton = arguments["bottomSearchBarStyle"] as? Bool == true || arguments["showsSearchButton"] as? Bool ?? true
+        }
         let buttonStyle: CYLSearchBarSearchButtonStyle = (arguments["searchButtonStyle"] as? String) == "text" ? .text : .icon
         if bar.searchButtonStyle != buttonStyle { bar.searchButtonStyle = buttonStyle }
         let buttonTitle = arguments["searchButtonTitle"] as? String
@@ -582,10 +627,11 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         } else {
             bar.searchButtonHandler = nil
         }
-        if arguments["navigationFieldStyle"] as? Bool == true {
+        if !bar.isEditingBar { applyNavigationButton(arguments["options"] as? [String: Any] ?? [:]) }
+        if !ownsLook, arguments["navigationFieldStyle"] as? Bool == true {
             // The core's one navigation field look (bordered capsule, soft shadow, no magnifier, opaque fill).
             bar.applyNavigationFieldStyle()
-        } else {
+        } else if !ownsLook {
             bar.fieldShadowOpacity = CGFloat(arguments["fieldShadowOpacity"] as? Double ?? 0.06)
             bar.searchBarStyle = (arguments["searchBarStyle"] as? String) == "plain" ? .plain : .bordered
         }
@@ -596,7 +642,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         if bar.isEditingBar {
             // The core's own setup stays: no magnifier, its action button always shown.
             if let title = arguments["actionTitle"] as? String, !title.isEmpty { bar.cancelButtonTitle = title }
-        } else {
+        } else if !ownsLook {
             // The widget's flag only when it changed: a controller call (animated) must not be undone by the next update.
             let showsCancel = arguments["showsCancelButton"] as? Bool ?? false
             if showsCancel != appliedShowsCancelButton {
@@ -617,6 +663,26 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     }
 
     private var appliedItems: [[String: Any]] = []
+
+    /// `navigationImage` and `navigationAccessibilityLabel`; a bar that was sent neither is left as it is.
+    private func applyNavigationButton(_ options: [String: Any]) {
+        let label = options["navigationAccessibilityLabel"] as? String
+        if label != appliedNavigationLabel {
+            appliedNavigationLabel = label
+            bar.navigationAccessibilityLabel = label
+        }
+        let asset = options["navigationImage"] as? String ?? ""
+        guard asset != appliedNavigationImage else { return }
+        appliedNavigationImage = asset
+        let image = asset.isEmpty ? nil : cylFlutterAssetImage(asset, displayScale: bar.traitCollection.displayScale)
+        #if DEBUG
+        if image == nil, !asset.isEmpty { NSLog("[CYLSearch] navigationImage gave no image: %@", asset) }
+        #endif
+        bar.navigationImage = image?.withRenderingMode(.alwaysTemplate)
+    }
+
+    private var appliedNavigationImage = ""
+    private var appliedNavigationLabel: String?
 
     private func color(_ value: Any?) -> UIColor? {
         guard let argb = (value as? NSNumber)?.uint32Value else { return nil }
@@ -650,9 +716,15 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
                 style.placeholderColor = placeholderColor
                 style.textColor = textColor
                 style.font = font
+                if ownsLook {
+                    // An appearance replaces the whole field look: what it leaves out stays the bottom style's.
+                    style.textFieldBackgroundColor = style.textFieldBackgroundColor ?? styleValue("fieldBackgroundColor")
+                    style.textFieldBorderColor = style.textFieldBorderColor ?? styleValue("fieldBorderColor")
+                }
                 bar.appearanceStyle = style
             }
         } else {
+            dropAppearance()
             if let value = placeholderColor { bar.placeholderColor = value }
             if let value = textColor { bar.textColor = value }
             if let value = font { bar.font = value }
@@ -695,6 +767,23 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     }
 
     private var appliedAppearance: NSDictionary?
+
+    private func styleValue(_ key: String) -> UIColor? {
+        styleLook[key] as? UIColor
+    }
+
+    /// Takes a removed appearance off. The core keeps what an appearance drew, so the bottom style goes back to its own
+    /// look.
+    private func dropAppearance() {
+        appliedAppearance = nil
+        guard bar.appearanceStyle != nil else { return }
+        bar.appearanceStyle = nil
+        if ownsLook {
+            bar.setValuesForKeys(styleLook)
+            bar.tintColor = nil
+            bar.font = nil
+        }
+    }
     private var appliedFieldMargins = (UIEdgeInsets.zero, UIEdgeInsets.zero)
     private var appliedCancelMargins = (UIEdgeInsets.zero, UIEdgeInsets.zero)
     private var appliedShowsCancelButton: Bool?

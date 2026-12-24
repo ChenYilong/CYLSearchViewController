@@ -146,6 +146,9 @@
         },
         "CylsearchPlaceholderView": {
           "className": "CylsearchPlaceholderView"
+        },
+        "CylsearchKeyboardRiderView": {
+          "className": "CylsearchKeyboardRiderView"
         }
       }
     }

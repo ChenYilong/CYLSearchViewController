@@ -8,7 +8,13 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { Platform, useColorScheme, View, type ViewProps } from 'react-native';
+import {
+  Platform,
+  useColorScheme,
+  useWindowDimensions,
+  View,
+  type ViewProps,
+} from 'react-native';
 import CylsearchBarViewNative, {
   Commands as BarCommands,
   type NativeProps as NativeSearchBarProps,
@@ -428,7 +434,8 @@ export type SearchBarProps = Omit<
    * `searchBarViewShouldBeginEditing(_:)`). Default true.
    */
   isEditable?: boolean;
-  // The settings below keep what the native core has while they are left out. Only the Android bridge reads them so far.
+  // The settings below keep what the native core has while they are left out. Only the Android bridge reads them so far, but for `navigationImage` and
+  // `navigationAccessibilityLabel`, which iOS reads too.
   /**
    * The color of the text cursor (iOS `cursorColor`; Android needs API 29). "#RRGGBB" or "#AARRGGBB".
    */
@@ -476,7 +483,9 @@ export type SearchBarProps = Omit<
   navigationIcon?: CYLSearchBarNavigationIcon;
   /**
    * An image (a URL, a file URI or a resource name) for the navigation button; it wins over `navigationIcon` (iOS
-   * `navigationImage`).
+   * `navigationImage`). iOS takes an http(s) or file URL, a file path, an image name or an SF Symbol name, and shows it
+   * as a template; it has no `navigationIcon` yet, and an editing bar has no button. On a bar that is not of the BottomSearchBar style
+   * (also when its component is missing) the button has no room unless `showsLeadingView` is true; Android is the same.
    */
   navigationImage?: string;
   /**
@@ -837,6 +846,8 @@ export function CYLSearchBarView({
   // A BottomSearchBar is never moved into a navigation bar, has no search button and closes with an icon button.
   const bottom = props.bottomSearchBarStyle === true;
   const scheme = useColorScheme();
+  // The bottom style's height follows the system font size, also when it changes while the bar is shown.
+  const { fontScale } = useWindowDimensions();
   const native = useRef<ElementRef<typeof CylsearchBarViewNative>>(null);
   const supported = Platform.OS === 'android';
   // The app-wide default this bar was created with.
@@ -865,7 +876,15 @@ export function CYLSearchBarView({
       canGoForward={canGoForward}
       backForwardButtonStyle={backForwardButtonStyle}
       cancelButtonStyle={bottom ? 'icon' : cancelButtonStyle}
-      {...(bottom ? { showsSearchButton: false } : null)}
+      {...(bottom
+        ? {
+            showsSearchButton: false,
+            style: [
+              { height: cylBottomSearchBarHeight(fontScale) },
+              props.style,
+            ],
+          }
+        : null)}
       searchEngineURLTemplate={searchEngineURLTemplate}
       urlFieldInput={urlFieldInput}
       selectsAllOnFocus={selectsAllOnFocus ?? urlFieldInput}
@@ -926,20 +945,18 @@ export function CYLSearchBarView({
 
 /**
  * A search bar of the BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`): set `navigationImage` for a round
- * button before the field; while searching it gives way to a round close button. Android only so far.
+ * button before the field; while searching it gives way to a round close button. On iOS the app's Podfile adds
+ * `pod 'CYLSearchViewController/BottomBar'`; without it the default search bar shows.
  */
 CYLSearchBarView.bottomSearchBar = (props: SearchBarProps = {}) => (
-  <CYLSearchBarView
-    {...props}
-    bottomSearchBarStyle
-    style={[{ height: cylBottomSearchBarHeight() }, props.style]}
-  />
+  <CYLSearchBarView {...props} bottomSearchBarStyle />
 );
 
 /**
  * Puts a BottomSearchBar at the bottom of a page (iOS `installAtBottom(of:scrollView:)`): 16 above its bottom and 8
  * above the keyboard. `scrollView`, the page's list, gets bottom padding so the bar never hides its last row. Above a
- * CYLTabBar take the options from `bottom-tab-bar`. Needs React Native 0.86 or newer on an edge-to-edge Android app.
+ * CYLTabBar take the options from `bottom-tab-bar`. A page without a tab bar passes
+ * `cylBottomSearchBarRoom(undefined, safeAreaBottom)` too, else the bar lies behind three-button navigation. Needs React Native 0.86 or newer on an edge-to-edge Android app.
  */
 CYLSearchBarView.installAtBottom = (
   bar: ReactElement,

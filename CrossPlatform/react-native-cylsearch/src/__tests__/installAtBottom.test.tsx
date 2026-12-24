@@ -10,8 +10,11 @@ const mockListeners = new Map<string, Listener>();
 
 jest.mock('react-native', () => ({
   View: 'View',
+  codegenNativeComponent: (name: string) => name,
+  Platform: { OS: 'android' },
   LayoutAnimation: { create: () => ({}), configureNext: () => {} },
   useColorScheme: () => 'light',
+  useWindowDimensions: () => ({ fontScale: 1 }),
   StyleSheet: {
     flatten: (style: unknown) =>
       Array.isArray(style) ? Object.assign({}, ...style) : style,

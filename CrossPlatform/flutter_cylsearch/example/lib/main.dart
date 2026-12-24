@@ -236,6 +236,19 @@ class _CYLSearchTabsState extends State<CYLSearchTabs> {
         builder: (context, _) => _buildTabs(context),
       );
 
+  // The flat bar ignores the Y multiplier, so the plus button would cover its title (iOS).
+  Map<String, Object?> get _tabBarConfiguration {
+    const key = 'CYLTabBarControllerPlusButton';
+    final plusButton = widget.tabBarConfiguration[key];
+    if (!cylDemoFlatStyle.value || defaultTargetPlatform != TargetPlatform.iOS || plusButton is! Map<String, Object?>) {
+      return widget.tabBarConfiguration;
+    }
+    return <String, Object?>{
+      ...widget.tabBarConfiguration,
+      key: <String, Object?>{...plusButton, 'CYLPlusButtonCenterYOffset': -16},
+    };
+  }
+
   Widget _buildTabs(BuildContext context) => Scaffold(
         // The bottom search bar demo runs behind the tab bar and places its bar itself, over it and over the keyboard.
         extendBody: cylShowsBottomSearchBarDemo.value,
@@ -251,7 +264,7 @@ class _CYLSearchTabsState extends State<CYLSearchTabs> {
           // The native bar reads its style when it is created.
           key: ValueKey<String>(cylDemoTabBarStyle),
           styleType: cylDemoTabBarStyle,
-          configuration: widget.tabBarConfiguration,
+          configuration: _tabBarConfiguration,
           selectedIndex: _plusPageSelected ? null : _selectedIndex,
           tapAnimation: 'scale',
           // index < 0: the plus button's page.
@@ -331,7 +344,8 @@ class CYLSearchDemoPage extends StatelessWidget {
     ));
   }
 
-  // The BottomSearchBar style is not in the plugin's iOS side yet, so iOS does not offer its demo.
+  // The plugin's iOS side has the BottomSearchBar style; the demo is hidden on iOS until a release of the native library
+  // has the component.
   List<CYLSearchDemo> get _demos => <CYLSearchDemo>[
         for (final demo in tab.demos)
           if (demo.page != 'bottom' || defaultTargetPlatform != TargetPlatform.iOS) demo,

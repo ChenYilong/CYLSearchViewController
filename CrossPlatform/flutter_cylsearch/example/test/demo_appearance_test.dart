@@ -1,5 +1,7 @@
 // The example's look (docs/instructions/example-demos.md rules 11-14).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,6 +35,24 @@ void main() {
     cylDemoFlatStyle.value = false;
     await cylLoadDemoLook();
     expect(cylDemoFlatStyle.value, isTrue);
+  });
+
+  test('a host that answers late is applied, unless a style was chosen meanwhile', () async {
+    var answer = Completer<bool>();
+    messenger.setMockMethodCallHandler(cylDemoAppearanceChannel,
+        (MethodCall call) => call.method == 'get' ? answer.future : Future<Object?>.value());
+    await cylLoadDemoLook(limit: Duration.zero);
+    expect(cylDemoFlatStyle.value, isFalse);
+    answer.complete(true);
+    await pumpEventQueue();
+    expect(cylDemoFlatStyle.value, isTrue);
+
+    answer = Completer<bool>();
+    await cylLoadDemoLook(limit: Duration.zero);
+    await cylSetDemoFlatStyle(false);
+    answer.complete(true);
+    await pumpEventQueue();
+    expect(cylDemoFlatStyle.value, isFalse);
   });
 
   test('without a host channel the look is Liquid Glass and the switch still works', () async {

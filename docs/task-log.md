@@ -5936,3 +5936,45 @@ decided). Found by name search in the pinned sources, not by building against th
   instead of editing the repo."
 - **Acceptance**: 100 = the rows closed with tests or runs, except 15 and 28. 60 = rows 1 to 10 closed or reported blocked.
 - **Status** (2026-12-24): scored 88.7 at 41eb658d (rows 4 and 6 partly done, row 7 open) and 92.2 at 110465d6; what those scores left is being closed.
+
+## TODO (2026-12-24): iOS bridges of the BottomSearchBar style, review fixes (#105)
+
+- Context: the independent review scored the bridges at `e4cd162` 93.5 of 100 (table:
+  https://github.com/ChenYilong/CYLSearchViewController/pull/105#issuecomment-8012127220).
+- Requirements: rows 1, 3, 4, 6, 9, 10 and 11 of the table; the iOS room values; the React Native example on iOS; the
+  keyboard events on iOS; the Flutter example's splash screen; the tests of row 8; the "Android only" notes and tables;
+  run both wrappers on iPhone 17, iOS 27.2, and replace the pictures. #105 stays a draft, no merge, no release.
+- Prompt (verbatim, start of the dispatch): "Your bridges at e4cd162 are accepted: the independent review scored them
+  93.5 of 100, no blocker. This batch takes them to 100. Same branch, #105 stays a draft into
+  ChenYilong/feat-bottom-search-bar, do not merge." (English already.)
+- Acceptance: 100 when every row is fixed, tested and seen on the simulator; 60 when the code and unit tests are done.
+- Status: code, Jest (139 of 139), `tsc` of `src`, `flutter test` (138 and 16) and the tables done; the simulator runs
+  were done later on iOS 26.5 (the 17:30 line below).
+- 2026-12-24 12:57 NZDT: no build window in 45 minutes (0 to 0.4% idle, other `xcodebuild` runs), so nothing was built or
+  run on iOS. To do: both wrappers on iPhone 17 iOS 27.2 as the dispatch lists, `RunnerTests` with a local path override,
+  the core test, the new pictures.
+- Flutter and the optional component (plan): `CYLBottomSearchBar` belongs to the optional package
+  `flutter_cylsearch_bottombar`, with an iOS plugin of its own that links the product once a release has it; the plugin
+  `flutter_cylsearch` looks for the factory at run time (run on 2026-12-24 with the product linked by the plugin's own
+  package; UNVERIFIED when the optional package or the app links it) and does not depend on the product.
+- 2026-12-24 17:30 NZDT, on iPhone 17 iOS 26.5 at `3f51051` (Xcode 27.2, macOS 27.4): Flutter `RunnerTests` with a local
+  override that has the component: `** TEST SUCCEEDED **` (2 tests, 1 skipped, 0 failures,
+  `testBottomBarKeepsItsLookThroughAnUpdate` passed); with the published 0.1.5: `** TEST SUCCEEDED **` (2 tests, 1
+  skipped, 0 failures); React Native Release and Flutter Debug app: `** BUILD SUCCEEDED **`. Flutter left the splash
+  screen in 3 of 3 cold starts. Demos in glass and flat, light and dark: measured values in `bottom-search-bar.md`. Jest
+  142 of 142, `flutter test` 139 and 18, `flutter analyze` clean, tables unchanged after merging `a9bcf63`. Open: the
+  React Native bar lags behind the keyboard; the React Native example's tab bar keeps its capsule look in flat, so its flat
+  values are the search bar's own geometry; the pictures are not published; the core test was not rerun here.
+- 2026-12-24 18:30 NZDT, the two faults above fixed on iPhone 17 iOS 26.5: the React Native bar rides in the keyboard's
+  own animation (at least 8.3 pt above it in every recorded frame of a rise, also with JavaScript blocked for 500 ms) and
+  the example builds the flat tab bar (83 pt high; sides 12, gap 16, keyboard 8). Flutter: the strip reaches the page
+  bottom under the keyboard (seen in the glass demo with the keyboard up, screenshot of 18:29) and a removed appearance
+  keeps the app's placeholder; `RunnerTests` `** TEST SUCCEEDED **` (2 tests, 1 skipped) with the local override that has
+  the component, `testBottomBarKeepsItsLookThroughAnUpdate` passed. Jest 143 of 143, `flutter test` 140 and 18, tables unchanged. Open: publishing the pictures; the
+  React Native recycling change and iOS 27.2 (UNVERIFIED); the plus button over its title in flat (addressed in the next entry).
+- 2026-12-24 20:35 NZDT, on iPhone 17 iOS 26.5 (Xcode 27.2, macOS 27.4): the flat plus button is raised by 16 on iOS in
+  both wrapper examples and React Native keeps an appearance's placeholder (tried: appearance only, another prop changed, appearance removed, prop
+  set, prop removed, appearance added again, both set, prop removed with the appearance kept). React Native glass: touches
+  through the full-page rider and the list at its end behave as expected; after filtering at the end, hiding the keyboard
+  moves the rows about 240 pt in one frame (not fixed). Flat: the button overlaps the field by about 3 pt and Flutter cuts
+  the ends of its title. Pictures published (commit 4c6766b). Open: a page inside a `KeyboardAvoidingView` (`raised`).

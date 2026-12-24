@@ -11,8 +11,10 @@ import {
 import {
   Keyboard,
   LayoutAnimation,
+  Platform,
   StyleSheet,
   useColorScheme,
+  useWindowDimensions,
   View,
   type HostInstance,
   type StyleProp,
@@ -20,7 +22,7 @@ import {
 } from 'react-native';
 
 import { cylBottomSearchBarHeight } from './barHeight';
-const BAR_HEIGHT = cylBottomSearchBarHeight();
+import CylsearchKeyboardRiderView from './CylsearchKeyboardRiderViewNativeComponent';
 const RESTING_GAP = 16;
 // The side margin the native view draws itself.
 const NATIVE_SIDE_INSET = 12;
@@ -50,6 +52,7 @@ export type CYLSearchBottomBarList = {
 /**
  * How far the bar stands above the bottom of its page, from the page's bottom and the keyboard's top (window points);
  * `restPageBottom` is the page's bottom without the keyboard. A keyboard lower than the resting place leaves the bar there.
+ * The iOS rider repeats this rule in CylsearchKeyboardRiderView.mm `ride:`; change both.
  */
 export function cylBottomSearchBarGap(
   pageBottom: number,
@@ -80,6 +83,8 @@ export function CYLSearchBottomBarHost({
   scrollView: ReactElement<CYLSearchBottomBarList>;
 }) {
   const scheme = useColorScheme();
+  // As the bar computes its own height: again when the system font size changes.
+  const barHeight = cylBottomSearchBarHeight(useWindowDimensions().fontScale);
   const page = useRef<HostInstance>(null);
   const [keyboardTop, setKeyboardTop] = useState<number | null>(null);
   const [pageBottom, setPageBottom] = useState(0);
@@ -99,26 +104,37 @@ export function CYLSearchBottomBarHost({
       setPageBottom(bottom);
     });
   }, []);
+  const ios = Platform.OS === 'ios';
   useEffect(() => {
     // Android reports the keyboard only once it is up: the bar, the fade and the list's end ease to their new place.
-    const ease = () =>
+    // iOS reports it before it moves; there `CylsearchKeyboardRiderView` moves the bar and the fade natively, because
+    // Fabric's LayoutAnimation has no keyboard curve.
+    const ease = () => {
+      if (ios) return;
       LayoutAnimation.configureNext(
         LayoutAnimation.create(250, 'easeOut', 'opacity')
       );
-    const shown = Keyboard.addListener('keyboardDidShow', (event) => {
-      measure();
-      ease();
-      setKeyboardTop(event.endCoordinates.screenY);
-    });
-    const hidden = Keyboard.addListener('keyboardDidHide', () => {
-      ease();
-      setKeyboardTop(null);
-    });
+    };
+    const shown = Keyboard.addListener(
+      ios ? 'keyboardWillShow' : 'keyboardDidShow',
+      (event) => {
+        measure();
+        ease();
+        setKeyboardTop(event.endCoordinates.screenY);
+      }
+    );
+    const hidden = Keyboard.addListener(
+      ios ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => {
+        ease();
+        setKeyboardTop(null);
+      }
+    );
     return () => {
       shown.remove();
       hidden.remove();
     };
-  }, [measure]);
+  }, [ios, measure]);
 
   const gap = cylBottomSearchBarGap(
     pageBottom,
@@ -127,32 +143,24 @@ export function CYLSearchBottomBarHost({
     restingGap,
     restPage.current.bottom
   );
+  const rest = bottomInset + (restingGap ?? RESTING_GAP);
+  // iOS: laid out at rest; the rider lifts the fade and the bar in the keyboard's own animation.
+  const place = ios ? rest : gap;
   const side = Math.max(0, sideInset - NATIVE_SIDE_INSET);
-  const covered = gap + BAR_HEIGHT;
+  const covered = gap + barHeight;
   // The fade ends where the tab bar begins (iOS): nothing is painted under it.
   const rested =
     gap === cylBottomSearchBarGap(pageBottom, null, bottomInset, restingGap);
-  const lift = rested ? bottomInset : 0;
+  // Off rest the strip reaches the page's bottom (on iOS from the resting layout, which the rider then lifts).
+  const lift = rested ? bottomInset : place - gap;
   const pageColor = scheme === 'dark' ? '#000000' : '#FFFFFF';
   const color = bottomFadeColor === undefined ? pageColor : bottomFadeColor;
   const given = StyleSheet.flatten(scrollView.props.contentContainerStyle);
   const padding =
     given?.paddingBottom ?? given?.paddingVertical ?? given?.padding;
   const own = typeof padding === 'number' ? padding : 0;
-  return (
-    <View
-      ref={page}
-      style={[styles.page, style]}
-      onLayout={measure}
-      collapsable={false}
-    >
-      {cloneElement(scrollView, {
-        contentContainerStyle: [
-          scrollView.props.contentContainerStyle,
-          // The last row ends above the fade, not under it (iOS).
-          { paddingBottom: own + covered + (color === null ? 0 : FADE_HEIGHT) },
-        ],
-      })}
+  const overlay = (
+    <>
       {color === null ? null : (
         <View pointerEvents="box-none" style={[styles.fade, { bottom: lift }]}>
           {Array.from({ length: FADE_STEPS }, (_, step) => (
@@ -167,12 +175,47 @@ export function CYLSearchBottomBarHost({
             />
           ))}
           {/* The opaque strip takes its own taps, so none reaches a row hidden under it (iOS). */}
-          <View style={{ height: covered - lift, backgroundColor: color }} />
+          <View
+            style={{ height: place + barHeight - lift, backgroundColor: color }}
+          />
         </View>
       )}
-      <View style={[styles.bar, { bottom: gap, left: side, right: side }]}>
+      <View
+        style={[
+          styles.bar,
+          { bottom: place, left: side, right: side, height: barHeight },
+        ]}
+      >
         {bar}
       </View>
+    </>
+  );
+  return (
+    <View
+      ref={page}
+      style={[styles.page, style]}
+      onLayout={measure}
+      collapsable={false}
+    >
+      {cloneElement(scrollView, {
+        contentContainerStyle: [
+          scrollView.props.contentContainerStyle,
+          // The last row ends above the fade, not under it (iOS).
+          { paddingBottom: own + covered + (color === null ? 0 : FADE_HEIGHT) },
+        ],
+      })}
+      {ios ? (
+        <CylsearchKeyboardRiderView
+          pointerEvents="box-none"
+          style={styles.rider}
+          keyboardInset={rest - KEYBOARD_GAP}
+          raised={Math.max(0, restPage.current.bottom - pageBottom)}
+        >
+          {overlay}
+        </CylsearchKeyboardRiderView>
+      ) : (
+        overlay
+      )}
     </View>
   );
 }
@@ -181,5 +224,6 @@ export function CYLSearchBottomBarHost({
 const styles = {
   page: { flex: 1 },
   fade: { position: 'absolute', left: 0, right: 0 },
-  bar: { position: 'absolute', left: 0, right: 0, height: BAR_HEIGHT },
+  bar: { position: 'absolute', left: 0, right: 0 },
+  rider: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 },
 } as const;

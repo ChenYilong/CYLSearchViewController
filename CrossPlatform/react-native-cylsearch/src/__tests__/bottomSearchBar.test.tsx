@@ -29,7 +29,7 @@ describe('the BottomSearchBar style', () => {
       placeholder: 'Search',
     }) as unknown as Element;
     expect(element.props.bottomSearchBarStyle).toBe(true);
-    expect(element.props.style).toEqual([{ height: 44 }, undefined]);
+    expect(barProps(element.props).style).toEqual([{ height: 44 }, undefined]);
   });
 
   it('rests 16 above the page and 8 above what the keyboard covers', () => {
