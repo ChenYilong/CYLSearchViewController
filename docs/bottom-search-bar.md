@@ -256,12 +256,23 @@ TODO:
 - Publishing the add-ons, and their names, are the owner's decision.
 - Per platform, not seen on a running build: Android the hidden tab bar and transitions on API 35 and later, the field's width while pages are
   swiped and the first frame of a push; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);
-  Flutter (Android) strip taps in Liquid Glass and API 35 and later; React Native (Android) the keyboard motion and API 35 and later; on iOS, Flutter in landscape and iOS 27.2 for both wrappers
-  (UNVERIFIED); large system text on every platform; the mini program on a phone.
+  Flutter (Android) strip taps in Liquid Glass and API 35 and later; React Native (Android) the keyboard motion and API 35 and later; on iOS, Flutter's keyboard in landscape and a system older
+  than iOS 26 for both wrappers (UNVERIFIED); large system text on every platform but iOS 27.2; the mini program on a phone.
 - Seen on iOS (iPhone 17, iOS 26.5, commit 8b23942, 2026-12-25): a temporary React Native page set left a page with a bottom bar and
   opened one with an ordinary bar three times with the right look each time, and a 28 pt appearance font was set and removed
   with the normal font back. `RunnerTests` covers the same font reset in Flutter. Later the same day the core was changed so that a removed appearance also
   gives the fill, the border and the other looks it drew back (unit tests; not seen on screen).
+- Seen on iOS 27.2 (iPhone 17 Simulator, Xcode 27.2, host macOS 27.4, commit 9950f66, 2026-12-25; the Flutter build a copy
+  with the demo shown), Liquid Glass, both wrappers: sides 21 pt, 20 pt above the tab bar (measured to the edge of the glass),
+  8 pt above the keyboard. Large text (`accessibility-large`, page opened after the change): the field's text grows and is not
+  cut, the field is 47 pt high instead of 44; gap above the tab bar 23 pt (Flutter) and 25 pt (React Native), above the
+  keyboard 10 and 12 pt. A page already open keeps its field text size (Flutter). Flutter in landscape (`Info.plist` limited to
+  landscape): sides 21 pt from the safe area, 26 pt above the tab bar; two tries did not bring up the keyboard (host load above
+  700), so the keyboard gap in landscape is UNVERIFIED, cause unknown.
+- Seen on an iPad (A16 Simulator, iPadOS 26.5, portrait, commit 9950f66, same builds, 2026-12-25), both wrappers: sides
+  23 pt, **13 pt above the tab bar** (20 to 21 pt on the iPhone; the 21 pt glass inset was measured on iPhones), 8 to 9 pt
+  above the docked keyboard. Large text: sides 23.5 pt, 18 pt above the tab bar (React Native), 12 pt above the keyboard,
+  the field's text grows and is not cut.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
