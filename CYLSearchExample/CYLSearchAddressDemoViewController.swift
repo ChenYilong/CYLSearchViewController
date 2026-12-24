@@ -93,6 +93,8 @@ final class CYLSearchAddressDemoViewController: UIViewController, CYLSearchBarVi
 
     private func loadRequested() {
         guard let requested else { return }
+        // In the field at once: a first load can report its progress well before its start.
+        coordinator?.addressChanged(requested.absoluteString)
         webView.load(URLRequest(url: requested))
     }
 
@@ -187,8 +189,8 @@ private final class CYLSlowDemoPages: NSObject, WKURLSchemeHandler {
             }
             return
         }
-        let line = String(format: CYLSearchResources.localizedString(forKey: "sample.result"), UInt(1))
-        let rows = (1...60).map { "<p>\(url.lastPathComponent) · \(line) \($0)</p>" }.joined()
+        let format = CYLSearchResources.localizedString(forKey: "sample.result")
+        let rows = (1...60).map { "<p>\(url.lastPathComponent) · \(String(format: format, UInt($0)))</p>" }.joined()
         let page = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
             + "<meta name=color-scheme content='light dark'><body style='font:-apple-system-body'>\(rows)"
         let data = Data(page.utf8)

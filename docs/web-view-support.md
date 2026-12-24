@@ -452,7 +452,7 @@ WebKit showed a blank page, not an error, for `http://127.0.0.1:1/`; the example
 
 ![iOS address page: the launch view](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-address-launch-view-2026-12-25.png) iPhone simulator (iPhone 17), iOS 26.5, Xcode 27.2, host macOS 27.4; commit 91d230b (built from the same changes on 045abe4), 2026-12-25 NZDT.
 
-![iOS address page: the page load](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-address-page-load-2026-12-25.png) iPhone simulator (iPhone 17), iOS 26.5, Xcode 27.2, host macOS 27.4; commit 91d230b (built from the same changes on 045abe4), 2026-12-25 NZDT.
+![iOS address page: the page load](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-address-page-load-2026-12-25.png) iPhone simulator (iPhone 17), iOS 26.5, Xcode 27.2, host macOS 27.4; commit dc5cc76 plus the row number and first-load address fixes of the commit that adds this line, 2026-12-25 NZDT.
 
 ## HarmonyOS error page on the emulator
 
