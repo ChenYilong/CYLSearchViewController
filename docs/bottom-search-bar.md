@@ -184,8 +184,8 @@ On Flutter, React Native and the mini program the bar draws 12 of the side dista
 no effect. On iOS the Flutter and React Native add-ons take UIKit's
 tab bar (49 plus the safe area) as the covered height, and the Flutter demo is not offered until a release has the
 component. Measured on 2026-12-24 (commit 3f51051, iPhone 17 iOS 26.5 Simulator, React Native and Flutter, light and
-dark): sides 21 in glass and 12 flat, gap above the tab bar 21 and 16, gap above the keyboard 8. In React Native the
-keyboard covers the bar while it rises and the bar shows above it about 0.3 s later (one recording, loaded Mac). In the
+dark; the Flutter values come from a build copy with the demo shown and that local override): sides 21 in glass and 12 flat, gap above the tab bar 21 and 16, gap above the keyboard 8. In React Native the
+keyboard covers the bar while it rises and the bar shows above it about 0.3 s later (hidden from about 6.52 to 6.86 s of one recording, loaded Mac). In the
 React Native example the tab bar keeps its capsule look after the switch to flat. The React Native overlap with the
 keyboard needs
 React Native 0.86 or later in an edge-to-edge app.
@@ -194,8 +194,9 @@ TODO:
 
 - Flutter on iOS: publish a release with `CYLBottomSearchBar`, then let the optional package
   `flutter_cylsearch_bottombar` link it with an iOS plugin of its own (not `flutter_cylsearch`, which would link the tab
-  bar into every app); the plugin looks for the component at run time (run with the component present through a
-  local path override of the package on 2026-12-24).
+  bar into every app); the plugin looks for the component at run time (the lookup found it on 2026-12-24 with the product
+  linked by `flutter_cylsearch`'s own package through a local override; UNVERIFIED when the optional package or the app
+  links it).
 - The demos' round button shows a stand-in for `slider.horizontal.3` (sort, list or refresh art, by platform): no shared
   art exists for it (resources.md forbids exporting SF Symbols). The owner to choose.
 - Publishing the add-ons, and their names, are the owner's decision.

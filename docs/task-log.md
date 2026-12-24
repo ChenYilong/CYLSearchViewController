@@ -5963,4 +5963,5 @@ decided). Found by name search in the pinned sources, not by building against th
   skipped, 0 failures); React Native Release and Flutter Debug app: `** BUILD SUCCEEDED **`. Flutter left the splash
   screen in 3 of 3 cold starts. Demos in glass and flat, light and dark: measured values in `bottom-search-bar.md`. Jest
   142 of 142, `flutter test` 139 and 18, `flutter analyze` clean, tables unchanged after merging `a9bcf63`. Open: the
-  React Native bar lags behind the keyboard; the pictures are not published; the core test was not rerun here.
+  React Native bar lags behind the keyboard; the React Native example's tab bar keeps its capsule look in flat, so its flat
+  values are the search bar's own geometry; the pictures are not published; the core test was not rerun here.
