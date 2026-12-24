@@ -1,4 +1,4 @@
-# BottomSearchBar style of `CYLSearchBarView` (iOS)
+# BottomSearchBar style of `CYLSearchBarView`
 
 A search bar that floats at the bottom of a page, above the tab bar, and rides on the keyboard. The default style (in the
 navigation bar) is unchanged. The design follows Orca's
@@ -38,6 +38,36 @@ written anew in UIKit; no code is copied.
 | Look | white with a dark border | light gray with a thin border |
 | Side margins and gap to the tab bar | not applicable (in the navigation bar) | liquid glass: 21 pt and 21 pt; flat: 12 pt and 16 pt |
 | Page background of the example | gradient | plain |
+
+### Other platforms, seen running (PR #102)
+
+| Platform | State |
+|:---|:---|
+| Android | Seen on API 37 (Liquid Glass): at rest, keyboard up, light and dark, landscape at rest. Seen on API 34 with three-button navigation: at rest in Liquid Glass and flat, the end of the list, dark and landscape (flat). On API 34 and older the window resizes for the keyboard and the tab bar rises above it, over the search field. The fix belongs in CYLTabBarController; a fallback here keeps the search bar on top of the raised tab bar (UNVERIFIED on a running build) |
+| HarmonyOS | Seen with the add-on: at rest in Liquid Glass and flat, keyboard up, the end of the list, and dark with the floating glass tab bar (at rest and keyboard up). The side margins are the same at rest, with the keyboard up and while it closes (a9bcf637). The demo does not follow the system font size, so large text is UNVERIFIED; so are the strip's own taps (the demo rows have no tap action) |
+| Flutter (Android) | Seen on API 34 behind the tab bar: 21 dp above the glass capsule (16 dp sides) and 16 dp above the flat bar (12 dp sides), dark, light, the end of the list. A light/dark switch while the page is open left the field in the old colors there; the view now rebuilds its theme (UNVERIFIED on a running build). Keyboard: seen only on the earlier build at 724849e8 |
+| React Native (Android) | Seen on API 34 behind the tab bar: 21 dp above the glass capsule, at rest and at the end of the list. The sides measured about 20 dp where 16 is meant; the cause (a toolbar flag) is fixed (UNVERIFIED on a running build). Flat and dark: UNVERIFIED. Keyboard: seen only on the earlier build at 6609c7c2 |
+| Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
+
+With the keyboard, the bar moves over 0.25 s on HarmonyOS, React Native on Android and in the mini program. React
+Native on iOS moves it in the keyboard's own animation (`CylsearchKeyboardRiderView`, because Fabric's LayoutAnimation
+has no keyboard curve). The opaque strip takes its own taps on every platform. The animations of React Native on Android
+and of the mini program and, on HarmonyOS, the mini program and React Native on Android, the strip's tap handling are
+UNVERIFIED on a running build; HarmonyOS's animation was seen in one frame of the closing keyboard, and the iOS move is measured below.
+
+- ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
+- ![BottomSearchBar on Android 14, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-pr102-20261224.png) Android 14 (API 34) emulator, 1080x2400, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commits 50a85af0 (before) and ac60bd27 (after), 2026-12-24 NZDT.
+- ![BottomSearchBar on Android, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-landscape-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 2400x1080, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
+- ![BottomSearchBar on HarmonyOS with the add-on](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-tabbar-pr102-20261224.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 5b7b3118 (the two dark images: a temporary build, not committed), 2026-12-24 NZDT.
+- ![BottomSearchBar on HarmonyOS: keyboard, dark and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-emulator-pr102-a9bcf637-20261224.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit a9bcf637, 2026-12-24 NZDT. The hypium test `bottomSearchBarListFollowsTextSetFromCode` passed there (1 of 1).
+- Superseded capture (before the add-on): ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
+- ![BottomSearchBar in the WeChat mini program](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-miniprogram-pr102-20261223.png) WeChat DevTools simulator, iPhone 12/13 (Pro) 390x844, base library 3.6.6, WeChat 8.0.5, host Windows 11 Pro 10.0.22631; commit 13860029, 2026-12-23 NZDT.
+- ![BottomSearchBar in Flutter and React Native behind the tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-wrappers-api34-pr102-20261224.png) Flutter 3.50.0 and React Native 0.88.0 on Android 14 (API 34) emulator, 1080x2400, three-button navigation, host Windows 11 Pro 10.0.22631; commit dd17f80a, 2026-12-24 NZDT.
+- ![BottomSearchBar in Flutter](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-pr102-20261224.png) Flutter 3.50.0 on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 724849e8, 2026-12-24 NZDT.
+- ![BottomSearchBar in React Native](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-react-native-pr102-20261224.png) React Native 0.88.0 on Android 17 (API 37) emulator, medium phone 1080x2400, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
+- ![BottomSearchBar in React Native on iOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-rn-final-20261224.png) React Native 0.88.0, iPhone 17 Simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 4c6766b, 2026-12-24 NZDT.
+- ![BottomSearchBar in React Native on iOS, keyboard rise](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-rn-final-keyboard-rise-20261224.png) React Native 0.88.0, iPhone 17 Simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 4c6766b, 2026-12-24 NZDT.
+- ![BottomSearchBar in Flutter on iOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-ios-fl-final-20261224.png) Flutter 3.47.9 (a build copy with the demo shown and a local path override), iPhone 17 Simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit 4c6766b, 2026-12-24 NZDT.
 
 ## Use
 
@@ -79,6 +109,8 @@ core alone brings no tab bar and does not have `bottomSearchBar(placeholder:)`.
 - CocoaPods: `pod 'CYLSearchViewController/BottomBar'`; `import CYLSearchViewController`. The podspec names no version,
   so the Podfile names by `:git` and `:tag` every pod that the trunk lacks or holds too old. CYLTabBarController must be
   named that way, at 1.100 or later: the trunk's 1.99.72 has no `CYLUtils` class and the component does not compile with it.
+  A `flatDesign` tab bar also needs `pod 'CYLTabBarController/CYLFlatDesignTabBar'` from the same `:git` and `:tag` (it
+  brings Lottie); without it iOS 26 and later draw the default glass bar, which the flat room does not fit.
 - A separate product, not a SwiftPM trait: any consumer can select a product. Whether Xcode's UI can enable a trait of a
   package was not verified, and CocoaPods has no traits.
 - The tab bar is the product `CYLTabBarController` of CYLTabBarController-Swift, with `traits: []` (no Lottie). It does not
@@ -119,16 +151,93 @@ the style as it is, with a plain page background. The answer covers these depart
 - "One look, the navigation field preset": this is a second look.
 - example-demos.md, rule 13 (gradient behind the tab bar): the demo page is plain, so the fade into the page color shows.
 
-## TODO: other platforms
+## Other platforms
 
-None of them has this style yet. Each needs, in its core:
+Added 2026-12-23. The default bar is unchanged everywhere. The status of each platform's build and tests is in
+[task-log.md](task-log.md); what was seen running is in "Other platforms, seen running" above.
 
-| Platform | Needs |
-|:---|:---|
-| Android | the factory and install call on `CYLSearchBarView`; placement above the tab bar; `WindowInsetsAnimation` to ride the keyboard; list bottom padding; round buttons; fade |
-| HarmonyOS | the same, with `keyboardAvoidMode` or the keyboard height event and ArkUI V2 |
-| Flutter, React Native | the style passed through the bridge; keyboard insets of the host framework |
-| WeChat mini program | a `cyl-search-bar` mode, `wx.onKeyboardHeightChange`, safe area padding |
+| Platform | Use | Placement |
+|:---|:---|:---|
+| Android | above a tab bar, `cylsearch-bottombar`: `CYLTabBarBottomSearchBar.create(context, placeholder)`, `.install(bar, controller, frameLayout, list)`; without the module, opt in to `CYLBottomSearchBarComponentApi` for `bottomSearchBar` and `installAtBottom` | insets and `WindowInsetsAnimation`; the list gets bottom padding |
+| HarmonyOS | `CYLSearchBarView.bottomSearchBar(placeholder)` in `CYLSearchBottomBarContainer` | keyboard height event with avoidance `NONE` while shown; give the list `contentEndOffset(bar.bottomContentInset)` |
+| Flutter (Android; iOS needs a release with the component) | `CYLSearchBarView.bottomSearchBar(...).installAtBottom(scrollView: list)` | `MediaQuery` insets; the list's bottom padding is in `MediaQuery` |
+| React Native (Android; iOS with the `BottomBar` subspec) | `CYLSearchBarView.installAtBottom(CYLSearchBarView.bottomSearchBar(props), list, options)` | `Keyboard` events (on iOS `CylsearchKeyboardRiderView` moves the bar); the list gets `contentContainerStyle` padding |
+| WeChat mini program | `<cyl-search-bar bottomSearchBarStyle bottomInset="{{...}}">` | `wx.onKeyboardHeightChange`; `bind:bottominsetchange` gives the list its inset |
+
+### Room for a floating tab bar: the optional add-ons
+
+As on iOS, the room above CYLTabBarController comes from an optional add-on, and the core does not depend on a tab bar.
+An app that uses the style above a tab bar takes the add-on; its values can be overridden. None of the add-ons is
+published.
+
+| Platform | Add-on | How the tab bar is read |
+|:---|:---|:---|
+| Android | module `cylsearch-bottombar`: `CYLTabBarBottomSearchBar.create` and `install(bar, controller, container, list)` | the controller's style; the covered height is what the shown tab bar overlaps the page, so a hidden bar leaves no room |
+| HarmonyOS | HAR `cyl-search-bottom-bar`: `cylTabBarBottomSearchBar` in `CYLTabBarSearchBottomBarContainer` | the app passes `styleType`; the covered height from `CYLBottomOverlayInsetStorageKey`, in the floating styles only |
+| Flutter | package `cyl_search_bottom_bar`: `tabBar.bottomSearchBarRoom(...)` | the tab bar's `styleType`, its height (64 by default, 49 on iOS) and the bottom inset |
+| React Native | `cyl-search-view-controller-react-native/bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (64 by default, 49 on iOS) |
+| Mini program | `core/cyl-bottom-tab-bar`: `cylBottomSearchBarRoom` | the app passes the style, the safe area's bottom and a height (48 by default) |
+
+| | Flat | Liquid glass |
+|:---|:---|:---|
+| Side margin | 12 (the mini program and HarmonyOS), 12 dp (Android) | 16 dp on Android; 21 on iOS, HarmonyOS and the mini program |
+| Gap above the tab bar | 16 | 21 |
+
+Android's glass values follow iOS's rule with that capsule's own numbers: its side margin is 16 dp, so the bar lines up
+with it; the gap above it is 21 dp (owner, 2026-12-23). The Android add-on is the public way to the style: the core's
+factory and `installAtBottom` carry the opt-in mark `CYLBottomSearchBarComponentApi`. On the other platforms the core's
+calls stay public, so the add-on is how to get the room right and nothing enforces it.
+
+On Flutter, React Native and the mini program the bar draws 12 of the side distance itself, so a smaller `sideInset` has
+no effect. On iOS the Flutter and React Native add-ons take UIKit's
+tab bar (49 plus the safe area) as the covered height, and the Flutter demo is not offered until a release has the
+component. Measured on 2026-12-24 (commit 3f51051, iPhone 17 iOS 26.5 Simulator, React Native and Flutter, light and
+dark; the Flutter values come from a build copy with the demo shown and `flutter_cylsearch`'s own package linking the product through a local path
+override): sides 21 in glass and 12 flat, gap above the tab bar 21 and 16, gap above the keyboard 8. The React Native
+keyboard rider on iOS (2026-12-24, iPhone 17 iOS 26.5, liquid glass, notification duration 0.383 s, curve 7): in every
+recorded frame of a rise the bar is at least 8.3 pt above the keyboard, also with the JavaScript thread blocked for
+500 ms (the strip then comes late); in a fall the gap grows with the keyboard's way out, to 100.7 pt at most (104 at
+rest), so the bar does not hang; in landscape and back with the keyboard up it stands 8 pt above it; the field and the
+close button take taps while lifted. On the way down the strip shortens at once, so list rows show under the falling
+bar (as in the core). Touches through the full-page rider (2026-12-24, commit 4ef2571's build with a temporary tap action
+on the rows, iPhone 17 iOS 26.5, liquid glass), with the keyboard down and up: a row takes its tap, a drag from a row or
+from the fade scrolls the list, the back button works, and a tap on the opaque strip beside the bar does not reach the row
+under it; with the keyboard up each touch outside the bar also hides the keyboard. With the list at its end, showing and
+hiding the keyboard does not move the rows, and the last row ends above the fade. A known limit: after filtering while
+scrolled to the end (30 rows, then `1`, 12 rows), hiding the keyboard by a tap or a drag moves the rows about 240 pt in one
+frame, while the bar takes about 0.38 s. UNVERIFIED: `raised` on a running build, a page inside a `KeyboardAvoidingView`, a floating iPad keyboard, Slide
+Over. Interactive dismissal cannot happen while the React Native iOS bar's own field has the focus: the start of a drag
+hides the keyboard at once, and the iOS bridge ignores `dismissesKeyboardOnOutsideTouch` (by the code). Two limits of
+React Native on iOS, both by the code: inside a sheet (a `Modal` with `pageSheet` or `formSheet`) the list's bottom
+padding is too small by the sheet's top offset while the keyboard is up, though the bar is placed correctly; and a page
+that mounts while the keyboard is already up starts with its bar behind the keyboard. The React Native flat values of 3f51051 were measured over CYLTabBarController's default
+bar, a glass capsule on iOS 26: the example's Podfile lacked `CYLTabBarController/CYLFlatDesignTabBar`, which an app with
+CocoaPods needs for `flatDesign`. With it (2026-12-24, iPhone 17 iOS 26.5): the flat bar is full width and 83 pt high,
+sides 12, gap above it 16, gap above the keyboard 8, and the switch goes flat, glass, flat, glass, flat. In flat on iOS both
+wrapper examples raise the plus button by 16 (`CYLPlusButtonCenterYOffset`, as the iOS example does): its tab's title is no
+longer covered; the button's top overlaps the search field's lower edge by about 3 pt, and in Flutter the title's first and
+last letters are cut off (React Native shows it whole). The React Native overlap with the
+keyboard needs
+React Native 0.86 or later in an edge-to-edge app.
+
+TODO:
+
+- Flutter on iOS: publish a release with `CYLBottomSearchBar`, then let the optional package
+  `flutter_cylsearch_bottombar` link it with an iOS plugin of its own (not `flutter_cylsearch`, which would link the tab
+  bar into every app); the plugin looks for the component at run time (the lookup found it on 2026-12-24 with the product
+  linked by `flutter_cylsearch`'s own package through a local override; UNVERIFIED when the optional package or the app
+  links it).
+- The round button of the Android, Flutter, React Native (Android) and mini program demos shows three sliders drawn for
+  them after the iOS `slider.horizontal.3` (owner, 2026-12-24; not exported or traced). The HarmonyOS demo still shows
+  the refresh symbol: the library draws this button with `SymbolGlyph`, which takes system symbols only. Not yet seen on
+  an emulator.
+- Publishing the add-ons, and their names, are the owner's decision.
+- Per platform, not seen on a running build: Android the moving keyboard, a page leaving or opening with a transition, and
+  the keyboard on API 34; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);
+  Flutter (Android) the light/dark switch, the keyboard and landscape; React Native (Android) flat, dark, landscape, the
+  keyboard and the side margins fix; on iOS, Flutter in landscape, iOS 27.2 for both wrappers, and the React Native view's
+  return from a bottom bar to an ordinary one when Fabric recycles it, and the font reset when an appearance is removed
+  (UNVERIFIED); large system text on every platform; the mini program on a phone.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 

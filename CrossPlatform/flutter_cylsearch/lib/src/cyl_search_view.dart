@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart' show Curves, Theme;
@@ -1616,6 +1617,7 @@ class CYLSearchBarView extends StatefulWidget {
     this.searchBarStyle = CYLSearchBarStyle.bordered,
     this.showsSearchIcon = false,
     this.navigationFieldStyle = false,
+    this.bottomSearchBarStyle = false,
     this.showsBackForwardButtons = false,
     this.canGoBack = true,
     this.canGoForward = true,
@@ -1852,6 +1854,65 @@ class CYLSearchBarView extends StatefulWidget {
   /// [fieldShadowOpacity] and [showsSearchIcon].
   final bool navigationFieldStyle;
 
+  /// The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a
+  /// magnifier, a round button before the field when [navigationImage] is set, and a round close button after it while
+  /// searching. Place it with [installAtBottom]. Read at creation. On iOS it needs a release of the native library that
+  /// contains the `CYLBottomSearchBar` component (none does yet), and the app must add that component too (the SwiftPM
+  /// product, or the pod's `BottomBar` subspec; UNVERIFIED with the app linking it); without it the default search bar shows.
+  final bool bottomSearchBarStyle;
+
+  /// The `bottomFadeColor` of [installAtBottom] that stands for the page's own color (the theme's scaffold background).
+  static const Color pageFadeColor = Color(0x00000001);
+
+  /// A search bar of the BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`). Place it with [installAtBottom].
+  static CYLSearchBarView bottomSearchBar({
+    Key? key,
+    CYLSearchBarWidgetController? controller,
+    String? placeholder,
+    String? navigationImage,
+    String? navigationAccessibilityLabel,
+    VoidCallback? onNavigationButtonTap,
+    ValueChanged<String>? onTextChanged,
+    ValueChanged<String>? onSubmitted,
+  }) =>
+      CYLSearchBarView(
+        key: key,
+        controller: controller,
+        placeholder: placeholder,
+        navigationImage: navigationImage,
+        navigationAccessibilityLabel: navigationAccessibilityLabel,
+        onNavigationButtonTap: onNavigationButtonTap,
+        onTextChanged: onTextChanged,
+        onSubmitted: onSubmitted,
+        bottomSearchBarStyle: true,
+        showsSearchButton: false,
+        embedsInNavigationBar: false,
+      );
+
+  /// Puts a BottomSearchBar at the bottom of a page (iOS `installAtBottom(of:scrollView:)`): 16 pt above the bottom safe
+  /// area (the tab bar, or the home indicator) and 8 pt above the keyboard. [scrollView], the page's list, is padded so
+  /// that the bar never hides its last row: a list without its own `padding` takes it from [MediaQuery]. A list with its own
+  /// padding, or a `CustomScrollView`, adds `MediaQuery.paddingOf(context).bottom` itself.
+  /// [bottomFadeColor] is the color fading in behind the bar; null draws none.
+  /// For a floating tab bar pass [restingGap], [sideInset] and [coveredHeight], what it covers of the page's bottom
+  /// (iOS `CYLSearchBottomBarGeometry`).
+  Widget installAtBottom({
+    required Widget scrollView,
+    Color? bottomFadeColor = pageFadeColor,
+    double restingGap = 16,
+    double sideInset = 12,
+    double coveredHeight = 0,
+  }) {
+    assert(bottomSearchBarStyle, 'installAtBottom needs a bar made with CYLSearchBarView.bottomSearchBar');
+    return _CYLSearchBottomBarHost(
+        bar: this,
+        scrollView: scrollView,
+        fadeColor: bottomFadeColor,
+        restingGap: restingGap,
+        sideInset: sideInset,
+        coveredHeight: coveredHeight);
+  }
+
   /// Shows a back button before the bar and a forward button after it, for a web view's `goBack` / `goForward` (Android
   /// `showsBackForwardButtons`); meant for the [navigationFieldStyle] bar. Default false.
   final bool showsBackForwardButtons;
@@ -1999,7 +2060,8 @@ class CYLSearchBarView extends StatefulWidget {
   /// The field opened or closed (iOS `searchBarView(_:didChangeIconified:)`; see [isIconified]).
   final ValueChanged<bool>? onIconifiedChanged;
 
-  // The settings below are null by default, which keeps what the native core has. Only the Android bridge reads them so far.
+  // The settings below are null by default, which keeps what the native core has. Only the Android bridge reads them so far, but for `navigationImage` and
+  // `navigationAccessibilityLabel`, which iOS reads too.
 
   /// The color of the text cursor (iOS `cursorColor`; Android needs API 29).
   final Color? cursorColor;
@@ -2165,6 +2227,167 @@ class CYLSearchBarView extends StatefulWidget {
 
   @override
   State<CYLSearchBarView> createState() => _CYLSearchBarViewState();
+}
+
+/// The BottomSearchBar's height: 44, or more so that the field's 17 text is not cut at a large system font size.
+@visibleForTesting
+double cylBottomSearchBarHeight(TextScaler scaler) => math.max(44, (scaler.scale(17) * 1.2).ceilToDouble() + 12);
+
+/// The space below a BottomSearchBar while the keyboard is up, so that it never drops as the keyboard starts to show:
+/// `keyboard` is the window's inset, `restBelow` the room between the page and the window's bottom with the keyboard down,
+/// `restInset` the bar's space below it then. A `resized` page (a Scaffold that ends at the keyboard) moves up by itself.
+@visibleForTesting
+double cylBottomSearchBarKeyboardGap(
+    {required double keyboard, required double restBelow, required double restInset, required bool resized}) {
+  final hostBelow = resized ? math.max(restBelow, keyboard) : restBelow;
+  return math.max(restBelow + restInset, keyboard + _CYLSearchBottomBarHost._keyboardGap) - hostBelow;
+}
+
+// The page of an installed BottomSearchBar: the list, the fade behind the bar and the bar.
+class _CYLSearchBottomBarHost extends StatefulWidget {
+  const _CYLSearchBottomBarHost(
+      {required this.bar,
+      required this.scrollView,
+      required this.fadeColor,
+      required this.restingGap,
+      required this.sideInset,
+      required this.coveredHeight});
+
+  // The side margin the native view draws itself.
+  static const double _nativeSideInset = 12;
+  static const double _keyboardGap = 8;
+  static const double _fadeHeight = 36;
+
+  final Widget bar;
+  final Widget scrollView;
+  final Color? fadeColor;
+  final double restingGap;
+  final double sideInset;
+  final double coveredHeight;
+
+  @override
+  State<_CYLSearchBottomBarHost> createState() => _CYLSearchBottomBarHostState();
+}
+
+class _CYLSearchBottomBarHostState extends State<_CYLSearchBottomBarHost> with WidgetsBindingObserver {
+  // With the keyboard down: the room between the page's bottom and the window's, and the bar's space below it.
+  double _restBelow = 0;
+  double? _restInset;
+  // The page's height with the keyboard down: a lower one means the page was resized for the keyboard.
+  double? _restHeight;
+  // The width that height was built at: after a rotation it says nothing.
+  double? _restWidth;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  // A Scaffold with extendBody keeps the page's constraints and MediaQuery while a low keyboard moves.
+  @override
+  void didChangeMetrics() => setState(() {});
+
+  // A page that ends at the keyboard has moved: only the other measures are of its place at rest.
+  void _measureBelow(bool keyboardUp, bool resized) {
+    if (!mounted || (keyboardUp && resized)) return;
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    final view = View.of(context);
+    final window = view.physicalSize.height / view.devicePixelRatio;
+    final below = math.max(0.0, window - box.localToGlobal(Offset(0, box.size.height)).dy);
+    if ((below - _restBelow).abs() <= 0.5) return;
+    if (keyboardUp) {
+      setState(() => _restBelow = below);
+    } else {
+      _restBelow = below;
+    }
+  }
+
+  // LayoutBuilder: a host that resizes for the keyboard changes only the constraints here.
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, constraints) {
+        final media = MediaQuery.of(context);
+        // The window's own inset: a Scaffold that resizes for the keyboard removes it from its body's MediaQuery.
+        final keyboardUp = View.of(context).viewInsets.bottom > 0;
+        final view = View.of(context);
+        final rest = _restWidth == constraints.maxWidth ? _restHeight : null;
+        final resized = rest == null ? media.viewInsets.bottom == 0 : constraints.maxHeight < rest - 0.5;
+        WidgetsBinding.instance.addPostFrameCallback((_) => _measureBelow(keyboardUp, resized));
+        final inset = math.max(media.padding.bottom, widget.coveredHeight) + widget.restingGap;
+        if (!keyboardUp) {
+          _restInset = inset;
+          _restHeight = constraints.maxHeight;
+          _restWidth = constraints.maxWidth;
+        }
+        final gap = keyboardUp
+            ? cylBottomSearchBarKeyboardGap(
+                keyboard: view.viewInsets.bottom / view.devicePixelRatio,
+                restBelow: _restBelow,
+                restInset: _restInset ?? widget.coveredHeight + widget.restingGap,
+                resized: resized)
+            : inset;
+        final height = cylBottomSearchBarHeight(MediaQuery.textScalerOf(context));
+        const fadeHeight = _CYLSearchBottomBarHost._fadeHeight;
+        final covered = gap + height;
+        // The fade ends where a floating tab bar begins (iOS): nothing is painted under it. Once a keyboard has moved the
+        // bar, or the page was resized for it, the strip reaches the page's bottom, behind the keyboard too (iOS).
+        final lift = keyboardUp && (resized || gap > (_restInset ?? inset) + 0.5) ? 0.0 : widget.coveredHeight;
+        final side = math.max(0.0, widget.sideInset - _CYLSearchBottomBarHost._nativeSideInset);
+        final color = widget.fadeColor == CYLSearchBarView.pageFadeColor
+            ? Theme.of(context).scaffoldBackgroundColor
+            : widget.fadeColor;
+        // The last row ends above the fade, not under it (iOS).
+        final listInset = color == null ? covered : covered + fadeHeight;
+        return Stack(children: <Widget>[
+          Positioned.fill(
+            child: MediaQuery(
+              data: media.copyWith(padding: media.padding.copyWith(bottom: listInset)),
+              child: widget.scrollView,
+            ),
+          ),
+          if (color != null)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: lift,
+              height: covered + fadeHeight - lift,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: <Color>[color.withValues(alpha: 0), color],
+                      stops: <double>[0, fadeHeight / (covered + fadeHeight - lift)],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          // The opaque strip takes its own taps, so none reaches a row hidden under it (iOS).
+          if (color != null)
+            Positioned(
+                left: 0,
+                right: 0,
+                bottom: lift,
+                height: covered - lift,
+                child: const AbsorbPointer(child: SizedBox.expand())),
+          // Inside the left and right safe areas (a landscape cutout or navigation bar), as on iOS.
+          Positioned(
+              left: media.padding.left + side,
+              right: media.padding.right + side,
+              bottom: gap,
+              height: height,
+              child: widget.bar),
+        ]);
+      });
 }
 
 class _CYLSearchBarViewState extends State<CYLSearchBarView> with WidgetsBindingObserver {
@@ -2435,6 +2658,7 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget,
       'searchBarStyle': widget.searchBarStyle.name,
       'showsSearchIcon': widget.showsSearchIcon,
       'navigationFieldStyle': widget.navigationFieldStyle,
+      if (widget.bottomSearchBarStyle) 'bottomSearchBarStyle': true,
       'showsBackForwardButtons': widget.showsBackForwardButtons,
       'canGoBack': widget.canGoBack,
       'canGoForward': widget.canGoForward,
@@ -2451,7 +2675,10 @@ Map<String, Object?> cylSearchBarViewParameters(CYLSearchBarView widget,
       'focusesOnAppear': widget.focusesOnAppear,
       'pageDepth': pageDepth,
       // The editing bar and the multi search field are never moved into a navigation bar (iOS and Android core rule).
-      'embedsInNavigationBar': widget.embedsInNavigationBar && !widget.editingBar && widget.mode != CYLSearchBarMode.multiple,
+      'embedsInNavigationBar': widget.embedsInNavigationBar &&
+          !widget.editingBar &&
+          !widget.bottomSearchBarStyle &&
+          widget.mode != CYLSearchBarMode.multiple,
       'showsBackButton': widget.showsBackButton,
       'animatesBackButton': widget.animatesBackButton,
       'pushesOnTap': widget.pushesOnTap,

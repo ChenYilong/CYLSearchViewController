@@ -17,7 +17,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 | 2026-12-24 | The wrapped view of the error page is N/A (owner's decision) | 100 |
 
-Rows: 478; counterpart 446, N/A 32, TODO 0; score 100/100 (counterpart or N/A / rows).
+Rows: 481; counterpart 449, N/A 32, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -126,6 +126,8 @@ Rows: 478; counterpart 446, N/A 32, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.autocorrectionType` | Autocorrection (iOS `autocorrectionType`). | `CYLSearchBarView.autocorrectionType` |
 | `CYLSearchBarView.backForwardButtonStyle` | The look of both buttons (`backForwardButtonStyle`): "flat" (default, a solid circle) or "liquidGlass" (a translucent, lightly bordered circle). Can be switched at any time. | `CYLSearchBarBackForwardButtonStyle`, `CYLSearchBarBackForwardButtonStyle.flat`, `CYLSearchBarBackForwardButtonStyle.liquidGlass`, `CYLSearchBarView.backForwardButtonStyle` |
 | `CYLSearchBarView.beginNewSearch` | "multiple" mode: starts a new search (`beginNewSearch()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.beginNewSearch()` |
+| `CYLSearchBarView.bottomSearchBar` | — | `CYLSearchBarView.bottomSearchBar(placeholder:)` |
+| `CYLSearchBarView.bottomSearchBarStyle` | The BottomSearchBar style (iOS `bottomSearchBar(placeholder:)`, docs/bottom-search-bar.md): a 44 pt capsule with a magnifier and a round close button while searching. Place it with `CYLSearchBarView.installAtBottom`. On iOS it needs the… | `CYLSearchBarView.bottomSearchBar(placeholder:)` |
 | `CYLSearchBarView.canGoBack` | Whether the back button is enabled (a web view's `canGoBack`): a disabled button is dimmed and ignores taps. Default true. | `CYLSearchBarView.canGoBack` |
 | `CYLSearchBarView.canGoForward` | Whether the forward button is enabled (a web view's `canGoForward`). Default true. | `CYLSearchBarView.canGoForward` |
 | `CYLSearchBarView.cancelButtonEndsEditing` | Whether Cancel ends editing (iOS `cancelButtonEndsEditing`). | `CYLSearchBarView.cancelButtonEndsEditing` |
@@ -157,6 +159,7 @@ Rows: 478; counterpart 446, N/A 32, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.hideKeyboard` | Ends editing and hides the keyboard (`hideKeyboard()`). Android only so far: it does nothing on iOS. | `CYLSearchBarView.hideKeyboard()`, `CYLSearchBarView.resignFirstResponder()` |
 | `CYLSearchBarView.iconPosition` | Where the button of an iconified bar sits (iOS `iconPosition`). | `CYLSearchBarView.iconPosition` |
 | `CYLSearchBarView.iconifiedByDefault` | Whether the field closes to its icon when editing ends with no text (iOS `iconifiedByDefault`). | `CYLSearchBarView.iconifiedByDefault` |
+| `CYLSearchBarView.installAtBottom` | — | `CYLSearchBottomBarGeometry`, `CYLSearchBottomBarGeometry.bottomBarRestingGap`, `CYLSearchBottomBarGeometry.bottomBarSideInset`, `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` and 2 more |
 | `CYLSearchBarView.isEditable` | Whether a tap may start editing; false uses the bar as a button, reported by `onTapWhileNotEditable` (a fixed answer to `searchBarViewShouldBeginEditing(_:)`). Default true. | `CYLSearchBarViewDelegate.-searchBarViewShouldBeginEditing:` |
 | `CYLSearchBarView.isIconified` | Shows only a search button instead of the field (iOS `isIconified`). The native view follows a new value; the user opens and closes the field in between, reported by `onIconifiedChange`. | `CYLSearchBarView.isIconified` |
 | `CYLSearchBarView.isLoading` | Whether the page of the field's address is loading (`isLoading`): while true the default search button is a stop button and a tap sends `onStopButtonClicked` instead of `onSubmit` or `onSearchButtonTap`. A bar without the default search… | `CYLSearchBarView.isLoading` |
@@ -174,7 +177,7 @@ Rows: 478; counterpart 446, N/A 32, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.navigationBackgroundColor` | A circle behind the navigation icon (iOS `navigationBackgroundColor`). "#RRGGBB" or "#AARRGGBB". | `CYLSearchBarView.navigationBackgroundColor` |
 | `CYLSearchBarView.navigationFieldStyle` | The core navigation field preset (iOS `applyNavigationFieldStyle()`): bordered capsule radius 18, soft shadow 0.06, no magnifier, 16 text that scales, an opaque white (light) or black (dark) fill. It wins over `searchBarStyle`, `fieldSha… | `CYLSearchBarView.applyNavigationFieldStyle()`, `CYLSearchBarView.applyPreset(_:)` |
 | `CYLSearchBarView.navigationIcon` | A built-in navigation button before the field (iOS `navigationIcon`). | `CYLSearchBarView.navigationIcon` |
-| `CYLSearchBarView.navigationImage` | An image (a URL, a file URI or a resource name) for the navigation button; it wins over `navigationIcon` (iOS `navigationImage`). | `CYLSearchBarView.navigationImage` |
+| `CYLSearchBarView.navigationImage` | An image (a URL, a file URI or a resource name) for the navigation button; it wins over `navigationIcon` (iOS `navigationImage`). iOS takes an http(s) or file URL, a file path, an image name or an SF Symbol name, and shows it as a templa… | `CYLSearchBarView.navigationImage` |
 | `CYLSearchBarView.navigationShadowOpacity` | The shadow of that circle, 0 to 1 (iOS `navigationShadowOpacity`). | `CYLSearchBarView.navigationShadowOpacity` |
 | `CYLSearchBarView.newSearchImage` | "multiple" mode: an image (a URL, a file URI or a resource name) for the new search button (iOS `newSearchImage`). | `CYLSearchBarView.newSearchImage` |
 | `CYLSearchBarView.onActiveChange` | The field gained or lost the focus (iOS: the bar is editing; `searchController.isActive` once a controller owns it). | `CYLSearchBarViewDelegate.-searchBarViewDidBeginEditing:`, `CYLSearchBarViewDelegate.-searchBarViewDidEndEditing:`, `CYLSearchBarView.delegate` |
@@ -187,7 +190,7 @@ Rows: 478; counterpart 446, N/A 32, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.onForwardButtonClicked` | The forward button was tapped (`searchBarViewForwardButtonClicked`): the host calls `goForward`. Not sent while `canGoForward` is false. | `CYLSearchBarViewDelegate.-searchBarViewForwardButtonClicked:` |
 | `CYLSearchBarView.onIconifiedChange` | The field of an iconified bar opened or closed (`searchBarView(_:didChangeIconified:)`). Android only so far. | `CYLSearchBarViewDelegate.-searchBarView:didChangeIconified:` |
 | `CYLSearchBarView.onItemSelect` | An item was tapped, with its index, after the item's own `onPress`. | `CYLSearchBarViewDelegate.-searchBarView:didSelectItem:`, `CYLSearchBarView.delegate`, `CYLSearchBarItem.index` |
-| `CYLSearchBarView.onNavigationButtonTap` | The button of `navigationIcon` or `navigationImage` was tapped (`searchBarViewNavigationButtonClicked(_:)`). Android only so far. | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` |
+| `CYLSearchBarView.onNavigationButtonTap` | The button of `navigationIcon` or `navigationImage` was tapped (`searchBarViewNavigationButtonClicked(_:)`). iOS has the button of `navigationImage` only. | `CYLSearchBarViewDelegate.-searchBarViewNavigationButtonClicked:` |
 | `CYLSearchBarView.onRemoveSearch` | "multiple" mode: the search at `index` was removed. | `CYLSearchBarViewDelegate.-searchBarView:didRemoveSearchAtIndex:` |
 | `CYLSearchBarView.onScopeChange` | The scope bar of `scopeButtonTitles` selected the title at `index` (iOS `segmentedControl`, its value-changed event). Android only so far. | `CYLSearchBarView.segmentedControl` |
 | `CYLSearchBarView.onSelectSearch` | "multiple" mode: the search at `index` was selected by a tap. | `CYLSearchBarViewDelegate.-searchBarView:didSelectSearch:atIndex:` |

@@ -17,6 +17,8 @@ const ROWS = [
   { key: 'demo.searchBarStyles', url: '/pages/searchBarStyles/index' },
   { key: 'demo.searchController', url: '/pages/searchController/index' },
   { key: 'demo.shortList', url: '/pages/shortList/index' },
+  // The bottom search bar (iOS), drawn in this tab so that the tab bar stays under it.
+  { key: 'demo.bottomSearchBar', url: '' },
 ];
 
 // The SVGA demo's icon side (iOS CYLSVGADemoTagButton.iconSide) and style: icon before the title, no border, grey 13 pt.
@@ -61,6 +63,11 @@ Page({
   },
   onTag(event) {
     const row = ROWS[event.detail.item];
-    if (row) wx.navigateTo({ url: row.url });
+    if (!row) return;
+    if (row.url) wx.navigateTo({ url: row.url });
+    else this.setData({ showsBottomBar: true });
+  },
+  onCloseBottomBar() {
+    this.setData({ showsBottomBar: false });
   },
 });

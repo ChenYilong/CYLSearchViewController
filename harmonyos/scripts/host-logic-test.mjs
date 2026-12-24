@@ -41,6 +41,11 @@ const arkTsStubs = "const $r = (name: string) => ({ resource: name });\n" +
   "  isRefreshingIn(scroller: any) { return scroller.refreshing === true; },\n" +
   "  endRefreshingIn(scroller: any) { scroller.refreshing = false; },\n" +
   "};\n";
+// The optional add-on for CYLTabBarController: its pure part names the tab bar's style enum.
+const addOn = readFileSync(join(here, '..', 'cylsearch_bottombar', 'src', 'main', 'ets', 'CYLTabBarSearchBottomBar.ets'), 'utf8');
+parts.push("export const CYLTabBarStyleType = { Default: 'Default', FlatDesign: 'FlatDesign', LiquidGlass: 'LiquidGlass' };\n" +
+  addOn.slice(addOn.indexOf('// MARK: - Pure logic (begin)'), addOn.indexOf('// MARK: - Pure logic (end)'))
+    .replace(/^function /gm, 'export function '));
 writeFileSync(target, arkTsStubs + parts.join('\n'));
 const logic = await import(pathToFileURL(target).href);
 after(() => rmSync(folder, { recursive: true, force: true }));
@@ -1691,6 +1696,23 @@ describe('CYLSearchPageLifecycle', () => {
   });
 });
 
+describe('cylSearchBottomBarGap', () => {
+  it('rests 16 above the bottom of the page', () => {
+    assert.equal(logic.cylSearchBottomBarGap(760, 844, 0), 16);
+  });
+  it('sits 8 above the keyboard, counting only the covered part of the page', () => {
+    // The page ends 84 above the window's bottom (a tab bar); a 300 keyboard covers 216 of it.
+    assert.equal(logic.cylSearchBottomBarGap(760, 844, 300), 224);
+  });
+  it('sits 8 above the bottom of a page the keyboard does not reach', () => {
+    assert.equal(logic.cylSearchBottomBarGap(500, 844, 300), 8);
+  });
+  it('rests above a floating tab bar by the gap it is given, and ignores it over the keyboard', () => {
+    assert.equal(logic.cylSearchBottomBarGap(844, 844, 0, 21, 82), 103);
+    assert.equal(logic.cylSearchBottomBarGap(844, 844, 300, 21, 82), 308);
+  });
+});
+
 describe('CYLSearchPageLoadCoordinator', () => {
   const make = () => {
     const bar = { text: '', isLoading: false, canGoBack: true, canGoForward: true, isActive: false };
@@ -1772,5 +1794,59 @@ describe('CYLSearchPageLoadState second failure and coordinator stop', () => {
     coordinator.pageStarted('https://c.d/');
     assert.equal(bar.text, 'https://a.b/');
     assert.equal(bar.isLoading, false);
+  });
+});
+
+describe('bottom search bar above a tab bar', () => {
+  const room = (style, stored) => {
+    const covered = logic.cylTabBarSearchBottomBarCoveredHeight(logic.CYLTabBarStyleType[style], stored);
+    return [logic.cylTabBarSearchBottomBarRestingGap(style, covered), logic.cylTabBarSearchBottomBarSideInset(style, covered), covered];
+  };
+  it('takes the capsule margins only while the capsule covers the page', () => {
+    assert.deepEqual(room('LiquidGlass', 82), [21, 21, 82]);
+    assert.deepEqual(room('LiquidGlass', 0), [16, 12, 0]);
+    assert.deepEqual(room('FlatDesign', 82), [16, 12, 82]);
+  });
+  it('ignores the height an earlier floating bar left behind', () => {
+    assert.deepEqual(room('Default', 82), [16, 12, 0]);
+  });
+});
+
+describe('bottom search bar rules', () => {
+  it('keeps the side margins while the keyboard is up, and takes the new ones when it closes', () => {
+    assert.equal(logic.cylSearchBottomBarHeldSideInset(12, 21, 300), 21);
+    assert.equal(logic.cylSearchBottomBarHeldSideInset(12, 21, 0), 12);
+    assert.equal(logic.cylSearchBottomBarHeldSideInset(21, 21, 0), 21);
+  });
+  it('rests above what reaches higher: the tab bar or the bottom avoid area', () => {
+    assert.equal(logic.cylSearchBottomBarCovered(0, 844, 844, 28), 28);
+    assert.equal(logic.cylSearchBottomBarCovered(82, 844, 844, 28), 82);
+    // A page that ends above the avoid area, and a window that is not known yet.
+    assert.equal(logic.cylSearchBottomBarCovered(0, 816, 844, 28), 0);
+    assert.equal(logic.cylSearchBottomBarCovered(82, 844, 0, 28), 82);
+  });
+  it('grows the field only for large text', () => {
+    assert.deepEqual([17, 22.1, 34].map((size) => logic.cylSearchBottomBarFieldHeight(size)), [44, 44, 53]);
+  });
+  it('follows a covered height that changes later', () => {
+    const gap = (covered) => logic.cylSearchBottomBarGap(844, 844, 0, 21, covered);
+    assert.deepEqual([gap(82), gap(0), gap(82)], [103, 21, 103]);
+  });
+  it('leaves the list room for the fade only when one is drawn', () => {
+    assert.equal(logic.cylSearchBottomBarInset(16, 44, true), 96);
+    assert.equal(logic.cylSearchBottomBarInset(16, 44, false), 60);
+  });
+  it('shows the leading button again only when the search hid it', () => {
+    const run = (shows, steps) => steps.reduce((state, searching) =>
+      logic.cylSearchBottomBarLeading(searching, state.shows, state.hid), { shows, hid: false });
+    assert.equal(run(true, [true, true, false]).shows, true);
+    assert.equal(run(false, [true, true, false]).shows, false);
+  });
+  it('restores the avoid mode when the last container leaves', () => {
+    const modes = new logic.CYLSearchBottomBarAvoidModes();
+    modes.hold('offset');
+    modes.hold('none');
+    assert.equal(modes.release(), undefined);
+    assert.equal(modes.release(), 'offset');
   });
 });

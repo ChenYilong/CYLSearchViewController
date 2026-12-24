@@ -118,6 +118,11 @@ tags = 'CVCM:CYLTagListView'
 source = 'CVCM:CYLMenuDataSource'
 events = 'CVCM:CYLMenuDelegate'
 
+# The BottomSearchBar style: the flag its factory sets and the value standing for the page's color.
+for platform in (FL, RN):
+    give(platform, 'CYLSearchBarView.bottomSearchBarStyle', 'CYLSearchBarView.bottomSearchBar(placeholder:)')
+give(FL, 'CYLSearchBarView.pageFadeColor', 'CYLSearchBarView.bottomFadeColor')
+
 # ClassifyMenu's tag list: members both packages have under one name.
 for platform in (FL, RN):
     give(platform, 'CYLTagListView.tags', f'{tags}.setTags(withTitles:colors:)')

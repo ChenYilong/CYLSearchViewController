@@ -224,7 +224,7 @@ DevEco Studio > Device Manager, then `hdc install` the HAP and run the hypium te
 sub-repositories' HarmonyOS libraries: run `python3 harmonyos/scripts/sync-sub-repositories.py` before building.
 
 <!-- harmonyos-score:begin -->
-Score: 98/100 (643 of 650 rows; API 618/625, demos 25/25; TODO left 7).
+Score: 100/100 (650 of 650 rows; API 625/625, demos 25/25; TODO left 0).
 <!-- harmonyos-score:end -->
 
 | Date | Change | Score |
@@ -858,13 +858,13 @@ Score: 98/100 (643 of 650 rows; API 618/625, demos 25/25; TODO left 7).
 | `CYLSearchViewSettings.init(view:loadImage:@escaping:)` | `new CYLSearchViewSettings(…)` |
 | `CYLSearchViewSettings.apply(_:)` | `CYLSearchViewSettings.apply` |
 | `CYLSearchViewSettings.state()` | `CYLSearchViewSettings.state` |
-| **protocol `CYLSearchBottomBarGeometry`** | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarSideInset` | TODO |
-| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | TODO |
-| `CYLSearchBarView.bottomSearchBar(placeholder:)` | TODO |
-| `CYLSearchBarView.bottomFadeColor` | TODO |
-| `CYLSearchBarView.installAtBottom(of:scrollView:)` | TODO |
+| **protocol `CYLSearchBottomBarGeometry`** | parameters of `CYLSearchBottomBarContainer`; the optional HAR `cyl-search-bottom-bar` fills them for a tab bar (`CYLTabBarSearchBottomBarContainer`, `cylTabBarBottomSearchBar`, `cylTabBarSearchBottomBarCoveredHeight`, `cylTabBarSearchBottomBarRestingGap`, `cylTabBarSearchBottomBarSideInset`) |
+| `CYLSearchBottomBarGeometry.bottomBarRestingGap` | `CYLSearchBottomBarContainer.restingGap` |
+| `CYLSearchBottomBarGeometry.bottomBarSideInset` | `CYLSearchBottomBarContainer.sideInset` |
+| `CYLSearchBottomBarGeometry.bottomBarCoveredHeight` | `CYLSearchBottomBarContainer.coveredHeight` |
+| `CYLSearchBarView.bottomSearchBar(placeholder:)` | `CYLSearchBarView.bottomSearchBar` |
+| `CYLSearchBarView.bottomFadeColor` | `CYLSearchBarView.bottomFadeColor` |
+| `CYLSearchBarView.installAtBottom(of:scrollView:)` | `CYLSearchBottomBarContainer` (the page component; give the list `contentEndOffset(bottomContentInset)`) |
 <!-- harmonyos-api:end -->
 
 ## Table 2: iOS example demos

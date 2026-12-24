@@ -177,6 +177,29 @@ export default function cylSearchUITest() {
       await closeReproduction(driver);
     });
 
+    // The page opens with a query set from code (`setText`, which reports no typing): the list, filtered by `text`, has to
+    // follow. Then the close button clears it.
+    it('bottomSearchBarListFollowsTextSetFromCode', 0, async () => {
+      const driver = Driver.create();
+      await backToTabBar(driver);
+      const delegator = abilityDelegatorRegistry.getAbilityDelegator();
+      const query: Want = { bundleName: BUNDLE, abilityName: 'EntryAbility', parameters: { 'CYLDebugQuery': '29' } };
+      await delegator.startAbility(query);
+      await driver.delayMs(1000);
+      await tapLabel(driver, appString('tab_examples'));
+      await tapDemoTag(driver, appString('demo_bottomSearchBar'), 7);
+      const first = libString('sample.result').replace('%d', '1');
+      expect(await driver.findComponent(ON.text(first).inWindow(BUNDLE)) === null).assertTrue();
+      await (await driver.findComponent(ON.id('CYLBottomSearchBarClose'))).click();
+      await driver.delayMs(1000);
+      await assertLabel(driver, first);
+      // An empty query again for the tests after this one.
+      query.parameters = { 'CYLDebugQuery': '' };
+      await delegator.startAbility(query);
+      await driver.delayMs(1000);
+      await closeReproduction(driver);
+    });
+
     it('examplesMenuOpensPlaceholderStyles', 0, async () => {
       const driver = Driver.create();
       await backToTabBar(driver);

@@ -77,6 +77,18 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            CrossPlatform/flutter_cylsearch/**/*.gradle.kts
+            CrossPlatform/flutter_cylsearch/example/android/gradle.properties
+            CrossPlatform/flutter_cylsearch/example/android/gradle/wrapper/gradle-wrapper.properties
+            android/merged/**/*.gradle.kts
+            android/merged/gradle.properties
+            android/merged/gradle/**
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           channel: stable

@@ -64,7 +64,15 @@ MANUAL = {
     ('CYLSearchBarView', 'didMoveToSuperview()'): 'N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it)',
     ('CYLSearchBarView', 'didMoveToWindow()'): 'N/A: a UIKit view life cycle override (iOS resumes the icon animation there; ArkUI builds the component from the model, so the engine view of the item starts with it)',
     ('CYLSearchBarItemView', 'intrinsicContentSize'): 'TODO: N/A on HarmonyOS: ArkUI measures `CYLSearchBarItemView` from its content (36 vp minimum)',
-    ('CYLSearchBarView', 'embedsInNavigationBar'): 'TODO: N/A on HarmonyOS: ArkUI cannot move a component into the title of a page at run time, so there is no default move; `CYLSearchNavigationPage` (the title builder of a `NavDestination`, or a `Navigation` it creates) is the entry and a page declares it',
+    ('CYLSearchBottomBarGeometry', 'CYLSearchBottomBarGeometry'): (
+        'parameters of `CYLSearchBottomBarContainer`; the optional HAR `cyl-search-bottom-bar` fills them for a tab bar '
+        '(`CYLTabBarSearchBottomBarContainer`, `cylTabBarBottomSearchBar`, `cylTabBarSearchBottomBarCoveredHeight`, '
+        '`cylTabBarSearchBottomBarRestingGap`, `cylTabBarSearchBottomBarSideInset`)'),
+    ('CYLSearchBottomBarGeometry', 'bottomBarRestingGap'): '`CYLSearchBottomBarContainer.restingGap`',
+    ('CYLSearchBottomBarGeometry', 'bottomBarSideInset'): '`CYLSearchBottomBarContainer.sideInset`',
+    ('CYLSearchBottomBarGeometry', 'bottomBarCoveredHeight'): '`CYLSearchBottomBarContainer.coveredHeight`',
+    ('CYLSearchBarView', 'installAtBottom(of:scrollView:)'): '`CYLSearchBottomBarContainer` (the page component; give the list `contentEndOffset(bottomContentInset)`)',
+('CYLSearchBarView', 'embedsInNavigationBar'): 'TODO: N/A on HarmonyOS: ArkUI cannot move a component into the title of a page at run time, so there is no default move; `CYLSearchNavigationPage` (the title builder of a `NavDestination`, or a `Navigation` it creates) is the entry and a page declares it',
     ('CYLSearchBarView', 'autocapitalizationType'): 'TODO: N/A on HarmonyOS: ArkUI `TextInput` has no capitalization trait',
     ('CYLSearchBarView', 'autocorrectionType'): 'TODO: N/A on HarmonyOS: ArkUI `TextInput` has no autocorrection trait',
     ('CYLSearchView', 'safeAreaInsetsDidChange()'): 'TODO: N/A on HarmonyOS: ArkUI keeps the page inside the safe area by itself',

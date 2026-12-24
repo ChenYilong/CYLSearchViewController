@@ -1,29 +1,53 @@
+import CYLSearchViewController
 import Flutter
 import UIKit
 import XCTest
 
-// If your plugin has been explicitly set to "type: .dynamic" in the Package.swift,
-// you will need to add your plugin as a dependency of RunnerTests within Xcode.
+@testable import cyl_search_view_controller
 
-@testable import flutter_cylsearch
-
-// This demonstrates a simple unit test of the Swift portion of this plugin's implementation.
-//
-// See https://developer.apple.com/documentation/xctest for more information about using XCTest.
-
+/// The plugin's BottomSearchBar style (docs/bottom-search-bar.md of the repository).
+@MainActor
 class RunnerTests: XCTestCase {
 
-  func testGetPlatformVersion() {
-    let plugin = FlutterCylsearchPlugin()
-
-    let call = FlutterMethodCall(methodName: "getPlatformVersion", arguments: [])
-
-    let resultExpectation = expectation(description: "result block must be called.")
-    plugin.handle(call) { result in
-      XCTAssertEqual(result as! String, "iOS " + UIDevice.current.systemVersion)
-      resultExpectation.fulfill()
-    }
-    waitForExpectations(timeout: 1)
+  func testBottomBarKeepsItsLookThroughAnUpdate() throws {
+    try XCTSkipUnless((CYLSearchBarView.self as AnyObject).responds(to: NSSelectorFromString("bottomSearchBarWithPlaceholder:")),
+                      "the CYLSearchViewController release in use has no BottomSearchBar component")
+    let engine = FlutterEngine(name: "RunnerTests")
+    // An engine that never ran has no messenger to register a handler with.
+    XCTAssertTrue(engine.run())
+    let arguments: [String: Any] = ["bottomSearchBarStyle": true, "embedsInNavigationBar": false]
+    let view = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: arguments,
+                                       channel: FlutterMethodChannel(name: "RunnerTests", binaryMessenger: engine.binaryMessenger))
+    let fill = view.bar.fieldBackgroundColor
+    let border = view.bar.fieldBorderColor
+    let changed = arguments.merging(["placeholder": "Changed"]) { _, new in new }
+    view.apply(changed.merging([
+      "showsSearchButton": true,
+      "appearance": ["fieldBackgroundColor": 0xFF00FF00],
+      "options": ["navigationImage": "assets/tab_list.png"],
+    ]) { _, new in new })
+    XCTAssertFalse(view.bar.showsSearchButton)
+    XCTAssertEqual(view.bar.fieldBackgroundColor, UIColor(red: 0, green: 1, blue: 0, alpha: 1))
+    XCTAssertEqual(view.bar.fieldBorderColor, border)
+    XCTAssertEqual(view.bar.navigationImage?.renderingMode, .alwaysTemplate)
+    // A removed appearance gives the style's look back and keeps the app's newer placeholder.
+    view.apply(changed)
+    XCTAssertEqual(view.bar.fieldBackgroundColor, fill)
+    XCTAssertEqual(view.bar.fieldBorderColor, border)
+    XCTAssertEqual(view.bar.placeholder, "Changed")
+    XCTAssertNil(view.bar.appearanceStyle)
   }
 
+  // With the component and without it: without, the bar is the default one.
+  func testAskedBottomStyleWithoutTheComponentKeepsTheSearchButton() throws {
+    try XCTSkipIf((CYLSearchBarView.self as AnyObject).responds(to: NSSelectorFromString("bottomSearchBarWithPlaceholder:")),
+                  "the CYLSearchViewController in use has the BottomSearchBar component")
+    let engine = FlutterEngine(name: "RunnerTests")
+    XCTAssertTrue(engine.run())
+    let arguments: [String: Any] = ["bottomSearchBarStyle": true, "embedsInNavigationBar": false]
+    let view = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: arguments,
+                                       channel: FlutterMethodChannel(name: "RunnerTests", binaryMessenger: engine.binaryMessenger))
+    view.apply(arguments.merging(["showsSearchButton": false]) { _, new in new })
+    XCTAssertTrue(view.bar.showsSearchButton)
+  }
 }

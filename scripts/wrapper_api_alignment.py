@@ -83,7 +83,8 @@ def build(platform, doc_path, index, owners, manual, bridge_note, android_only=(
             extra = bridge_note([ref for ref in refs if ref in index])
             missing = [ref for ref in refs if ref in android_only or ref.split('.')[0] in android_only]
             if missing:
-                extra = [text for text in extra if not text.startswith('no native bridge reads')]
+                # An "iOS only" note here means the iOS source names the member for another reason.
+                extra = [text for text in extra if not text.startswith(('no native bridge reads', 'iOS only'))]
             if missing and not any(text.startswith('Android only') for text in extra):
                 names = ', '.join(f'`{ref.split(".")[-1]}`' for ref in missing)
                 extra.append(f'Android only: the iOS bridge does not implement {names}')

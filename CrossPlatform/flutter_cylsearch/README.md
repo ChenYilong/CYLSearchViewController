@@ -66,6 +66,23 @@ CYLTagListView(tags: const ['Swift', 'Kotlin'], onTagSelected: (index, title) {}
 
 The native views use the app's theme brightness (`Theme.of(context)`), whatever the system setting is.
 
+## BottomSearchBar style
+
+On iOS the style needs a release of the native library that contains the `CYLBottomSearchBar` component; none does yet,
+so iOS shows the default search bar. The app must also add the component: the SwiftPM product `CYLBottomSearchBar`, or
+the pod's `CYLSearchViewController/BottomBar` subspec (UNVERIFIED: not run with the app linking the component).
+
+```dart
+Scaffold(
+  body: CYLSearchBarView.bottomSearchBar(placeholder: 'Search', onTextChanged: filter)
+      .installAtBottom(scrollView: ListView(children: rows)),
+)
+```
+
+`bottomFadeColor`, `restingGap`, `sideInset` and `coveredHeight` of `installAtBottom` change the fade and the room.
+Above a `CYLTabBar`, take the last three from the optional package in `../flutter_cylsearch_bottombar`. See
+`docs/bottom-search-bar.md` of the repository.
+
 ## Building
 
 - Android: the plugin depends on `io.github.chenyilong:cyl-search-view-controller`; an app in this repository includes `../../android/merged`

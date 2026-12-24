@@ -26,7 +26,9 @@
     <view class="cyl-mask-icon cyl-mask-search" style="{{searchIndicatorColor ? 'background-color: ' + searchIndicatorColor : ''}}" aria-hidden="true" />
   </view>
 </view>
-<view wx:else class="cyl-bar {{searchBarStyle === 'bordered' ? 'cyl-bar-bordered' : ''}} {{navigationFieldStyle || navigationFill ? 'cyl-bar-navigation' : ''}} cyl-icon-{{iconPosition}} {{pinsToKeyboard ? 'cyl-bar-pinned' : ''}}" style="{{barStyle ? barStyle + ';' : ''}}{{contentInsets ? 'padding: ' + contentInsets + ';' : ''}}{{pinsToKeyboard ? 'bottom: ' + keyboardHeight + 'px' : ''}}">
+<view wx:if="{{bottomSearchBarStyle && fadeColor}}" class="cyl-bottom-fade {{keyboardMoved ? 'cyl-eased' : ''}}" style="bottom: {{fadeBottom}}px; height: {{fadeHeight}}px; background: linear-gradient(to bottom, transparent, {{fadeColor}} 36px)" aria-hidden="true" />
+<view wx:if="{{bottomSearchBarStyle && fadeColor}}" class="cyl-bottom-strip" style="bottom: {{fadeBottom}}px; height: {{fadeHeight - 36}}px" aria-hidden="true" />
+<view wx:if="{{mode !== 'multiple'}}" class="cyl-bar {{bottomSearchBarStyle ? 'cyl-bar-bottom' : ''}} {{keyboardMoved ? 'cyl-eased' : ''}} {{searchBarStyle === 'bordered' ? 'cyl-bar-bordered' : ''}} {{navigationFieldStyle || navigationFill ? 'cyl-bar-navigation' : ''}} cyl-icon-{{iconPosition}} {{pinsToKeyboard ? 'cyl-bar-pinned' : ''}}" style="{{barStyle ? barStyle + ';' : ''}}{{contentInsets ? 'padding: ' + contentInsets + ';' : ''}}{{pinsToKeyboard ? 'bottom: ' + keyboardHeight + 'px' : ''}}{{bottomSearchBarStyle ? 'left: ' + bottomSide + 'px; right: ' + bottomSide + 'px; bottom: ' + bottomOffset + 'px' : ''}}">
   <view wx:if="{{showsBackForwardButtons}}" class="cyl-bf cyl-bf-back cyl-bf-{{backForwardButtonStyle === 'liquidGlass' ? 'glass' : 'flat'}} {{canGoBack ? '' : 'cyl-bf-disabled'}}"
     role="button" aria-label="{{labels.back}}" aria-disabled="{{!canGoBack}}" bindtap="onBackTap">&#x2039;</view>
   <view wx:if="{{collapsed}}" class="cyl-icon-button" role="button" aria-label="{{labels.search}}" bindtap="onIconTap"
@@ -44,7 +46,8 @@
     <view wx:if="{{navigationIcon !== 'none'}}" class="cyl-navigation-slot {{accessoryAnimated ? 'cyl-navigation-slot-animated' : ''}} {{leadingShown ? '' : 'cyl-navigation-slot-hidden'}}" aria-hidden="{{!leadingShown}}">
       <view class="cyl-navigation" role="button"
         aria-label="{{navigationAccessibilityLabel || (navigationIcon === 'arrow' ? labels.back : labels.search)}}" bindtap="onNavigationTap">
-        <view class="cyl-mask-icon {{navigationIcon === 'arrow' ? 'cyl-mask-back' : 'cyl-mask-search'}}"
+        <image wx:if="{{navigationImage}}" class="cyl-navigation-image" src="{{navigationImage}}" mode="aspectFit" aria-hidden="true" />
+        <view wx:else class="cyl-mask-icon {{navigationIcon === 'arrow' ? 'cyl-mask-back' : 'cyl-mask-search'}}"
           style="{{navigationColor ? 'background-color: ' + navigationColor : ''}}" aria-hidden="true" />
       </view>
     </view>
@@ -61,7 +64,7 @@
         style="{{inputStyle}}" focus="{{inputFocus}}" password="{{secure}}" maxlength="{{maximumTextLength > 0 ? maximumTextLength : -1}}"
         confirm-type="{{editingBar ? 'done' : returnKeyType}}" cursor-color="{{cursorColor}}" disabled="{{!editable || pushesOnTap}}" hold-keyboard="{{holdsKeyboard}}"
         selection-start="{{selectionStart}}" selection-end="{{selectionEnd}}"
-        adjust-position="{{!pinsToKeyboard}}" bindinput="onInput" bindconfirm="onConfirm" bindfocus="onFocus" bindblur="onBlur" />
+        adjust-position="{{!pinsToKeyboard && !bottomSearchBarStyle}}" bindinput="onInput" bindconfirm="onConfirm" bindfocus="onFocus" bindblur="onBlur" />
       <!-- Not editable, or a first-level bar: a disabled <input> in the field swallowed the first tap in WeChat DevTools (2026-12-17), so the text is drawn by a view and the cover below takes the tap. -->
       <view wx:else class="cyl-input cyl-input-static" style="{{inputStyle}}" aria-hidden="true"><text class="cyl-input-static-text {{text ? '' : 'cyl-input-static-placeholder'}}" style="{{text ? '' : placeholderStyle}}">{{text || (centered ? '' : placeholder)}}</text></view>
       <view wx:if="{{!editable || pushesOnTap}}" class="cyl-tap-cover" role="button" aria-label="{{placeholder || labels.search}}" bindtap="onNotEditableTap" />

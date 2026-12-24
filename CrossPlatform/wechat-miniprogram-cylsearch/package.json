@@ -22,9 +22,13 @@
   },
   "peerDependencies": {
     "cyl-placeholder-miniprogram": "^0.2.0",
+    "cyl-tab-bar-controller-miniprogram": "^1.101.2",
     "cyl-tag-list-miniprogram": "^1.0.2"
   },
   "peerDependenciesMeta": {
+    "cyl-tab-bar-controller-miniprogram": {
+      "optional": true
+    },
     "cyl-placeholder-miniprogram": {
       "optional": true
     },

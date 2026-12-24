@@ -1,10 +1,10 @@
 #!/bin/sh
-# Checks that Android, the mini program and the Flutter example name ONE CYLTabBarController commit, that this commit is the
+# Checks that Android, the mini program, the Flutter example and the Flutter add-on (flutter_cylsearch_bottombar) name ONE CYLTabBarController commit, that this commit is the
 # release tag named by `cyl.tabbar.tag` in android/merged/gradle.properties, that HarmonyOS names the same commit or, when
 # `cyl.tabbar.harmony.tag` is set there, the commit of that tag, and (online) that
 # CollectionViewClassifyMenu at the pinned commit bundles the same tab bar commit (merge row P1).
 # UNVERIFIED (static, 2026-12-06): written without running a build; the owner runs it.
-# Usage: sh scripts/check-nonios-pins.sh [--offline]     (offline: only the four manifests are compared)
+# Usage: sh scripts/check-nonios-pins.sh [--offline]     (offline: only the five manifests are compared)
 set -eu
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 OFFLINE=0
@@ -20,17 +20,18 @@ android=$(prop cyl.tabbar.commit)
 harmony=$(json "$ROOT/harmonyos/oh-package.json5" cylTabBarControllerCommit)
 mini=$(json "$ROOT/CrossPlatform/wechat-miniprogram-cylsearch/package.json" cylTabBarControllerCommit)
 flutter=$(sed -n 's/^[[:space:]]*ref:[[:space:]]*\([0-9a-f]\{40\}\).*/\1/p' "$ROOT/CrossPlatform/flutter_cylsearch/example/pubspec.yaml" | head -n 1)
+flutter_bar=$(sed -n 's/^[[:space:]]*ref:[[:space:]]*\([0-9a-f]\{40\}\).*/\1/p' "$ROOT/CrossPlatform/flutter_cylsearch_bottombar/pubspec.yaml" | head -n 1)
 tag=$(prop cyl.tabbar.tag)
 harmony_tag=$(prop cyl.tabbar.harmony.tag)
 classify=$(prop cyl.classifymenu.commit)
 
-for pair in "android:$android" "harmonyos:$harmony" "miniprogram:$mini" "flutter:$flutter"; do
+for pair in "android:$android" "harmonyos:$harmony" "miniprogram:$mini" "flutter:$flutter" "flutter-bottombar:$flutter_bar"; do
   value=${pair#*:}
   printf '%s' "$value" | grep -Eq '^[0-9a-f]{40}$' || bad "${pair%%:*}: tab bar commit not found or not 40 hex digits ('$value')"
 done
 [ -n "$tag" ] || bad "cyl.tabbar.tag not found in $gradle"
-[ "$android" = "$mini" ] && [ "$android" = "$flutter" ] \
-  || bad "tab bar commits differ: android=$android miniprogram=$mini flutter=$flutter"
+[ "$android" = "$mini" ] && [ "$android" = "$flutter" ] && [ "$android" = "$flutter_bar" ] \
+  || bad "tab bar commits differ: android=$android miniprogram=$mini flutter=$flutter flutter-bottombar=$flutter_bar"
 [ -n "$harmony_tag" ] || [ "$harmony" = "$android" ] \
   || bad "tab bar commits differ: android=$android harmonyos=$harmony (no cyl.tabbar.harmony.tag)"
 

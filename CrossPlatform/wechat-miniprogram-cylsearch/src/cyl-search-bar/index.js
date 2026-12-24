@@ -1,4 +1,4 @@
-const { cylSearchSelectionOnFocus, cylSearchShouldFocusOnAppear, cylNavigationFieldStyle, cylSearchBarPresetSpec, CYLSearchBarColors, CYLSearchBarView, CYLSearchBarItem, CYLSearchBarMode, CYLSearchBarAppearance, cylInsetsCSS, cylSearchButtonColors, cylSearchButtonHasDivider, cylSearchButtonTrailingInset, CYLSearchBarSearchButtonStyle } = require('../core/CYLSearchBarView');
+const { cylSearchBottomBarOffset, cylSearchSelectionOnFocus, cylSearchShouldFocusOnAppear, cylNavigationFieldStyle, cylSearchBarPresetSpec, CYLSearchBarColors, CYLSearchBarView, CYLSearchBarItem, CYLSearchBarMode, CYLSearchBarAppearance, cylInsetsCSS, cylSearchButtonColors, cylSearchButtonHasDivider, cylSearchButtonTrailingInset, CYLSearchBarSearchButtonStyle } = require('../core/CYLSearchBarView');
 const { CYLSearchResources, cylFormatString, cylAbsoluteImagePath } = require('../core/CYLSearchResources');
 
 const text = (key) => CYLSearchResources.localizedString(undefined, key);
@@ -83,6 +83,22 @@ Component({
     // Pinned to the top of the keyboard (iOS pinToKeyboard(in:)): fixed at the page's bottom, lifted by the keyboard's
     // height (wx.onKeyboardHeightChange); the field does not push the page.
     pinsToKeyboard: { type: Boolean, value: false },
+    // The bottom search bar (iOS bottomSearchBar(placeholder:)): fixed 16px above the page's bottom (8px above the
+    // keyboard), a 44px capsule with a hairline border and no search button; while searching (focus or a text) the button
+    // before the field leaves and a round close button follows it. `bottominsetchange` { inset } says how much of the
+    // page's bottom the bar covers, for the list's padding.
+    bottomSearchBarStyle: { type: Boolean, value: false },
+    // What the bar stays above at rest, in px (a custom tab bar and the safe area); -1 is the safe area.
+    bottomInset: { type: Number, value: -1, observer: 'placeBottomBar' },
+    // For a floating tab bar (iOS CYLSearchBottomBarGeometry): the resting gap above `bottomInset` and the distance from
+    // the page's sides, in px.
+    bottomRestingGap: { type: Number, value: 16, observer: 'placeBottomBar' },
+    bottomSideInset: { type: Number, value: 12, observer: 'placeBottomBar' },
+    // The color the content fades into below the bar; empty is the page's color (white, black in dark mode), "none" none.
+    bottomFadeColor: { type: String, value: '', observer: 'placeBottomBar' },
+    // An image drawn in the button before the field instead of the `navigationIcon` glyph (iOS navigationImage), an
+    // absolute path; the button shows while `navigationIcon` is not "none".
+    navigationImage: { type: String, value: '' },
     cancelButtonTitle: { type: String, value: '' },
     // The look of the Cancel button (iOS cancelButtonStyle): "text" (its title) or "icon" (a cross in a grey circle).
     cancelButtonStyle: { type: String, value: 'text' },
@@ -194,7 +210,7 @@ Component({
     centered: false, cancelShown: false, cancelAnimated: false, leadingShown: false, trailingShown: false, accessoryAnimated: false,
     leadingWidth: 0, trailingWidth: 0, barStyle: '', fieldMargin: '', cancelStyle: '', leadingStyle: '', trailingStyle: '', fieldIconAlt: '',
     appearanceCancelTitle: '', clearIcon: '', holdsKeyboard: false, cancelEnabled: true, scopeTitles: [], selectedScopeIndex: -1,
-    selectionStart: -1, selectionEnd: -1,
+    selectionStart: -1, selectionEnd: -1, bottomOffset: 16, bottomSide: 0, fadeColor: '', fadeHeight: 0, fadeBottom: 0,
   },
   observers: {
     'fieldHeight, fieldCornerRadius, fieldBackgroundColor, fieldBorderColor, fieldBorderWidth, fieldShadowOpacity, fontSize, textColor, placeholderColor, centersPlaceholder, textFieldMargins, activeTextFieldMargins, cancelButtonMargins, activeCancelButtonMargins, cancelButtonFont, leadingAccessoryMargins, trailingAccessoryMargins, appearance, focused, text': function () {
@@ -260,7 +276,7 @@ Component({
       const p = this.properties;
       // A live light/dark switch re-resolves the colors CSS cannot reach (placeholder-style, the items' tint).
       if (typeof wx !== 'undefined' && wx.onThemeChange) {
-        this.themeListener = () => { this.updateStyles(); this.syncItems(); };
+        this.themeListener = () => { this.updateStyles(); this.syncItems(); this.placeBottomBar(); };
         wx.onThemeChange(this.themeListener);
       }
       const model = this.model;
@@ -288,11 +304,13 @@ Component({
         model.editingSubmitHandler = (_, value) => this.triggerEvent('editingsubmit', { text: value });
       }
       this.syncBarBehaviour();
-      if (p.pinsToKeyboard && typeof wx !== 'undefined' && wx.onKeyboardHeightChange) {
+      if (p.bottomSearchBarStyle) this.applyBottomSearchBarStyle();
+      if ((p.pinsToKeyboard || p.bottomSearchBarStyle) && typeof wx !== 'undefined' && wx.onKeyboardHeightChange) {
         this.keyboardListener = (result) => {
-          this.setData({ keyboardHeight: result.height || 0 });
+          this.setData({ keyboardHeight: result.height || 0, keyboardMoved: true });
           // The bar sits on the page's bottom, so the keyboard covers that much of the page (iOS keyboardOverlapHandler).
           model.keyboardOverlapChanged(result.height || 0);
+          this.placeBottomBar();
         };
         wx.onKeyboardHeightChange(this.keyboardListener);
       }
@@ -315,6 +333,7 @@ Component({
       this.updateStyles();
       this.syncSearches();
       this.focusIfAppearing();
+      this.updateBottomSearching(false);
     },
     ready() {
       this.measureAccessories();
@@ -436,6 +455,57 @@ Component({
     applyNavigationFieldStyle() {
       this.setData({ navigationFieldStyle: true });
       this.onNavigationFieldStyle(true);
+    },
+    applyBottomSearchBarStyle() {
+      const model = this.model;
+      model.showsSearchButton = false;
+      model.clearsTextOnCancel = true;
+      this.setData({
+        navigationFieldStyle: false, navigationFill: false, searchBarStyle: 'bordered', showsSearchIcon: true,
+        fieldHeight: this.bottomBarHeight(), fieldCornerRadius: -1, fieldShadowOpacity: 0, cancelButtonStyle: 'icon',
+        showsSearchButton: false, showsClearButton: false,
+      });
+      this.applySearchButtonProperties();
+      model.showsSearchButton = false;
+      this.placeBottomBar();
+    },
+    // 44, or more so that the field's 17px text is not cut at a large WeChat font size (16 is the standard one).
+    bottomBarHeight() {
+      const info = typeof wx !== 'undefined' && wx.getAppBaseInfo ? wx.getAppBaseInfo() : {};
+      return Math.max(44, Math.ceil((17 * (info.fontSizeSetting || 16)) / 16 * 1.2) + 12);
+    },
+    // The bar's place above the keyboard or the page's bottom, the fade behind it and the list's inset.
+    placeBottomBar() {
+      const p = this.properties;
+      if (!p.bottomSearchBarStyle || !this.model) return;
+      let inset = p.bottomInset;
+      if (inset < 0) {
+        const info = typeof wx !== 'undefined' && wx.getWindowInfo ? wx.getWindowInfo() : {};
+        inset = info.safeArea ? Math.max(0, info.screenHeight - info.safeArea.bottom) : 0;
+      }
+      const offset = cylSearchBottomBarOffset(this.data.keyboardHeight, inset, p.bottomRestingGap);
+      const dark = defaultItemTint() === '#FFFFFF';
+      const color = p.bottomFadeColor || (dark ? '#000000' : '#FFFFFF');
+      // The fade stops above a tab bar the page named (`bottomInset`), so it never covers it.
+      const fadeBottom = p.bottomInset > 0 && offset === p.bottomInset + p.bottomRestingGap ? p.bottomInset : 0;
+      // The bar draws 12px of the side distance itself (`.cyl-bar-bottom`).
+      this.setData({ bottomSide: Math.max(0, p.bottomSideInset - 12), bottomOffset: offset, fadeColor: color === 'none' ? '' : color, fadeBottom, fadeHeight: offset + this.bottomBarHeight() + 36 - fadeBottom });
+      // The last row ends above the fade (36px), not under it (iOS).
+      this.triggerEvent('bottominsetchange', { inset: offset + this.bottomBarHeight() + (color === 'none' ? 0 : 36) });
+    },
+    // Searching (the focus, or a text): the button before the field leaves and the close button comes.
+    updateBottomSearching(animated) {
+      if (!this.properties.bottomSearchBarStyle || !this.model) return;
+      const searching = !!this.data.focused || this.model.text.length > 0;
+      // Only a button the search itself hid comes back: the app's own `showsLeadingView` stays (iOS hidLeadingView).
+      if (searching && this.model.showsLeadingView) {
+        this.hidLeadingView = true;
+        this.model.setShowsLeadingView(false, animated);
+      } else if (!searching && this.hidLeadingView) {
+        this.hidLeadingView = false;
+        this.model.setShowsLeadingView(true, animated);
+      }
+      this.model.setShowsCancelButton(searching, animated);
     },
     updateStyles() {
       const p = this.properties;
@@ -641,6 +711,7 @@ Component({
       // A new value from the page: no textchange event (the page already knows it).
       this.model.text = text;
       this.setData({ text: this.model.text });
+      this.updateBottomSearching(true);
       // An editing bar given a new title (the page's answer to a rename request) takes the keyboard, every time, as
       // CYLSearchBarView's editing bar does on iOS, Android, React Native and Flutter.
       if (!known && this.properties.editingBar && this.model.text) this.requestInputFocus();
@@ -677,6 +748,7 @@ Component({
       this.model.textChanged(event.detail.value);
       // The person typed: the selection of `selectsAllOnFocus` is over.
       this.setData(this.data.selectionEnd >= 0 ? { text: this.model.text, selectionStart: -1, selectionEnd: -1 } : { text: this.model.text });
+      this.updateBottomSearching(true);
     },
     onConfirm(event) {
       this.submit(event.detail.value);
@@ -691,12 +763,14 @@ Component({
       this.setData(selection.selectionEnd >= 0 ? { focused: true, inputFocus: true, ...selection } : { focused: true });
       this.updateCancelState(true);
       this.model.editingChanged(true);
+      this.updateBottomSearching(true);
     },
     onBlur() {
       this.setData({ focused: false, inputFocus: false, selectionStart: -1, selectionEnd: -1 });
       this.updateCancelState(true);
       this.model.isKeyboardRequested = false;
       this.model.editingChanged(false);
+      this.updateBottomSearching(true);
       // iOS iconifiedByDefault: the field closes back to its icon when editing ends with no text.
       if (this.properties.iconifiedByDefault && !this.data.text) this.setIconified(true);
     },
@@ -704,6 +778,11 @@ Component({
       // A disabled Cancel (alwaysEnablesCancelButton false, no focus) ignores the tap; an editing bar's action never is.
       if (!this.properties.editingBar && !this.model.isCancelButtonEnabled(this.data.focused)) return;
       this.model.cancelTapped();
+      if (this.properties.bottomSearchBarStyle) {
+        // Closing the search: the model emptied its text, the field follows.
+        this.setData({ text: this.model.text, inputFocus: false });
+        this.updateBottomSearching(true);
+      }
     },
     // Cancel on screen and enabled for the focus now (iOS showsCancelButtonWhenEditing, alwaysEnablesCancelButton).
     updateCancelState(animated) {
@@ -810,6 +889,7 @@ Component({
     setText(value, submit) {
       this.model.setText(value || '', false);
       this.setData({ text: this.model.text });
+      this.updateBottomSearching(false);
       if (submit) this.model.submit();
     },
     /**

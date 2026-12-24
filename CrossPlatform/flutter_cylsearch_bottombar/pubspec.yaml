@@ -1,0 +1,21 @@
+name: cyl_search_bottom_bar
+description: "The BottomSearchBar's room above a CYLTabBar (cyl_search_view_controller + cyl_tab_bar_controller). Optional: the core does not depend on the tab bar."
+version: 0.1.0
+# Not published: the package name is the owner's decision.
+publish_to: none
+
+environment:
+  sdk: ^3.13.7
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cyl_search_view_controller:
+    path: ../flutter_cylsearch
+  # The same pinned commit as the example (flutter_cylsearch/example/pubspec.yaml).
+  cyl_tab_bar_controller:
+    git:
+      url: https://github.com/ChenYilong/CYLTabBarController.git
+      ref: b10d47028f4a5e19f3ba60a362534cfe3fa86a4b
+      path: CrossPlatform/flutter_cyltabbar
