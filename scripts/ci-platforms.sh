@@ -4,7 +4,7 @@
 #
 #   bash scripts/ci-platforms.sh harmonyos      # logic and text checks on the host: no SDK, no HAP build
 #   bash scripts/ci-platforms.sh android        # example debug build, unit tests of :app and :cylsearch (JDK 17, Android SDK)
-#   bash scripts/ci-platforms.sh flutter        # analyze and test the plugin, its example and the bottom bar add-on
+#   bash scripts/ci-platforms.sh flutter        # analyze and test the plugin, its example and the bottom bar add-on (JDK 17)
 #   bash scripts/ci-platforms.sh react-native   # immutable install without lifecycle scripts, lint, types, tests, package build
 #   bash scripts/ci-platforms.sh miniprogram    # node tests
 #
@@ -70,7 +70,10 @@ flutter_checks() {
 
   # The plugin's Android unit tests run in the example's Gradle build, which Flutter has to write first.
   flutter build apk --config-only --no-pub
-  (cd android && ./gradlew --no-daemon --console=plain :cyl_search_view_controller:testDebugUnitTest)
+  # JDK 17, as the Android job: Robolectric cannot read the class files of the newest runner's default JDK. A GitHub
+  # runner names its JDK 17 in JAVA_HOME_17_X64.
+  (cd android && JAVA_HOME="${JAVA_HOME_17_X64:-${JAVA_HOME:-}}" ./gradlew --no-daemon --console=plain \
+    :cyl_search_view_controller:testDebugUnitTest)
 
   # The optional add-on, against the same checkout of the tab bar. Its overrides and lock are put back right after.
   local addon=../../flutter_cylsearch_bottombar
