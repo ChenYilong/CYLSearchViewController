@@ -256,8 +256,7 @@ TODO:
 - Publishing the add-ons, and their names, are the owner's decision.
 - Per platform, not seen on a running build: Android the hidden tab bar and transitions on API 35 and later, the field's width while pages are
   swiped and the first frame of a push; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);
-  Flutter (Android) strip taps in Liquid Glass and API 35 and later; React Native (Android) the keyboard motion and API 35 and later; on iOS, Flutter's keyboard in landscape and a system older
-  than iOS 26 for both wrappers (UNVERIFIED); large system text on every platform but iOS 27.2; the mini program on a phone.
+  Flutter (Android) strip taps in Liquid Glass and API 35 and later; React Native (Android) the keyboard motion and API 35 and later; large system text on every platform but iOS; the mini program on a phone.
 - Seen on iOS (iPhone 17, iOS 26.5, commit 8b23942, 2026-12-25): a temporary React Native page set left a page with a bottom bar and
   opened one with an ordinary bar three times with the right look each time, and a 28 pt appearance font was set and removed
   with the normal font back. `RunnerTests` covers the same font reset in Flutter. Later the same day the core was changed so that a removed appearance also
@@ -273,6 +272,10 @@ TODO:
   23 pt, **13 pt above the tab bar** (20 to 21 pt on the iPhone; the 21 pt glass inset was measured on iPhones), 8 to 9 pt
   above the docked keyboard. Large text: sides 23.5 pt, 18 pt above the tab bar (React Native), 12 pt above the keyboard,
   the field's text grows and is not cut.
+- Seen on iOS 17.5 (iPhone 15 Simulator, commit 9950f66, same builds, 2026-12-25), both wrappers: sides 21 pt, 21 pt above
+  the tab bar's frame, 8 pt above the keyboard. Flutter in landscape there: sides 21 pt from the safe area, 8 pt above the
+  keyboard. **The tab bar of both examples is invisible on iOS 17.5, on every page**: its 83 pt frame is there, nothing is
+  drawn in it and rows show through (cause not looked at; TODO).
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
