@@ -20,6 +20,8 @@ using namespace facebook::react;
 @implementation CylsearchView {
   UIView *_container;
   CYLSearchView *_searchView;
+  // Undoes the URL field preset while `urlFieldInput` is on.
+  dispatch_block_t _restoreURLFieldInput;
   CYLRNSearchResults *_results;
   BOOL _refreshing;
   BOOL _refreshFromProps;
@@ -73,6 +75,7 @@ using namespace facebook::react;
   _searchView.suggestionsFoldedRowCount = (NSUInteger)MAX(0, p.suggestionsFoldedRowCount);
   [self updateResults:CYLRNStrings(p.results) shows:p.showsResults];
   [self updateRefreshEnabled:p.refreshEnabled refreshing:p.refreshing];
+  [self applyAddressSettings:CYLRNString(p.settingsJSON)];
   [super updateProps:props oldProps:oldProps];
 }
 
@@ -138,6 +141,39 @@ using namespace facebook::react;
   // Open once the view is on screen, so the keyboard (when focusesSearchFieldOnShow) can rise.
   if (self.window && !_searchView.isSearchOpen) {
     [_searchView showSearchAnimated:NO];
+  }
+}
+
+// The settings of the address page (docs/web-view-support.md); a setting left out has the core's default.
+- (void)applyAddressSettings:(NSString *)json
+{
+  id parsed = CYLRNJSON(json);
+  NSDictionary *values = [parsed isKindOfClass:[NSDictionary class]] ? parsed : @{};
+  CYLSearchBarView *bar = _searchView.searchBarView;
+  // The preset first, then `selectsAllOnFocus` and `isURLField`, which follow it while they are left out.
+  BOOL urlFieldInput = [values[@"urlFieldInput"] boolValue];
+  if (urlFieldInput != (_restoreURLFieldInput != nil)) {
+    if (urlFieldInput) {
+      _restoreURLFieldInput = CYLRNApplyURLFieldInput(bar);
+    } else {
+      _restoreURLFieldInput();
+      _restoreURLFieldInput = nil;
+    }
+  }
+  bar.selectsAllOnFocus = values[@"selectsAllOnFocus"] ? [values[@"selectsAllOnFocus"] boolValue] : urlFieldInput;
+  bar.isURLField = values[@"isURLField"] ? [values[@"isURLField"] boolValue] : urlFieldInput;
+  // The setters of the two sections, their title and the hold filter the list again: only a changed value is set.
+  BOOL listsSections = [values[@"showsHistoryAndSuggestionsLaunchView"] boolValue];
+  if (listsSections != _searchView.showsHistoryAndSuggestionsLaunchView) {
+    _searchView.showsHistoryAndSuggestionsLaunchView = listsSections;
+  }
+  NSString *title = [values[@"suggestionsSectionTitle"] isKindOfClass:[NSString class]] ? values[@"suggestionsSectionTitle"] : nil;
+  if (title != _searchView.suggestionsSectionTitle && ![title isEqualToString:_searchView.suggestionsSectionTitle ?: @""]) {
+    _searchView.suggestionsSectionTitle = title;
+  }
+  BOOL holds = [values[@"showsLaunchViewUntilTextChanges"] boolValue];
+  if (holds != _searchView.showsLaunchViewUntilTextChanges) {
+    _searchView.showsLaunchViewUntilTextChanges = holds;
   }
 }
 

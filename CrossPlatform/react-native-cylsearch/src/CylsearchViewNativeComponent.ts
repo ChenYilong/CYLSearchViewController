@@ -157,7 +157,7 @@ export interface NativeProps extends ViewProps {
    */
   onRefresh?: CodegenTypes.DirectEventHandler<RefreshEvent>;
   /**
-   * The optional settings as JSON (`CYLSearchViewSettings`). Android only so far.
+   * The optional settings as JSON (`CYLSearchViewSettings`). iOS reads the address page's ones only.
    */
   settingsJSON?: string;
   /**

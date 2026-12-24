@@ -50,4 +50,22 @@ class RunnerTests: XCTestCase {
     view.apply(arguments.merging(["showsSearchButton": false]) { _, new in new })
     XCTAssertTrue(view.bar.showsSearchButton)
   }
+
+  func testWebAddressSettingsReachTheBar() {
+    let engine = FlutterEngine(name: "RunnerTests")
+    XCTAssertTrue(engine.run())
+    let channel = FlutterMethodChannel(name: "RunnerTests", binaryMessenger: engine.binaryMessenger)
+    let arguments: [String: Any] = ["embedsInNavigationBar": false, "urlFieldInput": true, "isLoading": true,
+                                    "options": ["selectsAllOnFocus": false]]
+    let view = CYLFlutterSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44), arguments: arguments, channel: channel)
+    XCTAssertEqual(view.bar.keyboardType, .URL)
+    XCTAssertEqual(view.bar.returnKeyType, .go)
+    XCTAssertTrue(view.bar.isURLField)
+    XCTAssertTrue(view.bar.isLoading)
+    // An option beside the preset wins over it.
+    XCTAssertFalse(view.bar.selectsAllOnFocus)
+    view.apply(arguments.merging(["isLoading": false, "options": ["isURLField": false]]) { _, new in new })
+    XCTAssertFalse(view.bar.isLoading)
+    XCTAssertFalse(view.bar.isURLField)
+  }
 }

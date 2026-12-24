@@ -105,6 +105,7 @@ final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView,
     private var appliedResults: [String]?
     // The last history reported to Dart: an event goes out only for a change.
     private var reportedHistory: [String] = []
+    private var appliedURLFieldInput = false
 
     init(frame: CGRect, arguments: [String: Any], channel: FlutterMethodChannel) {
         let layoutContainer = CYLFlutterLayoutReportingView(frame: frame)
@@ -250,6 +251,20 @@ final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView,
         searchView.scrimColor = color(arguments["scrimColor"])
         searchView.supportsSwipeToDismissSearch = arguments["supportsSwipeToDismissSearch"] as? Bool ?? false
         searchView.noResultsText = (arguments["noResultsText"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        // The address page (docs/web-view-support.md). The URL field preset first and once, when Dart turns it on, so
+        // `selectsAllOnFocus` and `isURLField` sent beside it win; without a value they keep what the bar has.
+        let urlFieldInput = arguments["urlFieldInput"] as? Bool ?? false
+        if urlFieldInput && !appliedURLFieldInput { searchView.searchBarView.applyURLFieldInput() }
+        appliedURLFieldInput = urlFieldInput
+        if let selects = arguments["selectsAllOnFocus"] as? Bool { searchView.searchBarView.selectsAllOnFocus = selects }
+        if let isURLField = arguments["isURLField"] as? Bool { searchView.searchBarView.isURLField = isURLField }
+        // The setters of the two sections, their title and the hold filter the list again: only a changed value is set.
+        let listsSections = arguments["showsHistoryAndSuggestionsLaunchView"] as? Bool ?? false
+        if listsSections != searchView.showsHistoryAndSuggestionsLaunchView { searchView.showsHistoryAndSuggestionsLaunchView = listsSections }
+        let sectionTitle = arguments["suggestionsSectionTitle"] as? String
+        if sectionTitle != searchView.suggestionsSectionTitle { searchView.suggestionsSectionTitle = sectionTitle }
+        let holdsLaunchView = arguments["showsLaunchViewUntilTextChanges"] as? Bool ?? false
+        if holdsLaunchView != searchView.showsLaunchViewUntilTextChanges { searchView.showsLaunchViewUntilTextChanges = holdsLaunchView }
     }
 
     private func color(_ value: Any?) -> UIColor? {
@@ -653,6 +668,14 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
                 bar.searchIcon = arguments["showsSearchIcon"] as? Bool ?? false ? UIImage(systemName: "magnifyingglass") : nil
             }
         }
+        // The URL field preset once, when Dart turns it on: `selectsAllOnFocus` and `isURLField` are written after it and win.
+        let urlFieldInput = arguments["urlFieldInput"] as? Bool ?? false
+        if urlFieldInput && !appliedURLFieldInput { bar.applyURLFieldInput() }
+        appliedURLFieldInput = urlFieldInput
+        let options = arguments["options"] as? [String: Any] ?? [:]
+        if let selects = options["selectsAllOnFocus"] as? Bool { bar.selectsAllOnFocus = selects }
+        if let isURLField = options["isURLField"] as? Bool { bar.isURLField = isURLField }
+        bar.isLoading = arguments["isLoading"] as? Bool ?? false
         let items = arguments["items"] as? [[String: Any]] ?? []
         // Rebuilt only when Dart sends other items, so a rebuild of the widget keeps the native selection; a change of
         // animationLoops or animationSpeed alone keeps the items (the core's setItems).
@@ -663,6 +686,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     }
 
     private var appliedItems: [[String: Any]] = []
+    private var appliedURLFieldInput = false
 
     /// `navigationImage` and `navigationAccessibilityLabel`; a bar that was sent neither is left as it is.
     private func applyNavigationButton(_ options: [String: Any]) {
@@ -821,6 +845,10 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     func searchBarViewCancelButtonClicked(_ searchBarView: CYLSearchBarView) {
         channel.invokeMethod("didCancel", arguments: nil)
+    }
+
+    func searchBarViewStopButtonClicked(_ _: CYLSearchBarView) {
+        channel.invokeMethod("didClickStopButton", arguments: nil)
     }
 
     func searchBarViewBackButtonClicked(_ _: CYLSearchBarView) {
