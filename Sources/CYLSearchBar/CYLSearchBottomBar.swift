@@ -136,7 +136,7 @@ extension CYLSearchBarView {
         view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
     }
 
-    fileprivate static func isGuideTurned(in view: UIView) -> Bool {
+    static func isGuideTurned(in view: UIView) -> Bool {
         CYLSearchBottomBar.isTurned(guide: view.keyboardLayoutGuide.layoutFrame, hostWidth: view.bounds.width,
                                     windowWidth: view.window?.bounds.width)
     }

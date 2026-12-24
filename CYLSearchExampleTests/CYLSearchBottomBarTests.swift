@@ -639,8 +639,8 @@ final class CYLSearchBottomBarTests: XCTestCase {
         try printRotation("CYLShortHost", of: page, bar: bar)
     }
 
-    // Prints only: the editing bar of `pinToKeyboard(in:)` under the same rotation, on a page of its own.
-    func testRotationPrintsTheBarPinnedToTheKeyboard() throws {
+    // The editing bar of `pinToKeyboard(in:)` stays on the keyboard when the guide is turned, and back.
+    func testRotatingKeepsTheBarPinnedToTheKeyboardOverIt() throws {
         Self.orientations = .allButUpsideDown
         defer {
             Self.orientations = .portrait
@@ -652,7 +652,86 @@ final class CYLSearchBottomBarTests: XCTestCase {
         let bar = CYLSearchBarView.editingBar(placeholder: nil, actionTitle: "Add")
         bar.pinToKeyboard(in: page.view)
         spin()
-        try printRotation("CYLPinned", of: page, bar: bar)
+        var shown = try raiseKeyboard(for: bar.textField)
+        let observer = NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidShowNotification,
+                                                              object: nil, queue: nil) { note in
+            shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        func keyboardTop() -> CGFloat { window.convert(shown, from: window.screen.coordinateSpace).minY }
+        func assertOnTheKeyboard() {
+            let deadline = Date(timeIntervalSinceNow: 10)
+            while abs(bar.convert(bar.bounds, to: window).maxY - keyboardTop()) > 0.5 && Date() < deadline { spin(0.5) }
+            let maxY = bar.convert(bar.bounds, to: window).maxY
+            print("CYLPinned window=\(window.bounds.size) turned=\(isTurned(page.view)) "
+                + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) barMaxY=\(maxY) keyboardTop=\(keyboardTop())")
+            XCTAssertEqual(maxY, keyboardTop(), accuracy: 0.5)
+        }
+        assertOnTheKeyboard()
+        rotate(to: .landscapeRight)
+        try XCTSkipUnless(window.bounds.width > window.bounds.height, "this simulator does not rotate the app")
+        assertOnTheKeyboard()
+        rotate(to: .portrait)
+        assertOnTheKeyboard()
+    }
+
+    // A floating keyboard leaves the pinned bar on the guide.
+    func testAFloatingKeyboardLeavesThePinnedBarOnTheGuide() {
+        let page = UIViewController()
+        _ = show(page)
+        let bar = CYLSearchBarView.editingBar(placeholder: nil, actionTitle: "Add")
+        bar.pinToKeyboard(in: page.view)
+        let screen = window.screen.bounds
+        let floating = CGRect(x: 40, y: screen.midY - 100, width: 320, height: 260)
+        NotificationCenter.default.post(name: UIResponder.keyboardWillChangeFrameNotification, object: nil,
+                                        userInfo: [UIResponder.keyboardFrameEndUserInfoKey: floating])
+        spin()
+        let bottom = page.view.constraints.filter { $0.firstItem === bar && $0.firstAttribute == .bottom }
+        XCTAssertEqual(bottom.count, 1)
+        XCTAssertTrue(bottom.first?.secondItem === page.view.keyboardLayoutGuide)
+    }
+
+    // A form sheet, which does not fill the window on an iPad, with the keyboard up through a rotation.
+    func testRotatingKeepsTheBarOfAFormSheetOverTheKeyboard() throws {
+        Self.orientations = .allButUpsideDown
+        defer {
+            Self.orientations = .portrait
+            rotate(to: .portrait)
+        }
+        allowLandscape()
+        let under = UIViewController()
+        _ = show(under)
+        let page = UIViewController()
+        page.view.backgroundColor = .systemBackground
+        page.modalPresentationStyle = .formSheet
+        under.present(page, animated: false)
+        defer { under.dismiss(animated: false) }
+        spin()
+        let bar = CYLSearchBarView.bottomSearchBar(placeholder: nil)
+        bar.installAtBottom(of: page, scrollView: nil)
+        spin()
+        var shown = try raiseKeyboard(for: bar.textField)
+        let observer = NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidShowNotification,
+                                                              object: nil, queue: nil) { note in
+            shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
+        }
+        defer { NotificationCenter.default.removeObserver(observer) }
+        func expected() -> CGFloat { window.convert(shown, from: window.screen.coordinateSpace).minY - 8 }
+        func assertOverTheKeyboard() {
+            let deadline = Date(timeIntervalSinceNow: 10)
+            while abs(bar.convert(bar.bounds, to: window).maxY - expected()) > 0.5 && Date() < deadline { spin(0.5) }
+            let maxY = bar.convert(bar.bounds, to: window).maxY
+            print("CYLSheet window=\(window.bounds.size) host=\(page.view.convert(page.view.bounds, to: window)) "
+                + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) turned=\(isTurned(page.view)) "
+                + "barMaxY=\(maxY) expected=\(expected())")
+            XCTAssertEqual(maxY, expected(), accuracy: 0.5)
+        }
+        assertOverTheKeyboard()
+        rotate(to: .landscapeRight)
+        try XCTSkipUnless(window.bounds.width > window.bounds.height, "this simulator does not rotate the app")
+        assertOverTheKeyboard()
+        rotate(to: .portrait)
+        assertOverTheKeyboard()
     }
 
     // Raises the keyboard of the bar's field, turns to landscape, and prints where the host, its guide and the bar are.

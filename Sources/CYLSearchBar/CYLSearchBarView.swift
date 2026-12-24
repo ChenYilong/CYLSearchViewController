@@ -1677,6 +1677,9 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     @objc public var keyboardOverlapHandler: ((CGFloat) -> Void)?
 
     private var keyboardOverlap: CYLSearchKeyboardOverlap?
+    // `pinToKeyboard(in:)`'s two bottom constraints, one active: on the keyboard layout guide, or on the reported keyboard
+    // frame while that guide is turned.
+    private var keyboardPin: (view: UIView, guide: NSLayoutConstraint, frame: NSLayoutConstraint)?
 
     /**
      * Pins the bar to the top of the keyboard in `view` (its keyboard layout guide, iOS 15): full width within the safe
@@ -1690,15 +1693,38 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         }
         keyboardOverlap = CYLSearchKeyboardOverlap(host: { [weak view] in view }, changed: { [weak self] in
             guard let self, let overlap = self.keyboardOverlap else { return }
+            self.updateKeyboardPin()
+            // Posted inside the keyboard's animation: laying out here moves the bar with it.
+            if self.window != nil { self.superview?.layoutIfNeeded() }
             self.keyboardOverlapHandler?(overlap.overlap)
         })
         translatesAutoresizingMaskIntoConstraints = false
         view.keyboardLayoutGuide.followsUndockedKeyboard = true
+        // Pinned again: the old pair would hold the bar twice.
+        NSLayoutConstraint.deactivate(keyboardPin.map { [$0.guide, $0.frame] } ?? [])
+        let onGuide = bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
+        // A scroll view's own bottom anchor is its content's.
+        let visibleBottom = (view as? UIScrollView)?.frameLayoutGuide.bottomAnchor ?? view.bottomAnchor
+        keyboardPin = (view, onGuide, bottomAnchor.constraint(equalTo: visibleBottom))
         NSLayoutConstraint.activate([
             leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            onGuide,
         ])
+    }
+
+    // After a rotation with the keyboard up, iOS 26.5 can leave the keyboard layout guide turned by 90 degrees
+    // (docs/bottom-search-bar.md): the pinned bar then stands on the keyboard frame UIKit reported. A floating keyboard
+    // reaches no docked overlap and stays on the guide.
+    private func updateKeyboardPin() {
+        guard let pin = keyboardPin, superview === pin.view, pin.guide.isActive || pin.frame.isActive,
+              let overlap = keyboardOverlap?.dockedOverlap else { return }
+        let fromFrame = overlap > pin.view.safeAreaInsets.bottom && Self.isGuideTurned(in: pin.view)
+        if fromFrame, abs(pin.frame.constant + overlap) > 0.1 { pin.frame.constant = -overlap }
+        let used = fromFrame ? pin.frame : pin.guide
+        guard !used.isActive else { return }
+        (fromFrame ? pin.guide : pin.frame).isActive = false
+        used.isActive = true
     }
 
     /**
@@ -2809,6 +2835,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     override public func didMoveToWindow() {
         super.didMoveToWindow()
+        updateKeyboardPin()
         // A host's tab bar lays out its buttons after the page: ask for a BottomSearchBar's room once more, and read
         // the keyboard.
         if bottomBar != nil, window != nil {
@@ -2871,6 +2898,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     override public func layoutSubviews() {
         super.layoutSubviews()
         bottomBar?.layout(self)
+        updateKeyboardPin()
         // A bar in a navigation bar is a system-owned view: CYLDeallocBlockExecutor re-evaluates its on-screen state only at window
         // moves, when a pushed page's bar may still be off screen. Ask again after every layout while it waits to focus.
         if focusesOnAppear, window != nil {
