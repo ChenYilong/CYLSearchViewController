@@ -312,6 +312,20 @@ TODO:
 - 2026-12-25, a failed page load on the address page ends at the bottom safe area in all three examples (Flutter, React
   Native, native iOS `CYLSearchAddressDemoViewController.swift`, `safeAreaLayoutGuide.bottomAnchor`): no change.
 
+- 2026-12-25, the two faults above found and tried with a patched `CYLTabBarHostView.swift` in a build copy of
+  CYLTabBarController `bdcb4527` (nothing committed there, pins unchanged). This answers "cause not located": FlatDesign
+  reports a tap before it selects the page, so the host sent the previous tab (seen with the pinned `1.101.1` on iOS 26.5:
+  each tap showed the page of the tap before); before iOS 26 `cylIsTabButton` is also false for a FlatDesign tab button, so
+  no tab tap was reported at all on 17.5; and a plus button that selects its page in code gets no
+  `didSelectViewController:`, so -1 never arrived. With the patch, React Native and Flutter on iPhone 15 iOS 17.5 and on
+  iOS 26.5, liquid glass and FlatDesign, send one event with the tapped index for each tab tap, -1 for each plus tap, and no
+  event for a tab made to need login (test hook in the build copy). One exception, open: in the Flutter example on iOS 26.5
+  in liquid glass a tap on the plus button reaches neither delegate method (no highlight, no page; four tries), while
+  FlatDesign, iOS 17.5 and React Native work; not compared with an unpatched build. Not checked: VoiceOver, a plus button
+  that does not report taps, disabled tabs, iPad, a real device, the library's tests. ![Tap results on iOS 17.5 with the patched host view](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-step2-20261225.png)
+  React Native and Flutter examples, iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit ef6feb4 with
+  CYLTabBarController bdcb4527 plus the patch; 2026-12-25 NZDT.
+
 ## Verified in liquid glass (2026-12-23, simulators)
 
 - 2026-12-24, `6cbf4fe`, iPhone 17 iOS 26.5, a clean export: the whole unit test target, 300 tests, 1 skipped, 0 failures.
