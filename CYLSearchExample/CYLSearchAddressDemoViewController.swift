@@ -184,8 +184,9 @@ private final class CYLSlowDemoPages: NSObject, WKURLSchemeHandler {
         let identifier = ObjectIdentifier(task)
         running.insert(identifier)
         if url.lastPathComponent == "missing" {
-            after(1, identifier) {
+            after(1, identifier) { [weak self] in
                 task.didFailWithError(URLError(.fileDoesNotExist))
+                self?.running.remove(identifier)
             }
             return
         }

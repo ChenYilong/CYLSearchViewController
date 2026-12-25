@@ -5978,3 +5978,17 @@ decided). Found by name search in the pinned sources, not by building against th
   through the full-page rider and the list at its end behave as expected; after filtering at the end, hiding the keyboard
   moves the rows about 240 pt in one frame (not fixed). Flat: the button overlaps the field by about 3 pt and Flutter cuts
   the ends of its title. Pictures published (commit 4c6766b). Open: a page inside a `KeyboardAvoidingView` (`raised`).
+
+## DONE (2026-12-26): address page demo, drop a failed `/missing` task from the running set
+
+- Context: pull request 107; `CYLSlowDemoPages` in `CYLSearchExample/CYLSearchAddressDemoViewController.swift` called
+  `didFailWithError` for `…/missing` and kept the identifier in `running`, so the set grew with each failed load.
+- Requirements: remove the identifier there, as the success path does; small change; compile the example and run a
+  related test; do not push while a run of the current head is queued (wait up to 2 hours); pull request stays a draft.
+- Prompt (verbatim and English, the coordinator's): "the /missing branch calls task.didFailWithError but never removes
+  the identifier from the running set, so the set grows with each failed load. Remove it there, as the success path does."
+- Acceptance: 100: identifier removed, example builds, related test passes, pushed; 60: removed and builds.
+- Status: done (100; push held on 2026-12-26 08:22 NZDT for the iOS run of `6333c5c`, pushed after all checks of
+  `ccd1995` passed). 2026-12-26 03:28 NZDT, Xcode 27.2, iPhone 17 iOS 26.5 simulator: the example built and
+  `testTheAddressPageOpensOnlyItsOwnAddresses` passed (1 test, 0 failures). The `running` set is private, so no test
+  checks its size.
