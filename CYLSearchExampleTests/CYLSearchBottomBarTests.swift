@@ -522,11 +522,17 @@ final class CYLSearchBottomBarTests: XCTestCase {
         spin()
         var shown = try raiseKeyboard(for: bar.textField)
         let name = UIResponder.keyboardDidShowNotification
+        // The last keyboard event: after a hide, `shown` is only where the keyboard was.
+        var hidden = false
         let observer = NotificationCenter.default.addObserver(forName: name, object: nil, queue: nil) { note in
             shown = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? shown
+            hidden = false
         }
+        let hideObserver = NotificationCenter.default.addObserver(forName: UIResponder.keyboardDidHideNotification,
+                                                                  object: nil, queue: nil) { _ in hidden = true }
         defer {
             NotificationCenter.default.removeObserver(observer)
+            NotificationCenter.default.removeObserver(hideObserver)
             Self.orientations = .portrait
             rotate(to: .portrait)
             XCTAssertGreaterThan(window.bounds.height, window.bounds.width, "turned back")
@@ -544,6 +550,7 @@ final class CYLSearchBottomBarTests: XCTestCase {
                 + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) "
                 + "keyboard=\(window.convert(shown, from: window.screen.coordinateSpace)) barMaxY=\(maxY) "
                 + "expected=\(expected()) plain=\(plain.frame) turned=\(isTurned(page.view)) "
+                + "hidden=\(hidden) first=\(bar.textField.isFirstResponder) "
                 + "waited=\(String(format: "%.1f", Date().timeIntervalSince(start)))")
             return maxY
         }
@@ -560,7 +567,25 @@ final class CYLSearchBottomBarTests: XCTestCase {
             } else {
                 XCTAssertFalse(landscape, "turned back")
             }
-            let maxY = waitForTheBar(at: overTheKeyboard)
+            var maxY = waitForTheBar(at: overTheKeyboard)
+            // The simulator can drop the keyboard in a rotation while the field keeps the focus: ask for it again.
+            if hidden, bar.textField.isFirstResponder {
+                bar.textField.resignFirstResponder()
+                spin()
+                shown = try raiseKeyboard(for: bar.textField)
+                hidden = false
+                maxY = waitForTheBar(at: overTheKeyboard)
+            }
+            XCTAssertFalse(hidden, "the keyboard left in the rotation")
+            // On a loaded CI runner (run 51659466724) the keyboard was reported at 194 to 402 and UIKit's guide stood at
+            // rest (338) for 10 s. Whether the keyboard was still on screen is not known: the test did not record a hide
+            // then. If it was, the bar stood behind it, so this is a failure with its state, not a skip.
+            let guideTop = window.convert(plain.frame, from: page.view).maxY
+            if !isTurned(page.view), abs(guideTop - (overTheKeyboard() + 8)) > 0.5 {
+                XCTFail("UIKit's guide did not follow: guide=\(page.view.keyboardLayoutGuide.layoutFrame) "
+                    + "keyboard=\(window.convert(shown, from: window.screen.coordinateSpace)) plain=\(plain.frame) "
+                    + "bar=\(bar.convert(bar.bounds, to: window)) hidden=\(hidden) first=\(bar.textField.isFirstResponder)")
+            }
             XCTAssertEqual(maxY, overTheKeyboard(), accuracy: 0.5, "landscape \(landscape)")
             guard landscape else { continue }
             // The way back while turned: the keyboard goes, the bar rests on the guide again.
@@ -1331,11 +1356,22 @@ final class CYLSearchBottomBarTests: XCTestCase {
             (largest, 44, CGRect(x: 8, y: 0, width: 84, height: 44), CGRect(x: 104.667, y: 6, width: 207.333, height: 32)),
             (largest, 32, CGRect(x: 8, y: -6, width: 84, height: 44), CGRect(x: 104, y: 6, width: 210, height: 20)),
         ]
-        for (category, height, button, field) in expected {
+        for (row, (category, height, button, field)) in expected.enumerated() {
             window.traitOverrides.preferredContentSizeCategory = category
             let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 100, width: 390, height: height))
             bar.navigationImage = UIImage(systemName: "slider.horizontal.3")
-            page.view.addSubview(bar)
+            // The first row is the bar in the navigation bar, the others are plain bars on the page. Each asks for its
+            // place: the automatic move runs on a later turn of the main queue, so a busy machine read either layout.
+            bar.embedsInNavigationBar = false
+            if row == 0 {
+                bar.embedInNavigationBar(of: page)
+                let start = Date()
+                while bar.window == nil, Date().timeIntervalSince(start) < 10 { spin(0.1) }
+                XCTAssertNotNil(bar.window, "in the navigation bar")
+                bar.superview?.layoutIfNeeded()
+            } else {
+                page.view.addSubview(bar)
+            }
             bar.setNeedsLayout()
             bar.layoutIfNeeded()
             spin(0.2)
@@ -1348,6 +1384,7 @@ final class CYLSearchBottomBarTests: XCTestCase {
                 XCTAssertEqual(frame.height, wanted.height, accuracy: 0.5, name)
             }
             bar.removeFromSuperview()
+            if row == 0 { page.navigationItem.titleView = nil }
         }
     }
 
