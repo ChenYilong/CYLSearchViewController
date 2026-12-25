@@ -254,6 +254,9 @@ class CYLContactRemarkPage : CYLExamplePage(), CYLMenuDataSource, CYLMenuDelegat
  */
 class CYLContactTagEditorPage : CYLExamplePage(), CYLMenuDataSource, CYLMenuDelegate, CYLSearchBarViewDelegate {
 
+    // The editing bar's page already ends above the tab bar (`CYLSearchBarView.pinToKeyboard`).
+    override val listsEndAboveTabBar = false
+
     /** One item of a section: a tag, or "+ New Tag" (null: asks for a name) / "+ New tag: <name>". */
     sealed class Item {
         data class Tag(val id: String) : Item()
