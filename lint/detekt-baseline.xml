@@ -1,0 +1,143 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>ComplexCondition:CYLSearchBarEmbedByDefault.kt$host is ScrollView || host is NestedScrollView || host is HorizontalScrollView || host is AbsListView || host is RecyclerView</ID>
+    <ID>ComplexCondition:CYLSearchBarView.kt$CYLSearchBarView$!animated || animationDuration &lt;= 0 || !isAttachedToWindow || width == 0</ID>
+    <ID>ComplexCondition:CYLSearchBarView.kt$CYLSearchBarView$focusesOnAppear &amp;&amp; resumed &amp;&amp; isAttachedToWindow &amp;&amp; isShown &amp;&amp; isOnSecondLevelOrDeeperPage &amp;&amp; textField.isEnabled &amp;&amp; !textField.hasFocus()</ID>
+    <ID>ComplexCondition:CYLSearchBarView.kt$CYLSearchBarView$pushesOnTap &amp;&amp; embedsInToolbar &amp;&amp; (event.actionMasked == MotionEvent.ACTION_DOWN || firstLevelDown) &amp;&amp; overField(event)</ID>
+    <ID>ComplexCondition:CYLSearchBarView.kt$CYLSearchBarView$row.paddingTop != top || row.paddingBottom != bottom || row.paddingStart != start || row.paddingEnd != end</ID>
+    <ID>ComplexCondition:CYLSearchBarView.kt$CYLSearchBarView$toolbarParent() == null || backButtonProgress == target || !animated || !isAttachedToWindow</ID>
+    <ID>ComplexCondition:CYLSearchBarView.kt$CYLTrailingGroup$x &gt;= child.left &amp;&amp; x &lt; child.right &amp;&amp; y &gt;= child.top &amp;&amp; y &lt; child.bottom</ID>
+    <ID>ComplexCondition:CYLSearchBarView.kt$CYLTrailingGroup$x &gt;= child.left - extra &amp;&amp; x &lt; child.right + extra &amp;&amp; y &gt;= child.top &amp;&amp; y &lt; child.bottom</ID>
+    <ID>ComplexCondition:CYLSearchView.kt$CYLSearchView$sibling.visibility == VISIBLE &amp;&amp; sibling.width &gt; 0 &amp;&amp; sibling.getGlobalVisibleRect(area) &amp;&amp; area.contains(bounds)</ID>
+    <ID>ComplexCondition:CYLSearchView.kt$CYLSearchView$width &gt; 0 &amp;&amp; !hadWidth &amp;&amp; suggestionStyle == CYLSearchSuggestionStyle.Tags &amp;&amp; suggestionsVisible</ID>
+    <ID>CyclomaticComplexMethod:CYLContactTagsPages.kt$CYLContactRemarkPage$override fun createContent(context: Context): View</ID>
+    <ID>CyclomaticComplexMethod:CYLContactTagsPages.kt$CYLContactTagEditorPage$override fun createContent(context: Context): View</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarAppearance.kt$CYLSearchBarAppearance$fun applyTo(bar: CYLSearchBarView)</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarEmbedByDefault.kt$internal fun CYLSearchBarView.embedByDefault()</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarItem.Companion$internal fun CYLSearchBarItem.applyLook(context: Context, map: Map&lt;String, Any?&gt;)</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarItemButton$internal fun reload()</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarItemButton$private fun makeStyle(): CYLMenuStyle</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarView$fun setIconified(iconified: Boolean, animated: Boolean)</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarView$override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int)</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarView$private fun applyLayout()</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarView$private fun applyStyle()</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarView$private fun updateAccessories()</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLSearchBarView.MultiSearchContent$private fun style(item: SearchItem, selected: Boolean, accent: Int)</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBarView.kt$CYLTrailingGroup$private fun slopChildAt(x: Float, y: Float): View?</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchBottomBar.kt$CYLSearchBottomBar$private fun place()</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchDiscoverFragment.kt$CYLSearchDiscoverFragment$override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchView.kt$CYLSearchView$private fun applySystemBars(searching: Boolean)</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchView.kt$CYLSearchView$private fun refilter()</ID>
+    <ID>CyclomaticComplexMethod:CYLSearchView.kt$CYLSearchView$private fun updateSuggestionsVisibility()</ID>
+    <ID>CyclomaticComplexMethod:CylsearchBarView.kt$CylsearchBarView$fun applyQMUIStyle()</ID>
+    <ID>CyclomaticComplexMethod:CylsearchBarView.kt$CylsearchBarView$private fun appearanceFromJSON(json: JSONObject)</ID>
+    <ID>CyclomaticComplexMethod:FlutterCylsearchPlugin.kt$CYLFlutterSearchBarView$private fun apply(arguments: Map&lt;String, Any?&gt;)</ID>
+    <ID>CyclomaticComplexMethod:FlutterCylsearchPlugin.kt$CYLFlutterSearchBarView$private fun applyStyle(arguments: Map&lt;String, Any?&gt;)</ID>
+    <ID>CyclomaticComplexMethod:FlutterCylsearchPlugin.kt$CYLFlutterSearchView$@Suppress("UNCHECKED_CAST") private fun apply(arguments: Map&lt;String, Any?&gt;)</ID>
+    <ID>CyclomaticComplexMethod:FlutterCylsearchPlugin.kt$CYLFlutterTagListView$@Suppress("UNCHECKED_CAST") private fun apply(arguments: Map&lt;String, Any?&gt;)</ID>
+    <ID>EmptyFunctionBlock:CYLSearchDiscoverFragment.kt$CYLSearchDiscoverFragment.&lt;no name provided&gt;${}</ID>
+    <ID>ForbiddenComment:CYLSearchBarView.kt$CYLSearchBarView$* Whether the field takes focus (and the soft keyboard shows) every time the bar appears on screen, like a `viewDidAppear`: the * first time its page is entered, after a tab switch or a push and pop (the view is attached again or becomes visible), when the * window regains focus and when the Activity or Fragment resumes (return from the background). Nothing is observed while this is * false. False by default. PAGE-DEPTH RULE (owner, 2026-11-26, replaces the back-button filter): it auto-focuses only on a * second-level or deeper page (`isOnSecondLevelOrDeeperPage`), never on a first-level page (a root tab, the first page of a * stack), whatever the toolbar shows (iOS `CYLSearchBarView.isOnSecondLevelOrDeeperPage`). * * The moments come from the view itself (attach, visibility, window focus) and from the lifecycle owner of the view tree * (`ViewTreeLifecycleOwner`, else the host Activity) at ON_RESUME. TODO: CYLDeallocBlockExecutor's Android dependency is deferred * until the library ships an on-screen event; then these callbacks move there (docs/task-log.md, 2026-11-26).</ID>
+    <ID>LargeClass:CYLSearchBarView.kt$CYLSearchBarView : FrameLayout</ID>
+    <ID>LargeClass:CYLSearchView.kt$CYLSearchView : FrameLayout</ID>
+    <ID>LongMethod:CYLContactTagsPages.kt$CYLContactRemarkPage$override fun createContent(context: Context): View</ID>
+    <ID>LongMethod:CYLContactTagsPages.kt$CYLContactTagEditorPage$override fun createContent(context: Context): View</ID>
+    <ID>LongMethod:CYLSearchBarItemTest.kt$CYLSearchBarItemTest$@Test fun itemsAreAppendedLikeFlatDesignTabBarItems()</ID>
+    <ID>LongMethod:CYLSearchDiscoverFragment.kt$CYLSearchDiscoverFragment$override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View</ID>
+    <ID>LongMethod:CYLSearchView.kt$CYLSearchView$private fun refilter()</ID>
+    <ID>LongMethod:FlutterCylsearchPlugin.kt$CYLFlutterSearchBarView$private fun apply(arguments: Map&lt;String, Any?&gt;)</ID>
+    <ID>LongParameterList:CYLGradientWavesView.kt$(wave: CYLDemoWave, x: Float, width: Float, height: Float, amplitude: Float, fraction: Float)</ID>
+    <ID>LongParameterList:settings.gradle.kts$(name: String, url: String, commitProperty: String, dirProperty: String, environment: String, vararg folders: String)</ID>
+    <ID>LoopWithTooManyJumpStatements:CYLSearchBarView.kt$CYLTrailingGroup$for</ID>
+    <ID>MayBeConst:CYLSearchIconEngines.kt$CYLSearchIconEngines$/** * The GIF engine. */ @JvmField val gif: String = "GIF"</ID>
+    <ID>MayBeConst:CYLSearchIconEngines.kt$CYLSearchIconEngines$/** * The Lottie engine (a `.json` or `.lottie` file). */ @JvmField val lottie: String = "Lottie"</ID>
+    <ID>MayBeConst:CYLSearchIconEngines.kt$CYLSearchIconEngines$/** * The PAG engine. */ @JvmField val pag: String = "PAG"</ID>
+    <ID>MayBeConst:CYLSearchIconEngines.kt$CYLSearchIconEngines$/** * The Rive engine (`CYLSearchIcon.riv`: artboard `SEARCH`, state machine `SEARCH_Interactivity`, input `active`). */ @JvmField val rive: String = "Rive"</ID>
+    <ID>MayBeConst:CYLSearchIconEngines.kt$CYLSearchIconEngines$/** * The SVGA engine. */ @JvmField val svga: String = "SVGA"</ID>
+    <ID>NestedBlockDepth:CYLSearchBarView.kt$CYLSearchBarView$private fun makeSearchButtonItem(): CYLSearchBarItem</ID>
+    <ID>NestedBlockDepth:CYLSearchDemoMenuFragment.kt$CYLSearchPlaceholderGalleryFragment$override fun createContent(context: Context): View</ID>
+    <ID>NestedBlockDepth:CYLSearchTagListStyle.kt$CYLSearchTagListStyle$@JvmStatic @JvmOverloads fun applyDefaults(style: CYLMenuStyle, context: Context? = null)</ID>
+    <ID>NestedBlockDepth:CYLSearchTagListStyle.kt$CYLSearchTagListStyle$@JvmStatic fun applyBackgroundStyle(name: String, style: CYLMenuStyle)</ID>
+    <ID>NestedBlockDepth:FlutterCylsearchPlugin.kt$private fun cylFlutterAssetDrawable(context: Context, key: String): android.graphics.drawable.Drawable?</ID>
+    <ID>NewLineAtEndOfFile:SearchViewActivity.kt$com.yechaoa.materialdesign.activity.SearchViewActivity.kt</ID>
+    <ID>NewLineAtEndOfFile:ToolbarActivity.kt$com.yechaoa.materialdesign.activity.ToolbarActivity.kt</ID>
+    <ID>PackageNaming:CYLFlutterBarOptions.kt$package com.cyl.search.flutter_cylsearch</ID>
+    <ID>PackageNaming:CYLFlutterSearchBarThemeTest.kt$package com.cyl.search.flutter_cylsearch</ID>
+    <ID>PackageNaming:CYLFlutterSubmitGate.kt$package com.cyl.search.flutter_cylsearch</ID>
+    <ID>PackageNaming:FlutterCylsearchPlugin.kt$package com.cyl.search.flutter_cylsearch</ID>
+    <ID>PackageNaming:MainActivity.kt$package com.cyl.search.flutter_cylsearch_example</ID>
+    <ID>ReturnCount:CYLContactTagStore.kt$CYLContactTagSections$fun decode(text: String?): Map&lt;String, List&lt;CYLContactTag&gt;&gt;</ID>
+    <ID>ReturnCount:CYLContactTagStore.kt$CYLContactTagStore$fun createTag(name: String): String?</ID>
+    <ID>ReturnCount:CYLFlutterBarOptions.kt$CYLFlutterBarOptions$private fun &lt;T&gt; set( key: String, get: () -&gt; T, set: (T) -&gt; Unit, read: (Any) -&gt; T?, )</ID>
+    <ID>ReturnCount:CYLSearchBarEmbedByDefault.kt$internal fun CYLSearchBarView.embedByDefault()</ID>
+    <ID>ReturnCount:CYLSearchBarSearchButtonTest.kt$CYLSearchBarSearchButtonTest$private fun find(view: View, tag: String): View?</ID>
+    <ID>ReturnCount:CYLSearchBarTrailingGroupTest.kt$CYLSearchBarTrailingGroupTest$private fun find(view: View, tag: String): View?</ID>
+    <ID>ReturnCount:CYLSearchBarURLFieldTest.kt$CYLSearchBarURLFieldTest$private fun find(view: View, tag: String): View?</ID>
+    <ID>ReturnCount:CYLSearchBarView.kt$CYLSearchBarItem.Companion$private fun mapAnimation(context: Context, value: Any?): Drawable?</ID>
+    <ID>ReturnCount:CYLSearchBarView.kt$CYLSearchBarItemButton$private fun tintForState(state: Int): Int</ID>
+    <ID>ReturnCount:CYLSearchBarView.kt$CYLSearchBarView$fun submit(): Boolean</ID>
+    <ID>ReturnCount:CYLSearchBarView.kt$CYLSearchBarView$private fun startObservingOutsideTouches()</ID>
+    <ID>ReturnCount:CYLSearchBarView.kt$CYLSearchBarView.Companion$@JvmStatic fun backgroundImage(color: Int?, borderColor: Int?): Drawable?</ID>
+    <ID>ReturnCount:CYLSearchBarView.kt$internal fun cylSearchEditorAction(actionId: Int, returnKeyType: Int, hasKeyEvent: Boolean, isEnterKey: Boolean, isKeyDown: Boolean): Int</ID>
+    <ID>ReturnCount:CYLSearchBottomBar.kt$CYLSearchBottomBar$private fun padList()</ID>
+    <ID>ReturnCount:CYLSearchBottomBar.kt$CYLSearchBottomBar$private fun place()</ID>
+    <ID>ReturnCount:CYLSearchBottomBar.kt$CYLSearchBottomBar.Companion$fun bottomMargin(cover: Cover, restingGap: Int, keyboardGap: Int, animating: Boolean = false): Int</ID>
+    <ID>ReturnCount:CYLSearchHeaderSnapper.kt$CYLSearchHeaderSnapper$fun settle()</ID>
+    <ID>ReturnCount:CYLSearchHeaderSnapper.kt$CYLSearchHeaderSnapper$private fun neededRoom(): Int</ID>
+    <ID>ReturnCount:CYLSearchListView.kt$CYLSearchListView$fun settleSearchBar()</ID>
+    <ID>ReturnCount:CYLSearchLoadErrorPage.kt$CYLSearchLoadErrorPage$private fun follow(state: CYLSearchPageLoadState)</ID>
+    <ID>ReturnCount:CYLSearchPortScreensTest.kt$CYLSearchPortScreensTest$private fun findList(view: View): CYLSearchListView?</ID>
+    <ID>ReturnCount:CYLSearchResources.kt$CYLSearchResources$@JvmStatic fun imagePNGData(context: Context, name: String): ByteArray?</ID>
+    <ID>ReturnCount:CYLSearchResources.kt$CYLSearchResources$@JvmStatic fun localizedString(context: Context, key: String, language: String?): String</ID>
+    <ID>ReturnCount:CYLSearchResultsComponent.kt$CYLSearchResultHighlight$fun firstMatch(text: CharSequence, query: String): IntRange?</ID>
+    <ID>ReturnCount:CYLSearchURLCompletion.kt$CYLSearchURLCompletion$@JvmStatic fun hasScheme(text: String): Boolean</ID>
+    <ID>ReturnCount:CYLSearchURLCompletion.kt$CYLSearchURLCompletion$private fun isWebAddress(text: String): Boolean</ID>
+    <ID>ReturnCount:CYLSearchView.kt$CYLSearchView$@JvmOverloads fun closeSearch(animated: Boolean = true, completion: (() -&gt; Unit)? = null)</ID>
+    <ID>ReturnCount:CYLSearchView.kt$CYLSearchView$fun showSearch(animated: Boolean)</ID>
+    <ID>ReturnCount:CYLSearchView.kt$CYLSearchView$private fun applySystemBars(searching: Boolean)</ID>
+    <ID>ReturnCount:CYLSearchView.kt$CYLSearchView$private fun isCovered(): Boolean</ID>
+    <ID>ReturnCount:CYLSearchView.kt$CYLSearchView.Companion$@JvmStatic fun setRefreshHandler(handler: (() -&gt; Unit)?, scrollView: View)</ID>
+    <ID>ReturnCount:CYLSearchViewEmptySearchButtonTest.kt$CYLSearchViewEmptySearchButtonTest$private fun find(view: View, tag: String): View?</ID>
+    <ID>ReturnCount:CYLSearchViewSettings.kt$CYLSearchViewSettings$private fun applyImage()</ID>
+    <ID>ReturnCount:CYLTabBarBottomSearchBar.kt$CYLTabBarBottomBarGeometry$override fun bottomBarCoveredHeight(view: View): Float</ID>
+    <ID>ReturnCount:CylsearchBarOptions.kt$CylsearchBarOptions$private fun &lt;T&gt; set( key: String, get: () -&gt; T, set: (T) -&gt; Unit, read: (Any) -&gt; T?, )</ID>
+    <ID>ReturnCount:CylsearchBarView.kt$CylsearchBarView$private fun accessory(json: String?, start: Int = 0, end: Int = 0, margins: Rect = Rect()): View?</ID>
+    <ID>ReturnCount:CylsearchBarView.kt$CylsearchBarView$private fun optionMargins(key: String): Rect</ID>
+    <ID>SwallowedException:CYLSearchDiscoverFragment.kt$CYLSearchDiscoverData.Companion$error: Exception</ID>
+    <ID>SwallowedException:CylsearchSupport.kt$error: Exception</ID>
+    <ID>SwallowedException:FlutterCylsearchPlugin.kt$error: java.io.IOException</ID>
+    <ID>TooGenericExceptionCaught:CYLSearchDiscoverFragment.kt$CYLSearchDiscoverData.Companion$error: Exception</ID>
+    <ID>TooGenericExceptionCaught:CylsearchSupport.kt$error: Exception</ID>
+    <ID>TooManyFunctions:CYLContactTagStore.kt$CYLContactTagStore</ID>
+    <ID>TooManyFunctions:CYLContactTagsPages.kt$CYLContactRemarkPage : CYLExamplePageCYLMenuDataSourceCYLMenuDelegate</ID>
+    <ID>TooManyFunctions:CYLContactTagsPages.kt$CYLContactTagEditorPage : CYLExamplePageCYLMenuDataSourceCYLMenuDelegateCYLSearchBarViewDelegate</ID>
+    <ID>TooManyFunctions:CYLFlutterBarOptions.kt$CYLFlutterBarOptions</ID>
+    <ID>TooManyFunctions:CYLSearchBarView.kt$CYLSearchBarItem$Companion</ID>
+    <ID>TooManyFunctions:CYLSearchBarView.kt$CYLSearchBarView : FrameLayout</ID>
+    <ID>TooManyFunctions:CYLSearchBarView.kt$CYLSearchBarView$MultiSearchContent : LinearLayout</ID>
+    <ID>TooManyFunctions:CYLSearchBarView.kt$CYLSearchBarViewDelegate</ID>
+    <ID>TooManyFunctions:CYLSearchDiscoverFragment.kt$CYLSearchDiscoverFragment : FragmentCYLMenuDelegateCYLSearchBarViewDelegateCYLInteractiveBack</ID>
+    <ID>TooManyFunctions:CYLSearchPageLoadCoordinator.kt$CYLSearchPageLoadCoordinator</ID>
+    <ID>TooManyFunctions:CYLSearchPageLoadState.kt$CYLSearchPageLoadState</ID>
+    <ID>TooManyFunctions:CYLSearchResources.kt$CYLSearchSuggestionStore : CYLSearchSuggestionCache</ID>
+    <ID>TooManyFunctions:CYLSearchView.kt$CYLSearchView : FrameLayout</ID>
+    <ID>TooManyFunctions:CYLSearchView.kt$CYLSearchViewDelegate</ID>
+    <ID>TooManyFunctions:CylsearchBarOptions.kt$CylsearchBarOptions</ID>
+    <ID>TooManyFunctions:CylsearchBarView.kt$CylsearchBarView : FrameLayoutCYLSearchBarViewDelegate</ID>
+    <ID>TooManyFunctions:CylsearchBarViewManager.kt$CylsearchBarViewManager : SimpleViewManagerCylsearchBarViewManagerInterface</ID>
+    <ID>TooManyFunctions:CylsearchListView.kt$CylsearchListView : FrameLayoutCYLSearchViewDelegate</ID>
+    <ID>TooManyFunctions:CylsearchListViewManager.kt$CylsearchListViewManager : SimpleViewManagerCylsearchListViewManagerInterface</ID>
+    <ID>TooManyFunctions:CylsearchSupport.kt$com.cylsearch.CylsearchSupport.kt</ID>
+    <ID>TooManyFunctions:CylsearchTagListView.kt$CylsearchTagListView : CYLTagListViewCYLMenuDataSourceCYLMenuDelegate</ID>
+    <ID>TooManyFunctions:CylsearchTagListViewManager.kt$CylsearchTagListViewManager : SimpleViewManagerCylsearchTagListViewManagerInterface</ID>
+    <ID>TooManyFunctions:CylsearchView.kt$CylsearchView : FrameLayoutCYLSearchViewDelegate</ID>
+    <ID>TooManyFunctions:CylsearchViewManager.kt$CylsearchViewManager : SimpleViewManagerCylsearchViewManagerInterface</ID>
+    <ID>TooManyFunctions:FlutterCylsearchPlugin.kt$CYLFlutterSearchBarView : PlatformViewCYLSearchBarViewDelegate</ID>
+    <ID>TooManyFunctions:FlutterCylsearchPlugin.kt$CYLFlutterSearchView : PlatformViewCYLSearchViewDelegate</ID>
+    <ID>TooManyFunctions:FlutterCylsearchPlugin.kt$CYLFlutterTagListView : PlatformViewCYLMenuDataSourceCYLMenuDelegate</ID>
+    <ID>UnusedParameter:CYLSearchBarView.kt$CYLSearchBarItemButton$height: Int</ID>
+    <ID>UnusedParameter:CYLSearchPageLifecycle.kt$CYLSearchPageLifecycle$page: Any</ID>
+    <ID>UnusedPrivateProperty:CYLSearchDiscoverFragment.kt$CYLSearchDiscoverFragment$val primary = themeColor(context, android.R.attr.textColorPrimary)</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,0 +1,61 @@
+# One lint job per code language (lint/README.md). Each runs scripts/lint.sh, the same command as a local run.
+# Not here: Dart and React Native (platforms.yml, scripts/ci-platforms.sh) and ArkTS (Code Linter ships only with DevEco Studio).
+name: Lint
+
+on:
+  pull_request:
+  push:
+    branches: [ master, 'claude/**' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # The documents-only gate of ios.yml, with this workflow's own green runs as the reference.
+  changes:
+    name: Lint changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      code: ${{ steps.decide.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: decide
+        name: Code changed?
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash scripts/ci-changes.sh lint.yml >> "$GITHUB_OUTPUT"
+
+  lint:
+    name: Lint ${{ matrix.target }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [ shell, yaml, python, javascript, swift, kotlin, powershell ]
+    steps:
+      - uses: actions/checkout@v4
+      - if: matrix.target == 'javascript'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: matrix.target == 'kotlin'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - env:
+          TARGET: ${{ matrix.target }}
+        run: bash scripts/lint.sh "$TARGET"
