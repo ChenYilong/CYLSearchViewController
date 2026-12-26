@@ -25,8 +25,8 @@ of CYLDeallocBlockExecutor: each platform's own linter for its built-in checks.
 | YAML, workflows | yamllint 1.37.1 (`relaxed`), actionlint 1.7.12 | `yaml` | yes | 1 error, line lengths | trailing space removed; `line-length` off; actionlint found nothing |
 | PowerShell | PSScriptAnalyzer 1.25.0 | `powershell` | yes | 55 | the six rules that fired are excluded |
 | ArkTS | DevEco Code Linter | `arkts` | **no** (needs DevEco Studio) | 26 warnings | the one rule that fired is off |
-| TypeScript (React Native) | ESLint (`@react-native`), `tsc` | `ci-platforms.sh react-native` | yes (before this) | see the pull request | unchanged |
-| Dart | `flutter analyze` (`flutter_lints`) | `ci-platforms.sh flutter` | yes; the example was added | 2 infos | infos do not fail |
+| TypeScript (React Native) | ESLint (`@react-native`), `tsc` | `ci-platforms.sh react-native` | yes (before this) | 7 ESLint warnings, 0 errors | unchanged; errors fail |
+| Dart | `flutter analyze` (`flutter_lints`) | `ci-platforms.sh flutter` | yes; the example was added | CI: 13 + 11 infos (plugin, example); Flutter 3.47.9: 2 + 0 | infos do not fail |
 
 No linter: Objective-C (`.m`, `.h`, `.mm`), WXML and WXSS, XML, JSON, string tables, Ruby (podspec).
 
