@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- HarmonyOS: the search button of `CYLSearchBarView` turned into the stop button while loading and stayed one after the load; it now changes back.
+- Android: a restored search page keeps that the person had changed the text, so with `showsLaunchViewUntilTextChanges` it shows the results or suggestions again, not the launch view.
+- HarmonyOS example: an address page ("Address page") with the page load coordinator, the launch view with history and popular searches, stop, Retry and pull to refresh. It needs no network and no web view.
 - Flutter example: the "new tag" bar of the tag editor in manage mode ends above the Android system navigation area; the gesture handle lay over the field.
 - Android: the editing bar of `CYLSearchBarView.pinToKeyboard` rests above the bottom system-bar inset while the keyboard is down, so a tab bar floating over the page no longer covers it. The example's lists and its "Hold to ask" button end above the tab bar.
 - Flutter: the failed-load page (`CYLSearchLoadErrorPage`) shows the placeholder image with the message and an outlined Retry button at least 44 pt high, like React Native.
