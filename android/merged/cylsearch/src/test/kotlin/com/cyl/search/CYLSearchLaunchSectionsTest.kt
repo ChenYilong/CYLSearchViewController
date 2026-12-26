@@ -1,5 +1,8 @@
 package com.cyl.search
 
+import android.os.Looper
+import android.os.Parcelable
+import android.util.SparseArray
 import android.view.View
 import android.widget.FrameLayout
 import androidx.activity.ComponentActivity
@@ -16,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /**
@@ -217,6 +221,33 @@ class CYLSearchLaunchSectionsTest {
         view.searchBarView.textField.setText("https://g")
         assertEquals(View.GONE, own.visibility)
         assertTrue("typed and nothing matches: the empty view", view.isEmptyViewShowing)
+    }
+
+    @Test
+    fun aRestoredSearchPageKeepsThatTheTextWasChanged() {
+        for (typed in listOf(true, false)) {
+            val view = searchView("CYLTestLaunchRestore")
+            val own = View(activity)
+            view.launchView = own
+            view.showsLaunchViewUntilTextChanges = true
+            view.setQuery("https://github.com", false)
+            view.showSearch(false)
+            if (typed) view.searchBarView.textField.setText("https://g")
+            view.id = View.generateViewId()
+            val saved = SparseArray<Parcelable>()
+            view.saveHierarchyState(saved)
+
+            val restored = searchView("CYLTestLaunchRestore")
+            val restoredOwn = View(activity)
+            restored.launchView = restoredOwn
+            restored.showsLaunchViewUntilTextChanges = true
+            restored.id = view.id
+            restored.suggestions = listOf("https://github.com")
+            restored.restoreHierarchyState(saved)
+            shadowOf(Looper.getMainLooper()).idle()
+            assertEquals(if (typed) View.GONE else View.VISIBLE, restoredOwn.visibility)
+            assertEquals("the suggestions of a typed text", typed, restored.suggestionsTagView.isShown)
+        }
     }
 
     // 3. The history of a URL field
