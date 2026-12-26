@@ -5992,3 +5992,10 @@ decided). Found by name search in the pinned sources, not by building against th
   `ccd1995` passed). 2026-12-26 03:28 NZDT, Xcode 27.2, iPhone 17 iOS 26.5 simulator: the example built and
   `testTheAddressPageOpensOnlyItsOwnAddresses` passed (1 test, 0 failures). The `running` set is private, so no test
   checks its size.
+
+## TODO (2026-12-26)
+- Context: draft pull request 107, the two unticked **[Mac]** boxes about clipped titles.
+- Requirements: (1) iOS tag editor, manage mode: the "Done Managing" title is whole. (2) Flutter on iOS, flat style: find why the title under the raised plus button is cut; whole title, or a linked CYLTabBarController issue. Find each cause by a run; no work-around for another library's fault; keep the PR a draft.
+- Prompt (verbatim, English): "work on the to-dos of PR 107, keep it a draft, never merge, never mark it ready."
+- Acceptance: 100 = both boxes meet their Done-when, with labelled light and dark pictures; 60 = both causes found by a run and written down.
+- Status: in progress.
