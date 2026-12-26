@@ -3665,6 +3665,20 @@ export class CYLSearchBarView {
   }
 }
 
+// One number per item, for the view that draws it.
+const cylSearchItemViewKeys: WeakMap<CYLSearchBarItem, number> = new WeakMap<CYLSearchBarItem, number>();
+let cylSearchItemViewKeyCount: number = 0;
+
+function cylSearchItemViewKey(item: CYLSearchBarItem): number {
+  let key = cylSearchItemViewKeys.get(item);
+  if (key === undefined) {
+    cylSearchItemViewKeyCount += 1;
+    key = cylSearchItemViewKeyCount;
+    cylSearchItemViewKeys.set(item, key);
+  }
+  return key;
+}
+
 /**
  * The view of a `CYLSearchBarItem` (was the public `CYLSearchBarItemView`; like `CYLFlatDesignTabBarButton`): the item's
  * `itemView`, CollectionViewClassifyMenu's `CYLTagButton` (drawn through `CYLTagButtonHost`, its V1 bridge), styled from
@@ -3724,7 +3738,11 @@ struct CYLSearchBarItemView {
         .accessibilityLevel('no')
     } else {
       Stack() {
-        CYLTagButtonHost({ button: this.itemButton(), interactive: false })
+        // `CYLTagButtonHost` keeps the button it is created with: another item (the search button turning into the stop
+        // button and back) needs a new host.
+        ForEach([this.itemButton()], (button: CYLTagButton) => {
+          CYLTagButtonHost({ button: button, interactive: false })
+        }, (): string => `${cylSearchItemViewKey(this.item)}`)
       }
       .responseRegion(this.touchRegion())
       .opacity(this.item.isEnabled ? 1 : 0.4)
