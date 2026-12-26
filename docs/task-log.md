@@ -5998,4 +5998,16 @@ decided). Found by name search in the pinned sources, not by building against th
 - Requirements: (1) iOS tag editor, manage mode: the "Done Managing" title is whole. (2) Flutter on iOS, flat style: find why the title under the raised plus button is cut; whole title, or a linked CYLTabBarController issue. Find each cause by a run; no work-around for another library's fault; keep the PR a draft.
 - Prompt (verbatim, English): "work on the to-dos of PR 107, keep it a draft, never merge, never mark it ready."
 - Acceptance: 100 = both boxes meet their Done-when, with labelled light and dark pictures; 60 = both causes found by a run and written down.
-- Status: in progress.
+- Status: DONE (2026-12-26) for the Flutter box; the "Done Managing" title is **not** fixed (cause in CollectionViewClassifyMenu). Score 75.
+- Cause, "Done Managing" (measured in a run): CollectionViewClassifyMenu caps a section header's accessory view at 30% of
+  the header's inner width (`CYLTagListHeaderRoom.accessoryFraction`, `CYLTagListView.swift:90`, mirror 1.0.1, same on the
+  main repository's `master`), although "My Tags" leaves room. The button is 103.8 pt wide and needs 108. No option changes
+  the cap; nothing is worked around here.
+- Cause, Flutter plus title: CYLTabBarController leaves the button's content view clipping when the title is inside its
+  rectangle; its rounded corners cut the title. Reported as https://github.com/ChenYilong/CYLTabBarController/issues/904.
+- ![iOS tag editor, manage mode, light and dark: "Done Managing" cut](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-tag-editor-done-managing-clipped-pr107-20261226.png) iOS, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CollectionViewClassifyMenu-Swift 1.0.1.
+- ![Flutter iOS flat style, light and dark: plus title cut](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-ios-flat-plus-title-clipped-pr107-20261226.png) Flutter 3.47.9 debug, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CYLTabBarController 1.101.2.
+- ![Plus title as shipped and with the clip off](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-ios-flat-plus-title-clip-off-pr107-20261226.png) Flutter 3.47.9 debug, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CYLTabBarController 1.101.2; the clip was turned off in lldb only.
+- TODO (25 points): "Done Managing" whole. Needs a CollectionViewClassifyMenu change (let the accessory take the room the
+  title does not use), then a new mirror release, then light and dark pictures.
+
