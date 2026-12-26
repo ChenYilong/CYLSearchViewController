@@ -6003,6 +6003,11 @@ decided). Found by name search in the pinned sources, not by building against th
   the header's inner width (`CYLTagListHeaderRoom.accessoryFraction`, `CYLTagListView.swift:90`, mirror 1.0.1, same on the
   main repository's `master`), although "My Tags" leaves room. The button is 103.8 pt wide and needs 108. No option changes
   the cap; nothing is worked around here.
+  Check: the header is 402 pt wide with 28 pt at each side (the button ends at 374), and 0.3 x 346 = 103.8, the measured
+  width. Two ways to fix it, the owner's choice: change CollectionViewClassifyMenu and release its mirror, or change the
+  example (for example a shorter title). No issue was opened in that repository.
+- The Flutter example was built in a copy against this checkout's `Sources` (it does not compile against the released
+  0.1.5); 1.101.2 is the version in its committed `Package.resolved`.
 - Cause, Flutter plus title: CYLTabBarController leaves the button's content view clipping when the title is inside its
   rectangle; its rounded corners cut the title. Reported as https://github.com/ChenYilong/CYLTabBarController/issues/904.
 - ![iOS tag editor, manage mode, light and dark: "Done Managing" cut](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-tag-editor-done-managing-clipped-pr107-20261226.png) iOS, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CollectionViewClassifyMenu-Swift 1.0.1.
