@@ -5886,8 +5886,8 @@ script also rejects a root-level tab bar dependency, the documentation coverage 
 ### Run results (2026-12-24, PR #102)
 
 - Seen running: Android 17 emulator, HarmonyOS 6.0.1 emulator, WeChat DevTools simulator (docs/bottom-search-bar.md, "Other platforms, seen running"). Found and fixed: gray fade (HarmonyOS), back arrow shown as text (mini program demo).
-- UNVERIFIED: Flutter and React Native Android (build lock held by another session), mini program keyboard-up position, the new Android unit test of the color fix and the Android inset change (not compiled), flat style on every platform.
-- Open: CYLTabBar as the optional component of the bottom bar; review items 14, 19-22; `&#x2039;` / `&#x203A;` entities in the mini program core navigation buttons (not part of the bottom bar, not checked).
+- Done later with #102: Flutter and React Native on Android were seen running, the Android tests of the color fix and the inset change pass, and flat style was seen (docs/bottom-search-bar.md). What is still not run is listed in pull request #107.
+- Done later with #102: the optional tab bar component (an add-on on every platform, none published). Its publishing, the remaining review items and the `&#x2039;` / `&#x203A;` entities in the mini program core navigation buttons (not checked) are followed in pull request #107.
 
 ### CYLTabBar as the bottom bar's optional component: what is known (2026-12-24)
 
@@ -5978,3 +5978,41 @@ decided). Found by name search in the pinned sources, not by building against th
   through the full-page rider and the list at its end behave as expected; after filtering at the end, hiding the keyboard
   moves the rows about 240 pt in one frame (not fixed). Flat: the button overlaps the field by about 3 pt and Flutter cuts
   the ends of its title. Pictures published (commit 4c6766b). Open: a page inside a `KeyboardAvoidingView` (`raised`).
+
+## DONE (2026-12-26): address page demo, drop a failed `/missing` task from the running set
+
+- Context: pull request 107; `CYLSlowDemoPages` in `CYLSearchExample/CYLSearchAddressDemoViewController.swift` called
+  `didFailWithError` for `…/missing` and kept the identifier in `running`, so the set grew with each failed load.
+- Requirements: remove the identifier there, as the success path does; small change; compile the example and run a
+  related test; do not push while a run of the current head is queued (wait up to 2 hours); pull request stays a draft.
+- Prompt (verbatim and English, the coordinator's): "the /missing branch calls task.didFailWithError but never removes
+  the identifier from the running set, so the set grows with each failed load. Remove it there, as the success path does."
+- Acceptance: 100: identifier removed, example builds, related test passes, pushed; 60: removed and builds.
+- Status: done (100; push held on 2026-12-26 08:22 NZDT for the iOS run of `6333c5c`, pushed after all checks of
+  `ccd1995` passed). 2026-12-26 03:28 NZDT, Xcode 27.2, iPhone 17 iOS 26.5 simulator: the example built and
+  `testTheAddressPageOpensOnlyItsOwnAddresses` passed (1 test, 0 failures). The `running` set is private, so no test
+  checks its size.
+
+## TODO (2026-12-26)
+- Context: draft pull request 107, the two unticked **[Mac]** boxes about clipped titles.
+- Requirements: (1) iOS tag editor, manage mode: the "Done Managing" title is whole. (2) Flutter on iOS, flat style: find why the title under the raised plus button is cut; whole title, or a linked CYLTabBarController issue. Find each cause by a run; no work-around for another library's fault; keep the PR a draft.
+- Prompt (verbatim, English): "work on the to-dos of PR 107, keep it a draft, never merge, never mark it ready."
+- Acceptance: 100 = both boxes meet their Done-when, with labelled light and dark pictures; 60 = both causes found by a run and written down.
+- Status: DONE (2026-12-26) for the Flutter box; the "Done Managing" title is **not** fixed (cause in CollectionViewClassifyMenu). Score 75.
+- Cause, "Done Managing" (measured in a run): CollectionViewClassifyMenu caps a section header's accessory view at 30% of
+  the header's inner width (`CYLTagListHeaderRoom.accessoryFraction`, `CYLTagListView.swift:90`, mirror 1.0.1, same on the
+  main repository's `master`), although "My Tags" leaves room. The button is 103.8 pt wide and needs 108. No option changes
+  the cap; nothing is worked around here.
+  Check: the header is 402 pt wide with 28 pt at each side (the button ends at 374), and 0.3 x 346 = 103.8, the measured
+  width. Two ways to fix it, the owner's choice: change CollectionViewClassifyMenu and release its mirror, or change the
+  example (for example a shorter title). No issue was opened in that repository.
+- The Flutter example was built in a copy against this checkout's `Sources` (it does not compile against the released
+  0.1.5); 1.101.2 is the version in its committed `Package.resolved`.
+- Cause, Flutter plus title: CYLTabBarController leaves the button's content view clipping when the title is inside its
+  rectangle; its rounded corners cut the title. Reported as https://github.com/ChenYilong/CYLTabBarController/issues/904.
+- ![iOS tag editor, manage mode, light and dark: "Done Managing" cut](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-tag-editor-done-managing-clipped-pr107-20261226.png) iOS, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CollectionViewClassifyMenu-Swift 1.0.1.
+- ![Flutter iOS flat style, light and dark: plus title cut](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-ios-flat-plus-title-clipped-pr107-20261226.png) Flutter 3.47.9 debug, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CYLTabBarController 1.101.2.
+- ![Plus title as shipped and with the clip off](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-ios-flat-plus-title-clip-off-pr107-20261226.png) Flutter 3.47.9 debug, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CYLTabBarController 1.101.2; the clip was turned off in lldb only.
+- TODO (25 points): "Done Managing" whole. Needs a CollectionViewClassifyMenu change (let the accessory take the room the
+  title does not use), then a new mirror release, then light and dark pictures.
+

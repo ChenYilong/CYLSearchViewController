@@ -83,6 +83,7 @@ class _CYLSearchLoadProgressHUDState extends State<CYLSearchLoadProgressHUD> {
               alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
                 widthFactor: state.progress.clamp(0.0, 1.0),
+                heightFactor: 1,
                 child: ColoredBox(color: widget.color ?? DefaultTextStyle.of(context).style.color ?? const Color(0xFF000000)),
               ),
             ),

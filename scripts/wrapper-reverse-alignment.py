@@ -148,6 +148,12 @@ for name, case in (('bottom', 'footer'), ('inline', 'tail'), ('none', 'none'), (
                    ('topTrailing', 'headerTrailing')):
     give(FL, f'CYLTagFoldControlPosition.{name}', f'CVCM:CYLMenuFoldControlPosition.{case}')
 give(FL, 'CYLTagFoldControlPosition', 'CVCM:CYLMenuFoldControlPosition')
+handler = 'CYLSearchView.setRefreshHandler(_:)'
+for platform in (FL, RN):
+    give(platform, 'CYLSearchView.refreshTriggerMode', handler, "the `triggerMode` argument, for the page's own refresh")
+for name in ('CYLRefreshTriggerMode', 'CYLRefreshTriggerMode.anywhere', 'CYLRefreshTriggerMode.onEdge'):
+    give(FL, name, handler, 'CYLTableViewPlaceHolder type of its `triggerMode` argument')
+
 give(FL, 'CYLTagFoldControlContent', 'CVCM:CYLMenuFoldControlContent')
 for case in ('icon', 'iconAndTitle', 'title'):
     give(FL, f'CYLTagFoldControlContent.{case}', f'CVCM:CYLMenuFoldControlContent.{case}')

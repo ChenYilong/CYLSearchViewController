@@ -179,11 +179,10 @@ pull to refresh together while a page loads. Android core only in this task; the
   Score 87 of 100: pin moved and built 10; URL field, select all on focus, loading state 20; scheme completion 10; coordinator 30;
   `:cylsearch:testDebugUnitTest` green 10 (216 tests, 0 failures, JDK 17, Gradle 9.4.1, Windows; 46 of them new); documents, parity rows
   and CHANGELOG 5; draft pull request opened, code not pushed 2 of 5.
-  - TODO (3 points): push the commits to pull request 60 after the owner's answer, replace its "work in progress" description, post the
-    local CI summary and the review on it.
-  - TODO (5 points): the HarmonyOS re-exports are not built (no `harmonyos/vendor` in this worktree, hvigor not run). Static checks
-    only: `node harmonyos/scripts/check-ios-parity.mjs` (711 match), `host-logic-test.mjs` (128 pass), `check-accessibility-i18n.mjs`
-    (0 problems).
+  - DONE (checked 2026-12-25): pull request 60 is merged (2026-12-13).
+  - DONE (checked 2026-12-25): the re-exports were built and run on 2026-12-13 through CYLWebViewController's HarmonyOS
+    package (docs/instructions/dependencies.md, "Sub-repositories"), and this repository's example ran on the emulator at
+    commit `a9bcf637` with the same pins (docs/bottom-search-bar.md).
   - TODO (5 points): no emulator run and no screenshot of the field, the top bar and the error page (the rules ask for a labelled
     screenshot of a visible change; not taken in this task).
 
@@ -335,7 +334,19 @@ repository's example: `android/merged/app/.../CYLSearchAddressPageFragment.kt` (
   this branch (the mock factory's result is typed) and `cb16d029` on the base (`tsconfig.build.json` keeps the mocks out of the type
   build), merged here as `d7bd25b9`. All 16 checks were green on `377f9462` before this task's first push.
 
-### TODO
+### Web address settings on iOS in the wrappers
+
+- ![Flutter on iOS: web address settings](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-address-flutter-ios-pr107-20261225.png) Flutter 3.47.9, Debug build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit 8b23942, 2026-12-25 NZDT; a temporary page, not in the repository.
+- ![React Native on iOS: web address settings](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-address-rn-ios-pr107-20261225.png) React Native 0.88.0, Release build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit 8b23942, 2026-12-25 NZDT; a temporary page, not in the repository.
+- ![Flutter on iOS: the address page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/address-page-flutter-ios-pr107-20261225-b.png) Flutter 3.47.9, Debug build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit bce3e9f for the failed load and Retry, 61d6d99 for the other pictures, 2026-12-25 NZDT; the address page of the example.
+- ![React Native on iOS: the address page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/address-page-rn-ios-pr107-20261225.png) React Native 0.88.0, Release build. iOS Simulator: iPhone 17, iOS 26.5; Xcode 27.2, host macOS 27.4; commit 61d6d99 (built from the same changes before the commit), 2026-12-25 NZDT; the address page of the example.
+
+Seen on those pages: the address selected on focus, both lists under it until the text changes, the progress bar, stop,
+the failed load with Retry and pull to refresh. Retry was tapped in both examples (Flutter at bce3e9f, React Native at
+e7b3cff): the error page goes at once, the progress bar starts and the sample address fails again. The two pictures above are from the earlier temporary pages; the
+React Native one shows a focused bar without a clear button, which did not come back on 61d6d99 (cause not found).
+
+## TODO
 
 - TODO: the screenshots are not stitched, labelled or published to the image repository (tag `docs`); the flat look of the example's
   switch was not looked at on the emulator.
@@ -345,7 +356,8 @@ repository's example: `android/merged/app/.../CYLSearchAddressPageFragment.kt` (
   had typed it: "changed since it opened" is not saved.
 - The Android job of the pull request failed on `c1170847` and `f579b246` with Robolectric's `MavenArtifactFetcher` `IOException`
   (the runner could not download the android-all jar; every Robolectric test of the run failed the same way): not a code failure.
-- TODO: the HarmonyOS example was not built with hvigor at the pin `da216876` in this task (host checks only).
+- DONE (checked 2026-12-25): the HarmonyOS example was built and ran on the emulator at commit `a9bcf637` (2026-12-24),
+  whose `harmonyos/oh-package.json5` names `da216876` (docs/bottom-search-bar.md, the HarmonyOS picture).
 - TODO: the Liquid Glass default of the suggestion tags is not on iOS (row below). iOS has `showsHistoryAndSuggestionsLaunchView`,
   `launchTagView`, `suggestionsSectionTitle`, `showsLaunchViewUntilTextChanges`, `isURLField` and the strings "Stop" and "Popular
   searches" in all four languages. The Flutter and React Native bridges set no style on `suggestionsTagView`, so their Android hosts are
@@ -361,17 +373,17 @@ Ported on 2026-12-12 (written on Linux): the pure logic, `CYLSearchURLCompletion
 
 | Android API | iOS | HarmonyOS | Flutter | React Native | Mini program |
 |:---|:---|:---|:---|:---|:---|
-| `applyURLFieldInput()` | DONE (`CYLSearchBarView.swift`) | DONE 2026-12-13 (`InputType.URL`, `EnterKeyType.Go`; host test, hvigor build; not seen on a device) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host TODO (Mac session); the property `urlFieldInput` | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host TODO (Mac session); the prop `urlFieldInput` | DONE 2026-12-13 (property `urlFieldInput` and method `applyURLFieldInput()`; `confirm-type="go"`, WeChat has no URL keyboard; node test, DevTools not run) |
-| `selectsAllOnFocus` | DONE (`CYLSearchBarView.swift`) | DONE 2026-12-13 (`setTextSelection` 50 ms after the focus; single mode only; not seen on a device) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host TODO (Mac session) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host TODO (Mac session) | DONE 2026-12-13 (`selection-start` / `selection-end`; node test, DevTools not run) |
-| `isLoading`, `searchBarViewStopButtonClicked` | DONE (`CYLSearchBarView.swift`) | DONE 2026-12-13 (host test, hvigor build) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host TODO (Mac session); `onStopButtonClicked`, on the bar only | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host TODO (Mac session); `onStopButtonClicked`, on the bar only | DONE 2026-12-13 (event `stopbuttonclicked`; node test) |
+| `applyURLFieldInput()` | DONE (`CYLSearchBarView.swift`) | DONE 2026-12-13 (`InputType.URL`, `EnterKeyType.Go`; host test, hvigor build); seen on the emulator 2026-12-26 (API 21), see "HarmonyOS address page" | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942): the address selected on focus and Cancel; the URL keyboard and Go key were not looked at (asserted by Flutter's `RunnerTests`); the property `urlFieldInput`; on Android seen 2026-12-26 (API 37 emulator, bc8eb312) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942): the address selected on focus and Cancel; the URL keyboard and Go key were not looked at (asserted by Flutter's `RunnerTests`); the prop `urlFieldInput`; on Android seen 2026-12-26 (API 37 emulator, bc8eb312) | DONE 2026-12-13 (property `urlFieldInput` and method `applyURLFieldInput()`; `confirm-type="go"`, WeChat has no URL keyboard; node test, DevTools not run) |
+| `selectsAllOnFocus` | DONE (`CYLSearchBarView.swift`), seen 2026-12-25 on an iPhone simulator | DONE 2026-12-13 (`setTextSelection` 50 ms after the focus; single mode only); seen on the emulator 2026-12-26 (API 21), see "HarmonyOS address page" | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942); on Android seen 2026-12-26 (API 37 emulator, bc8eb312) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942); on Android seen 2026-12-26 (API 37 emulator, bc8eb312) | DONE 2026-12-13 (`selection-start` / `selection-end`; node test, DevTools not run) |
+| `isLoading`, `searchBarViewStopButtonClicked` | DONE (`CYLSearchBarView.swift`) | DONE 2026-12-13 (host test, hvigor build); seen on the emulator 2026-12-26 (API 21), see "HarmonyOS address page" | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942); `onStopButtonClicked`, on the bar only; on Android the button seen while loading 2026-12-26 (API 37 emulator, bc8eb312), tapping it UNVERIFIED | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942); `onStopButtonClicked`, on the bar only; on Android the button seen while loading 2026-12-26 (API 37 emulator, bc8eb312), tapping it UNVERIFIED | DONE 2026-12-13 (event `stopbuttonclicked`; node test) |
 | `CYLSearchURLCompletion` | DONE 2026-12-12 (pull request 61, `CYLSearchURLCompletion.swift`; 25 XCTest cases run on Linux, Xcode not run) | DONE (`CYLSearchPageLoad.ets`, host test) | DONE (`cyl_search_web_support.dart`, Dart test) | DONE (`CYLSearchWebSupport.ts`, jest) | DONE (`core/CYLSearchURLCompletion.js`, node test) |
 | `CYLSearchPageLoadState`, `CYLSearchPageLoadPhase` (the state machine, no views) | DONE 2026-12-12 (pull request 61, `CYLSearchPageLoadState.swift`) | DONE (host test) | DONE (Dart test) | DONE (jest) | DONE (node test) |
-| `CYLSearchPageLoadCoordinator` (field, HUD, error page, refresh, history) | DONE (`CYLSearchPageLoadState.swift`, XCTest; no example page) | DONE (host test; hvigor build at `7ce2010`, `stop()` added after it; emulator run open) | DONE (Dart test; iOS example builds on Flutter 3.50.4; not run on a device) | DONE (jest; not run on a device) | DONE (node test; DevTools not run) |
-| `setRefreshHandler(handler, scrollView, triggerMode)` | TODO (Mac session) | TODO | TODO | TODO | TODO |
+| `CYLSearchPageLoadCoordinator` (field, HUD, error page, refresh, history) | DONE (`CYLSearchPageLoadState.swift`, XCTest; example address page, seen 2026-12-25 on an iPhone simulator) | DONE (host test; hvigor build at `cdb9ee1b`, DevEco Studio 6.0.1; error page seen on the emulator 2026-12-25, see "HarmonyOS error page on the emulator"); seen on the emulator 2026-12-26 (API 21), see "HarmonyOS address page" | DONE (Dart test; iOS example builds on Flutter 3.50.4; example address page seen 2026-12-25 on an iPhone simulator, iOS 26.5, 61d6d99; not run on a device or an Android emulator) | DONE (jest; example address page seen 2026-12-25 on an iPhone simulator, iOS 26.5, 61d6d99; not run on a device or an Android emulator) | DONE (node test; DevTools not run) |
+| `setRefreshHandler(handler, scrollView, triggerMode)` | DONE 2026-12-25 (`setRefreshHandler(_:for:triggerMode:)`; the page load coordinator pulls with `.onEdge`; unit tests; the gesture itself is not seen) | `setRefreshHandler(handler, scroller)` exists; no `triggerMode`: the pull gesture is in CYLTableViewPlaceHolder, and a drag that starts in the middle and reaches the top can pull (read in the source 2026-12-25, not run) | no static form; Android drag seen 2026-12-26, see "Wrapper address pages on Android"; DONE 2026-12-25 on iOS and Android (`refreshTriggerMode` of the view, `anywhere` by default; the coordinator is Flutter's own `RefreshIndicator`, already on edge) | no static form; DONE 2026-12-25 on iOS and Android (`refreshTriggerMode` of the view, `anywhere` by default) | `setRefreshHandler` exists; no `triggerMode`: the pull gesture is in CYLTableViewPlaceHolder (npm `cyl-placeholder-miniprogram` ^0.2.0), so it needs a change there and a new release |
 | The text "Stop" in the shared string table (`search.stop`) | DONE (`CYLSearchViewController.bundle`, 4 languages) | DONE 2026-12-13 (`cyl_search_stop`, 4 languages, copied from Android) | By the Android core on the Android host | By the Android core on the Android host | DONE 2026-12-13 (copied by hand into `CYLSearchResources.js`: no generator in the repository) |
-| `showsHistoryAndSuggestionsLaunchView`, `launchTagView`, `suggestionsSectionTitle` (2026-12-13) | DONE (`CYLSearchView.swift`) | DONE 2026-12-13 (`launchTagView` is a `CYLTagListState`; host test, hvigor build; not seen on a device) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host TODO (Mac session); without `launchTagView` | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host TODO (Mac session); in `CYLSearchViewSettings`, without `launchTagView` | DONE 2026-12-13, without `launchTagView` (a component has no tag list object: one `cyl-tag-list` per section, title and clear button drawn by `cyl-search`; node test, DevTools not run) |
-| `showsLaunchViewUntilTextChanges` (2026-12-13) | DONE (`CYLSearchView.swift`) | DONE 2026-12-13 (host test) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host TODO (Mac session) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host TODO (Mac session) | DONE 2026-12-13 (node test) |
-| `isURLField`: the completed address in the history (2026-12-13) | DONE (`CYLSearchBarView.swift`) | DONE 2026-12-13 (host test) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host TODO (Mac session) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host TODO (Mac session) | DONE 2026-12-13 (node test) |
+| `showsHistoryAndSuggestionsLaunchView`, `launchTagView`, `suggestionsSectionTitle` (2026-12-13) | DONE (`CYLSearchView.swift`), seen 2026-12-25 on an iPhone simulator | DONE 2026-12-13 (`launchTagView` is a `CYLTagListState`; host test, hvigor build); seen on the emulator 2026-12-26 (API 21), see "HarmonyOS address page" | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942); without `launchTagView`; on Android seen 2026-12-26 (API 37 emulator, bc8eb312) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942); in `CYLSearchViewSettings`, without `launchTagView`; on Android seen 2026-12-26 (API 37 emulator, bc8eb312) | DONE 2026-12-13, without `launchTagView` (a component has no tag list object: one `cyl-tag-list` per section, title and clear button drawn by `cyl-search`; node test, DevTools not run) |
+| `showsLaunchViewUntilTextChanges` (2026-12-13) | DONE (`CYLSearchView.swift`), seen 2026-12-25 on an iPhone simulator | DONE 2026-12-13 (host test); seen on the emulator 2026-12-26 (API 21), see "HarmonyOS address page" | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example); iOS host seen 2026-12-25 on the example's address page (iPhone 17 simulator, iOS 26.5, 61d6d99); on Android seen 2026-12-26 (API 37 emulator, bc8eb312) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example); iOS host seen 2026-12-25 on the example's address page (iPhone 17 simulator, iOS 26.5, 61d6d99); on Android seen 2026-12-26 (API 37 emulator, bc8eb312) | DONE 2026-12-13 (node test) |
+| `isURLField`: the completed address in the history (2026-12-13) | DONE (`CYLSearchBarView.swift`) | DONE 2026-12-13 (host test) | DONE 2026-12-13 on the Android host (Dart test; the Kotlin bridge compiles: `flutter build apk --debug` of the example; not run on a device); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942) | DONE 2026-12-13 on the Android host (jest; the Kotlin bridge compiles: `compileDebugKotlin` in the example; not run on a device); iOS host seen running 2026-12-25 (iPhone 17 simulator, iOS 26.5, 8b23942) | DONE 2026-12-13 (node test) |
 | The default look of `suggestionsTagView`: the tag list's default style with Liquid Glass (2026-12-13) | TODO (Mac session) | TODO | TODO (Android host: by the core) | TODO (Android host: by the core) | TODO |
 | The text "Popular searches" in the shared string table (`search.popular`) | DONE (`CYLSearchViewController.bundle`, 4 languages) | DONE 2026-12-13 (`cyl_search_popular`) | By the Android core on the Android host | By the Android core on the Android host | DONE 2026-12-13 (copied by hand) |
 
@@ -405,8 +417,10 @@ CYLTabBarController `b10d4702`, unchanged. Both new pins are commits of unmerged
   Retry, and its check list (a `CYLTagListView`) drew its title. Details: that repository's `docs/Lifecycle.md`, "HarmonyOS".
   This repository's own example was built at the new pins too (`hvigorw assembleHap --mode module -p module=entry@emulator -p product=default
   -p buildMode=emulatorTest`, in the worktree after `sync-sub-repositories.sh`: `BUILD SUCCESSFUL`); it was not run on the emulator.
-- TODO: run this repository's HarmonyOS example on the emulator at the new pins (its tag lists and placeholders come from the two moved
-  libraries); check the ohpm publishing form of the new `cyl-utils` dependency (docs/Publishing-Platforms.md). The HarmonyOS
+- DONE (checked 2026-12-25): this repository's HarmonyOS example ran on the emulator at commit `a9bcf637` with the pins of
+  today (docs/bottom-search-bar.md). The run was for the bottom search bar; the tag lists and placeholders of the two moved
+  libraries were not checked one by one.
+- TODO: check the ohpm publishing form of the new `cyl-utils` dependency (docs/Publishing-Platforms.md). The HarmonyOS
   coordinator exists (`CYLSearchPageLoadCoordinator.ets`); the container of CYLWebViewController still drives the HUD and the
   error page itself.
 
@@ -418,15 +432,72 @@ CYLTabBarController `b10d4702`, unchanged. Both new pins are commits of unmerged
 `harmonyos/cylsearch/oh-package.json5`, `CHANGELOG.md` (an entry of its own), `docs/ios-api-alignment.md` (generated),
 `docs/instructions/dependencies.md`, `android/merged/gradle.properties`.
 
+## The address page in the iOS example (2026-12-25)
+
+Examples, "Address page with a web view" (`CYLSearchExample/CYLSearchAddressDemoViewController.swift`): a `WKWebView` under an
+address field, `CYLSearchPageLoadCoordinator`, and a search page on tap. No network is needed: its pages come from the
+`cyl-demo` scheme in pieces over three seconds, one address fails as missing, and one is a closed local port.
+
+Seen in one session on an iPhone simulator, not on a device:
+
+- Launch view: the address selected on focus, "Recent searches" with the clear button (not tapped) over "Popular searches",
+  both under the current address until it is changed.
+- Loading: the address and a stop button (not tapped) in the field, the progress bar; pull to refresh ends with the load.
+- Failure: the error page; a second failed address shows its own text (a new load starts between the two); Retry loads again.
+
+The example opens only its `cyl-demo` pages and `http://127.0.0.1:59999`; any other address shows the error page with
+"This example does not open this address." (`testTheAddressPageOpensOnlyItsOwnAddresses`).
+
+WebKit showed a blank page, not an error, for `http://127.0.0.1:1/`; the example uses port 59999.
+
+![iOS address page: the launch view](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-address-launch-view-2026-12-25.png) iPhone simulator (iPhone 17), iOS 26.5, Xcode 27.2, host macOS 27.4; commit 91d230b (built from the same changes on 045abe4), 2026-12-25 NZDT.
+
+![iOS address page: the page load](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-address-page-load-2026-12-25.png) iPhone simulator (iPhone 17), iOS 26.5, Xcode 27.2, host macOS 27.4; commit dc5cc76 plus the row number and first-load address fixes of the commit that adds this line, 2026-12-25 NZDT.
+
+## HarmonyOS error page on the emulator
+
+The demo page "Page load error" (`harmonyos/entry/src/main/ets/demos/PageLoadError.ets`) drives `CYLSearchPageLoadCoordinator`
+and draws `CYLSearchLoadErrorPageView`. Seen on 2026-12-25: a failure shows the page, a second failure replaces its text,
+Retry hides it and calls the reload handler once (also after the second failure), and `stop()` hides it.
+`FinalizationRegistry` is a function at run time on API 21. With the screen reader on, the focus reaches Retry as one item and
+a double tap starts the retry. UNVERIFIED: the words the screen reader speaks (not audible here, and the system log hides them).
+
+![HarmonyOS load error page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-load-error-pr107-20261225.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; library at cdb9ee1b, demo page of d4805c90, 2026-12-25 NZDT.
+
 ## TODO
+
+`triggerMode` (2026-12-25): iOS, Flutter and React Native take it, and the iOS and Android page-load coordinators pull with
+`OnEdge`, so that a drag from the middle of a web page does not refresh. HarmonyOS and the mini program do not have it (table above; Windows sessions).
 
 - TODO: emulator run with a real `WebView` as the scroll view (pull at the top, a drag from the middle, the top bar, the error page),
   with labelled screenshots; that run also shows whether the stop icon (`cyl_search_ic_clear`, which carries a tint of its own) takes the
   capsule's inverse color. The `OnEdge` gesture itself (CYLTableViewPlaceHolder's code) is not tested here: the tests check only that the header gets the mode.
 - TODO: CYLWebViewController adopts the coordinator (its session), then pins this branch's commit.
-- TODO: after CYLTableViewPlaceHolder pull request 82 is merged, move `cyl.placeholder.commit` to the merge commit; a Maven release of
-  this core with the coordinator needs a CYLTableViewPlaceHolder release that has the new API (`cyl.placeholder.maven`).
-- TODO: the Flutter and React Native Android hosts were not built against the new pin in this task.
-- TODO: the Android strings of the back and forward buttons of pull request 59 (`"back"`, `"forward"`) are written in code, and "Stop"
-  is in a hand-written resource file: both belong in the shared string table once the iOS bundle has the keys.
+- DONE (2026-12-25): `cyl.placeholder.commit` names `16bf80e6`, the merge commit of CYLTableViewPlaceHolder pull request 82
+  (from `1b728942` only a library test file differs in `android/merged/library/src`).
+- TODO: a Maven release of this core with the coordinator needs a CYLTableViewPlaceHolder release that has the new API
+  (`cyl.placeholder.maven`; docs/Publishing-Platforms.md, "Dependencies that block the first publish").
+- DONE (checked 2026-12-25): the Flutter and React Native Android hosts were built and run on the Android 17 emulator at
+  commits `724849e8` and `6609c7c2` (2026-12-24), which pin `1b728942` (docs/bottom-search-bar.md, the two pictures).
+- DONE in part (checked 2026-12-25): "Back", "Forward" and "Stop" are Android string resources in four languages
+  (`cyl_search_back`, `cyl_search_forward`, `cyl_search_stop`), not text in code. They are still hand-written Android
+  files, not rows of a shared string table.
 - TODO: the other platforms (table above) and the HarmonyOS build.
+
+## Wrapper address pages on Android (2026-12-26)
+
+Android 17 (API 37) emulator 1080x2400, host Windows 11 Pro 10.0.22631, Flutter 3.50.0, React Native 0.88.0, commit bc8eb312.
+
+- Both "Address page" examples: URL keyboard with "/" and Go key, the address selected on focus, popular searches and, after a load, recent searches, the progress bar, the stop button shown while loading (tapping it: UNVERIFIED), the failed page with Retry. Pull to refresh on the address page: UNVERIFIED. The React Native results list shows at once.
+  [Picture](https://github.com/ChenYilong/ChenYilong/blob/master/CYLSearchViewController/docs/assets/android-wrappers-address-pr107-20261226.png).
+- One drag from the middle of a long list past its top: React Native refreshes with `anywhere`; React Native and Flutter do not with `onEdge`, and do from the top. The `anywhere` control with the same drag was React Native only. A drag that passes the top by only a little did not refresh with `anywhere`. Flutter `anywhere` was not run with the long drag.
+  [Picture](https://github.com/ChenYilong/ChenYilong/blob/master/CYLSearchViewController/docs/assets/android-wrappers-trigger-pr107-20261226.png).
+
+## HarmonyOS address page (2026-12-26)
+
+HarmonyOS 6.0.1 (API 21) emulator, host Windows 11 Pro 10.0.22631, DevEco Studio 6.0.1. Example: "Examples", "Address page" (`harmonyos/entry/src/main/ets/demos/AddressPage.ets`); no web view, a timer plays the load. [Picture](https://github.com/ChenYilong/ChenYilong/blob/master/CYLSearchViewController/docs/assets/harmonyos-address-page-pr107-20261226.png).
+
+- Seen: the URL keyboard, the selected address, popular searches and, after a load, recent searches (kept over a restart), the progress bar, the stop button and a tap on it (the next page did not load), the failed page with Retry, pull to refresh.
+- Found and fixed: the search button turned into the stop button and stayed one after the load, because `CYLTagButtonHost` keeps the button it is created with.
+- Once, at the first opening right after an install, the keyboard did not come up; three later openings did.
+- `selectsAllOnFocus` in the mode with several searches: not supported, a limit.

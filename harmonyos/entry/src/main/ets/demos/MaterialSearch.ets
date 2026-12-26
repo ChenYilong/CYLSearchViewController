@@ -19,7 +19,7 @@ import {
   CYLMaterialSampleParam,
   CYLSnackbar,
   CYLSnackbarView,
-  CYL_PLUS_OVERHANG
+  cylDemoContentEndOffset
 } from '../common/DemoCommon';
 import { CYLDemoTagMenuView, CYLDemoTagRow, CYLDemoTagSection } from '../common/DemoTagMenu';
 import { CYLSpeechRecognizer } from '../common/SpeechRecognizer';
@@ -98,16 +98,19 @@ export struct MaterialMenuView {
       Stack() {
         CYLDemoBackdrop()
         Scroll() {
-          CYLDemoTagMenuView({
-            sections: this.tagSections(),
-            tagId: 'CYLDemoMaterialTags',
-            onSelect: (section: number, item: number) => {
-              const param: CYLMaterialSampleParam = { sample: item, tags: this.tags, focusesSearchFieldOnShow: !this.tags && AppStorage.get<number>('CYLDebugNoFocus') !== 1 };
-              this.stack.pushPath({ name: CYLDemoRoute.materialSample, param: param });
-            }
-          })
+          Column() {
+            CYLDemoTagMenuView({
+              sections: this.tagSections(),
+              tagId: 'CYLDemoMaterialTags',
+              onSelect: (section: number, item: number) => {
+                const param: CYLMaterialSampleParam = { sample: item, tags: this.tags, focusesSearchFieldOnShow: !this.tags && AppStorage.get<number>('CYLDebugNoFocus') !== 1 };
+                this.stack.pushPath({ name: CYLDemoRoute.materialSample, param: param });
+              }
+            })
+          }
+          .width('100%')
+          .padding({ bottom: cylDemoContentEndOffset() })
         }
-        .margin({ bottom: CYL_PLUS_OVERHANG })
         .layoutWeight(1)
         .scrollBar(BarState.Off)
       }
@@ -243,7 +246,7 @@ export struct MaterialSamplePage {
           }
         }, (i: number) => `${i}`)
       }
-      .contentEndOffset(CYL_PLUS_OVERHANG)
+      .contentEndOffset(cylDemoContentEndOffset())
       .layoutWeight(1)
     } else if (this.param.sample === CYLMaterialSearchSample.tabs) {
       // TabActivity: three pages under tabs.
@@ -295,7 +298,7 @@ export struct MaterialSamplePage {
         }
         .width('100%')
         .height('100%')
-        CYLSearchComponent({ searchView: this.searchView })
+        CYLSearchComponent({ searchView: this.searchView, contentEndOffset: cylDemoContentEndOffset() })
         CYLSnackbarView({ snackbar: this.snackbar })
       }
       .width('100%')

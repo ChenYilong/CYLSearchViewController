@@ -24,7 +24,7 @@ class CYLSearchRefreshInstalled {
  * `CYLSearchLoadErrorPageView`. When `container` is collected the HUD, the error page and the refresh handler stop
  * (`CYLSearchPageLifecycle`).
  *
- * Ported from the Android sources. Built with hvigor at commit 7ce2010 (without `stop()`), not run on a device.
+ * Ported from the Android sources. Built with hvigor at commit cdb9ee1b, not run on a device.
  */
 export class CYLSearchPageLoadCoordinator {
   /**
@@ -263,7 +263,7 @@ export class CYLSearchPageLoadCoordinator {
    * Ends the coordinator before `container` is collected (iOS does it in `deinit`): the progress bar and the error page
    * stop, and the refresh handler this coordinator installed is removed.
    *
-   * Unit tested on the host, not built with hvigor.
+   * Unit tested on the host; built with hvigor at cdb9ee1b, not run on a device.
    */
   stop(): void {
     if (this.stopped) {

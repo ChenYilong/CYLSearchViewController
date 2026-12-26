@@ -43,10 +43,10 @@ written anew in UIKit; no code is copied.
 
 | Platform | State |
 |:---|:---|
-| Android | Seen on API 37 (Liquid Glass): at rest, keyboard up, light and dark, landscape at rest. Seen on API 34 with three-button navigation: at rest in Liquid Glass and flat, the end of the list, dark and landscape (flat). On API 34 and older the window resizes for the keyboard and the tab bar rises above it, over the search field. The fix belongs in CYLTabBarController; a fallback here keeps the search bar on top of the raised tab bar (UNVERIFIED on a running build) |
-| HarmonyOS | Seen with the add-on: at rest in Liquid Glass and flat, keyboard up, the end of the list, and dark with the floating glass tab bar (at rest and keyboard up). The side margins are the same at rest, with the keyboard up and while it closes (a9bcf637). The demo does not follow the system font size, so large text is UNVERIFIED; so are the strip's own taps (the demo rows have no tap action) |
-| Flutter (Android) | Seen on API 34 behind the tab bar: 21 dp above the glass capsule (16 dp sides) and 16 dp above the flat bar (12 dp sides), dark, light, the end of the list. A light/dark switch while the page is open left the field in the old colors there; the view now rebuilds its theme (UNVERIFIED on a running build). Keyboard: seen only on the earlier build at 724849e8 |
-| React Native (Android) | Seen on API 34 behind the tab bar: 21 dp above the glass capsule, at rest and at the end of the list. The sides measured about 20 dp where 16 is meant; the cause (a toolbar flag) is fixed (UNVERIFIED on a running build). Flat and dark: UNVERIFIED. Keyboard: seen only on the earlier build at 6609c7c2 |
+| Android | At cdb9ee1b on API 34 with three-button navigation: in Liquid Glass 16 dp sides and 21 dp above the glass capsule, flat 12 dp sides; keyboard open and close recorded, the bar 8 dp above the raised tab bar (8 dp above the flat bar), the raised + button over about 3 dp of the field in glass; light and dark, the new round button art; font scale 2 does not cut the field's text; with the tab bar hidden the bar stands above the system bar and 8 dp above the keyboard; Fade and Slide return transitions on pop, no crash (a temporary build). In landscape with the keyboard up only 26 dp of the 44 dp field shows below the toolbar (the tab bar rising above the keyboard; the fix belongs in CYLTabBarController). On API 37 (gesture navigation) at cdb9ee1b: glass, flat and dark at rest and with the keyboard, the field above the keyboard with no overlap, the whole field in landscape with the keyboard, font scale 2. Not seen: on API 37 the hidden tab bar and the transitions; the field's width while pages are swiped, the first frame of a push |
+| HarmonyOS | Seen with the add-on: at rest in Liquid Glass and flat, keyboard up, the end of the list, and dark with the floating glass tab bar (at rest and keyboard up). The side margins are the same at rest, with the keyboard up and while it closes (a9bcf637). The demo does not follow the system font size, so large text is UNVERIFIED; so are the strip's own taps (the demo rows have no tap action). At cdb9ee1b (DevEco Studio 6.0.1): the HAR and the HAPs build; the round button shows the three sliders in light and dark, a system symbol is drawn as before, and `navigationButtonTellsSymbolsFromImages` and `bottomSearchBarListFollowsTextSetFromCode` pass |
+| Flutter (Android) | At cdb9ee1b on API 34 behind the tab bar: 16 dp sides in Liquid Glass, 12 dp flat; 8 dp above the keyboard, in portrait and in landscape; a light/dark switch while the page is open recolors the field both ways; the new round button art in light and dark; font scale 2 does not cut the field's text; in the flat style, taps on the opaque strip below and beside the bar reached no row. In the flat style, 5 s after a font scale change with the app running the example's tab bar was drawn partly below the screen, also on a page without this bar. Not seen: strip taps in Liquid Glass, API 35 and later at this commit |
+| React Native (Android) | At cdb9ee1b on API 34 behind the tab bar: 16 dp sides in Liquid Glass, 12 dp flat; 8 dp above the keyboard in glass and flat, light, dark and landscape; taps on the opaque strip reached no row; a page without a tab bar stands above three-button navigation; at font scale 2 (the page opened after the change) the field's text is not cut. The example crashes (SIGSEGV in libart) when the system font size changes while it runs, on the home page too; cause unknown, the comparison with master is open. UNVERIFIED: the 0.25 s move with the keyboard (the recording shows only the end positions). Not seen: API 35 and later at this commit |
 | Mini program | DevTools simulator: at rest and searching; keyboard-up position UNVERIFIED (the simulator draws no keyboard) |
 
 With the keyboard, the bar moves over 0.25 s on HarmonyOS, React Native on Android and in the mini program. React
@@ -55,9 +55,33 @@ has no keyboard curve). The opaque strip takes its own taps on every platform. T
 and of the mini program and, on HarmonyOS, the mini program and React Native on Android, the strip's tap handling are
 UNVERIFIED on a running build; HarmonyOS's animation was seen in one frame of the closing keyboard, and the iOS move is measured below.
 
+- ![BottomSearchBar on Android at cdb9ee1b](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-pr107-20261224.png) Android 14 (API 34) emulator 1080x2400, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-24 NZDT.
+- ![BottomSearchBar on Android, font scale 2 and hidden tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-font-hidden-pr107-20261224.png) Android 14 (API 34) emulator 1080x2400, three-button navigation, JDK 17 Gradle build (hidden tab bar: a temporary build, not committed), host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-24 NZDT.
+- ![BottomSearchBar on Android, landscape with the keyboard](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-landscape-keyboard-pr107-20261224.png) Android 14 (API 34) emulator 2400x1080, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-24 NZDT.
+- ![BottomSearchBar in Flutter, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-api34-pr107-20261224.png) Android 14 (API 34) emulator 1080x2400, three-button navigation, Flutter 3.50.0 debug build, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-24 NZDT.
+- ![BottomSearchBar in Flutter, flat and font scale 2](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-api34-flat-font-pr107-20261224.png) Android 14 (API 34) emulator 1080x2400, three-button navigation, Flutter 3.50.0 debug build (rows log their taps: a temporary change, not committed), host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-24 NZDT.
+- ![BottomSearchBar in Flutter, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-api34-landscape-pr107-20261224.png) Android 14 (API 34) emulator 2400x1080, three-button navigation, Flutter 3.50.0 debug build, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-24 NZDT.
+- ![BottomSearchBar in Flutter, flat style, keyboard open and close](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-flutter-flat-keyboard-pr107-20261225.png) Android 14 (API 34) emulator 1080x2400, three-button navigation, Flutter 3.50.0 debug build (rows log their taps: a temporary change, not committed), host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-25 NZDT.
+- ![BottomSearchBar in React Native, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-rn-api34-pr107-20261225.png) React Native 0.88.0 release bundle (rows log their taps: a temporary change, not committed), Android 14 (API 34) emulator 1080x2400, three-button navigation, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-25 NZDT.
+- ![BottomSearchBar in React Native, flat and without a tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-rn-api34-flat-notab-pr107-20261225.png) React Native 0.88.0 release bundle (the page without a tab bar: a temporary build, not committed), Android 14 (API 34) emulator 1080x2400, three-button navigation, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-25 NZDT.
+- ![BottomSearchBar in React Native, font scale 2](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-rn-api34-font-pr107-20261225.png) React Native 0.88.0 release bundle (rows log their taps: a temporary change, not committed), Android 14 (API 34) emulator 1080x2400, three-button navigation, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-25 NZDT.
+- ![BottomSearchBar in React Native, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-rn-api34-landscape-pr107-20261225.png) React Native 0.88.0 release bundle (rows log their taps: a temporary change, not committed), Android 14 (API 34) emulator 2400x1080, three-button navigation, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-25 NZDT.
+- ![BottomSearchBar on HarmonyOS, the sliders button](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-button-pr107-20261225.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-25 NZDT.
+- ![BottomSearchBar on Android API 37](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api37-pr107-20261225.png) Android 17 (API 37) emulator 1080x2400, gesture navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-25 NZDT.
+- ![BottomSearchBar on Android API 37, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api37-landscape-pr107-20261225.png) Android 17 (API 37) emulator 2400x1080, gesture navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-25 NZDT.
 - ![BottomSearchBar on Android](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 1080x2400, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
 - ![BottomSearchBar on Android 14, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-pr102-20261224.png) Android 14 (API 34) emulator, 1080x2400, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commits 50a85af0 (before) and ac60bd27 (after), 2026-12-24 NZDT.
 - ![BottomSearchBar on Android, landscape](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-landscape-pr102-20261224.png) Android 17 (API 37) emulator, medium phone 2400x1080, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit 6609c7c2, 2026-12-24 NZDT.
+- ![HarmonyOS example: the last row above the tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-tabbar-covers-last-row-pr107-20261225.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631, zh_CN; before: commit d32e5099, after: d32e5099 plus the end offset change that adds this line, 2026-12-25 NZDT.
+- ![HarmonyOS example: search overlay, contact list, plus page and tag editor above the tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-last-row-checks-pr107-20261225.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631, zh_CN; before: commit 9950f666, after: 9950f666 plus the change that adds this line (contact lists with 30 temporary test contacts), 2026-12-25 NZDT.
+- ![HarmonyOS example: every page at its end, Liquid Glass](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-sweep-glass-pr107-20261225.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631, zh_CN; commit 12a9f9ff plus temporary long data (150 suggestions, 30 contacts), not committed, 2026-12-25 NZDT. No page or overlay list ends under the tab bar.
+- ![HarmonyOS example: every page at its end, flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-sweep-flat-pr107-20261225.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631, zh_CN; commit 12a9f9ff plus the same temporary data, 2026-12-25 NZDT. No page or overlay list ends under the tab bar.
+- ![HarmonyOS MaterialSearchView sticky sample at its end, Liquid Glass and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-sticky-sample-pr107-20261226.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631, zh_CN; commit 102039b7, 2026-12-26 NZDT. Added to the page sweep: the 60-row list ends above the tab bar.
+- ![Android example: pages end above the tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-tabbar-last-row-pr107-20261226.png) Android 17 (API 37) emulator 1080x2400, gesture navigation, host Windows 11 Pro 10.0.22631, Liquid Glass; before: commit 102039b7, after: the change committed as 6333c5cf, 2026-12-26 NZDT. Before it, the results list, the lapism list, the placeholder styles, the "Hold to ask" button and the editing bar of the tag editor ended under the tab bar. Flat style not checked.
+- ![Flutter and React Native on Android: the address page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-wrappers-address-pr107-20261226.png) Android 17 (API 37) emulator 1080x2400, gesture navigation, Flutter 3.50.0, React Native 0.88.0, host Windows 11 Pro 10.0.22631, 2026-12-26 NZDT, commit bc8eb312. The URL keyboard, the selected address, history and popular searches, the progress bar with the stop button and the failed page with Retry. Tapping stop and pull to refresh on this page: UNVERIFIED.
+- ![Flutter and React Native on Android: the new tag bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-wrappers-tagbar-pr107-20261226.png) Android 17 (API 37) emulator 1080x2400, gesture navigation, Flutter 3.50.0, React Native 0.88.0, host Windows 11 Pro 10.0.22631, 2026-12-26 NZDT; before: commit bc8eb312, after: the change committed as 4cfa4be8. The Flutter bar lay under the system gesture handle (after the fix, not looked at with the keyboard up). React Native pages looked at: the "List style" and "Tag style" tab roots, the end of a result list, the tag editor; its other pages are UNVERIFIED.
+- ![Flutter and React Native on Android: refreshTriggerMode](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-wrappers-trigger-pr107-20261226.png) Android 17 (API 37) emulator 1080x2400, gesture navigation, Flutter 3.50.0, React Native 0.88.0, host Windows 11 Pro 10.0.22631, 2026-12-26 NZDT, commit bc8eb312, screen size 1080x1400 for a long list. One drag from mid-list past the top refreshes with `anywhere` (React Native) and does not with `onEdge` (both); from the top, `onEdge` refreshes. Flutter `anywhere` was not run with this long drag.
+- ![HarmonyOS tag editor, manage mode: titles in Liquid Glass and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-tag-titles-manage-pr107-20261225.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631, zh_CN; commit 12a9f9ff, 2026-12-25 NZDT. In Liquid Glass some titles are blank or cut; the fix belongs in CollectionViewClassifyMenu (PR #107).
 - ![BottomSearchBar on HarmonyOS with the add-on](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-tabbar-pr102-20261224.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 5b7b3118 (the two dark images: a temporary build, not committed), 2026-12-24 NZDT.
 - ![BottomSearchBar on HarmonyOS: keyboard, dark and flat](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-emulator-pr102-a9bcf637-20261224.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit a9bcf637, 2026-12-24 NZDT. The hypium test `bottomSearchBarListFollowsTextSetFromCode` passed there (1 of 1).
 - Superseded capture (before the add-on): ![BottomSearchBar on HarmonyOS](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-harmonyos-pr102-20261223.png) HarmonyOS 6.0.1 (API 21) emulator Mate 70 Pro, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; commit 0e22a5fb (before the rebase onto #101), 2026-12-23 NZDT.
@@ -111,6 +135,11 @@ core alone brings no tab bar and does not have `bottomSearchBar(placeholder:)`.
   named that way, at 1.100 or later: the trunk's 1.99.72 has no `CYLUtils` class and the component does not compile with it.
   A `flatDesign` tab bar also needs `pod 'CYLTabBarController/CYLFlatDesignTabBar'` from the same `:git` and `:tag` (it
   brings Lottie); without it iOS 26 and later draw the default glass bar, which the flat room does not fit.
+  Objective-C++ (`.mm`, where C++ modules are off) that imports the Swift header must import these two first, each on its
+  own line: `#import <CYLTableViewPlaceHolder/CYLTableViewPlaceHolder.h>` and, with `BottomBar`,
+  `#import <CYLTabBarController/CYLTabBarController.h>`, then `#import <CYLSearchViewController/CYLSearchViewController-Swift.h>`.
+  Plain Objective-C with modules needs neither: the header imports them itself (checked by compiling each case against the
+  React Native example's CocoaPods build, Xcode 27.2, 2026-12-24).
 - A separate product, not a SwiftPM trait: any consumer can select a product. Whether Xcode's UI can enable a trait of a
   package was not verified, and CocoaPods has no traits.
 - The tab bar is the product `CYLTabBarController` of CYLTabBarController-Swift, with `traits: []` (no Lottie). It does not
@@ -203,10 +232,12 @@ bar (as in the core). Touches through the full-page rider (2026-12-24, commit 4e
 on the rows, iPhone 17 iOS 26.5, liquid glass), with the keyboard down and up: a row takes its tap, a drag from a row or
 from the fade scrolls the list, the back button works, and a tap on the opaque strip beside the bar does not reach the row
 under it; with the keyboard up each touch outside the bar also hides the keyboard. With the list at its end, showing and
-hiding the keyboard does not move the rows, and the last row ends above the fade. A known limit: after filtering while
-scrolled to the end (30 rows, then `1`, 12 rows), hiding the keyboard by a tap or a drag moves the rows about 240 pt in one
-frame, while the bar takes about 0.38 s. UNVERIFIED: `raised` on a running build, a page inside a `KeyboardAvoidingView`, a floating iPad keyboard, Slide
-Over. Interactive dismissal cannot happen while the React Native iOS bar's own field has the focus: the start of a drag
+hiding the keyboard does not move the rows, and the last row ends above the fade. After filtering while
+scrolled to the end (30 rows, then `1`, 12 rows), hiding the keyboard by a tap or a drag moves the rows with the bar (the
+rider view moves the list to its new end; seen in recordings on iPhone 17, iOS 26.5, Release build of 585cf24 plus this
+change, 2026-12-25; before it they moved about 240 pt in one frame). Inside a `KeyboardAvoidingView` (`behavior="padding"`) the bar is not lifted twice: it stood at the same place as without
+one, 8 pt above the docked keyboard (iPhone 17, iOS 26.5, Release build of 8b23942 with a temporary page, 2026-12-25).
+UNVERIFIED: a floating iPad keyboard and Slide Over (they need an iPad with a real pointer). Interactive dismissal cannot happen while the React Native iOS bar's own field has the focus: the start of a drag
 hides the keyboard at once, and the iOS bridge ignores `dismissesKeyboardOnOutsideTouch` (by the code). Two limits of
 React Native on iOS, both by the code: inside a sheet (a `Modal` with `pageSheet` or `formSheet`) the list's bottom
 padding is too small by the sheet's top offset while the keyboard is up, though the bar is placed correctly; and a page
@@ -227,17 +258,79 @@ TODO:
   bar into every app); the plugin looks for the component at run time (the lookup found it on 2026-12-24 with the product
   linked by `flutter_cylsearch`'s own package through a local override; UNVERIFIED when the optional package or the app
   links it).
-- The round button of the Android, Flutter, React Native (Android) and mini program demos shows three sliders drawn for
-  them after the iOS `slider.horizontal.3` (owner, 2026-12-24; not exported or traced). The HarmonyOS demo still shows
-  the refresh symbol: the library draws this button with `SymbolGlyph`, which takes system symbols only. Not yet seen on
-  an emulator.
+- The round button of the Android, HarmonyOS, Flutter, React Native (Android) and mini program demos shows three sliders
+  drawn for them after the iOS `slider.horizontal.3` (owner, 2026-12-24; not exported or traced). On HarmonyOS the library
+  draws a system symbol as a symbol and any other resource as an image in the text color. Seen on Android, Flutter, React Native and HarmonyOS
+  (API 34, cdb9ee1b, light and dark); not yet seen in the mini program.
 - Publishing the add-ons, and their names, are the owner's decision.
-- Per platform, not seen on a running build: Android the moving keyboard, a page leaving or opening with a transition, and
-  the keyboard on API 34; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);
-  Flutter (Android) the light/dark switch, the keyboard and landscape; React Native (Android) flat, dark, landscape, the
-  keyboard and the side margins fix; on iOS, Flutter in landscape, iOS 27.2 for both wrappers, and the React Native view's
-  return from a bottom bar to an ordinary one when Fabric recycles it, and the font reset when an appearance is removed
-  (UNVERIFIED); large system text on every platform; the mini program on a phone.
+- Per platform, not seen on a running build: Android the hidden tab bar and transitions on API 35 and later, the field's width while pages are
+  swiped and the first frame of a push; HarmonyOS the strip's taps (large text does not apply: the demo ignores the system font size);
+  Flutter (Android) strip taps in Liquid Glass and API 35 and later; React Native (Android) the keyboard motion and API 35 and later; large system text on every platform but iOS; the mini program on a phone.
+- Seen on iOS (iPhone 17, iOS 26.5, commit 8b23942, 2026-12-25): a temporary React Native page set left a page with a bottom bar and
+  opened one with an ordinary bar three times with the right look each time, and a 28 pt appearance font was set and removed
+  with the normal font back. `RunnerTests` covers the same font reset in Flutter. Later the same day the core was changed so that a removed appearance also
+  gives the fill, the border and the other looks it drew back (unit tests; not seen on screen).
+- Seen on iOS 27.2 (iPhone 17 Simulator, Xcode 27.2, host macOS 27.4, commit 9950f66, 2026-12-25; the Flutter build a copy
+  with the demo shown), Liquid Glass, both wrappers: sides 21 pt, 20 pt above the tab bar (measured to the edge of the glass),
+  8 pt above the keyboard. Large text (`accessibility-large`, page opened after the change): the field's text grows and is not
+  cut, the field is 47 pt high instead of 44; gap above the tab bar 23 pt (Flutter) and 25 pt (React Native), above the
+  keyboard 10 and 12 pt. A page already open keeps its field text size (Flutter). Flutter in landscape (`Info.plist` limited to
+  landscape): sides 21 pt from the safe area, 26 pt above the tab bar; two tries did not bring up the keyboard (host load above
+  700), so the keyboard gap in landscape is UNVERIFIED, cause unknown.
+- Seen on an iPad (A16 Simulator, iPadOS 26.5, portrait, commit 9950f66, same builds, 2026-12-25), both wrappers: sides
+  23 pt, **13 pt above the tab bar** (20 to 21 pt on the iPhone; the 21 pt glass inset was measured on iPhones), 8 to 9 pt
+  above the docked keyboard. Large text: sides 23.5 pt, 18 pt above the tab bar (React Native), 12 pt above the keyboard,
+  the field's text grows and is not cut.
+- Seen on iOS 17.5 (iPhone 15 Simulator, commit 9950f66, same builds, 2026-12-25), both wrappers: sides 21 pt, 21 pt above
+  the tab bar's frame, 8 pt above the keyboard. Flutter in landscape there: sides 21 pt from the safe area, 8 pt above the
+  keyboard. **The tab bar of both examples is invisible on iOS 17.5, on every page**: its 83 pt frame is there, nothing is
+  drawn in it and rows show through. In the flat style the React Native example crashes there
+  (`setSelectedViewController:`), and again at each launch, because the style is saved. Cause, in CYLTabBarController at
+  b10d4702 (not this repository): `CYLTabBarHostView.swift:669` puts a Swift `@convention(block)` closure into the
+  configuration, `cylIsBlock` (`CYLTabBarController+CYLConfiguration.swift:1255-1258`) is false for it on 17.5 and lines
+  1282-1285 drop the page resolver, so every tab is skipped and line 676 of the host view returns before the bar is added.
+  Proposed fix (tried in a build copy, not here): `unsafeBitCast(resolver, to: AnyObject.self)` at line 669, the same for
+  `action` at line 672, and at `CYLTabBarController+CYLSetUp.swift:111` read the action as a block, as `cylPageProvider`
+  does, instead of `as?`. With it the bar shows in both styles, tabs switch and flat does not crash. TODO: the plus button
+  highlights but its page does not open on 17.5, cause not found.
+- 2026-12-25, both wrappers with newer CYLTabBarController (pull request 898), build copies only, our pins unchanged. The
+  two lines named above are at `CYLTabBarHostView.swift:669` and `:673` in `1.101.1` too, the tag the React Native example
+  builds on macOS (`b10d4702` is Flutter's pin). `b7791ed7`, unchanged, iOS 17.5: the tab bar is still missing, and FlatDesign
+  still crashes at launch. `d591ae28`
+  stores both blocks as block objects (the two casts) and both examples build with it unchanged. On iPhone 15 iOS 17.5,
+  React Native and Flutter, the bar shows in liquid glass and FlatDesign, liquid glass tabs switch, and a tap on the plus
+  button highlights its title but opens no page. On iOS 26.5 (React Native) the plus page opens in liquid glass, and the
+  title under the plus button is whole in FlatDesign. ![React Native tab bar on iOS 17.5, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-rn-pr898-20261225.png)
+  The picture shows the React Native example only: iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit 100404d with
+  CYLTabBarController b7791ed7 and d591ae28; 2026-12-25 NZDT.
+  In liquid glass on 17.5 the plus button covers the top of its title.
+- TODO, FlatDesign, not only iOS 17.5: a tap on a tab or the plus button moves the highlight but the page stays. Also with
+  the pinned `1.101.1`, so not from pull request 898; not compared with its master or the native example. Seen on iOS 17.5
+  (both wrappers, `d591ae28`) and iOS 26.5 (React Native with the pinned `1.101.1`, style saved at launch or switched while
+  running). This replaces "tabs switch" above for FlatDesign. Cause and repository not located. As with the plus page on
+  17.5, the native highlight moves while the example's page stays, in both wrappers (an observation, not a cause).
+- For the change of the pin: the Flutter plugin takes the native library from the `CYLTabBarController-Swift` mirror
+  (`from: "1.100.4"`), so a Dart path override alone does not change it, and the example's `ios/CYLTabBarTraits` package
+  turns on the Rive and SVGA traits on that same URL. The `d591ae28` Flutter build pointed both manifests at a local
+  checkout; `CollectionViewClassifyMenu-Swift` and `CYLTableViewPlaceHolder-Swift` also name the mirror, so SwiftPM warns
+  of a conflicting package identity.
+- 2026-12-25, a failed page load on the address page ends at the bottom safe area in all three examples (Flutter, React
+  Native, native iOS `CYLSearchAddressDemoViewController.swift`, `safeAreaLayoutGuide.bottomAnchor`): no change.
+
+- 2026-12-25, the two faults above found and tried with a patched `CYLTabBarHostView.swift` in a build copy of
+  CYLTabBarController `bdcb4527` (nothing committed there, pins unchanged). This answers "cause not located": FlatDesign
+  reports a tap before it selects the page, so the host sent the previous tab (seen with the pinned `1.101.1` on iOS 26.5:
+  each tap showed the page of the tap before); before iOS 26 `cylIsTabButton` is also false for a FlatDesign tab button, so
+  no tab tap was reported at all on 17.5; and a plus button that selects its page in code gets no
+  `didSelectViewController:`, so -1 never arrived. With the patch, React Native and Flutter on iPhone 15 iOS 17.5 and on
+  iOS 26.5, liquid glass and FlatDesign, send one event with the tapped index for each tab tap, -1 for each plus tap, and no
+  event for a tab made to need login (test hook in the build copy). One exception, open: in the Flutter example on iOS 26.5
+  in liquid glass a tap on the plus button gives no highlight, no page and no log line from `didSelectControl:` or from the
+  plus page branch of `didSelectViewController:` (also at the centre of its accessibility frame), while FlatDesign, iOS 17.5
+  and React Native work; not compared with an unpatched build. Not checked: VoiceOver, a plus button
+  that does not report taps, disabled tabs, iPad, a real device, the library's tests. ![Tap results on iOS 17.5 with the patched host view](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-step2-20261225.png)
+  React Native and Flutter examples, iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit ef6feb4 with
+  CYLTabBarController bdcb4527 plus the patch; 2026-12-25 NZDT.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
@@ -343,14 +436,69 @@ with that condition removed it was at -480). Focusing another field while turned
 A host that ends above the window's bottom (`edgesForExtendedLayout = []` over an opaque tab bar, iPhone 17 iOS 26.5,
 2026-12-24): in landscape the host was `(0, 54, 874, 284)` in an 874 x 402 window, the guide turned `(0, -526, 204, 874)`,
 so its height is the window's width, not less the 64 pt below the host. `isTurned` counts it and the bar was on the keyboard
-(bottom 186, keyboard top 194). A form sheet is UNVERIFIED. While the guide is turned the bar does not follow an
+(bottom 186, keyboard top 194). For a form sheet see below. While the guide is turned the bar does not follow an
 interactive drag of the keyboard, UNVERIFIED in a run.
 
-Known fault, not fixed: the editing bar pinned with `pinToKeyboard(in:)` ties itself to the same guide with no fallback.
-On iPhone 17 iOS 26.5 after the same rotation it was at y -520 to -472 (keyboard top 194), and back in portrait at 424 to 472
-(keyboard top 539), 67 pt too high. On iOS 17.5 the guide did not turn and it sat on the keyboard.
+2026-12-25, iPhone 17 simulator, iOS 26.5, a temporary build of the example with landscape allowed: with the keyboard up,
+a turn to landscape and back asked for in code left the guide with its normal shape both times (landscape `(0, 198, 874,
+204)`, portrait `(0, 539, 402, 335)`), and a 6 s drag down the list took the keyboard and the bar down together to rest.
+So the turned case did not come up, and what the bar does during a drag while turned is still unverified.
 
-UNVERIFIED in liquid glass: interactive keyboard dismissal, a physical device.
+The device itself turned (2026-12-25, `XCUIDevice.shared.orientation` from a temporary UI test, iPad Pro 11-inch (M4)
+iPadOS 26.5 and iPhone 17 iOS 26.5, `dc5cc76`): the known limit above did not happen. The guide kept its normal shape in
+landscape and back in portrait, the bar and a plain view pinned to the guide agreed, and a slow drag of the list took the
+keyboard down and left the bar at rest, in landscape and in portrait. The limit is seen only after a rotation asked for
+in code.
+
+![iPad bottom search bar, the device turned](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-ipad-bottom-bar-device-rotation-2026-12-25.png) iPad Pro 11-inch (M4) simulator, iPadOS 26.5, Xcode 27.2, host macOS 27.4; commit dc5cc76 with a temporary readout, 2026-12-25 NZDT.
+
+Swipe back with the keyboard up on iOS 17.5 (2026-12-25, iPhone 15 simulator, `dc5cc76`, XCUITest
+`press(forDuration:thenDragTo:)` from x = 1; without a keyboard the same swipe pops the page):
+
+- "Bottom search bar": a cancelled swipe leaves the keyboard up and the bar 8 pt above it (bar 464 to 508, guide top 516,
+  as before the swipe); a finished one leaves no keyboard on the page below.
+- The page behind the Discover search bar: a cancelled swipe leaves the field in its place and the keyboard, dismissed by
+  the drag, down; a finished one leaves no keyboard.
+
+![iOS 17.5 swipe back with the keyboard up](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios17-swipe-back-keyboard-2026-12-25.png) iPhone 15 simulator, iOS 17.5, Xcode 27.2, host macOS 27.4; commit dc5cc76 with a temporary readout, 2026-12-25 NZDT.
+
+The editing bar pinned with `pinToKeyboard(in:)` met the same fault (iPhone 17 iOS 26.5: y -520 to -472 in landscape,
+keyboard top 194). It now stands on the reported keyboard frame while the guide is turned. 2026-12-24,
+`testRotatingKeepsTheBarPinnedToTheKeyboardOverIt` on iPhone 17 iOS 26.5 and 27.2, iPhone 15 iOS 17.5 and iPad Pro
+11-inch (M4) iPadOS 26.5: its bottom was the keyboard's top in landscape and back in portrait, and the safe area's bottom
+with the keyboard down, turned or not. Its pin keeps the host weakly (`testAPageWithAPinnedBarIsFreed`, which failed with
+a strong reference). The example's contact tag editor still reads the guide itself for its placeholder's frame.
+
+A bar in a form sheet on an iPad (fixed 2026-12-24): back in portrait with the keyboard up, the sheet ends above the
+keyboard while the guide is still turned (`dockedOverlap` 0), and the bar was left on that guide: bottom at 360. A turned
+guide is now ignored whether or not the keyboard reaches the host; the bar rests 16 pt above the sheet's own bottom (739 on
+iPad Pro 11-inch iPadOS 26.5), and the pinned editing bar stands on the sheet's safe area (755). The sheet also moves after
+the keyboard's report, so the overlap is read once more at `keyboardDidChangeFrame` (before that the bar stood 8 pt, not
+16, above the sheet's bottom). Tests: `testRotatingKeepsTheBarOfAFormSheetOverTheKeyboard` and
+`testRotatingKeepsThePinnedBarOfAFormSheetOverTheKeyboard`, iPad as above and iPhone 17 iOS 26.5.
+
+Interactive keyboard dismissal in liquid glass (2026-12-25, iPhone 17 simulator iOS 26.5, the example at `a10317b`,
+Examples, "Bottom search bar", a 5 s `axe swipe` down the list, screen recorded): the bar followed the keyboard down, no
+list row showed between them, and it ended at rest 21 pt above the tab bar. A swipe released partway into the keyboard
+dismissed it too, so a drag halfway and back up is still unverified.
+
+Largest accessibility text size (same build and simulator): at rest the placeholder is cut ("Filter resu..."), the round
+button's icon fills the button and the last row clears the bar; with the keyboard up the placeholder is whole. The last
+row with the keyboard up was not checked.
+
+Fixed (2026-12-25): the round button stays a circle as high as the field at every text size, and its symbol stops growing
+at `extraExtraExtraLarge`, while it still fits (the large content viewer shows the title). Before, the button was 84 x 44 pt
+with the symbol outside it. `testTheRoundButtonStaysRoundAtTheLargestTextSize` failed without the fix (2 failures) and
+passes with it (44 x 44, symbol 27 x 22 pt at large and at the largest size). On an iPhone 17 simulator, iOS 26.5, at the
+largest size: the placeholder is whole at rest, and with the keyboard up and the list scrolled to its end the last row
+stands above the bar. Whole test target there: 309 tests, 1 skipped, 0 failures.
+The change is for the bottom style only; `testTheDefaultBarKeepsItsButtonAndFieldFrames` holds the button and field frames
+of the bar in the navigation bar to what they were before. That bar has the same overflow at the largest size (button
+84 x 44 pt, symbol 84 x 68 pt); it is not changed.
+
+![iOS bottom search bar at the largest text size](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-bottom-bar-largest-text-2026-12-25.png) iPhone simulator (iPhone 17), iOS 26.5, Xcode 27.2, host macOS 27.4; commit 91d230b (built from the same changes on 045abe4), 2026-12-25 NZDT.
+
+UNVERIFIED in liquid glass: a physical device.
 
 Interactive swipe back with the keyboard up (2026-12-24, `aa46f0e`, iPhone 17 iOS 27.2, `axe swipe` from the left edge,
 screenshots during and after the gesture):
@@ -361,7 +509,11 @@ screenshots during and after the gesture):
   keyboard up and the bar over it.
 
 Open: the same on iOS 17.5. There `axe` delivers a swipe from the edge as a plain touch (a row is highlighted), so no
-swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`).
+swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`). Closed on 2026-12-25 with XCUITest, see "Swipe back with the keyboard up on iOS 17.5".
+
+A pushed page's search bar takes the focus on iOS 17.5 (2026-12-25, iPhone 15 simulator, the example built at
+`a10317b`, driven with `axe`): on the Discover tab one tap on the search bar opened the page with the keyboard up, and a
+letter typed without a second tap went into the field.
 
 ## Verified (2026-12-23, simulators)
 
@@ -379,3 +531,9 @@ swipe back was driven (`axe swipe` and `axe gesture swipe-from-left-edge`).
 - iOS 15, 16 and 18 (no iOS 18 runtime installed; iOS 15.0 does not run on this host), a second width since the fade
   fixes, iPad floating and split keyboards, a physical device.
 - VoiceOver on a device.
+
+## Check the wrappers on iOS
+
+`bash scripts/ci-ios-wrappers.sh <simulator udid>` builds the React Native example and runs the Flutter example's
+`RunnerTests` against this checkout, with the BottomSearchBar component linked. `scripts/local-ci.sh` runs it on macOS; no
+GitHub workflow does. The React Native package has no native iOS test: its bottom bar stays a check by hand.

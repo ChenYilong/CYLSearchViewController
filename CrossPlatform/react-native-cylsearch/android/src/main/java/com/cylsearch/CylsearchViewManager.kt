@@ -163,6 +163,9 @@ class CylsearchViewManager : SimpleViewManager<CylsearchView>(), CylsearchViewMa
   @ReactProp(name = "refreshEnabled")
   override fun setRefreshEnabled(view: CylsearchView, value: Boolean) = view.setRefreshEnabled(value)
 
+  @ReactProp(name = "refreshTriggerMode")
+  override fun setRefreshTriggerMode(view: CylsearchView, value: String?) = view.setRefreshTriggerMode(value)
+
   @ReactProp(name = "refreshing")
   override fun setRefreshing(view: CylsearchView, value: Boolean) = view.setRefreshing(value)
 

@@ -61,6 +61,8 @@ export class CYLDemoRoute {
   static readonly searchBarStyles: string = 'searchBarStyles';
   /** The Bottom search bar demo (iOS Examples). */
   static readonly bottomSearchBar: string = 'bottomSearchBar';
+  static readonly pageLoadError: string = 'pageLoadError';
+  static readonly addressPage: string = 'addressPage';
   /** The contact tags example (iOS Examples row 6, `-CYLDemoRow 5`): Edit Remarks, Edit Tags and a tag's contacts. */
   static readonly contactTags: string = 'contactTags';
   static readonly contactTagEditor: string = 'contactTagEditor';
@@ -374,4 +376,14 @@ export struct CYLDemoPlaceholderItem {
     .justifyContent(FlexAlign.Center)
     .padding(16)
   }
+}
+
+/**
+ * Where the content of a scrolling tab page ends, in vp above its bottom: what the tab bar reports it covers
+ * (`onBottomOverlayInsetChange`, 0 while it is hidden or a keyboard replaces it) and the raised plus button above
+ * it. Give it to the end of the content (`contentEndOffset`, or bottom padding inside a `Scroll`), not to a margin, so
+ * that rows still pass behind the glass.
+ */
+export function cylDemoContentEndOffset(): number {
+  return cylDemoBottomOverlay.inset + CYL_PLUS_OVERHANG;
 }

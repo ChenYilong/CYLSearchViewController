@@ -1,4 +1,4 @@
-// Built with hvigor at commit 7ce2010; `detail`, `revision` and the `ForEach` came later: not built, not run. Not run on a device: the drawing of `CYLSearchLoadErrorPage`. It uses only placeholder calls that this library already
+// Built with hvigor at commit cdb9ee1b. Not run on a device: the drawing of `CYLSearchLoadErrorPage`. It uses only placeholder calls that this library already
 // makes (`initWithScenario`, `initWithComponents`, `setHandler`, `CYLPlaceholderActions.Retry`) and `CYLPlaceholderScenario.PageLoadFailed`
 // / `CYLPlaceholderScenarioCatalog.componentsForPageLoadFailed(detail)` named in Index.ets.
 import {

@@ -2,8 +2,8 @@ import { KeyboardAvoidMode } from '@kit.ArkUI';
 import { FrameNode, UIContext, uiObserver, window } from '@kit.ArkUI';
 import { common, ApplicationStateChangeCallback, ConfigurationConstant } from '@kit.AbilityKit';
 import {
-  CYLControlState, CYLEdgeInsets, CYLFont, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize, CYLTagButton,
-  CYLTagButtonHost
+  CYLControlState, CYLEdgeInsets, CYLFont, CYLImageIsSymbol, CYLMenuLocalizedString, CYLMenuStyle, CYLOffset, CYLSize,
+  CYLTagButton, CYLTagButtonHost
 } from 'cyl-collection-view-classify-menu';
 import { CYLBadgeAppearance } from 'cyl-badge';
 import { CYLSearchResources } from './CYLSearchResources';
@@ -1784,7 +1784,7 @@ export class CYLSearchBarView {
    */
   @Trace navigationIcon: CYLSearchBarNavigationIcon = CYLSearchBarNavigationIcon.none;
   /**
-   * A symbol of yours for the button before the field; it wins over `navigationIcon`.
+   * Your symbol or image for the button before the field (wins over `navigationIcon`), tinted like the text (SVG fills).
    */
   @Trace navigationImage: Resource | undefined = undefined;
   /**
@@ -3665,6 +3665,20 @@ export class CYLSearchBarView {
   }
 }
 
+// One number per item, for the view that draws it.
+const cylSearchItemViewKeys: WeakMap<CYLSearchBarItem, number> = new WeakMap<CYLSearchBarItem, number>();
+let cylSearchItemViewKeyCount: number = 0;
+
+function cylSearchItemViewKey(item: CYLSearchBarItem): number {
+  let key = cylSearchItemViewKeys.get(item);
+  if (key === undefined) {
+    cylSearchItemViewKeyCount += 1;
+    key = cylSearchItemViewKeyCount;
+    cylSearchItemViewKeys.set(item, key);
+  }
+  return key;
+}
+
 /**
  * The view of a `CYLSearchBarItem` (was the public `CYLSearchBarItemView`; like `CYLFlatDesignTabBarButton`): the item's
  * `itemView`, CollectionViewClassifyMenu's `CYLTagButton` (drawn through `CYLTagButtonHost`, its V1 bridge), styled from
@@ -3724,7 +3738,11 @@ struct CYLSearchBarItemView {
         .accessibilityLevel('no')
     } else {
       Stack() {
-        CYLTagButtonHost({ button: this.itemButton(), interactive: false })
+        // `CYLTagButtonHost` keeps the button it is created with: another item (the search button turning into the stop
+        // button and back) needs a new host.
+        ForEach([this.itemButton()], (button: CYLTagButton) => {
+          CYLTagButtonHost({ button: button, interactive: false })
+        }, (): string => `${cylSearchItemViewKey(this.item)}`)
       }
       .responseRegion(this.touchRegion())
       .opacity(this.item.isEnabled ? 1 : 0.4)
@@ -4275,9 +4293,18 @@ export struct CYLSearchBarComponent {
         if (this.searchBarView.navigationSymbol !== undefined && this.searchBarView.leadingView === undefined &&
           (!this.searchBarView.isBottomSearchBar || this.searchBarView.showsLeadingView)) {
           Row() {
-            SymbolGlyph(this.searchBarView.navigationSymbol)
-              .fontSize(22)
-              .fontColor([this.searchBarView.textColor ?? $r('sys.color.font_primary')])
+            if (CYLImageIsSymbol(this.searchBarView.navigationSymbol)) {
+              SymbolGlyph(this.searchBarView.navigationSymbol)
+                .fontSize(22)
+                .fontColor([this.searchBarView.textColor ?? $r('sys.color.font_primary')])
+            } else {
+              Image(this.searchBarView.navigationSymbol)
+                .width(22)
+                .height(22)
+                .objectFit(ImageFit.Contain)
+                .fillColor(this.searchBarView.textColor ?? $r('sys.color.font_primary'))
+                .draggable(false)
+            }
           }
           .width(44)
           .height(44)

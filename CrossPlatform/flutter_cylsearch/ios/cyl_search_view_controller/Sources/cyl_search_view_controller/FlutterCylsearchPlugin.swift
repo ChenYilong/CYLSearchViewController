@@ -99,12 +99,14 @@ final class CYLFlutterSearchResultsDataSource: NSObject, CYLSearchViewDataSource
 final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView, CYLSearchViewDelegate {
     private let container: UIView
     private let searchView = CYLSearchView(frame: .zero)
+    private var refreshOnEdge = false
     private let channel: FlutterMethodChannel
     // `resultsDataSource` is weak: the platform view keeps it.
     private let resultsDataSource = CYLFlutterSearchResultsDataSource()
     private var appliedResults: [String]?
     // The last history reported to Dart: an event goes out only for a change.
     private var reportedHistory: [String] = []
+    private var appliedURLFieldInput = false
 
     init(frame: CGRect, arguments: [String: Any], channel: FlutterMethodChannel) {
         let layoutContainer = CYLFlutterLayoutReportingView(frame: frame)
@@ -225,6 +227,12 @@ final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView,
             } else {
                 searchView.refreshHandler = nil
             }
+            refreshOnEdge = false
+        }
+        let onEdge = arguments["refreshTriggerMode"] as? String == "onEdge"
+        if let handler = searchView.refreshHandler, onEdge != refreshOnEdge {
+            refreshOnEdge = onEdge
+            CYLSearchView.setRefreshHandler(handler, for: searchView.resultsTableView, triggerMode: onEdge ? .onEdge : .anywhere)
         }
         if let suggestions = arguments["suggestions"] as? [String] { searchView.suggestions = suggestions }
         searchView.suggestionStyle = (arguments["suggestionStyle"] as? String) == "tags" ? .tags : .list
@@ -250,6 +258,20 @@ final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView,
         searchView.scrimColor = color(arguments["scrimColor"])
         searchView.supportsSwipeToDismissSearch = arguments["supportsSwipeToDismissSearch"] as? Bool ?? false
         searchView.noResultsText = (arguments["noResultsText"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        // The address page (docs/web-view-support.md). The URL field preset first and once, when Dart turns it on, so
+        // `selectsAllOnFocus` and `isURLField` sent beside it win; without a value they keep what the bar has.
+        let urlFieldInput = arguments["urlFieldInput"] as? Bool ?? false
+        if urlFieldInput && !appliedURLFieldInput { searchView.searchBarView.applyURLFieldInput() }
+        appliedURLFieldInput = urlFieldInput
+        if let selects = arguments["selectsAllOnFocus"] as? Bool { searchView.searchBarView.selectsAllOnFocus = selects }
+        if let isURLField = arguments["isURLField"] as? Bool { searchView.searchBarView.isURLField = isURLField }
+        // The setters of the two sections, their title and the hold filter the list again: only a changed value is set.
+        let listsSections = arguments["showsHistoryAndSuggestionsLaunchView"] as? Bool ?? false
+        if listsSections != searchView.showsHistoryAndSuggestionsLaunchView { searchView.showsHistoryAndSuggestionsLaunchView = listsSections }
+        let sectionTitle = arguments["suggestionsSectionTitle"] as? String
+        if sectionTitle != searchView.suggestionsSectionTitle { searchView.suggestionsSectionTitle = sectionTitle }
+        let holdsLaunchView = arguments["showsLaunchViewUntilTextChanges"] as? Bool ?? false
+        if holdsLaunchView != searchView.showsLaunchViewUntilTextChanges { searchView.showsLaunchViewUntilTextChanges = holdsLaunchView }
     }
 
     private func color(_ value: Any?) -> UIColor? {
@@ -414,6 +436,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     /// A BottomSearchBar owns its look, its close button and its missing search button: the defaults would undo them.
     private var ownsLook = false
+    private var isEditable = true
     /// What the bottom style was created with: all it sets that an appearance changes. The font is not kept: nil is the
     /// system's text style, which follows the text size. The placeholder is not kept: it is the app's, set at every update.
     private var styleLook: [String: Any] = [:]
@@ -579,6 +602,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         let mode: CYLSearchBarMode = (arguments["mode"] as? String) == "multiple" ? .multiple : .single
         if mode != bar.mode { bar.mode = mode }
         applySearches(arguments["searches"] as? [String] ?? [])
+        isEditable = (arguments["options"] as? [String: Any])?["isEditable"] as? Bool ?? true
         bar.placeholder = arguments["placeholder"] as? String
         let text = arguments["text"] as? String ?? ""
         // Only a new value: a rebuild must not undo setText or what the person typed.
@@ -653,6 +677,15 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
                 bar.searchIcon = arguments["showsSearchIcon"] as? Bool ?? false ? UIImage(systemName: "magnifyingglass") : nil
             }
         }
+        // The URL field preset once, when Dart turns it on: `selectsAllOnFocus` and `isURLField` are written after it and win.
+        let urlFieldInput = arguments["urlFieldInput"] as? Bool ?? false
+        if urlFieldInput && !appliedURLFieldInput { bar.applyURLFieldInput() }
+        appliedURLFieldInput = urlFieldInput
+        let options = arguments["options"] as? [String: Any] ?? [:]
+        if let selects = options["selectsAllOnFocus"] as? Bool { bar.selectsAllOnFocus = selects }
+        if let isURLField = options["isURLField"] as? Bool { bar.isURLField = isURLField }
+        applyInputOptions(options)
+        bar.isLoading = arguments["isLoading"] as? Bool ?? false
         let items = arguments["items"] as? [[String: Any]] ?? []
         // Rebuilt only when Dart sends other items, so a rebuild of the widget keeps the native selection; a change of
         // animationLoops or animationSpeed alone keeps the items (the core's setItems).
@@ -663,6 +696,7 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     }
 
     private var appliedItems: [[String: Any]] = []
+    private var appliedURLFieldInput = false
 
     /// `navigationImage` and `navigationAccessibilityLabel`; a bar that was sent neither is left as it is.
     private func applyNavigationButton(_ options: [String: Any]) {
@@ -679,6 +713,37 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         if image == nil, !asset.isEmpty { NSLog("[CYLSearch] navigationImage gave no image: %@", asset) }
         #endif
         bar.navigationImage = image?.withRenderingMode(.alwaysTemplate)
+    }
+
+    /// The input settings Dart sets on the widget. They are written after the URL field preset, so they win over it, and
+    /// only when they differ: the keyboard and the return key reload the input views.
+    private func applyInputOptions(_ options: [String: Any]) {
+        let keyboards: [String: UIKeyboardType] = ["text": .default, "emailAddress": .emailAddress, "url": .URL,
+                                                   "phone": .phonePad, "number": .numberPad, "decimal": .decimalPad]
+        if let type = (options["keyboardType"] as? String).flatMap({ keyboards[$0] }), type != bar.keyboardType {
+            bar.keyboardType = type
+        }
+        let returnKeys: [String: UIReturnKeyType] = ["search": .search, "go": .go, "done": .done, "send": .send,
+                                                     "next": .next, "join": .join, "route": .route,
+                                                     "continueAction": .continue, "emergencyCall": .emergencyCall]
+        if let key = (options["returnKeyType"] as? String).flatMap({ returnKeys[$0] }), key != bar.returnKeyType {
+            bar.returnKeyType = key
+        }
+        let capitalizations: [String: UITextAutocapitalizationType] = ["none": .none, "words": .words,
+                                                                       "sentences": .sentences,
+                                                                       "characters": .allCharacters]
+        if let type = (options["autocapitalizationType"] as? String).flatMap({ capitalizations[$0] }),
+           type != bar.autocapitalizationType {
+            bar.autocapitalizationType = type
+        }
+        let corrections: [String: UITextAutocorrectionType] = ["systemDefault": .default, "no": .no, "yes": .yes]
+        if let type = (options["autocorrectionType"] as? String).flatMap({ corrections[$0] }),
+           type != bar.autocorrectionType {
+            bar.autocorrectionType = type
+        }
+        if let shows = options["showsCancelButtonWhenEditing"] as? Bool, shows != bar.showsCancelButtonWhenEditing {
+            bar.showsCancelButtonWhenEditing = shows
+        }
     }
 
     private var appliedNavigationImage = ""
@@ -727,7 +792,15 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
             dropAppearance()
             if let value = placeholderColor { bar.placeholderColor = value }
             if let value = textColor { bar.textColor = value }
-            if let value = font { bar.font = value }
+            if let value = font {
+                // Without an appearance the core restores nothing: keep the font the bar had (a preset's own, say).
+                if fontBeforeStyle == nil { fontBeforeStyle = bar.font }
+                bar.font = value
+            } else if let saved = fontBeforeStyle {
+                // The bottom style's own font is the system's text style, which nil asks for.
+                bar.font = ownsLook ? nil : saved
+                fontBeforeStyle = nil
+            }
         }
         bar.centersPlaceholder = arguments["centersPlaceholder"] as? Bool ?? false
         applyMargins(arguments)
@@ -767,13 +840,14 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
     }
 
     private var appliedAppearance: NSDictionary?
+    private var fontBeforeStyle: UIFont?
 
     private func styleValue(_ key: String) -> UIColor? {
         styleLook[key] as? UIColor
     }
 
-    /// Takes a removed appearance off. The core keeps what an appearance drew, so the bottom style goes back to its own
-    /// look.
+    /// Takes a removed appearance off; the core restores the look it replaced. The bottom style writes its own look
+    /// again, as it may have been set after the appearance.
     private func dropAppearance() {
         appliedAppearance = nil
         guard bar.appearanceStyle != nil else { return }
@@ -802,6 +876,14 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
         channel.invokeMethod("textDidChange", arguments: ["text": text])
     }
 
+    func searchBarViewShouldBeginEditing(_ _: CYLSearchBarView) -> Bool {
+        isEditable
+    }
+
+    func searchBarViewDidTapWhileNotEditable(_ _: CYLSearchBarView) {
+        channel.invokeMethod("didTapWhileNotEditable", arguments: nil)
+    }
+
     func searchBarViewDidBeginEditing(_ _: CYLSearchBarView) {
         channel.invokeMethod("didBeginEditing", arguments: nil)
     }
@@ -821,6 +903,10 @@ final class CYLFlutterSearchBarView: NSObject, @preconcurrency FlutterPlatformVi
 
     func searchBarViewCancelButtonClicked(_ searchBarView: CYLSearchBarView) {
         channel.invokeMethod("didCancel", arguments: nil)
+    }
+
+    func searchBarViewStopButtonClicked(_ _: CYLSearchBarView) {
+        channel.invokeMethod("didClickStopButton", arguments: nil)
     }
 
     func searchBarViewBackButtonClicked(_ _: CYLSearchBarView) {

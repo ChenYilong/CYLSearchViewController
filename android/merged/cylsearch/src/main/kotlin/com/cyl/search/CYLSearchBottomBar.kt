@@ -209,6 +209,11 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
             params.bottomMargin = margin
             bar.layoutParams = params
         }
+        placeFade(host, margin, pageCover, restingGap)
+        padList()
+    }
+
+    private fun placeFade(host: ViewGroup, margin: Int, pageCover: Int, restingGap: Int) {
         // Over a floating tab bar the fade ends where that begins, so nothing is painted under it; else it reaches the
         // bottom of the page, behind the keyboard too (iOS).
         fade?.let { view ->
@@ -223,7 +228,6 @@ internal class CYLSearchBottomBar(private val bar: CYLSearchBarView) {
                 view.layoutParams = fadeParams
             }
         }
-        padList()
     }
 
     private fun bottomOf(insets: WindowInsetsCompat?, type: Int): Int = if (insets == null) 0 else insets.getInsets(type).bottom

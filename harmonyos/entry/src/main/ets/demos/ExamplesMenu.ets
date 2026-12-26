@@ -16,7 +16,7 @@ import {
   CYLPlaceholderDetailParam,
   cylSetTabIconSource,
   CYL_TAB_ICON_SOURCE_KEY,
-  CYL_PLUS_OVERHANG
+  cylDemoContentEndOffset
 } from '../common/DemoCommon';
 import { CYLDemoTagMenuView, CYLDemoTagRow, CYLDemoTagSection } from '../common/DemoTagMenu';
 import { cylGalleryNextChunkCount, cylGalleryRange } from './CYLGalleryChunks';
@@ -136,10 +136,11 @@ export struct ExamplesMenuView {
   }
   // Row 5 (iOS row 6, `-CYLDemoRow 5`): CollectionViewClassifyMenu's contact tags example on CYLSearchViewController.
   private rows: string[] = ['demo.reproduction', 'demo.styles', 'demo.searchBar', 'demo.ports', 'contactTags_row',
-    'demo.searchController', 'demo.searchBarStyles', 'demo_bottomSearchBar'];
+    'demo.searchController', 'demo.searchBarStyles', 'demo_bottomSearchBar',
+    'demo_pageLoadError', 'demo_addressField'];
   private routes: string[] = [CYLDemoRoute.reproduction, CYLDemoRoute.styles, CYLDemoRoute.searchBar, CYLDemoRoute.ports,
     CYLDemoRoute.contactTags, CYLDemoRoute.searchController, CYLDemoRoute.searchBarStyles,
-    CYLDemoRoute.bottomSearchBar];
+    CYLDemoRoute.bottomSearchBar, CYLDemoRoute.pageLoadError, CYLDemoRoute.addressPage];
 
   // One titled section, a tag per row (docs/instructions/example-demos.md).
   private menuSections(): CYLDemoTagSection[] {
@@ -186,15 +187,18 @@ export struct ExamplesMenuView {
         this.svgaHeader()
         this.styleButton()
         Scroll() {
-          CYLDemoTagMenuView({
-            sections: this.menuSections(),
-            tagId: 'CYLDemoExamplesTags',
-            onSelect: (section: number, item: number) => {
-              this.stack.pushPath({ name: this.routes[item] });
-            }
-          })
+          Column() {
+            CYLDemoTagMenuView({
+              sections: this.menuSections(),
+              tagId: 'CYLDemoExamplesTags',
+              onSelect: (section: number, item: number) => {
+                this.stack.pushPath({ name: this.routes[item] });
+              }
+            })
+          }
+          .width('100%')
+          .padding({ bottom: cylDemoContentEndOffset() })
         }
-        .margin({ bottom: CYL_PLUS_OVERHANG })
         .layoutWeight(1)
         .scrollBar(BarState.Off)
       }
@@ -299,11 +303,11 @@ export struct PlaceholderGalleryPage {
                 })
               }, (chunk: number) => 'chunk' + chunk)
             }
+            .padding({ bottom: cylDemoContentEndOffset() })
           }
           .onReachEnd(() => {
             this.chunks = cylGalleryNextChunkCount(this.chunks, this.sections.length);
           })
-          .margin({ bottom: CYL_PLUS_OVERHANG })
           .layoutWeight(1)
           .scrollBar(BarState.Off)
         }

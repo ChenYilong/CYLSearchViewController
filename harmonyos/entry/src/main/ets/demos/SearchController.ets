@@ -11,7 +11,7 @@ import {
   CYLSearchView,
   CYLSearchViewDataSource
 } from 'cyl-search-view-controller';
-import { CYLDemoNavBar, cylDemoText, cylFormat } from '../common/DemoCommon';
+import { CYLDemoNavBar, cylDemoText, cylFormat, cylDemoContentEndOffset } from '../common/DemoCommon';
 
 /**
  * The keywords of QMUI's `QDSearchViewController` (iOS `CYLSearchControllerDemoViewController.keywords`).
@@ -108,7 +108,7 @@ export struct SearchControllerView {
           showsBack: this.showsBack,
           onBack: () => this.onBack()
         })
-        CYLSearchTableComponent({ searchTable: this.table, rows: () => {
+        CYLSearchTableComponent({ searchTable: this.table, contentEndOffset: cylDemoContentEndOffset(), rows: () => {
           this.rows();
         } })
           .layoutWeight(1)
@@ -117,7 +117,7 @@ export struct SearchControllerView {
       .height('100%')
       .backgroundColor($r('sys.color.background_primary'))
 
-      CYLSearchComponent({ searchView: this.searchView })
+      CYLSearchComponent({ searchView: this.searchView, contentEndOffset: cylDemoContentEndOffset() })
     }
     .width('100%')
     .height('100%')
@@ -329,7 +329,7 @@ export struct SearchBarStylesView {
         barColor: $r('sys.color.background_secondary'),
         onBack: () => this.onBack()
       })
-      CYLSearchTableComponent({ searchTable: this.table, rows: () => {
+      CYLSearchTableComponent({ searchTable: this.table, contentEndOffset: cylDemoContentEndOffset(), rows: () => {
           this.rows();
         } })
         .layoutWeight(1)

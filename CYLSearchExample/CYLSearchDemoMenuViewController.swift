@@ -509,8 +509,9 @@ public final class CYLSearchDemoMenuViewController: UITableViewController {
         // The eighth: the QMUI search bar styles screen (CYLSearchBarStylesViewController.swift); the ninth: the QMUI search
         // controller screen (CYLSearchControllerDemoViewController.swift); the tenth to the thirteenth: the owner's issue
         // scenarios (docs/qmui-search-controller.md): navigation item (#1229), bar in a view (#1251), short list (#1160) and
-        // collection view (#1313). The fourteenth: the BottomSearchBar style (docs/bottom-search-bar.md).
-        14
+        // collection view (#1313). The fourteenth: the BottomSearchBar style (docs/bottom-search-bar.md);
+        // the fifteenth: the address page over a web view (CYLSearchAddressDemoViewController.swift).
+        15
     }
 
     public override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
@@ -523,6 +524,8 @@ public final class CYLSearchDemoMenuViewController: UITableViewController {
             cell.textLabel?.text = cylExampleText("svga.swiftui")
         } else if indexPath.row == 13 {
             cell.textLabel?.text = cylExampleText("demo.bottomSearchBar")
+        } else if indexPath.row == 14 {
+            cell.textLabel?.text = cylExampleText("demo.addressPage")
         } else if indexPath.row >= 9 {
             cell.textLabel?.text = cylDemoText(["demo.navigationItem", "demo.barInView", "demo.shortList",
                                                 "demo.collectionView"][indexPath.row - 9])
@@ -567,6 +570,8 @@ public final class CYLSearchDemoMenuViewController: UITableViewController {
             controller = CYLSearchCollectionViewDemoViewController()
         case 13:
             controller = CYLSearchBottomBarDemoViewController()
+        case 14:
+            controller = CYLSearchAddressDemoViewController()
         case 8:
             // QMUI's QDSearchViewController: CYLSearchController with a launch view and swipe to dismiss.
             controller = CYLSearchControllerDemoViewController(style: .plain)

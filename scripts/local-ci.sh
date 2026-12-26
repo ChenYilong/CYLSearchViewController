@@ -168,7 +168,7 @@ export JAVA_HOME ANDROID_HOME
 platform_step "Android build and unit tests" "$ANDROID_MISSING" bash scripts/ci-platforms.sh android
 # The Flutter job also runs the plugin's Gradle test, so it needs what the Android job needs.
 FLUTTER_MISSING=$(need flutter)
-[ -z "$ANDROID_MISSING" ] || FLUTTER_MISSING="${FLUTTER_MISSING:+$FLUTTER_MISSING, }$ANDROID_MISSING"
+[[ -z "$ANDROID_MISSING" ]] || FLUTTER_MISSING="${FLUTTER_MISSING:+$FLUTTER_MISSING, }$ANDROID_MISSING"
 platform_step "Flutter analyze and tests" "$FLUTTER_MISSING" bash scripts/ci-platforms.sh flutter
 platform_step "React Native lint and tests" "$(need node yarn)" bash scripts/ci-platforms.sh react-native
 platform_step "Mini program tests" "$(need node npm)" bash scripts/ci-platforms.sh miniprogram
@@ -196,6 +196,9 @@ if [ "$QUICK" = 0 ]; then
   step "Example analyze: scripts/ci-build-example.sh analyze" scripts/ci-build-example.sh analyze
   step "Example: no warnings in Sources/" source_warnings
   if [ "$SIM_OK" = 1 ]; then
+    # No workflow has this job: the iOS code of the Flutter and React Native packages is checked here only.
+    platform_step "Wrappers on iOS: scripts/ci-ios-wrappers.sh" "$(need flutter pod node python3)" \
+      bash scripts/ci-ios-wrappers.sh "$SIM_UDID"
     step "Unit tests: scripts/unit-tests.sh" scripts/unit-tests.sh "$SIM"
     step "Example screenshots: scripts/example-screenshots.sh" bash scripts/example-screenshots.sh "$SIM"
   else

@@ -12,6 +12,7 @@ import 'discover_page.dart';
 import 'example_texts.dart';
 import 'qmui_search_bar_styles_page.dart';
 import 'qmui_search_controller_page.dart';
+import 'address_page.dart';
 import 'bottom_search_bar_page.dart';
 import 'qmui_short_list_page.dart';
 import 'tab_search_bar.dart';
@@ -130,6 +131,7 @@ const List<CYLSearchDemoTab> cylDemoTabs = <CYLSearchDemoTab>[
         CYLSearchDemo('Search bar styles', page: 'styles', subtitle: 'Every search bar style on one screen.'),
         CYLSearchDemo('Short list', page: 'short', subtitle: 'A short suggestion list without scrolling.'),
         CYLSearchDemo('Bottom search bar', page: 'bottom', subtitle: 'A search bar above the tab bar that rides on the keyboard.'),
+        CYLSearchDemo('Address page', page: 'address', subtitle: 'An address field over a page, with the load progress, stop, Retry and pull to refresh.'),
       ]),
   CYLSearchDemoTab('Tag style', 'The same suggestions as tags (CollectionViewClassifyMenu).',
       <CYLSearchDemo>[
@@ -284,6 +286,7 @@ void openCYLQMUIPage(BuildContext context, String page) {
     return;
   }
   final Widget screen = switch (page) {
+    'address' => const CYLAddressDemoPage(),
     'controller' => const CYLQMUISearchControllerPage(),
     'styles' => const CYLQMUISearchBarStylesPage(),
     _ => const CYLQMUIShortListPage(),
@@ -407,7 +410,12 @@ class CYLDemoStyleButton extends StatelessWidget {
               minimumSize: const Size(48, 48),
             ),
             onPressed: () => cylSetDemoFlatStyle(!cylDemoFlatStyle.value),
-            child: Text(data.text('discover.styleLabel', data.text(cylDemoFlatStyle.value ? 'discover.styleFlat' : 'discover.styleGlass'))),
+            // Listened to here: the pages place a const button, which a parent's rebuild does not rebuild.
+            child: ValueListenableBuilder<bool>(
+              valueListenable: cylDemoFlatStyle,
+              builder: (context, flat, _) =>
+                  Text(data.text('discover.styleLabel', data.text(flat ? 'discover.styleFlat' : 'discover.styleGlass'))),
+            ),
           );
         },
       );

@@ -17,7 +17,7 @@ open rows). Sub-repository names are checked only where their checkouts exist (`
 | 2026-12-23 | The page load coordinator's names, checked against this table | 99 |
 | 2026-12-24 | The wrapped view of the error page is N/A (owner's decision) | 100 |
 
-Rows: 481; counterpart 449, N/A 32, TODO 0; score 100/100 (counterpart or N/A / rows).
+Rows: 482; counterpart 450, N/A 32, TODO 0; score 100/100 (counterpart or N/A / rows).
 
 | React Native public API | Doc comment | iOS core |
 | :--- | :--- | :--- |
@@ -54,7 +54,7 @@ Rows: 481; counterpart 449, N/A 32, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarAppearance.searchIconImage` | The magnifier: a URL, a file URI or a resource name (iOS `searchIconImage`), as the next three images. | `CYLSearchBarAppearance.searchIconImage` |
 | `CYLSearchBarAppearance.textColor` | — | `CYLSearchBarAppearance.textColor` |
 | `CYLSearchBarAppearance.textFieldBackgroundImage` | The background of the field (iOS `textFieldBackgroundImage`); it wins over `fieldBackgroundColor`. | `CYLSearchBarAppearance.textFieldBackgroundImage` |
-| `CYLSearchBarAppearance.tintColor` | — | `CYLSearchBarAppearance.tintColor` |
+| `CYLSearchBarAppearance.tintColor` | — | `CYLSearchBarAppearance.tintColor`, `CYLSearchBarView.tintColor` |
 | `CYLSearchBarExpansionAnimation` | How the field of an iconified bar opens and closes (`CYLSearchBarExpansionAnimation`). | `CYLSearchBarExpansionAnimation` |
 | `CYLSearchBarExpansionAnimation.circularReveal` | — | `CYLSearchBarExpansionAnimation.circularReveal` |
 | `CYLSearchBarExpansionAnimation.fade` | — | `CYLSearchBarExpansionAnimation.fade` |
@@ -196,7 +196,7 @@ Rows: 481; counterpart 449, N/A 32, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchBarView.onSelectSearch` | "multiple" mode: the search at `index` was selected by a tap. | `CYLSearchBarViewDelegate.-searchBarView:didSelectSearch:atIndex:` |
 | `CYLSearchBarView.onStopButtonClicked` | The stop button was tapped (`searchBarViewStopButtonClicked`): the host calls its web view's `stopLoading`. Sent only while `isLoading` is true. | `CYLSearchBarViewDelegate.-searchBarViewStopButtonClicked:` |
 | `CYLSearchBarView.onSubmit` | — | `CYLSearchBarViewDelegate.-searchBarViewSearchButtonClicked:`, `CYLSearchBarView.delegate` |
-| `CYLSearchBarView.onTapWhileNotEditable` | The bar was tapped while `isEditable` is false (`searchBarViewDidTapWhileNotEditable(_:)`). Android only so far. | `CYLSearchBarViewDelegate.-searchBarViewDidTapWhileNotEditable:` |
+| `CYLSearchBarView.onTapWhileNotEditable` | The bar was tapped while `isEditable` is false (`searchBarViewDidTapWhileNotEditable(_:)`). Android and iOS. | `CYLSearchBarViewDelegate.-searchBarViewDidTapWhileNotEditable:` |
 | `CYLSearchBarView.onTextChange` | The text changed: `index` is the search being typed in "multiple" mode, -1 in "single" mode. | `CYLSearchBarViewDelegate.-searchBarView:textDidChange:`, `CYLSearchBarViewDelegate.-searchBarView:textDidChange:atIndex:`, `CYLSearchBarView.delegate` |
 | `CYLSearchBarView.onVoiceButtonTap` | The voice button was tapped (`searchBarViewVoiceButtonClicked(_:)`; `showsVoiceButton`). Android only so far. | `CYLSearchBarViewDelegate.-searchBarViewVoiceButtonClicked:` |
 | `CYLSearchBarView.pageDepth` | The depth of the page that holds the bar for the `focusesOnAppear` page-depth rule: 0 is a first-level page (a root tab, the first page of a stack), 1 or more a second-level or deeper page; pass the navigator stack index (React Navigatio… | `CYLSearchBarView.pageDepth` |
@@ -395,6 +395,7 @@ Rows: 481; counterpart 449, N/A 32, TODO 0; score 100/100 (counterpart or N/A / 
 | `CYLSearchView.query` | The query to start with. | `CYLSearchView.query`, `CYLSearchView.setQuery(_:submit:)` |
 | `CYLSearchView.ref` | — | N/A: React's way to the native view (a ref and an asked-for snapshot); iOS code holds the view |
 | `CYLSearchView.refreshEnabled` | Adds pull-to-refresh to the results list (the core's `refreshHandler`, CYLTableViewPlaceHolder's header). | `CYLSearchView.refreshHandler` |
+| `CYLSearchView.refreshTriggerMode` | Where a pull of the results list may start (the core's `setRefreshHandler` with a `triggerMode`): `onEdge` only a drag that started at the top, `anywhere` (the default) also one that reaches the top. | `CYLSearchView.setRefreshHandler(_:)` (the `triggerMode` argument, for the page's own refresh) |
 | `CYLSearchView.refreshing` | True starts the refresh indicator (`beginRefreshing`), false stops it (`endRefreshing`); set it to false on every completion path of `onRefresh`. | `CYLSearchView.beginRefreshing()`, `CYLSearchView.endRefreshing()` |
 | `CYLSearchView.removeQuery` | Removes a query from that cache (`historyStore.removeQuery(_:)`). Android only so far. | `CYLSearchSuggestionCache.removeQuery`, `CYLSearchMirroredSuggestionCache.removeQuery(_:)` |
 | `CYLSearchView.resultMatchHighlightColor` | — | `CYLSearchView.resultMatchHighlightColor` |

@@ -10,7 +10,7 @@ import {
   CYLSearchComponent,
   CYLSearchView
 } from 'cyl-search-view-controller';
-import { CYLDemoNavBar, cylDemoText, CYLSnackbar, CYLSnackbarView, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
+import { CYLDemoNavBar, cylDemoText, CYLSnackbar, CYLSnackbarView, cylDemoContentEndOffset } from '../common/DemoCommon';
 
 /**
  * The filtered list shown inside the lapism search view (the README's adapter); a global builder draws it as the
@@ -35,7 +35,7 @@ struct CYLLapismResults {
         }
       }, (item: string) => item)
     }
-    .contentEndOffset(CYL_PLUS_OVERHANG)
+    .contentEndOffset(cylDemoContentEndOffset())
     .width('100%')
     .height('100%')
     .divider({ strokeWidth: 0.5, color: $r('sys.color.comp_divider'), startMargin: 16 })
@@ -106,13 +106,13 @@ export struct LapismPage {
               }
             }, (item: string) => item)
           }
-          .contentEndOffset(CYL_PLUS_OVERHANG)
+          .contentEndOffset(cylDemoContentEndOffset())
           .layoutWeight(1)
           .divider({ strokeWidth: 0.5, color: $r('sys.color.comp_divider'), startMargin: 16 })
         }
         .width('100%')
         .height('100%')
-        CYLSearchComponent({ searchView: this.searchView })
+        CYLSearchComponent({ searchView: this.searchView, contentEndOffset: cylDemoContentEndOffset() })
       }
       .backgroundColor($r('sys.color.background_primary'))
     }
@@ -314,7 +314,7 @@ export struct MultiSearchDemoPage {
         }
         .layoutWeight(1)
         .align(Alignment.TopStart)
-        .padding({ left: 16, right: 16, top: 16, bottom: CYL_PLUS_OVERHANG })
+        .padding({ left: 16, right: 16, top: 16, bottom: cylDemoContentEndOffset() })
       }
       .width('100%')
       .height('100%')
