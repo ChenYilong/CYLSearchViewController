@@ -23,15 +23,24 @@ tracked() { # tracked <pathspec>...: the tracked files of the pathspecs, without
   git ls-files -- "$@" | grep -Ev "$UPSTREAM" || true
 }
 
+counted() { # counted <pathspec>...: says on stderr how many files the target lints, and fails when there is none
+  local count
+  count=$(tracked "$@" | grep -c . || true)
+  echo "lint $TARGET: $count files" >&2
+  [[ "$count" -gt 0 ]] || exit 2
+}
+
 need() { # need <command>: stops with "not run" when it is missing
-  command -v "$1" > /dev/null 2>&1 || { echo "lint $TARGET: not run, no $1 on this machine" >&2; exit 3; }
+  local command_name="$1"
+  command -v "$command_name" > /dev/null 2>&1 || { echo "lint $TARGET: not run, no $command_name on this machine" >&2; exit 3; }
 }
 
 fetch() { # fetch <url> <sha256> <file name>: downloads once over HTTPS only, then checks the digest
-  local file="$TOOLS/$3"
+  local url="$1" digest="$2" name="$3"
+  local file="$TOOLS/$name"
   mkdir -p "$TOOLS"
-  [[ -f "$file" ]] || curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$file" "$1" || exit 2
-  echo "$2  $file" | shasum -a 256 -c - > /dev/null || { rm -f "$file"; echo "lint: wrong SHA-256 for $3" >&2; exit 2; }
+  [[ -f "$file" ]] || curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$file" "$url" || exit 2
+  echo "$digest  $file" | shasum -a 256 -c - > /dev/null || { rm -f "$file"; echo "lint: wrong SHA-256 for $name" >&2; exit 2; }
 }
 
 python_tools() { # a private venv with the pinned Python linters
@@ -44,6 +53,7 @@ python_tools() { # a private venv with the pinned Python linters
 
 lint_shell() {
   need shellcheck
+  counted '*.sh'
   tracked '*.sh' | tr '\n' '\0' | xargs -0 shellcheck
 }
 
@@ -63,6 +73,7 @@ lint_yaml() {
   mkdir -p "$TOOLS/$al"
   tar -xzf "$TOOLS/actionlint-$al.tar.gz" -C "$TOOLS/$al" actionlint || exit 2
   python_tools
+  counted '*.yml' '*.yaml'
   local status=0
   tracked '.github/workflows/*.yml' | tr '\n' '\0' | xargs -0 "$TOOLS/$al/actionlint" || status=1
   tracked '*.yml' '*.yaml' | tr '\n' '\0' | xargs -0 "$TOOLS/py/bin/yamllint" --strict -c lint/yamllint.yml || status=1
@@ -71,6 +82,7 @@ lint_yaml() {
 
 lint_python() {
   python_tools
+  counted '*.py'
   tracked '*.py' | tr '\n' '\0' | xargs -0 "$TOOLS/py/bin/ruff" check --no-cache --config lint/ruff.toml
 }
 
@@ -78,9 +90,10 @@ lint_python() {
 lint_javascript() {
   need node
   need npm
-  (cd lint/eslint && npm ci --no-audit --no-fund --loglevel=error > /dev/null) || exit 2
+  (cd lint/eslint && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error > /dev/null) || exit 2
   local extra=()
   [[ "$UPDATE" = 0 ]] || extra=(--suppress-all)
+  counted '*.js' '*.mjs' '*.cjs' ':!CrossPlatform/react-native-cylsearch'
   tracked '*.js' '*.mjs' '*.cjs' | grep -v '^CrossPlatform/react-native-cylsearch/' | tr '\n' '\0' |
     xargs -0 lint/eslint/node_modules/.bin/eslint -c lint/eslint/eslint.config.mjs --max-warnings 0 \
       --suppressions-location lint/eslint/eslint-suppressions.json ${extra[@]+"${extra[@]}"}
@@ -104,6 +117,7 @@ lint_swift() {
   else
     args+=(--baseline lint/swiftlint-baseline.json)
   fi
+  counted '*.swift'
   local files=() file
   while IFS= read -r file; do files+=("$file"); done < <(tracked '*.swift')
   "${run[@]}" "${args[@]}" "${files[@]}"
@@ -116,11 +130,13 @@ lint_kotlin() {
     2ce2ff952e150baf28a29cda70a363b0340b3e81a55f43e51ec5edffc3d066c1 detekt-cli.jar
   local args=(--build-upon-default-config --config lint/detekt.yml --baseline lint/detekt-baseline.xml --base-path "$ROOT")
   [[ "$UPDATE" = 0 ]] || args+=(--create-baseline)
+  counted '*.kt' '*.kts'
   "$java" -jar "$TOOLS/detekt-cli.jar" --input "$(tracked '*.kt' '*.kts' | paste -sd, -)" "${args[@]}"
 }
 
 lint_powershell() {
   need pwsh
+  counted '*.ps1'
   # PSScriptAnalyzer 1.25.0, installed once for this user when missing (the GitHub runners ship their own version).
   # shellcheck disable=SC2016 # the $ variables belong to PowerShell
   tracked '*.ps1' | pwsh -NoProfile -NonInteractive -Command '
@@ -141,6 +157,7 @@ lint_arkts() {
   local deveco="${DEVECO_HOME:-/Applications/DevEco-Studio.app/Contents}"
   local node="$deveco/tools/node/bin/node" linter="$deveco/plugins/codelinter/run/index.js"
   [[ -x "$node" && -f "$linter" ]] || { echo "lint arkts: not run, no DevEco Studio (set DEVECO_HOME)" >&2; exit 3; }
+  counted 'harmonyos/*.ets' 'harmonyos/*.ts'
   local copy
   copy="$(mktemp -d)"
   # shellcheck disable=SC2064 # expand now: the folder of this run
