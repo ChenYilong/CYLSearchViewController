@@ -1,0 +1,5 @@
+# SwiftLint's default rules (lint/README.md). Run: bash scripts/lint.sh swift
+# Off: two layout rules that fired 1078 times on 2026-12-26. Other existing findings are in swiftlint-baseline.json.
+disabled_rules:
+  - line_length
+  - trailing_comma

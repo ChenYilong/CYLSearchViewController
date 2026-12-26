@@ -1,0 +1,62 @@
+{
+  "CrossPlatform/wechat-miniprogram-cylsearch/example/miniprogram/pages/searchSecond/index.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/example/miniprogram/utils/cyl_contact_tags.js": {
+    "no-unused-vars": {
+      "count": 3
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/example/miniprogram/utils/cyl_demo_appearance.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/example/miniprogram/utils/cyl_demo_tag_list.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/example/miniprogram/utils/cyl_demo_text.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/example/miniprogram/utils/cyl_search_page.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/scripts/sync-example.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/src/core/CYLSearchResources.js": {
+    "no-unused-vars": {
+      "count": 6
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/src/cyl-search-bar/index.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/src/cyl-search-navigation-bar/index.js": {
+    "no-unused-vars": {
+      "count": 1
+    }
+  },
+  "CrossPlatform/wechat-miniprogram-cylsearch/src/cyl-search/index.js": {
+    "no-unused-vars": {
+      "count": 2
+    }
+  },
+  "harmonyos/scripts/check-ios-parity.mjs": {
+    "no-irregular-whitespace": {
+      "count": 1
+    }
+  }
+}

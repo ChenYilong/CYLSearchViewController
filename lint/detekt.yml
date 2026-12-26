@@ -1,0 +1,7 @@
+# Changes to detekt's default config (lint/README.md). Run: bash scripts/lint.sh kotlin
+# Off: two style rules that fired 1664 times on 2026-12-26. Other existing findings are in detekt-baseline.xml.
+style:
+  MagicNumber:
+    active: false
+  MaxLineLength:
+    active: false
