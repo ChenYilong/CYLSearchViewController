@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck disable=SC2009 # existing: ps output is filtered on more than the process name (lint/README.md)
 # Release RAM, macOS: close the Android emulators and the HarmonyOS emulator that no session uses.
 #
 # Usage: scripts/release-ram/stop-emulators.sh [--apply] [--keep SERIAL]... [--force]

@@ -1,0 +1,4 @@
+# yamllint "relaxed" preset (lint/README.md). Run: bash scripts/lint.sh yaml
+extends: relaxed
+rules:
+  line-length: disable
