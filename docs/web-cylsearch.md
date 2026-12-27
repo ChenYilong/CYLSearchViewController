@@ -75,8 +75,8 @@ Done except what is listed under "Open" (2026-12-27). Code: `956b8e0` and `eba3e
 
 Score 87 of 100.
 
-- TODO (8): the web tests are not in CI (`platforms.yml`, `scripts/ci-platforms.sh`, `scripts/local-ci.sh`): open pull
-  requests #108 and #109 edit these files. Add a `web` job after they merge.
+- TODO (8): the web tests are not in CI (`platforms.yml`, `scripts/ci-platforms.sh`, `scripts/local-ci.sh`): pull
+  request #108 has merged, #109 still edits these files. Add a `web` job after it merges.
 - TODO (3): the keyboard placement is not seen on a physical phone; desktop Safari is not tried.
 - TODO (2): the suggestion tags are this package's own; a web tag list belongs in CollectionViewClassifyMenu. No long
   press.
@@ -134,6 +134,9 @@ DONE (2026-12-27), code `0688078`. Publishing still waits for the owner; `"priva
   it neither confirms nor rejects the glass there. Its computed style accepts it, so the translucent fill applies.
 - README: no link leaves the package, and it says that the demo and tests are only in the repository. A publish dry
   run does not check `"private"`; a real publish would fail until it is removed.
+
+- `872c5e7`: `master` gained a Lint workflow (#108); merged, and ESLint now reads the web files as ES modules.
+  Local CI `--quick` there: 33 passed, `pwsh` not installed, macOS jobs not run.
 
 ### Screenshots (commit `0688078`)
 
