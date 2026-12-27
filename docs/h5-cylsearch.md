@@ -47,4 +47,29 @@ The web port lives in [CrossPlatform/h5-cylsearch](../CrossPlatform/h5-cylsearch
 
 ### Status
 
-Started 2026-12-27.
+Done except what is listed under "Open" (2026-12-27). Code: `956b8e0`, draft pull request
+[#110](https://github.com/ChenYilong/CYLSearchViewController/pull/110).
+
+- `npm test` in `CrossPlatform/h5-cylsearch`: 15 passed. `scripts/check-licenses.sh`: OK (10 files).
+- Driven in Chrome with real pointer and text input: focus, close, Escape, the round button, tag tap, fold and unfold,
+  submit, stop, failure, Retry, the style switch and its stored choice; no console error.
+- This Mac has "Reduce transparency" on: there the glass style shows its opaque fill, as intended. The screenshots
+  emulate that preference off.
+- License of the reference: MIT, Copyright (c) 2026 Bilal Abdullah Gürşen. No code is copied.
+
+### Screenshots
+
+- ![Liquid glass, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-search-bar-liquid-glass-chrome159-20261227.png) Liquid glass. Web (H5), Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
+- ![Flat, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-search-bar-flat-chrome159-20261227.png) Flat. Web (H5), Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
+- ![Page load, empty states and fallback](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-search-bar-states-fallback-chrome159-20261227.png) Page load, no results, and the fallback without `backdrop-filter`. Web (H5), Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
+
+### Open
+
+Score 85 of 100.
+
+- TODO (8): the H5 tests are not in CI (`platforms.yml`, `scripts/ci-platforms.sh`, `scripts/local-ci.sh`): open pull
+  requests #108 and #109 edit these files. Add an `h5` job after they merge.
+- TODO (5): the placement above the on-screen keyboard is unit tested only; not seen on a phone. Safari and Firefox are
+  not tried.
+- TODO (2): the suggestion tags are this package's own; a web tag list belongs in CollectionViewClassifyMenu. No long
+  press.
