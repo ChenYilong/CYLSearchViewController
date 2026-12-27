@@ -76,13 +76,12 @@ Done except what is listed under "Open" (2026-12-27). Code: `956b8e0` and `eba3e
 Score 85 of 100.
 
 - TODO (8): the web tests are not in CI (`platforms.yml`, `scripts/ci-platforms.sh`, `scripts/local-ci.sh`): open pull
-  requests #108 and #109 edit these files. Add an `web` job after they merge.
-- TODO (5): the placement above the on-screen keyboard is unit tested only; not seen on a phone. Safari and Firefox are
-  not tried.
+  requests #108 and #109 edit these files. Add a `web` job after they merge.
+- TODO (3): the keyboard placement is not seen on a physical phone; desktop Safari is not tried.
 - TODO (2): the suggestion tags are this package's own; a web tag list belongs in CollectionViewClassifyMenu. No long
   press.
 
-## TODO (2026-12-27): Safari, Firefox and phone keyboard tests; publish blockers
+## DONE (2026-12-27): Safari, Firefox and phone keyboard tests; publish blockers
 
 ### Context
 
@@ -116,4 +115,24 @@ Same branch and draft pull request #110. Orca task `task_d4e6fa0fea9e`. The owne
 
 ### Status
 
-In progress.
+DONE (2026-12-27), code `0688078`. Publishing still waits for the owner; `"private": true` stays.
+
+| Browser | Result |
+| --- | --- |
+| Firefox 162.0.1 (Playwright, headless) | 64 checks passed: both styles, light and dark; no console error |
+| iOS 26.5 Safari (Simulator, iPhone 17), software keyboard | Passed after a fix: bar 8 px above the keyboard, suggestions shown, both styles, light and dark |
+| iOS 26.5 Safari, touches | Round button, unfold, tag tap, close, typing, Return, failed load passed; a swipe with the keyboard open reaches the last tags |
+| Desktop Safari | Not tested; `safaridriver` gave no session on this Mac |
+
+- Bug found and fixed: on a page's first focus Safari scrolled by the keyboard height. The suggestions left the screen
+  and `innerHeight` shrank with the keyboard, so the computed inset was 0.
+- Left: after a swipe with the keyboard open the bar stays above the keyboard but rests higher than 8 px, with a band
+  of Safari's own under the page. Not tried on a physical phone.
+- README: no link leaves the package, and it says that the demo and tests are only in the repository. A publish dry
+  run does not check `"private"`; a real publish would fail until it is removed.
+
+### Screenshots (commit `0688078`)
+
+- ![Safari keyboard](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-keyboard-safari-ios265-20261227.png) Web, iOS Safari 26.5, iOS Simulator iPhone 17, iOS 26.5, host macOS 27.4; commit 0688078, 2026-12-27 NZDT.
+- ![Safari touches](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-touch-safari-ios265-20261227.png) Web, iOS Safari 26.5, iOS Simulator iPhone 17, iOS 26.5, host macOS 27.4; commit 0688078, 2026-12-27 NZDT.
+- ![Firefox](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-firefox162-20261227.png) Web, Firefox 162.0.1 (Playwright), 390x844 @3x, host macOS 27.4; commit 0688078, 2026-12-27 NZDT.
