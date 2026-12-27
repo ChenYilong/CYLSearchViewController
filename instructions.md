@@ -16,7 +16,7 @@ The content is grouped by tag. Every category below has a short summary; its ful
 
 ## Skills (tag: `skills`)
 
-`.agents/skills` holds the skills (`.claude/skills` points there). A new integrator-facing skill is also added to `.claude-plugin/plugin.json` (not exposed otherwise). Details: [docs/instructions/skills.md](docs/instructions/skills.md).
+`docs/instructions/skills` holds the skills (`.agents/skills` and `.claude/skills` point there). A new integrator-facing skill is also added to `.claude-plugin/plugin.json` (not exposed otherwise). Details: [docs/instructions/skills.md](docs/instructions/skills.md).
 
 Skills (what each is for and when to use it: the table in the tag file): `cyl-tabbar-integration`, `cyl-plus-button`, `cyl-new-project`, `cyl-api-map`, `cyl-xcode-compat`, `cyl-sub-repositories`, `cyl-license`, `cyl-task-start`, `cyl-docs`, `cyl-verify`, `cyl-ci-wait`, `cyl-simulator-run`, `cyl-api-parity`, `cyl-example-taglist`, `cyl-search-field`, `cyl-resources`, `cyl-dark-mode`, `cyl-fix-in-core`, `cyl-naming`, `cyl-commit`, `cyl-accessibility-i18n`, `cyl-harmonyos-setup`, `swift-api-design-guidelines`, `swift-language`, `swift-concurrency`, `swift-testing`, `swift-architecture`, `uikit`, `uikit-layouting`, `cyl-scripts`.
 
@@ -159,8 +159,8 @@ Skills (what each is for and when to use it: the table in the tag file): `cyl-ta
 
 ## Memory: read before learn-codebase (tag: `memory`)
 
-- **Before running claude-mem's learn-codebase, or exporting or committing its output, read [docs/learn-codebase/README.md](docs/learn-codebase/README.md) in full.**
-- Notes live in one stable set, `docs/learn-codebase/notes/`, updated in place with no dates in names; every request names `OUTPUT_DIR` and `SKILLS_DIR` and a mode (weekly, or release <tag>). Skills are updated while reading and reach the mirror and the Claude plugin (guide sections 8 to 10). The repository is public: remove private information and mark unverified claims first.
+- **Before running claude-mem's learn-codebase, or exporting or committing its output, read [docs/instructions/learn-codebase/README.md](docs/instructions/learn-codebase/README.md) in full.**
+- Notes live in one stable set, `docs/instructions/learn-codebase/notes/`, updated in place with no dates in names; every request names `OUTPUT_DIR` and `SKILLS_DIR` and a mode (weekly, or release <tag>). Skills are updated while reading and reach the mirror and the Claude plugin (guide sections 8 to 10). The repository is public: remove private information and mark unverified claims first.
 - Details: [docs/instructions/memory.md](docs/instructions/memory.md).
 
 ## Finding the document a prompt refers to (tag: `docs-lookup`)

@@ -5,7 +5,7 @@ description: "Use when a demo or example needs a table-view-like grouped list (s
 
 # Grouped example lists as tag lists
 
-Full rule: [docs/instructions/example-demos.md](../../../docs/instructions/example-demos.md) (tag: `example-demos`).
+Full rule: [docs/instructions/example-demos.md](../../example-demos.md) (tag: `example-demos`).
 
 ## Steps
 

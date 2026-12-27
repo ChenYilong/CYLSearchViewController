@@ -5,7 +5,7 @@ description: "Use when changing dependencies, the iOS example project, ios.yml o
 
 # The iOS example and CI use Swift Package Manager
 
-Full rule: [docs/instructions/example-demos.md](../../../docs/instructions/example-demos.md), "The iOS example and CI use SwiftPM".
+Full rule: [docs/instructions/example-demos.md](../../example-demos.md), "The iOS example and CI use SwiftPM".
 
 1. Add or move a dependency as a package reference with `from:` in `CYLSearchExample.xcodeproj`, on the app target only.
    At e2b43c20 the project holds two local package references (`.` for the core, and `CYLSearchExample/Packages/ExampleDependencies`, which names

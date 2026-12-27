@@ -5,7 +5,7 @@ description: "Use every time a task has to wait for a CI result (pushed commit, 
 
 # Wait for CI by running it locally
 
-Full rule: [docs/instructions/ci-cd.md](../../../docs/instructions/ci-cd.md) (tag `ci-cd` in `AGENTS.md`).
+Full rule: [docs/instructions/ci-cd.md](../../ci-cd.md) (tag `ci-cd` in `AGENTS.md`).
 
 1. List the jobs of the running workflow from `.github/workflows/*.yml` (read the file).
 2. Start the local equivalent of each job in the background with a log (table in `ci-cd.md`); use your own simulator only.
@@ -39,11 +39,11 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
 - Pull git over HTTP/1.1 (priority over HTTP/2): `git -c http.version=HTTP/1.1 <clone|fetch|pull|push>`, or `git config http.version HTTP/1.1` in the repository; HTTP/2 streams are cancelled while large repositories download. See docs/instructions/git.md, "Pull git over HTTP/1.1" (tags `git` and `ci-cd`).
 
 > 2026-12-04: after every commit and push, check the unfinished runs of all open pull requests and stop or report the useless ones
-> ([ci-cd.md](../../../docs/instructions/ci-cd.md), "Stop CI runs that no longer mean anything").
+> ([ci-cd.md](../../ci-cd.md), "Stop CI runs that no longer mean anything").
 
 ## Before CI/CD work, and how to report (2026-12-07)
 
-- Read [ci-cd.md](../../../docs/instructions/ci-cd.md) in full before any CI/CD operation (workflow, run, environment, secret, release,
+- Read [ci-cd.md](../../ci-cd.md) in full before any CI/CD operation (workflow, run, environment, secret, release,
   publish); once per task while it is unchanged.
 - The `gh` login has the `workflow` scope: create the `release` environment (required reviewer: the owner; deployment policies `master`
   and `[0-9]*.[0-9]*.[0-9]*`) and add workflow files to `master` yourself, on this machine. Do not stage them for the owner.
@@ -59,7 +59,7 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
 
 ## Local CI before GitHub CI, posted on the pull request (2026-12-10)
 
-1. Read [ci-cd.md](../../../docs/instructions/ci-cd.md) in full before any CI operation.
+1. Read [ci-cd.md](../../ci-cd.md) in full before any CI operation.
 2. With every push for CI, run `bash scripts/local-ci.sh` in the background (`--quick`: Ubuntu jobs only, when there is no Xcode).
 3. Fix every local failure and rerun until local CI is all green, before GitHub CI reports; push the fixes in one batch.
 4. Post the table: `gh pr comment <n> --body-file build/local-ci/summary.md` (a new comment per pushed head).
@@ -69,7 +69,7 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
 
 ## Simulator work in the dry run: simslim first (2026-12-18)
 
-Read [ci-cd.md](../../../docs/instructions/ci-cd.md) in full first. Simulator steps of `bash scripts/local-ci.sh` and your own debugging
+Read [ci-cd.md](../../ci-cd.md) in full first. Simulator steps of `bash scripts/local-ci.sh` and your own debugging
 or screenshots use `simslim` first (`which simslim`; else `brew install mobai-app/tap/simslim`, arm64 Homebrew). Screenshots:
 `xcrun simctl io`. `scripts/local-ci.sh` creates, slims and deletes its own simulator: slim and stop only a simulator you created, never another session's. Report which steps used `simslim`. Rule: `ci-cd.md`, "Simulators in a local CI dry run".
 
@@ -84,7 +84,7 @@ or screenshots use `simslim` first (`which simslim`; else `brew install mobai-ap
 
 ## Release version floor (2026-12-16)
 
-- A release version (the tag, hence every platform package) must be at least the version on line 3 of `CYLTabBarController.podspec` on the master branch of CYLTabBarController. `scripts/release.sh` and `scripts/publish-platforms.sh` run (the `Release` workflow step is pending, see ci-cd.md) `scripts/check-min-release-version.sh <x.y.z>` and stop below it, or when it cannot read the file. Test: `bash scripts/test-min-release-version.sh`. Details: [ci-cd.md](../../../docs/instructions/ci-cd.md), "Release version floor".
+- A release version (the tag, hence every platform package) must be at least the version on line 3 of `CYLTabBarController.podspec` on the master branch of CYLTabBarController. `scripts/release.sh` and `scripts/publish-platforms.sh` run (the `Release` workflow step is pending, see ci-cd.md) `scripts/check-min-release-version.sh <x.y.z>` and stop below it, or when it cannot read the file. Test: `bash scripts/test-min-release-version.sh`. Details: [ci-cd.md](../../ci-cd.md), "Release version floor".
 
 ## Simulators in a local CI dry run (2026-12-18)
 

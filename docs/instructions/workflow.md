@@ -38,7 +38,7 @@ it passes. Checklist: the `cyl-task-start` skill.
 
 0. **Read the rules that changed since the session began** (added 2026-11-18): other sessions edit `AGENTS.md`,
    `instructions.md` and the skills while this one runs. `git pull`, then
-   `git log --since=<session start> -p -- AGENTS.md instructions.md .agents/skills`, and apply what changed.
+   `git log --since=<session start> -p -- AGENTS.md instructions.md docs/instructions/skills`, and apply what changed.
 1. **Check other sessions first.** List the other sessions (for example
    `ListAgents`) and read their tasks, usually marked `TODO` at the top of each
    session. If no session is editing the same branch, go on. If one is, check
