@@ -98,8 +98,9 @@ lint_javascript() {
   (cd lint/eslint && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error > /dev/null) || exit 2
   local extra=()
   [[ "$UPDATE" = 0 ]] || extra=(--suppress-all)
-  counted '*.js' '*.mjs' '*.cjs' ':!CrossPlatform/react-native-cylsearch'
-  tracked '*.js' '*.mjs' '*.cjs' | grep -v '^CrossPlatform/react-native-cylsearch/' | tr '\n' '\0' |
+  local files=('*.js' '*.mjs' '*.cjs' ':!CrossPlatform/react-native-cylsearch') # counted and linted
+  counted "${files[@]}"
+  tracked "${files[@]}" | tr '\n' '\0' |
     xargs -0 lint/eslint/node_modules/.bin/eslint -c lint/eslint/eslint.config.mjs --max-warnings 0 \
       --suppressions-location lint/eslint/eslint-suppressions.json ${extra[@]+"${extra[@]}"}
 }
