@@ -49,3 +49,16 @@ test('the keyboard is up also when a panned page reads no inset', () => {
   assert.equal(CYLSearchBarState.keyboardShown(0, false, 714, 307), false);
   assert.equal(CYLSearchBarState.keyboardShown(0, true, 714, 357, 2), false);
 });
+
+test('a swipe past the page end with the keyboard up is scrolled back, nothing else is', () => {
+  assert.equal(CYLSearchBarState.overscrollBack(416, 714, 298, 298, 377), 337);
+  assert.equal(CYLSearchBarState.overscrollBack(337, 714, 377, 377, 377), undefined);
+  assert.equal(CYLSearchBarState.overscrollBack(200, 714, 514, 377, 377), undefined);
+  assert.equal(CYLSearchBarState.overscrollBack(0, 714, 714, 340, 377), undefined);
+});
+
+test('an offset that only repeats the scroll does not count (a panned iOS Safari)', () => {
+  assert.equal(CYLSearchBarState.keyboardInset(632, 377, 83, 1, 83), 255);
+  assert.equal(CYLSearchBarState.keyboardInset(377, 377, 337, 1, 337), 0);
+  assert.equal(CYLSearchBarState.keyboardInset(844, 508, 100, 1, 0), 236);
+});

@@ -36,11 +36,13 @@ export class CYLSearchBarState {
 
   /**
    * The height of the on-screen keyboard over the layout viewport, in px; 0 while the page is pinch zoomed,
-   * whose smaller visual viewport is not a keyboard.
+   * whose smaller visual viewport is not a keyboard. Once panned, iOS Safari reports an offset equal to the page's
+   * scroll although fixed elements are not moved by it, so such an offset does not count.
    */
-  static keyboardInset(layoutHeight, visualHeight, visualOffsetTop, scale = 1) {
+  static keyboardInset(layoutHeight, visualHeight, visualOffsetTop, scale = 1, scrollY = 0) {
     if (scale > 1.01) return 0;
-    return Math.max(0, Math.round(layoutHeight - visualHeight - visualOffsetTop));
+    const offsetTop = Math.abs(visualOffsetTop - scrollY) <= 1 ? 0 : visualOffsetTop;
+    return Math.max(0, Math.round(layoutHeight - visualHeight - offsetTop));
   }
 
   /**
@@ -49,6 +51,16 @@ export class CYLSearchBarState {
    */
   static keyboardShown(inset, focused, focusHeight, visualHeight, scale = 1) {
     return inset > 0 || (focused && scale <= 1.01 && focusHeight - visualHeight > 100);
+  }
+
+  /**
+   * Where to scroll back to after iOS Safari let a swipe run past the page's end with the keyboard up: its layout
+   * viewport then equals a visual one lower than the keyboard leaves. Undefined when there is nothing to undo.
+   */
+  static overscrollBack(scrollY, scrollHeight, layoutHeight, visualHeight, openHeight) {
+    const overscrolled = openHeight - visualHeight > 1 && layoutHeight <= visualHeight + 1
+      && scrollY + layoutHeight >= scrollHeight - 1;
+    return overscrolled ? Math.max(0, scrollHeight - openHeight) : undefined;
   }
 
   /**
