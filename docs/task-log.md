@@ -6003,6 +6003,8 @@ decided). Found by name search in the pinned sources, not by building against th
 - The tab bar mirror resolves to 1.101.2 (was 1.100.6), which the library requires.
 - Screenshot 2026-12-27, `a36bcee`, four looks: ![H5 page in the example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-webview-styles-iphone17-ios265-20261227.png)
 - Screenshot 2026-12-27, `a36bcee`, search: ![focus, keyboard, submit](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-webview-search-iphone17-ios265-20261227.png)
+- Tests (iPhone 17, iOS 26.5): 304 run, 13 skipped, 1 failure (the menu row count, 14); after updating that test,
+  `CYLSearchExampleSearchTests` 10 of 10. The whole suite was not run a second time.
 - Seen: on focus iOS pans the page up, so the title and the style switch (and with the accessory bar, their place above the
   suggestions) leave the screen; a swipe brings them back. Not patched in the host.
 
