@@ -34,16 +34,12 @@ use another one (for example `xcode-27`) without editing the workflow.
 
 ## Sibling dependency
 
-The Podfile uses `pod 'CYLTableViewPlaceHolder', :path => '../CYLTableViewPlaceHolder'`.
-`scripts/ci-checkout-dependencies.sh` clones
-`https://github.com/ChenYilong/CYLTableViewPlaceHolder` there when the folder is
-missing and keeps an existing folder. `CYL_PLACEHOLDER_REF` picks a branch, tag
-or commit; the default is the repository's default branch.
+The example takes CYLTableViewPlaceHolder and the other sibling libraries through Swift Package Manager; CI clones no
+sibling folder (`scripts/ci-checkout-dependencies.sh`, for the removed Podfile, was deleted on 2026-12-27).
 
 ## Run locally
 
 ```sh
-scripts/ci-checkout-dependencies.sh
 scripts/check-public-api-comments.sh
 scripts/ci-build-core.sh
 rm -rf build && scripts/ci-build-example.sh build

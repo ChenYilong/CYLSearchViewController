@@ -62,7 +62,6 @@ authority when it differs.
 | `ci-platforms.sh` | The Linux jobs of `platforms.yml` | CI, or one platform locally | `harmonyos\|android\|flutter\|react-native\|miniprogram`; the Android run retries only a Robolectric download error | Add a function and a `case` arm; add the job to `platforms.yml` and `local-ci.sh` |
 | `ci-changes.sh` | The `changes` job: is the change documents only | A workflow's first job | `<workflow file>`; env `GH_TOKEN`, `GITHUB_REPOSITORY`, `HEAD_SHA`, `BEFORE`, `BASE_SHA`, `GITHUB_EVENT_NAME` | Edit the path rules in `ci-docs-only.sh` |
 | `ci-docs-only.sh` | Decides whether the change between two commits is documents only | Called by `ci-changes.sh` | `<reference commit> <head commit>` | Edit the document paths; rerun `test-ci-docs-only.sh` |
-| `ci-checkout-dependencies.sh` | Checks out the sibling dependencies for the iOS CI jobs | `ios.yml` | none | Edit the dependency list |
 | `ci-build-core.sh` | Swift Package Manager build of the core (iOS Simulator) | Checking the core builds | none (macOS) | Edit the destination or scheme |
 | `ci-build-example.sh` | Builds or analyzes the iOS example | `ios.yml`, or locally on macOS | `[build\|analyze] [extra xcodebuild settings...]` | Edit the default settings |
 | `ci-spm.sh` | SPM-only app check with a cold package cache and size report | SPM slimming work (macOS) | none | Edit the report |

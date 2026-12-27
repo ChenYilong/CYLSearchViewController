@@ -1,6 +1,4 @@
-// CYLTagButton's base class, CYLAnimatedItemView, is in the CYLAnimatedItem module: imported here so that the
-// generated CYLSearchExample-Swift.h can declare this class, whose method returns a CYLTagButton (CI on bb261ce:
-// "use of undeclared identifier 'CYLSVGADemoTagButton'" in CYLSearchDemoMenuViewController.m).
+// CYLTagButton's base class, CYLAnimatedItemView, is in the CYLAnimatedItem module.
 import CYLAnimatedItem
 import CollectionViewClassifyMenu
 import UIKit
@@ -8,8 +6,8 @@ import UIKit
 /**
  * The animated icon and title of the SVGA demo above the Examples list: a `CYLTagButton` (CollectionViewClassifyMenu,
  * the one icon + title + animated icon component) whose `animationURL` is an `.svga` file, drawn by
- * CYLTabBarController's animation engine (the `CYLAnimatedItem/SVGA` engine subspec the example's Podfile
- * adds; the core adds none), so the example uses no SVGA player itself.
+ * CYLTabBarController's animation engine (the `SVGA` package trait the example's `ExampleDependencies`
+ * package asks for; the core adds none), so the example uses no SVGA player itself.
  */
 @objc(CYLSVGADemoTagButton)
 final class CYLSVGADemoTagButton: NSObject {

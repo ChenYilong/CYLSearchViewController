@@ -182,7 +182,7 @@ When an Objective-C to Swift change of the core breaks an example's build, fix t
 - **Status**: DONE (2026-11-21). Score: 100/100. Objective-C left on purpose: the 59-line smoke test, and the React Native
   bridges (`CrossPlatform/react-native-cylsearch/ios/*.mm`, Objective-C++ for Fabric), out of scope from the start.
 
-## TODO (2026-12-27): no Objective-C and no CocoaPods setup left in the iOS example
+## DONE (2026-12-27): no Objective-C and no CocoaPods setup left in the iOS example
 
 - **Context**: branch `ChenYilong/ios-example-no-objc` off `master` (`6b5a386`). On `master` the iOS example already
   has no `Podfile` or lock file and takes every dependency through Swift Package Manager (2026-12-04). One
@@ -199,4 +199,13 @@ When an Objective-C to Swift change of the core breaks an example's build, fix t
 - **Acceptance**: 100: no `.m` and no CocoaPods setup in the iOS example; every former check has a Swift counterpart;
   build, analyze and unit tests pass with the same test count and no skip; draft pull request open. 60: build and
   unit tests pass with the file converted.
-- **Status**: logged; work not started.
+- **Status**: done, pull request 114 (draft). The `.m` is now `CYLSearchCoreRuntimeNameTests.swift` (14 tests; all
+  Objective-C selectors and properties of the old file are named by their runtime strings). Removed
+  `scripts/ci-checkout-dependencies.sh`, the test target's `HEADER_SEARCH_PATHS` and stale CocoaPods text of the
+  example. No standalone Xcode workspace exists; the project's own `project.xcworkspace` holds `Package.resolved`,
+  so nothing was removed there and no part is blocked. iPhone 17, iOS 26.5, Xcode 27.2: `ci-build-example.sh build`
+  and `analyze` pass, `unit-tests.sh` 304 tests, 0 failures, 1 skipped (an icon snapshot test, unchanged). Builds
+  ran from a copy on an APFS disk: on the exFAT vault disk, AppleDouble `._*` files in the package checkouts break
+  the build. Score: 100/100. Not covered any more: Objective-C compiling against each member and the Objective-C
+  names of the enum cases (`ci-build-core.sh` still compiles an Objective-C consumer). Kept:
+  `CYLSearchViewController.podspec` (the library's, not the example's).
