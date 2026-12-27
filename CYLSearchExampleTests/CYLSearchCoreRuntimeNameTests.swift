@@ -5,7 +5,7 @@
 //  The core's public API as the Objective-C runtime sees it (docs/swift-migration.md). Objective-C callers use these
 //  names, so each member is named by its Objective-C string: `#selector` would follow a renamed `@objc` name and hide
 //  the break. It replaces the Objective-C smoke test; that Objective-C can import the generated header is compiled by
-//  `scripts/ci-build-core.sh`.
+//  `scripts/ci-build-core.sh`. The behaviour tests are in CYLSearchCoreBehaviorTests.swift.
 //
 
 import CYLBottomSearchBar
@@ -16,138 +16,9 @@ import UIKit
 import XCTest
 
 /**
- * A search controller delegate that records the strings and has no rows.
- */
-private final class CYLSearchControllerSmokeDelegate: NSObject, CYLSearchControllerDelegate {
-    var strings: [String] = []
-
-    func searchController(_ searchController: CYLSearchController, updateResultsFor searchString: String) {
-        strings.append(searchString)
-    }
-
-    func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int { 0 }
-
-    func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell { UITableViewCell() }
-}
-
-/**
- * The behaviour of the core's main types, and the API fence of their Objective-C names.
+ * The API fence of the Objective-C names of the core's types.
  */
 final class CYLSearchCoreRuntimeNameTests: XCTestCase {
-
-    func testSearchBarView() {
-        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 320, height: 56))
-        bar.placeholder = "Search"
-        bar.text = "IDG"
-        bar.showsCancelButton = true
-        bar.cancelButtonTitle = "Cancel"
-        bar.fieldBackgroundColor = .secondarySystemBackground
-        bar.navigationIcon = .none
-        bar.layoutIfNeeded()
-        XCTAssertEqual(bar.text, "IDG")
-        XCTAssertEqual(bar.placeholder, "Search")
-        XCTAssertNotNil(bar.textField)
-        XCTAssertFalse(bar.cancelButton.isHidden)
-        XCTAssertGreaterThan(bar.sizeThatFits(CGSize(width: 320, height: CGFloat.greatestFiniteMagnitude)).height, 0)
-    }
-
-    func testSearchView() {
-        let searchView = CYLSearchView(frame: CGRect(x: 0, y: 0, width: 390, height: 844))
-        searchView.suggestionCacheName = "CYLSearchCoreRuntimeNameTests"
-        searchView.suggestions = ["Swift", "Objective-C"]
-        searchView.showsSuggestionCacheHeader = false
-        searchView.clearSuggestionCache()
-        searchView.searchBarView.text = "Swift"
-        searchView.searchBarView(searchView.searchBarView, textDidChange: "Swift")
-        XCTAssertEqual(searchView.suggestionsTableView.numberOfRows(inSection: 0), 1)
-        searchView.searchBarViewSearchButtonClicked(searchView.searchBarView)
-        XCTAssertEqual(searchView.suggestionCache?.cachedQueries().first, "Swift")
-        searchView.clearSuggestionCache()
-        XCTAssertEqual(searchView.suggestionCache?.cachedQueries().count, 0)
-    }
-
-    func testSearchTableViewController() {
-        let screen = CYLSearchTableViewController(style: .plain)
-        screen.showsSearchBar = true
-        screen.hidesSearchBarWhenEmptyViewShowing = true
-        screen.hidesSearchBarInitially = false
-        XCTAssertNil(screen.searchController, "nothing before the view loads")
-        screen.loadViewIfNeeded()
-        XCTAssertNotNil(screen.searchController)
-        XCTAssertIdentical(screen.tableView.tableHeaderView, screen.searchBar)
-        screen.showEmptyView(text: "None", detailText: nil)
-        XCTAssertTrue(screen.isEmptyViewShowing)
-        XCTAssertNil(screen.tableView.tableHeaderView)
-        screen.hideEmptyView()
-        XCTAssertIdentical(screen.tableView.tableHeaderView, screen.searchBar)
-        screen.showsSearchBar = false
-        XCTAssertNil(screen.searchBar)
-        XCTAssertNil(screen.searchController)
-    }
-
-    func testSearchController() {
-        XCTAssertEqual(NSStringFromClass(CYLSearchController.self), "CYLSearchController")
-        XCTAssertTrue(CYLSearchController.isSubclass(of: UIViewController.self))
-        let contents = UITableViewController(style: .plain)
-        let navigation = UINavigationController(rootViewController: contents)
-        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        let window = scene.map(UIWindow.init(windowScene:)) ?? UIWindow()
-        window.frame = CGRect(x: 0, y: 0, width: 402, height: 874)
-        window.rootViewController = navigation
-        window.makeKeyAndVisible()
-        contents.loadViewIfNeeded()
-
-        let search = CYLSearchController(contentsViewController: contents)
-        let delegate = CYLSearchControllerSmokeDelegate()
-        search.searchResultsDelegate = delegate
-        let launchView = UIView()
-        search.launchView = launchView
-        search.dimmingColor = .black
-        search.supportsSwipeToDismissSearch = true
-        search.alwaysShowsSearchResultsController = false
-        search.installSearchBar(asHeaderOf: contents.tableView)
-        // The history hook: the built-in store of CYLSearchResources, set as the controller's historyStore.
-        let history = CYLSearchResources.suggestionCache(policy: .userDefaults, name: "CYLObjectiveCSmoke")
-        XCTAssertNotNil(history)
-        search.historyStore = history
-        XCTAssertIdentical(search.historyStore, history)
-        history?.removeAllQueries()
-        XCTAssertTrue((search.searchBar as AnyObject) is CYLSearchBarView)
-        XCTAssertIdentical(contents.tableView.tableHeaderView, search.searchBar)
-        XCTAssertIdentical(search.launchView, launchView)
-        XCTAssertEqual(search.dimmingColor, .black)
-        XCTAssertTrue(search.supportsSwipeToDismissSearch)
-        XCTAssertFalse(search.isActive)
-
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
-        search.setActive(true, animated: false)
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
-        XCTAssertTrue(search.isActive)
-        XCTAssertEqual(delegate.strings.first, "")
-        search.searchBar.text = "Obj"
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
-        XCTAssertEqual(delegate.strings.last, "Obj")
-        search.showEmptyView(text: "None", detailText: nil, buttonTitle: nil, buttonAction: nil)
-        XCTAssertTrue(search.isEmptyViewShowing)
-        search.hideEmptyView()
-        XCTAssertGreaterThan(search.searchBarMaxY, 0)
-        search.setActive(false, animated: false)
-        XCTAssertFalse(search.isActive)
-
-        let withTable = CYLSearchController(contentsViewController: contents, resultsTableViewStyle: .grouped)
-        XCTAssertNotNil(withTable.tableView)
-        let withResults = CYLSearchController(contentsViewController: contents, resultsViewController: UIViewController())
-        XCTAssertNil(withResults.tableView)
-        withResults.install(in: contents.navigationItem)
-        XCTAssertIdentical(contents.navigationItem.titleView, withResults.searchBar)
-        window.rootViewController = nil
-        window.isHidden = true
-    }
-
-    func testResources() {
-        XCTAssertGreaterThan(CYLSearchResources.localizedString(forKey: "search.cancel").count, 0)
-        XCTAssertEqual(CYLSearchResources.localizedString(forKey: "search.cancel", language: "zh-Hans"), "取消")
-    }
 
     // MARK: - API fence (docs/qmui-search-controller.md, "Merge design", phase 0)
 
@@ -409,21 +280,24 @@ final class CYLSearchCoreRuntimeNameTests: XCTestCase {
             "searchController:willShowEmptyView:",
         ])
     }
+}
 
-    // MARK: - Runtime lookups
+// MARK: - Runtime lookups
+
+private extension CYLSearchCoreRuntimeNameTests {
 
     /**
      * Each name is a declared property with a getter; the `readWrite` ones have a setter too. An accessor renamed with
      * its own `@objc(...)` is not in the property's attributes, so those are listed in `renamedAccessors`.
      */
-    private static let renamedAccessors = [
+    static let renamedAccessors = [
         "secureTextEntry": (getter: "isSecureTextEntry", setter: "setSecureTextEntry:"),
         "iconified": (getter: "isIconified", setter: "setIconified:"),
         "isActive": (getter: "isActive", setter: "setActive:"),
     ]
 
-    private func assertProperties(of type: AnyClass, readOnly: [String] = [], readWrite: [String] = [],
-                                  file: StaticString = #filePath, line: UInt = #line) {
+    func assertProperties(of type: AnyClass, readOnly: [String] = [], readWrite: [String] = [],
+                          file: StaticString = #filePath, line: UInt = #line) {
         for name in readOnly + readWrite {
             guard let property = class_getProperty(type, name) else {
                 XCTFail("\(type) has no property \(name)", file: file, line: line)
@@ -441,25 +315,25 @@ final class CYLSearchCoreRuntimeNameTests: XCTestCase {
         }
     }
 
-    private func assertInstances(_ type: AnyClass, respondTo selectors: [String],
-                                 file: StaticString = #filePath, line: UInt = #line) {
+    func assertInstances(_ type: AnyClass, respondTo selectors: [String],
+                         file: StaticString = #filePath, line: UInt = #line) {
         for name in selectors {
             XCTAssertTrue(class_respondsToSelector(type, NSSelectorFromString(name)), "\(type) \(name)",
                           file: file, line: line)
         }
     }
 
-    private func assertClass(_ type: AnyClass, respondTo selectors: [String],
-                             file: StaticString = #filePath, line: UInt = #line) {
+    func assertClass(_ type: AnyClass, respondTo selectors: [String],
+                     file: StaticString = #filePath, line: UInt = #line) {
         for name in selectors {
             XCTAssertNotNil(class_getClassMethod(type, NSSelectorFromString(name)), "\(type) +\(name)",
                             file: file, line: line)
         }
     }
 
-    private func assertProtocol(_ proto: Protocol, requires required: [String] = [],
-                                declaresOptional optional: [String] = [],
-                                file: StaticString = #filePath, line: UInt = #line) {
+    func assertProtocol(_ proto: Protocol, requires required: [String] = [],
+                        declaresOptional optional: [String] = [],
+                        file: StaticString = #filePath, line: UInt = #line) {
         for (selectors, isRequired) in [(required, true), (optional, false)] {
             for name in selectors {
                 let method = protocol_getMethodDescription(proto, NSSelectorFromString(name), isRequired, true)
