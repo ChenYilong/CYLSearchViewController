@@ -55,7 +55,8 @@ Native on iOS moves it in the keyboard's own animation (`CylsearchKeyboardRiderV
 has no keyboard curve). The opaque strip takes its own taps on every platform. The mini program's animation and strip tap handling are
 UNVERIFIED on a running build, and so are React Native's strip taps on Android since cdb9ee1b. On HarmonyOS, snapshot
 bursts (no video; the duration was not measured) caught one mid-move frame as the keyboard opened and one as it
-closed; in the opening frame the tab bar was also drawn at the top left of the screen. The iOS move is measured below.
+closed; in the opening frame the keyboard covered the lower part of the field and the tab bar was also drawn at the top left
+of the screen. The iOS move is measured below.
 
 - ![BottomSearchBar on Android at cdb9ee1b](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-pr107-20261224.png) Android 14 (API 34) emulator 1080x2400, three-button navigation, JDK 17 Gradle build, host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-24 NZDT.
 - ![BottomSearchBar on Android, font scale 2 and hidden tab bar](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/bottom-search-bar-android-api34-font-hidden-pr107-20261224.png) Android 14 (API 34) emulator 1080x2400, three-button navigation, JDK 17 Gradle build (hidden tab bar: a temporary build, not committed), host Windows 11 Pro 10.0.22631; commit cdb9ee1b, 2026-12-24 NZDT.
