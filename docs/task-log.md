@@ -21,6 +21,7 @@ begins and becomes `DONE` when it ends.
   message, podspec parity, licence, resolve and mirror checks pass.
 - Status (2026-12-28): 60 reached. Left: the Xcode part of local CI, the pull request and merge, the iOS run on the merged head,
   the tag.
+- TODO (after the tag): update `CrossPlatform/flutter_cylsearch/README.md` line 71 ("none does yet") and `docs/bottom-search-bar.md` line 163, which become false with the tag (the plugin still asks from "0.1.5"; neither file is in the mirror).
 
 ## TODO (2026-12-27): Android and Flutter dependency pins, pub.dev login (branch `release/1.110.0`)
 
