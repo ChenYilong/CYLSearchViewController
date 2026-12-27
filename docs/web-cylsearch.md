@@ -128,8 +128,7 @@ DONE (2026-12-27), code `0688078`. Publishing still waits for the owner; `"priva
 
 - Bug found and fixed: on a page's first focus Safari scrolled by the keyboard height. The suggestions left the screen
   and `innerHeight` shrank with the keyboard, so the computed inset was 0.
-- Left: after a swipe with the keyboard open the bar stays above the keyboard but rests 16 px over the visible page's
-  bottom, not 8, with a band of Safari's own under the page. Not tried on a physical phone.
+- Left: not tried on a physical phone.
 - Firefox: the Playwright build draws no `backdrop-filter` at all, not even on a plain `div`, headless or headed, so
   it neither confirms nor rejects the glass there. Its computed style accepts it, so the translucent fill applies.
 - README: no link leaves the package, and it says that the demo and tests are only in the repository. A publish dry
@@ -144,7 +143,7 @@ DONE (2026-12-27), code `0688078`. Publishing still waits for the owner; `"priva
 - ![Safari touches](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-touch-safari-ios265-20261227.png) Web, iOS Safari 26.5, iOS Simulator iPhone 17, iOS 26.5, host macOS 27.4; commit 0688078, 2026-12-27 NZDT.
 - ![Firefox](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-firefox162-20261227.png) Web, Firefox 162.0.1 (Playwright), 390x844 @3x, host macOS 27.4; commit 0688078, 2026-12-27 NZDT.
 
-## TODO (2026-12-27): 8 px above the keyboard after a swipe
+## DONE (2026-12-27): 8 px above the keyboard after a swipe
 
 - Context: same branch and draft pull request #110, Orca task `task_a0505fb99c76`.
 - Requirements: the bar sits 8 px above the keyboard also after a swipe; rerun the iOS 26.5 Safari keyboard check with a
@@ -153,4 +152,10 @@ DONE (2026-12-27), code `0688078`. Publishing still waits for the owner; `"priva
   the keyboard open the bar sits 16 px above the visible bottom. Fix it to 8 px, rerun the iOS 26.5 Safari keyboard check
   with a screenshot, and keep PR 110 a draft with private true. Publish nothing."
 - Acceptance: 100: 8 px measured before and after a swipe, both styles, screenshot linked; 60: measured in one style.
-- Status: in progress.
+- Status: DONE (2026-12-27), code `20016c1`. In the Simulator the bar is 8 px over the keyboard when it opens, after a
+  swipe to the end and part way back, in both styles (measured, and seen). Two causes: a panned Safari reports the scroll
+  as a viewport offset, which also hid the bar behind the keyboard part way through a scroll; a swipe past the page's end
+  shrinks the visible area, which the component now scrolls back. Desktop Safari and a physical phone: untested. Firefox
+  blur: unverified.
+
+![8 px over the keyboard](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-keyboard-gap-safari-ios265-20261227.png) Web, iOS Safari 26.5, iOS Simulator iPhone 17, iOS 26.5, host macOS 27.4; commit 20016c1, 2026-12-27 NZDT.
