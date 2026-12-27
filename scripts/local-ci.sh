@@ -152,7 +152,12 @@ platform_step "Lint yaml: scripts/lint.sh yaml" "$(need python3)" bash scripts/l
 platform_step "Lint python: scripts/lint.sh python" "$(need python3)" bash scripts/lint.sh python
 platform_step "Lint javascript: scripts/lint.sh javascript" "$(need node npm)" bash scripts/lint.sh javascript
 platform_step "Lint swift: scripts/lint.sh swift" "$([[ "$(uname -s)" = Darwin ]] || need docker)" bash scripts/lint.sh swift
-platform_step "Lint kotlin: scripts/lint.sh kotlin" "$(need java)" bash scripts/lint.sh kotlin
+# JDK 17 first: lint.sh kotlin takes JAVA_HOME's java, and the java on PATH can be the macOS stub without a JDK.
+[ -n "${JAVA_HOME:-}" ] || JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null || true)
+export JAVA_HOME
+JDK_MISSING=""
+"${JAVA_HOME:+$JAVA_HOME/bin/}java" -version > /dev/null 2>&1 || JDK_MISSING="no JDK (set JAVA_HOME)"
+platform_step "Lint kotlin: scripts/lint.sh kotlin" "$JDK_MISSING" bash scripts/lint.sh kotlin
 platform_step "Lint powershell: scripts/lint.sh powershell" "$(need pwsh)" bash scripts/lint.sh powershell
 DEVECO_MISSING=""
 [[ -d "${DEVECO_HOME:-/Applications/DevEco-Studio.app/Contents}/plugins/codelinter" ]] || DEVECO_MISSING="no DevEco Studio"
@@ -174,7 +179,6 @@ step "labels: scripts/check-screenshot-labels.sh" sh scripts/check-screenshot-la
 step "Platform changes (scripts/ci-changes.sh)" env HEAD_SHA="$HEAD_SHA" bash scripts/ci-changes.sh platforms.yml
 platform_step "HarmonyOS logic and text checks" "$(need node)" bash scripts/ci-platforms.sh harmonyos
 ANDROID_MISSING=$(android_missing)
-[ -n "${JAVA_HOME:-}" ] || JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null || true)
 [ -n "${ANDROID_HOME:-}" ] || { [ ! -d "$HOME/Library/Android/sdk" ] || ANDROID_HOME="$HOME/Library/Android/sdk"; }
 export JAVA_HOME ANDROID_HOME
 platform_step "Android build and unit tests" "$ANDROID_MISSING" bash scripts/ci-platforms.sh android
