@@ -44,6 +44,7 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
 
     private lateinit var addressBar: CYLSearchBarView
     private var webView: WebView? = null
+    private var pageContainer: FrameLayout? = null
     private var coordinator: CYLSearchPageLoadCoordinator? = null
     private var searchView: CYLSearchView? = null
 
@@ -74,6 +75,7 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
         val container = FrameLayout(context).apply {
             addView(web, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         }
+        pageContainer = container
         coordinator = CYLSearchPageLoadCoordinator(container, web, addressBar).apply {
             retryHandler = { loadRequested() }
             refreshHandler = { loadRequested() }
@@ -83,10 +85,12 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
             orientation = LinearLayout.VERTICAL
             addView(addressBar, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             addView(container, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
-            // The page ends above the tab bar: a web view is not one of the lists the base page pads.
-            cylEndAboveTabBar(this, listOf(container))
         }
     }
+
+    // A web view is not one of the lists the base page pads, and padding it would not move its page: its container ends
+    // above the tab bar.
+    override fun viewsEndingAboveTabBar(content: View) = listOfNotNull<ViewGroup>(pageContainer)
 
     override fun onDestroyView() {
         searchView?.let {
@@ -99,6 +103,7 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
         coordinator = null
         webView?.destroy()
         webView = null
+        pageContainer = null
         super.onDestroyView()
     }
 
@@ -172,7 +177,7 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
             Thread.sleep(1000)
             return WebResourceResponse("text/html", "utf-8", 404, "Not Found", emptyMap(), ByteArray(0).inputStream())
         }
-        val rows = (1..60).joinToString("") { "<p>$name · ${row.replace("%lu", it.toString())}</p>" }
+        val rows = (1..60).joinToString("") { "<p>$name · ${row.format(it)}</p>" }
         val page = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>" +
             "<meta name=color-scheme content='light dark'><body>$rows"
         return WebResourceResponse("text/html", "utf-8", SlowStream(page.toByteArray()))

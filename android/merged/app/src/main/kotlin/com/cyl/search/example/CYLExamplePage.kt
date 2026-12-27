@@ -67,6 +67,11 @@ abstract class CYLExamplePage : Fragment() {
     open val listsEndAboveTabBar: Boolean = true
 
     /**
+     * The views of `content` that end above the tab bar: its lists.
+     */
+    open fun viewsEndingAboveTabBar(content: View): List<ViewGroup> = content.cylScrollingViews()
+
+    /**
      * The first-level search bar in the toolbar (null without `searchStyleKey`).
      */
     var firstLevelBar: com.cyl.search.CYLSearchBarView? = null
@@ -130,7 +135,7 @@ abstract class CYLExamplePage : Fragment() {
             addView(plate, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             cylSetBackdropSource(column, plate)
-            if (listsEndAboveTabBar) cylEndAboveTabBar(this, content.cylScrollingViews())
+            if (listsEndAboveTabBar) cylEndAboveTabBar(this, viewsEndingAboveTabBar(content))
         }
     }
 
@@ -170,13 +175,19 @@ internal fun View.cylScrollingViews(): List<ViewGroup> = when {
 internal fun cylEndAboveTabBar(page: View, views: List<ViewGroup>) {
     val own = views.map { it.paddingBottom }
     views.forEach { it.clipToPadding = false }
+    fun end(covered: Int) = views.forEachIndexed { index, view -> view.updatePadding(bottom = own[index] + covered) }
     ViewCompat.setOnApplyWindowInsetsListener(page) { _, insets ->
         val covered = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-        views.forEachIndexed { index, view -> view.updatePadding(bottom = own[index] + covered) }
+        page.setTag(R.id.cyl_demo_covered_bottom, covered)
+        end(covered)
         insets
     }
-    // A page pushed after the insets were last sent asks for them again.
-    page.doOnAttach { ViewCompat.requestApplyInsets(it) }
+    page.doOnAttach { attached ->
+        // A pushed page is not sent the insets on every system (seen on API 34): it starts with what the page it lies in got.
+        generateSequence(attached.parent) { it.parent }.filterIsInstance<View>()
+            .firstNotNullOfOrNull { it.getTag(R.id.cyl_demo_covered_bottom) as? Int }?.let(::end)
+        ViewCompat.requestApplyInsets(attached)
+    }
 }
 
 /**
