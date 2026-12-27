@@ -62,14 +62,14 @@ Done except what is listed under "Open" (2026-12-27). Code: `956b8e0` and `eba3e
 - License of the reference: MIT, Copyright (c) 2026 Bilal Abdullah Gürşen. No code is copied.
 
 - `eba3eb3`, after review: `document.createElement('cyl-search-bar')` works, taps in the fade reach the list (only the
-  opaque strip takes them; checked in Chrome, light and dark), and tag widths are rounded up. The demo draws no fade, so
-  the screenshots of `956b8e0` still show it.
+  opaque strip takes them; checked in Chrome, light and dark), and tag widths are rounded up.
+- `8478e3e`: renamed to web. The screenshots below were retaken at this commit.
 
 ### Screenshots
 
-- ![Liquid glass, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-liquid-glass-chrome159-20261227.png) Liquid glass. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
-- ![Flat, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-flat-chrome159-20261227.png) Flat. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
-- ![Page load, empty states and fallback](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-states-fallback-chrome159-20261227.png) Page load, no results, and the fallback without `backdrop-filter`. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
+- ![Liquid glass, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-liquid-glass-chrome159-20261227.png) Liquid glass. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 8478e3e, 2026-12-27 NZDT.
+- ![Flat, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-flat-chrome159-20261227.png) Flat. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 8478e3e, 2026-12-27 NZDT.
+- ![Page load, empty states and fallback](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-states-fallback-chrome159-20261227.png) Page load, no results, and the fallback without `backdrop-filter`. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 8478e3e, 2026-12-27 NZDT.
 
 ### Open
 
