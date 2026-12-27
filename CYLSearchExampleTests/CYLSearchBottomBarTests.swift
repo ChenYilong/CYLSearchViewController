@@ -790,16 +790,6 @@ final class CYLSearchBottomBarTests: XCTestCase {
             let top = window.convert(shown, from: window.screen.coordinateSpace).minY
             return top < bottom - 0.5 ? top - 8 : bottom - 16
         }
-        // What the fallback works from, and which constraint holds the bar.
-        func printState(_ when: String) {
-            let keyboard = bar.bottomBar?.keyboard
-            let held = page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom && $0.isActive }
-            print("CYLSheetState \(when) sheet=\(page.view.convert(page.view.bounds, to: window)) "
-                + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) turned=\(isTurned(page.view)) "
-                + "keyboard=\(window.convert(shown, from: window.screen.coordinateSpace)) "
-                + "dockedOverlap=\(keyboard?.dockedOverlap ?? -1) "
-                + "held=\(held?.secondItem === page.view.keyboardLayoutGuide ? "guide" : "frame") constant=\(held?.constant ?? 0)")
-        }
         func assertOverTheKeyboard() {
             let deadline = Date(timeIntervalSinceNow: 10)
             while abs(bar.convert(bar.bounds, to: window).maxY - expected()) > 0.5 && Date() < deadline { spin(0.5) }
@@ -814,9 +804,9 @@ final class CYLSearchBottomBarTests: XCTestCase {
         try XCTSkipUnless(window.bounds.width > window.bounds.height, "this simulator does not rotate the app")
         assertOverTheKeyboard()
         rotate(to: .portrait)
-        printState("turned back")
+        printSheetState("turned back", page: page, bar: bar, keyboard: shown)
         spin(1)
-        printState("a second later")
+        printSheetState("a second later", page: page, bar: bar, keyboard: shown)
         assertOverTheKeyboard()
     }
 
@@ -1350,13 +1340,23 @@ final class CYLSearchBottomBarTests: XCTestCase {
         // grew past the button before the change; that is not this test's subject.
         let large = UIContentSizeCategory.large
         let largest = UIContentSizeCategory.accessibilityExtraExtraExtraLarge
-        let expected: [(UIContentSizeCategory, CGFloat, CGRect, CGRect)] = [
-            (large, 44, CGRect(x: -8, y: 0, width: 44, height: 44), CGRect(x: 50, y: 4, width: 256, height: 36)),
-            (large, 32, CGRect(x: 8, y: 0, width: 44, height: 32), CGRect(x: 64, y: 6, width: 250, height: 20)),
-            (largest, 44, CGRect(x: 8, y: 0, width: 84, height: 44), CGRect(x: 104.667, y: 6, width: 207.333, height: 32)),
-            (largest, 32, CGRect(x: 8, y: -6, width: 84, height: 44), CGRect(x: 104, y: 6, width: 210, height: 20)),
+        let expected = [
+            BarFrames(category: large, height: 44,
+                      button: CGRect(x: -8, y: 0, width: 44, height: 44),
+                      field: CGRect(x: 50, y: 4, width: 256, height: 36)),
+            BarFrames(category: large, height: 32,
+                      button: CGRect(x: 8, y: 0, width: 44, height: 32),
+                      field: CGRect(x: 64, y: 6, width: 250, height: 20)),
+            BarFrames(category: largest, height: 44,
+                      button: CGRect(x: 8, y: 0, width: 84, height: 44),
+                      field: CGRect(x: 104.667, y: 6, width: 207.333, height: 32)),
+            BarFrames(category: largest, height: 32,
+                      button: CGRect(x: 8, y: -6, width: 84, height: 44),
+                      field: CGRect(x: 104, y: 6, width: 210, height: 20)),
         ]
-        for (row, (category, height, button, field)) in expected.enumerated() {
+        for (row, wantedFrames) in expected.enumerated() {
+            let (category, height) = (wantedFrames.category, wantedFrames.height)
+            let (button, field) = (wantedFrames.button, wantedFrames.field)
             window.traitOverrides.preferredContentSizeCategory = category
             let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 100, width: 390, height: height))
             bar.navigationImage = UIImage(systemName: "slider.horizontal.3")
@@ -1397,6 +1397,28 @@ final class CYLSearchBottomBarTests: XCTestCase {
         bar.text = "a"
         XCTAssertFalse(bar.showsCancelButton)
     }
+}
+
+@MainActor
+private extension CYLSearchBottomBarTests {
+    // What the fallback works from, and which constraint holds the bar.
+    func printSheetState(_ when: String, page: UIViewController, bar: CYLSearchBarView, keyboard shown: CGRect) {
+        let keyboard = bar.bottomBar?.keyboard
+        let held = page.view.constraints.first { $0.firstItem === bar && $0.firstAttribute == .bottom && $0.isActive }
+        print("CYLSheetState \(when) sheet=\(page.view.convert(page.view.bounds, to: window)) "
+            + "guide=\(page.view.keyboardLayoutGuide.layoutFrame) turned=\(isTurned(page.view)) "
+            + "keyboard=\(window.convert(shown, from: window.screen.coordinateSpace)) "
+            + "dockedOverlap=\(keyboard?.dockedOverlap ?? -1) "
+            + "held=\(held?.secondItem === page.view.keyboardLayoutGuide ? "guide" : "frame") constant=\(held?.constant ?? 0)")
+    }
+}
+
+// The frames of the bar's button and field at one text size and bar height.
+private struct BarFrames {
+    let category: UIContentSizeCategory
+    let height: CGFloat
+    let button: CGRect
+    let field: CGRect
 }
 
 // The end frame of the last keyboard UIKit showed while this lives.

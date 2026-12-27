@@ -204,36 +204,8 @@ final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView,
     private func apply(_ arguments: [String: Any]) {
         // The Flutter app's brightness, whatever the system setting is.
         container.overrideUserInterfaceStyle = (arguments["brightness"] as? String) == "dark" ? .dark : .light
-        // Results: a list sets the data source (and reloads the rows when it changed); null removes it.
-        let results = arguments["results"] as? [String]
-        if results != appliedResults {
-            appliedResults = results
-            resultsDataSource.results = results ?? []
-            if results == nil {
-                searchView.resultsDataSource = nil
-            } else if searchView.resultsDataSource == nil {
-                searchView.resultsDataSource = resultsDataSource
-            } else {
-                searchView.reloadResults()
-            }
-        }
-        // Refresh: the handler only reports the pull to Dart, which calls `endRefreshing` when it is done.
-        let refreshEnabled = arguments["refreshEnabled"] as? Bool ?? false
-        if refreshEnabled != (searchView.refreshHandler != nil) {
-            if refreshEnabled {
-                searchView.refreshHandler = { [weak channel] in
-                    channel?.invokeMethod("refresh", arguments: nil)
-                }
-            } else {
-                searchView.refreshHandler = nil
-            }
-            refreshOnEdge = false
-        }
-        let onEdge = arguments["refreshTriggerMode"] as? String == "onEdge"
-        if let handler = searchView.refreshHandler, onEdge != refreshOnEdge {
-            refreshOnEdge = onEdge
-            CYLSearchView.setRefreshHandler(handler, for: searchView.resultsTableView, triggerMode: onEdge ? .onEdge : .anywhere)
-        }
+        applyResults(arguments["results"] as? [String])
+        applyRefresh(arguments)
         if let suggestions = arguments["suggestions"] as? [String] { searchView.suggestions = suggestions }
         searchView.suggestionStyle = (arguments["suggestionStyle"] as? String) == "tags" ? .tags : .list
         searchView.searchBarView.placeholder = arguments["placeholder"] as? String
@@ -258,20 +230,7 @@ final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView,
         searchView.scrimColor = color(arguments["scrimColor"])
         searchView.supportsSwipeToDismissSearch = arguments["supportsSwipeToDismissSearch"] as? Bool ?? false
         searchView.noResultsText = (arguments["noResultsText"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-        // The address page (docs/web-view-support.md). The URL field preset first and once, when Dart turns it on, so
-        // `selectsAllOnFocus` and `isURLField` sent beside it win; without a value they keep what the bar has.
-        let urlFieldInput = arguments["urlFieldInput"] as? Bool ?? false
-        if urlFieldInput && !appliedURLFieldInput { searchView.searchBarView.applyURLFieldInput() }
-        appliedURLFieldInput = urlFieldInput
-        if let selects = arguments["selectsAllOnFocus"] as? Bool { searchView.searchBarView.selectsAllOnFocus = selects }
-        if let isURLField = arguments["isURLField"] as? Bool { searchView.searchBarView.isURLField = isURLField }
-        // The setters of the two sections, their title and the hold filter the list again: only a changed value is set.
-        let listsSections = arguments["showsHistoryAndSuggestionsLaunchView"] as? Bool ?? false
-        if listsSections != searchView.showsHistoryAndSuggestionsLaunchView { searchView.showsHistoryAndSuggestionsLaunchView = listsSections }
-        let sectionTitle = arguments["suggestionsSectionTitle"] as? String
-        if sectionTitle != searchView.suggestionsSectionTitle { searchView.suggestionsSectionTitle = sectionTitle }
-        let holdsLaunchView = arguments["showsLaunchViewUntilTextChanges"] as? Bool ?? false
-        if holdsLaunchView != searchView.showsLaunchViewUntilTextChanges { searchView.showsLaunchViewUntilTextChanges = holdsLaunchView }
+        applyAddressPage(arguments)
     }
 
     private func color(_ value: Any?) -> UIColor? {
@@ -315,6 +274,62 @@ final class CYLFlutterSearchView: NSObject, @preconcurrency FlutterPlatformView,
             return
         }
         channel.invokeMethod("didSelectResult", arguments: ["result": result.text, "index": result.index])
+    }
+}
+
+// The parts of `apply(_:)` with their own conditions.
+@MainActor
+private extension CYLFlutterSearchView {
+    func applyResults(_ results: [String]?) {
+        // Results: a list sets the data source (and reloads the rows when it changed); null removes it.
+        if results != appliedResults {
+            appliedResults = results
+            resultsDataSource.results = results ?? []
+            if results == nil {
+                searchView.resultsDataSource = nil
+            } else if searchView.resultsDataSource == nil {
+                searchView.resultsDataSource = resultsDataSource
+            } else {
+                searchView.reloadResults()
+            }
+        }
+    }
+
+    func applyRefresh(_ arguments: [String: Any]) {
+        // Refresh: the handler only reports the pull to Dart, which calls `endRefreshing` when it is done.
+        let refreshEnabled = arguments["refreshEnabled"] as? Bool ?? false
+        if refreshEnabled != (searchView.refreshHandler != nil) {
+            if refreshEnabled {
+                searchView.refreshHandler = { [weak channel] in
+                    channel?.invokeMethod("refresh", arguments: nil)
+                }
+            } else {
+                searchView.refreshHandler = nil
+            }
+            refreshOnEdge = false
+        }
+        let onEdge = arguments["refreshTriggerMode"] as? String == "onEdge"
+        if let handler = searchView.refreshHandler, onEdge != refreshOnEdge {
+            refreshOnEdge = onEdge
+            CYLSearchView.setRefreshHandler(handler, for: searchView.resultsTableView, triggerMode: onEdge ? .onEdge : .anywhere)
+        }
+    }
+
+    func applyAddressPage(_ arguments: [String: Any]) {
+        // The address page (docs/web-view-support.md). The URL field preset first and once, when Dart turns it on, so
+        // `selectsAllOnFocus` and `isURLField` sent beside it win; without a value they keep what the bar has.
+        let urlFieldInput = arguments["urlFieldInput"] as? Bool ?? false
+        if urlFieldInput && !appliedURLFieldInput { searchView.searchBarView.applyURLFieldInput() }
+        appliedURLFieldInput = urlFieldInput
+        if let selects = arguments["selectsAllOnFocus"] as? Bool { searchView.searchBarView.selectsAllOnFocus = selects }
+        if let isURLField = arguments["isURLField"] as? Bool { searchView.searchBarView.isURLField = isURLField }
+        // The setters of the two sections, their title and the hold filter the list again: only a changed value is set.
+        let listsSections = arguments["showsHistoryAndSuggestionsLaunchView"] as? Bool ?? false
+        if listsSections != searchView.showsHistoryAndSuggestionsLaunchView { searchView.showsHistoryAndSuggestionsLaunchView = listsSections }
+        let sectionTitle = arguments["suggestionsSectionTitle"] as? String
+        if sectionTitle != searchView.suggestionsSectionTitle { searchView.suggestionsSectionTitle = sectionTitle }
+        let holdsLaunchView = arguments["showsLaunchViewUntilTextChanges"] as? Bool ?? false
+        if holdsLaunchView != searchView.showsLaunchViewUntilTextChanges { searchView.showsLaunchViewUntilTextChanges = holdsLaunchView }
     }
 }
 
