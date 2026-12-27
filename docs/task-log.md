@@ -5978,3 +5978,18 @@ decided). Found by name search in the pinned sources, not by building against th
   through the full-page rider and the list at its end behave as expected; after filtering at the end, hiding the keyboard
   moves the rows about 240 pt in one frame (not fixed). Flat: the button overlaps the field by about 3 pt and Flutter cuts
   the ends of its title. Pictures published (commit 4c6766b). Open: a page inside a `KeyboardAvoidingView` (`raised`).
+
+## TODO (2026-12-27): open the H5 cylsearch page in CYLWebViewController from the iOS example (item 118)
+
+- Branch: `feat/h5-webview-demo`, based on `ChenYilong/cylsearchviewcontroller-task` (pull request 110, the H5 port).
+- Context: the H5 port lives in `CrossPlatform/h5-cylsearch` (pull request 110, not merged). The owner wants to test it
+  inside the current iOS example.
+- Requirements: one demo page in `CYLSearchExample` that opens the H5 page in CYLWebViewController; small change; no edit
+  of the H5 code, CYLWebViewController or CYLTabBarController; build and run on iPhone 17, iOS 26.5; labelled screenshots
+  in light and dark, liquid glass and flat; one draft pull request.
+- Prompt (verbatim, English): "Owner request (item 118): integrate the CYLWebViewController library in the example, so the
+  H5 version of cylsearch can be tested inside the current example."
+- Acceptance: 100 = the page opens from the demo menu, both styles in light and dark seen on the simulator, field focus,
+  typing and submit tried, unit tests pass, screenshots published and labelled, draft pull request open. 60 = the page
+  opens and renders in the simulator and the pull request is open.
+- Status: in progress.
