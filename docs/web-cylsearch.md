@@ -143,3 +143,14 @@ DONE (2026-12-27), code `0688078`. Publishing still waits for the owner; `"priva
 - ![Safari keyboard](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-keyboard-safari-ios265-20261227.png) Web, iOS Safari 26.5, iOS Simulator iPhone 17, iOS 26.5, host macOS 27.4; commit 0688078, 2026-12-27 NZDT.
 - ![Safari touches](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-touch-safari-ios265-20261227.png) Web, iOS Safari 26.5, iOS Simulator iPhone 17, iOS 26.5, host macOS 27.4; commit 0688078, 2026-12-27 NZDT.
 - ![Firefox](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-firefox162-20261227.png) Web, Firefox 162.0.1 (Playwright), 390x844 @3x, host macOS 27.4; commit 0688078, 2026-12-27 NZDT.
+
+## TODO (2026-12-27): 8 px above the keyboard after a swipe
+
+- Context: same branch and draft pull request #110, Orca task `task_a0505fb99c76`.
+- Requirements: the bar sits 8 px above the keyboard also after a swipe; rerun the iOS 26.5 Safari keyboard check with a
+  screenshot; the pull request stays a draft, `"private": true` stays, nothing is published.
+- Prompt (verbatim; English): "Owner rule: the bar sits a fixed 8 px above the keyboard. Your report: after a swipe with
+  the keyboard open the bar sits 16 px above the visible bottom. Fix it to 8 px, rerun the iOS 26.5 Safari keyboard check
+  with a screenshot, and keep PR 110 a draft with private true. Publish nothing."
+- Acceptance: 100: 8 px measured before and after a swipe, both styles, screenshot linked; 60: measured in one style.
+- Status: in progress.
