@@ -5,6 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-27): track the work left after merged pull requests (branch `chore/todo-after-merges-27-dec`)
+
+- Context: pull request 108 was merged on 2026-12-27 (`6b5a386`). Pull request 109 and CollectionViewClassifyMenu pull request 99 are to be added when merged. The checklist is the description of the draft pull request of this branch.
+- Requirements: read the description, comments and unresolved review threads of each merged pull request; list every missing point as a numbered checkbox with its source; one new branch and one draft pull request; do not merge; do not start an item before the owner confirms the list; do not touch pull requests 107, 110 and 111.
+- Prompt (verbatim, relayed by the coordinator; the original is English): "Owner instruction (room message 9b20968f): for each open PR that gets merged, read its description and its comments; find reviewed-but-unresolved comments; identify every missing point as \"## TODO\" with \"- [ ] task number\" lines; move all pending tasks into the description of ONE new branch and ONE draft PR that tracks what is left. Then read that PR's description and start on its to-do items. Mark it as draft, not ready for review. Do not merge it."
+- Prompt (English): the original is English.
+- Acceptance: 100 = every merged pull request named above is covered and every item is done or signed off by the owner; 60 = the draft pull request lists the points of pull request 108.
+- Status (2026-12-27): list of pull request 108 written; items not started, waiting for the owner's confirmation.
+
 ## TODO (2026-12-26): lint for every platform and language (branch `ci/platform-lint`)
 
 - Context: the research is `docs/Lint-Rules-Research.md` of ChenYilong/CYLDeallocBlockExecutor (version 10, read in full). Today only ShellCheck on `scripts/*.sh`, `flutter analyze` (plugin and bottom bar) and ESLint of the React Native package run in CI. SonarCloud already analyses with "Sonar way comprehensive" for every language and the "Sonar way" gate (public API, 2026-12-26).
