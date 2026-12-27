@@ -311,9 +311,7 @@ TODO:
   stores both blocks as block objects (the two casts) and both examples build with it unchanged. On iPhone 15 iOS 17.5,
   React Native and Flutter, the bar shows in liquid glass and FlatDesign, liquid glass tabs switch, and a tap on the plus
   button highlights its title but opens no page. On iOS 26.5 (React Native) the plus page opens in liquid glass, and the
-  title under the plus button is whole in FlatDesign. ![React Native tab bar on iOS 17.5, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-rn-pr898-20261225.png)
-  The picture shows the React Native example only: iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit 100404d with
-  CYLTabBarController b7791ed7 and d591ae28; 2026-12-25 NZDT.
+  title under the plus button is whole in FlatDesign. ![React Native tab bar on iOS 17.5, before and after](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-rn-pr898-20261225.png) The picture shows the React Native example only: iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit 100404d with CYLTabBarController b7791ed7 and d591ae28; 2026-12-25 NZDT.
   In liquid glass on 17.5 the plus button covers the top of its title.
 - TODO, FlatDesign, not only iOS 17.5: a tap on a tab or the plus button moves the highlight but the page stays. Also with
   the pinned `1.101.1`, so not from pull request 898; not compared with its master or the native example. Seen on iOS 17.5
@@ -339,9 +337,7 @@ TODO:
   in liquid glass a tap on the plus button gives no highlight, no page and no log line from `didSelectControl:` or from the
   plus page branch of `didSelectViewController:` (also at the centre of its accessibility frame), while FlatDesign, iOS 17.5
   and React Native work; not compared with an unpatched build. Not checked: VoiceOver, a plus button
-  that does not report taps, disabled tabs, iPad, a real device, the library's tests. ![Tap results on iOS 17.5 with the patched host view](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-step2-20261225.png)
-  React Native and Flutter examples, iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit ef6feb4 with
-  CYLTabBarController bdcb4527 plus the patch; 2026-12-25 NZDT.
+  that does not report taps, disabled tabs, iPad, a real device, the library's tests. ![Tap results on iOS 17.5 with the patched host view](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/tabbar-ios175-step2-20261225.png) React Native and Flutter examples, iOS Simulator, iPhone 15, iOS 17.5; Xcode 27.2, host macOS 27.4; commit ef6feb4 with CYLTabBarController bdcb4527 plus the patch; 2026-12-25 NZDT.
 
 ## Verified in liquid glass (2026-12-23, simulators)
 
