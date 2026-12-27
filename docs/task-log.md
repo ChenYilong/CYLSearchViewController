@@ -6005,6 +6005,9 @@ decided). Found by name search in the pinned sources, not by building against th
 - Screenshot 2026-12-27, `a36bcee`, search: ![focus, keyboard, submit](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-webview-search-iphone17-ios265-20261227.png)
 - Tests (iPhone 17, iOS 26.5): 304 run, 13 skipped, 1 failure (the menu row count, 14); after updating that test,
   `CYLSearchExampleSearchTests` 10 of 10. The whole suite was not run a second time.
+- The 13 skips: 12 "no software keyboard on this simulator", 1 `CYL_ICON_SHOTS not set`; no engine skip, `lottie-spm`
+  is still resolved. `Package.resolved` also moves `rive-ios` from 6.32.0 to 6.32.1.
+- Score: 90 of 100. Missing: `scripts/local-ci.sh` not run (6); the whole suite not rerun after the test fix (4).
 - Seen: on focus iOS pans the page up, so the title and the style switch (and with the accessory bar, their place above the
   suggestions) leave the screen; a swipe brings them back. Not patched in the host.
 
