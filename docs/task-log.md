@@ -5992,4 +5992,23 @@ decided). Found by name search in the pinned sources, not by building against th
 - Acceptance: 100 = the page opens from the demo menu, both styles in light and dark seen on the simulator, field focus,
   typing and submit tried, unit tests pass, screenshots published and labelled, draft pull request open. 60 = the page
   opens and renders in the simulator and the pull request is open.
-- Status: in progress.
+- Status: done except the items below (pictures made at `a36bcee`).
+- Library: CYLWebViewController pinned by revision `40ad0a7f` (2026-12-15). `master` and the only tag, 1.101.2, need iOS 17;
+  the example stays at iOS 15.0. That revision has no `CYLOfflinePackage`, so the page is served by a scheme handler in
+  the example, and a revision pin is an exception to the "by version" rule of the iOS example.
+- The library depends on this repository, so the local package overrides it only when the checkout folder is named
+  `CYLSearchViewController`. In a folder with another name (for example a worktree) package resolution fails with
+  "multiple packages ... declare targets with a conflicting name". SwiftPM also warns that this identity overlap will
+  become an error in a future version.
+- The tab bar mirror resolves to 1.101.2 (was 1.100.6), which the library requires.
+- Screenshot 2026-12-27, `a36bcee`, four looks: ![H5 page in the example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-webview-styles-iphone17-ios265-20261227.png)
+- Screenshot 2026-12-27, `a36bcee`, search: ![focus, keyboard, submit](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-webview-search-iphone17-ios265-20261227.png)
+- Seen: on focus iOS pans the page up, so the title and the style switch (and with the accessory bar, their place above the
+  suggestions) leave the screen; a swipe brings them back. Not patched in the host.
+
+TODO:
+- Merge after pull request 110 (the H5 page itself).
+- Move to a tagged CYLWebViewController version that supports iOS 15, or decide to raise the example to iOS 17.
+- Decide what to do about the focus panning (H5 page or host).
+- The WeChat mini program copy of this example page: not made (a web view page there is the Windows session's work).
+- Not tried: a physical device.
