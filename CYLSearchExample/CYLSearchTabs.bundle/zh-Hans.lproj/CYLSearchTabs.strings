@@ -26,3 +26,4 @@
 "demo.style.hint" = "在液态玻璃与扁平之间切换标签栏和标签列表";
 "demo.bottomSearchBar" = "底部搜索栏";
 "demo.bottomSearchBar.reverse" = "倒序排列";
+"demo.h5" = "网页视图中的 H5 搜索栏";

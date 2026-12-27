@@ -1,5 +1,5 @@
 {
-  "originHash" : "5b1983305c0daa85772f5204ac8934030735c361a4050f04e637012942cef4fa",
+  "originHash" : "d0bb1792359b9a483a875da753bdad44b6cb39c27bfcd656d0e119f1f56e8f6c",
   "pins" : [
     {
       "identity" : "collectionviewclassifymenu-swift",
@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/ChenYilong/CYLTabBarController-Swift.git",
       "state" : {
-        "revision" : "f72ee86a64394eeb6a177c4fc3e358fdc6753418",
-        "version" : "1.100.6"
+        "revision" : "2a7b3d39fead272949829d1407dadc298a65068c",
+        "version" : "1.101.2"
       }
     },
     {
@@ -35,6 +35,14 @@
       "state" : {
         "revision" : "3b9806ae8273d5b40e32c4bc2f0c782dda2550c5",
         "version" : "2.0.4"
+      }
+    },
+    {
+      "identity" : "cylwebviewcontroller",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/ChenYilong/CYLWebViewController.git",
+      "state" : {
+        "revision" : "40ad0a7fd72bccc665a59737140431eddda6dfb7"
       }
     },
     {
@@ -51,8 +59,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/rive-app/rive-ios.git",
       "state" : {
-        "revision" : "964cdee02262651f991a5bd21703f546d804e393",
-        "version" : "6.32.0"
+        "revision" : "a81bc04167f53d33cf1947d8d2a05f428edbce81",
+        "version" : "6.32.1"
       }
     },
     {
