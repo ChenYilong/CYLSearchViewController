@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CYLSearch H5 demo</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"><div class="wave one"></div><div class="wave two"></div></div>
+<header>
+  <h1></h1>
+  <div class="switch" role="group">
+    <button type="button" data-style="liquidGlass">Liquid Glass</button>
+    <button type="button" data-style="flat"></button>
+  </div>
+</header>
+<main>
+  <ul id="list"></ul>
+  <cyl-search-tags id="tags" hidden></cyl-search-tags>
+  <div id="placeholder" class="placeholder" role="status" hidden>
+    <span class="art" aria-hidden="true"></span>
+    <p></p>
+    <button type="button" id="retry" hidden></button>
+  </div>
+</main>
+<cyl-search-bar bottom-fade-color="none" navigation-image="assets/slider-horizontal.svg"></cyl-search-bar>
+<script type="module" src="app.js"></script>
+</body>
+</html>

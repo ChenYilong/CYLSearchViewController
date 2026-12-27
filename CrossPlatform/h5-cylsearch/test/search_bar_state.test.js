@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { CYLSearchBarState } from '../src/core/CYLSearchBarState.js';
+
+test('at rest the round button leads and no close button shows', () => {
+  const state = new CYLSearchBarState();
+  state.hasNavigationButton = true;
+  assert.equal(state.showsNavigationButton, true);
+  assert.equal(state.showsCloseButton, false);
+});
+
+test('focus or a query swaps the round button for the close button', () => {
+  for (const change of [{ focused: true }, { value: 'a' }]) {
+    const state = Object.assign(new CYLSearchBarState(), { hasNavigationButton: true }, change);
+    assert.equal(state.showsNavigationButton, false);
+    assert.equal(state.showsCloseButton, true);
+  }
+});
+
+test('a bar without a round button never shows one', () => {
+  assert.equal(new CYLSearchBarState().showsNavigationButton, false);
+});
+
+test('background-style is flat or, by default, liquid glass', () => {
+  assert.equal(CYLSearchBarState.backgroundStyle('flat'), 'flat');
+  assert.equal(CYLSearchBarState.backgroundStyle('FLAT'), 'flat');
+  for (const value of ['liquidGlass', 'liquidglass', null, undefined, 'other']) {
+    assert.equal(CYLSearchBarState.backgroundStyle(value), 'liquidGlass');
+  }
+});
+
+test('the keyboard inset is what the visual viewport lost at the bottom, not a pinch zoom', () => {
+  assert.equal(CYLSearchBarState.keyboardInset(844, 844, 0), 0);
+  assert.equal(CYLSearchBarState.keyboardInset(844, 508, 0), 336);
+  assert.equal(CYLSearchBarState.keyboardInset(844, 508, 100), 236);
+  assert.equal(CYLSearchBarState.keyboardInset(844, 422, 0, 2), 0);
+});
