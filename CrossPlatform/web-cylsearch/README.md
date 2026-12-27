@@ -1,6 +1,6 @@
 # cyl-search-web
 
-CYLSearchViewController for the web: the [BottomSearchBar style](../../docs/bottom-search-bar.md) of the search bar as
+CYLSearchViewController for the web: the [BottomSearchBar style](https://github.com/ChenYilong/CYLSearchViewController/blob/master/docs/bottom-search-bar.md) of the search bar as
 a custom element, in two looks. Plain ES modules and shadow DOM: no dependency, no build step. Not published to npm
 (`"private": true`).
 
@@ -11,7 +11,10 @@ a custom element, in two looks. Plain ES modules and shadow DOM: no dependency, 
 | `core/CYLSearchPageLoadState.js` | `CYLSearchPageLoadState` | The load of a page; bound to the bar it shows the progress and a stop button |
 | `core/CYLSearchResources.js` | `CYLSearchResources` | Strings in English, Japanese, Simplified and Traditional Chinese; the iOS bundle's images |
 
-## Run
+## Demo and tests
+
+The demo and the tests are not in the npm package. In a clone of
+[the repository](https://github.com/ChenYilong/CYLSearchViewController), folder `CrossPlatform/web-cylsearch`:
 
 ```sh
 npm start   # python3 -m http.server 8123; open http://127.0.0.1:8123/example/

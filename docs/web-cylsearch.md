@@ -81,3 +81,39 @@ Score 85 of 100.
   not tried.
 - TODO (2): the suggestion tags are this package's own; a web tag list belongs in CollectionViewClassifyMenu. No long
   press.
+
+## TODO (2026-12-27): Safari, Firefox and phone keyboard tests; publish blockers
+
+### Context
+
+Same branch and draft pull request #110. Orca task `task_d4e6fa0fea9e`. The owner wants these tests done before a publish.
+
+### Requirements
+
+1. Safari test of the web component (iOS Simulator Safari, iPhone 17, iOS 26.5, when no real Safari is free).
+2. Firefox test (Playwright) of the same demo.
+3. Phone keyboard: in the Simulator's Safari the bar stays above the keyboard and the page pans, in both styles.
+4. Labelled screenshots of each in the image repository.
+5. Fix the publish blockers in the README (a link leaving the package; `npm start` and `npm test` of folders that are
+   not shipped). `"private": true` stays until the owner says publish. No real `npm publish`.
+6. The pull request stays a draft.
+
+### Prompt (verbatim; English)
+
+> The owner answered: first finish Safari, Firefox and phone keyboard tests, then publish. Please do, on the PR 110
+> branch: (1) Safari: test the web component in Safari, using the iOS Simulator Safari (iPhone 17, iOS 26.5) if no real
+> Safari is free on the Mac; (2) Firefox: test in Firefox (Playwright) on the same demo; (3) phone keyboard: in the iOS
+> Simulator Safari, open the search field and check the bar stays above the keyboard and the page pans, in both styles.
+> Screenshot each, label it, and put the pictures in ChenYilong/ChenYilong under CYLSearchViewController/docs/assets/.
+> Also fix the three publish blockers on the branch, but keep private true until the owner says publish: the README links
+> to a file outside the package, and the README names npm start and npm test whose folders are not shipped. Report the
+> results per browser. Keep PR 110 a draft: do not merge, do not mark it ready. Do not run a real npm publish.
+
+### Acceptance
+
+- 100: requirements 1 to 6, every behaviour checked in each browser, screenshots labelled and linked.
+- 60: a screenshot and a stated result per browser, keyboard case included.
+
+### Status
+
+In progress.
