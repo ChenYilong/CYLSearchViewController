@@ -5994,7 +5994,7 @@ decided). Found by name search in the pinned sources, not by building against th
   On the draft, the `pull_request` runs of `8a7b857` ended `skipped`. Score 90. TODO: macOS jobs not run (5); the ready-for-review
   start not seen (5). In this checkout on an external volume, three quick steps fail on `._` files; a clean worktree passes.
 
-## TODO (2026-12-27): category and platform record of the instruction files (item 137)
+## DONE (2026-12-27): category and platform record of the instruction files (item 137)
 
 - Context: branch `docs/instruction-categories` from the head of pull request 109 (`1fbb928b`, open), which already moved
   the skills and learn-codebase into `docs/instructions`. Pull requests 110 to 112 belong to other sessions.
@@ -6011,4 +6011,5 @@ decided). Found by name search in the pinned sources, not by building against th
   content names one. If nothing matches, do not add a platform."
 - Acceptance: 100 = every file in the record with category and platform, links resolve, agent files at 200 lines or fewer,
   draft pull request open; 60 = record written and pushed.
-- Status (2026-12-27): started.
+- Status (2026-12-27): table in `docs/instructions/meta.md`; `AGENTS.md` 180, `instructions.md` 180, `CLAUDE.md` 4 lines before
+  and after; relative links resolve; draft pull request 113 on pull request 109. Score 100. No local CI run (documents only).

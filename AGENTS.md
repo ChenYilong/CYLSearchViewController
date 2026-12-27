@@ -28,7 +28,7 @@ Skills (what each is for and when to use it: the table in the tag file): `cyl-ta
 ## How these files are organized (tag: `meta`)
 
 - Instruction files stay within 200 lines; one always-visible heading per category with its tag; full text in
-  `docs/instructions/<tag>.md`, read when the task touches the tag. New rules: full text in the tag file, one line here. Details: [docs/instructions/meta.md](docs/instructions/meta.md).
+  `docs/instructions/<tag>.md`, read when the task touches the tag. New rules: full text in the tag file, one line here. Category and platform of every file: the table in [docs/instructions/meta.md](docs/instructions/meta.md).
 
 ## Task workflow (scenario: every task) (tag: `workflow`)
 
