@@ -73,7 +73,7 @@ Done except what is listed under "Open" (2026-12-27). Code: `956b8e0` and `eba3e
 
 ### Open
 
-Score 85 of 100.
+Score 87 of 100.
 
 - TODO (8): the web tests are not in CI (`platforms.yml`, `scripts/ci-platforms.sh`, `scripts/local-ci.sh`): open pull
   requests #108 and #109 edit these files. Add a `web` job after they merge.
@@ -119,15 +119,19 @@ DONE (2026-12-27), code `0688078`. Publishing still waits for the owner; `"priva
 
 | Browser | Result |
 | --- | --- |
-| Firefox 162.0.1 (Playwright, headless) | 64 checks passed: both styles, light and dark; no console error |
+| Firefox 162.0.1 (Playwright, headless) | 64 behaviour checks passed: both styles, light and dark; no console error. The blur is not verified (below) |
+| Chrome 159.0.8154.113 (headless) | Rerun on `0688078`: both styles, light and dark, and the fallback; no console error |
 | iOS 26.5 Safari (Simulator, iPhone 17), software keyboard | Passed after a fix: bar 8 px above the keyboard, suggestions shown, both styles, light and dark |
-| iOS 26.5 Safari, touches | Round button, unfold, tag tap, close, typing, Return, failed load passed; a swipe with the keyboard open reaches the last tags |
+| iOS 26.5 Safari, touches | Round button, unfold, tag tap, close, typing and Return passed with touches, the failed load with a scripted submit; a swipe with the keyboard open reaches the last tags in both styles |
+| iOS 26.5 Safari, look | The glass blurs what is behind the field |
 | Desktop Safari | Not tested; `safaridriver` gave no session on this Mac |
 
 - Bug found and fixed: on a page's first focus Safari scrolled by the keyboard height. The suggestions left the screen
   and `innerHeight` shrank with the keyboard, so the computed inset was 0.
-- Left: after a swipe with the keyboard open the bar stays above the keyboard but rests higher than 8 px, with a band
-  of Safari's own under the page. Not tried on a physical phone.
+- Left: after a swipe with the keyboard open the bar stays above the keyboard but rests 16 px over the visible page's
+  bottom, not 8, with a band of Safari's own under the page. Not tried on a physical phone.
+- Firefox: the Playwright build draws no `backdrop-filter` at all, not even on a plain `div`, headless or headed, so
+  it neither confirms nor rejects the glass there. Its computed style accepts it, so the translucent fill applies.
 - README: no link leaves the package, and it says that the demo and tests are only in the repository. A publish dry
   run does not check `"private"`; a real publish would fail until it is removed.
 
