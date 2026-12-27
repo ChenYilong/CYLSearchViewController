@@ -35,4 +35,8 @@
     <string name="svga_demo_hint">SVGA アニメーションをもう一度再生します</string>
     <string name="example_bottom_bar">下部の検索バー</string>
     <string name="example_bottom_bar_reverse">順序を逆にする</string>
+    <string name="example_address_page">アドレスページ</string>
+    <string name="example_address_page_subtitle">よく使うアドレスと最近のアドレスを表示する URL フィールド</string>
+    <string name="example_address_placeholder">アドレスを入力</string>
+    <string name="example_address_refused">このサンプルではこのアドレスを開けません。</string>
 </resources>
