@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Android example: the address page loads pages in a `WebView` with the page load coordinator, like the iOS page. The example asks for the `INTERNET` permission for it.
 - HarmonyOS: the search button of `CYLSearchBarView` turned into the stop button while loading and stayed one after the load; it now changes back.
 - Android: a restored search page keeps that the person had changed the text, so with `showsLaunchViewUntilTextChanges` it shows the results or suggestions again, not the launch view.
 - HarmonyOS example: an address page ("Address page") with the page load coordinator, the launch view with history and popular searches, stop, Retry and pull to refresh. It needs no network and no web view.
