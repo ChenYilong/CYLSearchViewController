@@ -475,17 +475,19 @@ by `CYLSearchPageLoadCoordinator`, serving its own `cyl-demo://example/…` page
 - Limit: a `WebView` keeps its own "Webpage not available" page under the error page. It shows while a retry loads, and after a
   load that follows a failure is stopped before it shows anything.
 - Fixed in the example: a pushed page was not sent the window insets, so its last rows lay under the tab bar.
-- UNVERIFIED: a drag from the middle of a scrolled page past its top (it should not refresh).
+- A drag that started with the page scrolled to row 8 and went past the top showed no refresh header and loaded nothing; the same drag
+  from the top refreshed.
 
 ![Android address page with a WebView](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-address-webview-pr107-20261227.png) Android 14 (API 34) emulator 1080x2400, host Windows 11 Pro 10.0.22631, JDK 17; commit 84e2acc5, 2026-12-27 NZDT.
+
+![Android: the pull starts only from the top](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-address-onedge-pr107-20261227.png) Android 14 (API 34) emulator 1080x2400, host Windows 11 Pro 10.0.22631, JDK 17; commit 84e2acc5, 2026-12-27 NZDT.
 
 ## TODO
 
 `triggerMode` (2026-12-25): iOS, Flutter and React Native take it, and the iOS and Android page-load coordinators pull with
 `OnEdge`, so that a drag from the middle of a web page does not refresh. HarmonyOS and the mini program do not have it (table above; Windows sessions).
 
-- TODO: on the Android emulator, a drag from the middle of a scrolled `WebView` page past its top (the `OnEdge` gesture itself); the rest
-  of that run is done, see "Android address page with a real WebView".
+- DONE (2026-12-27): the Android emulator run with a real `WebView`, see "Android address page with a real WebView".
 - TODO: CYLWebViewController adopts the coordinator (its session), then pins this branch's commit.
 - DONE (2026-12-25): `cyl.placeholder.commit` names `16bf80e6`, the merge commit of CYLTableViewPlaceHolder pull request 82
   (from `1b728942` only a library test file differs in `android/merged/library/src`).
