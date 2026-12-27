@@ -12,4 +12,6 @@ export default [
     },
   },
   { files: ['**/*.mjs'], languageOptions: { sourceType: 'module', globals: globals.node } },
+  // The web port: ES modules in the browser, their tests in node.
+  { files: ['CrossPlatform/web-cylsearch/**/*.js'], languageOptions: { sourceType: 'module', globals: globals.browser } },
 ];
