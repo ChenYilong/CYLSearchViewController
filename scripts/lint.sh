@@ -39,7 +39,12 @@ fetch() { # fetch <url> <sha256> <file name>: downloads once over HTTPS only, th
   local url="$1" digest="$2" name="$3"
   local file="$TOOLS/$name"
   mkdir -p "$TOOLS"
-  [[ -f "$file" ]] || curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$file" "$url" || exit 2
+  if [[ ! -f "$file" ]]; then
+    # Download beside the cache name: a failed or interrupted download never leaves a file at the final path.
+    curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 30 --max-time 600 -o "$file.part" "$url" ||
+      { rm -f "$file.part"; exit 2; }
+    mv "$file.part" "$file"
+  fi
   echo "$digest  $file" | shasum -a 256 -c - > /dev/null || { rm -f "$file"; echo "lint: wrong SHA-256 for $name" >&2; exit 2; }
 }
 
