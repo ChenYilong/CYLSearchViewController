@@ -181,3 +181,22 @@ When an Objective-C to Swift change of the core breaks an example's build, fix t
   40 of 40 tests pass (37 Swift, 3 Objective-C; iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2).
 - **Status**: DONE (2026-11-21). Score: 100/100. Objective-C left on purpose: the 59-line smoke test, and the React Native
   bridges (`CrossPlatform/react-native-cylsearch/ios/*.mm`, Objective-C++ for Fabric), out of scope from the start.
+
+## TODO (2026-12-27): no Objective-C and no CocoaPods setup left in the iOS example
+
+- **Context**: branch `ChenYilong/ios-example-no-objc` off `master` (`6b5a386`). On `master` the iOS example already
+  has no `Podfile` or lock file and takes every dependency through Swift Package Manager (2026-12-04). One
+  Objective-C file is left: `CYLSearchExampleTests/CYLSearchCoreObjectiveCSmokeTests.m` (832 lines, 14 tests).
+- **Requirements**: remove all Podfiles and their files and the CocoaPods setup of the iOS example; convert all its
+  Objective-C to Swift with the same behaviour; every Xcode project and workspace uses Swift Package Manager; verify
+  on an iPhone 17, iOS 26.5 simulator; draft pull request, not merged; leave `CrossPlatform/`, `android/`,
+  `harmonyos/`, CYLTableViewPlaceHolder and CYLTabBarController alone.
+- **Prompt** (owner order, 27 Dec 2026, item 138; written in English, quoted verbatim):
+  "Delete all Podfiles and their associated files (Podfile.lock and the like). Remove the CocoaPods setup from the
+  project. Remove all Objective-C code in the iOS example and convert it to Swift. The example in the root directory
+  must use SPM integration. All Xcode project files, including the Xcode workspace, must use SPM. If SPM cannot be
+  used for a part, consider removing the Xcode workspace file, and say which part and why."
+- **Acceptance**: 100: no `.m` and no CocoaPods setup in the iOS example; every former check has a Swift counterpart;
+  build, analyze and unit tests pass with the same test count and no skip; draft pull request open. 60: build and
+  unit tests pass with the file converted.
+- **Status**: logged; work not started.
