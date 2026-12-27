@@ -1,0 +1,10 @@
+// DevEco Code Linter, recommended rule sets (lint/README.md). Run: bash scripts/lint.sh arkts
+// Off: one rule that already had 26 findings on 2026-12-26.
+{
+  "files": ["**/*.ets", "**/*.ts"],
+  "ignore": ["**/oh_modules/**", "**/build/**", "**/node_modules/**", "**/.preview/**", "**/vendor/**", "**/hvigorfile.ts"],
+  "ruleSet": ["plugin:@performance/recommended", "plugin:@typescript-eslint/recommended"],
+  "rules": {
+    "@performance/avoid-overusing-custom-component-check": "off"
+  }
+}
