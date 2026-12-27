@@ -464,14 +464,28 @@ a double tap starts the retry. UNVERIFIED: the words the screen reader speaks (n
 
 ![HarmonyOS load error page](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/harmonyos-load-error-pr107-20261225.png) HarmonyOS 6.0.1 (API 21) emulator 1316x2832, DevEco Studio 6.0.1, host Windows 11 Pro 10.0.22631; library at cdb9ee1b, demo page of d4805c90, 2026-12-25 NZDT.
 
+## Android address page with a real WebView (2026-12-27)
+
+The example's "Address page" (`CYLSearchAddressPageFragment`) is a port of the iOS page: a `WebView` under the URL field, driven
+by `CYLSearchPageLoadCoordinator`, serving its own `cyl-demo://example/…` pages. Android 14 (API 34) emulator 1080x2400.
+
+- Seen: the URL keyboard with "/", the selected address, a loaded page of 60 rows, a pull at the top (refresh header, then the
+  load), the progress bar, the stop button (readable in light and dark; a tap stops the load), the error page for a 404 and for a
+  closed port, and Retry (the recording shows the load start again and end in the 404 page).
+- Limit: a `WebView` keeps its own "Webpage not available" page under the error page. It shows while a retry loads, and after a
+  load that follows a failure is stopped before it shows anything.
+- Fixed in the example: a pushed page was not sent the window insets, so its last rows lay under the tab bar.
+- UNVERIFIED: a drag from the middle of a scrolled page past its top (it should not refresh).
+
+![Android address page with a WebView](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/android-address-webview-pr107-20261227.png) Android 14 (API 34) emulator 1080x2400, host Windows 11 Pro 10.0.22631, JDK 17; commit 84e2acc5, 2026-12-27 NZDT.
+
 ## TODO
 
 `triggerMode` (2026-12-25): iOS, Flutter and React Native take it, and the iOS and Android page-load coordinators pull with
 `OnEdge`, so that a drag from the middle of a web page does not refresh. HarmonyOS and the mini program do not have it (table above; Windows sessions).
 
-- TODO: emulator run with a real `WebView` as the scroll view (pull at the top, a drag from the middle, the top bar, the error page),
-  with labelled screenshots; that run also shows whether the stop icon (`cyl_search_ic_clear`, which carries a tint of its own) takes the
-  capsule's inverse color. The `OnEdge` gesture itself (CYLTableViewPlaceHolder's code) is not tested here: the tests check only that the header gets the mode.
+- TODO: on the Android emulator, a drag from the middle of a scrolled `WebView` page past its top (the `OnEdge` gesture itself); the rest
+  of that run is done, see "Android address page with a real WebView".
 - TODO: CYLWebViewController adopts the coordinator (its session), then pins this branch's commit.
 - DONE (2026-12-25): `cyl.placeholder.commit` names `16bf80e6`, the merge commit of CYLTableViewPlaceHolder pull request 82
   (from `1b728942` only a library test file differs in `android/merged/library/src`).
