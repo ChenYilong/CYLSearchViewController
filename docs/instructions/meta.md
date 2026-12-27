@@ -46,7 +46,7 @@ Details of the `meta` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
 | [CLAUDE.md](../../CLAUDE.md) | agent file, import only |  |
 | [accessibility-i18n.md](accessibility-i18n.md) | `accessibility-i18n` | iOS, Android, HarmonyOS |
 | [animation.md](animation.md) | `animation` | iOS, Android, HarmonyOS, Flutter, React Native, mini program |
-| [assets.md](assets.md) | `assets` |  |
+| [assets.md](assets.md) | `assets` | HarmonyOS |
 | [behavioral.md](behavioral.md) | `behavioral` |  |
 | [ci-cd.md](ci-cd.md) | `ci-cd` | iOS, Android, HarmonyOS, Flutter, React Native, mini program, Mac |
 | [code-style.md](code-style.md) | `code-style` | Android |
@@ -59,7 +59,7 @@ Details of the `meta` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
 | [docs.md](docs.md) | `docs` | iOS, Android, HarmonyOS, Flutter, React Native, mini program, Mac |
 | [example-demos.md](example-demos.md) | `example-demos` | iOS, Android, HarmonyOS, Flutter, React Native, mini program, Mac |
 | [file-scope.md](file-scope.md) | `file-scope` |  |
-| [git.md](git.md) | `git` | iOS, mini program, Mac |
+| [git.md](git.md) | `git` | iOS, Android, HarmonyOS, mini program, Mac |
 | [harmonyos.md](harmonyos.md) | `harmonyos` | iOS, Android, HarmonyOS, Mac |
 | [issue-1317.md](issue-1317.md) | `issue-1317` | iOS |
 | [licenses.md](licenses.md) | `licenses` | iOS, Android, mini program |
@@ -76,38 +76,38 @@ Details of the `meta` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
 | [skills.md](skills.md) | `skills` | iOS, HarmonyOS, mini program |
 | [task-log.md](task-log.md) | `task-log` |  |
 | [testing.md](testing.md) | `testing` | iOS, Android, HarmonyOS, Mac |
-| [verification.md](verification.md) | `verification` | Mac |
+| [verification.md](verification.md) | `verification` | iOS, Mac |
 | [windows.md](windows.md) | `windows` | HarmonyOS, Mac |
 | [workflow.md](workflow.md) | `workflow` | iOS, Android, HarmonyOS, Flutter, React Native, mini program, Mac |
 | [xcode-project.md](xcode-project.md) | `xcode-project` | iOS |
 | [skill cyl-accessibility-i18n](skills/cyl-accessibility-i18n/SKILL.md) | `skills`, `accessibility-i18n` | iOS, Android, HarmonyOS |
-| [skill cyl-api-map](skills/cyl-api-map/SKILL.md) | `skills`, `core` | Flutter, React Native |
+| [skill cyl-api-map](skills/cyl-api-map/SKILL.md) | `skills`, `core` | Android, Flutter, React Native |
 | [skill cyl-api-parity](skills/cyl-api-parity/SKILL.md) | `skills`, `docs` | iOS, Android |
-| [skill cyl-ci-wait](skills/cyl-ci-wait/SKILL.md) | `skills`, `ci-cd` |  |
+| [skill cyl-ci-wait](skills/cyl-ci-wait/SKILL.md) | `skills`, `ci-cd` | iOS, Android |
 | [skill cyl-commit](skills/cyl-commit/SKILL.md) | `skills`, `git` |  |
 | [skill cyl-dark-mode](skills/cyl-dark-mode/SKILL.md) | `skills`, `dark-mode` |  |
-| [skill cyl-docs](skills/cyl-docs/SKILL.md) | `skills`, `docs` | iOS, Mac |
+| [skill cyl-docs](skills/cyl-docs/SKILL.md) | `skills`, `docs` | iOS, Android, HarmonyOS, mini program, Mac |
 | [skill cyl-example-taglist](skills/cyl-example-taglist/SKILL.md) | `skills`, `example-demos` | Android |
 | [skill cyl-fix-in-core](skills/cyl-fix-in-core/SKILL.md) | `skills`, `core` | iOS, Android, HarmonyOS, Flutter, React Native, mini program |
 | [skill cyl-harmonyos-setup](skills/cyl-harmonyos-setup/SKILL.md) | `skills`, `harmonyos` | iOS, HarmonyOS, Mac |
 | [skill cyl-license](skills/cyl-license/SKILL.md) | `skills`, `licenses` | iOS, Android, HarmonyOS, Flutter, React Native, mini program |
 | [skill cyl-naming](skills/cyl-naming/SKILL.md) | `skills`, `code-style` | Android, HarmonyOS, Flutter, React Native, mini program |
-| [skill cyl-new-project](skills/cyl-new-project/SKILL.md) | `skills`, `example-demos` | iOS, mini program |
-| [skill cyl-plus-button](skills/cyl-plus-button/SKILL.md) | `skills`, `dependencies` | iOS |
+| [skill cyl-new-project](skills/cyl-new-project/SKILL.md) | `skills`, `example-demos` | iOS, Android, mini program |
+| [skill cyl-plus-button](skills/cyl-plus-button/SKILL.md) | `skills`, `dependencies` | iOS, Android |
 | [skill cyl-resources](skills/cyl-resources/SKILL.md) | `skills`, `resources` | iOS, Android, HarmonyOS, mini program, Mac |
 | [skill cyl-scripts](skills/cyl-scripts/SKILL.md) | `skills`, `scripts` |  |
 | [skill cyl-search-field](skills/cyl-search-field/SKILL.md) | `skills`, `core` | iOS, Android, HarmonyOS, Flutter, React Native, mini program |
 | [skill cyl-simulator-run](skills/cyl-simulator-run/SKILL.md) | `skills`, `testing` | iOS, Android, HarmonyOS |
 | [skill cyl-spm-example](skills/cyl-spm-example/SKILL.md) | `skills`, `example-demos` | iOS, Flutter, React Native |
 | [skill cyl-sub-repositories](skills/cyl-sub-repositories/SKILL.md) | `skills`, `dependencies` | iOS, Android, HarmonyOS, Flutter, React Native, mini program, Mac |
-| [skill cyl-tabbar-integration](skills/cyl-tabbar-integration/SKILL.md) | `skills`, `dependencies` | iOS |
+| [skill cyl-tabbar-integration](skills/cyl-tabbar-integration/SKILL.md) | `skills`, `dependencies` | iOS, Android |
 | [skill cyl-task-start](skills/cyl-task-start/SKILL.md) | `skills`, `workflow` | iOS, Android, HarmonyOS, Mac |
 | [skill cyl-verify](skills/cyl-verify/SKILL.md) | `skills`, `testing` | iOS, Android, HarmonyOS, Flutter, React Native, mini program, Mac |
-| [skill cyl-xcode-compat](skills/cyl-xcode-compat/SKILL.md) | `skills`, `macos` | iOS |
+| [skill cyl-xcode-compat](skills/cyl-xcode-compat/SKILL.md) | `skills`, `macos` | iOS, Android |
 | [skill swift-api-design-guidelines](skills/swift-api-design-guidelines/SKILL.md) | `skills`, `code-style` (third-party) |  |
 | [skill swift-architecture](skills/swift-architecture/SKILL.md) | `skills`, `code-style` (third-party) |  |
 | [skill swift-concurrency](skills/swift-concurrency/SKILL.md) | `skills`, `code-style` (third-party) | iOS |
-| [skill swift-language](skills/swift-language/SKILL.md) | `skills`, `code-style` (third-party) |  |
+| [skill swift-language](skills/swift-language/SKILL.md) | `skills`, `code-style` (third-party) | iOS |
 | [skill swift-testing](skills/swift-testing/SKILL.md) | `skills`, `code-style` (third-party) | iOS, Mac |
 | [skill uikit-layouting](skills/uikit-layouting/SKILL.md) | `skills`, `code-style` (third-party) |  |
 | [skill uikit](skills/uikit/SKILL.md) | `skills`, `code-style` (third-party) | iOS |
@@ -118,7 +118,7 @@ Details of the `meta` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
 | [notes: iOS core and search (4)](learn-codebase/notes/) | `memory` | iOS, Android, HarmonyOS, Flutter, React Native, mini program |
 | [notes: iOS example and tests (5)](learn-codebase/notes/) | `memory` | iOS, Android, HarmonyOS, Flutter, React Native, mini program |
 | [notes: Android (4)](learn-codebase/notes/) | `memory` | iOS, Android, HarmonyOS, Flutter, React Native |
-| [notes: Flutter (3)](learn-codebase/notes/) | `memory` | iOS, Android, Flutter, React Native, mini program, Mac |
+| [notes: Flutter (3)](learn-codebase/notes/) | `memory` | iOS, Android, Flutter, React Native, mini program, web, Mac |
 | [notes: HarmonyOS (4)](learn-codebase/notes/) | `memory` | iOS, Android, HarmonyOS, Flutter, React Native |
 | [notes: React Native (3)](learn-codebase/notes/) | `memory` | iOS, Android, HarmonyOS, Flutter, React Native, mini program, web, Mac |
 | [notes: mini program (5)](learn-codebase/notes/) | `memory` | iOS, Android, HarmonyOS, Flutter, mini program, Mac |
