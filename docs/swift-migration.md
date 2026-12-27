@@ -199,7 +199,8 @@ When an Objective-C to Swift change of the core breaks an example's build, fix t
 - **Acceptance**: 100: no `.m` and no CocoaPods setup in the iOS example; every former check has a Swift counterpart;
   build, analyze and unit tests pass with the same test count and no skip; draft pull request open. 60: build and
   unit tests pass with the file converted.
-- **Status**: done, pull request 114 (draft). The `.m` is now `CYLSearchCoreRuntimeNameTests.swift` (14 tests; all
+- **Status**: done, pull request 114 (draft). The `.m` is now `CYLSearchCoreRuntimeNameTests.swift` and `CYLSearchCoreBehaviorTests.swift` (14 tests in
+  all, split for the SwiftLint length limits; all
   Objective-C selectors and properties of the old file are named by their runtime strings). Removed
   `scripts/ci-checkout-dependencies.sh`, the test target's `HEADER_SEARCH_PATHS` and stale CocoaPods text of the
   example. No standalone Xcode workspace exists; the project's own `project.xcworkspace` holds `Package.resolved`,
