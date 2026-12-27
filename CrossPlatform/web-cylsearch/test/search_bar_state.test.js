@@ -41,3 +41,11 @@ test('the page is held where it was on focus, within what is left of it', () => 
   assert.equal(CYLSearchBarState.restScrollY(900, 852, 714), 138);
   assert.equal(CYLSearchBarState.restScrollY(900, 714, 714), 0);
 });
+
+test('the keyboard is up also when a panned page reads no inset', () => {
+  assert.equal(CYLSearchBarState.keyboardShown(337, true, 714, 377), true);
+  assert.equal(CYLSearchBarState.keyboardShown(0, true, 714, 307), true);
+  assert.equal(CYLSearchBarState.keyboardShown(0, true, 714, 712), false);
+  assert.equal(CYLSearchBarState.keyboardShown(0, false, 714, 307), false);
+  assert.equal(CYLSearchBarState.keyboardShown(0, true, 714, 357, 2), false);
+});

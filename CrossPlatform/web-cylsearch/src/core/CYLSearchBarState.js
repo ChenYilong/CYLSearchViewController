@@ -44,6 +44,14 @@ export class CYLSearchBarState {
   }
 
   /**
+   * Whether the keyboard is up. iOS Safari, once panned, shrinks the layout viewport with the visual one, so the inset
+   * reads 0: the focused field's window having lost over 100 px of its height on focus tells it then.
+   */
+  static keyboardShown(inset, focused, focusHeight, visualHeight, scale = 1) {
+    return inset > 0 || (focused && scale <= 1.01 && focusHeight - visualHeight > 100);
+  }
+
+  /**
    * Where to hold the page while the keyboard arrives: where it was on focus, within what is left of it (a list may
    * have been hidden for suggestions), measured with the height the window had then.
    */

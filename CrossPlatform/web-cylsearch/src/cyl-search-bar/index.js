@@ -232,7 +232,9 @@ export class CYLSearchBarElement extends HTMLElement {
     const keyboard = view ? CYLSearchBarState.keyboardInset(window.innerHeight, view.height, view.offsetTop, view.scale) : 0;
     const inset = this.hasAttribute('bottom-inset') ? `${px('bottom-inset', 0)}px` : 'env(safe-area-inset-bottom, 0px)';
     // 8 px over the keyboard; at rest the gap over what covers the bottom.
-    bar.style.bottom = keyboard > 0 ? `${keyboard + 8}px` : `calc(${inset} + ${px('bottom-resting-gap', 16)}px)`;
+    const shown = CYLSearchBarState.keyboardShown(keyboard, this.#state.focused, this.#restHeight,
+      view?.height ?? window.innerHeight, view?.scale);
+    bar.style.bottom = shown ? `${keyboard + 8}px` : `calc(${inset} + ${px('bottom-resting-gap', 16)}px)`;
     this.style.setProperty('--cyl-side', `${px('bottom-side-inset', 12)}px`);
     const fromBottom = Math.round(parseFloat(getComputedStyle(bar).bottom)) || 0;
     const color = this.getAttribute('bottom-fade-color') || 'Canvas';
