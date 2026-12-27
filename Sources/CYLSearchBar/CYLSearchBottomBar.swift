@@ -102,6 +102,7 @@ extension CYLSearchBarView {
         bottomBar.keyboard = CYLSearchKeyboardOverlap(host: { [weak view] in view }, changed: { [weak self] in
             self?.bottomBarKeyboardChanged()
         })
+        bottomBar.keyboard?.settled = { [weak self] in self?.bottomBarKeyboardChanged() }
         NSLayoutConstraint.activate([
             leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
@@ -136,7 +137,7 @@ extension CYLSearchBarView {
         view.keyboardLayoutGuide.layoutFrame.minY < view.bounds.maxY - view.safeAreaInsets.bottom - 0.5
     }
 
-    fileprivate static func isGuideTurned(in view: UIView) -> Bool {
+    static func isGuideTurned(in view: UIView) -> Bool {
         CYLSearchBottomBar.isTurned(guide: view.keyboardLayoutGuide.layoutFrame, hostWidth: view.bounds.width,
                                     windowWidth: view.window?.bounds.width)
     }
@@ -266,11 +267,15 @@ final class CYLSearchBottomBar {
             constant = -(max(0, covered - host.safeAreaInsets.bottom) + gap)
         }
         // After a rotation with the keyboard up, iPadOS 26.5 (and, by a CI run, iOS 26.5 on iPhone) can leave the guide
-        // turned by 90 degrees: the bar then stands on the keyboard frame UIKit reported.
+        // turned by 90 degrees: the bar then stands on the keyboard frame UIKit reported, or rests on the host's own bottom
+        // where no keyboard reaches it (a form sheet that moved above the keyboard).
         let overlap = keyboard?.dockedOverlap ?? 0
-        let fromFrame = isKeyboardUp && overlap > host.safeAreaInsets.bottom
-            && CYLSearchBarView.isGuideTurned(in: host)
-        if fromFrame { constant = -(overlap + Self.keyboardGap) }
+        let fromFrame = CYLSearchBarView.isGuideTurned(in: host)
+        if fromFrame {
+            constant = isKeyboardUp && overlap > host.safeAreaInsets.bottom
+                ? -(overlap + Self.keyboardGap)
+                : -(host.safeAreaInsets.bottom + max(0, (room?.coveredHeight ?? 0) - host.safeAreaInsets.bottom) + coverGap)
+        }
         let used = fromFrame ? keyboardFrameConstraint : bottomConstraint
         let unused = fromFrame ? bottomConstraint : keyboardFrameConstraint
         if let used {

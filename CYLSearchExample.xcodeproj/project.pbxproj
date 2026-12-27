@@ -10,6 +10,7 @@
 		00CBCAB9751DA098D4097277 /* CYLKenBurnsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBA41F531198DCB20D11D08 /* CYLKenBurnsView.swift */; };
 		03EFEDA00C93FF0635047552 /* CYLSearchShortListDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6DE4A75DAE52F71DE282FC /* CYLSearchShortListDemoViewController.swift */; };
 		BB0000000000000000000001 /* CYLSearchBottomBarDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000002 /* CYLSearchBottomBarDemoViewController.swift */; };
+		BB0000000000000000000005 /* CYLSearchAddressDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000006 /* CYLSearchAddressDemoViewController.swift */; };
 		042378DB7B45897ED2913951 /* CYLSearchBarInViewDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB734718C34ED7E03BEFCAB3 /* CYLSearchBarInViewDemoViewController.swift */; };
 		09591E8341AC8342C2778F78 /* CYLSearchDiscover.bundle in Resources */ = {isa = PBXBuildFile; fileRef = 5B066C225673180236E6CE46 /* CYLSearchDiscover.bundle */; };
 		101C7EF837736C301E77C1BD /* CYLSearchExampleViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72C6E95A0B238E136F099598 /* CYLSearchExampleViewController.swift */; };
@@ -129,6 +130,7 @@
 		81DD363A48F982061386928D /* CYLSearchExampleAppDelegate.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchExampleAppDelegate.swift; sourceTree = "<group>"; };
 		8E6DE4A75DAE52F71DE282FC /* CYLSearchShortListDemoViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchShortListDemoViewController.swift; sourceTree = "<group>"; };
 		BB0000000000000000000002 /* CYLSearchBottomBarDemoViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchBottomBarDemoViewController.swift; sourceTree = "<group>"; };
+		BB0000000000000000000006 /* CYLSearchAddressDemoViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSearchAddressDemoViewController.swift; sourceTree = "<group>"; };
 		8E7DEF56D4A35247FE9F79F9 /* CYLContactTagEditorViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLContactTagEditorViewController.swift; sourceTree = "<group>"; };
 		8EA07219A58E5EBDB6C139FA /* tab_home.svga */ = {isa = PBXFileReference; includeInIndex = 1; path = tab_home.svga; sourceTree = "<group>"; };
 		92A2E83820BF435F5277152B /* CYLContactRemarkViewController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLContactRemarkViewController.swift; sourceTree = "<group>"; };
@@ -241,6 +243,7 @@
 				72B1C7D574D15FFD72612C0D /* CYLSearchCollectionViewDemoViewController.swift */,
 				8E6DE4A75DAE52F71DE282FC /* CYLSearchShortListDemoViewController.swift */,
 				BB0000000000000000000002 /* CYLSearchBottomBarDemoViewController.swift */,
+				BB0000000000000000000006 /* CYLSearchAddressDemoViewController.swift */,
 				CB734718C34ED7E03BEFCAB3 /* CYLSearchBarInViewDemoViewController.swift */,
 				6A3D831D3D3903BC4C91118D /* CYLSearchNavigationItemDemoViewController.swift */,
 				A50000000000000000000000 /* CYLSearchPortsViewController.swift */,
@@ -446,6 +449,7 @@
 				232E6F71BE904F5A989570E6 /* CYLSearchCollectionViewDemoViewController.swift in Sources */,
 				03EFEDA00C93FF0635047552 /* CYLSearchShortListDemoViewController.swift in Sources */,
 				BB0000000000000000000001 /* CYLSearchBottomBarDemoViewController.swift in Sources */,
+				BB0000000000000000000005 /* CYLSearchAddressDemoViewController.swift in Sources */,
 				042378DB7B45897ED2913951 /* CYLSearchBarInViewDemoViewController.swift in Sources */,
 				29ABBDD2341093A17F0919B8 /* CYLSearchNavigationItemDemoViewController.swift in Sources */,
 				A60000000000000000000000 /* CYLSearchPortsViewController.swift in Sources */,

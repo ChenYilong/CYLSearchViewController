@@ -26,7 +26,7 @@ export struct BottomSearchBarPage {
     if (debugQuery !== undefined && debugQuery.length > 0) {
       this.searchBar.setText(debugQuery, false);
     }
-    this.searchBar.navigationImage = $r('sys.symbol.arrow_clockwise');
+    this.searchBar.navigationImage = $r('app.media.demo_slider_horizontal');
     this.searchBar.navigationAccessibilityLabel = $r('app.string.demo_bottomSearchBar_reverse');
     this.searchBar.navigationHandler = () => {
       this.reversed = !this.reversed;

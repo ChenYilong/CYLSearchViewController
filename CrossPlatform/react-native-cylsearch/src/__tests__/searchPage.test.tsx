@@ -45,6 +45,12 @@ describe('the search page settings', () => {
     expect(cylSearchViewSettingsJSON({}, '', ['a'], [])).toBe('');
   });
 
+  it('leaves the refresh trigger mode to the native view', () => {
+    expect(
+      cylSearchViewSplit({ refreshTriggerMode: 'onEdge' } as never).rest
+    ).toEqual({ refreshTriggerMode: 'onEdge' });
+  });
+
   it('sends every plain value under its iOS name', () => {
     const settings = {
       resultsHeaderTextColor: '#000001',

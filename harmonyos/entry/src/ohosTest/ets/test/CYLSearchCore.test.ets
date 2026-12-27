@@ -9,6 +9,7 @@ import {
   CYLMenuFoldControlPosition,
   CYLSearchBarItem,
   CYLSearchBarMode,
+  CYLSearchBarNavigationIcon,
   CYLSearchBarView,
   CYLSearchResources,
   CYLSearchSuggestionCache,
@@ -294,6 +295,18 @@ export default function cylSearchCoreTest() {
       item.tintColor = '#00FF00';
       button = item.reloadItemView('#FF0000');
       expect(CYLColorKey(button.style.iconColor(CYLControlState.NORMAL))).assertEqual(CYLColorKey('#00FF00'));
+    });
+
+    // The button before the field draws a system symbol as a symbol, and an app's own media resource as an image.
+    it('navigationButtonTellsSymbolsFromImages', 0, () => {
+      const bar = new CYLSearchBarView();
+      bar.navigationIcon = CYLSearchBarNavigationIcon.search;
+      expect(CYLImageIsSymbol(bar.navigationSymbol)).assertTrue();
+      bar.navigationImage = $r('sys.symbol.arrow_clockwise');
+      expect(CYLImageIsSymbol(bar.navigationSymbol)).assertTrue();
+      bar.navigationImage = $r('app.media.startIcon');
+      expect(bar.navigationSymbol !== undefined).assertTrue();
+      expect(CYLImageIsSymbol(bar.navigationSymbol)).assertFalse();
     });
 
     it('searchBarItemsAreDrawnByTagButtons', 0, () => {

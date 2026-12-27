@@ -27,6 +27,7 @@ void main() {
         'brightness': 'light',
         'results': null,
         'refreshEnabled': false,
+        'refreshTriggerMode': 'anywhere',
         'suggestions': <String>['Android', 'Swift'],
         'suggestionStyle': 'tags',
         'placeholder': 'Search',
@@ -107,6 +108,7 @@ void main() {
       final parameters = cylSearchViewParameters(view);
       expect(parameters['results'], <String>['Swift', 'Swift UI']);
       expect(parameters['refreshEnabled'], true);
+      expect(cylSearchViewParameters(const CYLSearchView(refreshTriggerMode: CYLRefreshTriggerMode.onEdge))['refreshTriggerMode'], 'onEdge');
       expect(cylSearchViewParameters(const CYLSearchView())['results'], isNull, reason: 'null keeps the suggestions only');
       cylSearchViewDispatch(view, const MethodCall('didSelectResult', <String, Object?>{'result': 'Swift UI', 'index': 1}));
       cylSearchViewDispatch(view, const MethodCall('refresh'));

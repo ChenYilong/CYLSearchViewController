@@ -352,6 +352,17 @@ public final class CYLSearchView: UIView, CYLSearchBarViewDelegate, UITableViewD
     }
 
     /**
+     * `+setRefreshHandler:forScrollView:` with the place where a pull may start: `CYLRefreshTriggerModeOnEdge` lets only a drag
+     * that started at the top become a pull, which a page that scrolls far (a web view) wants; `CYLRefreshTriggerModeAnywhere`
+     * is the two-parameter form.
+     */
+    @objc(setRefreshHandler:forScrollView:triggerMode:)
+    public static func setRefreshHandler(_ handler: (() -> Void)?, for scrollView: UIScrollView, triggerMode: CYLRefreshTriggerMode) {
+        setRefreshHandler(handler, for: scrollView)
+        scrollView.cylHeader?.triggerMode = triggerMode
+    }
+
+    /**
      * Starts the refresh of a scroll view set up with `+setRefreshHandler:forScrollView:`.
      */
     @objc(beginRefreshingInScrollView:)

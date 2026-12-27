@@ -20,6 +20,15 @@ enum CYLSearchSuggestionStyle {
   tags,
 }
 
+/// Where a pull to refresh may start (iOS and Android `CYLRefreshTriggerMode`).
+enum CYLRefreshTriggerMode {
+  /// Also a drag that started below the top of the list and reaches it.
+  anywhere,
+
+  /// Only a drag that started at the top.
+  onEdge,
+}
+
 /// What a [CYLSearchBarView] holds (iOS and Android `CYLSearchBarMode`).
 enum CYLSearchBarMode {
   /// One search field (the default).
@@ -536,6 +545,7 @@ class CYLSearchView extends StatefulWidget {
     this.onSelectResult,
     this.refreshEnabled = false,
     this.onRefresh,
+    this.refreshTriggerMode = CYLRefreshTriggerMode.anywhere,
     this.suggestions = const <String>[],
     this.suggestionStyle = CYLSearchSuggestionStyle.tags,
     this.placeholder,
@@ -688,33 +698,33 @@ class CYLSearchView extends StatefulWidget {
   /// (Android `showsHistoryAndSuggestionsLaunchView`): the submitted queries, newest first, under "Recent searches" with
   /// the list's clear button, then [suggestions] under [suggestionsSectionTitle]. A section with nothing to list is left
   /// out; a tapped tag is a selected suggestion ([onSuggestionSelected], [submitsOnSuggestionSelection]). It replaces
-  /// [showsSuggestionsLaunchView], so set only one of the two. False by default. Android only so far.
+  /// [showsSuggestionsLaunchView], so set only one of the two. False by default. Android and iOS.
   final bool showsHistoryAndSuggestionsLaunchView;
 
   /// The title of the suggestions section of that launch view (Android `suggestionsSectionTitle`). Null (the default)
-  /// is the localized "Popular searches". Android only so far.
+  /// is the localized "Popular searches". Android and iOS.
   final String? suggestionsSectionTitle;
 
   /// Whether a launch view also shows while the field has text, until the person changes that text (Android
   /// `showsLaunchViewUntilTextChanges`): the page can open with [query] in the field, selected when [selectsAllOnFocus]
-  /// is on, over the launch view. False by default: a launch view shows only while the query is empty. Android only so
-  /// far.
+  /// is on, over the launch view. False by default: a launch view shows only while the query is empty. Android and
+  /// iOS.
   final bool showsLaunchViewUntilTextChanges;
 
   /// The URL field preset on the page's bar (Android `searchBarView.applyURLFieldInput()`): the URL keyboard, no
   /// capitalization, no correction, Go as the return key, the whole text selected on focus, Cancel shown while editing
   /// and [isURLField] on. It is applied once, when it becomes true, before [selectsAllOnFocus] and [isURLField], so a
-  /// value set there wins; false later does not take it back. False by default. Android only so far.
+  /// value set there wins; false later does not take it back. False by default. Android and iOS.
   final bool urlFieldInput;
 
   /// Whether the whole text is selected when the page's field gets the focus (Android
   /// `searchBarView.selectsAllOnFocus`). Null (the default) keeps what the bar has: false, or true with [urlFieldInput].
-  /// Android only so far.
+  /// Android and iOS.
   final bool? selectsAllOnFocus;
 
   /// Whether the page's field holds an address (Android `searchBarView.isURLField`): a submitted text is recorded in the
   /// history as its completed address ([CYLSearchURLCompletion.completedURL]); [onSubmitted] still gets the text as
-  /// typed. Null (the default) keeps what the bar has: false, or true with [urlFieldInput]. Android only so far.
+  /// typed. Null (the default) keeps what the bar has: false, or true with [urlFieldInput]. Android and iOS.
   final bool? isURLField;
 
   /// A widget of yours under the search bar while the query is empty, in place of the core's launch area. The core
@@ -778,6 +788,10 @@ class CYLSearchView extends StatefulWidget {
   /// The results list was pulled to refresh (iOS and Android `refreshHandler`). Call
   /// [CYLSearchViewWidgetController.endRefreshing] on every completion path.
   final VoidCallback? onRefresh;
+
+  /// Where a pull of the results list may start (iOS `setRefreshHandler(_:for:triggerMode:)`, Android
+  /// `setRefreshHandler(handler, scrollView, triggerMode)`). [CYLRefreshTriggerMode.anywhere] by default.
+  final CYLRefreshTriggerMode refreshTriggerMode;
 
   /// The suggestions to filter as the text changes (iOS `suggestions`).
   final List<String> suggestions;
@@ -1945,16 +1959,16 @@ class CYLSearchBarView extends StatefulWidget {
   /// and [isURLField] on. It sets input behaviour only, so it combines with any look ([preset], [navigationFieldStyle]).
   /// It is applied once, when it becomes true, before the optional settings ([selectsAllOnFocus], [isURLField],
   /// [keyboardType], [returnKeyType], [showsCancelButtonWhenEditing] and the others), so a value set there wins; false
-  /// later does not take it back. False by default. Android only so far.
+  /// later does not take it back. False by default. Android and iOS.
   final bool urlFieldInput;
 
   /// Whether the page of the field's address is loading (Android `isLoading`): while true the default search button is
   /// a stop button and a tap calls [onStopButtonClicked] instead of searching ([searchButtonHandler] is not called). A
-  /// bar without the default search button shows no stop button. False by default. Android only so far.
+  /// bar without the default search button shows no stop button. False by default. Android and iOS.
   final bool isLoading;
 
   /// The stop button was tapped (Android `searchBarViewStopButtonClicked`): the default search button while [isLoading]
-  /// is true; call the web view's `stopLoading`. Android only so far.
+  /// is true; call the web view's `stopLoading`. Android and iOS.
   final VoidCallback? onStopButtonClicked;
 
   /// The core's default search button after the field and the items (iOS and Android `showsSearchButton`): true by default; an
@@ -2185,13 +2199,13 @@ class CYLSearchBarView extends StatefulWidget {
   final bool? showsCancelButtonWhenEditing;
 
   /// Whether the whole text is selected when the field gets the focus, as a browser's address field does (Android
-  /// `selectsAllOnFocus`). Null (the default) keeps the core's value: false, or true with [urlFieldInput]. Android only
-  /// so far.
+  /// `selectsAllOnFocus`). Null (the default) keeps the core's value: false, or true with [urlFieldInput]. Android
+  /// and iOS.
   final bool? selectsAllOnFocus;
 
   /// Whether the field holds an address (Android `isURLField`); a [CYLSearchView] records a submitted text of such a
   /// field as its completed address. Null (the default) keeps the core's value: false, or true with [urlFieldInput].
-  /// Android only so far.
+  /// Android and iOS.
   final bool? isURLField;
 
   /// Whether Cancel stays enabled while the field is not being edited (iOS and Android `alwaysEnablesCancelButton`,
@@ -2543,6 +2557,7 @@ Map<String, Object?> cylSearchViewParameters(CYLSearchView widget,
       'brightness': brightness.name,
       'results': widget.results,
       'refreshEnabled': widget.refreshEnabled,
+      'refreshTriggerMode': widget.refreshTriggerMode.name,
       'suggestions': widget.suggestions,
       'suggestionStyle': widget.suggestionStyle.name,
       'placeholder': widget.placeholder,

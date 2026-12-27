@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- SVGAPlayer-Android declares its own application label and allowBackup="true": keep the app's. No backup of the
          search history, no clear-text traffic (SonarCloud S6358, S5332). -->
+    <!-- The address page's web view: without it the closed port of that demo fails as blocked, not as refused. -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         tools:replace="android:label,android:allowBackup"
         android:allowBackup="false"

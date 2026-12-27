@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The height the tab bar covers, as a page was last told (CYLExamplePage.kt). -->
+    <item name="cyl_demo_covered_bottom" type="id" />
+</resources>

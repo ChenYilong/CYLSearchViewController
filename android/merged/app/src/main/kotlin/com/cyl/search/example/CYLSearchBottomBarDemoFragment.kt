@@ -28,6 +28,9 @@ class CYLSearchBottomBarDemoFragment : CYLExamplePage() {
 
     override fun pageTitle(context: Context) = context.getString(R.string.example_bottom_bar)
 
+    // The bottom search bar places itself above the tab bar and pads this list.
+    override val listsEndAboveTabBar = false
+
     override fun createContent(context: Context): View {
         items = (1..30).map { CYLSearchResources.localizedString(context, "sample.result").format(it) }
         val list = RecyclerView(context)

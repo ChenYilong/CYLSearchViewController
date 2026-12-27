@@ -43,6 +43,12 @@ The non-iOS packages depend on the sibling libraries, which are not on the regis
 
 - Android: `cylsearch` builds against CYLTabBarController, CollectionViewClassifyMenu and CYLTableViewPlaceHolder from pinned commits checked out into `.cyl-deps/` (`android/merged/settings.gradle.kts`), because "their Android libraries are not on Maven". A Maven POM cannot say "this git commit", so **`cylsearch` can only be published after those libraries are on Maven Central** (CYLTabBarController's `io.github.chenyilong:cyltabbarcontroller-*` 1.101.0 is validated on the Central Portal but not published yet: repo1 answers 404 on 2026-12-07). Until then a published `cylsearch` would have unresolvable dependencies.
 - HarmonyOS: `harmonyos/cylsearch/oh-package.json5` uses `file:../vendor/...` dependencies; ohpm needs registry versions.
+  The registry form of the utilities is `"cyl-utils": "1.101.2"` (the `version` of `vendor/cylutils`, 2026-12-25); ohpm
+  answered with no versions for `cyl-utils`, `cyl-dealloc-block-executor` and `cyl-table-view-place-holder`, so they are
+  published first.
+- Android, the refresh library: Maven Central has `cyltableviewplaceholder` 0.1.0 only (read 2026-12-25), without
+  `CYLRefreshTriggerMode`. A release of this core needs a newer `cyltableviewplaceholder` and `-refresh` built from
+  `cyl.placeholder.commit` or later, and `cyl.placeholder.maven` set to it.
 - Flutter, npm: same question for their `cyltabbar` and placeholder dependencies (`docs/todo/20261201/...`, decision 5: "declared unpublished" is still allowed).
 
 This is the owner decision 3 below.

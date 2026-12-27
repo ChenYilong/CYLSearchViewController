@@ -348,6 +348,19 @@
     { "name": "discover_styleGlass", "value": "リキッドグラス" },
     { "name": "discover_styleFlat", "value": "フラット" },
     { "name": "demo_bottomSearchBar", "value": "下部の検索バー" },
-    { "name": "demo_bottomSearchBar_reverse", "value": "順序を逆にする" }
+    { "name": "demo_bottomSearchBar_reverse", "value": "順序を逆にする" },
+    { "name": "demo_addressPage", "value": "Web ビューのアドレスページ" },
+    { "name": "demo_addressPage_refused", "value": "このサンプルではこのアドレスを開けません。" },
+    { "name": "demo_addressField", "value": "アドレスページ" },
+    { "name": "demo_addressField_failed", "value": "このサンプルページは読み込めません。" },
+    { "name": "demo_addressField_result", "value": "サンプル結果 %d" },
+    { "name": "demo_pageLoadError", "value": "ページ読み込みエラー" },
+    { "name": "demo_pageLoadError_fail", "value": "ページの読み込みを失敗させる" },
+    { "name": "demo_pageLoadError_start", "value": "読み込みを開始" },
+    { "name": "demo_pageLoadError_stop", "value": "停止" },
+    { "name": "demo_pageLoadError_failAgain", "value": "もう一度失敗させる" },
+    { "name": "demo_pageLoadError_content", "value": "ページの内容。再試行回数: %d" },
+    { "name": "demo_pageLoadError_offline", "value": "インターネットに接続されていません" },
+    { "name": "demo_pageLoadError_server", "value": "サーバーがエラーを返しました" }
   ]
 }

@@ -1655,6 +1655,7 @@ class CYLSearchView @JvmOverloads constructor(
         putParcelable(STATE_SUPER, super.onSaveInstanceState())
         putString(STATE_QUERY, query.orEmpty())
         putBoolean(STATE_OPEN, isSearchOpen)
+        putBoolean(STATE_TEXT_CHANGED, textChangedSinceShow)
     }
 
     @Suppress("DEPRECATION")
@@ -1666,7 +1667,15 @@ class CYLSearchView @JvmOverloads constructor(
         super.onRestoreInstanceState(state.getParcelable(STATE_SUPER))
         setQuery(state.getString(STATE_QUERY), false)
         if (state.getBoolean(STATE_OPEN)) {
-            post { showSearch(false) }
+            val textChanged = state.getBoolean(STATE_TEXT_CHANGED)
+            post {
+                showSearch(false)
+                // Opening starts again; a text the person had changed stays changed (`showsLaunchViewUntilTextChanges`).
+                if (textChanged) {
+                    textChangedSinceShow = true
+                    refilter()
+                }
+            }
         }
     }
 
@@ -2126,6 +2135,7 @@ class CYLSearchView @JvmOverloads constructor(
         }
         private const val STATE_QUERY = "CYLSearchViewQuery"
         private const val STATE_OPEN = "CYLSearchViewOpen"
+        private const val STATE_TEXT_CHANGED = "textChanged"
 
         private fun fold(text: String): String = CYLSearchResultHighlight.fold(text)
 

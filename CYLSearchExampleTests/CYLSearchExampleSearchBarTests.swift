@@ -585,6 +585,37 @@ final class CYLSearchExampleSearchBarTests: CYLSearchExampleTestCase {
 extension CYLSearchExampleSearchBarTests {
 
     @MainActor
+    func testRemovedAppearanceGivesTheBarItsOwnLookBack() {
+        let bar = CYLSearchBarView(frame: CGRect(x: 0, y: 0, width: 390, height: 44))
+        bar.placeholder = "Own"
+        bar.fieldBorderColor = .red
+        bar.fieldBorderWidth = 2
+        func look() -> [String] {
+            [bar.font, bar.textColor, bar.placeholderColor, bar.placeholder, bar.tintColor, bar.searchIcon,
+             bar.fieldBackgroundColor, bar.fieldBackgroundImage, bar.fieldBorderColor, bar.fieldBorderWidth,
+             bar.fieldCornerRadius, bar.cancelButtonTitle, bar.backgroundColor].map { "\(String(describing: $0))" }
+        }
+        let own = look()
+        let first = CYLSearchBarAppearance()
+        first.font = .systemFont(ofSize: 30)
+        first.barBackgroundColor = .yellow
+        bar.appearanceStyle = first
+        let second = CYLSearchBarAppearance()
+        second.textColor = .blue
+        bar.appearanceStyle = second
+        XCTAssertNotEqual(look(), own)
+        bar.appearanceStyle = nil
+        XCTAssertEqual(look(), own)
+        // A placeholder the appearances did not write stays when the appearance goes.
+        let plain = CYLSearchBarAppearance()
+        plain.placeholder = nil
+        bar.appearanceStyle = plain
+        bar.placeholder = "Later"
+        bar.appearanceStyle = nil
+        XCTAssertEqual(bar.placeholder, "Later")
+    }
+
+    @MainActor
     func testItemDictionaryReadsAnimationLoopsAndSpeedWithDefaults() {
         let plain = CYLSearchBarItem.item(dictionary: ["style": "icon", "title": "A"])
         let (plainLoops, plainSpeed) = (plain.animationLoops, plain.animationSpeed)
