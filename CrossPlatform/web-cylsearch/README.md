@@ -1,4 +1,4 @@
-# cyl-search-view-controller-h5
+# cyl-search-web
 
 CYLSearchViewController for the web: the [BottomSearchBar style](../../docs/bottom-search-bar.md) of the search bar as
 a custom element, in two looks. Plain ES modules and shadow DOM: no dependency, no build step. Not published to npm

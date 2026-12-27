@@ -1,15 +1,15 @@
 {
-  "name": "cyl-search-view-controller-h5",
+  "name": "cyl-search-web",
   "version": "0.1.0",
   "private": true,
   "description": "CYLSearchViewController for the web: the BottomSearchBar style of the search bar with a liquid glass and a flat look, folding suggestion tags and the page load state, localized in 4 languages",
   "license": "MIT",
   "author": "ChenYilong <luohanchenyilong@163.com>",
-  "homepage": "https://github.com/ChenYilong/CYLSearchViewController/tree/master/CrossPlatform/h5-cylsearch",
+  "homepage": "https://github.com/ChenYilong/CYLSearchViewController/tree/master/CrossPlatform/web-cylsearch",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ChenYilong/CYLSearchViewController.git",
-    "directory": "CrossPlatform/h5-cylsearch"
+    "directory": "CrossPlatform/web-cylsearch"
   },
   "keywords": ["web components", "search", "searchbar", "liquid glass", "CYLSearchViewController"],
   "type": "module",

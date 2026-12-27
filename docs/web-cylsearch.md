@@ -1,8 +1,8 @@
-# H5 (web) port of CYLSearch
+# Web port of CYLSearch
 
-The web port lives in [CrossPlatform/h5-cylsearch](../CrossPlatform/h5-cylsearch/README.md).
+The web port lives in [CrossPlatform/web-cylsearch](../CrossPlatform/web-cylsearch/README.md).
 
-## DONE (2026-12-27): H5 port with a liquid glass and a flat style
+## DONE (2026-12-27): Web port with a liquid glass and a flat style
 
 ### Context
 
@@ -13,9 +13,13 @@ The web port lives in [CrossPlatform/h5-cylsearch](../CrossPlatform/h5-cylsearch
 - Conventions followed: `CrossPlatform/wechat-miniprogram-cylsearch` and
   [bottom-search-bar.md](bottom-search-bar.md).
 
+Renamed 2026-12-27 (owner rule, relayed by the coordinator): "do not put h5 in the name of the web/html/h5 version of
+this component; use web instead". The package is `cyl-search-web`; npm publishing waits for the owner. The prompt
+below is a verbatim quote and keeps its wording.
+
 ### Requirements
 
-1. An H5 version of cylsearch under `CrossPlatform/`, with a liquid glass style and a flat style.
+1. A web version of cylsearch under `CrossPlatform/`, with a liquid glass style and a flat style.
 2. A search field with a round button; the bottom search bar behaviour; page-load and tag concepts where they apply.
 3. Two styles selectable by one option; liquid glass uses `backdrop-filter`, with a fallback without it.
 4. A demo page that shows both styles.
@@ -41,7 +45,7 @@ The web port lives in [CrossPlatform/h5-cylsearch](../CrossPlatform/h5-cylsearch
 ### Acceptance
 
 - 100: every requirement above, `npm test` passes, both styles and the no-`backdrop-filter` fallback seen in a browser
-  with no console error, screenshots labelled and linked here, the draft pull request open, H5 tests run in CI, and the
+  with no console error, screenshots labelled and linked here, the draft pull request open, web tests run in CI, and the
   on-screen keyboard placement seen on a phone.
 - 60: requirements 1 to 7 with passing tests and the labelled screenshots.
 
@@ -50,7 +54,7 @@ The web port lives in [CrossPlatform/h5-cylsearch](../CrossPlatform/h5-cylsearch
 Done except what is listed under "Open" (2026-12-27). Code: `956b8e0` and `eba3eb3`, draft pull request
 [#110](https://github.com/ChenYilong/CYLSearchViewController/pull/110).
 
-- `npm test` in `CrossPlatform/h5-cylsearch`: 15 passed. `scripts/check-licenses.sh`: OK (10 files).
+- `npm test` in `CrossPlatform/web-cylsearch`: 15 passed. `scripts/check-licenses.sh`: OK (10 files).
 - Driven in Chrome with real pointer and text input: focus, close, Escape, the round button, tag tap, fold and unfold,
   submit, stop, failure, Retry, the style switch and its stored choice; no console error.
 - This Mac has "Reduce transparency" on: there the glass style shows its opaque fill, as intended. The screenshots
@@ -63,16 +67,16 @@ Done except what is listed under "Open" (2026-12-27). Code: `956b8e0` and `eba3e
 
 ### Screenshots
 
-- ![Liquid glass, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-search-bar-liquid-glass-chrome159-20261227.png) Liquid glass. Web (H5), Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
-- ![Flat, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-search-bar-flat-chrome159-20261227.png) Flat. Web (H5), Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
-- ![Page load, empty states and fallback](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-search-bar-states-fallback-chrome159-20261227.png) Page load, no results, and the fallback without `backdrop-filter`. Web (H5), Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
+- ![Liquid glass, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-liquid-glass-chrome159-20261227.png) Liquid glass. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
+- ![Flat, light and dark](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-flat-chrome159-20261227.png) Flat. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
+- ![Page load, empty states and fallback](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/web-search-bar-states-fallback-chrome159-20261227.png) Page load, no results, and the fallback without `backdrop-filter`. Web, Google Chrome 159.0.8154.113 headless, 390x844 @3x, macOS 27.4; commit 956b8e0, 2026-12-27 NZDT.
 
 ### Open
 
 Score 85 of 100.
 
-- TODO (8): the H5 tests are not in CI (`platforms.yml`, `scripts/ci-platforms.sh`, `scripts/local-ci.sh`): open pull
-  requests #108 and #109 edit these files. Add an `h5` job after they merge.
+- TODO (8): the web tests are not in CI (`platforms.yml`, `scripts/ci-platforms.sh`, `scripts/local-ci.sh`): open pull
+  requests #108 and #109 edit these files. Add an `web` job after they merge.
 - TODO (5): the placement above the on-screen keyboard is unit tested only; not seen on a phone. Safari and Firefox are
   not tried.
 - TODO (2): the suggestion tags are this package's own; a web tag list belongs in CollectionViewClassifyMenu. No long
