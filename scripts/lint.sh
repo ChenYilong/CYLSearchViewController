@@ -178,6 +178,7 @@ lint_arkts() {
     "$node" "$linter" -c code-linter.json5 -e error,warn -f json -o "$report" .) > "$log" 2>&1 || status=1
   # It also exits 0 when it could not analyze the project.
   if grep -q 'Some error occurred during linting' "$log" || [[ ! -s "$report" ]]; then
+    cat "$log" >&2 # this run's output: the EXIT trap deletes it with the copy
     echo "lint arkts: Code Linter failed, see ~/.codelinter/codelinter.log" >&2
     exit 2
   fi
