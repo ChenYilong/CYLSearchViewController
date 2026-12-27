@@ -5987,7 +5987,9 @@ decided). Found by name search in the pinned sources, not by building against th
   `docs/learn-codebase/README.md` exists afterwards, in English; no workflow file changes; one draft pull request, never
   merged, never marked ready.
 - Prompt (verbatim, the original is English): "Step 1, do not change CI yet. Find every agent instructions file in the repo (CLAUDE.md, AGENTS.md, skills files, learn-codebase files, any tag files for git operations and for ci cd). Count lines of each. Any agent file over 200 lines: move it into docs/instructions/ (keep the file name), and put the skills files and the learn-codebase files there too, in a sensible subfolder. Update every link to a moved file. If docs/learn-codebase/README.md does not exist, create it, written entirely in English, describing what the learn-codebase files are and where they now are."
-- Open question: the owner has not yet given the command that follows the words "execute the following command only once".
+- Step 2 (owner: first mark the pull request ready, then CI runs): every `pull_request` workflow skips drafts.
 - Acceptance: 100 = every move done, no new broken relative link, skills still load through `.agents/skills` and
   `.claude/skills`, the mirror keeps its layout, local CI green, draft pull request open; 60 = moves done and links updated.
-- Status: started.
+- Status (2026-12-27): steps 1 and 2 pushed, draft pull request 109. Local CI `--quick` on `8a7b857` in a clean worktree: 25 passed, 0 failed.
+  On the draft, the `pull_request` runs of `8a7b857` ended `skipped`. Score 90. TODO: macOS jobs not run (5); the ready-for-review
+  start not seen (5). In this checkout on an external volume, three quick steps fail on `._` files; a clean worktree passes.
