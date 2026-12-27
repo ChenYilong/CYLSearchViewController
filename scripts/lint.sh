@@ -78,6 +78,7 @@ lint_yaml() {
   mkdir -p "$TOOLS/$al"
   tar -xzf "$TOOLS/actionlint-$al.tar.gz" -C "$TOOLS/$al" actionlint || exit 2
   python_tools
+  counted '.github/workflows/*.yml' # actionlint's files: with none, xargs would run it on its own search
   counted '*.yml' '*.yaml'
   local status=0
   tracked '.github/workflows/*.yml' | tr '\n' '\0' | xargs -0 "$TOOLS/$al/actionlint" || status=1
