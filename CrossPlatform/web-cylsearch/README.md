@@ -68,7 +68,9 @@ Properties: `value`, `backgroundStyle`, `bottomContentInset`. Methods: `focus()`
 Events: `textchange` and `submit` `{ text }`, `focuschange` `{ focused }`, `cancel`, `navigationtap`, `stoptap`,
 `bottominsetchange` `{ inset }`.
 
-The bar is 8 px above the on-screen keyboard, read from `window.visualViewport`. Not yet seen on a phone.
+The bar is 8 px above the on-screen keyboard, read from `window.visualViewport`. iOS Safari scrolls the page when the
+field takes the focus; for 1.5 s, or until the next touch, the bar puts the page back where it was. Seen in the iOS 26.5
+Simulator's Safari, not yet on a physical phone.
 
 `<cyl-search-tags>`: attributes `background-style`, `heading`, `lang`; property `tags`; event `tagselect` `{ tag }`.
 

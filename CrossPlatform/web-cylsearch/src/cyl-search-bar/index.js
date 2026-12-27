@@ -50,6 +50,13 @@ export class CYLSearchBarElement extends HTMLElement {
 
   #nodes;
 
+  // The page's scroll position and height when the field took the focus, and until when to hold that position.
+  #restY = 0;
+
+  #restHeight = 0;
+
+  #restUntil = 0;
+
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
@@ -74,15 +81,15 @@ export class CYLSearchBarElement extends HTMLElement {
 
   connectedCallback() {
     this.style.setProperty('--cyl-magnifier', `url("${CYLSearchResources.imageNamed('CYLSearchMagnifier')}")`);
-    window.visualViewport?.addEventListener('resize', this.#place);
-    window.visualViewport?.addEventListener('scroll', this.#place);
+    window.visualViewport?.addEventListener('resize', this.#viewportChanged);
+    window.visualViewport?.addEventListener('scroll', this.#viewportChanged);
     window.addEventListener('resize', this.#place);
     this.#render();
   }
 
   disconnectedCallback() {
-    window.visualViewport?.removeEventListener('resize', this.#place);
-    window.visualViewport?.removeEventListener('scroll', this.#place);
+    window.visualViewport?.removeEventListener('resize', this.#viewportChanged);
+    window.visualViewport?.removeEventListener('scroll', this.#viewportChanged);
     window.removeEventListener('resize', this.#place);
   }
 
@@ -161,6 +168,11 @@ export class CYLSearchBarElement extends HTMLElement {
 
   #focusChanged(focused) {
     this.#state.focused = focused;
+    this.#restY = window.scrollY;
+    this.#restHeight = window.innerHeight;
+    // The keyboard takes under 1.5 s to arrive; a new touch is the person scrolling, which ends the hold.
+    this.#restUntil = focused ? performance.now() + 1500 : 0;
+    if (focused) window.addEventListener('touchstart', this.#releaseScroll, { once: true, passive: true });
     this.#render();
     this.#emit('focuschange', { focused });
   }
@@ -196,6 +208,18 @@ export class CYLSearchBarElement extends HTMLElement {
     progress.setAttribute('aria-valuenow', percent);
     this.#place();
   }
+
+  #releaseScroll = () => { this.#restUntil = 0; };
+
+  // iOS Safari scrolls the page to show a focused field, by the whole keyboard height on a first focus; content then
+  // leaves the screen and the keyboard is no longer measurable. The bar moves over the keyboard itself, so scroll back.
+  #viewportChanged = () => {
+    if (performance.now() < this.#restUntil) {
+      const y = CYLSearchBarState.restScrollY(this.#restY, document.documentElement.scrollHeight, this.#restHeight);
+      if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
+    }
+    this.#place();
+  };
 
   #place = () => {
     if (!this.isConnected) return;

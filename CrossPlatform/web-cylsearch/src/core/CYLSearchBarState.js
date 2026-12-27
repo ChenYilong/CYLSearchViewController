@@ -42,4 +42,12 @@ export class CYLSearchBarState {
     if (scale > 1.01) return 0;
     return Math.max(0, Math.round(layoutHeight - visualHeight - visualOffsetTop));
   }
+
+  /**
+   * Where to hold the page while the keyboard arrives: where it was on focus, within what is left of it (a list may
+   * have been hidden for suggestions), measured with the height the window had then.
+   */
+  static restScrollY(focusScrollY, scrollHeight, focusHeight) {
+    return Math.min(focusScrollY, Math.max(0, scrollHeight - focusHeight));
+  }
 }

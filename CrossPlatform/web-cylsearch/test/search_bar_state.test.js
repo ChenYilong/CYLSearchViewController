@@ -35,3 +35,9 @@ test('the keyboard inset is what the visual viewport lost at the bottom, not a p
   assert.equal(CYLSearchBarState.keyboardInset(844, 508, 100), 236);
   assert.equal(CYLSearchBarState.keyboardInset(844, 422, 0, 2), 0);
 });
+
+test('the page is held where it was on focus, within what is left of it', () => {
+  assert.equal(CYLSearchBarState.restScrollY(300, 1800, 714), 300);
+  assert.equal(CYLSearchBarState.restScrollY(900, 852, 714), 138);
+  assert.equal(CYLSearchBarState.restScrollY(900, 714, 714), 0);
+});
