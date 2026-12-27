@@ -107,11 +107,6 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
         super.onDestroyView()
     }
 
-    private fun load(address: String) {
-        requested = CYLSearchURLCompletion.completedURL(address)
-        loadRequested()
-    }
-
     private fun loadRequested() {
         val web = webView ?: return
         // In the field at once: a first load can report its progress well before its start.
@@ -170,39 +165,25 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
         }
     }
 
-    // `cyl-demo://example/…` arrives in pieces over three seconds, so the progress bar and the stop button can be seen;
-    // `…/missing` fails after one second. Both run on a thread of the web view, never the main one.
-    private fun demoPage(name: String, row: String): WebResourceResponse {
-        if (name == "missing") {
-            Thread.sleep(1000)
-            return WebResourceResponse("text/html", "utf-8", 404, "Not Found", emptyMap(), ByteArray(0).inputStream())
-        }
-        val rows = (1..60).joinToString("") { "<p>$name · ${row.format(it)}</p>" }
-        val page = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>" +
-            "<meta name=color-scheme content='light dark'><body>$rows"
-        return WebResourceResponse("text/html", "utf-8", SlowStream(page.toByteArray()))
-    }
-
-    private fun addressPage(context: Context): CYLSearchView = searchView ?: CYLSearchView(context).apply {
-        searchBarView.applyURLFieldInput()
-        searchBarView.cancelButtonStyle = CYLSearchBarCancelButtonStyle.Icon
-        showsCopiedTextTag = true
-        searchBarView.placeholder = context.getString(R.string.example_address_placeholder)
-        suggestionCacheName = "CYLExampleAddresses"
-        suggestions = POPULAR
-        submitsOnSuggestionSelection = true
-        showsHistoryAndSuggestionsLaunchView = true
-        showsLaunchViewUntilTextChanges = true
-        cylApplyDemoTagLook(includingLaunchTags = true)
-        delegate = this@CYLSearchAddressPageFragment
-    }.also { searchView = it }
-
     // The first-level field is the button that opens the address page: it shows the address and is not edited in place.
 
     override fun searchBarViewShouldBeginEditing(searchBarView: CYLSearchBarView): Boolean = false
 
     override fun searchBarViewDidTapWhileNotEditable(searchBarView: CYLSearchBarView) {
-        val page = addressPage(requireContext())
+        val context = requireContext()
+        val page = searchView ?: CYLSearchView(context).apply {
+            searchBarView.applyURLFieldInput()
+            searchBarView.cancelButtonStyle = CYLSearchBarCancelButtonStyle.Icon
+            showsCopiedTextTag = true
+            searchBarView.placeholder = context.getString(R.string.example_address_placeholder)
+            suggestionCacheName = "CYLExampleAddresses"
+            suggestions = POPULAR
+            submitsOnSuggestionSelection = true
+            showsHistoryAndSuggestionsLaunchView = true
+            showsLaunchViewUntilTextChanges = true
+            cylApplyDemoTagLook(includingLaunchTags = true)
+            delegate = this@CYLSearchAddressPageFragment
+        }.also { searchView = it }
         page.setQuery(requested, false)
         page.showSearch(requireActivity())
     }
@@ -215,7 +196,8 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
 
     // Go, or a tag: the page recorded the completed address; false lets it close.
     override fun searchViewDidSubmitText(searchView: CYLSearchView, text: String): Boolean {
-        load(text)
+        requested = CYLSearchURLCompletion.completedURL(text)
+        loadRequested()
         return false
     }
 
@@ -248,6 +230,19 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
             "https://127.0.0.1:59999/closed",
             "cyl-demo://example/missing",
         )
+
+        // `cyl-demo://example/…` arrives in pieces over three seconds, so the progress bar and the stop button can be seen;
+        // `…/missing` fails after one second. Both run on a thread of the web view, never the main one.
+        fun demoPage(name: String, row: String): WebResourceResponse {
+            if (name == "missing") {
+                Thread.sleep(1000)
+                return WebResourceResponse("text/html", "utf-8", 404, "Not Found", emptyMap(), ByteArray(0).inputStream())
+            }
+            val rows = (1..60).joinToString("") { "<p>$name · ${row.format(it)}</p>" }
+            val page = "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>" +
+                "<meta name=color-scheme content='light dark'><body>$rows"
+            return WebResourceResponse("text/html", "utf-8", SlowStream(page.toByteArray()))
+        }
 
         // The only addresses this demo opens: its own pages, and the closed port that shows a load that fails.
         fun allows(url: Uri) = url.scheme == SCHEME || (url.scheme == "https" && url.host == "127.0.0.1" && url.port == 59999)

@@ -267,6 +267,22 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         }
     }
 
+    private fun applySuggestionCache(arguments: Map<String, Any?>) {
+        val policy = when (arguments["suggestionCachePolicy"]) {
+            "none" -> CYLSearchSuggestionCachePolicy.None
+            "userDefaults" -> CYLSearchSuggestionCachePolicy.UserDefaults
+            "sandboxFile" -> CYLSearchSuggestionCachePolicy.SandboxFile
+            else -> CYLSearchSuggestionCachePolicy.Database
+        }
+        val name = arguments["suggestionCacheName"] as? String ?: "CYLSearchView"
+        if (policy != searchView.suggestionCachePolicy || name != searchView.suggestionCacheName) {
+            searchView.suggestionCacheName = name
+            searchView.suggestionCachePolicy = policy
+        }
+        // After the policy and the name, which each replace the store.
+        searchView.useMirroredSuggestionCache(ownCache.takeIf { arguments["ownsSuggestionCache"] == true })
+    }
+
     @Suppress("UNCHECKED_CAST")
     private fun apply(arguments: Map<String, Any?>) {
         // Results: a list sets the data source (and reloads the rows when it changed); null removes it.
@@ -290,19 +306,7 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
             if (arguments["emptyResultsScenario"] == "noContent") CYLPlaceholderScenario.NoContent else CYLPlaceholderScenario.NoSearchResults
         searchView.showsEmptyResultsPlaceholder = arguments["showsEmptyResultsPlaceholder"] as? Boolean ?: false
         searchView.showsCopiedTextTag = arguments["showsCopiedTextTag"] as? Boolean ?: false
-        val policy = when (arguments["suggestionCachePolicy"]) {
-            "none" -> CYLSearchSuggestionCachePolicy.None
-            "userDefaults" -> CYLSearchSuggestionCachePolicy.UserDefaults
-            "sandboxFile" -> CYLSearchSuggestionCachePolicy.SandboxFile
-            else -> CYLSearchSuggestionCachePolicy.Database
-        }
-        val name = arguments["suggestionCacheName"] as? String ?: "CYLSearchView"
-        if (policy != searchView.suggestionCachePolicy || name != searchView.suggestionCacheName) {
-            searchView.suggestionCacheName = name
-            searchView.suggestionCachePolicy = policy
-        }
-        // After the policy and the name, which each replace the store.
-        searchView.useMirroredSuggestionCache(ownCache.takeIf { arguments["ownsSuggestionCache"] == true })
+        applySuggestionCache(arguments)
         searchView.focusesSearchFieldOnShow = arguments["focusesSearchFieldOnShow"] as? Boolean ?: true
         searchView.showsSuggestionCacheHeader = arguments["showsSuggestionCacheHeader"] as? Boolean ?: true
         searchView.suggestionsFoldControl = cylFoldControl(arguments["suggestionsFoldControlPosition"], arguments["suggestionsFoldControlContent"])
