@@ -59,7 +59,7 @@ seeing the page behind it.
 | `navigation-image`, `navigation-label` | none | The round button before the field and its screen reader label |
 | `bottom-resting-gap`, `bottom-side-inset` | 16, 12 (px) | The gap under the bar at rest and its distance from the sides |
 | `bottom-inset` | the bottom safe area | What covers the bottom of the page, for example your own tab bar (px) |
-| `bottom-fade-color` | the page's color | The color fading in behind the bar; `none` draws none, and content runs under the glass |
+| `bottom-fade-color` | `Canvas` (the system page color) | The color fading in behind the bar; taps on the opaque strip below the fade are the bar's. `none` draws none, and content runs under the glass |
 
 Properties: `value`, `backgroundStyle`, `bottomContentInset`. Methods: `focus()`, `bindLoadState(state)`.
 Events: `textchange` and `submit` `{ text }`, `focuschange` `{ focused }`, `cancel`, `navigationtap`, `stoptap`,

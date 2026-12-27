@@ -97,8 +97,10 @@ export class CYLSearchTagsElement extends HTMLElement {
     buttons.forEach((button) => { button.hidden = false; });
     control.hidden = false;
     if (!list.clientWidth) return;
+    // Rounded up: offsetWidth rounds down too, and the fractions could add up to a fourth row.
+    const width = (button) => Math.ceil(button.getBoundingClientRect().width);
     const { visibleCount, needsFold } = CYLSearchTagFold.fold(
-      buttons.map((button) => button.offsetWidth), list.clientWidth, 8, control.offsetWidth, 3);
+      buttons.map(width), list.clientWidth, 8, width(control), 3);
     buttons.forEach((button, index) => { button.hidden = !this.#expanded && index >= visibleCount; });
     control.hidden = !needsFold;
     control.setAttribute('aria-expanded', String(this.#expanded));

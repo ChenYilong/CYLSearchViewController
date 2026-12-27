@@ -10,7 +10,8 @@ const STYLE = `
 :host { position: fixed; left: 0; right: 0; bottom: 0; z-index: 100; pointer-events: none; color-scheme: light dark;
   font: 16px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
 ${CYLSearchGlass.css}
-.fade { position: absolute; left: 0; right: 0; bottom: 0; pointer-events: auto; }
+.fade, .strip { position: absolute; left: 0; right: 0; bottom: 0; }
+.strip { pointer-events: auto; }
 .bar { position: absolute; left: var(--cyl-side); right: var(--cyl-side); display: flex; gap: 8px; }
 .bar > * { pointer-events: auto; }
 [hidden] { display: none !important; }
@@ -54,6 +55,7 @@ export class CYLSearchBarElement extends HTMLElement {
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${STYLE}</style>
 <div class="fade" part="fade"></div>
+<div class="strip"></div>
 <div class="bar" part="bar">
   <button type="button" class="round surface nav" part="navigation" hidden><img alt=""></button>
   <div class="field surface" part="field">
@@ -65,13 +67,13 @@ export class CYLSearchBarElement extends HTMLElement {
   <button type="button" class="round surface close" part="close" hidden>✕</button>
 </div>`;
     const find = (selector) => root.querySelector(selector);
-    this.#nodes = { fade: find('.fade'), bar: find('.bar'), nav: find('.nav'), navImage: find('.nav img'),
+    this.#nodes = { fade: find('.fade'), strip: find('.strip'), bar: find('.bar'), nav: find('.nav'), navImage: find('.nav img'),
       input: find('input'), stop: find('.stop'), progress: find('.progress'), close: find('.close') };
-    this.style.setProperty('--cyl-magnifier', `url("${CYLSearchResources.imageNamed('CYLSearchMagnifier')}")`);
     this.#listen();
   }
 
   connectedCallback() {
+    this.style.setProperty('--cyl-magnifier', `url("${CYLSearchResources.imageNamed('CYLSearchMagnifier')}")`);
     window.visualViewport?.addEventListener('resize', this.#place);
     window.visualViewport?.addEventListener('scroll', this.#place);
     window.addEventListener('resize', this.#place);
@@ -197,7 +199,7 @@ export class CYLSearchBarElement extends HTMLElement {
 
   #place = () => {
     if (!this.isConnected) return;
-    const { fade, bar } = this.#nodes;
+    const { fade, strip, bar } = this.#nodes;
     const px = (name, fallback) => {
       const value = parseFloat(this.getAttribute(name));
       return Number.isNaN(value) ? fallback : value;
@@ -211,6 +213,8 @@ export class CYLSearchBarElement extends HTMLElement {
     const fromBottom = Math.round(parseFloat(getComputedStyle(bar).bottom)) || 0;
     const color = this.getAttribute('bottom-fade-color') || 'Canvas';
     fade.hidden = color === 'none';
+    strip.hidden = fade.hidden;
+    strip.style.height = `${fromBottom + 44}px`;
     fade.style.height = `${fromBottom + 44 + 36}px`;
     fade.style.background = `linear-gradient(to bottom, transparent, ${color} 36px)`;
     const listInset = fromBottom + 44 + 36;
