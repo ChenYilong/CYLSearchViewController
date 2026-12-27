@@ -6,6 +6,7 @@ description: "Use every time a task has to wait for a CI result (pushed commit, 
 # Wait for CI by running it locally
 
 Full rule: [docs/instructions/ci-cd.md](../../ci-cd.md) (tag `ci-cd` in `AGENTS.md`).
+A draft pull request runs no CI: mark it ready first (the owner decides; same file, "Draft pull requests run no CI").
 
 1. List the jobs of the running workflow from `.github/workflows/*.yml` (read the file).
 2. Start the local equivalent of each job in the background with a log (table in `ci-cd.md`); use your own simulator only.

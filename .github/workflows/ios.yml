@@ -8,6 +8,7 @@ name: iOS
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [ master, 'claude/**' ]
   workflow_dispatch:
@@ -28,6 +29,8 @@ jobs:
   # is never turned green by a documents commit. Never use a skip marker in a commit message: this job is the only way to skip.
   # Rule: docs/instructions/ci-cd.md, "Documents-only pushes skip the CI jobs".
   changes:
+    # [EN] Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci-cd.md, "Draft pull requests run no CI").
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Changes
     runs-on: ubuntu-latest
     timeout-minutes: 5

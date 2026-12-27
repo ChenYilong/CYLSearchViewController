@@ -5,6 +5,7 @@ name: Screenshot labels
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths: [ 'docs/assets/**', '**/*.md' ]
   push:
     paths: [ 'docs/assets/**', '**/*.md' ]
@@ -14,6 +15,8 @@ permissions:
 
 jobs:
   labels:
+    # [EN] Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci-cd.md, "Draft pull requests run no CI").
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

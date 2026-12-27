@@ -7,6 +7,7 @@ name: API alignment
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [ master, 'claude/**' ]
   workflow_dispatch:
@@ -16,6 +17,8 @@ permissions:
 
 jobs:
   tables:
+    # [EN] Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci-cd.md, "Draft pull requests run no CI").
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
