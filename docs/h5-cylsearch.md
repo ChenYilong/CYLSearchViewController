@@ -2,7 +2,7 @@
 
 The web port lives in [CrossPlatform/h5-cylsearch](../CrossPlatform/h5-cylsearch/README.md).
 
-## TODO (2026-12-27): H5 port with a liquid glass and a flat style
+## DONE (2026-12-27): H5 port with a liquid glass and a flat style
 
 ### Context
 
@@ -47,7 +47,7 @@ The web port lives in [CrossPlatform/h5-cylsearch](../CrossPlatform/h5-cylsearch
 
 ### Status
 
-Done except what is listed under "Open" (2026-12-27). Code: `956b8e0`, draft pull request
+Done except what is listed under "Open" (2026-12-27). Code: `956b8e0` and `eba3eb3`, draft pull request
 [#110](https://github.com/ChenYilong/CYLSearchViewController/pull/110).
 
 - `npm test` in `CrossPlatform/h5-cylsearch`: 15 passed. `scripts/check-licenses.sh`: OK (10 files).
@@ -56,6 +56,10 @@ Done except what is listed under "Open" (2026-12-27). Code: `956b8e0`, draft pul
 - This Mac has "Reduce transparency" on: there the glass style shows its opaque fill, as intended. The screenshots
   emulate that preference off.
 - License of the reference: MIT, Copyright (c) 2026 Bilal Abdullah Gürşen. No code is copied.
+
+- `eba3eb3`, after review: `document.createElement('cyl-search-bar')` works, taps in the fade reach the list (only the
+  opaque strip takes them; checked in Chrome, light and dark), and tag widths are rounded up. The demo draws no fade, so
+  the screenshots of `956b8e0` still show it.
 
 ### Screenshots
 
