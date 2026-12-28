@@ -6075,3 +6075,11 @@ decided). Found by name search in the pinned sources, not by building against th
 - Prompt (verbatim, owner's order as relayed, English): "fix merge conflict, https://github.com/ChenYilong/CYLSearchViewController/pull/109"
 - Result: merge commit (no rebase). The new `lint.yml` got the draft skip; `scripts/lint.sh` and the ESLint config exclude the
   moved skills. Not run: PowerShell lint (no `pwsh`), macOS build jobs.
+
+## DONE (2026-12-28): merge pull request 109's branch into pull request 113 (item 178)
+
+- Context: pull request 113 (`docs/instruction-categories`, head `177b706`) conflicted with its base at `c2e3c0c`.
+- Prompt (verbatim, the original is English): "fix merge conflict for all open PRs". Requirement for this session: merge
+  commit, no rebase or force push, both sides kept, nothing merged into the base.
+- Result: one conflict, `docs/task-log.md`, both entries kept. Agent files 180, 180 and 4 lines. Script registry, shell and
+  YAML lint, merge-conflict gate and relative links pass. Not run: other lint targets, local CI, builds (documents only).
