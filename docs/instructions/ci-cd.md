@@ -429,6 +429,16 @@ never tested, so a later search can accept it. Any green pull request run has th
   5. **Read first:** the `example-demos` file in full before any example operation (build, run, screenshots, a dependency change of an example), and this file in full before any CI/CD operation; once per task while the files are unchanged.
 - Applied once in this task: `docs/instructions/ci-cd.md` (414 lines) and `docs/instructions/example-demos.md` (271 lines) were read in full before the local CI dry run of the task.
 
+## Merge conflicts are checked before every CI job (added 2026-12-28)
+
+- Prompt (the owner's words): "before ci, check Merge conflicts; if there is Merge conflicts, do not start, do not continue ci steps."
+- Rule: every workflow with a `pull_request` trigger starts with the job `merge-conflict` (`scripts/check-merge-conflict.sh`), and
+  every other job `needs` it, directly. A new job or a new `pull_request` workflow does the same.
+- Limit: GitHub runs no `pull_request` workflow while the pull request has a merge conflict, so such a pull request shows no run and
+  no red check at all. The gate fails only when the conflict appears after the event (the base moved, or a re-run). Showing a red
+  check for an ordinary conflict would need another trigger (`pull_request_target`): the owner's decision, not taken.
+- TODO: a real conflict run on GitHub is untested (tested locally with `git merge-tree` on throwaway branches).
+
 ## Draft pull requests run no CI (added 2026-12-27)
 
 - Owner's decision: first mark the pull request ready, then CI runs.
