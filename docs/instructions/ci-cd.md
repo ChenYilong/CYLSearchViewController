@@ -313,8 +313,9 @@ never tested, so a later search can accept it. Any green pull request run has th
 - Prompt (English): "Find the instruction and skill files (as in the request above), write in English, and carry out once in this task: before a CI/CD operation, read the ci-cd tag file in full, then do it. Set PUB_DEV_ENABLED=true and confirm it with `gh variable list`. On the next version tag, release.yml publishes the components to pub.dev. On pub.dev, open the package's admin page, Automated publishing: turn on GitHub Actions, repository ChenYilong/<repository>, tag pattern {{version}}, and leave \"require environment\" off."
 - Classification: tag `ci-cd`; same placement as the section above (summary line in `AGENTS.md` and `instructions.md`, skill `cyl-ci-wait`).
 - Rules (this section replaces item 3.2 above: no required environment on pub.dev):
-  1. The repository variable `PUB_DEV_ENABLED` is `true` (set 2026-12-07; `gh variable list --repo ChenYilong/CYLSearchViewController`
-     shows `PUB_DEV_ENABLED true`). Set it with `gh variable set PUB_DEV_ENABLED --body true` and confirm with `gh variable list`.
+  1. `PUB_DEV_ENABLED` is false from the 1.110.0 release; setting it back to true is the owner's decision after the Android and
+     Flutter pin TODO is closed (`docs/task-log.md`); never set it in a session on your own. It was `true` from 2026-12-07; read
+     it with `gh variable list --repo ChenYilong/CYLSearchViewController` (updated 2026-12-28).
   2. `.github/workflows/release.yml`, job `pub-dev` (after `publish`, only when `vars.PUB_DEV_ENABLED == 'true'`, `id-token: write`, no
      environment): stops with an error when `cyl_search_view_controller` (named `flutter_cylsearch` until 0.1.2) is not on pub.dev yet; skips when the tag's version is already there;
      otherwise stages `CrossPlatform/flutter_cylsearch` from the tag (`git archive`), sets `version:` to the tag, adds a `## <tag>`

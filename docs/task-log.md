@@ -14,6 +14,50 @@ begins and becomes `DONE` when it ends.
 - Acceptance: 100 = every merged pull request named above is covered and every item is done or signed off by the owner; 60 = the draft pull request lists the points of pull request 108.
 - Status (2026-12-27): list of pull request 108 written; items not started, waiting for the owner's confirmation.
 
+## TODO (2026-12-27): release 1.110.0 (branch `release/1.110.0`)
+
+- Context: a release version is at least the version of CYLTabBarController's master podspec
+  (`scripts/check-min-release-version.sh`), which is 1.110.0, so 1.101.2 and 1.102.0 can no longer be tagged. The owner's answer
+  covers two packages, each in its own repository; this entry is about CYLSearchViewController. The release takes the changes
+  since tag 0.1.5 (`CHANGELOG.md`); the open pull requests 109 to 114 are not part of it.
+- Requirements:
+  - Release 1.110.0; no new CYLTabBarController release.
+  - The pub.dev upload is switched off for this tag.
+- Prompt (verbatim; the original is English): "Yes, release both (their own repos, no CYLTabBarController release)" and
+  "Yes, with pub.dev publish switched off for this tag"
+- Acceptance: 100 = the tag 1.110.0 is on this repository and on the mirror, and the Release run shows `publish` succeeded and
+  `pub.dev` skipped, after a green iOS run on the merged head; 60 = the version bump and CHANGELOG are committed and the commit
+  message, podspec parity, licence, resolve and mirror checks pass.
+- Status (2026-12-28): 60 reached. Left: the Xcode part of local CI, the pull request and merge, the iOS run on the merged head,
+  the tag.
+- TODO (after the tag): update `CrossPlatform/flutter_cylsearch/README.md` line 71 ("none does yet") and `docs/bottom-search-bar.md` line 163, which become false with the tag (the plugin still asks from "0.1.5"; neither file is in the mirror).
+
+## TODO (2026-12-27): Android and Flutter dependency pins, pub.dev login (branch `release/1.110.0`)
+
+- Context: found while preparing release 1.110.0; not fixed in that release. (1) The Android core does not compile against
+  Maven `io.github.chenyilong:cyltableviewplaceholder:0.1.0` (`cyl.placeholder.maven` in `android/merged/gradle.properties`,
+  the only version under that name): `bash scripts/publish-platforms.sh android 1.110.0` (dry run, no upload) ends at
+  `:cylsearch:compileReleaseKotlin FAILED` with `CYLPlaceholderHUDProgressStyle`, `progressStyle`,
+  `componentsForPageLoadFailed`, `setBackgroundColor` and `isClickable` unresolved. (2) The Android sides of
+  `CrossPlatform/flutter_cylsearch` and `CrossPlatform/react-native-cylsearch` ask for
+  `cyl-search-view-controller:0.1.3`, whose AAR (and that of 0.1.4) lacks `CYLSearchBarBackForwardButtonStyle`,
+  `CYLSearchBarCancelButtonStyle`, `CYLSearchIconEngines` and `CYLSearchURLCompletion` (compared by class list; the
+  wrappers were not built). (3) The pub.dev upload of 0.1.5 ended `Authentication failed!` (run 49169298906).
+- Requirements: the Android core compiles against published Maven artifacts; the two wrappers ask for a core version that
+  has the classes they import; the pub.dev automated publishing login works. Constraints: moving to
+  `cyl-table-view-place-holder` also moves placeholder-refresh and classifymenu (`scripts/publish-android.sh` rejects a POM
+  with old and new sibling names mixed), and `android_prerequisites` in `scripts/publish-platforms.sh` names the old ones.
+  `cyl-table-view-place-holder` 1.101.2 has the class `CYLPlaceholderHUDProgressStyle` and the name
+  `componentsForPageLoadFailed`; no compile against it was tried. A published pub.dev version cannot be replaced.
+  `cyl-collection-view-classify-menu` is not on Maven Central yet (404 on 2026-12-28; `bash scripts/check-maven-gate.sh`), so it
+  has to be published before the pins can move.
+- Request (2026-12-27, summarized): record the Android and Flutter pin problem as one TODO entry; not fixed in this release.
+- Acceptance: 100 = the Android publish dry run succeeds, both wrappers build their Android side against the published core,
+  and a release publishes to pub.dev; 60 = the Android publish dry run succeeds.
+- Status (2026-12-28): open. For 1.110.0, `PUB_DEV_ENABLED` is set to `false` before the tag and the Maven Central job stays
+  unapproved (owner's decision). The variable stays `false` after the tag; restoring it is the owner's decision once this entry
+  is closed.
+
 ## TODO (2026-12-26): lint for every platform and language (branch `ci/platform-lint`)
 
 - Context: the research is `docs/Lint-Rules-Research.md` of ChenYilong/CYLDeallocBlockExecutor (version 10, read in full). Today only ShellCheck on `scripts/*.sh`, `flutter analyze` (plugin and bottom bar) and ESLint of the React Native package run in CI. SonarCloud already analyses with "Sonar way comprehensive" for every language and the "Sonar way" gate (public API, 2026-12-26).
@@ -123,7 +167,9 @@ releaee new  bump version , merge all open pr first
 - Translation: release a new version with a version bump; merge all open pull requests first.
 - State: #85 and #89 merged with green CI. #90 is open: its CI is red until CollectionViewClassifyMenu bundles CYLTabBarController 1.101.2, and it conflicts with `master`; the owner decides. `release.sh 1.101.2` dry run passed on `091eadc3`.
 - Plan: podspec `s.version` 0.1.4 to 1.101.2; merge when green; dry run again; `--apply` once #90 is decided.
-- Acceptance: 100 = the tag 1.101.2 is on this repository and the mirror and the release workflows pass; 60 = the bump is on `master` and the dry run passes. Status: TODO.
+- Acceptance: 100 = the tag 1.101.2 is on this repository and the mirror and the release workflows pass; 60 = the bump is on `master` and the dry run passes. Status: superseded, see the next line.
+- Superseded (2026-12-28): 1.101.2 was never tagged and is now below the release floor; #90 has since merged. Its changes ship
+  in 1.110.0 (see "release 1.110.0" above).
 
 ## TODO (2026-12-17): merge all open PRs, one draft tracking PR, work its to-do list
 
