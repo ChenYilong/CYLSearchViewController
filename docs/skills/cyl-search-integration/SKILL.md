@@ -38,7 +38,7 @@ Use the mirror URLs `https://github.com/ChenYilong/<name>.git`, never the main r
 
 ## 2. Add the packages
 
-Find the newest tag first; do not copy a version from this file (the README snippet uses `from: "0.1.0"`, a floor that also resolves to the newest 0.x):
+Find the newest tag first; do not copy a version from this file (the README snippet uses `from: "1.110.0"`, a floor that also resolves to the newest 1.x):
 
 ```sh
 git ls-remote --tags https://github.com/ChenYilong/CYLSearchViewController-Swift.git
@@ -48,6 +48,8 @@ git ls-remote --tags https://github.com/ChenYilong/CYLTabBarController-Swift.git
 On 2026-12-16 the newest tags were: CYLSearchViewController-Swift 0.1.5, CYLTabBarController-Swift 1.101.2,
 CollectionViewClassifyMenu-Swift 1.0.5, CYLTableViewPlaceHolder-Swift 2.0.4, CYLDeallocBlockExecutor-Swift 1.5.2.
 (On 2026-12-12: CYLSearchViewController-Swift 0.1.4 and CYLTableViewPlaceHolder-Swift 2.0.3.)
+In the release rehearsal of 2026-12-27, release 1.110.0 resolved with CYLTabBarController-Swift 1.101.2,
+CollectionViewClassifyMenu-Swift 1.0.5, CYLTableViewPlaceHolder-Swift 2.0.5 and CYLDeallocBlockExecutor-Swift 1.6.1.
 
 Requirements: iOS 15.0 or later (`platforms: [.iOS(.v15)]`); the core manifest uses swift-tools 6.1 (`// swift-tools-version:6.1`) with `swiftLanguageModes: [.v5]`, so your toolchain must be Swift 6.1 or newer (check your Xcode's `swift --version`).
 The core's own floors (`Package.swift` at e2b43c20): CollectionViewClassifyMenu-Swift `from: "1.0.1"`, CYLTabBarController-Swift `from: "1.100.2"` with `traits: []`, CYLTableViewPlaceHolder-Swift `from: "2.0.4"`, CYLDeallocBlockExecutor-Swift `from: "1.4.0"`. It links UIKit and `sqlite3` (the suggestion cache database).
@@ -55,7 +57,7 @@ The core's own floors (`Package.swift` at e2b43c20): CollectionViewClassifyMenu-
 ```swift
 // Package.swift of a local package or an app that uses a manifest
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.5"),
+    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "1.110.0"),
 ],
 targets: [
     .target(name: "App", dependencies: [
@@ -130,7 +132,7 @@ do not override its colors.
 
 ## 8. CocoaPods (alternative, UNVERIFIED)
 
-`pod 'CYLSearchViewController'` (the podspec at e2b43c20 says version 0.1.4, `s.platform = :ios, '15.0'`, `swift_version 5.0`; the 0.1.5 tag's podspec also says 0.1.4). A git clone of the pods is far larger than SwiftPM
+`pod 'CYLSearchViewController'` (the podspec says `s.platform = :ios, '15.0'` and `swift_version 5.0`; its version is 1.110.0 from release 1.110.0, while the 0.1.5 tag's podspec says 0.1.4). A git clone of the pods is far larger than SwiftPM
 (measured on Linux: 899708 KB git clone vs 9208 KB SwiftPM; see `docs/Swift-Package-Manager.md`). Prefer SwiftPM.
 
 ## 9. Do and do not
