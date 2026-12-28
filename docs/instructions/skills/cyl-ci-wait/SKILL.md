@@ -49,8 +49,10 @@ body is UNKNOWN, never "finished" or "green". Check a surprising result once thr
 - The `gh` login has the `workflow` scope: create the `release` environment (required reviewer: the owner; deployment policies `master`
   and `[0-9]*.[0-9]*.[0-9]*`) and add workflow files to `master` yourself, on this machine. Do not stage them for the owner.
 - pub.dev: the first version by hand (`cd CrossPlatform/flutter_cylsearch && dart pub publish`), then turn on automated publishing on
-  pub.dev (repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`, "require environment" off). The variable
-  `PUB_DEV_ENABLED=true` (check with `gh variable list`) turns on the `pub-dev` job of `release.yml`, which publishes on the next version tag.
+  pub.dev (repository `ChenYilong/CYLSearchViewController`, tag pattern `{{version}}`, "require environment" off). The `pub-dev`
+  job of `release.yml` runs only when the variable `PUB_DEV_ENABLED` is `true` (check with `gh variable list`).
+  `PUB_DEV_ENABLED` is false from the 1.110.0 release; setting it back to true is the owner's decision after the Android and
+  Flutter pin TODO is closed (`docs/task-log.md`); never set it in a session on your own.
 - Report local CI before GitHub CI, as a table:
 
   | Item | State |

@@ -94,7 +94,7 @@ Skills (what each is for and when to use it: the table in the tag file): `cyl-ta
 
 ## Testing and verification (tag: `testing`)
 
-- Build, test and launch before claiming a fix; CI is `.github/workflows/ios.yml`; scripts pass `shellcheck`, workflows
+- Lint: `bash scripts/lint.sh <language>` (targets, gates and baselines: [lint/README.md](lint/README.md)). Build, test and launch before claiming a fix; CI is `.github/workflows/ios.yml`; scripts pass `shellcheck`, workflows
   `actionlint`. Test scrolling and drags with real pointer input.
 - A hung or unbooted emulator is restarted from the command line without asking (tell the other sessions first). Skill: `cyl-verify`.
 - After a simulator or emulator run, terminate the app and stop only the device you started; boot it again when needed. Skill: `cyl-simulator-run`.

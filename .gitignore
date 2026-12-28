@@ -15,8 +15,12 @@ DerivedData/
 
 # Local build output, logs and lint checkouts (scripts/*.sh).
 build/
+.codegraph/
 
 __pycache__/
+
+# ESLint of scripts/lint.sh javascript.
+lint/eslint/node_modules/
 
 # Agent worktrees (Claude Code); never committed
 .claude/worktrees/

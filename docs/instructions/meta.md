@@ -83,7 +83,7 @@ Details of the `meta` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
 | [skill cyl-accessibility-i18n](skills/cyl-accessibility-i18n/SKILL.md) | `skills`, `accessibility-i18n` | iOS, Android, HarmonyOS |
 | [skill cyl-api-map](skills/cyl-api-map/SKILL.md) | `skills`, `core` | Android, Flutter, React Native |
 | [skill cyl-api-parity](skills/cyl-api-parity/SKILL.md) | `skills`, `docs` | iOS, Android |
-| [skill cyl-ci-wait](skills/cyl-ci-wait/SKILL.md) | `skills`, `ci-cd` | iOS, Android |
+| [skill cyl-ci-wait](skills/cyl-ci-wait/SKILL.md) | `skills`, `ci-cd` | iOS, Android, Flutter |
 | [skill cyl-commit](skills/cyl-commit/SKILL.md) | `skills`, `git` |  |
 | [skill cyl-dark-mode](skills/cyl-dark-mode/SKILL.md) | `skills`, `dark-mode` |  |
 | [skill cyl-docs](skills/cyl-docs/SKILL.md) | `skills`, `docs` | iOS, Android, HarmonyOS, mini program, Mac |

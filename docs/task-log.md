@@ -5,6 +5,59 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-27): release 1.110.0 (branch `release/1.110.0`)
+
+- Context: a release version is at least the version of CYLTabBarController's master podspec
+  (`scripts/check-min-release-version.sh`), which is 1.110.0, so 1.101.2 and 1.102.0 can no longer be tagged. The owner's answer
+  covers two packages, each in its own repository; this entry is about CYLSearchViewController. The release takes the changes
+  since tag 0.1.5 (`CHANGELOG.md`); the open pull requests 109 to 114 are not part of it.
+- Requirements:
+  - Release 1.110.0; no new CYLTabBarController release.
+  - The pub.dev upload is switched off for this tag.
+- Prompt (verbatim; the original is English): "Yes, release both (their own repos, no CYLTabBarController release)" and
+  "Yes, with pub.dev publish switched off for this tag"
+- Acceptance: 100 = the tag 1.110.0 is on this repository and on the mirror, and the Release run shows `publish` succeeded and
+  `pub.dev` skipped, after a green iOS run on the merged head; 60 = the version bump and CHANGELOG are committed and the commit
+  message, podspec parity, licence, resolve and mirror checks pass.
+- Status (2026-12-28): 60 reached. Left: the Xcode part of local CI, the pull request and merge, the iOS run on the merged head,
+  the tag.
+- TODO (after the tag): update `CrossPlatform/flutter_cylsearch/README.md` line 71 ("none does yet") and `docs/bottom-search-bar.md` line 163, which become false with the tag (the plugin still asks from "0.1.5"; neither file is in the mirror).
+
+## TODO (2026-12-27): Android and Flutter dependency pins, pub.dev login (branch `release/1.110.0`)
+
+- Context: found while preparing release 1.110.0; not fixed in that release. (1) The Android core does not compile against
+  Maven `io.github.chenyilong:cyltableviewplaceholder:0.1.0` (`cyl.placeholder.maven` in `android/merged/gradle.properties`,
+  the only version under that name): `bash scripts/publish-platforms.sh android 1.110.0` (dry run, no upload) ends at
+  `:cylsearch:compileReleaseKotlin FAILED` with `CYLPlaceholderHUDProgressStyle`, `progressStyle`,
+  `componentsForPageLoadFailed`, `setBackgroundColor` and `isClickable` unresolved. (2) The Android sides of
+  `CrossPlatform/flutter_cylsearch` and `CrossPlatform/react-native-cylsearch` ask for
+  `cyl-search-view-controller:0.1.3`, whose AAR (and that of 0.1.4) lacks `CYLSearchBarBackForwardButtonStyle`,
+  `CYLSearchBarCancelButtonStyle`, `CYLSearchIconEngines` and `CYLSearchURLCompletion` (compared by class list; the
+  wrappers were not built). (3) The pub.dev upload of 0.1.5 ended `Authentication failed!` (run 49169298906).
+- Requirements: the Android core compiles against published Maven artifacts; the two wrappers ask for a core version that
+  has the classes they import; the pub.dev automated publishing login works. Constraints: moving to
+  `cyl-table-view-place-holder` also moves placeholder-refresh and classifymenu (`scripts/publish-android.sh` rejects a POM
+  with old and new sibling names mixed), and `android_prerequisites` in `scripts/publish-platforms.sh` names the old ones.
+  `cyl-table-view-place-holder` 1.101.2 has the class `CYLPlaceholderHUDProgressStyle` and the name
+  `componentsForPageLoadFailed`; no compile against it was tried. A published pub.dev version cannot be replaced.
+  `cyl-collection-view-classify-menu` is not on Maven Central yet (404 on 2026-12-28; `bash scripts/check-maven-gate.sh`), so it
+  has to be published before the pins can move.
+- Request (2026-12-27, summarized): record the Android and Flutter pin problem as one TODO entry; not fixed in this release.
+- Acceptance: 100 = the Android publish dry run succeeds, both wrappers build their Android side against the published core,
+  and a release publishes to pub.dev; 60 = the Android publish dry run succeeds.
+- Status (2026-12-28): open. For 1.110.0, `PUB_DEV_ENABLED` is set to `false` before the tag and the Maven Central job stays
+  unapproved (owner's decision). The variable stays `false` after the tag; restoring it is the owner's decision once this entry
+  is closed.
+
+## TODO (2026-12-26): lint for every platform and language (branch `ci/platform-lint`)
+
+- Context: the research is `docs/Lint-Rules-Research.md` of ChenYilong/CYLDeallocBlockExecutor (version 10, read in full). Today only ShellCheck on `scripts/*.sh`, `flutter analyze` (plugin and bottom bar) and ESLint of the React Native package run in CI. SonarCloud already analyses with "Sonar way comprehensive" for every language and the "Sonar way" gate (public API, 2026-12-26).
+- Requirements: lint for every platform and code language; follow the research (SonarCloud quality profiles and gates as far as it says they can go); same profile and gate where allowed; list in the pull request which languages have which tool and which have none; do not change CYLDeallocBlockExecutor or CYLTabBarController (report instead); run each new lint locally and report counts; new gates do not fail existing code; report findings not fixed; one draft pull request, never merged or marked ready; heavy jobs take the lock `cyl-heavy.lock`; no tests on the Windows emulator.
+- Prompt (verbatim; the original is English): "Owner request: read https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/master/docs/Lint-Rules-Research.md first. Then add lint for every platform and code language in this repo, following that research: SonarCloud Quality Profiles and Quality Gates as far as the doc says they can do. Languages in the repo include Objective-C and Swift (iOS), Kotlin (Android), ArkTS (HarmonyOS), TypeScript/React Native, Dart (Flutter), WeChat mini program JS/WXML, and shell and YAML. Use the same profile and gate for each language where the doc allows it, and list in the PR body which languages have which lint tool and which have none."
+- Acceptance: 100 = every code language has a linter or a stated reason for none, each runs locally with counts, CI runs those a runner can run, the draft pull request is green; 60 = configs, script and counts exist and the draft pull request is open.
+- Status (2026-12-26): 60 reached, 100 not. Draft pull request 108; counts and tools in `lint/README.md`. On `68f6833b` GitHub passes the seven lint jobs, the platform jobs, `shellcheck` and SonarCloud (0 open issues); the iOS macOS jobs were still queued. All `lint.sh` targets pass locally, `arkts` included.
+- Left: the iOS jobs' result; a full local `--quick` run (Android stopped unfinished at a load average of about 790); the review after a green local run (tag `ci-cd`); Objective-C, WXML and WXSS have no linter; no ast-grep rule; ArkTS lint does not run in CI.
+
 ## TODO (2026-12-22): pending work after pull requests 95, 93 and 96 (branch `chore/pending-tasks-after-pr93`)
 
 - Context: pull requests 95 (`5417f1a7`), 93 (`f0578ab5`) and 96 (`5159ae91`) were squash-merged into `master`; 90 was merged before (`fff97f63`). This branch is the only one that tracks what they left open; the checklist is the description of its draft pull request.
@@ -105,7 +158,9 @@ releaee new  bump version , merge all open pr first
 - Translation: release a new version with a version bump; merge all open pull requests first.
 - State: #85 and #89 merged with green CI. #90 is open: its CI is red until CollectionViewClassifyMenu bundles CYLTabBarController 1.101.2, and it conflicts with `master`; the owner decides. `release.sh 1.101.2` dry run passed on `091eadc3`.
 - Plan: podspec `s.version` 0.1.4 to 1.101.2; merge when green; dry run again; `--apply` once #90 is decided.
-- Acceptance: 100 = the tag 1.101.2 is on this repository and the mirror and the release workflows pass; 60 = the bump is on `master` and the dry run passes. Status: TODO.
+- Acceptance: 100 = the tag 1.101.2 is on this repository and the mirror and the release workflows pass; 60 = the bump is on `master` and the dry run passes. Status: superseded, see the next line.
+- Superseded (2026-12-28): 1.101.2 was never tagged and is now below the release floor; #90 has since merged. Its changes ship
+  in 1.110.0 (see "release 1.110.0" above).
 
 ## TODO (2026-12-17): merge all open PRs, one draft tracking PR, work its to-do list
 
@@ -6013,3 +6068,10 @@ decided). Found by name search in the pinned sources, not by building against th
   draft pull request open; 60 = record written and pushed.
 - Status (2026-12-27): table in `docs/instructions/meta.md`; `AGENTS.md` 180, `instructions.md` 180, `CLAUDE.md` 4 lines before
   and after; relative links resolve; draft pull request 113 on pull request 109. Score 100. No local CI run (documents only).
+
+## DONE (2026-12-28): merge `master` into pull request 109
+
+- Context: branch `ChenYilong/investigate-ci-workflows`, head `1fbb928`, GitHub reported it conflicting after pull requests 108 and 115.
+- Prompt (verbatim, owner's order as relayed, English): "fix merge conflict, https://github.com/ChenYilong/CYLSearchViewController/pull/109"
+- Result: merge commit (no rebase). The new `lint.yml` got the draft skip; `scripts/lint.sh` and the ESLint config exclude the
+  moved skills. Not run: PowerShell lint (no `pwsh`), macOS build jobs.

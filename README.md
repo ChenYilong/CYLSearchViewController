@@ -16,7 +16,7 @@ and Claude Code for the plugin route. Nothing below was run in a real third-part
 
 1. Find the newest tag of the mirror: `git ls-remote --tags https://github.com/ChenYilong/CYLSearchViewController-Swift.git`.
    Tags `0.1.0` to `0.1.5` were cut before the skills existed and carry no `.claude-plugin`; use the first tag cut after the skills were
-   synced (expected `0.1.6`). Until it exists, use the branch: `#master` instead of `#<tag>` in step 2.
+   synced (`1.110.0`). Until it exists, use the branch: `#master` instead of `#<tag>` in step 2.
 2. Add the marketplace once, pinned to that tag (run anywhere; `--scope project` writes it into the app's own settings):
    `claude plugin marketplace add ChenYilong/CYLSearchViewController-Swift#<tag>`
 3. Install the plugin: `claude plugin install cylsearchviewcontroller-skills@cylsearchviewcontroller`, then check it with
@@ -269,7 +269,7 @@ repository, `CYLSearchViewController-Swift` (the same sources, tagged with the s
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "0.1.0"),
+    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "1.110.0"),
 ],
 targets: [
     .target(name: "App", dependencies: [

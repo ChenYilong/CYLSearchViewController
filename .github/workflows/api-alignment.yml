@@ -16,7 +16,27 @@ permissions:
   contents: read
 
 jobs:
+  # [EN] Runs before every other job: a pull request that conflicts with its base starts no CI step (scripts/check-merge-conflict.sh).
+  #      The job also passes on push and manual runs, where it checks nothing, so that the jobs behind it are not skipped.
+  merge-conflict:
+    # [EN] Draft pull requests run no job, this one included: a run with one passed job would count as green (ci-cd.md).
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Merge conflicts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/check-merge-conflict.sh "origin/$BASE_REF" "$HEAD_SHA"
+
   tables:
+    needs: merge-conflict
     # [EN] Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci-cd.md, "Draft pull requests run no CI").
     if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     runs-on: ubuntu-latest
