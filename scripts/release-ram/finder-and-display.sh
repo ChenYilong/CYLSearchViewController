@@ -1,4 +1,5 @@
 #!/bin/sh
+# shellcheck disable=SC2329 # existing: functions invoked indirectly (lint/README.md)
 # Release RAM, macOS: Finder windows, display settings and the iTerm2 windows.
 #
 # Usage: scripts/release-ram/finder-and-display.sh [--apply] [--finder] [--mirror] [--dim] [--reduce-transparency]
