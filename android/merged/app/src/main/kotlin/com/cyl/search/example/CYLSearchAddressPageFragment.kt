@@ -172,10 +172,10 @@ class CYLSearchAddressPageFragment : CYLExamplePage(), CYLSearchViewDelegate, CY
     override fun searchBarViewDidTapWhileNotEditable(searchBarView: CYLSearchBarView) {
         val context = requireContext()
         val page = searchView ?: CYLSearchView(context).apply {
-            searchBarView.applyURLFieldInput()
-            searchBarView.cancelButtonStyle = CYLSearchBarCancelButtonStyle.Icon
+            this.searchBarView.applyURLFieldInput()
+            this.searchBarView.cancelButtonStyle = CYLSearchBarCancelButtonStyle.Icon
             showsCopiedTextTag = true
-            searchBarView.placeholder = context.getString(R.string.example_address_placeholder)
+            this.searchBarView.placeholder = context.getString(R.string.example_address_placeholder)
             suggestionCacheName = "CYLExampleAddresses"
             suggestions = POPULAR
             submitsOnSuggestionSelection = true
