@@ -50,6 +50,7 @@ Skills (what each is for and when to use it: the table in the tag file): `cyl-ta
 - Messages: `git cz` style `<type>(<scope>): <emoji> <subject>`, 3 to 64 characters, English only, the author line
   `By  @ChenYilong <luohanchenyilong@163.com>`; check with `scripts/check-commit-message.sh`; `touch
   .git/hooks/NO_AUTO_SYNC` first. Track unfinished items as `TODO` in `docs/`. Skill: `cyl-commit`.
+- After each new pull request, comment `gitar auto-apply:on` on every open pull request, the new one included ([docs/instructions/git.md](docs/instructions/git.md), "Gitar auto-apply").
 - Details: [docs/instructions/git.md](docs/instructions/git.md) (Commit readiness; Commitizen commits; Committing on branches; Pull requests for new branches).
 
 ## Core architecture and fix-in-core (tag: `core`)

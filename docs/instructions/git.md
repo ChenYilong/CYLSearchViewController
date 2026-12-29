@@ -230,3 +230,12 @@ remote. Name the base branch in the reply.
   3. Applies to scripts too: `scripts/*.sh` and workflow steps that clone or fetch a large sibling repository (`ci-checkout-dependencies.sh`, `ci-spm.sh`; `pod-lint.sh` is deleted) must use the `-c http.version=HTTP/1.1` form or the repository-local setting (applied 2026-12-09: `ci-checkout-dependencies.sh` clones with `-c http.version=HTTP/1.1` and sets it in the clone, `ci-spm.sh` exports the `GIT_CONFIG_*` form for SwiftPM). The build-time checkouts follow it too (applied 2026-12-09, after a clone in `android/merged/settings.gradle.kts` hung 12 minutes with no output): the Gradle `pinnedCheckout`, the mini program's `scripts/sync-example.js` and `harmonyos/scripts/sync-sub-repositories.py` pass `-c http.version=HTTP/1.1`; `harmonyos/scripts/sync-sub-repositories.sh`, `scripts/latest-cyl-commit.sh` and `scripts/publish-screenshots.sh` export the `GIT_CONFIG_*` form. A CocoaPods or SwiftPM step that clones by itself is told through `GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.version GIT_CONFIG_VALUE_0=HTTP/1.1` in its environment.
   4. When a pull still fails, retry once over HTTP/1.1 before looking for another cause; report the first error text.
 - Applied once in the task that added it: `docs/instructions/git.md` was read in full (222 lines) before the git operations of that task.
+
+## Gitar auto-apply (added 2026-12-29)
+
+- Prompt (owner, English): "Before performing any Git operations, you must read the relevant Git tag file in full. Only then should you proceed with the Git operations. Each time a new pull request (PR) is created, you must enable auto-apply for all open PRs using the following command: git ar auto-apply:on"
+- Rules:
+  1. `git ar` in the prompt is the Gitar command; the comment is exactly `gitar auto-apply:on`.
+  2. After each new pull request, post it as a comment on every open pull request of this repository (`gh pr list --state open`), the new one included: `gh pr comment <number> --body 'gitar auto-apply:on'`.
+  3. List the open pull requests again after posting and report which ones got the comment.
+  4. Reading this file before any git operation: see "Read this file in full before any git operation" above.
