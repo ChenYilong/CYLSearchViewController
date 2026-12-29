@@ -1,5 +1,5 @@
 {
-  "note": "Third-party skills vendored into .agents/skills from GitHub at pinned commits (the same pins as CYLTabBarController's .agents/skills.json). Do not edit them by hand; update the pin and copy again. Project skills are the cyl-* folders.",
+  "note": "Third-party skills vendored into docs/instructions/skills (.agents/skills links there) from GitHub at pinned commits (the same pins as CYLTabBarController's .agents/skills.json). Do not edit them by hand; update the pin and copy again. Project skills are the cyl-* folders.",
   "sources": [
     {
       "repo": "dpearson2699/swift-ios-skills",

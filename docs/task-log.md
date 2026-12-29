@@ -6062,4 +6062,4 @@ decided). Found by name search in the pinned sources, not by building against th
 - Requirements: update path references that still point to the old learn-codebase and skills locations; keep every JSON file valid; do not change paths that did not move or that the `-Swift` mirror needs.
 - Prompt (verbatim, the original is English): "we updated master location of learn-codebase and skills files ... after the merge change it to docs/instructions/learn-codebase. so we should update skills plugin.json docs"
 - Acceptance: 100 = stale references updated, `claude plugin validate .` still lists three skills, mirror layout still loads, pull request open; 60 = stale references updated.
-- Status (2026-12-29): started.
+- Status (2026-12-29): stale references updated; `.claude-plugin/plugin.json` unchanged on purpose: in a simulated mirror layout, `claude plugin validate` fails with `Path not found` for all three skills when repointed to `docs/instructions/`. Score 90. TODO: the real mirror sync and install were not run (10).
