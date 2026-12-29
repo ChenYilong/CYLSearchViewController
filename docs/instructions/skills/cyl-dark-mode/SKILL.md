@@ -5,7 +5,7 @@ description: Use for anything drawn in light and dark mode in this repository, a
 
 # Dark mode
 
-Full rules: [docs/instructions/dark-mode.md](../../../docs/instructions/dark-mode.md).
+Full rules: [docs/instructions/dark-mode.md](../../dark-mode.md).
 
 1. Check light and dark, with a labeled screenshot of both.
 2. One-color art relies on `CYLAnimatedItemView`'s `automatic` rendering mode; add no tint override in the core.

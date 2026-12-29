@@ -42,6 +42,7 @@ authority when it differs.
 | `check-example-fold.sh` | Example tag lists use the tail fold control with the icon only | After touching an example's tag list | none | Add a pattern to the example list it greps |
 | `check-example-taglist.sh` | Example demo menus are glass tag lists with an explicit tail icon, and the React Native example's Podfile builds the flat tab bar | After adding or changing a demo menu or that Podfile | none | Add the new example's folder to its list |
 | `check-licenses.sh` | Every published package ships the MIT `LICENSE` in its bundle | After touching a package manifest or bundle (skill `cyl-license`) | none | Add one line per newly published package |
+| `check-merge-conflict.sh` | Fails when two commits conflict; the first job of every `pull_request` workflow runs it | CI, or before a push: does the branch merge into its base | `<base> <head>`; exit 0 clean, 1 conflict, 2 could not run | Edit the messages or the `git merge-tree` call; keep the gate job of the five workflows in step |
 | `check-maven-gate.sh` | Asks Maven Central whether each renamed artifact answers 200 | Before switching dependencies to the renamed artifactIds | none; exit 0 live, 1 missing, 2 unreachable | Edit its artifact list |
 | `check-nonios-pins.sh` | Android, mini program, Flutter and HarmonyOS name one CYLTabBarController commit or tag | After changing a tab bar pin | none (online part needs network) | Edit the pin sources it reads |
 | `lint.sh` | Lint of one code language; `.github/workflows/lint.yml` and `local-ci.sh` run it (`lint/README.md`) | After changing code; after a lint fix, to refresh a baseline | `shell\|yaml\|python\|javascript\|swift\|kotlin\|powershell\|arkts [--update-baseline]` | Add a `lint_<name>` function and a `case` arm, the matrix entry and the `local-ci.sh` step |
@@ -97,6 +98,7 @@ authority when it differs.
 | `wrapper-reverse-alignment.py` | Reverse tables of the Flutter and React Native tables | After a wrapper change | none | Add a hand entry |
 | `wrapper_api_alignment.py` | Shared code of the wrapper tables | Imported only | none | Change with both table scripts in mind |
 | `sync-discover-data.py` | Keeps the Discover demo data equal in every example | After editing the iOS data | none | Add another example's copy to its list |
+| `codegraph-rebuild.sh` | Full CodeGraph rebuild of the root and every platform folder, one local `.codegraph/` index each | After large changes or a CodeGraph upgrade | `[folder ...]`, default all; needs the `codegraph` CLI | Edit the default folder list |
 
 ### Images and screenshots
 
