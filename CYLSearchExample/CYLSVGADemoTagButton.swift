@@ -1,5 +1,3 @@
-// CYLTagButton's base class, CYLAnimatedItemView, is in the CYLAnimatedItem module.
-import CYLAnimatedItem
 import CollectionViewClassifyMenu
 import UIKit
 
