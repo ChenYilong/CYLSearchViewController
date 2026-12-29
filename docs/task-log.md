@@ -6055,3 +6055,11 @@ decided). Found by name search in the pinned sources, not by building against th
 - Prompt (verbatim, owner's order as relayed, English): "fix merge conflict, https://github.com/ChenYilong/CYLSearchViewController/pull/109"
 - Result: merge commit (no rebase). The new `lint.yml` got the draft skip; `scripts/lint.sh` and the ESLint config exclude the
   moved skills. Not run: PowerShell lint (no `pwsh`), macOS build jobs.
+
+## TODO (2026-12-29): update the skills plugin and docs for the moved skills and learn-codebase files
+
+- Context: branch `docs/plugin-json-instructions-29-dec`, from `master` `1d1c6b3` (pull request 109 merged); pull request base: `master`.
+- Requirements: update path references that still point to the old learn-codebase and skills locations; keep every JSON file valid; do not change paths that did not move or that the `-Swift` mirror needs.
+- Prompt (verbatim, the original is English): "we updated master location of learn-codebase and skills files ... after the merge change it to docs/instructions/learn-codebase. so we should update skills plugin.json docs"
+- Acceptance: 100 = stale references updated, `claude plugin validate .` still lists three skills, mirror layout still loads, pull request open; 60 = stale references updated.
+- Status (2026-12-29): started.
