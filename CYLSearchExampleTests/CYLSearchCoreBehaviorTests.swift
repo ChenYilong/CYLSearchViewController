@@ -105,7 +105,7 @@ final class CYLSearchCoreBehaviorTests: XCTestCase {
         search.alwaysShowsSearchResultsController = false
         search.installSearchBar(asHeaderOf: contents.tableView)
         // The history hook: the built-in store of CYLSearchResources, set as the controller's historyStore.
-        let history = CYLSearchResources.suggestionCache(policy: .userDefaults, name: "CYLObjectiveCSmoke")
+        let history = CYLSearchResources.suggestionCache(policy: .userDefaults, name: "CYLSearchCoreBehaviorTests")
         XCTAssertNotNil(history)
         search.historyStore = history
         XCTAssertIdentical(search.historyStore, history)
@@ -117,13 +117,14 @@ final class CYLSearchCoreBehaviorTests: XCTestCase {
         XCTAssertTrue(search.supportsSwipeToDismissSearch)
         XCTAssertFalse(search.isActive)
 
+        // The window has to be on screen first; there is no state to wait for.
         RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
         search.setActive(true, animated: false)
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.6))
+        waitUntil(search.isActive && !delegate.strings.isEmpty)
         XCTAssertTrue(search.isActive)
         XCTAssertEqual(delegate.strings.first, "")
         search.searchBar.text = "Obj"
-        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.3))
+        waitUntil(delegate.strings.last == "Obj")
         XCTAssertEqual(delegate.strings.last, "Obj")
         search.showEmptyView(text: "None", detailText: nil, buttonTitle: nil, buttonAction: nil)
         XCTAssertTrue(search.isEmptyViewShowing)
@@ -133,6 +134,7 @@ final class CYLSearchCoreBehaviorTests: XCTestCase {
         XCTAssertFalse(search.isActive)
 
         assertOtherControllerInitializers(contents: contents)
+        history?.removeAllQueries()
         window.rootViewController = nil
         window.isHidden = true
     }
@@ -140,6 +142,13 @@ final class CYLSearchCoreBehaviorTests: XCTestCase {
     func testResources() {
         XCTAssertGreaterThan(CYLSearchResources.localizedString(forKey: "search.cancel").count, 0)
         XCTAssertEqual(CYLSearchResources.localizedString(forKey: "search.cancel", language: "zh-Hans"), "取消")
+    }
+
+    private func waitUntil(_ condition: @autoclosure () -> Bool, timeout: TimeInterval = 5) {
+        let deadline = Date(timeIntervalSinceNow: timeout)
+        while !condition() && Date() < deadline {
+            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.05))
+        }
     }
 
     private func assertOtherControllerInitializers(contents: UITableViewController) {

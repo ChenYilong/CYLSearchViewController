@@ -179,7 +179,7 @@ When an Objective-C to Swift change of the core breaks an example's build, fix t
   `XCTUnwrap` where the test cannot go on without the value; pointer comparisons became `XCTAssertIdentical`).
   `CYLSearchCoreObjectiveCSmokeTests.m` calls `CYLSearchBarView`, `CYLSearchView` and `CYLSearchResources` from Objective-C.
   40 of 40 tests pass (37 Swift, 3 Objective-C; iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2).
-- **Status**: DONE (2026-11-21). Score: 100/100. Objective-C left on purpose: the 59-line smoke test, and the React Native
+- **Status**: DONE (2026-11-21). Score: 100/100. Objective-C left on purpose: the smoke test (59 lines on that date), and the React Native
   bridges (`CrossPlatform/react-native-cylsearch/ios/*.mm`, Objective-C++ for Fabric), out of scope from the start.
 
 ## DONE (2026-12-27): no Objective-C and no CocoaPods setup left in the iOS example
