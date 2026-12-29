@@ -6080,3 +6080,24 @@ decided). Found by name search in the pinned sources, not by building against th
 - TODO (25 points): "Done Managing" whole. Needs a CollectionViewClassifyMenu change (let the accessory take the room the
   title does not use), then a new mirror release, then light and dark pictures.
 
+## TODO (2026-12-27): move long agent files, the skills and the learn-codebase files into `docs/instructions` (step 1)
+
+- Context: branch `ChenYilong/investigate-ci-workflows`, from `master` `044fd11`; open draft pull requests 107 and 108 belong to other sessions.
+- Requirements: inventory every agent instruction file with its line count; agent files over 200 lines go to
+  `docs/instructions/` (same file name), the skills and the learn-codebase files too, in subfolders; update every link;
+  `docs/learn-codebase/README.md` exists afterwards, in English; no workflow file changes; one draft pull request, never
+  merged, never marked ready.
+- Prompt (verbatim, the original is English): "Step 1, do not change CI yet. Find every agent instructions file in the repo (CLAUDE.md, AGENTS.md, skills files, learn-codebase files, any tag files for git operations and for ci cd). Count lines of each. Any agent file over 200 lines: move it into docs/instructions/ (keep the file name), and put the skills files and the learn-codebase files there too, in a sensible subfolder. Update every link to a moved file. If docs/learn-codebase/README.md does not exist, create it, written entirely in English, describing what the learn-codebase files are and where they now are."
+- Step 2 (owner: first mark the pull request ready, then CI runs): every `pull_request` workflow skips drafts.
+- Acceptance: 100 = every move done, no new broken relative link, skills still load through `.agents/skills` and
+  `.claude/skills`, the mirror keeps its layout, local CI green, draft pull request open; 60 = moves done and links updated.
+- Status (2026-12-27): steps 1 and 2 pushed, draft pull request 109. Local CI `--quick` on `8a7b857` in a clean worktree: 25 passed, 0 failed.
+  On the draft, the `pull_request` runs of `8a7b857` ended `skipped`. Score 90. TODO: macOS jobs not run (5); the ready-for-review
+  start not seen (5). In this checkout on an external volume, three quick steps fail on `._` files; a clean worktree passes.
+
+## DONE (2026-12-28): merge `master` into pull request 109
+
+- Context: branch `ChenYilong/investigate-ci-workflows`, head `1fbb928`, GitHub reported it conflicting after pull requests 108 and 115.
+- Prompt (verbatim, owner's order as relayed, English): "fix merge conflict, https://github.com/ChenYilong/CYLSearchViewController/pull/109"
+- Result: merge commit (no rebase). The new `lint.yml` got the draft skip; `scripts/lint.sh` and the ESLint config exclude the
+  moved skills. Not run: PowerShell lint (no `pwsh`), macOS build jobs.

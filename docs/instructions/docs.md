@@ -114,7 +114,7 @@ before it was committed. So, from now on:
 - **The label line in the document**: on the same line as the image link, the platform, device and OS version,
   SDK / IDE version, host OS, the library commits, the date with time and time zone.
 - **Rules change mid-session.** At the start of each task, pull and read what changed in the rules since the session
-  began (`git log --since=<session start> -p -- AGENTS.md instructions.md .agents/skills`), and apply it to the task.
+  began (`git log --since=<session start> -p -- AGENTS.md instructions.md docs/instructions/skills`), and apply it to the task.
 - **Scoring.** A task with an unlabelled screenshot cannot pass (`cyl-task-start`).
 
 ## Screenshots of builds and CI/CD (instructions.md wording)

@@ -6,6 +6,7 @@ name: Platforms
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [ master, 'claude/**' ]
   workflow_dispatch:
@@ -14,8 +15,30 @@ permissions:
   contents: read
 
 jobs:
+  # [EN] Runs before every other job: a pull request that conflicts with its base starts no CI step (scripts/check-merge-conflict.sh).
+  #      The job also passes on push and manual runs, where it checks nothing, so that the jobs behind it are not skipped.
+  merge-conflict:
+    # [EN] Draft pull requests run no job, this one included: a run with one passed job would count as green (ci-cd.md).
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: Merge conflicts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - if: github.event_name == 'pull_request'
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: bash scripts/check-merge-conflict.sh "origin/$BASE_REF" "$HEAD_SHA"
+
   # The documents-only gate of ios.yml, with this workflow's own green runs as the reference.
   changes:
+    needs: merge-conflict
+    # [EN] Draft pull requests run no job; marking one ready starts the run (docs/instructions/ci-cd.md, "Draft pull requests run no CI").
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     name: Platform changes
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -39,7 +62,7 @@ jobs:
 
   harmonyos:
     name: HarmonyOS logic and text checks
-    needs: changes
+    needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -52,7 +75,7 @@ jobs:
 
   android:
     name: Android build and unit tests
-    needs: changes
+    needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -71,7 +94,7 @@ jobs:
 
   flutter:
     name: Flutter analyze and tests
-    needs: changes
+    needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -97,7 +120,7 @@ jobs:
 
   react-native:
     name: React Native lint and tests
-    needs: changes
+    needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -110,7 +133,7 @@ jobs:
 
   miniprogram:
     name: Mini program tests
-    needs: changes
+    needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10

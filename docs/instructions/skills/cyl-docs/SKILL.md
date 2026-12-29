@@ -12,7 +12,7 @@ code-style, memory). Each heading holds the must-know rules and a relative link 
 read that file when a task touches the tag. A new rule: full text in its tag file, one line under the heading when every
 agent must know it; a new category: a new tag in both files and a new tag file; never drop a rule to save lines. Check:
 `wc -l AGENTS.md instructions.md` (200 at most) and that every relative link resolves. Full rule:
-[docs/instructions/meta.md](../../../docs/instructions/meta.md).
+[docs/instructions/meta.md](../../meta.md).
 
 # Documentation rules
 
@@ -72,7 +72,7 @@ agent must know it; a new category: a new tag in both files and a new tag file; 
 ## Screenshots in docs and README
 
 - Storage moved on 2026-12-02: attachments live in the image repository (tag `assets`,
-  [docs/instructions/assets.md](../../../docs/instructions/assets.md)), loaded from `../ChenYilong/CYLSearchViewController/docs/assets/` first,
+  [docs/instructions/assets.md](../../assets.md)), loaded from `../ChenYilong/CYLSearchViewController/docs/assets/` first,
   then after `git pull` there, then from the network. Where this skill says `docs/assets/`, read that location.
 - Screenshots of local builds and of CI/CD go into the related `docs/` document (images in `docs/assets/`, create
   a document when none fits), as clear originals with platform, environment (host OS, simulator or emulator, SDK
@@ -132,4 +132,4 @@ started begins at 60. Full rule: `AGENTS.md`, same section.
 
 ## Swift core: examples adapt to the core (added 2026-11-13)
 
-When an Objective-C to Swift change of the core breaks an example's build, fix the example: example code has the lowest weight of all code here. Change any example code as needed; never keep a core API, overload, shim or deprecated alias only because an example uses it, and never lower the Swift core's quality (naming, types, optionality, access control) to fit an example. Compatibility matters only for callers outside the examples (published API users). The Swift coding standard (docs/swift-coding-standard.md) decides. Rule and context: [docs/swift-migration.md](../../../docs/swift-migration.md).
+When an Objective-C to Swift change of the core breaks an example's build, fix the example: example code has the lowest weight of all code here. Change any example code as needed; never keep a core API, overload, shim or deprecated alias only because an example uses it, and never lower the Swift core's quality (naming, types, optionality, access control) to fit an example. Compatibility matters only for callers outside the examples (published API users). The Swift coding standard (docs/swift-coding-standard.md) decides. Rule and context: [docs/swift-migration.md](../../../swift-migration.md).

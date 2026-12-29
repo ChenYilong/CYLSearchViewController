@@ -3,7 +3,7 @@ name: cyl-task-start
 description: "Starting, scoring and finishing any task in CYLSearchViewController: check other sessions first (split platform work: Mac sessions iOS, Win sessions the others), mark TODO and the branch at the top of the session, log the task in docs/ with acceptance criteria (full marks and pass), score until it passes, end with the missing points as TODOs; restart a hung emulator after telling the other sessions."
 ---
 
-> **Before step 0, read in full** [docs/instructions/behavioral.md](../../../docs/instructions/behavioral.md)
+> **Before step 0, read in full** [docs/instructions/behavioral.md](../../behavioral.md)
 > (tag `behavioral` in `AGENTS.md`): every line, at the start of every task.
 
 # Start, score and finish every task
@@ -14,7 +14,7 @@ and simulators: restart when hung" (user's rules, 2026-11-18).
 ## Before the first change
 
 0. **Read the rules that changed since the session began** (other sessions edit them):
-   `git pull`, then `git log --since=<session start> -p -- AGENTS.md instructions.md .agents/skills`; apply them.
+   `git pull`, then `git log --since=<session start> -p -- AGENTS.md instructions.md docs/instructions/skills`; apply them.
 1. **Check other sessions.** List them (for example `ListAgents`) and read their tasks, usually marked `TODO` at the
    top of each session.
    - No session is editing the same branch: go on.
