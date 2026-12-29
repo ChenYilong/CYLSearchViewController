@@ -73,6 +73,7 @@ flutter_checks() {
   trap 'rm -f pubspec_overrides.yaml; cp build/ci-vendor/pubspec.lock pubspec.lock' EXIT
   printf 'dependency_overrides:\n  cyl_tab_bar_controller:\n    path: %s/CrossPlatform/flutter_cyltabbar\n' "$vendor" > "$overrides"
   flutter pub get
+  flutter analyze --no-pub --no-fatal-infos
   flutter test --no-pub
 
   # The plugin's Android unit tests run in the example's Gradle build, which Flutter has to write first.

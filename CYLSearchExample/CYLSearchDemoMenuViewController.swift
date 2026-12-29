@@ -510,7 +510,7 @@ public final class CYLSearchDemoMenuViewController: UITableViewController {
         // controller screen (CYLSearchControllerDemoViewController.swift); the tenth to the thirteenth: the owner's issue
         // scenarios (docs/qmui-search-controller.md): navigation item (#1229), bar in a view (#1251), short list (#1160) and
         // collection view (#1313). The fourteenth: the BottomSearchBar style (docs/bottom-search-bar.md).
-        // The fifteenth: the H5 port in CYLWebViewController (CrossPlatform/h5-cylsearch).
+        // The fifteenth: the H5 port in CYLWebViewController (CrossPlatform/web-cylsearch).
         15
     }
 

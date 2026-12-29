@@ -1,0 +1,17 @@
+# Ruff's default rules (lint/README.md). Run: bash scripts/lint.sh python
+# Below: the files that already had these findings on 2026-12-26. A new file gets no exception.
+[lint.per-file-ignores]
+"android/merged/scripts/api-alignment.py" = ["E401"]
+"android/merged/scripts/import-ios-resources.py" = ["E401"]
+"harmonyos/scripts/import-android-strings.py" = ["E401"]
+"harmonyos/scripts/import-ios-resources.py" = ["E401"]
+"harmonyos/scripts/sync-sub-repositories.py" = ["E401", "F401"]
+"scripts/flutter-api-alignment.py" = ["E401", "E402"]
+"scripts/harmonyos-api-alignment.py" = ["E401"]
+"scripts/harmonyos-scorecard.py" = ["E401"]
+"scripts/miniprogram-api-alignment.py" = ["E401"]
+"scripts/react-native-api-alignment.py" = ["E401", "E402"]
+"scripts/sync-discover-data.py" = ["E401"]
+"scripts/test_wrapper_api_alignment.py" = ["E401"]
+"scripts/wrapper-reverse-alignment.py" = ["E401", "E402"]
+"scripts/wrapper_api_alignment.py" = ["E401"]

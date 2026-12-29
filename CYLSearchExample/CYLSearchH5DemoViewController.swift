@@ -2,7 +2,7 @@
 //  CYLSearchH5DemoViewController.swift
 //  CYLSearchExample
 //
-//  The H5 port of the search bar (CrossPlatform/h5-cylsearch), its demo page shown in CYLWebViewController's web view.
+//  The H5 port of the search bar (CrossPlatform/web-cylsearch), its demo page shown in CYLWebViewController's web view.
 //
 
 import CYLWebViewController
@@ -47,14 +47,14 @@ final class CYLSearchH5DemoViewController: UIViewController {
         self.webView = webView
 
         let style = CYLDemoAppearance.usesLiquidGlass ? "liquidGlass" : "flat"
-        if let url = URL(string: "\(CYLSearchH5SchemeHandler.scheme)://h5-cylsearch/example/index.html?style=\(style)") {
+        if let url = URL(string: "\(CYLSearchH5SchemeHandler.scheme)://web-cylsearch/example/index.html?style=\(style)") {
             webView.load(URLRequest(url: url))
         }
     }
 }
 
 /**
- * Serves the bundled `h5-cylsearch` folder under its own scheme: the page uses ES modules, which `file://` does not load.
+ * Serves the bundled `web-cylsearch` folder under its own scheme: the page uses ES modules, which `file://` does not load.
  */
 private final class CYLSearchH5SchemeHandler: NSObject, WKURLSchemeHandler {
 
@@ -62,7 +62,7 @@ private final class CYLSearchH5SchemeHandler: NSObject, WKURLSchemeHandler {
 
     func webView(_ webView: WKWebView, start urlSchemeTask: any WKURLSchemeTask) {
         guard let url = urlSchemeTask.request.url,
-              let root = Bundle.main.url(forResource: "h5-cylsearch", withExtension: nil)?.standardizedFileURL else {
+              let root = Bundle.main.url(forResource: "web-cylsearch", withExtension: nil)?.standardizedFileURL else {
             urlSchemeTask.didFailWithError(URLError(.fileDoesNotExist))
             return
         }

@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		CC1180000000000000000001 /* CYLWebViewController in Frameworks */ = {isa = PBXBuildFile; productRef = CC1180000000000000000002 /* CYLWebViewController */; };
 		CC1180000000000000000004 /* CYLSearchH5DemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1180000000000000000005 /* CYLSearchH5DemoViewController.swift */; };
-		CC1180000000000000000006 /* h5-cylsearch in Resources */ = {isa = PBXBuildFile; fileRef = CC1180000000000000000007 /* h5-cylsearch */; };
+		CC1180000000000000000006 /* web-cylsearch in Resources */ = {isa = PBXBuildFile; fileRef = CC1180000000000000000007 /* web-cylsearch */; };
 		00CBCAB9751DA098D4097277 /* CYLKenBurnsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBA41F531198DCB20D11D08 /* CYLKenBurnsView.swift */; };
 		03EFEDA00C93FF0635047552 /* CYLSearchShortListDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6DE4A75DAE52F71DE282FC /* CYLSearchShortListDemoViewController.swift */; };
 		BB0000000000000000000001 /* CYLSearchBottomBarDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000002 /* CYLSearchBottomBarDemoViewController.swift */; };
@@ -100,7 +100,7 @@
 
 /* Begin PBXFileReference section */
 		CC1180000000000000000005 /* CYLSearchH5DemoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSearchH5DemoViewController.swift; sourceTree = "<group>"; };
-		CC1180000000000000000007 /* h5-cylsearch */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "h5-cylsearch"; path = "../CrossPlatform/h5-cylsearch"; sourceTree = "<group>"; };
+		CC1180000000000000000007 /* web-cylsearch */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "web-cylsearch"; path = "../CrossPlatform/web-cylsearch"; sourceTree = "<group>"; };
 		0314199A175111B3308413FD /* CYLSVGASwiftUIDemo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSVGASwiftUIDemo.swift; sourceTree = "<group>"; };
 		0539046CE5626071D7218E4A /* tab_list.svga */ = {isa = PBXFileReference; includeInIndex = 1; path = tab_list.svga; sourceTree = "<group>"; };
 		0723FAFC7CC20AE1DCCCB285 /* CYLSearchExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CYLSearchExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -259,7 +259,7 @@
 				72C6E95A0B238E136F099598 /* CYLSearchExampleViewController.swift */,
 				A20000000000000000000015 /* CYLTabBarConfiguration.json */,
 				A20000000000000000000017 /* CYLSearchTabs.bundle */,
-				CC1180000000000000000007 /* h5-cylsearch */,
+				CC1180000000000000000007 /* web-cylsearch */,
 				CDA792B304CC7265A5781447 /* Info.plist */,
 				F4A1C23458E19D7F7CAAFED2 /* CYLSearchDiscoverViewController.swift */,
 				A374BB7805B372D828BAFE69 /* CYLSearchDiscoverData.swift */,
@@ -432,7 +432,7 @@
 				1710B2C1CF4C5E46593609A0 /* CYLLaunchScreen.storyboard in Resources */,
 				A20000000000000000000014 /* CYLTabBarConfiguration.json in Resources */,
 				A20000000000000000000016 /* CYLSearchTabs.bundle in Resources */,
-				CC1180000000000000000006 /* h5-cylsearch in Resources */,
+				CC1180000000000000000006 /* web-cylsearch in Resources */,
 				09591E8341AC8342C2778F78 /* CYLSearchDiscover.bundle in Resources */,
 				B83B0E96503014E8603E75A8 /* CYLContactTags.bundle in Resources */,
 				CA3BE6055C75D4104A91FC7E /* tab_search.svga in Resources */,

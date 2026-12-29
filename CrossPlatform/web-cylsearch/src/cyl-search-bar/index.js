@@ -50,6 +50,19 @@ export class CYLSearchBarElement extends HTMLElement {
 
   #nodes;
 
+  // The page's scroll position and height when the field took the focus, and until when to hold that position.
+  #restY = 0;
+
+  #restHeight = 0;
+
+  #restUntil = 0;
+
+  // The tallest visual viewport seen with this keyboard, and the wait for a scroll to settle.
+  #openHeight = 0;
+
+  #settle;
+  #frame = 0;
+
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
@@ -74,16 +87,21 @@ export class CYLSearchBarElement extends HTMLElement {
 
   connectedCallback() {
     this.style.setProperty('--cyl-magnifier', `url("${CYLSearchResources.imageNamed('CYLSearchMagnifier')}")`);
-    window.visualViewport?.addEventListener('resize', this.#place);
-    window.visualViewport?.addEventListener('scroll', this.#place);
+    window.visualViewport?.addEventListener('resize', this.#viewportChanged);
+    window.visualViewport?.addEventListener('scroll', this.#viewportChanged);
     window.addEventListener('resize', this.#place);
+    window.addEventListener('scroll', this.#viewportChanged, { passive: true });
     this.#render();
   }
 
   disconnectedCallback() {
-    window.visualViewport?.removeEventListener('resize', this.#place);
-    window.visualViewport?.removeEventListener('scroll', this.#place);
+    window.visualViewport?.removeEventListener('resize', this.#viewportChanged);
+    window.visualViewport?.removeEventListener('scroll', this.#viewportChanged);
     window.removeEventListener('resize', this.#place);
+    window.removeEventListener('scroll', this.#viewportChanged);
+    clearTimeout(this.#settle);
+    cancelAnimationFrame(this.#frame);
+    this.#frame = 0;
   }
 
   attributeChangedCallback() {
@@ -161,6 +179,12 @@ export class CYLSearchBarElement extends HTMLElement {
 
   #focusChanged(focused) {
     this.#state.focused = focused;
+    this.#restY = window.scrollY;
+    this.#restHeight = window.innerHeight;
+    this.#openHeight = 0;
+    // The keyboard takes under 1.5 s to arrive; a new touch is the person scrolling, which ends the hold.
+    this.#restUntil = focused ? performance.now() + 1500 : 0;
+    if (focused) window.addEventListener('touchstart', this.#releaseScroll, { once: true, passive: true });
     this.#render();
     this.#emit('focuschange', { focused });
   }
@@ -197,6 +221,32 @@ export class CYLSearchBarElement extends HTMLElement {
     this.#place();
   }
 
+  #releaseScroll = () => { this.#restUntil = 0; };
+
+  // iOS Safari scrolls the page to show a focused field, by the whole keyboard height on a first focus; content then
+  // leaves the screen and the keyboard is no longer measurable. The bar moves over the keyboard itself, so scroll back.
+  #viewportChanged = () => {
+    if (performance.now() < this.#restUntil) {
+      const y = CYLSearchBarState.restScrollY(this.#restY, document.documentElement.scrollHeight, this.#restHeight);
+      if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
+    }
+    // Placing reads the layout: once per frame is enough.
+    this.#frame ||= requestAnimationFrame(() => {
+      this.#frame = 0;
+      this.#place();
+    });
+    clearTimeout(this.#settle);
+    this.#settle = setTimeout(this.#undoOverscroll, 200);
+  };
+
+  #undoOverscroll = () => {
+    const view = window.visualViewport;
+    if (!view || !this.#state.focused) return;
+    const y = CYLSearchBarState.overscrollBack(window.scrollY, document.documentElement.scrollHeight, window.innerHeight,
+      view.height, this.#openHeight);
+    if (y !== undefined) window.scrollTo(window.scrollX, y);
+  };
+
   #place = () => {
     if (!this.isConnected) return;
     const { fade, strip, bar } = this.#nodes;
@@ -205,10 +255,14 @@ export class CYLSearchBarElement extends HTMLElement {
       return Number.isNaN(value) ? fallback : value;
     };
     const view = window.visualViewport;
-    const keyboard = view ? CYLSearchBarState.keyboardInset(window.innerHeight, view.height, view.offsetTop, view.scale) : 0;
+    const keyboard = view ? CYLSearchBarState.keyboardInset(this.getBoundingClientRect().bottom, view.height, view.offsetTop, view.scale,
+      window.scrollY) : 0;
     const inset = this.hasAttribute('bottom-inset') ? `${px('bottom-inset', 0)}px` : 'env(safe-area-inset-bottom, 0px)';
     // 8 px over the keyboard; at rest the gap over what covers the bottom.
-    bar.style.bottom = keyboard > 0 ? `${keyboard + 8}px` : `calc(${inset} + ${px('bottom-resting-gap', 16)}px)`;
+    const shown = CYLSearchBarState.keyboardShown(keyboard, this.#state.focused, this.#restHeight,
+      view?.height ?? window.innerHeight, view?.scale);
+    if (shown && view) this.#openHeight = Math.max(this.#openHeight, view.height);
+    bar.style.bottom = shown ? `${keyboard + 8}px` : `calc(${inset} + ${px('bottom-resting-gap', 16)}px)`;
     this.style.setProperty('--cyl-side', `${px('bottom-side-inset', 12)}px`);
     const fromBottom = Math.round(parseFloat(getComputedStyle(bar).bottom)) || 0;
     const color = this.getAttribute('bottom-fade-color') || 'Canvas';

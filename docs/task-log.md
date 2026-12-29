@@ -5,6 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-26): lint for every platform and language (branch `ci/platform-lint`)
+
+- Context: the research is `docs/Lint-Rules-Research.md` of ChenYilong/CYLDeallocBlockExecutor (version 10, read in full). Today only ShellCheck on `scripts/*.sh`, `flutter analyze` (plugin and bottom bar) and ESLint of the React Native package run in CI. SonarCloud already analyses with "Sonar way comprehensive" for every language and the "Sonar way" gate (public API, 2026-12-26).
+- Requirements: lint for every platform and code language; follow the research (SonarCloud quality profiles and gates as far as it says they can go); same profile and gate where allowed; list in the pull request which languages have which tool and which have none; do not change CYLDeallocBlockExecutor or CYLTabBarController (report instead); run each new lint locally and report counts; new gates do not fail existing code; report findings not fixed; one draft pull request, never merged or marked ready; heavy jobs take the lock `cyl-heavy.lock`; no tests on the Windows emulator.
+- Prompt (verbatim; the original is English): "Owner request: read https://github.com/ChenYilong/CYLDeallocBlockExecutor/blob/master/docs/Lint-Rules-Research.md first. Then add lint for every platform and code language in this repo, following that research: SonarCloud Quality Profiles and Quality Gates as far as the doc says they can do. Languages in the repo include Objective-C and Swift (iOS), Kotlin (Android), ArkTS (HarmonyOS), TypeScript/React Native, Dart (Flutter), WeChat mini program JS/WXML, and shell and YAML. Use the same profile and gate for each language where the doc allows it, and list in the PR body which languages have which lint tool and which have none."
+- Acceptance: 100 = every code language has a linter or a stated reason for none, each runs locally with counts, CI runs those a runner can run, the draft pull request is green; 60 = configs, script and counts exist and the draft pull request is open.
+- Status (2026-12-26): 60 reached, 100 not. Draft pull request 108; counts and tools in `lint/README.md`. On `68f6833b` GitHub passes the seven lint jobs, the platform jobs, `shellcheck` and SonarCloud (0 open issues); the iOS macOS jobs were still queued. All `lint.sh` targets pass locally, `arkts` included.
+- Left: the iOS jobs' result; a full local `--quick` run (Android stopped unfinished at a load average of about 790); the review after a green local run (tag `ci-cd`); Objective-C, WXML and WXSS have no linter; no ast-grep rule; ArkTS lint does not run in CI.
+
 ## TODO (2026-12-22): pending work after pull requests 95, 93 and 96 (branch `chore/pending-tasks-after-pr93`)
 
 - Context: pull requests 95 (`5417f1a7`), 93 (`f0578ab5`) and 96 (`5159ae91`) were squash-merged into `master`; 90 was merged before (`fff97f63`). This branch is the only one that tracks what they left open; the checklist is the description of its draft pull request.

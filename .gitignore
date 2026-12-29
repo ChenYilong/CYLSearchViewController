@@ -18,6 +18,9 @@ build/
 
 __pycache__/
 
+# ESLint of scripts/lint.sh javascript.
+lint/eslint/node_modules/
+
 # Agent worktrees (Claude Code); never committed
 .claude/worktrees/
 

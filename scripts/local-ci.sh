@@ -145,6 +145,18 @@ step "shellcheck: scripts/check-scripts-registry.sh" bash scripts/check-scripts-
 # ios.yml, job comments
 step "Public API comments: scripts/check-public-api-comments.sh" scripts/check-public-api-comments.sh
 step "Public API comments: scripts/check-licenses.sh" scripts/check-licenses.sh
+# lint.yml: job lint-changes, then job lint (one target each); arkts has no runner, so it runs only here
+step "Lint changes (scripts/ci-changes.sh)" env HEAD_SHA="$HEAD_SHA" bash scripts/ci-changes.sh lint.yml
+platform_step "Lint shell: scripts/lint.sh shell" "$(need shellcheck)" bash scripts/lint.sh shell
+platform_step "Lint yaml: scripts/lint.sh yaml" "$(need python3)" bash scripts/lint.sh yaml
+platform_step "Lint python: scripts/lint.sh python" "$(need python3)" bash scripts/lint.sh python
+platform_step "Lint javascript: scripts/lint.sh javascript" "$(need node npm)" bash scripts/lint.sh javascript
+platform_step "Lint swift: scripts/lint.sh swift" "$([[ "$(uname -s)" = Darwin ]] || need docker)" bash scripts/lint.sh swift
+platform_step "Lint kotlin: scripts/lint.sh kotlin" "$(need java)" bash scripts/lint.sh kotlin
+platform_step "Lint powershell: scripts/lint.sh powershell" "$(need pwsh)" bash scripts/lint.sh powershell
+DEVECO_MISSING=""
+[[ -d "${DEVECO_HOME:-/Applications/DevEco-Studio.app/Contents}/plugins/codelinter" ]] || DEVECO_MISSING="no DevEco Studio"
+platform_step "Lint arkts: scripts/lint.sh arkts" "$DEVECO_MISSING" bash scripts/lint.sh arkts
 # api-alignment.yml, job tables
 step "tables: android/merged/scripts/api-alignment.py" "${PY[@]}" -B android/merged/scripts/api-alignment.py
 step "tables: scripts/harmonyos-api-alignment.py" "${PY[@]}" -B scripts/harmonyos-api-alignment.py
