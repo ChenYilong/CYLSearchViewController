@@ -17,7 +17,7 @@ UPDATE=0
 [[ "${2:-}" != "--update-baseline" ]] || UPDATE=1
 TOOLS="$ROOT/build/lint-tools"
 # The unbuilt upstream copies that .sonarcloud.properties also leaves out, and vendored agent skills.
-UPSTREAM='^(android/lapism-search/|android/MiguelCatalan-|android/iammert-|\.agents/)'
+UPSTREAM='^(android/lapism-search/|android/MiguelCatalan-|android/iammert-|\.agents/|docs/instructions/skills/)'
 
 tracked() { # tracked <pathspec>...: the tracked files of the pathspecs, without the excluded folders
   git ls-files -- "$@" | grep -Ev "$UPSTREAM" || true

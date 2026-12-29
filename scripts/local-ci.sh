@@ -134,6 +134,8 @@ source_warnings() { # ios.yml, job example, step "Fail on warnings in Sources/"
 docs_unchanged() { git diff --exit-code -- docs; }
 
 step "Parity with the workflows" parity
+# every pull_request workflow, job merge-conflict (the base of the pull request there; origin/master here)
+step "Merge conflicts: scripts/check-merge-conflict.sh" bash scripts/check-merge-conflict.sh origin/master "$HEAD_SHA"
 # ios.yml, job changes (informational: the decision GitHub would take for this head)
 step "Changes (scripts/ci-changes.sh)" env HEAD_SHA="$HEAD_SHA" bash scripts/ci-changes.sh ios.yml
 # ios.yml, job shellcheck

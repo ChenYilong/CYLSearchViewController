@@ -15,6 +15,7 @@ DerivedData/
 
 # Local build output, logs and lint checkouts (scripts/*.sh).
 build/
+.codegraph/
 
 __pycache__/
 
