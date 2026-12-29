@@ -23,6 +23,7 @@
 - Android: the screen reader texts of the web back and forward buttons come from the string table (English, Simplified and Traditional Chinese, Japanese), not fixed English words.
 - HarmonyOS: `CYLSearchBarView.navigationImage` also takes an app's own image (drawn in the text color), not only a system symbol.
 - iOS: the editing bar of `pinToKeyboard(in:)` stays on the keyboard while `keyboardLayoutGuide` is turned.
+- iOS: the address-page API listed under 1.110.0 was seen running on 2026-12-25 on an iPhone simulator, iOS 26.5, in the example address page (docs/web-view-support.md).
 
 ## 1.110.0, compared with `0.1.5`
 
@@ -58,7 +59,7 @@
 - Flutter and React Native: `CYLSearchPageLifecycle.runPending` is no longer public (owner's decision); `launchTagView` is N/A on both.
 - Android: `CYLSearchPageLifecycle.runPending` is `internal` (owner's decision): a removal from the public Android API.
 - Flutter and React Native: the load error page's default texts in English, Japanese, Simplified and Traditional Chinese.
-- iOS: the address-page API of the Android core. `CYLSearchBarView.isURLField`, `applyURLFieldInput()` (URL keyboard, no capitalization or correction, Go key), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) with the optional delegate method `searchBarViewStopButtonClicked(_:)`; `CYLSearchPageLoadCoordinator` (drives the address field, stop button, progress HUD and error page from a `CYLSearchPageLoadState`); on `CYLSearchView`: `launchTagView`, `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle` and `showsLaunchViewUntilTextChanges`. New strings `search.stop` and `search.popular` (en, ja, zh-Hans, zh-Hant). Seen running on 2026-12-25 on an iPhone simulator, iOS 26.5, in the example's address page (docs/web-view-support.md).
+- iOS: the address-page API of the Android core. `CYLSearchBarView.isURLField`, `applyURLFieldInput()` (URL keyboard, no capitalization or correction, Go key), `selectsAllOnFocus`, `isLoading` (the default search button becomes a stop button) with the optional delegate method `searchBarViewStopButtonClicked(_:)`; `CYLSearchPageLoadCoordinator` (drives the address field, stop button, progress HUD and error page from a `CYLSearchPageLoadState`); on `CYLSearchView`: `launchTagView`, `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle` and `showsLaunchViewUntilTextChanges`. New strings `search.stop` and `search.popular` (en, ja, zh-Hans, zh-Hant). Built for the iOS Simulator; not run.
 - iOS: the search icon of `CYLSearchBarView` follows the progress of a page load (stage 1). `searchIconLoadProgress` (0 to 1) or
   `bindLoadState(_:)` with a `CYLSearchPageLoadState` (new `addChangeObserver(_:)` and `removeChangeObserver(_:)`: any number of observers) drive it; `preferredSearchIconEngine`,
   `availableSearchIconEngines` and `resolvedSearchIconEngine` choose among the engines of CYLAnimatedItem
