@@ -6049,9 +6049,37 @@ decided). Found by name search in the pinned sources, not by building against th
   On the draft, the `pull_request` runs of `8a7b857` ended `skipped`. Score 90. TODO: macOS jobs not run (5); the ready-for-review
   start not seen (5). In this checkout on an external volume, three quick steps fail on `._` files; a clean worktree passes.
 
+## DONE (2026-12-27): category and platform record of the instruction files (item 137)
+
+- Context: branch `docs/instruction-categories` from the head of pull request 109 (`1fbb928b`, open), which already moved
+  the skills and learn-codebase into `docs/instructions`. Pull requests 110 to 112 belong to other sessions.
+- Requirements: locate the instruction files, skills, `docs/instructions` and `docs/learn-codebase`; categorize each, with
+  the platform only when the content names one; agent files at 200 lines or fewer; `docs/learn-codebase/README.md` exists,
+  in English; draft pull request, nothing merged; no iOS example change; no other repository changed.
+- Prompt (verbatim, the original is English): "Locate the files that hold this project's instructions: the agent
+  instruction files (CLAUDE.md, AGENTS.md, SOUL.md-like files, .claude/, .agents/), the skills, docs/instructions,
+  docs/learn-codebase. Confirm the category of each piece of content first. If any agent instruction file is over 200
+  lines, move the right parts into docs/instructions, along with the skills files and the learn-codebase files. Leave a
+  short pointer in the agent file. Every agent file must end up at 200 lines or fewer. If docs/learn-codebase/README.md
+  does not exist, create it. Write the whole document in English. Make sure it is saved. Platform rule: when you
+  categorize, add the platform (iOS, Android, HarmonyOS, Flutter, React Native, mini program, web, Mac) whenever the
+  content names one. If nothing matches, do not add a platform."
+- Acceptance: 100 = every file in the record with category and platform, links resolve, agent files at 200 lines or fewer,
+  draft pull request open; 60 = record written and pushed.
+- Status (2026-12-27): table in `docs/instructions/meta.md`; `AGENTS.md` 180, `instructions.md` 180, `CLAUDE.md` 4 lines before
+  and after; relative links resolve; draft pull request 113 on pull request 109. Score 100. No local CI run (documents only).
+
 ## DONE (2026-12-28): merge `master` into pull request 109
 
 - Context: branch `ChenYilong/investigate-ci-workflows`, head `1fbb928`, GitHub reported it conflicting after pull requests 108 and 115.
 - Prompt (verbatim, owner's order as relayed, English): "fix merge conflict, https://github.com/ChenYilong/CYLSearchViewController/pull/109"
 - Result: merge commit (no rebase). The new `lint.yml` got the draft skip; `scripts/lint.sh` and the ESLint config exclude the
   moved skills. Not run: PowerShell lint (no `pwsh`), macOS build jobs.
+
+## DONE (2026-12-28): merge pull request 109's branch into pull request 113 (item 178)
+
+- Context: pull request 113 (`docs/instruction-categories`, head `177b706`) conflicted with its base at `c2e3c0c`.
+- Prompt (verbatim, the original is English): "fix merge conflict for all open PRs". Requirement for this session: merge
+  commit, no rebase or force push, both sides kept, nothing merged into the base.
+- Result: one conflict, `docs/task-log.md`, both entries kept. Agent files 180, 180 and 4 lines. Script registry, shell and
+  YAML lint, merge-conflict gate and relative links pass. Not run: other lint targets, local CI, builds (documents only).
