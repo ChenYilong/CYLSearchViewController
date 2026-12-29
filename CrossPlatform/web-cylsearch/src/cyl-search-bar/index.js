@@ -61,6 +61,7 @@ export class CYLSearchBarElement extends HTMLElement {
   #openHeight = 0;
 
   #settle;
+  #frame = 0;
 
   constructor() {
     super();
@@ -99,6 +100,8 @@ export class CYLSearchBarElement extends HTMLElement {
     window.removeEventListener('resize', this.#place);
     window.removeEventListener('scroll', this.#viewportChanged);
     clearTimeout(this.#settle);
+    cancelAnimationFrame(this.#frame);
+    this.#frame = 0;
   }
 
   attributeChangedCallback() {
@@ -227,7 +230,11 @@ export class CYLSearchBarElement extends HTMLElement {
       const y = CYLSearchBarState.restScrollY(this.#restY, document.documentElement.scrollHeight, this.#restHeight);
       if (window.scrollY !== y) window.scrollTo(window.scrollX, y);
     }
-    this.#place();
+    // Placing reads the layout: once per frame is enough.
+    this.#frame ||= requestAnimationFrame(() => {
+      this.#frame = 0;
+      this.#place();
+    });
     clearTimeout(this.#settle);
     this.#settle = setTimeout(this.#undoOverscroll, 200);
   };
