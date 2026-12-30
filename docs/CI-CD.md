@@ -297,3 +297,23 @@ tab bar with SVGA icons. Cropped, original pixels.
 - DONE: run 47532258755 on `a6b6c06`, all seven jobs green. `Unit tests` log: cache restored through the fallback key, attempt 1 failed on the trait, attempt 2 failed with the known Lottie cold-start error, attempt 3 resolved.
 - Note: that case uses all three attempts. A further failure would reach the test step unresolved.
 - TODO (needs a push with `workflow` scope): put the trait set or a version into the cache keys, or drop `restore-keys`, so an older checkout is not restored.
+
+## TODO (2026-12-30): one bot comment with the example screenshots on each pull request
+
+- **Context**: branch `ChenYilong/pr-screenshot-comment` from `master` (`9c7b86c`). `ios.yml`, job "Example screenshots", pushes
+  the PNGs to `ci-screenshots` (`scripts/publish-screenshots.sh`) and writes only the job summary. Reference:
+  CYLTableViewPlaceHolder `scripts/ci-publish-screenshots.sh` and its pull request 119 comment, whose image URLs carry the
+  output of `git commit` ("nothing to commit, working tree clean") in front of the SHA.
+- **Requirements**: `scripts/ci-publish-screenshots.sh`, registered in the scripts tag; wired into the existing job, with
+  `contents: write` and `pull-requests: write` for that job only; a fork pull request links the artifact instead; commits and
+  comment by `github-actions[bot]` with `GITHUB_TOKEN` (no new account, token or secret); one comment per pull request,
+  marker `<!-- cyl-example-screenshots -->`, updated in place; `git commit` output discarded and the SHA checked to be 40
+  hexadecimal characters; do not merge, do not touch other pull requests, releases or tags.
+- **Prompt (verbatim, owner's request as dispatched by the coordinator, room CYLSearchViewController(Windows&macOS), 30 Dec)**:
+  "in CYLSearchViewController, the example screenshots of a pull request appear as one PR comment, updated in place, committed
+  and posted by the CI bot (github-actions[bot]), the same way CYLTableViewPlaceHolder does it." Owner on which pull requests:
+  "PRs which need screenshots".
+- **Acceptance**: 60 = `shellcheck`, `actionlint` and the shell lint pass, and a local run of the script against a local bare
+  repository with a stub `gh` passes (first publish, unchanged images, rejected push, existing comment). 100 = the pull
+  request of this branch shows the bot comment with SHA-only image URLs, a rerun keeps the same comment, and CI is green.
+- **Status**: task logged; code not written yet.
