@@ -116,6 +116,9 @@ script, before this change merges. TODO: proven only by the first release after 
 - 2026-12-28: the floor is now `1.110.0`, so `1.101.2` cannot be tagged either: the next release is `1.110.0` (owner's decision).
   It ships the git tag and the Swift mirror only. `PUB_DEV_ENABLED` is set to `false` and read back before `--apply`, and stays
   `false`; the Release run of this tag is never re-run.
+- 2026-12-29: the owner skips 1.110.0, which was never tagged; the next release is `1.120.0` (the floor is CYLTabBarController
+  1.120.0, so 1.110.1 cannot be tagged). The repository variable `PUB_DEV_ENABLED` was still `true`; it was set to `false` and read
+  back on 2026-12-30.
 
 ## The mirror also carries the agent skills and the Claude plugin (2026-12-16)
 
