@@ -7,7 +7,8 @@
 # Pushes the PNGs of a pull request to the image repository ChenYilong/ChenYilong (tag `assets`), add only, under
 # CYLSearchViewController/docs/assets/pr-<n>/<commit>-<run>-<attempt>/, and shows them in one comment of github-actions[bot]
 # that is updated in place. This repository takes no image file. Without SCREENSHOT_REPO_TOKEN (not set yet, or a pull
-# request from a fork), or when the push fails, the comment and the job summary link the run's artifact instead. A push to a
+# request from a fork), or when the push fails, the comment and the job summary link the run's artifact instead (on a fork the
+# token cannot comment either, so only the summary). A push to a
 # branch without a pull request publishes nothing.
 #
 # Needs GITHUB_TOKEN (comment), GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_RUN_ID; on a pull request PR_NUMBER and
@@ -35,7 +36,7 @@ SUMMARY="${GITHUB_STEP_SUMMARY:-/dev/null}"
 
 shopt -s nullglob
 SHOTS=("$SOURCE"/*.png)
-if [ "${#SHOTS[@]}" -eq 0 ]; then
+if [[ "${#SHOTS[@]}" -eq 0 ]]; then
   echo "No screenshot in $SOURCE; nothing to publish" | tee -a "$SUMMARY"
   exit 0
 fi
@@ -61,7 +62,7 @@ publish() {
     git -C "$repo" read-tree FETCH_HEAD >&2 || return 1
     for shot in "${SHOTS[@]}"; do
       path="$DIR/$(basename "$shot")"
-      if [ -n "$(git -C "$repo" ls-files -- "$path")" ]; then
+      if [[ -n "$(git -C "$repo" ls-files -- "$path")" ]]; then
         echo "$path exists in $IMAGE_REPO; not overwriting it" >&2
         return 1
       fi
@@ -83,21 +84,21 @@ publish() {
   return 1
 }
 
-if [ -z "${PR_NUMBER:-}" ]; then
+if [[ -z "${PR_NUMBER:-}" ]]; then
   printf '### Example screenshots\n\nNot published without a pull request. Artifact of [this run](%s).\n' "$RUN_URL" >> "$SUMMARY"
   exit 0
 fi
 
 SHA=""
 reason="the secret \`SCREENSHOT_REPO_TOKEN\` is not available to this run"
-if [ -n "${SCREENSHOT_REPO_TOKEN:-}" ]; then
+if [[ -n "${SCREENSHOT_REPO_TOKEN:-}" ]]; then
   reason="the push to \`$IMAGE_REPO\` failed"
   SHA=$(publish) || SHA=""
 fi
 
 BODY="$MARKER"$'\n'"### Example screenshots"$'\n'
 TOTAL=${#SHOTS[@]}
-if [ -z "$SHA" ]; then
+if [[ -z "$SHA" ]]; then
   echo "::warning::Screenshots not published: $reason"
   BODY+=$'\n'"Images not published: $reason. Download the \`example-screenshots\` artifact of [run $GITHUB_RUN_ID]($RUN_URL), commit ${HEAD_COMMIT:0:7}."$'\n'
 else
@@ -125,7 +126,7 @@ if ! found=$(gh api "$COMMENTS" --paginate \
   exit 0
 fi
 existing=${found%%$'\n'*}
-if [ -n "$existing" ]; then
+if [[ -n "$existing" ]]; then
   gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$existing" -f body="$BODY" > /dev/null \
     || echo "::warning::Could not update comment $existing"
 else
