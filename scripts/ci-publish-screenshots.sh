@@ -72,7 +72,7 @@ publish() {
     tree=$(git -C "$repo" write-tree --missing-ok) || return 1
     commit=$(git -C "$repo" commit-tree "$tree" -p FETCH_HEAD \
       -m "docs: add CYLSearchViewController pr-$PR_NUMBER screenshots ${HEAD_COMMIT:0:7}") || return 1
-    if git -C "$repo" push -q origin "$commit:refs/heads/$IMAGE_BRANCH" > /dev/null 2>&1; then
+    if git -C "$repo" push -q origin "$commit:refs/heads/$IMAGE_BRANCH" >&2; then
       [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || return 1
       printf '%s\n' "$commit"
       return 0
