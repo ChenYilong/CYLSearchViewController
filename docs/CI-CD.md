@@ -316,10 +316,11 @@ tab bar with SVGA icons. Cropped, original pixels.
 - **Acceptance**: 60 = `shellcheck`, `actionlint` and the shell lint pass, and a local run of the script against a local bare
   repository with a stub `gh` passes (first publish, unchanged images, rejected push, existing comment). 100 = the pull
   request of this branch shows the bot comment with SHA-only image URLs, a rerun keeps the same comment, and CI is green.
-- **Status**: 2026-12-30, the owner chose option A after the blocker (the `GITHUB_TOKEN` cannot write to the image repository):
-  a fine-grained Actions secret `SCREENSHOT_REPO_TOKEN` (contents write on `ChenYilong/ChenYilong` only), added by the owner.
-  The script pushes add-only to `CYLSearchViewController/docs/assets/pr-<n>/` there; without the secret or on a failed push
-  the comment links the run artifact. No `ci-screenshots` push any more, so the job has `contents: read` and
-  `pull-requests: write`; a branch push without a pull request publishes nothing. These CI images are raw simulator
-  screenshots, not stitched or labelled like the screenshots of the documents. The requirement above to check a fork
-  and a 40-character SHA still holds. TODO: owner adds the secret; then rerun the job and check the images.
+- **Status**: 2026-12-30, the owner chose option A after the blocker (the `GITHUB_TOKEN` cannot write to the image repository)
+  and then named the existing Actions secret `SWIFT_MIRROR_TOKEN` as the token (no new secret; `release.yml` uses it for the
+  Swift mirror). The script pushes add-only to `CYLSearchViewController/docs/assets/pr-<n>/` in `ChenYilong/ChenYilong`; without
+  the secret, or when it cannot write there, the comment links the run artifact. No `ci-screenshots` push any more, so the job
+  has `contents: read` and `pull-requests: write`; a branch push without a pull request publishes nothing. These CI images are
+  raw simulator screenshots, not stitched or labelled like the screenshots of the documents. The requirement above to check a
+  fork and a 40-character SHA still holds. TODO: after the first run of the job, check whether the images were pushed or the
+  comment fell back to the artifact link.

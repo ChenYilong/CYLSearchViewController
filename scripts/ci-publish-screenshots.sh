@@ -6,13 +6,13 @@
 #
 # Pushes the PNGs of a pull request to the image repository ChenYilong/ChenYilong (tag `assets`), add only, under
 # CYLSearchViewController/docs/assets/pr-<n>/<commit>-<run>-<attempt>/, and shows them in one comment of github-actions[bot]
-# that is updated in place. This repository takes no image file. Without SCREENSHOT_REPO_TOKEN (not set yet, or a pull
+# that is updated in place. This repository takes no image file. Without SWIFT_MIRROR_TOKEN (a pull
 # request from a fork), or when the push fails, the comment and the job summary link the run's artifact instead (on a fork the
 # token cannot comment either, so only the summary). A push to a
 # branch without a pull request publishes nothing.
 #
 # Needs GITHUB_TOKEN (comment), GITHUB_REPOSITORY, GITHUB_SHA, GITHUB_RUN_ID; on a pull request PR_NUMBER and
-# SCREENSHOT_SHA (head commit); SCREENSHOT_REPO_TOKEN (contents write on the image repository) to publish images. The
+# SCREENSHOT_SHA (head commit); SWIFT_MIRROR_TOKEN (needs contents write on the image repository) to publish images. The
 # token stays in the environment: it is written to no file and no log. Exit status 0 also when publishing fails.
 # macOS runners have bash 3.2: no mapfile, and no expansion of an empty array.
 set -euo pipefail
@@ -50,7 +50,7 @@ trap 'rm -rf "$WORK"' EXIT
 publish() {
   local repo="$WORK/repo" attempt shot path blob tree commit
   export GIT_TERMINAL_PROMPT=0 GIT_CONFIG_COUNT=2 GIT_CONFIG_KEY_1=http.https://github.com/.extraheader
-  GIT_CONFIG_VALUE_1="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SCREENSHOT_REPO_TOKEN" | base64 | tr -d '\n')"
+  GIT_CONFIG_VALUE_1="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SWIFT_MIRROR_TOKEN" | base64 | tr -d '\n')"
   export GIT_CONFIG_VALUE_1
   export GIT_AUTHOR_NAME="github-actions[bot]" GIT_AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
   export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
@@ -90,8 +90,8 @@ if [[ -z "${PR_NUMBER:-}" ]]; then
 fi
 
 SHA=""
-reason="the secret \`SCREENSHOT_REPO_TOKEN\` is not available to this run"
-if [[ -n "${SCREENSHOT_REPO_TOKEN:-}" ]]; then
+reason="the secret \`SWIFT_MIRROR_TOKEN\` is not available to this run"
+if [[ -n "${SWIFT_MIRROR_TOKEN:-}" ]]; then
   reason="the push to \`$IMAGE_REPO\` failed"
   SHA=$(publish) || SHA=""
 fi

@@ -223,7 +223,7 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     # Shows the screenshots in one pull request comment; the images go to the image repository (tag `assets`) through the
-    # secret SCREENSHOT_REPO_TOKEN, never into this repository.
+    # secret SWIFT_MIRROR_TOKEN, never into this repository.
     permissions:
       contents: read
       pull-requests: write
@@ -240,11 +240,11 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: bash scripts/example-screenshots.sh
       - name: Publish screenshots
-        # Without the secret (a fork, or not set yet) the script links the artifact instead.
+        # Without the secret (a fork), or when it cannot write the image repository, the script links the artifact instead.
         if: always() && needs.changes.outputs.code == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SCREENSHOT_REPO_TOKEN: ${{ secrets.SCREENSHOT_REPO_TOKEN }}
+          SWIFT_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           SCREENSHOT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash scripts/ci-publish-screenshots.sh build/screenshots
