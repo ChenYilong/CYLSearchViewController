@@ -222,10 +222,10 @@ jobs:
       cancel-in-progress: false
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
-    # Pushes the screenshots to the ci-screenshots branch (artifact storage is not reachable from every reader) and shows them
-    # in one pull request comment.
+    # Shows the screenshots in one pull request comment; the images go to the image repository (tag `assets`) through the
+    # secret SCREENSHOT_REPO_TOKEN, never into this repository.
     permissions:
-      contents: write
+      contents: read
       pull-requests: write
     steps:
       - uses: actions/checkout@v4
@@ -240,12 +240,12 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: bash scripts/example-screenshots.sh
       - name: Publish screenshots
-        # Forks get no write token; the script then links the artifact instead.
+        # Without the secret (a fork, or not set yet) the script links the artifact instead.
         if: always() && needs.changes.outputs.code == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SCREENSHOT_REPO_TOKEN: ${{ secrets.SCREENSHOT_REPO_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          SCREENSHOT_REF: ${{ github.head_ref || github.ref_name }}
           SCREENSHOT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash scripts/ci-publish-screenshots.sh build/screenshots
       - uses: actions/upload-artifact@v4
