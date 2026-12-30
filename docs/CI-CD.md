@@ -316,4 +316,8 @@ tab bar with SVGA icons. Cropped, original pixels.
 - **Acceptance**: 60 = `shellcheck`, `actionlint` and the shell lint pass, and a local run of the script against a local bare
   repository with a stub `gh` passes (first publish, unchanged images, rejected push, existing comment). 100 = the pull
   request of this branch shows the bot comment with SHA-only image URLs, a rerun keeps the same comment, and CI is green.
-- **Status**: task logged; code not written yet.
+- **Status**: BLOCKED (2026-12-30), pull request 119 stays draft. Correction from the coordinator (owner rule, tag `assets`):
+  the PNGs go to `ChenYilong/ChenYilong`, folder `CYLSearchViewController/docs/assets/`, add only; no image files and no
+  `ci-screenshots` branch for this repository; no other token. The workflow's `GITHUB_TOKEN` writes only to its own
+  repository, so it cannot push there: the owner decides. The script in this commit still publishes to `ci-screenshots`
+  (written before the correction) and is not the final design.
