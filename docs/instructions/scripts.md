@@ -97,6 +97,7 @@ authority when it differs.
 | `wrapper-reverse-alignment.py` | Reverse tables of the Flutter and React Native tables | After a wrapper change | none | Add a hand entry |
 | `wrapper_api_alignment.py` | Shared code of the wrapper tables | Imported only | none | Change with both table scripts in mind |
 | `sync-discover-data.py` | Keeps the Discover demo data equal in every example | After editing the iOS data | none | Add another example's copy to its list |
+| `codegraph-rebuild.sh` | Full CodeGraph rebuild of the root and every platform folder, one local `.codegraph/` index each | After large changes or a CodeGraph upgrade | `[folder ...]`, default all; needs the `codegraph` CLI | Edit the default folder list |
 
 ### Images and screenshots
 
