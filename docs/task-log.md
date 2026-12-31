@@ -5,6 +5,14 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2026-12-29): prepare release 1.120.0 (branch `release/1.120.0`)
+
+- Context: 1.110.0 was merged (pull request 115) but never tagged. Pull request 112 only tracks open work: it is never merged and changes no version file.
+- Requirements: version and CHANGELOG at 1.120.0, the 1.110.0 section unchanged, README unchanged; no tag, no publish, no push to master; the owner says when to tag.
+- Prompt (verbatim; the original is English): "Item 234, owner answer: Skip 1.110.0. Release 1.110.1." Then, after the release floor refused 1.110.1: "Use 1.120.0 for the release PR." and "Set PUB_DEV_ENABLED to false."
+- Acceptance: 100 = the bump is merged into master, the iOS run on the merged head is green and the tag 1.120.0 is on this repository and on the mirror; 60 = the bump is committed, the local release checks pass and the pull request is open.
+- Status (2026-12-30): 60 reached. Left: merge on green CI, then the tag on the owner's go-ahead. `PUB_DEV_ENABLED` is `false`.
+
 ## TODO (2026-12-27): release 1.110.0 (branch `release/1.110.0`)
 
 - Context: a release version is at least the version of CYLTabBarController's master podspec

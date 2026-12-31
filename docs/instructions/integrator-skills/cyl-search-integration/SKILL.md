@@ -57,7 +57,7 @@ The core's own floors (`Package.swift` at e2b43c20): CollectionViewClassifyMenu-
 ```swift
 // Package.swift of a local package or an app that uses a manifest
 dependencies: [
-    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "1.110.0"),
+    .package(url: "https://github.com/ChenYilong/CYLSearchViewController-Swift.git", from: "1.120.0"),
 ],
 targets: [
     .target(name: "App", dependencies: [
