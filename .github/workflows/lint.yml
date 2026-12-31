@@ -11,6 +11,8 @@ on:
 
 permissions:
   contents: read
+  # Only so that a failed job can cancel its own run.
+  actions: write
 
 jobs:
   # [EN] Runs before every other job: a pull request that conflicts with its base starts no CI step (scripts/check-merge-conflict.sh).
@@ -82,3 +84,10 @@ jobs:
       - env:
           TARGET: ${{ matrix.target }}
         run: bash scripts/lint.sh "$TARGET"
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"

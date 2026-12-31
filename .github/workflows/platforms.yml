@@ -13,6 +13,8 @@ on:
 
 permissions:
   contents: read
+  # Only so that a failed job can cancel its own run.
+  actions: write
 
 jobs:
   # [EN] Runs before every other job: a pull request that conflicts with its base starts no CI step (scripts/check-merge-conflict.sh).
@@ -72,6 +74,13 @@ jobs:
         with:
           node-version: 24
       - run: bash scripts/ci-platforms.sh harmonyos
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   android:
     name: Android build and unit tests
@@ -91,6 +100,13 @@ jobs:
             android/merged/gradle.properties
             android/merged/gradle/**
       - run: bash scripts/ci-platforms.sh android
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   flutter:
     name: Flutter analyze and tests
@@ -117,6 +133,13 @@ jobs:
           channel: stable
           cache: true
       - run: bash scripts/ci-platforms.sh flutter
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   react-native:
     name: React Native lint and tests
@@ -130,6 +153,13 @@ jobs:
         with:
           node-version-file: CrossPlatform/react-native-cylsearch/.nvmrc
       - run: bash scripts/ci-platforms.sh react-native
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   miniprogram:
     name: Mini program tests
@@ -143,3 +173,10 @@ jobs:
         with:
           node-version: 24
       - run: bash scripts/ci-platforms.sh miniprogram
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"

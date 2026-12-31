@@ -15,6 +15,8 @@ on:
 
 permissions:
   contents: read
+  # Only so that a failed job can cancel its own run.
+  actions: write
 
 # No workflow-level `concurrency`: a group on the workflow keeps a whole new run, `changes` included, pending behind an older run, so a
 # documents-only push would wait for hours behind a macOS run although all its jobs are skipped (2026-12-02). The expensive macOS jobs
@@ -89,6 +91,13 @@ jobs:
       - run: sh scripts/check-podspec-parity.sh
       # Every script is in the registry and every registry row has its script (docs/instructions/scripts.md); read-only, no network.
       - run: bash scripts/check-scripts-registry.sh
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # AGENTS.md, "Comments on public API": three-line /*! ... */ blocks in the public headers.
   comments:
@@ -102,6 +111,13 @@ jobs:
       - run: scripts/check-public-api-comments.sh
       # AGENTS.md, "Licenses in published packages": every published package ships the MIT LICENSE in its bundle.
       - run: scripts/check-licenses.sh
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # The core alone through its own Package.swift, so a dependency missing there is not hidden by the example's graph.
   core:
@@ -118,6 +134,13 @@ jobs:
       - name: swift build
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-core.sh
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # The example app, then the static analyzer; a warning in the package's own sources (Sources/) fails the job.
   example:
@@ -178,6 +201,13 @@ jobs:
             build/*.log
             build/analyzer
           if-no-files-found: ignore
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   # The test action of the shared CYLSearchExample scheme (CYLSearchExampleTests) on an iOS simulator.
   unit-tests:
@@ -212,10 +242,18 @@ jobs:
             build/resolve.log
             build/resolve-verbose.log
           if-no-files-found: ignore
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
 
   screenshots:
     name: Example screenshots
-    needs: [ merge-conflict, changes ]
+    # [EN] After every other job, so screenshots are published only when the whole run passed. Add a new job of this workflow here.
+    needs: [ merge-conflict, changes, shellcheck, comments, core, example, unit-tests ]
     if: needs.changes.outputs.code == 'true'
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-screenshots', github.ref) || format('ios-skip-{0}-screenshots', github.run_id) }}
@@ -227,6 +265,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      actions: write
     steps:
       - uses: actions/checkout@v4
       - name: Swift package cache
@@ -241,7 +280,7 @@ jobs:
         run: bash scripts/example-screenshots.sh
       - name: Publish screenshots
         # Without the secret (a fork), or when it cannot write the image repository, the script links the artifact instead.
-        if: always() && needs.changes.outputs.code == 'true'
+        if: success() && needs.changes.outputs.code == 'true'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SWIFT_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
@@ -255,3 +294,10 @@ jobs:
           name: example-screenshots
           path: build/screenshots
           if-no-files-found: ignore
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
