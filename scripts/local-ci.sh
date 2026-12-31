@@ -106,9 +106,9 @@ android_missing() { # JDK 17 and an Android SDK, from the environment or the usu
 }
 
 # Workflow scripts with no local equivalent, and why (the parity check accepts them).
-# publish-screenshots.sh pushes to the screenshots branch; publish-platforms.sh uploads packages; sync-spm-mirror.sh pushes the mirror;
+# ci-publish-screenshots.sh pushes to the image repository and comments; publish-platforms.sh uploads packages; sync-spm-mirror.sh pushes the mirror;
 # check-min-release-version.sh reads CYLTabBarController master over the network at release time (its test runs above).
-NOT_LOCAL="scripts/publish-screenshots.sh scripts/publish-platforms.sh scripts/sync-spm-mirror.sh scripts/check-min-release-version.sh"
+NOT_LOCAL="scripts/ci-publish-screenshots.sh scripts/publish-platforms.sh scripts/sync-spm-mirror.sh scripts/check-min-release-version.sh"
 
 parity() { # every script call (script and first argument) of every workflow is a step command here, or in NOT_LOCAL
   local missing=0 call commands
@@ -228,7 +228,7 @@ fi
   printf '%s' "$ROWS"
   [ "$QUICK" = 0 ] || echo "| Swift package core, Example build and analyze, Unit tests, Example screenshots | not run (--quick) |"
   [ "$QUICK" = 1 ] || echo "| Simulator | ${SLIM_NOTE%% (*} |"
-  echo "| Publish screenshots | GitHub only (pushes to the screenshots branch) |"
+  echo "| Publish screenshots | GitHub only (pushes to the image repository, comments) |"
 } > "$OUT/summary.md"
 echo
 cat "$OUT/summary.md"
