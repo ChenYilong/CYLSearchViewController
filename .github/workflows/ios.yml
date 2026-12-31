@@ -15,8 +15,6 @@ on:
 
 permissions:
   contents: read
-  # Only so that a failed job can cancel its own run.
-  actions: write
 
 # No workflow-level `concurrency`: a group on the workflow keeps a whole new run, `changes` included, pending behind an older run, so a
 # documents-only push would wait for hours behind a macOS run although all its jobs are skipped (2026-12-02). The expensive macOS jobs
@@ -78,6 +76,10 @@ jobs:
     name: shellcheck
     needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -104,6 +106,10 @@ jobs:
     name: Public API comments
     needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -127,6 +133,10 @@ jobs:
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-core', github.ref) || format('ios-skip-{0}-core', github.run_id) }}
       cancel-in-progress: false
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 30
     steps:
@@ -150,6 +160,10 @@ jobs:
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-example', github.ref) || format('ios-skip-{0}-example', github.run_id) }}
       cancel-in-progress: false
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
@@ -217,6 +231,10 @@ jobs:
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-unit-tests', github.ref) || format('ios-skip-{0}-unit-tests', github.run_id) }}
       cancel-in-progress: false
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:

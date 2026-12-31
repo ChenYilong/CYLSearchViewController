@@ -13,8 +13,6 @@ on:
 
 permissions:
   contents: read
-  # Only so that a failed job can cancel its own run.
-  actions: write
 
 jobs:
   # [EN] Runs before every other job: a pull request that conflicts with its base starts no CI step (scripts/check-merge-conflict.sh).
@@ -66,6 +64,10 @@ jobs:
     name: HarmonyOS logic and text checks
     needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -86,6 +88,10 @@ jobs:
     name: Android build and unit tests
     needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -112,6 +118,10 @@ jobs:
     name: Flutter analyze and tests
     needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -145,6 +155,10 @@ jobs:
     name: React Native lint and tests
     needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -165,6 +179,10 @@ jobs:
     name: Mini program tests
     needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
