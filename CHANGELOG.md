@@ -25,6 +25,13 @@
 - iOS: the editing bar of `pinToKeyboard(in:)` stays on the keyboard while `keyboardLayoutGuide` is turned.
 - iOS: the address-page API listed under 1.110.0 was seen running on 2026-12-25 on an iPhone simulator, iOS 26.5, in the example address page (docs/web-view-support.md).
 
+## 1.120.0, compared with `0.1.5`
+
+1.110.0 was prepared but never tagged; the changes in its section below are part of this release, and its known issues still apply.
+
+- Web: the BottomSearchBar style as web components (`<cyl-search-bar>`, `<cyl-search-tags>`), liquid glass and flat, with the page load state, in `CrossPlatform/web-cylsearch`. Source only: the package is private and is not on npm.
+- iOS example: the last Objective-C test is now Swift. The iOS library is unchanged since the 1.110.0 section.
+
 ## 1.110.0, compared with `0.1.5`
 
 1.101.2 was prepared but never tagged; its changes are part of this release.

@@ -64,7 +64,6 @@ Adapted from CYLTabBarController's `cyl-verify` skill (commit `caf3c92`).
 locally:
 
 ```sh
-scripts/ci-checkout-dependencies.sh        # sibling CYLTableViewPlaceHolder at ../
 scripts/check-public-api-comments.sh       # AGENTS.md, "Comments on public API"
 scripts/ci-build-core.sh
 rm -rf build && scripts/ci-build-example.sh build

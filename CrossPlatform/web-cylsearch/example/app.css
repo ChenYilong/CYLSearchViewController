@@ -1,0 +1,36 @@
+/* The gradient and its two waves: docs/instructions/example-demos.md, rules 13 and 14. */
+:root { color-scheme: light dark; --wave-one: rgba(255, 255, 255, 0.35); --wave-two: rgba(0, 255, 188, 0.16);
+  --row: rgba(255, 255, 255, 0.72); --text: #000; }
+@media (prefers-color-scheme: dark) {
+  :root { --wave-one: rgba(0, 255, 188, 0.1); --wave-two: rgba(0, 255, 188, 0.07); --row: rgba(0, 0, 0, 0.42); --text: #fff; }
+}
+body { margin: 0; color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.backdrop { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: linear-gradient(135deg, #a6ffe8, #b8b8c9); }
+@media (prefers-color-scheme: dark) { .backdrop { background: linear-gradient(135deg, #00033f, #005b6b); } }
+/* Each wave is two view widths of a sine, one width long, so a move by one width repeats without a jump. */
+.wave { position: absolute; left: 0; bottom: 0; width: 200%; }
+.wave.one { height: calc(40% + 22px); background: var(--wave-one); animation: wave-left 9s linear infinite;
+  -webkit-mask: var(--mask-one) left top / 50% 100% repeat-x; mask: var(--mask-one) left top / 50% 100% repeat-x;
+  --mask-one: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 400' preserveAspectRatio='none'%3E%3Cpath d='M0 22Q25-22 50 22T100 22V400H0Z'/%3E%3C/svg%3E"); }
+.wave.two { height: calc(28% + 28px); background: var(--wave-two); animation: wave-right 14s linear infinite;
+  -webkit-mask: var(--mask-two) left top / 50% 100% repeat-x; mask: var(--mask-two) left top / 50% 100% repeat-x;
+  --mask-two: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 300' preserveAspectRatio='none'%3E%3Cpath d='M0 28Q25-28 50 28T100 28V300H0Z'/%3E%3C/svg%3E"); }
+@keyframes wave-left { to { transform: translateX(-50%); } }
+@keyframes wave-right { from { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .wave { animation: none !important; } }
+
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) 16px 12px; }
+h1 { margin: 0; font-size: 22px; }
+.switch { display: flex; gap: 4px; padding: 4px; border-radius: 26px; background: var(--row); }
+button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: none; color: inherit; font: inherit;
+  cursor: pointer; }
+.switch [aria-pressed="true"], #retry { background: #007aff; color: #fff; }
+[hidden] { display: none !important; }
+main { padding: 0 16px; }
+ul { margin: 0; padding: 0; list-style: none; }
+li { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 12px; border-radius: 16px; background: var(--row); }
+li b { flex: none; width: 36px; height: 36px; border-radius: 18px; background: var(--color); }
+.placeholder { text-align: center; padding-top: 40px; }
+.art { display: inline-block; width: 64px; height: 64px; background: currentColor; opacity: 0.6;
+  -webkit-mask: var(--art) center / contain no-repeat; mask: var(--art) center / contain no-repeat; }

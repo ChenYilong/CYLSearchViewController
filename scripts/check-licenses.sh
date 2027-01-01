@@ -15,6 +15,7 @@ required=(
   CrossPlatform/wechat-miniprogram-cylsearch/LICENSE                                         # npm (mini program)
   CrossPlatform/wechat-miniprogram-cylsearch/src/LICENSE                                     # mini program component folder
   CrossPlatform/flutter_cylsearch/LICENSE                                                    # pub.dev
+  CrossPlatform/web-cylsearch/LICENSE                                                         # web package
 )
 
 status=0
@@ -45,7 +46,8 @@ for file in "${required[@]}"; do
 done
 
 # The declared license in each manifest matches the file.
-for manifest in CrossPlatform/react-native-cylsearch/package.json CrossPlatform/wechat-miniprogram-cylsearch/package.json; do
+for manifest in CrossPlatform/react-native-cylsearch/package.json CrossPlatform/wechat-miniprogram-cylsearch/package.json \
+  CrossPlatform/web-cylsearch/package.json; do
   grep -q '"license": "MIT"' "$manifest" || { echo "error: $manifest does not declare MIT" >&2; status=1; }
 done
 grep -q 'license": "MIT"' harmonyos/cylsearch/oh-package.json5 \

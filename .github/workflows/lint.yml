@@ -62,6 +62,10 @@ jobs:
     name: Lint ${{ matrix.target }}
     needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
+    # actions: write only so that this job can cancel its own run when it fails.
+    permissions:
+      contents: read
+      actions: write
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -82,3 +86,10 @@ jobs:
       - env:
           TARGET: ${{ matrix.target }}
         run: bash scripts/lint.sh "$TARGET"
+      # [EN] A failed job stops the rest of this run. Keep this step last.
+      - name: Cancel the run after a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh run cancel "$GITHUB_RUN_ID"
