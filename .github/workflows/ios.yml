@@ -282,8 +282,8 @@ jobs:
 
   screenshots:
     name: Example screenshots
-    # [EN] After every other job, so screenshots are published only when the whole run passed. Add a new job of this workflow here.
-    needs: [ merge-conflict, changes, shellcheck, comments, core, example, unit-tests ]
+    # [EN] Waits only for the conflict check (`changes` gates it), so the comment does not wait behind the other macOS jobs.
+    needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-screenshots', github.ref) || format('ios-skip-{0}-screenshots', github.run_id) }}

@@ -342,5 +342,6 @@ tab bar with SVGA icons. Cropped, original pixels.
 - **Status**: run 53137620047 (2027-01-02) passed: 11 screenshots of pull request 111 (`c8f9493`, menu row 14 = H5 demo) added to
   `ChenYilong/ChenYilong` and shown in one comment
   (https://github.com/ChenYilong/CYLSearchViewController/pull/111#issuecomment-8282046660). It waited about 50 minutes for a
-  runner. Not run twice, so the in-place update is tested only with a stub `gh`. TODO: owner decides whether to merge pull
-  request 121, and whether the normal screenshot job should stop waiting for every other job.
+  runner. Not run twice, so the in-place update is tested only with a stub `gh`. Owner question (answered): whether to merge pull
+  request 121. The owner then decided (2027-01-02): merge it once green, and the normal screenshot job waits only for the
+  conflict check and `changes`, as in CollectionViewClassifyMenu (this replaces the ordering of pull request 120).
