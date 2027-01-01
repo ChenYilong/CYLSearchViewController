@@ -10,7 +10,7 @@ WeChat DevTools Skills (<https://developers.weixin.qq.com/miniprogram/dev/devtoo
 (`CrossPlatform/wechat-miniprogram-cylsearch`). Notes for Windows: see `docs/miniprogram-api-alignment.md`.
 
 
-`.agents/skills` holds the skills; `.claude/skills` only points there.
+`docs/instructions/skills` holds the skills (moved 2026-12-27); `.agents/skills` and `.claude/skills` only point there.
 
 | Skill | Use it when |
 |:---|:---|
@@ -23,7 +23,7 @@ WeChat DevTools Skills (<https://developers.weixin.qq.com/miniprogram/dev/devtoo
 | `cyl-license` | Any package published to a registry (CocoaPods, Maven/Gradle, npm, pub, ohpm): the MIT `LICENSE` inside its resource bundle, the manifest field, the check |
 | `cyl-task-start` | Starting, scoring and finishing any task: check other sessions, `TODO` and branch at the top, the `docs/` entry with acceptance criteria, scoring until it passes, missing points as `TODO`s at the end; restarting a hung emulator |
 | `cyl-docs` | Editing `README.md` or `docs/` |
-| `cyl-search-integration` (in `docs/skills/`, for third parties) | Integrating the search page, tab bar, tag lists and placeholders into another app by SwiftPM; copy it into the app's skills folder |
+| `cyl-search-integration` (in `docs/instructions/integrator-skills/`, linked from `docs/skills/`, for third parties) | Integrating the search page, tab bar, tag lists and placeholders into another app by SwiftPM; copy it into the app's skills folder |
 | `cyl-verify` | Building, testing, running the simulator; real pointer input for scrolling and drag gestures |
 | `cyl-ci-wait` | Waiting for a CI result (pushed commit, pull request check, workflow run): run the equivalent jobs locally meanwhile, compare, fix |
 | `cyl-simulator-run` | Before running a simulator or emulator: the run rules; after the test or screenshot run, terminate the app and stop the simulator process at once, boot again when needed |
@@ -45,7 +45,7 @@ Every new integration rule updates, in the same change, `AGENTS.md`,
 
 ## From the tag-format rules on `master` (pull request 18)
 
-`.agents/skills` holds the skills; `.claude/skills` only points there.
+`docs/instructions/skills` holds the skills (moved 2026-12-27); `.agents/skills` and `.claude/skills` only point there.
 
 | Skill | Use it when |
 |:---|:---|
@@ -62,7 +62,7 @@ Every new integration rule updates, in the same change, `AGENTS.md`,
 
 ## Integrator skills and the Claude plugin (added 2026-12-16)
 
-- `.claude-plugin/plugin.json` lists the **integrator-facing** skills one by one (`skills` is an array of directories: `./.agents/skills/<name>`, or `./docs/skills/<name>` for the third-party guide). Today: `cyl-search-integration`, `cyl-api-map`, `cyl-accessibility-i18n`. Every other skill in `.agents/skills` is maintainer process for this repository: it still reaches the mirror, but the plugin does not load it.
+- `.claude-plugin/plugin.json` lists the **integrator-facing** skills one by one (`skills` is an array of directories: `./.agents/skills/<name>`, or `./docs/skills/<name>` for the third-party guide). Keep these two forms: in this repository they resolve through symlinks into `docs/instructions/skills` and `docs/instructions/integrator-skills`, but the mirror holds real folders at these paths and no `docs/instructions`, so repointed paths do not load there. Today: `cyl-search-integration`, `cyl-api-map`, `cyl-accessibility-i18n`. Every other skill in `.agents/skills` is maintainer process for this repository: it still reaches the mirror, but the plugin does not load it.
 - **A new integrator skill is not exposed until its path is added to `plugin.json`**, in the same pull request as the skill. Check with `claude plugin validate .`: it must list exactly the intended skills. The skill table of the mirror README template (`scripts/spm-mirror-README.md`) must equal that list.
-- `scripts/sync-spm-mirror.sh` publishes `.agents/skills`, `docs/skills` and `.claude-plugin` to the mirror (each only when the commit has it) and replaces everything else there; never edit the mirror by hand. The whole flow (edit, merge, sync, verify, install) is in sections 8 to 10 of [../learn-codebase/README.md](../learn-codebase/README.md).
+- `scripts/sync-spm-mirror.sh` publishes the skills of `docs/instructions/skills` and `docs/instructions/integrator-skills` (as `.agents/skills` and `docs/skills` in the mirror) and `.claude-plugin` (each only when the commit has it) and replaces everything else there; never edit the mirror by hand. The whole flow (edit, merge, sync, verify, install) is in sections 8 to 10 of [learn-codebase/README.md](learn-codebase/README.md).
 - The split was decided on 2026-12-16 from the full skill texts (record: `docs/task-log.md`); the owner can change it.

@@ -18,5 +18,5 @@ reproduction or fix without launching the sample on a simulator.
 - Build the shared scheme for an installed simulator. Report simulator behavior as unverified unless the app was
   actually launched and exercised.
 - Preserve the existing project's license and third-party notices.
-- Run locally: `scripts/ci-checkout-dependencies.sh`, `scripts/check-public-api-comments.sh`,
+- Run locally: `scripts/check-public-api-comments.sh`,
   `scripts/pod-lint.sh lib`, `scripts/ci-build-example.sh build|analyze` and `scripts/unit-tests.sh`.

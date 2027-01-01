@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['**/node_modules/**', 'CrossPlatform/react-native-cylsearch/**', '.agents/**'] },
+  { ignores: ['**/node_modules/**', 'CrossPlatform/react-native-cylsearch/**', '.agents/**', 'docs/instructions/skills/**'] },
   js.configs.recommended,
   {
     files: ['**/*.js'],

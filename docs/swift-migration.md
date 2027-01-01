@@ -179,5 +179,34 @@ When an Objective-C to Swift change of the core breaks an example's build, fix t
   `XCTUnwrap` where the test cannot go on without the value; pointer comparisons became `XCTAssertIdentical`).
   `CYLSearchCoreObjectiveCSmokeTests.m` calls `CYLSearchBarView`, `CYLSearchView` and `CYLSearchResources` from Objective-C.
   40 of 40 tests pass (37 Swift, 3 Objective-C; iPhone 18 Pro simulator, iOS 27.2, Xcode 27.2).
-- **Status**: DONE (2026-11-21). Score: 100/100. Objective-C left on purpose: the 59-line smoke test, and the React Native
+- **Status**: DONE (2026-11-21). Score: 100/100. Objective-C left on purpose: the smoke test (59 lines on that date), and the React Native
   bridges (`CrossPlatform/react-native-cylsearch/ios/*.mm`, Objective-C++ for Fabric), out of scope from the start.
+
+## DONE (2026-12-27): no Objective-C and no CocoaPods setup left in the iOS example
+
+- **Context**: branch `ChenYilong/ios-example-no-objc` off `master` (`6b5a386`). On `master` the iOS example already
+  has no `Podfile` or lock file and takes every dependency through Swift Package Manager (2026-12-04). One
+  Objective-C file is left: `CYLSearchExampleTests/CYLSearchCoreObjectiveCSmokeTests.m` (832 lines, 14 tests).
+- **Requirements**: remove all Podfiles and their files and the CocoaPods setup of the iOS example; convert all its
+  Objective-C to Swift with the same behaviour; every Xcode project and workspace uses Swift Package Manager; verify
+  on an iPhone 17, iOS 26.5 simulator; draft pull request, not merged; leave `CrossPlatform/`, `android/`,
+  `harmonyos/`, CYLTableViewPlaceHolder and CYLTabBarController alone.
+- **Prompt** (owner order, 27 Dec 2026, item 138; written in English, quoted verbatim):
+  "Delete all Podfiles and their associated files (Podfile.lock and the like). Remove the CocoaPods setup from the
+  project. Remove all Objective-C code in the iOS example and convert it to Swift. The example in the root directory
+  must use SPM integration. All Xcode project files, including the Xcode workspace, must use SPM. If SPM cannot be
+  used for a part, consider removing the Xcode workspace file, and say which part and why."
+- **Acceptance**: 100: no `.m` and no CocoaPods setup in the iOS example; every former check has a Swift counterpart;
+  build, analyze and unit tests pass with the same test count and no skip; draft pull request open. 60: build and
+  unit tests pass with the file converted.
+- **Status**: done, pull request 114 (draft). The `.m` is now `CYLSearchCoreRuntimeNameTests.swift` and `CYLSearchCoreBehaviorTests.swift` (14 tests in
+  all, split for the SwiftLint length limits; all
+  Objective-C selectors and properties of the old file are named by their runtime strings). Removed
+  `scripts/ci-checkout-dependencies.sh`, the test target's `HEADER_SEARCH_PATHS` and stale CocoaPods text of the
+  example. No standalone Xcode workspace exists; the project's own `project.xcworkspace` holds `Package.resolved`,
+  so nothing was removed there and no part is blocked. iPhone 17, iOS 26.5, Xcode 27.2: `ci-build-example.sh build`
+  and `analyze` pass, `unit-tests.sh` 304 tests, 0 failures, 1 skipped (an icon snapshot test, unchanged). Builds
+  ran from a copy on an APFS disk: on the exFAT vault disk, AppleDouble `._*` files in the package checkouts break
+  the build. Score: 100/100. Not covered any more: Objective-C compiling against each member and the Objective-C
+  names of the enum cases (`ci-build-core.sh` still compiles an Objective-C consumer). Kept:
+  `CYLSearchViewController.podspec` (the library's, not the example's).

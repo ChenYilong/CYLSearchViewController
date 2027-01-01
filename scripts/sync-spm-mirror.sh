@@ -2,7 +2,7 @@
 # Usage: scripts/sync-spm-mirror.sh [<branch>] [--tag <version>]     e.g. scripts/sync-spm-mirror.sh master --tag 0.1.0
 #
 # Copies Package.swift, Sources/CYLSearchBar, Sources/CYLBottomSearchBar, Resources/CYLSearchViewController.bundle and LICENSE of a PUSHED branch of this repository (and,
-# when that commit has them, .agents/skills, docs/skills and .claude-plugin: the agent skills and the Claude plugin manifests) into
+# when that commit has them, the agent skills, published as .agents/skills and docs/skills, and the Claude plugin manifests in .claude-plugin) into
 # the same-named branch of the source mirror ChenYilong/CYLSearchViewController-Swift, so a project that depends on the mirror clones a few
 # megabytes, not the whole repository (Android, HarmonyOS, Flutter, React Native and the screenshot history are not in it). Adapted from
 # CYLTabBarController/scripts/sync-spm-mirror.sh. Never forces a push; the branch must be on origin, so the mirror never holds a commit that
@@ -40,12 +40,23 @@ trap 'rm -rf "$WORK"' EXIT
 mkdir "$WORK/archive" "$WORK/mirror"
 ARCHIVE_PATHS=(Package.swift Sources/CYLSearchBar Resources/CYLSearchViewController.bundle LICENSE)
 # [EN] Only the paths the commit has, so a commit from before the skills and the plugin existed still syncs.
-for optional in Sources/CYLBottomSearchBar .agents/skills docs/skills .claude-plugin; do
+for optional in Sources/CYLBottomSearchBar .agents/skills docs/skills docs/instructions/skills docs/instructions/integrator-skills .claude-plugin; do
     if git cat-file -e "$SHA:$optional" 2> /dev/null; then
         ARCHIVE_PATHS+=("$optional")
     fi
 done
 git archive "$SHA" "${ARCHIVE_PATHS[@]}" | tar -x -C "$WORK/archive"
+# [EN] Since 2026-12-27 the skills live under docs/instructions and the old paths are symlinks. The mirror keeps the old layout with real
+# files: its install commands and plugin.json name those paths.
+for pair in docs/instructions/skills:.agents/skills docs/instructions/integrator-skills:docs/skills; do
+    from="$WORK/archive/${pair%%:*}"
+    to="$WORK/archive/${pair#*:}"
+    [ -d "$from" ] || continue
+    rm -rf "$to"
+    mkdir -p "$(dirname "$to")"
+    mv "$from" "$to"
+done
+rmdir "$WORK/archive/docs/instructions" 2> /dev/null || true
 
 if "${GIT[@]}" ls-remote --exit-code --heads "$MIRROR_URL" "$BRANCH" > /dev/null 2>&1; then
     "${GIT[@]}" clone -q --depth 1 --branch "$BRANCH" "$MIRROR_URL" "$WORK/mirror"

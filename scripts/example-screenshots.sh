@@ -4,7 +4,7 @@
 # Adapted from CollectionViewClassifyMenu/scripts/example-screenshots.sh.
 # Builds CYLSearchExample for an iOS simulator, opens each tab (`-CYLDemoTab <n>`) and each row of the demo menu
 # (`-CYLDemoTab 1 -CYLDemoRow <n>`), and saves one screenshot per screen in build/screenshots/<name>.png at the
-# simulator's original pixels. Needs a Mac with Xcode. scripts/publish-screenshots.sh publishes them in CI.
+# simulator's original pixels. Needs a Mac with Xcode. scripts/ci-publish-screenshots.sh publishes them in CI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DEVICE_NAME="${1:-}"

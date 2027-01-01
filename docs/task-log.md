@@ -14,6 +14,57 @@ begins and becomes `DONE` when it ends.
   - Full marks (100): `origin/master` merged into `feat/h5-webview-demo` as one merge commit and pushed without force; every conflicted file listed with its resolution; no conflict markers left; `gh pr view 111` numbers (base, draft, mergeable, files, additions, deletions) reported after the push, with the head SHA equal to the pushed merge; the PR still a draft; a judgment of the diff with its file list; builds and tests marked UNVERIFIED.
   - Pass (60): merge pushed without force; conflicted files listed; `gh` numbers reported; judgment given.
 - Status: in progress (2027-01-02). This entry is pushed before the merge; the merge commit and the PR numbers follow.
+## TODO (2026-12-29): prepare release 1.120.0 (branch `release/1.120.0`)
+
+- Context: 1.110.0 was merged (pull request 115) but never tagged. Pull request 112 only tracks open work: it is never merged and changes no version file.
+- Requirements: version and CHANGELOG at 1.120.0, the 1.110.0 section unchanged, README unchanged; no tag, no publish, no push to master; the owner says when to tag.
+- Prompt (verbatim; the original is English): "Item 234, owner answer: Skip 1.110.0. Release 1.110.1." Then, after the release floor refused 1.110.1: "Use 1.120.0 for the release PR." and "Set PUB_DEV_ENABLED to false."
+- Acceptance: 100 = the bump is merged into master, the iOS run on the merged head is green and the tag 1.120.0 is on this repository and on the mirror; 60 = the bump is committed, the local release checks pass and the pull request is open.
+- Status (2026-12-30): 60 reached. Left: merge on green CI, then the tag on the owner's go-ahead. `PUB_DEV_ENABLED` is `false`.
+
+## TODO (2026-12-27): release 1.110.0 (branch `release/1.110.0`)
+
+- Context: a release version is at least the version of CYLTabBarController's master podspec
+  (`scripts/check-min-release-version.sh`), which is 1.110.0, so 1.101.2 and 1.102.0 can no longer be tagged. The owner's answer
+  covers two packages, each in its own repository; this entry is about CYLSearchViewController. The release takes the changes
+  since tag 0.1.5 (`CHANGELOG.md`); the open pull requests 109 to 114 are not part of it.
+- Requirements:
+  - Release 1.110.0; no new CYLTabBarController release.
+  - The pub.dev upload is switched off for this tag.
+- Prompt (verbatim; the original is English): "Yes, release both (their own repos, no CYLTabBarController release)" and
+  "Yes, with pub.dev publish switched off for this tag"
+- Acceptance: 100 = the tag 1.110.0 is on this repository and on the mirror, and the Release run shows `publish` succeeded and
+  `pub.dev` skipped, after a green iOS run on the merged head; 60 = the version bump and CHANGELOG are committed and the commit
+  message, podspec parity, licence, resolve and mirror checks pass.
+- Status (2026-12-28): 60 reached. Left: the Xcode part of local CI, the pull request and merge, the iOS run on the merged head,
+  the tag.
+- TODO (after the tag): update `CrossPlatform/flutter_cylsearch/README.md` line 71 ("none does yet") and `docs/bottom-search-bar.md` line 163, which become false with the tag (the plugin still asks from "0.1.5"; neither file is in the mirror).
+
+## TODO (2026-12-27): Android and Flutter dependency pins, pub.dev login (branch `release/1.110.0`)
+
+- Context: found while preparing release 1.110.0; not fixed in that release. (1) The Android core does not compile against
+  Maven `io.github.chenyilong:cyltableviewplaceholder:0.1.0` (`cyl.placeholder.maven` in `android/merged/gradle.properties`,
+  the only version under that name): `bash scripts/publish-platforms.sh android 1.110.0` (dry run, no upload) ends at
+  `:cylsearch:compileReleaseKotlin FAILED` with `CYLPlaceholderHUDProgressStyle`, `progressStyle`,
+  `componentsForPageLoadFailed`, `setBackgroundColor` and `isClickable` unresolved. (2) The Android sides of
+  `CrossPlatform/flutter_cylsearch` and `CrossPlatform/react-native-cylsearch` ask for
+  `cyl-search-view-controller:0.1.3`, whose AAR (and that of 0.1.4) lacks `CYLSearchBarBackForwardButtonStyle`,
+  `CYLSearchBarCancelButtonStyle`, `CYLSearchIconEngines` and `CYLSearchURLCompletion` (compared by class list; the
+  wrappers were not built). (3) The pub.dev upload of 0.1.5 ended `Authentication failed!` (run 49169298906).
+- Requirements: the Android core compiles against published Maven artifacts; the two wrappers ask for a core version that
+  has the classes they import; the pub.dev automated publishing login works. Constraints: moving to
+  `cyl-table-view-place-holder` also moves placeholder-refresh and classifymenu (`scripts/publish-android.sh` rejects a POM
+  with old and new sibling names mixed), and `android_prerequisites` in `scripts/publish-platforms.sh` names the old ones.
+  `cyl-table-view-place-holder` 1.101.2 has the class `CYLPlaceholderHUDProgressStyle` and the name
+  `componentsForPageLoadFailed`; no compile against it was tried. A published pub.dev version cannot be replaced.
+  `cyl-collection-view-classify-menu` is not on Maven Central yet (404 on 2026-12-28; `bash scripts/check-maven-gate.sh`), so it
+  has to be published before the pins can move.
+- Request (2026-12-27, summarized): record the Android and Flutter pin problem as one TODO entry; not fixed in this release.
+- Acceptance: 100 = the Android publish dry run succeeds, both wrappers build their Android side against the published core,
+  and a release publishes to pub.dev; 60 = the Android publish dry run succeeds.
+- Status (2026-12-28): open. For 1.110.0, `PUB_DEV_ENABLED` is set to `false` before the tag and the Maven Central job stays
+  unapproved (owner's decision). The variable stays `false` after the tag; restoring it is the owner's decision once this entry
+  is closed.
 
 ## TODO (2026-12-26): lint for every platform and language (branch `ci/platform-lint`)
 
@@ -124,7 +175,9 @@ releaee new  bump version , merge all open pr first
 - Translation: release a new version with a version bump; merge all open pull requests first.
 - State: #85 and #89 merged with green CI. #90 is open: its CI is red until CollectionViewClassifyMenu bundles CYLTabBarController 1.101.2, and it conflicts with `master`; the owner decides. `release.sh 1.101.2` dry run passed on `091eadc3`.
 - Plan: podspec `s.version` 0.1.4 to 1.101.2; merge when green; dry run again; `--apply` once #90 is decided.
-- Acceptance: 100 = the tag 1.101.2 is on this repository and the mirror and the release workflows pass; 60 = the bump is on `master` and the dry run passes. Status: TODO.
+- Acceptance: 100 = the tag 1.101.2 is on this repository and the mirror and the release workflows pass; 60 = the bump is on `master` and the dry run passes. Status: superseded, see the next line.
+- Superseded (2026-12-28): 1.101.2 was never tagged and is now below the release floor; #90 has since merged. Its changes ship
+  in 1.110.0 (see "release 1.110.0" above).
 
 ## TODO (2026-12-17): merge all open PRs, one draft tracking PR, work its to-do list
 
@@ -6036,3 +6089,61 @@ TODO:
 - Decide what to do about the focus panning (H5 page or host).
 - The WeChat mini program copy of this example page: not made (a web view page there is the Windows session's work).
 - Not tried: a physical device.
+
+## TODO (2026-12-27): move long agent files, the skills and the learn-codebase files into `docs/instructions` (step 1)
+
+- Context: branch `ChenYilong/investigate-ci-workflows`, from `master` `044fd11`; open draft pull requests 107 and 108 belong to other sessions.
+- Requirements: inventory every agent instruction file with its line count; agent files over 200 lines go to
+  `docs/instructions/` (same file name), the skills and the learn-codebase files too, in subfolders; update every link;
+  `docs/learn-codebase/README.md` exists afterwards, in English; no workflow file changes; one draft pull request, never
+  merged, never marked ready.
+- Prompt (verbatim, the original is English): "Step 1, do not change CI yet. Find every agent instructions file in the repo (CLAUDE.md, AGENTS.md, skills files, learn-codebase files, any tag files for git operations and for ci cd). Count lines of each. Any agent file over 200 lines: move it into docs/instructions/ (keep the file name), and put the skills files and the learn-codebase files there too, in a sensible subfolder. Update every link to a moved file. If docs/learn-codebase/README.md does not exist, create it, written entirely in English, describing what the learn-codebase files are and where they now are."
+- Step 2 (owner: first mark the pull request ready, then CI runs): every `pull_request` workflow skips drafts.
+- Acceptance: 100 = every move done, no new broken relative link, skills still load through `.agents/skills` and
+  `.claude/skills`, the mirror keeps its layout, local CI green, draft pull request open; 60 = moves done and links updated.
+- Status (2026-12-27): steps 1 and 2 pushed, draft pull request 109. Local CI `--quick` on `8a7b857` in a clean worktree: 25 passed, 0 failed.
+  On the draft, the `pull_request` runs of `8a7b857` ended `skipped`. Score 90. TODO: macOS jobs not run (5); the ready-for-review
+  start not seen (5). In this checkout on an external volume, three quick steps fail on `._` files; a clean worktree passes.
+
+## DONE (2026-12-27): category and platform record of the instruction files (item 137)
+
+- Context: branch `docs/instruction-categories` from the head of pull request 109 (`1fbb928b`, open), which already moved
+  the skills and learn-codebase into `docs/instructions`. Pull requests 110 to 112 belong to other sessions.
+- Requirements: locate the instruction files, skills, `docs/instructions` and `docs/learn-codebase`; categorize each, with
+  the platform only when the content names one; agent files at 200 lines or fewer; `docs/learn-codebase/README.md` exists,
+  in English; draft pull request, nothing merged; no iOS example change; no other repository changed.
+- Prompt (verbatim, the original is English): "Locate the files that hold this project's instructions: the agent
+  instruction files (CLAUDE.md, AGENTS.md, SOUL.md-like files, .claude/, .agents/), the skills, docs/instructions,
+  docs/learn-codebase. Confirm the category of each piece of content first. If any agent instruction file is over 200
+  lines, move the right parts into docs/instructions, along with the skills files and the learn-codebase files. Leave a
+  short pointer in the agent file. Every agent file must end up at 200 lines or fewer. If docs/learn-codebase/README.md
+  does not exist, create it. Write the whole document in English. Make sure it is saved. Platform rule: when you
+  categorize, add the platform (iOS, Android, HarmonyOS, Flutter, React Native, mini program, web, Mac) whenever the
+  content names one. If nothing matches, do not add a platform."
+- Acceptance: 100 = every file in the record with category and platform, links resolve, agent files at 200 lines or fewer,
+  draft pull request open; 60 = record written and pushed.
+- Status (2026-12-27): table in `docs/instructions/meta.md`; `AGENTS.md` 180, `instructions.md` 180, `CLAUDE.md` 4 lines before
+  and after; relative links resolve; draft pull request 113 on pull request 109. Score 100. No local CI run (documents only).
+
+## DONE (2026-12-28): merge `master` into pull request 109
+
+- Context: branch `ChenYilong/investigate-ci-workflows`, head `1fbb928`, GitHub reported it conflicting after pull requests 108 and 115.
+- Prompt (verbatim, owner's order as relayed, English): "fix merge conflict, https://github.com/ChenYilong/CYLSearchViewController/pull/109"
+- Result: merge commit (no rebase). The new `lint.yml` got the draft skip; `scripts/lint.sh` and the ESLint config exclude the
+  moved skills. Not run: PowerShell lint (no `pwsh`), macOS build jobs.
+
+## TODO (2026-12-29): update the skills plugin and docs for the moved skills and learn-codebase files
+
+- Context: branch `docs/plugin-json-instructions-29-dec`, from `master` `1d1c6b3` (pull request 109 merged); pull request base: `master`.
+- Requirements: update path references that still point to the old learn-codebase and skills locations; keep every JSON file valid; do not change paths that did not move or that the `-Swift` mirror needs.
+- Prompt (verbatim, the original is English): "we updated master location of learn-codebase and skills files ... after the merge change it to docs/instructions/learn-codebase. so we should update skills plugin.json docs"
+- Acceptance: 100 = stale references updated, `claude plugin validate .` still lists three skills, mirror layout still loads, pull request open; 60 = stale references updated.
+- Status (2026-12-29): stale references updated; `.claude-plugin/plugin.json` unchanged on purpose: in a simulated mirror layout, `claude plugin validate` fails with `Path not found` for all three skills when repointed to `docs/instructions/`. Score 90. TODO: the real mirror sync and install were not run (10).
+
+## DONE (2026-12-28): merge pull request 109's branch into pull request 113 (item 178)
+
+- Context: pull request 113 (`docs/instruction-categories`, head `177b706`) conflicted with its base at `c2e3c0c`.
+- Prompt (verbatim, the original is English): "fix merge conflict for all open PRs". Requirement for this session: merge
+  commit, no rebase or force push, both sides kept, nothing merged into the base.
+- Result: one conflict, `docs/task-log.md`, both entries kept. Agent files 180, 180 and 4 lines. Script registry, shell and
+  YAML lint, merge-conflict gate and relative links pass. Not run: other lint targets, local CI, builds (documents only).

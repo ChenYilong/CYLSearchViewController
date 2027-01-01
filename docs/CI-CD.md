@@ -34,16 +34,12 @@ use another one (for example `xcode-27`) without editing the workflow.
 
 ## Sibling dependency
 
-The Podfile uses `pod 'CYLTableViewPlaceHolder', :path => '../CYLTableViewPlaceHolder'`.
-`scripts/ci-checkout-dependencies.sh` clones
-`https://github.com/ChenYilong/CYLTableViewPlaceHolder` there when the folder is
-missing and keeps an existing folder. `CYL_PLACEHOLDER_REF` picks a branch, tag
-or commit; the default is the repository's default branch.
+The example takes CYLTableViewPlaceHolder and the other sibling libraries through Swift Package Manager; CI clones no
+sibling folder (`scripts/ci-checkout-dependencies.sh`, for the removed Podfile, was deleted on 2026-12-27).
 
 ## Run locally
 
 ```sh
-scripts/ci-checkout-dependencies.sh
 scripts/check-public-api-comments.sh
 scripts/ci-build-core.sh
 rm -rf build && scripts/ci-build-example.sh build
@@ -301,3 +297,30 @@ tab bar with SVGA icons. Cropped, original pixels.
 - DONE: run 47532258755 on `a6b6c06`, all seven jobs green. `Unit tests` log: cache restored through the fallback key, attempt 1 failed on the trait, attempt 2 failed with the known Lottie cold-start error, attempt 3 resolved.
 - Note: that case uses all three attempts. A further failure would reach the test step unresolved.
 - TODO (needs a push with `workflow` scope): put the trait set or a version into the cache keys, or drop `restore-keys`, so an older checkout is not restored.
+
+## TODO (2026-12-30): one bot comment with the example screenshots on each pull request
+
+- **Context**: branch `ChenYilong/pr-screenshot-comment` from `master` (`9c7b86c`). `ios.yml`, job "Example screenshots", pushes
+  the PNGs to `ci-screenshots` (`scripts/publish-screenshots.sh`) and writes only the job summary. Reference:
+  CYLTableViewPlaceHolder `scripts/ci-publish-screenshots.sh` and its pull request 119 comment, whose image URLs carry the
+  output of `git commit` ("nothing to commit, working tree clean") in front of the SHA.
+- **Requirements**: `scripts/ci-publish-screenshots.sh`, registered in the scripts tag; wired into the existing job, with
+  `contents: write` and `pull-requests: write` for that job only; a fork pull request links the artifact instead; commits and
+  comment by `github-actions[bot]` with `GITHUB_TOKEN` (no new account, token or secret); one comment per pull request,
+  marker `<!-- cyl-example-screenshots -->`, updated in place; `git commit` output discarded and the SHA checked to be 40
+  hexadecimal characters; do not merge, do not touch other pull requests, releases or tags.
+- **Prompt (verbatim, owner's request as dispatched by the coordinator, room CYLSearchViewController(Windows&macOS), 30 Dec)**:
+  "in CYLSearchViewController, the example screenshots of a pull request appear as one PR comment, updated in place, committed
+  and posted by the CI bot (github-actions[bot]), the same way CYLTableViewPlaceHolder does it." Owner on which pull requests:
+  "PRs which need screenshots".
+- **Acceptance**: 60 = `shellcheck`, `actionlint` and the shell lint pass, and a local run of the script against a local bare
+  repository with a stub `gh` passes (first publish, unchanged images, rejected push, existing comment). 100 = the pull
+  request of this branch shows the bot comment with SHA-only image URLs, a rerun keeps the same comment, and CI is green.
+- **Status**: 2026-12-30, the owner chose option A after the blocker (the `GITHUB_TOKEN` cannot write to the image repository)
+  and then named the existing Actions secret `SWIFT_MIRROR_TOKEN` as the token (no new secret; `release.yml` uses it for the
+  Swift mirror). The script pushes add-only to `CYLSearchViewController/docs/assets/pr-<n>/` in `ChenYilong/ChenYilong`; without
+  the secret, or when it cannot write there, the comment links the run artifact. No `ci-screenshots` push any more, so the job
+  has `contents: read` and `pull-requests: write`; a branch push without a pull request publishes nothing. These CI images are
+  raw simulator screenshots, not stitched or labelled like the screenshots of the documents. The requirement above to check a
+  fork and a 40-character SHA still holds. TODO: after the first run of the job, check whether the images were pushed or the
+  comment fell back to the artifact link.

@@ -42,6 +42,7 @@ authority when it differs.
 | `check-example-fold.sh` | Example tag lists use the tail fold control with the icon only | After touching an example's tag list | none | Add a pattern to the example list it greps |
 | `check-example-taglist.sh` | Example demo menus are glass tag lists with an explicit tail icon, and the React Native example's Podfile builds the flat tab bar | After adding or changing a demo menu or that Podfile | none | Add the new example's folder to its list |
 | `check-licenses.sh` | Every published package ships the MIT `LICENSE` in its bundle | After touching a package manifest or bundle (skill `cyl-license`) | none | Add one line per newly published package |
+| `check-merge-conflict.sh` | Fails when two commits conflict; the first job of every `pull_request` workflow runs it | CI, or before a push: does the branch merge into its base | `<base> <head>`; exit 0 clean, 1 conflict, 2 could not run | Edit the messages or the `git merge-tree` call; keep the gate job of the five workflows in step |
 | `check-maven-gate.sh` | Asks Maven Central whether each renamed artifact answers 200 | Before switching dependencies to the renamed artifactIds | none; exit 0 live, 1 missing, 2 unreachable | Edit its artifact list |
 | `check-nonios-pins.sh` | Android, mini program, Flutter and HarmonyOS name one CYLTabBarController commit or tag | After changing a tab bar pin | none (online part needs network) | Edit the pin sources it reads |
 | `lint.sh` | Lint of one code language; `.github/workflows/lint.yml` and `local-ci.sh` run it (`lint/README.md`) | After changing code; after a lint fix, to refresh a baseline | `shell\|yaml\|python\|javascript\|swift\|kotlin\|powershell\|arkts [--update-baseline]` | Add a `lint_<name>` function and a `case` arm, the matrix entry and the `local-ci.sh` step |
@@ -62,14 +63,13 @@ authority when it differs.
 | `ci-platforms.sh` | The Linux jobs of `platforms.yml` | CI, or one platform locally | `harmonyos\|android\|flutter\|react-native\|miniprogram`; the Android run retries only a Robolectric download error | Add a function and a `case` arm; add the job to `platforms.yml` and `local-ci.sh` |
 | `ci-changes.sh` | The `changes` job: is the change documents only | A workflow's first job | `<workflow file>`; env `GH_TOKEN`, `GITHUB_REPOSITORY`, `HEAD_SHA`, `BEFORE`, `BASE_SHA`, `GITHUB_EVENT_NAME` | Edit the path rules in `ci-docs-only.sh` |
 | `ci-docs-only.sh` | Decides whether the change between two commits is documents only | Called by `ci-changes.sh` | `<reference commit> <head commit>` | Edit the document paths; rerun `test-ci-docs-only.sh` |
-| `ci-checkout-dependencies.sh` | Checks out the sibling dependencies for the iOS CI jobs | `ios.yml` | none | Edit the dependency list |
 | `ci-build-core.sh` | Swift Package Manager build of the core (iOS Simulator) | Checking the core builds | none (macOS) | Edit the destination or scheme |
 | `ci-build-example.sh` | Builds or analyzes the iOS example | `ios.yml`, or locally on macOS | `[build\|analyze] [extra xcodebuild settings...]` | Edit the default settings |
 | `ci-spm.sh` | SPM-only app check with a cold package cache and size report | SPM slimming work (macOS) | none | Edit the report |
 | `unit-tests.sh` | iOS unit tests with a pre-resolve retry | `ios.yml`, or locally on macOS | `[simulator name]` | Edit the retry count |
 | `resolve-packages.sh` | Resolves the example's packages into `build/SourcePackages`, up to three times | Before an iOS build on macOS | none | Edit the retry count |
 | `example-screenshots.sh` | Runs the example on a simulator and takes the screenshots | Screenshot jobs (skill `cyl-simulator-run`: stop the app and simulator afterwards) | `[simulator name]` | Edit the screen list |
-| `publish-screenshots.sh` | Pushes the CI screenshots to the screenshots branch | After `example-screenshots.sh` in Actions | none | Edit the target branch |
+| `ci-publish-screenshots.sh` | Pushes a pull request's CI screenshots add-only to `ChenYilong/ChenYilong`, `CYLSearchViewController/docs/assets/pr-<n>/`, and shows them in one comment of `github-actions[bot]` updated in place (marker `<!-- cyl-example-screenshots -->`); without the secret or on a failed push the comment links the run artifact | `ios.yml`, job "Example screenshots", after `example-screenshots.sh`; only in Actions (it pushes and comments) | `[folder, default build/screenshots]`; env `GITHUB_TOKEN`, `GITHUB_REPOSITORY`, `GITHUB_SHA`, `GITHUB_RUN_ID`, `PR_NUMBER`, `SCREENSHOT_SHA`, secret `SWIFT_MIRROR_TOKEN` | Edit `IMAGE_REPO`, `IMAGE_ROOT`, `MARKER` or `PER_ROW` at the top; keep it bash 3.2 (macOS runner) |
 | `latest-cyl-commit.sh` | Prints the newest CYLTabBarController commit on any branch | Before a build that depends on it | `[--podfile]` for other projects | Keep its attribution header |
 | `local-run-environment.sh` | Keeps the local run environment comment at the top of `ios.yml` | After a toolchain change | none | Edit the fields it prints |
 | `spm-cold-resolve.sh` | Cold SPM resolve with size measurement (`UNVERIFIED`, handoff H1) | macOS SPM measurement | `[output folder]` | Fix after its first real run |
@@ -97,6 +97,7 @@ authority when it differs.
 | `wrapper-reverse-alignment.py` | Reverse tables of the Flutter and React Native tables | After a wrapper change | none | Add a hand entry |
 | `wrapper_api_alignment.py` | Shared code of the wrapper tables | Imported only | none | Change with both table scripts in mind |
 | `sync-discover-data.py` | Keeps the Discover demo data equal in every example | After editing the iOS data | none | Add another example's copy to its list |
+| `codegraph-rebuild.sh` | Full CodeGraph rebuild of the root and every platform folder, one local `.codegraph/` index each | After large changes or a CodeGraph upgrade | `[folder ...]`, default all; needs the `codegraph` CLI | Edit the default folder list |
 
 ### Images and screenshots
 

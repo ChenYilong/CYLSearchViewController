@@ -1,7 +1,32 @@
 # Changelog
 
-## Unreleased
+## 1.120.0, compared with `0.1.5`
 
+1.110.0 was prepared but never tagged; the changes in its section below are part of this release, and its known issues still apply.
+
+- Web: the BottomSearchBar style as web components (`<cyl-search-bar>`, `<cyl-search-tags>`), liquid glass and flat, with the page load state, in `CrossPlatform/web-cylsearch`. Source only: the package is private and is not on npm.
+- iOS example: the last Objective-C test is now Swift. The iOS library is unchanged since the 1.110.0 section.
+
+## 1.110.0, compared with `0.1.5`
+
+1.101.2 was prepared but never tagged; its changes are part of this release.
+
+- **Swift Package Manager integrators:** `from: "0.1.x"` stays on 0.1.x (SwiftPM stops below 1.0.0); the install line is now `from: "1.110.0"`.
+- **What ships at 1.110.0:** the git tag (iOS) and the Swift package mirror only. The Android, Flutter, React Native, HarmonyOS
+  and WeChat mini program packages are not published at this version. The newest published versions are 0.1.4 on Maven Central and
+  pub.dev, and 0.1.3 and 0.1.4 of the mini program on npm; React Native and HarmonyOS have none. Entries below about those
+  platforms describe the source at this tag.
+- **Flutter plugin on iOS (Swift Package Manager):** it still asks the mirror `from: "0.1.5"`, which stays below 1.0.0, so at this
+  tag it resolves core 0.1.5: there is no `CYLBottomSearchBar`, and `bottomSearchBarStyle` shows the default search bar.
+- **Known issue:** the Android side of the Flutter and React Native wrappers still asks for the Android core 0.1.3, which lacks
+  classes they import (compared by class list; not built). See docs/task-log.md.
+- Android, the mini program and the Flutter example: CYLTabBarController 1.101.2 (was 1.101.1), the commit HarmonyOS already
+  used. The React Native example's iOS checkout stays on 1.101.1.
+- **Behaviour change.** `embedsInNavigationBar` is true by default, as on iOS. Android: a `CYLSearchBarView` placed directly in an
+  `AppCompatActivity` page moves into the toolbar when it is attached; set `embedsInNavigationBar = false` to keep it where you put
+  it. Flutter and React Native: the prop is true by default; pass `false` for a bar that stays in the page. The editing bar and the
+  multi search field never move. HarmonyOS and the mini program keep their explicit entries (`CYLSearchNavigationPage`,
+  `<cyl-search-navigation-bar>`): a component cannot move itself into a page's title there.
 - CocoaPods: the core did not compile without an animation engine subspec (`CYLTabBarItemAnimatorRegistry` not found); it now depends on `CYLAnimatedItem/Engine`, the engine with no animation library.
 - iOS: the BottomSearchBar style, in the optional component `CYLBottomSearchBar` (SwiftPM product; CocoaPods `CYLSearchViewController/BottomBar`), which brings CYLTabBarController. `CYLSearchBarView.bottomSearchBar(placeholder:)` and `installAtBottom(of:scrollView:)` float the bar above the tab bar and on the keyboard, with `bottomFadeColor`, an optional round button (`navigationImage`, with `navigationAccessibilityLabel` for VoiceOver) and `CYLSearchBottomBarGeometry`, which `CYLTabBarController` answers by default (liquid glass: 21 pt gap and side margin) and a host can override. The default style is unchanged. See docs/bottom-search-bar.md.
 - Android, HarmonyOS, Flutter (Android), React Native (Android, and iOS with the pod's `BottomBar` subspec) and the WeChat mini program: the BottomSearchBar style, in each core, with the room for a floating tab bar from an optional part, not published: the Android module `cylsearch-bottombar`, the HarmonyOS HAR `cyl-search-bottom-bar`, the Flutter package `cyl_search_bottom_bar`, and `cylBottomSearchBarRoom` in the React Native and mini program libraries. See docs/bottom-search-bar.md, "Other platforms".
@@ -9,9 +34,6 @@
 - React Native on iOS: the bar's ref takes `setText` (it did nothing before).
 - Flutter on iOS now reads `navigationImage`, `navigationAccessibilityLabel` and `onNavigationButtonTap`, and an ordinary bar now shows the button on iOS.
 - iOS 17.5: a pushed page's bar in the navigation bar with `focusesOnAppear` did not focus; it does now, when the push ends.
-
-## 1.101.2, compared with `0.1.5`
-
 - HarmonyOS, Flutter, React Native and the mini program: `CYLSearchPageLoadCoordinator`. On every platform a failed load sets the failure text and address before the `Failed` phase. HarmonyOS and the mini program add `stop()`; React Native adds an `onChange` callback and ignores a refresh while one runs; the mini program sends the field's values to the page. Not run on a device.
 - Flutter on iOS: the bar takes `setText` and reports `onBeginEditing` and `onEndEditing`; the plugin needs `CYLSearchViewController-Swift` 0.1.5 or later.
 - React Native on iOS: a change of another prop no longer puts the old `text` back over what the person typed.
@@ -37,6 +59,8 @@
 - Flutter and React Native (Android side): `CYLSearchIconEngines` (`lottie`, `gif`, `rive`, `pag`, `svga`, `all`, `available`, and in TypeScript `resolve`), the bar's `searchIconLoadProgress`, `preferredSearchIconEngine` and `searchIconAnimatesFramesWithoutEngine`, `availableSearchIconEngines`, `resolvedSearchIconEngine` and `submittedAddress` (Flutter controller; in TypeScript through `CYLSearchIconEngines` and `CYLSearchURLCompletion.address`), `bindLoadState` (Flutter controller) / `useCYLSearchLoadState` (TypeScript), `CYLSearchLoadProgressHUD` (a widget and a component), `CYLSearchPageLoadState.addChangeObserver` / `removeChangeObserver`, and `CYLSearchURLCompletion.address` with `defaultSearchEngineURLTemplate`. TypeScript also gets the page load state's accessors it lacked in the table. Android only so far; compiled by `flutter analyze` and `tsc --noEmit`, the Kotlin bridge is not built yet.
 - HarmonyOS: `CYLSearchIconEngines`, `CYLSearchBarView.searchIconLoadProgress`, `preferredSearchIconEngine`, `availableSearchIconEngines()`, `resolvedSearchIconEngine()`, `searchIconAnimatesFramesWithoutEngine`, `bindLoadState(state, hud)`, `defaultSearchIcon`, `searchEngineURLTemplate` and `submittedAddress()`, `cancelButtonStyle` (`CYLSearchBarCancelButtonStyle`), `CYLSearchLoadProgressHUD` with `CYLSearchLoadProgressHUDView`, `CYLSearchPageLoadState.addChangeObserver` / `removeChangeObserver`, `CYLSearchURLCompletion.address` and `CYLSearchView.showsCopiedTextTag` with `copiedText`. The engine icons are copied to the rawfile folder (the engine view plays them; PAG has no file). Host logic tested with `harmonyos/scripts/host-logic-test.mjs`; not built with hvigor. The frame loop of the static icon is not drawn.
 - Mini Program: the same API as HarmonyOS in `src/core` (`CYLSearchIconEngines`, `CYLSearchLoadProgressHUD`, `bindLoadState`, `submittedAddress()`, `CYLSearchURLCompletion.address`, page load state observers, `cancelButtonStyle`, `showsCopiedTextTag` with `copiedText`); the four icon files are in `src/images`. Tested with one run of `test/search_icon_load.test.js`; not opened in DevTools.
+- Android: `CYLSearchNavigationBar` keeps its content below the status bar and the display cutout by itself when it is at the top of an edge-to-edge window (Android 15 and later draw under the status bar), also after `CYLSearchBarView.embedInToolbar`. A bar lower in the window adds nothing. A host does nothing.
+- Android: the search button of a `CYLSearchBarView` is always the last view of the field; the clear button sits before it (it came after it while editing).
 
 ## 0.1.5, compared with `0.1.4`
 
@@ -65,14 +89,6 @@ iOS core only: the counterparts of Android and wrapper APIs that iOS lacked (doc
   `onBackButtonClicked`, `onForwardButtonClicked`). The host sets `canGoBack` and `canGoForward` from its web view.
 - Changed: `CYLSearchBarView.backButtonProgress` between 0 and 1 now slides the back arrow part of the way (it showed the
   arrow fully before); 0 and 1 are unchanged.
-
-## Search bar in the navigation bar by default on Android, Flutter and React Native (unreleased), on top of `0.1.5`
-
-- **Behaviour change.** `embedsInNavigationBar` is true by default, as on iOS. Android: a `CYLSearchBarView` placed directly in an
-  `AppCompatActivity` page moves into the toolbar when it is attached; set `embedsInNavigationBar = false` to keep it where you put
-  it. Flutter and React Native: the prop is true by default; pass `false` for a bar that stays in the page. The editing bar and the
-  multi search field never move. HarmonyOS and the mini program keep their explicit entries (`CYLSearchNavigationPage`,
-  `<cyl-search-navigation-bar>`): a component cannot move itself into a page's title there.
 
 ## Flutter and React Native bridges (unreleased), on top of `0.1.5`
 
@@ -121,9 +137,6 @@ the other platforms (`TODO`): docs/web-view-support.md.
   `urlFieldInput` (the preset `applyURLFieldInput()`), `selectsAllOnFocus`, `isURLField`, `isLoading` and `onStopButtonClicked`; on
   `CYLSearchView` (React Native: `CYLSearchViewSettings`) `showsHistoryAndSuggestionsLaunchView`, `suggestionsSectionTitle`,
   `showsLaunchViewUntilTextChanges`, `urlFieldInput`, `selectsAllOnFocus`, `isURLField`.
-
-- Android: `CYLSearchNavigationBar` keeps its content below the status bar and the display cutout by itself when it is at the top of an edge-to-edge window (Android 15 and later draw under the status bar), also after `CYLSearchBarView.embedInToolbar`. A bar lower in the window adds nothing. A host does nothing.
-- Android: the search button of a `CYLSearchBarView` is always the last view of the field; the clear button sits before it (it came after it while editing).
 
 ## 0.1.4, compared with `0.1.3`
 
