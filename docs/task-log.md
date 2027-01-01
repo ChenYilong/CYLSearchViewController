@@ -5,6 +5,28 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2027-01-01): merge master into the PR 112 tracker (branch `chore/todo-after-merges-27-dec`)
+
+- Branch: `chore/todo-after-merges-27-dec`, pull request 112 (draft, not to be merged).
+- Context: master moved to `b9dbb1b3` (pull request 118 merged on 2026-12-31), so pull request 112 is CONFLICTING and DIRTY against master. Its merge base is `1d1c6b3a`. Two files conflict: `CHANGELOG.md` and `docs/task-log.md`. Three files changed on both sides and merged without conflict: `CYLSearchExample.xcodeproj/project.pbxproj`, `docs/instructions/scripts.md` and `scripts/local-ci.sh`; they were checked by hand against master.
+- Requirements:
+  - Merge `origin/master` into the branch as one merge commit: no rebase, no force push, no change to master or to other branches.
+  - Resolve each conflict with master's side for version numbers and paths master changed (the `docs/instructions` move, the 1.120.0 bump); keep the pull request 112 TODO items that are still open.
+  - Push the branch normally. Check with `gh pr view 112`: `mergeable` MERGEABLE, still a draft.
+  - Do not change the pull request title or body, do not mark it ready, merge nothing, do not use `--admin`.
+  - Run only cheap static checks; anything not run is UNVERIFIED.
+- Prompt (verbatim; the original is English):
+  > Task: fix the merge conflicts on PR 112 in ChenYilong/CYLSearchViewController.
+  >
+  > PR 112 is "chore: track the work left after merges, bump 1.110.1". Its head branch is chore/todo-after-merges-27-dec. It is a draft tracker, not to be merged. Since master moved (PR 118 merged at 2026-12-31 18:21 UTC, master head b9dbb1b3), GitHub reports it CONFLICTING/DIRTY against master.
+  >
+  > Steps: 1. Fetch origin. Check out chore/todo-after-merges-27-dec in your worktree. 2. Merge origin/master into it with git merge origin/master. Do not rebase and do not force-push. Resolve each conflict by keeping the master side for version numbers and paths that master changed (for example the docs/instructions move and the 1.120.0 bump), and keep the PR 112 TODO items that are still open. List every conflicted file you resolved in your report. 3. Make one merge commit, in cyl-commit style. 4. Push to origin chore/todo-after-merges-27-dec (normal push, no force). 5. Check with gh: gh pr view 112 --repo ChenYilong/CYLSearchViewController --json mergeable,mergeStateStatus,isDraft,headRefOid. It must show MERGEABLE and still be a draft.
+  >
+  > Do not: change the PR title or body; mark the PR ready for review; merge anything, or use --admin; touch any other branch or PR, or master; touch the CYLTabBarController repo; run builds or tests beyond cheap static checks (anything not run is marked UNVERIFIED). Skills to follow: cyl-task-start and cyl-commit.
+- Prompt (English): the same text; it is already English.
+- Acceptance: 100 = pull request 112 shows `MERGEABLE` and `isDraft: true` on the pushed merge commit; both conflicts resolved with master's versions plus the open pull request 112 items; the auto-merged files audited for stale content; the static checks (no conflict markers, `check-scripts-registry.sh`, `bash -n` of the changed scripts) pass. 60 = the merge commit is pushed with no conflict markers and the `gh` state is reported.
+- Status (2027-01-01): in progress. The merge commit follows this entry. The entry stays `TODO` until the pushed state is checked; marking it `DONE` needs its own commit.
+
 ## TODO (2026-12-27): track the work left after merged pull requests (branch `chore/todo-after-merges-27-dec`)
 
 - Context: pull request 108 was merged on 2026-12-27 (`6b5a386`). Pull request 109 and CollectionViewClassifyMenu pull request 99 are to be added when merged. The checklist is the description of the draft pull request of this branch.
