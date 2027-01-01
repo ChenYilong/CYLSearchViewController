@@ -5,6 +5,16 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2027-01-02): merge master into the H5 search bar (branch `feat/h5-webview-demo`, pull request 111)
+
+- Context: pull request 111 ("feat: open the H5 search bar in CYLWebViewController") is a draft on `feat/h5-webview-demo`; the owner changed its base to `master`. Master already has the web search bar work of pull request 110 (master commit `9c7b86cf`), so after the retarget the PR diff against master was 88 files, +1941/-14, while the branch's own work is 8 commits on top of the old base. Before the merge the branch head is `c8f9493b`, its merge base with master is `6b5a386e`, and the branch has 27 commits that master lacks while master has 10 that the branch lacks. A dry run (`git merge-tree`) found one content conflict: `docs/task-log.md`.
+- Requirements: fetch origin; check out `feat/h5-webview-demo`; `git merge origin/master` (no rebase, no force push); resolve conflicts, keeping master's content where it already has the same work and the branch's own later changes; one merge commit in cyl-commit style; push normally; read the PR with `gh pr view 111`; judge the PR diff against master. Do not change the PR title or body, do not mark it ready, do not merge, do not use `--admin`, do not change another branch, PR or master, do not touch CYLTabBarController. Builds and tests: cheap static checks only; anything not run is UNVERIFIED.
+- Prompt (verbatim; the original is English): "Task: merge origin/master into PR 111 and push, then check the PR diff. PR 111 is "feat: open the H5 search bar in CYLWebViewController", head branch feat/h5-webview-demo, ChenYilong/CYLSearchViewController. Its base has already been changed to master by the owner's order. It is still a draft. Do not mark it ready; the Windows bot does that after you report." The steps and the list of things not to do came in the same message; they are in Requirements.
+- Acceptance:
+  - Full marks (100): `origin/master` merged into `feat/h5-webview-demo` as one merge commit and pushed without force; every conflicted file listed with its resolution; no conflict markers left; `gh pr view 111` numbers (base, draft, mergeable, files, additions, deletions) reported after the push, with the head SHA equal to the pushed merge; the PR still a draft; a judgment of the diff with its file list; builds and tests marked UNVERIFIED.
+  - Pass (60): merge pushed without force; conflicted files listed; `gh` numbers reported; judgment given.
+- Status: in progress (2027-01-02). This entry is pushed before the merge; the merge commit and the PR numbers follow.
+
 ## TODO (2026-12-26): lint for every platform and language (branch `ci/platform-lint`)
 
 - Context: the research is `docs/Lint-Rules-Research.md` of ChenYilong/CYLDeallocBlockExecutor (version 10, read in full). Today only ShellCheck on `scripts/*.sh`, `flutter analyze` (plugin and bottom bar) and ESLint of the React Native package run in CI. SonarCloud already analyses with "Sonar way comprehensive" for every language and the "Sonar way" gate (public API, 2026-12-26).
