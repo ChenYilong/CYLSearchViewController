@@ -325,7 +325,7 @@ tab bar with SVGA icons. Cropped, original pixels.
   fork and a 40-character SHA still holds. TODO: after the first run of the job, check whether the images were pushed or the
   comment fell back to the artifact link.
 
-## TODO (2027-01-02): screenshot comment for a pull request that runs no CI
+## DONE (2027-01-02): screenshot comment for a pull request that runs no CI
 
 - **Context**: branch `ci/screenshot-comment-for-pr`. The owner asked why the bot appends no screenshot comment. Pull requests
   119 and 120 did get it, late: the macOS jobs wait hours for a runner, and since pull request 120 the screenshot job also
@@ -339,4 +339,8 @@ tab bar with SVGA icons. Cropped, original pixels.
   named "Screenshots of PR <n>" and do not count as green CI (`ci-changes.sh`, `release.sh`).
 - **Owner decision, not changed**: CollectionViewClassifyMenu's screenshot job waits only for the conflict check and
   `changes`; ours waits for all jobs on purpose (pull request 120).
-- **Status**: code written; run and comment pending.
+- **Status**: run 53137620047 (2027-01-02) passed: 11 screenshots of pull request 111 (`c8f9493`, menu row 14 = H5 demo) added to
+  `ChenYilong/ChenYilong` and shown in one comment
+  (https://github.com/ChenYilong/CYLSearchViewController/pull/111#issuecomment-8282046660). It waited about 50 minutes for a
+  runner. Not run twice, so the in-place update is tested only with a stub `gh`. TODO: owner decides whether to merge pull
+  request 121, and whether the normal screenshot job should stop waiting for every other job.
