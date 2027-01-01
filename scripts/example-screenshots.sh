@@ -4,7 +4,7 @@
 # Adapted from CollectionViewClassifyMenu/scripts/example-screenshots.sh.
 # Builds CYLSearchExample for an iOS simulator, opens each tab (`-CYLDemoTab <n>`) and each row of the demo menu
 # (`-CYLDemoTab 1 -CYLDemoRow <n>`), and saves one screenshot per screen in build/screenshots/<name>.png at the
-# simulator's original pixels. Needs a Mac with Xcode. scripts/ci-publish-screenshots.sh publishes them in CI.
+# simulator's original pixels. EXTRA_ROWS (space separated demo menu rows) adds menu<row>-extra.png. Needs a Mac with Xcode. scripts/ci-publish-screenshots.sh publishes them in CI.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 DEVICE_NAME="${1:-}"
@@ -88,6 +88,7 @@ capture menu1-styles -CYLDemoTab 1 -CYLDemoRow 1
 capture menu2-search-bar -CYLDemoTab 1 -CYLDemoRow 2
 capture menu3-ports -CYLDemoTab 1 -CYLDemoRow 3
 capture menu4-svga-swiftui -CYLDemoTab 1 -CYLDemoRow 4
+for row in ${EXTRA_ROWS:-}; do capture "menu$row-extra" -CYLDemoTab 1 -CYLDemoRow "$row"; done
 
 echo "$(find "$OUT" -name '*.png' | wc -l | tr -d ' ') screenshots in $OUT, $FAILED failed"
 [ "$FAILED" -eq 0 ]

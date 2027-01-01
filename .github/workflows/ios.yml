@@ -5,6 +5,9 @@
 # file, set the repository variable MACOS_RUNNER (Settings → Secrets and variables → Actions → Variables), e.g.
 # `xcode-27` for the Xcode 27 public preview.
 name: iOS
+# [EN] A screenshot-only manual run (pr_number) is named so that scripts/ci-changes.sh and scripts/release.sh do not count it as a
+#      green CI run. An empty run-name keeps GitHub's default.
+run-name: ${{ inputs.pr_number && format('Screenshots of PR {0}', inputs.pr_number) || '' }}
 
 on:
   pull_request:
@@ -12,6 +15,15 @@ on:
   push:
     branches: [ master, 'claude/**' ]
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Only take the screenshots of this pull request and comment on it (no other job runs)
+        required: false
+        default: ''
+      rows:
+        description: Extra demo menu rows to capture, space separated (for example 14)
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -27,7 +39,7 @@ jobs:
   #      The job also passes on push and manual runs, where it checks nothing, so that the jobs behind it are not skipped.
   merge-conflict:
     # [EN] Draft pull requests run no job, this one included: a run with one passed job would count as green (ci-cd.md).
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && !inputs.pr_number
     name: Merge conflicts
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -319,3 +331,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh run cancel "$GITHUB_RUN_ID"
+
+  # [EN] Manual run only: screenshots of one pull request, also a draft or one with another base, shown in its comment. The
+  #      scripts that publish come from the dispatched ref; the app is built from the pull request's head.
+  pr-screenshots:
+    name: Screenshots of a pull request
+    if: inputs.pr_number != ''
+    concurrency:
+      group: ios-pr-screenshots-${{ inputs.pr_number }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ inputs.pr_number }}/head
+          path: pr/CYLSearchViewController
+      - name: Screenshots
+        working-directory: pr/CYLSearchViewController
+        env:
+          EXTRA_ROWS: ${{ inputs.rows }}
+        run: |
+          cp "$GITHUB_WORKSPACE/scripts/example-screenshots.sh" scripts/
+          bash scripts/example-screenshots.sh
+      - name: Publish screenshots
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SWIFT_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: SCREENSHOT_SHA=$(git -C pr/CYLSearchViewController rev-parse HEAD) bash scripts/ci-publish-screenshots.sh "$PWD/pr/CYLSearchViewController/build/screenshots"
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        if: always()
+        with:
+          name: example-screenshots
+          path: pr/CYLSearchViewController/build/screenshots
+          if-no-files-found: ignore

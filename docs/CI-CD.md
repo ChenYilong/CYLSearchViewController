@@ -324,3 +324,19 @@ tab bar with SVGA icons. Cropped, original pixels.
   raw simulator screenshots, not stitched or labelled like the screenshots of the documents. The requirement above to check a
   fork and a 40-character SHA still holds. TODO: after the first run of the job, check whether the images were pushed or the
   comment fell back to the artifact link.
+
+## TODO (2027-01-02): screenshot comment for a pull request that runs no CI
+
+- **Context**: branch `ci/screenshot-comment-for-pr`. The owner asked why the bot appends no screenshot comment. Pull requests
+  119 and 120 did get it, late: the macOS jobs wait hours for a runner, and since pull request 120 the screenshot job also
+  waits for every other job. Comment on 119 about 3 hours after the run started; on 120 about 8 hours after the merge. Draft
+  pull requests (111, 112) run no job at all.
+- **Requirements**: one comment on an open pull request (preferably 111), updated in place; images added only to
+  `ChenYilong/ChenYilong` through `SWIFT_MIRROR_TOKEN`; no merge, no ready mark, no tag, no other job rerun.
+- **Prompt (verbatim, as dispatched by the coordinator)**: "check why our github-actions bot does not append the screenshot
+  comment on CYL PRs. Learn from CVCM (ChenYilong/CollectionViewClassifyMenu)."
+- **Change**: a manual run of `ios.yml` with `pr_number` runs only the job "Screenshots of a pull request"; such runs are
+  named "Screenshots of PR <n>" and do not count as green CI (`ci-changes.sh`, `release.sh`).
+- **Owner decision, not changed**: CollectionViewClassifyMenu's screenshot job waits only for the conflict check and
+  `changes`; ours waits for all jobs on purpose (pull request 120).
+- **Status**: code written; run and comment pending.

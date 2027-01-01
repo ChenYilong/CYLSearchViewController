@@ -29,7 +29,7 @@ if [ -n "${GREEN_SHAS+x}" ]; then
     GREEN="$(printf '%s\n' "$GREEN_SHAS" | sort -u)"
 else
     GREEN="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW/runs?status=success&per_page=100" \
-        --jq '.workflow_runs[].head_sha' 2> /dev/null | sort -u)"
+        --jq '.workflow_runs[] | select(.display_title | startswith("Screenshots of PR ") | not) | .head_sha' 2> /dev/null | sort -u)"
 fi
 
 # Candidates, nearest first: `before`, the pull request's base, then the head's history through every parent (a merge's second parent
