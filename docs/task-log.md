@@ -6137,3 +6137,38 @@ decided). Found by name search in the pinned sources, not by building against th
   commit, no rebase or force push, both sides kept, nothing merged into the base.
 - Result: one conflict, `docs/task-log.md`, both entries kept. Agent files 180, 180 and 4 lines. Script registry, shell and
   YAML lint, merge-conflict gate and relative links pass. Not run: other lint targets, local CI, builds (documents only).
+
+## TODO (2027-01-02): bump the version to 1.130.0 and open a draft pull request
+
+- Context: branch `chore/bump-1.130.0` from `origin/master` (`6b6b898`); pull request base `master`. Master already carries the
+  podspec `s.version = '1.120.0'` and the CHANGELOG heading `## 1.120.0` (unreleased), from commit `b9dbb1b` (pull request 118,
+  2027-01-01). The latest git tag is `0.1.5`. The CYLTabBarController master podspec is `s.version = "1.130.0"`, so the release
+  floor (`scripts/check-min-release-version.sh`) is 1.130.0. Version 0.1.6 was refused: below the floor, and a podspec downgrade
+  from 1.120.0. Open pull requests 111 (`feat/h5-webview-demo`) and 112 (`chore/todo-after-merges-27-dec`) are not touched.
+  Since 1.120.0 only CI workflows and CI and release scripts changed; `Sources/` and the podspec did not change.
+- Requirements:
+  - Set the version to 1.130.0 in every field that must match the release: `CYLSearchViewController.podspec` (`s.version`),
+    the CHANGELOG heading, and the integrator install lines (`from: "1.130.0"`).
+  - Add a `## 1.130.0` section at the top of `CHANGELOG.md` in the existing style; keep the 1.120.0 section below it.
+  - Run `bash scripts/release.sh 1.130.0` as a dry run only (no `--apply`); record its output.
+  - No tag, no GitHub Release, no trunk push, no mirror sync.
+  - Commit with a git cz message (English, author line, no skip marker), push, open a draft pull request against `master`
+    titled `chore: 🔖 bump version to 1.130.0`; the body says the tag and the release are still to do after the owner says so.
+  - Run the local checks the change touches (floor check, podspec parity, podspec lint if available); no full suite.
+  - Do not merge. Do not touch pull requests 111 and 112 or their branches.
+- Prompt (verbatim, owner, 2027-01-02): "bump new version now"
+  English: "bump new version now" (the owner's words are already English).
+  Coordinator decision (2027-01-02): the version is 1.130.0, not 0.1.6, because 0.1.6 is below the release floor and would
+  downgrade the podspec from 1.120.0.
+- Acceptance:
+  - 100: podspec `s.version` is 1.130.0; the CHANGELOG has `## 1.130.0` on top and the install lines say 1.130.0; the floor
+    check passes for 1.130.0; the podspec parity check passes; the dry run output is recorded; the commit message check passes;
+    a draft pull request against `master` is open with the head commit recorded; the gitar comment is posted on it; no tag, no
+    release, no mirror sync; pull requests 111 and 112 untouched.
+  - 60: the podspec and the CHANGELOG heading are 1.130.0 and a draft pull request against `master` is open.
+- Status (2027-01-02): version commit `c66d765` pushed to `chore/bump-1.130.0`; draft pull request 124 (base `master`) is open, with the gitar comment.
+  Checks: the floor check passes for 1.130.0 (`1.130.0 >= 1.130.0`); `scripts/check-podspec-parity.sh` ok; `pod ipc spec` loads 1.130.0; `pod lib lint --quick --allow-warnings` passed locally; `scripts/check-commit-message.sh` ok for both commits.
+  Dry run `bash scripts/release.sh 1.130.0`: the floor check passes, then `error: not on master` (exit 1): the script needs the change on `master`. By hand, read-only: CHANGELOG heading `## 1.130.0` present; Flutter pin `from: "0.1.5"` (at most 1.130.0); no tag locally, on origin, or on the mirror; tree clean.
+  Not done, by design: the tag, the GitHub Release, the mirror sync, the merge (the owner decides). Pull requests 111 and 112 untouched.
+  Score: 90.
+  TODO (10 points): `scripts/release.sh 1.130.0` passes all checks only after pull request 124 is merged to `master` (check 1: on master and equal to origin/master; check 5: a green iOS run on the head, which a draft does not start).

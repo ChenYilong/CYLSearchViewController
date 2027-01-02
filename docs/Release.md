@@ -119,6 +119,9 @@ script, before this change merges. TODO: proven only by the first release after 
 - 2026-12-29: the owner skips 1.110.0, which was never tagged; the next release is `1.120.0` (the floor is CYLTabBarController
   1.120.0, so 1.110.1 cannot be tagged). The repository variable `PUB_DEV_ENABLED` was still `true`; it was set to `false` and read
   back on 2026-12-30.
+- 2027-01-02: the owner orders a new version now. 0.1.6 is refused (below the floor, 1.130.0, and a podspec downgrade from 1.120.0), so the
+  next release is `1.130.0` (the lowest version the floor allows; decided by the coordinator). Branch `chore/bump-1.130.0`, draft pull request
+  (podspec, CHANGELOG and install lines at 1.130.0). The tag and the GitHub Release wait for the owner's word.
 
 ## The mirror also carries the agent skills and the Claude plugin (2026-12-16)
 

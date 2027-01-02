@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.130.0, compared with `0.1.5`
+
+1.120.0 was prepared but never tagged, and it is below the CYLTabBarController release floor (1.130.0), so it could not be released; the changes in its section below are part of this release.
+
+- **Version:** the release floor is the CYLTabBarController master podspec version, `1.130.0` (`scripts/check-min-release-version.sh`). 1.130.0 is the lowest version that can be released. 0.1.6 was refused: it is below the floor, and it would downgrade the podspec from 1.120.0.
+- **Since 1.120.0:** only CI workflows and CI and release scripts changed; the library sources did not change.
+- **Integrators:** the Swift Package Manager install line is now `from: "1.130.0"`.
+- **Not yet:** the git tag, the GitHub Release and the mirror sync follow only after the owner confirms the version.
+
 ## 1.120.0, compared with `0.1.5`
 
 1.110.0 was prepared but never tagged; the changes in its section below are part of this release, and its known issues still apply.
