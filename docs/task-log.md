@@ -5,6 +5,17 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2027-01-02): merge master 6b6b8980 into the H5 search bar (branch `feat/h5-webview-demo`, pull request 111)
+
+- Branch: `feat/h5-webview-demo`, head `337aebaf`; pull request 111 has base `master` and is ready for review (the owner marked it ready).
+- Context: the owner approved merging current `origin/master` (`6b6b8980`, which includes pull request 123) into the branch. The earlier merge `19af6fca` is on the branch. Master moved by three commits since the merge base `b9dbb1b3`: `d20f7525` (#121), `c4cebc7c` (#122) and `6b6b8980` (#123); the dry run found one conflict, `docs/task-log.md`, where both sides added entries at the top.
+- Requirements: a normal merge commit (no rebase, no squash, no force push); resolve conflicts only where needed and list each conflicted file with its resolution; push to `feat/h5-webview-demo` only; do not merge pull request 111 and do not change its draft state; after the push, report the diff against master (file count, +/- lines); do not run the test suite locally (CI runs on the push); mark anything not run as UNVERIFIED; stop after the push and report the new head commit, the conflicted files and the diff stats.
+- Prompt (verbatim; the original is English): "The owner approved: merge current origin/master (6b6b8980, which includes PR 123) into feat/h5-webview-demo, the head of PR 111 (337aebaf). Use a normal merge commit: no rebase, no squash, no force push. Resolve conflicts only where needed, and report which files conflicted and how each was resolved. Push to feat/h5-webview-demo only. Do not merge PR 111 and do not change its draft state (it is already ready). After the push, check the diff against master (file count and +/- lines) and report it. Do not run the test suite locally; CI runs on the push, so mark anything you did not run as UNVERIFIED. Stop after the push and report the new head commit, the conflicted files, and the diff stats."
+- Acceptance:
+  - Full marks (100): `origin/master` 6b6b8980 merged into `feat/h5-webview-demo` as one merge commit and pushed without force; each conflicted file listed with its resolution; no conflict markers left; the diff against master (file count, +/-) reported after the push with the head SHA; pull request 111 still ready and not merged; builds and tests marked UNVERIFIED.
+  - Pass (60): merge pushed without force; conflicted files listed; diff stats reported.
+- Status: in progress (2027-01-02). This entry is pushed before the merge; the merge commit and the closing entry follow.
+
 ## DONE (2027-01-02): merge master into the H5 search bar (branch `feat/h5-webview-demo`, pull request 111)
 
 - Context: pull request 111 ("feat: open the H5 search bar in CYLWebViewController") is a draft on `feat/h5-webview-demo`; the owner changed its base to `master`. Master already has the web search bar work of pull request 110 (master commit `9c7b86cf`), so after the retarget the PR diff against master was 88 files, +1941/-14, while the branch's own work is 8 commits on top of the old base. Before the merge the branch head is `c8f9493b`, its merge base with master is `6b5a386e`, and the branch has 27 commits that master lacks while master has 10 that the branch lacks. A dry run (`git merge-tree`) found one content conflict: `docs/task-log.md`.
