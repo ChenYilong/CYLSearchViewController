@@ -5,6 +5,25 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2027-01-02): Dependabot updates for GitHub Actions, one group (item 200)
+
+- Branch: `ChenYilong/dependabot-group-github-actions` (from origin/master `d20f7525`).
+- Context: the workflows under `.github/workflows/` have no `.github/dependabot.yml`, and no document mentions Dependabot. One Dependabot entry for the `github-actions` ecosystem, with all actions in one group, gives one grouped update pull request per cycle. No action is bumped by hand: Dependabot opens its own grouped update after the config lands. Open pull requests at the start: 111 (ready) and 112 (draft).
+- Requirements:
+  - Add `.github/dependabot.yml`: `version: 2`, the `github-actions` ecosystem at `/`, a weekly schedule, one group named `actions` with the pattern `"*"`.
+  - Do not bump any action by hand.
+  - Docs: this entry only; no CHANGELOG entry.
+  - Validate the YAML with a parser that is already installed; if none is, mark the check UNVERIFIED.
+  - No test suite and no CI run for this change; the pull request is a draft, and drafts run no CI.
+  - A draft pull request against `master`: not marked ready, not merged, no `--admin`, no force-push.
+  - Do not touch the workflow files, other repositories or other pull request branches.
+  - Commit messages in English, Commitizen style. No user name or email in the commit messages or the pull request body, so the project's author line is left out for this task.
+- Prompt (verbatim; the original is English): "Yes, add dependabot.yml with an actions group"
+- Acceptance:
+  - 100: the file is on `master`; a YAML parser confirms `groups.actions.patterns` is `["*"]`; Dependabot opens its grouped `github-actions` update on a weekly run; this entry is `DONE`.
+  - 60: the file and this entry are committed and pushed on the branch; the draft pull request against `master` is open; the YAML check is passed or marked UNVERIFIED with its reason.
+- Status (2027-01-02): in progress. Log entry committed first; the config commit and the draft pull request follow.
+
 ## TODO (2026-12-29): prepare release 1.120.0 (branch `release/1.120.0`)
 
 - Context: 1.110.0 was merged (pull request 115) but never tagged. Pull request 112 only tracks open work: it is never merged and changes no version file.
