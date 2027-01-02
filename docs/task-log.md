@@ -5,6 +5,44 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2027-01-02): Dependabot schedule monthly instead of weekly (item 200, draft pull request 122)
+
+- Branch: `ChenYilong/dependabot-group-github-actions` (the branch of pull request 122, still a draft).
+- Context: pull request 122 adds `.github/dependabot.yml` with a weekly schedule. The owner asked for a monthly interval to match the config of CYLTableViewPlaceHolder; that repository is not read for this change.
+- Requirements:
+  - Change the `schedule.interval` of the `github-actions` update from `weekly` to `monthly`.
+  - Keep everything else in the file as specified: the ecosystem, the directory, and the `actions` group with the pattern `"*"`.
+  - The pull request stays a draft; no merge, no force-push, no other repository.
+  - Update the pull request body so it names the monthly schedule.
+- Prompt (verbatim; the original is English): "Change the schedule interval in .github/dependabot.yml from weekly to monthly, to match the config of CYLTableViewPlaceHolder. Keep everything else as in the spec. The PR stays a draft. Report the PR link and the commit when it is pushed."
+- Acceptance:
+  - 100: the file on the branch has `interval: monthly` and nothing else changed; the pull request body names the monthly schedule; the change is pushed; this entry is `DONE` with the commit hash.
+  - 60: the change is committed and pushed on the pull request's branch, and the pull request stays a draft.
+- Status (2027-01-02): DONE. Evidence: commit `ade25cca` on the branch of pull request 122 changes the only interval line from `weekly` to `monthly` (`git diff` shows one line); the pull request body names the monthly schedule; the pull request stays a draft, not merged.
+
+## TODO (2027-01-02): Dependabot updates for GitHub Actions, one group (item 200)
+
+- Branch: `ChenYilong/dependabot-group-github-actions` (from origin/master `d20f7525`).
+- Context: the workflows under `.github/workflows/` have no `.github/dependabot.yml`, and no document mentions Dependabot. One Dependabot entry for the `github-actions` ecosystem, with all actions in one group, gives one grouped update pull request per cycle. No action is bumped by hand: Dependabot opens its own grouped update after the config lands. Open pull requests at the start: 111 (ready) and 112 (draft).
+- Requirements:
+  - Add `.github/dependabot.yml`: `version: 2`, the `github-actions` ecosystem at `/`, a weekly schedule, one group named `actions` with the pattern `"*"`.
+  - Do not bump any action by hand.
+  - Docs: this entry only; no CHANGELOG entry.
+  - Validate the YAML with a parser that is already installed; if none is, mark the check UNVERIFIED.
+  - No test suite and no CI run for this change; the pull request is a draft, and drafts run no CI.
+  - A draft pull request against `master`: not marked ready, not merged, no `--admin`, no force-push.
+  - Do not touch the workflow files, other repositories or other pull request branches.
+  - Commit messages in English, Commitizen style. No user name or email in the commit messages or the pull request body, so the project's author line is left out for this task.
+- Prompt (verbatim; the original is English): "Yes, add dependabot.yml with an actions group"
+- Acceptance:
+  - 100: the file is on `master`; a YAML parser confirms `groups.actions.patterns` is `["*"]`; Dependabot opens its grouped `github-actions` update on a monthly run; this entry is `DONE`.
+  - 60: the file and this entry are committed and pushed on the branch; the draft pull request against `master` is open; the YAML check is passed or marked UNVERIFIED with its reason.
+- Status (2027-01-02): 60 reached. Committed and pushed: log entry `41deec64`, config `5c63850d`; draft pull request 122 against `master` (not ready, not merged). The YAML parse check is UNVERIFIED: no YAML parser is installed in the working environment. Remaining for 100: the owner's approval and merge; the YAML parse check with a parser; Dependabot's first grouped `github-actions` update after a weekly run.
+- TODO (20 points): merge of pull request 122 by the owner (not done here).
+- TODO (10 points): parse `.github/dependabot.yml` with an installed YAML parser and confirm `groups.actions.patterns` is `["*"]`.
+- TODO (10 points): Dependabot opens its grouped `github-actions` update on a monthly run after the merge (the interval changed from weekly to monthly, see the entry above).
+- TODO (open, no points): commit `93c02991` has a 66-character subject (the limit is 64) and was pushed before the check was read. A fix needs a force-push, which this task forbids; the owner decides.
+
 ## TODO (2026-12-29): prepare release 1.120.0 (branch `release/1.120.0`)
 
 - Context: 1.110.0 was merged (pull request 115) but never tagged. Pull request 112 only tracks open work: it is never merged and changes no version file.
