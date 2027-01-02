@@ -22,7 +22,10 @@ begins and becomes `DONE` when it ends.
 - Acceptance:
   - 100: the file is on `master`; a YAML parser confirms `groups.actions.patterns` is `["*"]`; Dependabot opens its grouped `github-actions` update on a weekly run; this entry is `DONE`.
   - 60: the file and this entry are committed and pushed on the branch; the draft pull request against `master` is open; the YAML check is passed or marked UNVERIFIED with its reason.
-- Status (2027-01-02): in progress. Log entry committed first; the config commit and the draft pull request follow.
+- Status (2027-01-02): 60 reached. Committed and pushed: log entry `41deec64`, config `5c63850d`; draft pull request 122 against `master` (not ready, not merged). The YAML parse check is UNVERIFIED: no YAML parser is installed in the working environment. Remaining for 100: the owner's approval and merge; the YAML parse check with a parser; Dependabot's first grouped `github-actions` update after a weekly run.
+- TODO (20 points): merge of pull request 122 by the owner (not done here).
+- TODO (10 points): parse `.github/dependabot.yml` with an installed YAML parser and confirm `groups.actions.patterns` is `["*"]`.
+- TODO (10 points): Dependabot opens its grouped `github-actions` update on a weekly run after the merge.
 
 ## TODO (2026-12-29): prepare release 1.120.0 (branch `release/1.120.0`)
 
