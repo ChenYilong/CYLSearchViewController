@@ -5,7 +5,7 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
-## TODO (2027-01-02): merge master 6b6b8980 into the H5 search bar (branch `feat/h5-webview-demo`, pull request 111)
+## DONE (2027-01-02): merge master 6b6b8980 into the H5 search bar (branch `feat/h5-webview-demo`, pull request 111)
 
 - Branch: `feat/h5-webview-demo`, head `337aebaf`; pull request 111 has base `master` and is ready for review (the owner marked it ready).
 - Context: the owner approved merging current `origin/master` (`6b6b8980`, which includes pull request 123) into the branch. The earlier merge `19af6fca` is on the branch. Master moved by three commits since the merge base `b9dbb1b3`: `d20f7525` (#121), `c4cebc7c` (#122) and `6b6b8980` (#123); the dry run found one conflict, `docs/task-log.md`, where both sides added entries at the top.
@@ -14,7 +14,7 @@ begins and becomes `DONE` when it ends.
 - Acceptance:
   - Full marks (100): `origin/master` 6b6b8980 merged into `feat/h5-webview-demo` as one merge commit and pushed without force; each conflicted file listed with its resolution; no conflict markers left; the diff against master (file count, +/-) reported after the push with the head SHA; pull request 111 still ready and not merged; builds and tests marked UNVERIFIED.
   - Pass (60): merge pushed without force; conflicted files listed; diff stats reported.
-- Status: in progress (2027-01-02). This entry is pushed before the merge; the merge commit and the closing entry follow.
+- Status: DONE (2027-01-02). `origin/master` 6b6b8980 merged into the branch as `028a6c8a` (parents: `955a5faf`, the entry commit, and master `6b6b8980`). The only conflict was `docs/task-log.md`, at the top, both sides kept (this entry first, then master's Dependabot entries). The other files merged cleanly; the diff against master is 15 files, +205/-13. Score 100 of 100 on the acceptance above. UNVERIFIED on this head: builds, tests and lint; the PR's CI runs on the push (pending at the last read). Pull request 111 stays ready and is not merged.
 
 ## DONE (2027-01-02): merge master into the H5 search bar (branch `feat/h5-webview-demo`, pull request 111)
 
