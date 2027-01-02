@@ -5,6 +5,9 @@
 # file, set the repository variable MACOS_RUNNER (Settings → Secrets and variables → Actions → Variables), e.g.
 # `xcode-27` for the Xcode 27 public preview.
 name: iOS
+# [EN] A screenshot-only manual run (pr_number) is named so that scripts/ci-changes.sh and scripts/release.sh do not count it as a
+#      green CI run. An empty run-name keeps GitHub's default.
+run-name: ${{ inputs.pr_number && format('Screenshots of PR {0}', inputs.pr_number) || '' }}
 
 on:
   pull_request:
@@ -12,6 +15,15 @@ on:
   push:
     branches: [ master, 'claude/**' ]
   workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Only take the screenshots of this pull request and comment on it (no other job runs)
+        required: false
+        default: ''
+      rows:
+        description: Extra demo menu rows to capture, space separated (for example 14)
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -27,13 +39,13 @@ jobs:
   #      The job also passes on push and manual runs, where it checks nothing, so that the jobs behind it are not skipped.
   merge-conflict:
     # [EN] Draft pull requests run no job, this one included: a run with one passed job would count as green (ci-cd.md).
-    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && !inputs.pr_number
     name: Merge conflicts
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - if: github.event_name == 'pull_request'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - if: github.event_name == 'pull_request'
@@ -60,7 +72,7 @@ jobs:
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: decide
@@ -83,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh
       # The documents-only decision itself, on a throwaway repository (docs/instructions/ci-cd.md).
       - run: bash scripts/test-ci-docs-only.sh
@@ -113,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: scripts/check-public-api-comments.sh
       # AGENTS.md, "Licenses in published packages": every published package ships the MIT LICENSE in its bundle.
       - run: scripts/check-licenses.sh
@@ -140,7 +152,7 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: swift build
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-core.sh
@@ -167,10 +179,10 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/SourcePackages
           key: spm-${{ runner.os }}-example-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
@@ -205,7 +217,7 @@ jobs:
             grep -hE '/Sources/CYL(SearchBar|BottomSearchBar)/[^:]*\.(swift|m|h):[0-9]*:[0-9]*: warning: ' build/build.log build/analyze.log | sort -u
             exit 1
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         # A log that cannot be uploaded (GitHub's artifact service timing out) must not fail the job.
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
@@ -238,10 +250,10 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/SourcePackages
           key: spm-${{ runner.os }}-unit-tests-v2-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
@@ -249,7 +261,7 @@ jobs:
       - name: xcodebuild test
         if: needs.changes.outputs.code == 'true'
         run: scripts/unit-tests.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         # A log that cannot be uploaded (GitHub's artifact service timing out) must not fail the job.
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
@@ -270,8 +282,8 @@ jobs:
 
   screenshots:
     name: Example screenshots
-    # [EN] After every other job, so screenshots are published only when the whole run passed. Add a new job of this workflow here.
-    needs: [ merge-conflict, changes, shellcheck, comments, core, example, unit-tests ]
+    # [EN] Waits only for the conflict check (`changes` gates it), so the comment does not wait behind the other macOS jobs.
+    needs: [ merge-conflict, changes ]
     if: needs.changes.outputs.code == 'true'
     concurrency:
       group: ${{ needs.changes.outputs.code == 'true' && format('ios-{0}-screenshots', github.ref) || format('ios-skip-{0}-screenshots', github.run_id) }}
@@ -285,10 +297,10 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/SourcePackages
           key: spm-${{ runner.os }}-screenshots-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
@@ -305,7 +317,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           SCREENSHOT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash scripts/ci-publish-screenshots.sh build/screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
         with:
@@ -319,3 +331,43 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh run cancel "$GITHUB_RUN_ID"
+
+  # [EN] Manual run only: screenshots of one pull request, also a draft or one with another base, shown in its comment. The
+  #      scripts that publish come from the dispatched ref; the app is built from the pull request's head.
+  pr-screenshots:
+    name: Screenshots of a pull request
+    if: inputs.pr_number != ''
+    concurrency:
+      group: ios-pr-screenshots-${{ inputs.pr_number }}
+      cancel-in-progress: false
+    runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/pull/${{ inputs.pr_number }}/head
+          path: pr/CYLSearchViewController
+      - name: Screenshots
+        working-directory: pr/CYLSearchViewController
+        env:
+          EXTRA_ROWS: ${{ inputs.rows }}
+        run: |
+          cp "$GITHUB_WORKSPACE/scripts/example-screenshots.sh" scripts/
+          bash scripts/example-screenshots.sh
+      - name: Publish screenshots
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SWIFT_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: SCREENSHOT_SHA=$(git -C pr/CYLSearchViewController rev-parse HEAD) bash scripts/ci-publish-screenshots.sh "$PWD/pr/CYLSearchViewController/build/screenshots"
+      - uses: actions/upload-artifact@v7
+        continue-on-error: true
+        if: always()
+        with:
+          name: example-screenshots
+          path: pr/CYLSearchViewController/build/screenshots
+          if-no-files-found: ignore
