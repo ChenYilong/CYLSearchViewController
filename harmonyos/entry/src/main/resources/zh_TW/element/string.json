@@ -348,6 +348,7 @@
     { "name": "discover_styleGlass", "value": "液態玻璃" },
     { "name": "discover_styleFlat", "value": "扁平" },
     { "name": "demo_bottomSearchBar", "value": "底部搜尋列" },
-    { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" }
+    { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" },
+    { "name": "demo_h5", "value": "網頁檢視中的 H5 搜尋列" }
   ]
 }

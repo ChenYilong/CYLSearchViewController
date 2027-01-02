@@ -26,3 +26,4 @@
 "demo.style.hint" = "タブバーとタグ一覧を Liquid Glass とフラットで切り替えます";
 "demo.bottomSearchBar" = "下部の検索バー";
 "demo.bottomSearchBar.reverse" = "順序を逆にする";
+"demo.h5" = "Web ビューの H5 検索バー";

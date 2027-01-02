@@ -5,6 +5,27 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## DONE (2027-01-02): merge master 6b6b8980 into the H5 search bar (branch `feat/h5-webview-demo`, pull request 111)
+
+- Branch: `feat/h5-webview-demo`, head `337aebaf`; pull request 111 has base `master` and is ready for review (the owner marked it ready).
+- Context: the owner approved merging current `origin/master` (`6b6b8980`, which includes pull request 123) into the branch. The earlier merge `19af6fca` is on the branch. Master moved by three commits since the merge base `b9dbb1b3`: `d20f7525` (#121), `c4cebc7c` (#122) and `6b6b8980` (#123); the dry run found one conflict, `docs/task-log.md`, where both sides added entries at the top.
+- Requirements: a normal merge commit (no rebase, no squash, no force push); resolve conflicts only where needed and list each conflicted file with its resolution; push to `feat/h5-webview-demo` only; do not merge pull request 111 and do not change its draft state; after the push, report the diff against master (file count, +/- lines); do not run the test suite locally (CI runs on the push); mark anything not run as UNVERIFIED; stop after the push and report the new head commit, the conflicted files and the diff stats.
+- Prompt (verbatim; the original is English): "The owner approved: merge current origin/master (6b6b8980, which includes PR 123) into feat/h5-webview-demo, the head of PR 111 (337aebaf). Use a normal merge commit: no rebase, no squash, no force push. Resolve conflicts only where needed, and report which files conflicted and how each was resolved. Push to feat/h5-webview-demo only. Do not merge PR 111 and do not change its draft state (it is already ready). After the push, check the diff against master (file count and +/- lines) and report it. Do not run the test suite locally; CI runs on the push, so mark anything you did not run as UNVERIFIED. Stop after the push and report the new head commit, the conflicted files, and the diff stats."
+- Acceptance:
+  - Full marks (100): `origin/master` 6b6b8980 merged into `feat/h5-webview-demo` as one merge commit and pushed without force; each conflicted file listed with its resolution; no conflict markers left; the diff against master (file count, +/-) reported after the push with the head SHA; pull request 111 still ready and not merged; builds and tests marked UNVERIFIED.
+  - Pass (60): merge pushed without force; conflicted files listed; diff stats reported.
+- Status: DONE (2027-01-02). `origin/master` 6b6b8980 merged into the branch as `028a6c8a` (parents: `955a5faf`, the entry commit, and master `6b6b8980`). The only conflict was `docs/task-log.md`, at the top, both sides kept (this entry first, then master's Dependabot entries). The other files merged cleanly; the diff against master is 15 files, +205/-13. Score 100 of 100 on the acceptance above. UNVERIFIED on this head: builds, tests and lint; the PR's CI runs on the push (pending at the last read). Pull request 111 stays ready and is not merged.
+
+## DONE (2027-01-02): merge master into the H5 search bar (branch `feat/h5-webview-demo`, pull request 111)
+
+- Context: pull request 111 ("feat: open the H5 search bar in CYLWebViewController") is a draft on `feat/h5-webview-demo`; the owner changed its base to `master`. Master already has the web search bar work of pull request 110 (master commit `9c7b86cf`), so after the retarget the PR diff against master was 88 files, +1941/-14, while the branch's own work is 8 commits on top of the old base. Before the merge the branch head is `c8f9493b`, its merge base with master is `6b5a386e`, and the branch has 27 commits that master lacks while master has 10 that the branch lacks. A dry run (`git merge-tree`) found one content conflict: `docs/task-log.md`.
+- Requirements: fetch origin; check out `feat/h5-webview-demo`; `git merge origin/master` (no rebase, no force push); resolve conflicts, keeping master's content where it already has the same work and the branch's own later changes; one merge commit in cyl-commit style; push normally; read the PR with `gh pr view 111`; judge the PR diff against master. Do not change the PR title or body, do not mark it ready, do not merge, do not use `--admin`, do not change another branch, PR or master, do not touch CYLTabBarController. Builds and tests: cheap static checks only; anything not run is UNVERIFIED.
+- Prompt (verbatim; the original is English): "Task: merge origin/master into PR 111 and push, then check the PR diff. PR 111 is "feat: open the H5 search bar in CYLWebViewController", head branch feat/h5-webview-demo, ChenYilong/CYLSearchViewController. Its base has already been changed to master by the owner's order. It is still a draft. Do not mark it ready; the Windows bot does that after you report." The steps and the list of things not to do came in the same message; they are in Requirements.
+- Acceptance:
+  - Full marks (100): `origin/master` merged into `feat/h5-webview-demo` as one merge commit and pushed without force; every conflicted file listed with its resolution; no conflict markers left; `gh pr view 111` numbers (base, draft, mergeable, files, additions, deletions) reported after the push, with the head SHA equal to the pushed merge; the PR still a draft; a judgment of the diff with its file list; builds and tests marked UNVERIFIED.
+  - Pass (60): merge pushed without force; conflicted files listed; `gh` numbers reported; judgment given.
+- Status: DONE (2027-01-02). `origin/master` merged as `19af6fca` (parents: `1d114c68`, the entry commit, and master `b9dbb1b3`); the only conflict was `docs/task-log.md`, in two places, both sides kept (this entry first; the branch's item 118 entry before master's entries at the end). The other files merged cleanly; the merged diff against master is 15 files, +193/-13, all the branch's H5 demo work. Score 100 of 100 on the acceptance above. UNVERIFIED on this head: builds, tests, SwiftLint, `scripts/local-ci.sh`, and the PR's CI (a draft; master skips CI on drafts until the PR is ready). Evidence: `gh pr view 111` after the push: base master, draft true, mergeable MERGEABLE, 15 files, +193/-13.
+
 ## DONE (2027-01-02): Dependabot schedule monthly instead of weekly (item 200, draft pull request 122)
 
 - Branch: `ChenYilong/dependabot-group-github-actions` (the branch of pull request 122, still a draft).
@@ -6079,6 +6100,45 @@ decided). Found by name search in the pinned sources, not by building against th
   through the full-page rider and the list at its end behave as expected; after filtering at the end, hiding the keyboard
   moves the rows about 240 pt in one frame (not fixed). Flat: the button overlaps the field by about 3 pt and Flutter cuts
   the ends of its title. Pictures published (commit 4c6766b). Open: a page inside a `KeyboardAvoidingView` (`raised`).
+
+## TODO (2026-12-27): open the H5 cylsearch page in CYLWebViewController from the iOS example (item 118)
+
+- Branch: `feat/h5-webview-demo`, based on `ChenYilong/cylsearchviewcontroller-task` (pull request 110, the H5 port).
+- Context: the H5 port lives in `CrossPlatform/h5-cylsearch` (pull request 110, not merged). The owner wants to test it
+  inside the current iOS example.
+- Requirements: one demo page in `CYLSearchExample` that opens the H5 page in CYLWebViewController; small change; no edit
+  of the H5 code, CYLWebViewController or CYLTabBarController; build and run on iPhone 17, iOS 26.5; labelled screenshots
+  in light and dark, liquid glass and flat; one draft pull request.
+- Prompt (verbatim, English): "Owner request (item 118): integrate the CYLWebViewController library in the example, so the
+  H5 version of cylsearch can be tested inside the current example."
+- Acceptance: 100 = the page opens from the demo menu, both styles in light and dark seen on the simulator, field focus,
+  typing and submit tried, unit tests pass, screenshots published and labelled, draft pull request open. 60 = the page
+  opens and renders in the simulator and the pull request is open.
+- Status: done except the items below (pictures made at `a36bcee`).
+- Library: CYLWebViewController pinned by revision `40ad0a7f` (2026-12-15). `master` and the only tag, 1.101.2, need iOS 17;
+  the example stays at iOS 15.0. That revision has no `CYLOfflinePackage`, so the page is served by a scheme handler in
+  the example, and a revision pin is an exception to the "by version" rule of the iOS example.
+- The library depends on this repository, so the local package overrides it only when the checkout folder is named
+  `CYLSearchViewController`. In a folder with another name (for example a worktree) package resolution fails with
+  "multiple packages ... declare targets with a conflicting name". SwiftPM also warns that this identity overlap will
+  become an error in a future version.
+- The tab bar mirror resolves to 1.101.2 (was 1.100.6), which the library requires.
+- Screenshot 2026-12-27, `a36bcee`, four looks: ![H5 page in the example](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-webview-styles-iphone17-ios265-20261227.png)
+- Screenshot 2026-12-27, `a36bcee`, search: ![focus, keyboard, submit](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/h5-webview-search-iphone17-ios265-20261227.png)
+- Tests (iPhone 17, iOS 26.5): 304 run, 13 skipped, 1 failure (the menu row count, 14); after updating that test,
+  `CYLSearchExampleSearchTests` 10 of 10. The whole suite was not run a second time.
+- The 13 skips: 12 "no software keyboard on this simulator", 1 `CYL_ICON_SHOTS not set`; no engine skip, `lottie-spm`
+  is still resolved. `Package.resolved` also moves `rive-ios` from 6.32.0 to 6.32.1.
+- Score: 90 of 100. Missing: `scripts/local-ci.sh` not run (6); the whole suite not rerun after the test fix (4).
+- Seen: on focus iOS pans the page up, so the title and the style switch (and with the accessory bar, their place above the
+  suggestions) leave the screen; a swipe brings them back. Not patched in the host.
+
+TODO:
+- Merge after pull request 110 (the H5 page itself).
+- Move to a tagged CYLWebViewController version that supports iOS 15, or decide to raise the example to iOS 17.
+- Decide what to do about the focus panning (H5 page or host).
+- The WeChat mini program copy of this example page: not made (a web view page there is the Windows session's work).
+- Not tried: a physical device.
 
 ## TODO (2026-12-27): move long agent files, the skills and the learn-codebase files into `docs/instructions` (step 1)
 

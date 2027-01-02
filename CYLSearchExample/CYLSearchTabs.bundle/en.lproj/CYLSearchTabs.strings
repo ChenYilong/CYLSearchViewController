@@ -26,3 +26,4 @@
 "demo.style.hint" = "Switches the tab bar and the tag lists between Liquid Glass and flat";
 "demo.bottomSearchBar" = "Bottom search bar";
 "demo.bottomSearchBar.reverse" = "Reverse order";
+"demo.h5" = "H5 search bar in a web view";

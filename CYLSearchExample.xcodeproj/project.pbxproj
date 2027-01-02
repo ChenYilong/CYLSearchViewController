@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		CC1180000000000000000001 /* CYLWebViewController in Frameworks */ = {isa = PBXBuildFile; productRef = CC1180000000000000000002 /* CYLWebViewController */; };
+		CC1180000000000000000004 /* CYLSearchH5DemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC1180000000000000000005 /* CYLSearchH5DemoViewController.swift */; };
+		CC1180000000000000000006 /* web-cylsearch in Resources */ = {isa = PBXBuildFile; fileRef = CC1180000000000000000007 /* web-cylsearch */; };
 		00CBCAB9751DA098D4097277 /* CYLKenBurnsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EBA41F531198DCB20D11D08 /* CYLKenBurnsView.swift */; };
 		03EFEDA00C93FF0635047552 /* CYLSearchShortListDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6DE4A75DAE52F71DE282FC /* CYLSearchShortListDemoViewController.swift */; };
 		BB0000000000000000000001 /* CYLSearchBottomBarDemoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000002 /* CYLSearchBottomBarDemoViewController.swift */; };
@@ -97,6 +100,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		CC1180000000000000000005 /* CYLSearchH5DemoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CYLSearchH5DemoViewController.swift; sourceTree = "<group>"; };
+		CC1180000000000000000007 /* web-cylsearch */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "web-cylsearch"; path = "../CrossPlatform/web-cylsearch"; sourceTree = "<group>"; };
 		0314199A175111B3308413FD /* CYLSVGASwiftUIDemo.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CYLSVGASwiftUIDemo.swift; sourceTree = "<group>"; };
 		0539046CE5626071D7218E4A /* tab_list.svga */ = {isa = PBXFileReference; includeInIndex = 1; path = tab_list.svga; sourceTree = "<group>"; };
 		0723FAFC7CC20AE1DCCCB285 /* CYLSearchExampleTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CYLSearchExampleTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -185,6 +190,7 @@
 				AECF70647E07466898903E7C /* Foundation.framework in Frameworks */,
 				819501E8FB36C986701B5DB9 /* CYLSearchViewController in Frameworks */,
 				BB5EA0000000000000000001 /* CYLBottomSearchBar in Frameworks */,
+				CC1180000000000000000001 /* CYLWebViewController in Frameworks */,
 				136A6BAF3052F97AD895D8F8 /* CYLTabBarController in Frameworks */,
 				FDCFC5C781A810620E377B67 /* CYLAnimatedItem in Frameworks */,
 				FEE54B0D15A5A8F081936EBB /* CYLBadge in Frameworks */,
@@ -246,6 +252,7 @@
 				CB734718C34ED7E03BEFCAB3 /* CYLSearchBarInViewDemoViewController.swift */,
 				6A3D831D3D3903BC4C91118D /* CYLSearchNavigationItemDemoViewController.swift */,
 				A50000000000000000000000 /* CYLSearchPortsViewController.swift */,
+				CC1180000000000000000005 /* CYLSearchH5DemoViewController.swift */,
 				A50000000000000000000001 /* CYLLapismSearchViewController.swift */,
 				A50000000000000000000002 /* CYLMaterialSearchMenuViewController.swift */,
 				A50000000000000000000003 /* CYLYechaoaSearchViewController.swift */,
@@ -254,6 +261,7 @@
 				72C6E95A0B238E136F099598 /* CYLSearchExampleViewController.swift */,
 				A20000000000000000000015 /* CYLTabBarConfiguration.json */,
 				A20000000000000000000017 /* CYLSearchTabs.bundle */,
+				CC1180000000000000000007 /* web-cylsearch */,
 				CDA792B304CC7265A5781447 /* Info.plist */,
 				F4A1C23458E19D7F7CAAFED2 /* CYLSearchDiscoverViewController.swift */,
 				A374BB7805B372D828BAFE69 /* CYLSearchDiscoverData.swift */,
@@ -360,6 +368,7 @@
 			packageProductDependencies = (
 				BE8B0086B2364337BBCC84AB /* CYLSearchViewController */,
 				BB5EA0000000000000000002 /* CYLBottomSearchBar */,
+				CC1180000000000000000002 /* CYLWebViewController */,
 				13B43F5BAB1250A29F4E3085 /* CYLTabBarController */,
 				A346134A2D8D199353639270 /* CYLAnimatedItem */,
 				788FD6BFF708EE66356C3C14 /* CYLBadge */,
@@ -392,6 +401,7 @@
 			mainGroup = BF1FB47928DF4F89AD8499AB;
 			minimizedProjectReferenceProxies = 0;
 			packageReferences = (
+				CC1180000000000000000003 /* XCRemoteSwiftPackageReference "CYLWebViewController" */,
 				C91DA437C53B882F33EC507D /* XCLocalSwiftPackageReference "." */,
 				7ABB4D9B8376AF544B45D214 /* XCRemoteSwiftPackageReference "CYLTabBarController-Swift" */,
 				FCD32F9DC5D48EC277133A78 /* XCRemoteSwiftPackageReference "CYLTableViewPlaceHolder-Swift" */,
@@ -425,6 +435,7 @@
 				1710B2C1CF4C5E46593609A0 /* CYLLaunchScreen.storyboard in Resources */,
 				A20000000000000000000014 /* CYLTabBarConfiguration.json in Resources */,
 				A20000000000000000000016 /* CYLSearchTabs.bundle in Resources */,
+				CC1180000000000000000006 /* web-cylsearch in Resources */,
 				09591E8341AC8342C2778F78 /* CYLSearchDiscover.bundle in Resources */,
 				B83B0E96503014E8603E75A8 /* CYLContactTags.bundle in Resources */,
 				CA3BE6055C75D4104A91FC7E /* tab_search.svga in Resources */,
@@ -452,6 +463,7 @@
 				042378DB7B45897ED2913951 /* CYLSearchBarInViewDemoViewController.swift in Sources */,
 				29ABBDD2341093A17F0919B8 /* CYLSearchNavigationItemDemoViewController.swift in Sources */,
 				A60000000000000000000000 /* CYLSearchPortsViewController.swift in Sources */,
+				CC1180000000000000000004 /* CYLSearchH5DemoViewController.swift in Sources */,
 				A60000000000000000000001 /* CYLLapismSearchViewController.swift in Sources */,
 				A60000000000000000000002 /* CYLMaterialSearchMenuViewController.swift in Sources */,
 				A60000000000000000000003 /* CYLYechaoaSearchViewController.swift in Sources */,
@@ -766,6 +778,14 @@
 				minimumVersion = 2.0.4;
 			};
 		};
+		CC1180000000000000000003 /* XCRemoteSwiftPackageReference "CYLWebViewController" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/ChenYilong/CYLWebViewController.git";
+			requirement = {
+				kind = revision;
+				revision = 40ad0a7fd72bccc665a59737140431eddda6dfb7;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -813,6 +833,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = C91DA437C53B882F33EC507D /* XCLocalSwiftPackageReference "." */;
 			productName = CYLBottomSearchBar;
+		};
+		CC1180000000000000000002 /* CYLWebViewController */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CC1180000000000000000003 /* XCRemoteSwiftPackageReference "CYLWebViewController" */;
+			productName = CYLWebViewController;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
