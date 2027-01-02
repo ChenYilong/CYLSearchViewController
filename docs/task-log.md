@@ -26,6 +26,7 @@ begins and becomes `DONE` when it ends.
 - TODO (20 points): merge of pull request 122 by the owner (not done here).
 - TODO (10 points): parse `.github/dependabot.yml` with an installed YAML parser and confirm `groups.actions.patterns` is `["*"]`.
 - TODO (10 points): Dependabot opens its grouped `github-actions` update on a weekly run after the merge.
+- TODO (open, no points): commit `93c02991` has a 66-character subject (the limit is 64) and was pushed before the check was read. A fix needs a force-push, which this task forbids; the owner decides.
 
 ## TODO (2026-12-29): prepare release 1.120.0 (branch `release/1.120.0`)
 
