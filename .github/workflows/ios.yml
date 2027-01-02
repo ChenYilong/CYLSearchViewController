@@ -45,7 +45,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - if: github.event_name == 'pull_request'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - if: github.event_name == 'pull_request'
@@ -72,7 +72,7 @@ jobs:
     outputs:
       code: ${{ steps.decide.outputs.code }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - id: decide
@@ -95,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck scripts/*.sh
       # The documents-only decision itself, on a throwaway repository (docs/instructions/ci-cd.md).
       - run: bash scripts/test-ci-docs-only.sh
@@ -125,7 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: scripts/check-public-api-comments.sh
       # AGENTS.md, "Licenses in published packages": every published package ships the MIT LICENSE in its bundle.
       - run: scripts/check-licenses.sh
@@ -152,7 +152,7 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: swift build
         if: needs.changes.outputs.code == 'true'
         run: scripts/ci-build-core.sh
@@ -179,10 +179,10 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/SourcePackages
           key: spm-${{ runner.os }}-example-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
@@ -217,7 +217,7 @@ jobs:
             grep -hE '/Sources/CYL(SearchBar|BottomSearchBar)/[^:]*\.(swift|m|h):[0-9]*:[0-9]*: warning: ' build/build.log build/analyze.log | sort -u
             exit 1
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         # A log that cannot be uploaded (GitHub's artifact service timing out) must not fail the job.
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
@@ -250,10 +250,10 @@ jobs:
     runs-on: ${{ vars.MACOS_RUNNER || 'macos-26' }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/SourcePackages
           key: spm-${{ runner.os }}-unit-tests-v2-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
@@ -261,7 +261,7 @@ jobs:
       - name: xcodebuild test
         if: needs.changes.outputs.code == 'true'
         run: scripts/unit-tests.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         # A log that cannot be uploaded (GitHub's artifact service timing out) must not fail the job.
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
@@ -297,10 +297,10 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Swift package cache
         if: needs.changes.outputs.code == 'true'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: build/SourcePackages
           key: spm-${{ runner.os }}-screenshots-${{ hashFiles('Package.swift', 'CYLSearchExample.xcodeproj/**/Package.resolved') }}
@@ -317,7 +317,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           SCREENSHOT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
         run: bash scripts/ci-publish-screenshots.sh build/screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always() && needs.changes.outputs.code == 'true'
         with:
@@ -346,8 +346,8 @@ jobs:
       contents: read
       pull-requests: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           ref: refs/pull/${{ inputs.pr_number }}/head
           path: pr/CYLSearchViewController
@@ -364,7 +364,7 @@ jobs:
           SWIFT_MIRROR_TOKEN: ${{ secrets.SWIFT_MIRROR_TOKEN }}
           PR_NUMBER: ${{ inputs.pr_number }}
         run: SCREENSHOT_SHA=$(git -C pr/CYLSearchViewController rev-parse HEAD) bash scripts/ci-publish-screenshots.sh "$PWD/pr/CYLSearchViewController/build/screenshots"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         continue-on-error: true
         if: always()
         with:
