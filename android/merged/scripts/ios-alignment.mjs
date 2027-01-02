@@ -329,7 +329,7 @@ function build() {
   let matched = 0;
   const parts = [];
   for (const section of SECTIONS) {
-    const rows = [].concat(section.kotlin).flatMap((dir) => kotlinRows(dir));
+    const rows = [section.kotlin].flat().flatMap((dir) => kotlinRows(dir));
     const index = iosIndex(section.ios);
     const table = tableMap(section.table);
     let ok = 0;

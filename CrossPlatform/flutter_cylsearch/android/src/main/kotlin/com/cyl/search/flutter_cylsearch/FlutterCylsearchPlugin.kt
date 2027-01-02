@@ -6,6 +6,7 @@ import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.ViewTreeObserver
 import android.widget.FrameLayout
+import com.cyl.refresh.CYLRefreshTriggerMode
 import com.cyl.classifymenu.CYLIndexPath
 import com.cyl.classifymenu.CYLMenuDataSource
 import com.cyl.classifymenu.CYLMenuDelegate
@@ -266,25 +267,7 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         }
     }
 
-    @Suppress("UNCHECKED_CAST")
-    private fun apply(arguments: Map<String, Any?>) {
-        // Results: a list sets the data source (and reloads the rows when it changed); null removes it.
-        applyResults(arguments["results"] as? List<String>)
-        // Refresh: the handler only reports the pull to Dart, which calls `endRefreshing` when it is done.
-        val refreshEnabled = arguments["refreshEnabled"] as? Boolean ?: false
-        if (refreshEnabled != (searchView.refreshHandler != null)) {
-            searchView.refreshHandler = if (refreshEnabled) ({ channel.invokeMethod("refresh", null) }) else null
-        }
-        (arguments["suggestions"] as? List<String>)?.let { searchView.suggestions = it }
-        searchView.suggestionStyle = if (arguments["suggestionStyle"] == "tags") CYLSearchSuggestionStyle.Tags else CYLSearchSuggestionStyle.List
-        searchView.searchBarView.placeholder = arguments["placeholder"] as? String
-        (arguments["query"] as? String)?.takeIf { it != searchView.query }?.let { searchView.query = it }
-        searchView.showsSuggestionsForEmptyQuery = arguments["showsSuggestionsForEmptyQuery"] as? Boolean ?: false
-        searchView.submitsOnSuggestionSelection = arguments["submitsOnSuggestionSelection"] as? Boolean ?: false
-        searchView.emptyResultsScenario =
-            if (arguments["emptyResultsScenario"] == "noContent") CYLPlaceholderScenario.NoContent else CYLPlaceholderScenario.NoSearchResults
-        searchView.showsEmptyResultsPlaceholder = arguments["showsEmptyResultsPlaceholder"] as? Boolean ?: false
-        searchView.showsCopiedTextTag = arguments["showsCopiedTextTag"] as? Boolean ?: false
+    private fun applySuggestionCache(arguments: Map<String, Any?>) {
         val policy = when (arguments["suggestionCachePolicy"]) {
             "none" -> CYLSearchSuggestionCachePolicy.None
             "userDefaults" -> CYLSearchSuggestionCachePolicy.UserDefaults
@@ -298,6 +281,32 @@ internal class CYLFlutterSearchView(context: Context, arguments: Map<String, Any
         }
         // After the policy and the name, which each replace the store.
         searchView.useMirroredSuggestionCache(ownCache.takeIf { arguments["ownsSuggestionCache"] == true })
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun apply(arguments: Map<String, Any?>) {
+        // Results: a list sets the data source (and reloads the rows when it changed); null removes it.
+        applyResults(arguments["results"] as? List<String>)
+        // Refresh: the handler only reports the pull to Dart, which calls `endRefreshing` when it is done.
+        val refreshEnabled = arguments["refreshEnabled"] as? Boolean ?: false
+        if (refreshEnabled != (searchView.refreshHandler != null)) {
+            searchView.refreshHandler = if (refreshEnabled) ({ channel.invokeMethod("refresh", null) }) else null
+        }
+        searchView.refreshHandler?.let {
+            val mode = if (arguments["refreshTriggerMode"] == "onEdge") CYLRefreshTriggerMode.OnEdge else CYLRefreshTriggerMode.Anywhere
+            CYLSearchView.setRefreshHandler(it, searchView.resultsTableView, mode)
+        }
+        (arguments["suggestions"] as? List<String>)?.let { searchView.suggestions = it }
+        searchView.suggestionStyle = if (arguments["suggestionStyle"] == "tags") CYLSearchSuggestionStyle.Tags else CYLSearchSuggestionStyle.List
+        searchView.searchBarView.placeholder = arguments["placeholder"] as? String
+        (arguments["query"] as? String)?.takeIf { it != searchView.query }?.let { searchView.query = it }
+        searchView.showsSuggestionsForEmptyQuery = arguments["showsSuggestionsForEmptyQuery"] as? Boolean ?: false
+        searchView.submitsOnSuggestionSelection = arguments["submitsOnSuggestionSelection"] as? Boolean ?: false
+        searchView.emptyResultsScenario =
+            if (arguments["emptyResultsScenario"] == "noContent") CYLPlaceholderScenario.NoContent else CYLPlaceholderScenario.NoSearchResults
+        searchView.showsEmptyResultsPlaceholder = arguments["showsEmptyResultsPlaceholder"] as? Boolean ?: false
+        searchView.showsCopiedTextTag = arguments["showsCopiedTextTag"] as? Boolean ?: false
+        applySuggestionCache(arguments)
         searchView.focusesSearchFieldOnShow = arguments["focusesSearchFieldOnShow"] as? Boolean ?: true
         searchView.showsSuggestionCacheHeader = arguments["showsSuggestionCacheHeader"] as? Boolean ?: true
         searchView.suggestionsFoldControl = cylFoldControl(arguments["suggestionsFoldControlPosition"], arguments["suggestionsFoldControlContent"])

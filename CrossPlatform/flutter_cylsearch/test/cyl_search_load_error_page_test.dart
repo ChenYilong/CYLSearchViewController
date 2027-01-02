@@ -8,6 +8,13 @@ void main() {
   testWidgets('shows only while the load has failed and Retry calls the handler after retryStarted', (tester) async {
     final state = CYLSearchPageLoadState();
     final phases = <CYLSearchPageLoadPhase>[];
+    const image = Key('placeholder');
+    Map<String, Object?>? imageParams;
+    cylPlatformViewOverride = (type, params, onCreated) {
+      imageParams = params;
+      return const SizedBox.expand(key: image);
+    };
+    addTearDown(() => cylPlatformViewOverride = null);
     await tester.pumpWidget(Directionality(
       textDirection: TextDirection.ltr,
       child: CYLSearchLoadErrorPage(
@@ -20,6 +27,12 @@ void main() {
     state.pageFailed('https://a.b/', 'offline');
     await tester.pump();
     expect(find.text('offline'), findsOneWidget);
+    expect(tester.getSize(find.byKey(image)).height, 200);
+    expect(imageParams?['placeholderStyle'], 'empty');
+    expect(imageParams?['text'], isNotEmpty);
+    final button = find.ancestor(of: find.text('Retry'), matching: find.byType(Container)).first;
+    expect(tester.getSize(button).height, greaterThanOrEqualTo(44));
+    expect(tester.getSize(button).width, lessThan(400));
     await tester.tap(find.text('Retry'));
     await tester.pump();
     expect(phases, [CYLSearchPageLoadPhase.loading]);

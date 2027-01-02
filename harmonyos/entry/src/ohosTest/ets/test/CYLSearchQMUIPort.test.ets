@@ -193,5 +193,16 @@ export default function cylSearchQMUIPortTest() {
       expect(table.searchBarView.automaticallyShowsCancelButton).assertTrue();
       expect(table.searchBarView.clearsTextOnCancel).assertTrue();
     });
+
+    it('theListEndOffsetShortensTheHeaderFiller', 0, () => {
+      // Rows 144 vp high under a 56 vp bar in an 800 vp list; 90 vp at the end are covered by a floating tab bar.
+      const table: CYLSearchTableView = new CYLSearchTableView();
+      table.showsSearchBar = true;
+      table.headerHeight = 56;
+      table.layoutChanged(800, 200);
+      expect(table.fillerHeight).assertEqual(656);
+      table.layoutChanged(800, -1, 90);
+      expect(table.fillerHeight).assertEqual(566);
+    });
   });
 }

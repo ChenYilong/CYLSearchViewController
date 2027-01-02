@@ -7,7 +7,7 @@ import {
 } from 'cyl-collection-view-classify-menu';
 import { CYLPlaceholderStyle, CYLPlaceholderView, CYLPlaceholderViewModel } from 'cyl-table-view-place-holder';
 import { CYLSearchBarComponent, CYLSearchBarSearchButtonStyle, CYLSearchBarView } from 'cyl-search-view-controller';
-import { CYLDemoNavBar, CYLDemoRoute } from '../../common/DemoCommon';
+import { CYLDemoNavBar, CYLDemoRoute, cylDemoContentEndOffset, cylDemoBottomOverlay } from '../../common/DemoCommon';
 import {
   CYL_CONTACT_TAGS_MINE,
   CYL_CONTACT_TAGS_RECENT,
@@ -250,6 +250,7 @@ export struct CYLContactRemarkPage {
             }
           }
           .width('100%')
+          .padding({ bottom: cylDemoContentEndOffset() })
         }
         .layoutWeight(1)
         .align(Alignment.Top)
@@ -803,7 +804,8 @@ export struct CYLContactTagEditorPage {
             CYLSearchBarComponent({ searchBarView: this.editingBar }).id('CYLSearchEditingBar')
           }
           .backgroundColor('#FFFFFF')
-          .padding({ top: 4, bottom: 4 })
+          // Above the tab bar while it shows; on the keyboard, which covers the bar (inset 0), with no gap.
+          .padding({ top: 4, bottom: cylDemoBottomOverlay.inset > 0 ? cylDemoContentEndOffset() : 4 })
         }
       }
       .backgroundColor('#FFFFFF')
@@ -862,6 +864,7 @@ export struct CYLContactListPage {
           .borderRadius(10)
           .margin(16)
           .layoutWeight(1)
+          .contentEndOffset(cylDemoContentEndOffset())
           .id('CYLContactList')
         }
       }

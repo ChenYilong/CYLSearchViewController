@@ -554,9 +554,73 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
      * its own look). Assigning a style maps it onto `font`, `textColor`, `placeholderColor`, `placeholder`,
      * `tintColor`, `searchIcon`, `fieldBackgroundColor`, `fieldBackgroundImage`, `fieldBorderColor`,
      * `fieldBorderWidth`, `fieldCornerRadius`, `cancelButtonTitle` and, when set, `backgroundColor`.
+     *
+     * Setting it back to nil gives the bar the look it had before the first appearance: each value listed above is restored,
+     * also one that was set while an appearance was on. The placeholder and `backgroundColor` are restored only if an
+     * appearance wrote them.
      */
     @objc public var appearanceStyle: CYLSearchBarAppearance? {
-        didSet { applyAppearance() }
+        didSet {
+            guard appearanceStyle != nil else {
+                restoreOwnLook?()
+                restoreOwnLook = nil
+                return
+            }
+            if oldValue == nil { restoreOwnLook = saveOwnLook() }
+            applyAppearance()
+        }
+    }
+
+    // Puts back what the first appearance replaced; nil while there is no appearance.
+    private var restoreOwnLook: (() -> Void)?
+    // Whether an appearance wrote the placeholder or the bar's background; both are optional in an appearance.
+    private var appearanceWrotePlaceholder = false
+    private var appearanceWroteBackground = false
+    // The tint set on this bar itself; `tintColor` also reads the inherited one, which must not be written back.
+    private var customTintColor: UIColor?
+
+    override public var tintColor: UIColor! {
+        get { super.tintColor }
+        set {
+            customTintColor = newValue
+            super.tintColor = newValue
+        }
+    }
+
+    // The values `applyAppearance()` writes, as they are now; calling the result puts them back.
+    private func saveOwnLook() -> () -> Void {
+        let font = customFont
+        let textColor = customTextColor
+        let placeholderColor = placeholderColor
+        let placeholder = placeholder
+        let tint = customTintColor
+        let icon = searchIcon
+        let fill = customFieldBackgroundColor
+        let fillImage = fieldBackgroundImage
+        let borderColor = fieldBorderColor
+        let borderWidth = fieldBorderWidth
+        let radius = fieldCornerRadius
+        let cancel = customCancelButtonTitle
+        let background = backgroundColor
+        appearanceWrotePlaceholder = false
+        appearanceWroteBackground = false
+        return { [weak self] in
+            guard let self else { return }
+            self.customFont = font
+            self.customTextColor = textColor
+            self.placeholderColor = placeholderColor
+            if self.appearanceWrotePlaceholder { self.placeholder = placeholder }
+            self.tintColor = tint
+            self.searchIcon = icon
+            self.customFieldBackgroundColor = fill
+            self.fieldBackgroundImage = fillImage
+            self.fieldBorderColor = borderColor
+            self.fieldBorderWidth = borderWidth
+            self.fieldCornerRadius = radius
+            self.customCancelButtonTitle = cancel
+            if self.appearanceWroteBackground { self.backgroundColor = background }
+            self.applyStyle()
+        }
     }
 
     /**
@@ -572,7 +636,10 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         font = style.font
         textColor = style.textColor
         placeholderColor = style.placeholderColor
-        if let text = style.placeholder { placeholder = text }
+        if let text = style.placeholder {
+            placeholder = text
+            appearanceWrotePlaceholder = true
+        }
         tintColor = style.tintColor
         searchIcon = style.searchIconImage ?? CYLSearchResources.magnifierIcon
         fieldBackgroundColor = style.textFieldBackgroundColor
@@ -581,7 +648,10 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         fieldBorderWidth = field.borderWidth
         fieldCornerRadius = field.cornerRadius ?? -1
         cancelButtonTitle = style.cancelTitle
-        if let color = style.barBackgroundColor { backgroundColor = color }
+        if let color = style.barBackgroundColor {
+            backgroundColor = color
+            appearanceWroteBackground = true
+        }
     }
 
     private var customFieldBackgroundColor: UIColor?
@@ -1355,7 +1425,11 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     private var leadingViewShows = true
     // Set on a bar of the BottomSearchBar style (CYLSearchBottomBar.swift).
-    var bottomBar: CYLSearchBottomBar?
+    var bottomBar: CYLSearchBottomBar? {
+        // The bottom style's round button stays round at every text size: its symbol stops growing while it still fits (the
+        // large content viewer shows the rest). An ordinary bar's button keeps growing.
+        didSet { navigationButton.maximumContentSizeCategory = bottomBar == nil ? nil : .extraExtraExtraLarge }
+    }
     private var hidingLeadingView = false
     // Between 0 and 1 while `backButtonProgress` was set by hand to a value in between, else nil.
     private var partialBackProgress: CGFloat?
@@ -1677,6 +1751,16 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     @objc public var keyboardOverlapHandler: ((CGFloat) -> Void)?
 
     private var keyboardOverlap: CYLSearchKeyboardOverlap?
+    // `pinToKeyboard(in:)`'s two bottom constraints, one active: on the keyboard layout guide, or on the reported keyboard
+    // frame while that guide is turned.
+    private var keyboardPin: KeyboardPin?
+
+    // The host is weak: it holds the bar as its subview.
+    private struct KeyboardPin {
+        weak var view: UIView?
+        let guide: NSLayoutConstraint
+        let frame: NSLayoutConstraint
+    }
 
     /**
      * Pins the bar to the top of the keyboard in `view` (its keyboard layout guide, iOS 15): full width within the safe
@@ -1690,15 +1774,44 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
         }
         keyboardOverlap = CYLSearchKeyboardOverlap(host: { [weak view] in view }, changed: { [weak self] in
             guard let self, let overlap = self.keyboardOverlap else { return }
+            self.updateKeyboardPin()
+            // Posted inside the keyboard's animation: laying out here moves the bar with it.
+            if self.window != nil { self.superview?.layoutIfNeeded() }
             self.keyboardOverlapHandler?(overlap.overlap)
         })
+        keyboardOverlap?.settled = { [weak self] in
+            self?.updateKeyboardPin()
+            self?.superview?.layoutIfNeeded()
+        }
         translatesAutoresizingMaskIntoConstraints = false
         view.keyboardLayoutGuide.followsUndockedKeyboard = true
+        // Pinned again: the old pair would hold the bar twice.
+        NSLayoutConstraint.deactivate(keyboardPin.map { [$0.guide, $0.frame] } ?? [])
+        let onGuide = bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor)
+        // A scroll view's own bottom anchor is its content's.
+        let visibleBottom = (view as? UIScrollView)?.frameLayoutGuide.bottomAnchor ?? view.bottomAnchor
+        keyboardPin = KeyboardPin(view: view, guide: onGuide, frame: bottomAnchor.constraint(equalTo: visibleBottom))
         NSLayoutConstraint.activate([
             leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
-            bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor),
+            onGuide,
         ])
+    }
+
+    // After a rotation with the keyboard up, iOS 26.5 can leave the keyboard layout guide turned by 90 degrees
+    // (docs/bottom-search-bar.md): the pinned bar then stands on the keyboard frame UIKit reported, or on the host's safe
+    // area where no docked keyboard reaches it.
+    private func updateKeyboardPin() {
+        guard let pin = keyboardPin, let host = pin.view, superview === host, pin.guide.isActive || pin.frame.isActive,
+              let overlap = keyboardOverlap?.dockedOverlap else { return }
+        let fromFrame = Self.isGuideTurned(in: host)
+        // Where no keyboard reaches the host, the bottom of its safe area.
+        let covered = max(overlap, host.safeAreaInsets.bottom)
+        if fromFrame, abs(pin.frame.constant + covered) > 0.1 { pin.frame.constant = -covered }
+        let used = fromFrame ? pin.frame : pin.guide
+        guard !used.isActive else { return }
+        (fromFrame ? pin.guide : pin.frame).isActive = false
+        used.isActive = true
     }
 
     /**
@@ -2809,6 +2922,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
 
     override public func didMoveToWindow() {
         super.didMoveToWindow()
+        updateKeyboardPin()
         // A host's tab bar lays out its buttons after the page: ask for a BottomSearchBar's room once more, and read
         // the keyboard.
         if bottomBar != nil, window != nil {
@@ -2871,6 +2985,7 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
     override public func layoutSubviews() {
         super.layoutSubviews()
         bottomBar?.layout(self)
+        updateKeyboardPin()
         // A bar in a navigation bar is a system-owned view: CYLDeallocBlockExecutor re-evaluates its on-screen state only at window
         // moves, when a pushed page's bar may still be off screen. Ask again after every layout while it waits to focus.
         if focusesOnAppear, window != nil {
@@ -2914,6 +3029,11 @@ public final class CYLSearchBarView: UIView, UITextFieldDelegate {
             var size = Self.fittingSize(of: leadingView, height: max(fieldHeight, 44))
             size.width = max(size.width, 44)
             size.height = max(size.height, min(44, height))
+            // In the bottom style the icon-only round button is a circle, as high as the field.
+            if bottomBar != nil, leadingView === navigationButton, (navigationButton.configuration?.title ?? "").isEmpty {
+                let side = max(fieldHeight, min(44, height))
+                size = CGSize(width: side, height: side)
+            }
             // A back button set by hand (`backButtonProgress` between 0 and 1) is part way in: slid left and faded.
             let progress = partialBackProgress ?? 1
             let slot = leadingViewMargins

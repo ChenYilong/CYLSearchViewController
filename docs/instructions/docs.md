@@ -14,6 +14,10 @@ Details of the `docs` tag of [AGENTS.md](../../AGENTS.md) and [instructions.md](
 - When one direction reaches 100, make the reverse table the same way.
 - Tables: [docs/ios-api-alignment.md](../ios-api-alignment.md) (Android core → iOS),
   [docs/android-api-alignment.md](../android-api-alignment.md) (iOS → Android). Skill: `cyl-api-parity`.
+- `docs/ios-api-alignment.md` is checked by hand: no CI job runs its script, which needs CollectionViewClassifyMenu's
+  iOS sources. After a public Kotlin declaration of `android/merged/cylsearch` or `cylsearch-bottombar` changes, or
+  `cyl.classifymenu.commit` moves, regenerate it as that file says ("To regenerate"), then run
+  `node android/merged/scripts/ios-alignment.mjs --check`.
 
 ## API parity tables (added 2026-11-17) (instructions.md wording)
 

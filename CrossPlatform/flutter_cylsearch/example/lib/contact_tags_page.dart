@@ -583,27 +583,33 @@ class _CYLContactTagEditorPageState extends State<CYLContactTagEditorPage> {
                 ),
               ),
               if (_managing)
-                // The edit field of "Manage": the core's editing bar, above the keyboard (the Scaffold resizes).
+                // The edit field of "Manage": the core's editing bar, above the keyboard (the Scaffold resizes) and
+                // above the system navigation area.
                 Container(
                   color: Colors.white,
-                  height: 56,
-                  child: CYLSearchBarView(
-                    key: const ValueKey<String>('CYLSearchEditingBar'),
-                    editingBar: true,
-                    actionTitle: cylContactText(_renamingID != null ? 'done' : 'add'),
-                    placeholder: cylContactText('tagName'),
-                    navigationFieldStyle: true,
-                    text: _editingText,
-                    onEditingSubmitted: (name) => setState(() {
-                      final id = _renamingID;
-                      if (id != null) {
-                        _store.rename(id, name);
-                      } else {
-                        _store.create(name);
-                      }
-                      _renamingID = null;
-                      _editingText = '';
-                    }),
+                  child: SafeArea(
+                    top: false,
+                    child: SizedBox(
+                      height: 56,
+                      child: CYLSearchBarView(
+                        key: const ValueKey<String>('CYLSearchEditingBar'),
+                        editingBar: true,
+                        actionTitle: cylContactText(_renamingID != null ? 'done' : 'add'),
+                        placeholder: cylContactText('tagName'),
+                        navigationFieldStyle: true,
+                        text: _editingText,
+                        onEditingSubmitted: (name) => setState(() {
+                          final id = _renamingID;
+                          if (id != null) {
+                            _store.rename(id, name);
+                          } else {
+                            _store.create(name);
+                          }
+                          _renamingID = null;
+                          _editingText = '';
+                        }),
+                      ),
+                    ),
                   ),
                 ),
             ],

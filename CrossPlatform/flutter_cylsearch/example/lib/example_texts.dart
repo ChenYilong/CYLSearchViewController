@@ -27,6 +27,8 @@ const Map<String, String> _keysByEnglish = <String, String>{
   'Filter results': 'demo.bottomSearchBar.placeholder',
   'Reverse order': 'demo.bottomSearchBar.reverse',
   'Sample result {n}': 'demo.bottomSearchBar.row',
+  'Address page': 'demo.addressPage',
+  'This sample page cannot be loaded.': 'demo.addressPage.failure',
 };
 
 const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
@@ -51,6 +53,8 @@ const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
     'demo.bottomSearchBar.placeholder': 'Filter results',
     'demo.bottomSearchBar.reverse': 'Reverse order',
     'demo.bottomSearchBar.row': 'Sample result {n}',
+    'demo.addressPage': 'Address page',
+    'demo.addressPage.failure': 'This sample page cannot be loaded.',
   },
   'ja': <String, String>{
     'tab.list': 'リストスタイル',
@@ -73,6 +77,8 @@ const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
     'demo.bottomSearchBar.placeholder': '結果を絞り込み',
     'demo.bottomSearchBar.reverse': '順序を逆にする',
     'demo.bottomSearchBar.row': 'サンプル結果 {n}',
+    'demo.addressPage': 'アドレスページ',
+    'demo.addressPage.failure': 'このサンプルページは読み込めません。',
   },
   'zh-Hans': <String, String>{
     'tab.list': '列表样式',
@@ -95,6 +101,8 @@ const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
     'demo.bottomSearchBar.placeholder': '筛选结果',
     'demo.bottomSearchBar.reverse': '倒序排列',
     'demo.bottomSearchBar.row': '示例结果 {n}',
+    'demo.addressPage': '地址页',
+    'demo.addressPage.failure': '无法加载此示例页面。',
   },
   'zh-Hant': <String, String>{
     'tab.list': '列表樣式',
@@ -117,6 +125,8 @@ const Map<String, Map<String, String>> _texts = <String, Map<String, String>>{
     'demo.bottomSearchBar.placeholder': '篩選結果',
     'demo.bottomSearchBar.reverse': '倒序排列',
     'demo.bottomSearchBar.row': '範例結果 {n}',
+    'demo.addressPage': '網址頁面',
+    'demo.addressPage.failure': '無法載入此範例頁面。',
   },
 };
 

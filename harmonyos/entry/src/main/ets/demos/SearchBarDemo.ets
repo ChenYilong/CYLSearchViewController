@@ -2,7 +2,7 @@ import { CYLDemoBackdrop } from '../common/DemoBackdrop';
 import { common } from '@kit.AbilityKit';
 import { CYLSearchBarComponent, CYLSearchBarItem, CYLSearchBarView, CYLSearchNavigationTitleBar } from 'cyl-search-view-controller';
 import { cylFirstLevelBar } from './FirstLevel';
-import { CYLDemoNavBar, cylDemoText, CYLDemoRoute, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
+import { CYLDemoNavBar, cylDemoText, CYLDemoRoute, cylDemoContentEndOffset } from '../common/DemoCommon';
 import { CYLDemoTagMenuView, CYLDemoTagRow, CYLDemoTagSection } from '../common/DemoTagMenu';
 
 /**
@@ -151,13 +151,16 @@ export struct PortsMenuPage {
             onBack: () => this.stack.pop()
           })
           Scroll() {
-            CYLDemoTagMenuView({
-              sections: this.tagSections(),
-              tagId: 'CYLDemoPortsTags',
-              onSelect: (section: number, item: number) => this.stack.pushPath({ name: this.rows[item].route })
-            })
+            Column() {
+              CYLDemoTagMenuView({
+                sections: this.tagSections(),
+                tagId: 'CYLDemoPortsTags',
+                onSelect: (section: number, item: number) => this.stack.pushPath({ name: this.rows[item].route })
+              })
+            }
+            .width('100%')
+            .padding({ bottom: cylDemoContentEndOffset() })
           }
-          .margin({ bottom: CYL_PLUS_OVERHANG })
           .layoutWeight(1)
           .scrollBar(BarState.Off)
         }

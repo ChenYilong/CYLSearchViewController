@@ -5,6 +5,15 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2027-01-02): merge master (pull requests 121 and 122) into the PR 112 tracker (branch `chore/todo-after-merges-27-dec`)
+
+- Context: master moved to `c4cebc7c` (pull requests 121 and 122), so pull request 112 is CONFLICTING and DIRTY. One file conflicts: `docs/task-log.md`.
+- Requirements: one merge commit, no rebase, no force push; keep this branch's tracker entries and master's changes; keep pull request 112 a draft; no merge, tag, release or CI rerun.
+- Prompt (verbatim; the original is English):
+  > Owner standing order: fix merge conflicts on open PRs we work on. Master moved: PR 121 merged (d20f7525, 2027-01-01 22:17Z) and PR 122 Dependabot group (c4cebc7c, 2027-01-02 00:15Z). PR 112 (ChenYilong/CYLSearchViewController, branch chore/todo-after-merges-27-dec, head afc1d668) is now CONFLICTING / DIRTY. Do this: 1) Fetch origin. Check out the branch at its current remote head. 2) Merge origin/master into it (merge, not rebase; no force push). Resolve conflicts keeping the tracker content of this branch (the TODO work list) and master changes. One merge commit. 3) Push normally (no force). 4) Check gh pr view 112 shows mergeable MERGEABLE. Keep the PR draft. Do NOT merge PR 112, do not tag or release, do not rerun any CI job, do not touch other branches or PRs. Never print secret values. Report: new head sha, mergeable state, and the files you had to resolve.
+- Acceptance: 100 = pull request 112 is MERGEABLE and a draft, with both sides' entries present; 60 = the merge commit is pushed.
+- Status (2027-01-02): merge resolved; push and `gh` check pending at commit time. UNVERIFIED: builds and tests (static checks only).
+
 ## DONE (2027-01-02): Dependabot schedule monthly instead of weekly (item 200, draft pull request 122)
 
 - Branch: `ChenYilong/dependabot-group-github-actions` (the branch of pull request 122, still a draft).
@@ -43,6 +52,28 @@ begins and becomes `DONE` when it ends.
 - TODO (10 points): Dependabot opens its grouped `github-actions` update on a monthly run after the merge (the interval changed from weekly to monthly, see the entry above).
 - TODO (open, no points): commit `93c02991` has a 66-character subject (the limit is 64) and was pushed before the check was read. A fix needs a force-push, which this task forbids; the owner decides.
 
+## TODO (2027-01-01): merge master into the PR 112 tracker (branch `chore/todo-after-merges-27-dec`)
+
+- Branch: `chore/todo-after-merges-27-dec`, pull request 112 (draft, not to be merged).
+- Context: master moved to `b9dbb1b3` (pull request 118 merged on 2026-12-31), so pull request 112 is CONFLICTING and DIRTY against master. Its merge base is `1d1c6b3a`. Two files conflict: `CHANGELOG.md` and `docs/task-log.md`. Three files changed on both sides and merged without conflict: `CYLSearchExample.xcodeproj/project.pbxproj`, `docs/instructions/scripts.md` and `scripts/local-ci.sh`; they were checked by hand against master.
+- Requirements:
+  - Merge `origin/master` into the branch as one merge commit: no rebase, no force push, no change to master or to other branches.
+  - Resolve each conflict with master's side for version numbers and paths master changed (the `docs/instructions` move, the 1.120.0 bump); keep the pull request 112 TODO items that are still open.
+  - Push the branch normally. Check with `gh pr view 112`: `mergeable` MERGEABLE, still a draft.
+  - Do not change the pull request title or body, do not mark it ready, merge nothing, do not use `--admin`.
+  - Run only cheap static checks; anything not run is UNVERIFIED.
+- Prompt (verbatim; the original is English):
+  > Task: fix the merge conflicts on PR 112 in ChenYilong/CYLSearchViewController.
+  >
+  > PR 112 is "chore: track the work left after merges, bump 1.110.1". Its head branch is chore/todo-after-merges-27-dec. It is a draft tracker, not to be merged. Since master moved (PR 118 merged at 2026-12-31 18:21 UTC, master head b9dbb1b3), GitHub reports it CONFLICTING/DIRTY against master.
+  >
+  > Steps: 1. Fetch origin. Check out chore/todo-after-merges-27-dec in your worktree. 2. Merge origin/master into it with git merge origin/master. Do not rebase and do not force-push. Resolve each conflict by keeping the master side for version numbers and paths that master changed (for example the docs/instructions move and the 1.120.0 bump), and keep the PR 112 TODO items that are still open. List every conflicted file you resolved in your report. 3. Make one merge commit, in cyl-commit style. 4. Push to origin chore/todo-after-merges-27-dec (normal push, no force). 5. Check with gh: gh pr view 112 --repo ChenYilong/CYLSearchViewController --json mergeable,mergeStateStatus,isDraft,headRefOid. It must show MERGEABLE and still be a draft.
+  >
+  > Do not: change the PR title or body; mark the PR ready for review; merge anything, or use --admin; touch any other branch or PR, or master; touch the CYLTabBarController repo; run builds or tests beyond cheap static checks (anything not run is marked UNVERIFIED). Skills to follow: cyl-task-start and cyl-commit.
+- Prompt (English): the same text; it is already English.
+- Acceptance: 100 = pull request 112 shows `MERGEABLE` and `isDraft: true` on the pushed merge commit; both conflicts resolved with master's versions plus the open pull request 112 items; the auto-merged files audited for stale content; the static checks (no conflict markers, `check-scripts-registry.sh`, `bash -n` of the changed scripts) pass. 60 = the merge commit is pushed with no conflict markers and the `gh` state is reported.
+- Status (2027-01-01): the merge of `origin/master` (`b9dbb1b3`) is one merge commit; the resolved files are `CHANGELOG.md` and `docs/task-log.md`. At commit time the push and the `gh` check (`mergeable`, `isDraft`) are pending. UNVERIFIED: builds, tests, opening the Xcode project, and the Android, HarmonyOS, Flutter and React Native builds (static checks only). The entry stays `TODO` until the pushed state is checked; marking it `DONE` needs its own commit.
+
 ## TODO (2026-12-29): prepare release 1.120.0 (branch `release/1.120.0`)
 
 - Context: 1.110.0 was merged (pull request 115) but never tagged. Pull request 112 only tracks open work: it is never merged and changes no version file.
@@ -50,6 +81,15 @@ begins and becomes `DONE` when it ends.
 - Prompt (verbatim; the original is English): "Item 234, owner answer: Skip 1.110.0. Release 1.110.1." Then, after the release floor refused 1.110.1: "Use 1.120.0 for the release PR." and "Set PUB_DEV_ENABLED to false."
 - Acceptance: 100 = the bump is merged into master, the iOS run on the merged head is green and the tag 1.120.0 is on this repository and on the mirror; 60 = the bump is committed, the local release checks pass and the pull request is open.
 - Status (2026-12-30): 60 reached. Left: merge on green CI, then the tag on the owner's go-ahead. `PUB_DEV_ENABLED` is `false`.
+
+## TODO (2026-12-27): track the work left after merged pull requests (branch `chore/todo-after-merges-27-dec`)
+
+- Context: pull request 108 was merged on 2026-12-27 (`6b5a386`). Pull request 109 and CollectionViewClassifyMenu pull request 99 are to be added when merged. The checklist is the description of the draft pull request of this branch.
+- Requirements: read the description, comments and unresolved review threads of each merged pull request; list every missing point as a numbered checkbox with its source; one new branch and one draft pull request; do not merge; do not start an item before the owner confirms the list; do not touch pull requests 107, 110 and 111.
+- Prompt (verbatim, relayed by the coordinator; the original is English): "Owner instruction (room message 9b20968f): for each open PR that gets merged, read its description and its comments; find reviewed-but-unresolved comments; identify every missing point as \"## TODO\" with \"- [ ] task number\" lines; move all pending tasks into the description of ONE new branch and ONE draft PR that tracks what is left. Then read that PR's description and start on its to-do items. Mark it as draft, not ready for review. Do not merge it."
+- Prompt (English): the original is English.
+- Acceptance: 100 = every merged pull request named above is covered and every item is done or signed off by the owner; 60 = the draft pull request lists the points of pull request 108.
+- Status (2026-12-27): list of pull request 108 written; items not started, waiting for the owner's confirmation.
 
 ## TODO (2026-12-27): release 1.110.0 (branch `release/1.110.0`)
 
@@ -5987,8 +6027,8 @@ script also rejects a root-level tab bar dependency, the documentation coverage 
 ### Run results (2026-12-24, PR #102)
 
 - Seen running: Android 17 emulator, HarmonyOS 6.0.1 emulator, WeChat DevTools simulator (docs/bottom-search-bar.md, "Other platforms, seen running"). Found and fixed: gray fade (HarmonyOS), back arrow shown as text (mini program demo).
-- UNVERIFIED: Flutter and React Native Android (build lock held by another session), mini program keyboard-up position, the new Android unit test of the color fix and the Android inset change (not compiled), flat style on every platform.
-- Open: CYLTabBar as the optional component of the bottom bar; review items 14, 19-22; `&#x2039;` / `&#x203A;` entities in the mini program core navigation buttons (not part of the bottom bar, not checked).
+- Done later with #102: Flutter and React Native on Android were seen running, the Android tests of the color fix and the inset change pass, and flat style was seen (docs/bottom-search-bar.md). What is still not run is listed in pull request #107.
+- Done later with #102: the optional tab bar component (an add-on on every platform, none published). Its publishing, the remaining review items and the `&#x2039;` / `&#x203A;` entities in the mini program core navigation buttons (not checked) are followed in pull request #107.
 
 ### CYLTabBar as the bottom bar's optional component: what is known (2026-12-24)
 
@@ -6079,6 +6119,43 @@ decided). Found by name search in the pinned sources, not by building against th
   through the full-page rider and the list at its end behave as expected; after filtering at the end, hiding the keyboard
   moves the rows about 240 pt in one frame (not fixed). Flat: the button overlaps the field by about 3 pt and Flutter cuts
   the ends of its title. Pictures published (commit 4c6766b). Open: a page inside a `KeyboardAvoidingView` (`raised`).
+
+## DONE (2026-12-26): address page demo, drop a failed `/missing` task from the running set
+
+- Context: pull request 107; `CYLSlowDemoPages` in `CYLSearchExample/CYLSearchAddressDemoViewController.swift` called
+  `didFailWithError` for `…/missing` and kept the identifier in `running`, so the set grew with each failed load.
+- Requirements: remove the identifier there, as the success path does; small change; compile the example and run a
+  related test; do not push while a run of the current head is queued (wait up to 2 hours); pull request stays a draft.
+- Prompt (verbatim and English, the coordinator's): "the /missing branch calls task.didFailWithError but never removes
+  the identifier from the running set, so the set grows with each failed load. Remove it there, as the success path does."
+- Acceptance: 100: identifier removed, example builds, related test passes, pushed; 60: removed and builds.
+- Status: done (100; push held on 2026-12-26 08:22 NZDT for the iOS run of `6333c5c`, pushed after all checks of
+  `ccd1995` passed). 2026-12-26 03:28 NZDT, Xcode 27.2, iPhone 17 iOS 26.5 simulator: the example built and
+  `testTheAddressPageOpensOnlyItsOwnAddresses` passed (1 test, 0 failures). The `running` set is private, so no test
+  checks its size.
+
+## TODO (2026-12-26)
+- Context: draft pull request 107, the two unticked **[Mac]** boxes about clipped titles.
+- Requirements: (1) iOS tag editor, manage mode: the "Done Managing" title is whole. (2) Flutter on iOS, flat style: find why the title under the raised plus button is cut; whole title, or a linked CYLTabBarController issue. Find each cause by a run; no work-around for another library's fault; keep the PR a draft.
+- Prompt (verbatim, English): "work on the to-dos of PR 107, keep it a draft, never merge, never mark it ready."
+- Acceptance: 100 = both boxes meet their Done-when, with labelled light and dark pictures; 60 = both causes found by a run and written down.
+- Status: DONE (2026-12-26) for the Flutter box; the "Done Managing" title is **not** fixed (cause in CollectionViewClassifyMenu). Score 75.
+- Cause, "Done Managing" (measured in a run): CollectionViewClassifyMenu caps a section header's accessory view at 30% of
+  the header's inner width (`CYLTagListHeaderRoom.accessoryFraction`, `CYLTagListView.swift:90`, mirror 1.0.1, same on the
+  main repository's `master`), although "My Tags" leaves room. The button is 103.8 pt wide and needs 108. No option changes
+  the cap; nothing is worked around here.
+  Check: the header is 402 pt wide with 28 pt at each side (the button ends at 374), and 0.3 x 346 = 103.8, the measured
+  width. Two ways to fix it, the owner's choice: change CollectionViewClassifyMenu and release its mirror, or change the
+  example (for example a shorter title). No issue was opened in that repository.
+- The Flutter example was built in a copy against this checkout's `Sources` (it does not compile against the released
+  0.1.5); 1.101.2 is the version in its committed `Package.resolved`.
+- Cause, Flutter plus title: CYLTabBarController leaves the button's content view clipping when the title is inside its
+  rectangle; its rounded corners cut the title. Reported as https://github.com/ChenYilong/CYLTabBarController/issues/904.
+- ![iOS tag editor, manage mode, light and dark: "Done Managing" cut](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/ios-tag-editor-done-managing-clipped-pr107-20261226.png) iOS, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CollectionViewClassifyMenu-Swift 1.0.1.
+- ![Flutter iOS flat style, light and dark: plus title cut](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-ios-flat-plus-title-clipped-pr107-20261226.png) Flutter 3.47.9 debug, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CYLTabBarController 1.101.2.
+- ![Plus title as shipped and with the clip off](https://raw.githubusercontent.com/ChenYilong/ChenYilong/master/CYLSearchViewController/docs/assets/flutter-ios-flat-plus-title-clip-off-pr107-20261226.png) Flutter 3.47.9 debug, iPhone 17 simulator, iOS 26.5, Xcode 27.2, host macOS 27.4; commit bc8eb312, 2026-12-26 NZDT, CYLTabBarController 1.101.2; the clip was turned off in lldb only.
+- TODO (25 points): "Done Managing" whole. Needs a CollectionViewClassifyMenu change (let the accessory take the room the
+  title does not use), then a new mirror release, then light and dark pictures.
 
 ## TODO (2026-12-27): move long agent files, the skills and the learn-codebase files into `docs/instructions` (step 1)
 

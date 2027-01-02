@@ -41,6 +41,14 @@ class CYLSearchBarBackForwardButtonsTest {
     }
 
     @Test
+    @Config(sdk = [34], qualifiers = "ja")
+    fun screenReaderTextsComeFromTheStringTable() {
+        val bar = CYLSearchBarView(activity)
+        assertEquals("戻る", bar.backButton.contentDescription)
+        assertEquals("進む", bar.forwardButton.contentDescription)
+    }
+
+    @Test
     fun showingTheButtonsAndTheirCallbacks() {
         val bar = CYLSearchBarView(activity)
         val recorder = Recorder()

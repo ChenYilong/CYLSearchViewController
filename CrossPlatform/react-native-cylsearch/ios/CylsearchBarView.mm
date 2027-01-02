@@ -18,6 +18,8 @@ using namespace facebook::react;
  */
 @implementation CylsearchBarView {
   CYLSearchBarView *_bar;
+  // Undoes the URL field preset while `urlFieldInput` is on.
+  dispatch_block_t _restoreURLFieldInput;
   CYLSearchNavigationBar *_navigationBar;
   BOOL _navigationBarShowsBackButton;
   NSString *_itemsJSON;
@@ -36,6 +38,7 @@ using namespace facebook::react;
   // component is linked): such a bar owns its look, its close button and its missing search button.
   BOOL _bottomStyle;
   BOOL _ownsLook;
+  BOOL _notEditable;
   // What the bottom style was created with: all it sets that an appearance changes. The placeholder is not kept: it is
   // the app's, set at every update.
   NSDictionary<NSString *, id> *_styleLook;
@@ -226,6 +229,9 @@ using namespace facebook::react;
   if (!_bar.isEditingBar) {
     [self applyNavigationButton:CYLRNString(p.optionsJSON)];
   }
+  id options = CYLRNJSON(CYLRNString(p.optionsJSON));
+  id editable = [options isKindOfClass:[NSDictionary class]] ? options[@"isEditable"] : nil;
+  _notEditable = [editable isKindOfClass:[NSNumber class]] && ![editable boolValue];
   if (!_ownsLook && p.navigationFieldStyle) {
     // The core's one navigation field look (bordered capsule, soft shadow, no magnifier, opaque fill).
     [_bar applyNavigationFieldStyle];
@@ -233,6 +239,19 @@ using namespace facebook::react;
     _bar.fieldShadowOpacity = p.fieldShadowOpacity;
     _bar.searchBarStyle = [CYLRNString(p.searchBarStyle) isEqualToString:@"plain"] ? CYLSearchBarStylePlain : CYLSearchBarStyleBordered;
   }
+  // The URL field preset, then `selectsAllOnFocus` and `isURLField`, which JavaScript sends with its value while the
+  // host leaves them out, so false wins over the preset.
+  if (p.urlFieldInput != (_restoreURLFieldInput != nil)) {
+    if (p.urlFieldInput) {
+      _restoreURLFieldInput = CYLRNApplyURLFieldInput(_bar);
+    } else {
+      _restoreURLFieldInput();
+      _restoreURLFieldInput = nil;
+    }
+  }
+  _bar.selectsAllOnFocus = p.selectsAllOnFocus;
+  _bar.isURLField = p.isURLField;
+  _bar.isLoading = p.isLoading;
   _bar.showsBackForwardButtons = p.showsBackForwardButtons;
   _bar.canGoBack = p.canGoBack;
   _bar.canGoForward = p.canGoForward;
@@ -399,6 +418,7 @@ using namespace facebook::react;
 - (void)useEditingBar:(BOOL)editing placeholder:(NSString *)placeholder actionTitle:(NSString *)actionTitle
 {
   [_bar removeFromSuperview];
+  _restoreURLFieldInput = nil;
   _itemsJSON = nil;
   _textProp = nil;
   _searches = nil;
@@ -465,7 +485,8 @@ using namespace facebook::react;
 }
 
 /*!
- * Takes the appearance off. The core keeps what an appearance drew, so the bottom style goes back to its own look.
+ * Takes the appearance off; the core restores the look it replaced. The bottom style writes its own look again, as it may
+ * have been set after the appearance.
  */
 - (void)dropAppearance
 {
@@ -606,6 +627,11 @@ using namespace facebook::react;
     _navigationBar = nil;
     [self useEditingBar:NO placeholder:nil actionTitle:nil];
   }
+  if (_restoreURLFieldInput) {
+    _restoreURLFieldInput();
+    _restoreURLFieldInput = nil;
+  }
+  _bar.isLoading = NO;
   _textProp = nil;
   _searches = nil;
   _itemsJSON = nil;
@@ -698,6 +724,18 @@ using namespace facebook::react;
   [self emitActive:YES];
 }
 
+- (BOOL)searchBarViewShouldBeginEditing:(CYLSearchBarView *)searchBarView
+{
+  return !_notEditable;
+}
+
+- (void)searchBarViewDidTapWhileNotEditable:(CYLSearchBarView *)searchBarView
+{
+  if (_eventEmitter) {
+    std::static_pointer_cast<CylsearchBarViewEventEmitter const>(_eventEmitter)->onTapWhileNotEditable(CylsearchBarViewEventEmitter::OnTapWhileNotEditable{});
+  }
+}
+
 - (void)searchBarViewDidEndEditing:(CYLSearchBarView *)searchBarView
 {
   [self emitActive:NO];
@@ -724,6 +762,13 @@ using namespace facebook::react;
 {
   if (_eventEmitter) {
     std::static_pointer_cast<CylsearchBarViewEventEmitter const>(_eventEmitter)->onBackButtonClicked(CylsearchBarViewEventEmitter::OnBackButtonClicked{});
+  }
+}
+
+- (void)searchBarViewStopButtonClicked:(CYLSearchBarView *)searchBarView
+{
+  if (_eventEmitter) {
+    std::static_pointer_cast<CylsearchBarViewEventEmitter const>(_eventEmitter)->onStopButtonClicked(CylsearchBarViewEventEmitter::OnStopButtonClicked{});
   }
 }
 

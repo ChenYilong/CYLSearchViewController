@@ -39,7 +39,12 @@ fetch() { # fetch <url> <sha256> <file name>: downloads once over HTTPS only, th
   local url="$1" digest="$2" name="$3"
   local file="$TOOLS/$name"
   mkdir -p "$TOOLS"
-  [[ -f "$file" ]] || curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 -o "$file" "$url" || exit 2
+  if [[ ! -f "$file" ]]; then
+    # Download beside the cache name: a failed or interrupted download never leaves a file at the final path.
+    curl -fsSL --proto '=https' --proto-redir '=https' --retry 3 --connect-timeout 30 --max-time 600 -o "$file.part" "$url" ||
+      { rm -f "$file.part"; exit 2; }
+    mv "$file.part" "$file"
+  fi
   echo "$digest  $file" | shasum -a 256 -c - > /dev/null || { rm -f "$file"; echo "lint: wrong SHA-256 for $name" >&2; exit 2; }
 }
 
@@ -73,6 +78,7 @@ lint_yaml() {
   mkdir -p "$TOOLS/$al"
   tar -xzf "$TOOLS/actionlint-$al.tar.gz" -C "$TOOLS/$al" actionlint || exit 2
   python_tools
+  counted '.github/workflows/*.yml' # actionlint's files: with none, xargs would run it on its own search
   counted '*.yml' '*.yaml'
   local status=0
   tracked '.github/workflows/*.yml' | tr '\n' '\0' | xargs -0 "$TOOLS/$al/actionlint" || status=1
@@ -93,8 +99,9 @@ lint_javascript() {
   (cd lint/eslint && npm ci --ignore-scripts --no-audit --no-fund --loglevel=error > /dev/null) || exit 2
   local extra=()
   [[ "$UPDATE" = 0 ]] || extra=(--suppress-all)
-  counted '*.js' '*.mjs' '*.cjs' ':!CrossPlatform/react-native-cylsearch'
-  tracked '*.js' '*.mjs' '*.cjs' | grep -v '^CrossPlatform/react-native-cylsearch/' | tr '\n' '\0' |
+  local files=('*.js' '*.mjs' '*.cjs' ':!CrossPlatform/react-native-cylsearch') # counted and linted
+  counted "${files[@]}"
+  tracked "${files[@]}" | tr '\n' '\0' |
     xargs -0 lint/eslint/node_modules/.bin/eslint -c lint/eslint/eslint.config.mjs --max-warnings 0 \
       --suppressions-location lint/eslint/eslint-suppressions.json ${extra[@]+"${extra[@]}"}
 }
@@ -173,6 +180,7 @@ lint_arkts() {
     "$node" "$linter" -c code-linter.json5 -e error,warn -f json -o "$report" .) > "$log" 2>&1 || status=1
   # It also exits 0 when it could not analyze the project.
   if grep -q 'Some error occurred during linting' "$log" || [[ ! -s "$report" ]]; then
+    cat "$log" >&2 # this run's output: the EXIT trap deletes it with the copy
     echo "lint arkts: Code Linter failed, see ~/.codelinter/codelinter.log" >&2
     exit 2
   fi

@@ -106,6 +106,29 @@ static inline id _Nullable CYLRNJSON(NSString *json)
   return data.length > 0 ? [NSJSONSerialization JSONObjectWithData:data options:0 error:nil] : nil;
 }
 
+// The core's URL field preset, and a block that gives the bar back the seven values it changes (as on Android).
+static inline dispatch_block_t CYLRNApplyURLFieldInput(CYLSearchBarView *bar)
+{
+  UIKeyboardType keyboardType = bar.keyboardType;
+  UITextAutocapitalizationType capitalization = bar.autocapitalizationType;
+  UITextAutocorrectionType correction = bar.autocorrectionType;
+  UIReturnKeyType returnKey = bar.returnKeyType;
+  BOOL selects = bar.selectsAllOnFocus;
+  BOOL isURLField = bar.isURLField;
+  BOOL showsCancel = bar.showsCancelButtonWhenEditing;
+  [bar applyURLFieldInput];
+  __weak CYLSearchBarView *weakBar = bar;
+  return ^{
+    weakBar.keyboardType = keyboardType;
+    weakBar.autocapitalizationType = capitalization;
+    weakBar.autocorrectionType = correction;
+    weakBar.returnKeyType = returnKey;
+    weakBar.selectsAllOnFocus = selects;
+    weakBar.isURLField = isURLField;
+    weakBar.showsCancelButtonWhenEditing = showsCancel;
+  };
+}
+
 /*!
  * The core's history of a search view: `policyName` ("none", "userDefaults", "database" or "sandboxFile") and `name`; set only
  * when one of them changed (`defaultPolicy` for an unknown name), so the cache is not rebuilt on every prop update. One

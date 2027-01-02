@@ -244,6 +244,12 @@ export function cylSearchViewHandle<T>(
 }
 
 /**
+ * Where a pull to refresh may start (iOS and Android `CYLRefreshTriggerMode`): `onEdge` only a drag that started at the
+ * top, `anywhere` also one that started below it and reaches it.
+ */
+export type CYLRefreshTriggerMode = 'anywhere' | 'onEdge';
+
+/**
  * The search page's props: the native props, `showsResults` defaulting to whether `results` is given, the settings of
  * `CYLSearchViewSettings`, a `ref` and two views of yours.
  */
@@ -257,8 +263,14 @@ export type SearchViewProps = Omit<
   | 'onEmptyViewButtonPress'
   | 'ownsSuggestionCache'
   | 'onSuggestionCacheCall'
+  | 'refreshTriggerMode'
 > &
   CYLSearchViewSettings & {
+    /**
+     * Where a pull of the results list may start (the core's `setRefreshHandler` with a `triggerMode`). `anywhere` by
+     * default.
+     */
+    refreshTriggerMode?: CYLRefreshTriggerMode;
     ref?: Ref<CYLSearchViewHandle>;
     /**
      * A store of yours in place of the built-in one of `suggestionCachePolicy` (`suggestionCache`). Keep one instance:

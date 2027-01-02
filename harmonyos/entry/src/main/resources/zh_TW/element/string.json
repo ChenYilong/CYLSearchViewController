@@ -348,6 +348,19 @@
     { "name": "discover_styleGlass", "value": "液態玻璃" },
     { "name": "discover_styleFlat", "value": "扁平" },
     { "name": "demo_bottomSearchBar", "value": "底部搜尋列" },
-    { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" }
+    { "name": "demo_bottomSearchBar_reverse", "value": "倒序排列" },
+    { "name": "demo_addressPage", "value": "網頁檢視網址頁" },
+    { "name": "demo_addressPage_refused", "value": "此範例不開啟該網址。" },
+    { "name": "demo_addressField", "value": "地址欄頁面" },
+    { "name": "demo_addressField_failed", "value": "無法載入此範例頁面。" },
+    { "name": "demo_addressField_result", "value": "範例結果 %d" },
+    { "name": "demo_pageLoadError", "value": "頁面載入失敗" },
+    { "name": "demo_pageLoadError_fail", "value": "讓頁面載入失敗" },
+    { "name": "demo_pageLoadError_start", "value": "開始載入" },
+    { "name": "demo_pageLoadError_stop", "value": "停止" },
+    { "name": "demo_pageLoadError_failAgain", "value": "再次失敗" },
+    { "name": "demo_pageLoadError_content", "value": "頁面內容。重試次數：%d" },
+    { "name": "demo_pageLoadError_offline", "value": "沒有網路連線" },
+    { "name": "demo_pageLoadError_server", "value": "伺服器傳回了錯誤" }
   ]
 }

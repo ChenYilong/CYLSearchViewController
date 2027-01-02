@@ -384,12 +384,12 @@ class CYLSearchBarView @JvmOverloads constructor(
     /**
      * The back button before the bar (`showsBackForwardButtons`); taps call `searchBarViewBackButtonClicked`.
      */
-    val backButton: TextView = chevronButton("‹", "back")
+    val backButton: TextView = chevronButton("‹", context.getString(R.string.cyl_search_back))
 
     /**
      * The forward button after the bar (`showsBackForwardButtons`); taps call `searchBarViewForwardButtonClicked`.
      */
-    val forwardButton: TextView = chevronButton("›", "forward")
+    val forwardButton: TextView = chevronButton("›", context.getString(R.string.cyl_search_forward))
 
     /**
      * Shows the back button on the left and the forward button on the right of the bar (the URL style of a web view's
@@ -1341,7 +1341,8 @@ class CYLSearchBarView @JvmOverloads constructor(
     /**
      * Pins the bar to the bottom of `container`, full width, riding on the keyboard while it is up (iOS
      * `pinToKeyboard(in:)`, the keyboard layout guide): with `SOFT_INPUT_ADJUST_RESIZE` the container already ends at
-     * the keyboard; in an edge-to-edge window the bar moves up by the part of the IME inset below the container.
+     * the keyboard; in an edge-to-edge window the bar moves up by the part of the IME inset below the container. With the
+     * keyboard down it rests above the bottom system-bar inset (a navigation bar, or a tab bar floating over the page).
      */
     /**
      * After `pinToKeyboard`: how far the keyboard covers the container's bottom, in pixels (0 while it is down), on every
@@ -1359,12 +1360,17 @@ class CYLSearchBarView @JvmOverloads constructor(
             }
             container.addView(this, params)
         }
+        val ownPadding = container.paddingBottom
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(container) { view, insets ->
+            // With the keyboard down the bar rests above the bottom inset (a navigation bar, or a tab bar floating over
+            // the page, which reports its height as that inset), like iOS's keyboard layout guide.
+            val covered = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom
+            view.setPadding(view.paddingLeft, view.paddingTop, view.paddingRight, ownPadding + covered)
             val ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom
             val location = IntArray(2)
             view.getLocationInWindow(location)
             val below = (view.rootView.height - (location[1] + view.height)).coerceAtLeast(0)
-            val overlap = (ime - below).coerceAtLeast(0)
+            val overlap = (ime - below - covered).coerceAtLeast(0)
             translationY = -overlap.toFloat()
             keyboardOverlapHandler?.invoke(overlap)
             insets

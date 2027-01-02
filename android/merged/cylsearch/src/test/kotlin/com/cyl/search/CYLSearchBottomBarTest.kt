@@ -295,6 +295,52 @@ class CYLSearchBottomBarTest {
         }
     }
 
+    @Test
+    fun aPageThatScalesAndSlidesKeepsTheBarsMarginAndTheListsPadding() {
+        val (page, list) = page()
+        val bar = bar()
+        bar.installAtBottom(page, list, object : CYLSearchBottomBarGeometry {
+            override fun bottomBarCoveredHeight(view: View) = 200f
+        })
+        settle(page, bar)
+        val margin = bottomMarginOf(bar)
+        val padding = list.paddingBottom
+        page.scaleY = 0.9f
+        page.translationY = 300f
+        bar.viewTreeObserver.dispatchOnPreDraw()
+        assertEquals(margin, bottomMarginOf(bar))
+        assertEquals(padding, list.paddingBottom)
+    }
+
+    @Test
+    fun aPageDrawnFromAnOverlayKeepsTheBarsMarginAndTheListsPadding() {
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().visible().get()
+        activity.setTheme(androidx.appcompat.R.style.Theme_AppCompat_Light)
+        val window = FrameLayout(activity)
+        val page = KeyboardPage(activity)
+        val list = ScrollView(activity)
+        val match = FrameLayout.LayoutParams.MATCH_PARENT
+        page.addView(list, FrameLayout.LayoutParams(match, match))
+        // The page ends above the window's bottom, so a wrong position would change what the keyboard covers.
+        window.addView(page, FrameLayout.LayoutParams(match, match).apply { bottomMargin = 48 })
+        activity.setContentView(window)
+        page.ime = 748
+        val bar = CYLSearchBarView.bottomSearchBar(activity, "Search")
+        bar.installAtBottom(page, list)
+        repeat(2) {
+            layOut(activity.window.decorView)
+            bar.viewTreeObserver.dispatchOnPreDraw()
+        }
+        val margin = bottomMarginOf(bar)
+        val padding = list.paddingBottom
+        // As androidx.transition does with a leaving page: its parents no longer reach the window.
+        window.removeView(page)
+        window.overlay.add(page)
+        bar.viewTreeObserver.dispatchOnPreDraw()
+        assertEquals(margin, bottomMarginOf(bar))
+        assertEquals(padding, list.paddingBottom)
+    }
+
     private fun bottomMarginOf(bar: View) = (bar.layoutParams as FrameLayout.LayoutParams).bottomMargin
 
     private fun px(value: Float) = (value * activity.resources.displayMetrics.density).let { (it + 0.5f).toInt() }

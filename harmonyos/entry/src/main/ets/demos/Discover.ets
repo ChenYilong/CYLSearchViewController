@@ -15,7 +15,7 @@ import {
   CYLSearchNavigationTitleBar,
   CYLSearchRefreshButton
 } from 'cyl-search-view-controller';
-import { cylAppText, CYLDemoRoute, CYL_PLUS_OVERHANG } from '../common/DemoCommon';
+import { cylAppText, CYLDemoRoute, CYL_PLUS_OVERHANG, cylDemoContentEndOffset } from '../common/DemoCommon';
 
 /**
  * How many tags (`widths`, in vp) fit in `rows` rows of `width`, leaving room for a control of `controlWidth` after
@@ -563,7 +563,7 @@ export struct DiscoverView {
         // no white strip shows between the curve and the tab bar (seen on the emulator, 2026-11-17).
         Row()
           .width('100%')
-          .height(CYL_PLUS_OVERHANG)
+          .height(cylDemoContentEndOffset())
           .backgroundColor($r('sys.color.background_secondary'))
           .accessibilityLevel('no')
       }

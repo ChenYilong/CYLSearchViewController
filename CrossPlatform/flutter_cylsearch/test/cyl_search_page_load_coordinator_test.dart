@@ -170,6 +170,9 @@ void main() {
 
   testWidgets('the error page follows the device language, and the app\'s own text wins', (tester) async {
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+    // The message is drawn by the native placeholder; the override shows its text.
+    cylPlatformViewOverride = (type, params, onCreated) => Text('${params['text']}');
+    addTearDown(() => cylPlatformViewOverride = null);
     final coordinator = CYLSearchPageLoadCoordinator(container: const SizedBox.expand());
     coordinator.pageFailed('https://a.b/', null);
     for (final entry in <Locale, List<String>>{

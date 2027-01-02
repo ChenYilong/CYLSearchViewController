@@ -1,5 +1,30 @@
 # Changelog
 
+## Unreleased
+
+- Android example: the address page loads pages in a `WebView` with the page load coordinator, like the iOS page. The example asks for the `INTERNET` permission for it.
+- HarmonyOS: the search button of `CYLSearchBarView` turned into the stop button while loading and stayed one after the load; it now changes back.
+- Android: a restored search page keeps that the person had changed the text, so with `showsLaunchViewUntilTextChanges` it shows the results or suggestions again, not the launch view.
+- HarmonyOS example: an address page ("Address page") with the page load coordinator, the launch view with history and popular searches, stop, Retry and pull to refresh. It needs no network and no web view.
+- Flutter example: the "new tag" bar of the tag editor in manage mode ends above the Android system navigation area; the gesture handle lay over the field.
+- Android: the editing bar of `CYLSearchBarView.pinToKeyboard` rests above the bottom system-bar inset while the keyboard is down, so a tab bar floating over the page no longer covers it. The example's lists and its "Hold to ask" button end above the tab bar.
+- Flutter: the failed-load page (`CYLSearchLoadErrorPage`) shows the placeholder image with the message and an outlined Retry button at least 44 pt high, like React Native.
+- Flutter and React Native examples: an address page ("List style", "Address page") with the page load coordinator, the launch view with history and popular searches, stop, Retry and pull to refresh. It needs no network and no web view.
+- Flutter and React Native on iOS: `isEditable: false` and `onTapWhileNotEditable` work; the field edited and no tap was reported.
+- Flutter: the progress bar of `CYLSearchLoadProgressHUD` drew with no height, so it never showed.
+- React Native: `CYLSearchLoadErrorPage` showed neither its image nor its message, because the native placeholder had no size.
+- HarmonyOS: `CYLSearchComponent` (the search view's results, suggestions and launch tags) and `CYLSearchTableComponent` have `contentEndOffset` (default 0), the room a bottom bar covers, so that the list's last row can be scrolled above it while rows still pass behind the bar. The example uses it, and the same on its other scrolling pages, with the height the tab bar reports: the last row of a page was covered by the tab bar. The search view's results, and the "new tag" bar of the example's tag editor, were under it too.
+- iOS example: an address page (Examples, "Address page with a web view") with a web view, the page load coordinator and the launch view with history and popular searches.
+- iOS: the round button of the BottomSearchBar stays round at the largest text sizes, and its image no longer grows past it. The bar in the navigation bar is unchanged.
+- Flutter and React Native on iOS: the web address settings (`urlFieldInput`, `selectsAllOnFocus`, `isURLField`, the launch view with history and popular searches, `isLoading` and the stop event) now reach the native views; seen running on an iPhone 17 simulator with iOS 26.5.
+- iOS core: setting `CYLSearchBarView.appearanceStyle` back to nil gives an ordinary bar its own font, colors, fill and border again. So removing an appearance does the same in Flutter and React Native on iOS, and so does removing `fontSize` in Flutter.
+- iOS, Flutter, React Native: pull to refresh takes a trigger mode (`setRefreshHandler(_:for:triggerMode:)`, `refreshTriggerMode`; `anywhere` by default). The iOS page load coordinator now pulls on edge, as on Android: a drag that started below the top no longer refreshes.
+- Flutter on iOS: `keyboardType`, `returnKeyType`, `autocapitalizationType`, `autocorrectionType` and `showsCancelButtonWhenEditing` of `CYLSearchBarView` now reach the bar and win over `urlFieldInput`.
+- Android: the screen reader texts of the web back and forward buttons come from the string table (English, Simplified and Traditional Chinese, Japanese), not fixed English words.
+- HarmonyOS: `CYLSearchBarView.navigationImage` also takes an app's own image (drawn in the text color), not only a system symbol.
+- iOS: the editing bar of `pinToKeyboard(in:)` stays on the keyboard while `keyboardLayoutGuide` is turned.
+- iOS: the address-page API listed under 1.110.0 was seen running on 2026-12-25 on an iPhone simulator, iOS 26.5, in the example address page (docs/web-view-support.md).
+
 ## 1.120.0, compared with `0.1.5`
 
 1.110.0 was prepared but never tagged; the changes in its section below are part of this release, and its known issues still apply.

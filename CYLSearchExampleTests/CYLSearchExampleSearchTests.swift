@@ -102,13 +102,38 @@ final class CYLSearchExampleSearchTests: CYLSearchExampleTestCase {
         }
     }
 
+    @MainActor func testTheAddressPageOpensOnlyItsOwnAddresses() {
+        for allowed in ["cyl-demo://example/first", "http://127.0.0.1:59999/closed"] {
+            XCTAssertTrue(CYLSearchAddressDemoViewController.allows(URL(string: allowed)), allowed)
+        }
+        for refused in ["https://example.com", "http://127.0.0.1:8080/", "https://127.0.0.1:59999/", "http://localhost:59999/",
+                        "http://127.0.0.1.example.com:59999/", "file:///etc/hosts", "about:blank"] {
+            XCTAssertFalse(CYLSearchAddressDemoViewController.allows(URL(string: refused)), refused)
+        }
+        XCTAssertFalse(CYLSearchAddressDemoViewController.allows(nil))
+
+        let page = CYLSearchAddressDemoViewController()
+        page.loadViewIfNeeded()
+        _ = page.searchView(page.searchView, didSubmitText: "example.com")
+        let deadline = Date(timeIntervalSinceNow: 20)
+        while page.coordinator?.state.phase != .failed && Date() < deadline {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.2))
+        }
+        // Long enough for a late callback of either load to have changed the page.
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 5))
+        XCTAssertEqual(page.coordinator?.state.phase, .failed)
+        XCTAssertEqual(page.coordinator?.state.failureDescription, cylSearchTabTitle("demo.addressPage.refused"))
+        XCTAssertFalse(page.addressBar.isLoading)
+        XCTAssertEqual(page.addressBar.text, "https://example.com/")  // as WebKit spells it
+    }
+
     func testPlaceholderGalleryNavigation() throws {
         let menu = CYLSearchDemoMenuViewController(style: .grouped)
         let navigation = CYLSearchTestNavigationController(rootViewController: menu)
         menu.loadViewIfNeeded()
         XCTAssertIdentical(menu.navigationController, navigation)
-        XCTAssertEqual(menu.tableView(menu.tableView, numberOfRowsInSection: 0), 14,
-                       "reproduction, styles, search bar, ports of other libraries, the SVGA tab bar in SwiftUI, contact tags, the original demo, search bar styles, search controller, the issue scenarios and the BottomSearchBar style")
+        XCTAssertEqual(menu.tableView(menu.tableView, numberOfRowsInSection: 0), 15,
+                       "reproduction, styles, search bar, ports of other libraries, the SVGA tab bar in SwiftUI, contact tags, the original demo, search bar styles, search controller, the issue scenarios, the BottomSearchBar style and the address page")
         menu.tableView(menu.tableView, didSelectRowAt: IndexPath(row: 7, section: 0))
         XCTAssertTrue(navigation.lastPushedController is CYLSearchBarStylesViewController, "the QMUI search bar styles screen")
         navigation.popViewController(animated: false)
