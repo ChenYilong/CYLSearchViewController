@@ -5,6 +5,21 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2027-01-02): Dependabot schedule monthly instead of weekly (item 200, draft pull request 122)
+
+- Branch: `ChenYilong/dependabot-group-github-actions` (the branch of pull request 122, still a draft).
+- Context: pull request 122 adds `.github/dependabot.yml` with a weekly schedule. The owner asked for a monthly interval to match the config of CYLTableViewPlaceHolder; that repository is not read for this change.
+- Requirements:
+  - Change the `schedule.interval` of the `github-actions` update from `weekly` to `monthly`.
+  - Keep everything else in the file as specified: the ecosystem, the directory, and the `actions` group with the pattern `"*"`.
+  - The pull request stays a draft; no merge, no force-push, no other repository.
+  - Update the pull request body so it names the monthly schedule.
+- Prompt (verbatim; the original is English): "Change the schedule interval in .github/dependabot.yml from weekly to monthly, to match the config of CYLTableViewPlaceHolder. Keep everything else as in the spec. The PR stays a draft. Report the PR link and the commit when it is pushed."
+- Acceptance:
+  - 100: the file on the branch has `interval: monthly` and nothing else changed; the pull request body names the monthly schedule; the change is pushed; this entry is `DONE` with the commit hash.
+  - 60: the change is committed and pushed on the pull request's branch, and the pull request stays a draft.
+- Status (2027-01-02): in progress. This entry is committed first; the config change follows in the next commit.
+
 ## TODO (2027-01-02): Dependabot updates for GitHub Actions, one group (item 200)
 
 - Branch: `ChenYilong/dependabot-group-github-actions` (from origin/master `d20f7525`).
