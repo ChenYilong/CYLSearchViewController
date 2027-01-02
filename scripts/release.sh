@@ -58,7 +58,7 @@ if git rev-parse -q --verify "refs/tags/$VERSION" > /dev/null || "${GIT[@]}" ls-
 fi
 
 REPO="${GITHUB_REPOSITORY:-ChenYilong/CYLSearchViewController}"
-GREEN_ON_HEAD="$(gh api "repos/$REPO/actions/workflows/ios.yml/runs?head_sha=$HEAD_SHA&status=success&per_page=1" --jq '.total_count' 2> /dev/null || echo 0)"
+GREEN_ON_HEAD="$(gh api "repos/$REPO/actions/workflows/ios.yml/runs?head_sha=$HEAD_SHA&status=success&per_page=100" --jq '[.workflow_runs[] | select(.display_title | startswith("Screenshots of PR ") | not)] | length' 2> /dev/null || echo 0)"
 if [ "$GREEN_ON_HEAD" -gt 0 ]; then
     echo "CI: a successful iOS run on $HEAD_SHA"
 elif [ "$(GITHUB_REPOSITORY="$REPO" HEAD_SHA="$HEAD_SHA" GH_TOKEN="${GH_TOKEN:-$(gh auth token 2> /dev/null || true)}" bash scripts/ci-changes.sh ios.yml 2> /dev/null)" = "code=false" ]; then

@@ -5,6 +5,53 @@ Tasks that have no better home in `docs/` are logged here (`AGENTS.md`,
 that feature's document instead. Each entry starts as `TODO` before the work
 begins and becomes `DONE` when it ends.
 
+## TODO (2027-01-02): merge master (pull requests 121 and 122) into the PR 112 tracker (branch `chore/todo-after-merges-27-dec`)
+
+- Context: master moved to `c4cebc7c` (pull requests 121 and 122), so pull request 112 is CONFLICTING and DIRTY. One file conflicts: `docs/task-log.md`.
+- Requirements: one merge commit, no rebase, no force push; keep this branch's tracker entries and master's changes; keep pull request 112 a draft; no merge, tag, release or CI rerun.
+- Prompt (verbatim; the original is English):
+  > Owner standing order: fix merge conflicts on open PRs we work on. Master moved: PR 121 merged (d20f7525, 2027-01-01 22:17Z) and PR 122 Dependabot group (c4cebc7c, 2027-01-02 00:15Z). PR 112 (ChenYilong/CYLSearchViewController, branch chore/todo-after-merges-27-dec, head afc1d668) is now CONFLICTING / DIRTY. Do this: 1) Fetch origin. Check out the branch at its current remote head. 2) Merge origin/master into it (merge, not rebase; no force push). Resolve conflicts keeping the tracker content of this branch (the TODO work list) and master changes. One merge commit. 3) Push normally (no force). 4) Check gh pr view 112 shows mergeable MERGEABLE. Keep the PR draft. Do NOT merge PR 112, do not tag or release, do not rerun any CI job, do not touch other branches or PRs. Never print secret values. Report: new head sha, mergeable state, and the files you had to resolve.
+- Acceptance: 100 = pull request 112 is MERGEABLE and a draft, with both sides' entries present; 60 = the merge commit is pushed.
+- Status (2027-01-02): merge resolved; push and `gh` check pending at commit time. UNVERIFIED: builds and tests (static checks only).
+
+## DONE (2027-01-02): Dependabot schedule monthly instead of weekly (item 200, draft pull request 122)
+
+- Branch: `ChenYilong/dependabot-group-github-actions` (the branch of pull request 122, still a draft).
+- Context: pull request 122 adds `.github/dependabot.yml` with a weekly schedule. The owner asked for a monthly interval to match the config of CYLTableViewPlaceHolder; that repository is not read for this change.
+- Requirements:
+  - Change the `schedule.interval` of the `github-actions` update from `weekly` to `monthly`.
+  - Keep everything else in the file as specified: the ecosystem, the directory, and the `actions` group with the pattern `"*"`.
+  - The pull request stays a draft; no merge, no force-push, no other repository.
+  - Update the pull request body so it names the monthly schedule.
+- Prompt (verbatim; the original is English): "Change the schedule interval in .github/dependabot.yml from weekly to monthly, to match the config of CYLTableViewPlaceHolder. Keep everything else as in the spec. The PR stays a draft. Report the PR link and the commit when it is pushed."
+- Acceptance:
+  - 100: the file on the branch has `interval: monthly` and nothing else changed; the pull request body names the monthly schedule; the change is pushed; this entry is `DONE` with the commit hash.
+  - 60: the change is committed and pushed on the pull request's branch, and the pull request stays a draft.
+- Status (2027-01-02): DONE. Evidence: commit `ade25cca` on the branch of pull request 122 changes the only interval line from `weekly` to `monthly` (`git diff` shows one line); the pull request body names the monthly schedule; the pull request stays a draft, not merged.
+
+## TODO (2027-01-02): Dependabot updates for GitHub Actions, one group (item 200)
+
+- Branch: `ChenYilong/dependabot-group-github-actions` (from origin/master `d20f7525`).
+- Context: the workflows under `.github/workflows/` have no `.github/dependabot.yml`, and no document mentions Dependabot. One Dependabot entry for the `github-actions` ecosystem, with all actions in one group, gives one grouped update pull request per cycle. No action is bumped by hand: Dependabot opens its own grouped update after the config lands. Open pull requests at the start: 111 (ready) and 112 (draft).
+- Requirements:
+  - Add `.github/dependabot.yml`: `version: 2`, the `github-actions` ecosystem at `/`, a weekly schedule, one group named `actions` with the pattern `"*"`.
+  - Do not bump any action by hand.
+  - Docs: this entry only; no CHANGELOG entry.
+  - Validate the YAML with a parser that is already installed; if none is, mark the check UNVERIFIED.
+  - No test suite and no CI run for this change; the pull request is a draft, and drafts run no CI.
+  - A draft pull request against `master`: not marked ready, not merged, no `--admin`, no force-push.
+  - Do not touch the workflow files, other repositories or other pull request branches.
+  - Commit messages in English, Commitizen style. No user name or email in the commit messages or the pull request body, so the project's author line is left out for this task.
+- Prompt (verbatim; the original is English): "Yes, add dependabot.yml with an actions group"
+- Acceptance:
+  - 100: the file is on `master`; a YAML parser confirms `groups.actions.patterns` is `["*"]`; Dependabot opens its grouped `github-actions` update on a monthly run; this entry is `DONE`.
+  - 60: the file and this entry are committed and pushed on the branch; the draft pull request against `master` is open; the YAML check is passed or marked UNVERIFIED with its reason.
+- Status (2027-01-02): 60 reached. Committed and pushed: log entry `41deec64`, config `5c63850d`; draft pull request 122 against `master` (not ready, not merged). The YAML parse check is UNVERIFIED: no YAML parser is installed in the working environment. Remaining for 100: the owner's approval and merge; the YAML parse check with a parser; Dependabot's first grouped `github-actions` update after a weekly run.
+- TODO (20 points): merge of pull request 122 by the owner (not done here).
+- TODO (10 points): parse `.github/dependabot.yml` with an installed YAML parser and confirm `groups.actions.patterns` is `["*"]`.
+- TODO (10 points): Dependabot opens its grouped `github-actions` update on a monthly run after the merge (the interval changed from weekly to monthly, see the entry above).
+- TODO (open, no points): commit `93c02991` has a 66-character subject (the limit is 64) and was pushed before the check was read. A fix needs a force-push, which this task forbids; the owner decides.
+
 ## TODO (2027-01-01): merge master into the PR 112 tracker (branch `chore/todo-after-merges-27-dec`)
 
 - Branch: `chore/todo-after-merges-27-dec`, pull request 112 (draft, not to be merged).
