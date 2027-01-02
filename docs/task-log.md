@@ -6166,4 +6166,9 @@ decided). Found by name search in the pinned sources, not by building against th
     a draft pull request against `master` is open with the head commit recorded; the gitar comment is posted on it; no tag, no
     release, no mirror sync; pull requests 111 and 112 untouched.
   - 60: the podspec and the CHANGELOG heading are 1.130.0 and a draft pull request against `master` is open.
-- Status (2027-01-02): started. Branch created from `origin/master`. Version change not yet made; scored after each milestone.
+- Status (2027-01-02): version commit `c66d765` pushed to `chore/bump-1.130.0`; draft pull request 124 (base `master`) is open, with the gitar comment.
+  Checks: the floor check passes for 1.130.0 (`1.130.0 >= 1.130.0`); `scripts/check-podspec-parity.sh` ok; `pod ipc spec` loads 1.130.0; `pod lib lint --quick --allow-warnings` passed locally; `scripts/check-commit-message.sh` ok for both commits.
+  Dry run `bash scripts/release.sh 1.130.0`: the floor check passes, then `error: not on master` (exit 1): the script needs the change on `master`. By hand, read-only: CHANGELOG heading `## 1.130.0` present; Flutter pin `from: "0.1.5"` (at most 1.130.0); no tag locally, on origin, or on the mirror; tree clean.
+  Not done, by design: the tag, the GitHub Release, the mirror sync, the merge (the owner decides). Pull requests 111 and 112 untouched.
+  Score: 90.
+  TODO (10 points): `scripts/release.sh 1.130.0` passes all checks only after pull request 124 is merged to `master` (check 1: on master and equal to origin/master; check 5: a green iOS run on the head, which a draft does not start).
